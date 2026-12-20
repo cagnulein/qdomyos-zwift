@@ -1,6 +1,7 @@
 import QtQuick 2.15
 import QtQml 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.Material 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Window 2.15
 import QtCharts 2.15
@@ -1499,7 +1500,26 @@ Page {
 
         title: qsTr("Delete Workout")
         modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        // The buttons of standardButtons: Dialog.Ok | Dialog.Cancel are made OK first, and each becomes
+        // a child of the box as it is made; the box then shows Cancel first only by moving it in its
+        // model (QQuickDialogButtonBoxPrivate::updateLayout, QQuickContainerPrivate::moveItem), and a
+        // screen reader goes by the children: it read OK, then Cancel, the other way round from the
+        // screen (the same kind of mismatch as QTBUG-140463 in ListView, still open in Qt 6).
+        // Declared here, the children come in the order of the screen. The texts are those of the
+        // standard buttons.
+        footer: DialogButtonBox {
+            Button {
+                text: qsTranslate("QPlatformTheme", "Cancel")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                text: qsTranslate("QPlatformTheme", "OK")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
 
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
@@ -1509,6 +1529,10 @@ Page {
 
         Text {
             Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+            // the text colour of the dialog: a plain Text is black by default, hard to read on the
+            // dark dialog of the Material theme (a Label takes this colour by itself)
+            color: Material.foreground
+
             width: window.textScale !== 1 ? confirmDialog.availableWidth : implicitWidth
             wrapMode: window.labelWrap
             text: qsTr("Are you sure you want to delete '%1'?").arg(confirmDialog.workoutTitle)
@@ -1867,7 +1891,7 @@ Page {
                     flat: workoutHistoryPage.modern
                     implicitWidth: workoutHistoryPage.modern ? 48 : Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
                     Accessible.name: qsTr("Previous month")
-                    onClicked: calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() - 1, 1)
+                    onClicked: workoutHistoryPage.stepCalendarMonth(-1)
                     // Modern: an accent chevron on a tonal circle, like the move buttons of the
                     // workout editor; the bare thin chevron was hard to see
                     Rectangle {
@@ -1905,6 +1929,12 @@ Page {
                     font.bold: true
                     color: window.ui.ink("black")
                     horizontalAlignment: Text.AlignHCenter
+                    // a plain Text has no Accessible object of its own, so the screen reader went from
+                    // Previous month straight to Next month and never said which month is open. The
+                    // name is the standalone month in both looks: the classic date format gives the
+                    // genitive in some languages ("грудня 2026")
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: workoutHistoryPage.monthTitle(calendar.selectedDate)
                 }
                 
                 UiButton {
@@ -1912,7 +1942,7 @@ Page {
                     flat: workoutHistoryPage.modern
                     implicitWidth: workoutHistoryPage.modern ? 48 : Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
                     Accessible.name: qsTr("Next month")
-                    onClicked: calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() + 1, 1)
+                    onClicked: workoutHistoryPage.stepCalendarMonth(1)
                     // Modern: an accent chevron on a tonal circle, like the move buttons of the
                     // workout editor; the bare thin chevron was hard to see
                     Rectangle {
@@ -2136,6 +2166,14 @@ Page {
         for (var i = 0; i < 7; i++)
             names.push(Qt.locale().dayName((weekStart() + i) % 7, Locale.ShortFormat))
         return names
+    }
+
+    // Previous month and Next month of the calendar. The focus stays on the button and the month
+    // name is not read again, so the new month is announced (as a toast is, rootItem)
+    function stepCalendarMonth(step) {
+        calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() + step, 1)
+        if (rootItem)
+            rootItem.announceForAccessibility(monthTitle(calendar.selectedDate))
     }
 
     function monthTitle(date) {
