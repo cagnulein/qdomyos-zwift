@@ -93,6 +93,27 @@ The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
   changes every second, is not read while VoiceOver stays on it. Changes
   within half a second are read as one; text, text fields and checkable
   elements are left out (the patch above reads a toggle).
+- `qtbase-qz-a11y-page-order.patch` is a QDomyos-Zwift change (QTBUG-75042,
+  fixed in qtquickcontrols2 `4b1acb290d` for 5.15.3 and 6.0.2): the children of
+  a Qt Quick Controls `Page`, and so of a `Dialog`, are read from the header to
+  the footer. Qt Quick 5.15 gives them in the order the parts became children
+  of the page: the footer before the content and the header last, so VoiceOver
+  read the buttons at the bottom of a dialog first and a dialog was shown with
+  its first button. Unlike Qt, a child goes by the part of the page it is in,
+  not only when it is that part: the buttons and texts of a header or footer
+  that is a plain `Item` are children of the page one by one, which Qt 6 leaves
+  as they are. The page and its parts are read through their properties
+  (`header`, `footer`, and `parent` of an item), as qtbase does not know Qt
+  Quick. The same order is used by the Android bridge in `src/main.cpp`.
+- `095604c9af` (QTBUG-108848), on top of the patch above: the element of a
+  container (a window, or a shown `Dialog` with a title) goes after its
+  children, as Qt notes that iOS takes the order of the elements as their
+  z-order. In 5.15 a shown dialog was the first element when the elements were
+  made after it faded in, and VoiceOver was seen to start on its name rather
+  than on the element `dialogElement()` chose; that function now no longer takes
+  the dialog itself as its first element either. The check for an invisible
+  container of Qt 6 (`c6f323f4d4`) is not taken: a dialog is invisible while it
+  fades in.
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS

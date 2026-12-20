@@ -1536,6 +1536,10 @@ Page {
             width: window.textScale !== 1 ? confirmDialog.availableWidth : implicitWidth
             wrapMode: window.labelWrap
             text: qsTr("Are you sure you want to delete '%1'?").arg(confirmDialog.workoutTitle)
+            // a plain Text has no Accessible object of its own (a Label creates one), so it is left
+            // out of the accessibility tree: the screen reader went from the title straight to OK
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
         }
 
         // the swiped row: the id swipeDelegate lives in the delegate and is not seen from here (the close
@@ -1612,6 +1616,10 @@ Page {
                 color: "white"
                 font.pixelSize: window.fontPx(18)
                 font.bold: true
+                // plain Texts, as the Delete Workout question above: without an Accessible object
+                // the title and the message are not read
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
             }
         }
 
@@ -1631,6 +1639,10 @@ Page {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: window.fontPx(14)
+                // the message alone: on Android the text is rich text with emoji markup, and the
+                // title above already says Success or Error
+                Accessible.role: Accessible.StaticText
+                Accessible.name: trainingProgramDialog.message
             }
         }
     }

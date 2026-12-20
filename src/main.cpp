@@ -707,6 +707,45 @@ static void pressWithSpace(QQuickItem *button) {
     QCoreApplication::sendEvent(button, &release);
 }
 
+// The children of an accessible object in the order TalkBack walks them. Qt 5.15.0 gives those of a
+// Page, and so of a Dialog (its popup item is a QQuickPage), in the order the header, the footer and
+// the content were set as children of the page, not as they are shown: the footer came before the
+// content and the header last (QTBUG-75042). TalkBack read the buttons at the bottom of the support
+// dialog first, and after the close button of its header it found nothing more: the swipe was lost.
+// As Qt does since 5.15.3 and 6.0.2 (qtquickcontrols2 4b1acb290d, QAccessibleQuickPage), the header
+// comes first and the footer last, the rest keeps its order. Unlike Qt, a child goes by the part of
+// the page it is in, not only when it is that part: a header or a footer that is a plain Item is no
+// accessible object, and its buttons and texts are children of the page one by one (Qt 6 leaves those
+// where they are). Every walk of the children for TalkBack goes through this function
+// (reachableChildren() too), but not the hit test of touchedChildAt(), which keeps Qt's order.
+static QVector<QAccessibleInterface *> accessibleChildren(QAccessibleInterface *iface) {
+    QVector<QAccessibleInterface *> children;
+    const int count = iface->childCount();
+    for (int i = 0; i < count; ++i)
+        children.append(iface->child(i));
+    QQuickItem *page = qobject_cast<QQuickItem *>(iface->object());
+    if (!page || !page->inherits("QQuickPage"))
+        return children;
+    const QQuickItem *header = qobject_cast<QQuickItem *>(page->property("header").value<QObject *>());
+    const QQuickItem *footer = qobject_cast<QQuickItem *>(page->property("footer").value<QObject *>());
+    if (!header && !footer)
+        return children;
+    QVector<QAccessibleInterface *> top, middle, bottom;
+    for (QAccessibleInterface *child : qAsConst(children)) {
+        // the child item of the page that this child is, or is inside
+        const QQuickItem *part = child && child->isValid() ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+        while (part && part->parentItem() != page)
+            part = part->parentItem();
+        if (part && part == header)
+            top.append(child);
+        else if (part && part == footer)
+            bottom.append(child);
+        else
+            middle.append(child);
+    }
+    return top + middle + bottom;
+}
+
 // A modal popup (a side menu, a dialog) takes the presses below it, but Qt still gives a screen reader
 // all the window: TalkBack's swipes walk the page under the open menu, and a touch on a menu entry finds
 // the page (Qt 5.15.0 QAccessibleQuickWindow::childAt, qaccessiblequickview.cpp:128-140; still so in
@@ -727,9 +766,7 @@ static QVector<QAccessibleInterface *> reachableChildren(QAccessibleInterface *i
     QVector<QAccessibleInterface *> children;
     int modal = -1;
     const bool window = iface->role() == QAccessible::Window;
-    const int count = iface->childCount();
-    for (int i = 0; i < count; ++i) {
-        QAccessibleInterface *child = iface->child(i);
+    for (QAccessibleInterface *child : accessibleChildren(iface)) {
         if (!child || !child->isValid())
             continue;
         children.append(child);
@@ -1644,9 +1681,10 @@ struct PopupFocus {
 static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int depth = 0) {
     if (!iface || !iface->isValid() || depth > 32)
         return;
-    const int count = iface->childCount();
-    for (int i = 0; i < count && !found.hasStop; ++i) {
-        QAccessibleInterface *child = iface->child(i);
+    // in TalkBack's order: a dialog from its header, not from the buttons of its footer
+    const QVector<QAccessibleInterface *> children = accessibleChildren(iface);
+    for (int i = 0; i < children.size() && !found.hasStop; ++i) {
+        QAccessibleInterface *child = children.at(i);
         if (!child || !child->isValid())
             continue;
         const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
