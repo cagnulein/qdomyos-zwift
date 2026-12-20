@@ -134,3 +134,13 @@ These tiles and their data sources are implemented in QZ's current rowing dashbo
 Yes, QZ has a dedicated Bluetooth driver for the **ECH-ROW**. It discovers the rower locally and reads stroke rate and resistance, calculating metrics such as distance from the local data. You do not need an Echelon cloud workout or a separate training app to display the metrics in QZ. The driver also implements resistance control; verify that this works with your particular firmware before relying on it.
 
 For a permanently mounted Android tablet, distinguish the paid Google Play app from the sideloaded GitHub trial/supporter APK, which can require online license activation. The local Bluetooth telemetry does not establish that the app can be licensed or restarted indefinitely without internet access: test the chosen installation offline after a restart before relying on it, and contact QZ support if an offline-only setup is essential. Cloud uploads still require connectivity.
+
+## My KingSmith WM10 rower shows cadence but zero watts in QZ or MyWhoosh. What should I try?
+
+The KingSmith WM10 can transmit rowing power over Bluetooth even if watts are not shown on its own console. Older QZ builds could clear the power reading when a subsequent FTMS packet contained other metrics but no power field.
+
+1. Use a newer QZ build containing the corrected FTMS rowing-data handling. Automatic WM10 detection was added in [PR #6193](https://github.com/cagnulein/qdomyos-zwift/pull/6193); if needed, select the advertised WM10 under **FTMS Rower** and restart QZ.
+2. Enable **Virtual Rower**, then verify live rowing metrics in QZ before pairing the QZ virtual rower in MyWhoosh. See the [MyWhoosh virtual rower setup above](#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try).
+3. Verify that MyWhoosh displays changing watts rather than relying on estimated power or the console's display.
+
+A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that power and other metrics worked after following the update guidance from QZ 2.20.29. The exact updated build number was not reported. This confirms live metric forwarding, not automatic resistance control.
