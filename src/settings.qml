@@ -2531,7 +2531,6 @@ import AndroidStatusBar 1.0
 
             // from version 2.16.47
             property string ergDataPoints: ""
-            property bool ergtable_lock: false
             property bool proform_tdf_10_0: false
             property bool proform_carbon_tl: false
             property bool proform_proshox2: false            
@@ -3175,6 +3174,7 @@ import AndroidStatusBar 1.0
             property int tile_black_screen_order: 85
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
+            property bool ergtable_lock: false
 
 
         }
