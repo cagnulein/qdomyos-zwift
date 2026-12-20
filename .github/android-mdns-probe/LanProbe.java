@@ -125,11 +125,14 @@ public final class LanProbe extends Instrumentation {
             require(response.startsWith("HTTP/1.1 101") || response.startsWith("HTTP/1.0 101"), "WebSocket upgrade: " + response);
             require(response.toLowerCase(java.util.Locale.ROOT).contains("sec-websocket-accept: s3pplmbitxaq9kygzzhzrbk+xoo="),
                 "Incorrect WebSocket accept");
+            android.util.Log.i("QzLanProbe", "QZ_WS_UPGRADE_OK " + host + ":" + port);
+            System.out.println("QZ_WS_UPGRADE_OK " + host + ":" + port);
             // QZ can publish DNS-SD before the fake device starts producing telemetry.
             // Keep the JSON assertion, but allow a slower emulator to complete startup.
             s.setSoTimeout(60000);
             for (int i = 0; i < 30; i++) {
                 int flags = in.readUnsignedByte(), size = in.readUnsignedByte();
+                System.out.println("QZ_WS_FRAME flags=" + flags + " size=" + size);
                 require((size & 128) == 0, "Server frame must be unmasked");
                 long length = size & 127;
                 if (length == 126) length = in.readUnsignedShort();

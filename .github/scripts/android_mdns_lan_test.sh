@@ -19,6 +19,9 @@ mkdir -p "$WORK/classes" "$WORK/dex"
 cleanup() {
   local rc=$?
   set +e
+  timeout 20 adb -s "$SERVER" shell "run-as $PKG find files -name '*.log' -type f -exec cat {} \\;" > "$WORK/qz-debug.txt" 2>&1
+  timeout 10 adb -s "$SERVER" shell "run-as $PKG cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'" > "$WORK/qz-settings.txt" 2>&1
+  timeout 10 adb -s "$SERVER" shell dumpsys activity activities > "$WORK/qz-activity.txt" 2>&1
   for serial in "$SERVER" "$CLIENT"; do
     timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-logcat.txt" 2>&1
     timeout 10 adb -s "$serial" shell ip addr > "$WORK/$serial-addresses.txt" 2>&1
@@ -247,6 +250,7 @@ adb -s "$SERVER" shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # Follow the existing CI fake-device configuration; enable treadmill and both network services.
 cat > "$WORK/qz.conf" <<'CONF'
 [General]
+log_debug=true
 applewatch_fakedevice=false
 fakedevice_treadmill=true
 bluetooth_lastdevice_name=Fake
