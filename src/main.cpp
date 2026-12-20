@@ -674,7 +674,11 @@ static bool scrollItemIntoView(QQuickItem *item) {
     return scrolled;
 }
 
-// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread)
+static bool isReachable(QAccessibleInterface *iface);
+
+// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread). Below Android 9
+// that focus can land under an open modal popup (CustomQtActivity refuses it from 9 on): the page there is
+// not moved (isReachable())
 extern "C" JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(JNIEnv *env, jclass clazz, jint id) {
     Q_UNUSED(env)
@@ -685,7 +689,9 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(J
         QCoreApplication::instance(),
         [id] {
             QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
-            QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+            QQuickItem *item = iface && iface->isValid() && isReachable(iface)
+                                   ? qobject_cast<QQuickItem *>(iface->object())
+                                   : nullptr;
             if (item && item->isVisible() && scrollItemIntoView(item))
                 QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                           "accessibilityTreeChanged", "()V");
