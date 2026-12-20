@@ -3174,6 +3174,8 @@ import AndroidStatusBar 1.0
             property int tile_black_screen_order: 85
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
+            property bool tile_bike_pace_enabled: false
+            property int tile_bike_pace_order: 86
 
 
         }
