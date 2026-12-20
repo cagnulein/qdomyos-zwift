@@ -10555,11 +10555,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Pace (Bike)</source>
-        <translation>Темп (велосипед)</translation>
+        <translation>Темп (велотренажёр)</translation>
     </message>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
-        <translation>Текущий темп на милю или километр по скорости велосипеда, во второй строке – средний и лучший темп (велосипед)</translation>
+        <translation>Текущий темп на милю или километр по скорости велотренажёра, во второй строке – средний и лучший темп (велотренажёр)</translation>
     </message>
 </context>
 <context>
