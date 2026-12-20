@@ -27,6 +27,7 @@
 #include <QString>
 
 #include "rower.h"
+#include "ftmsstrokelength.h"
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualrower.h"
 
@@ -40,11 +41,13 @@ class ftmsrower : public rower {
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void clearStats() override;
+    void setPaused(bool p) override;
 
   protected:
     void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
     enum class PM5StrokeSource { None, Concept2, Ftms };
     void updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source);
+    void updateStrokeLengthEstimate(bool countPresent, bool active, bool nativeDriveLength);
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
@@ -91,6 +94,8 @@ class ftmsrower : public rower {
     bool MRK_R11S = false;
     QDateTime lastStroke = QDateTime::currentDateTime();
     double lastStrokesCount = 0;
+    FtmsStrokeLengthEstimator strokeLengthEstimator;
+    void resetStrokeLengthEstimate();
     
     // PM5 specific variables
     uint16_t pm5LastRawStrokeCount = 0;
