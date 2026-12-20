@@ -58,4 +58,14 @@ public class PelotonClassicSampleTest {
         assertThrows(IllegalArgumentException.class, () -> new PelotonClassicSample(0, 200, 0, 0, 1000));
         assertThrows(IllegalArgumentException.class, () -> new PelotonClassicSample(0, 0, 101, 0, 1000));
     }
+    @Test public void sharingRetainsZeroMeasurementsOptionalAdcAndOriginalTimestamp() {
+        Bundle value = reading();
+        value.putDouble(AfferFree.WATTS, 0); value.putInt(AfferFree.RPM, 0); value.putInt(AfferFree.ADC, 654);
+        value.putLong(AfferFree.SEQUENCE, 7);
+        Bundle shared = PelotonClassicSample.from(value).bundle();
+        assertEquals(0, shared.getDouble(AfferFree.WATTS), 0);
+        assertEquals(654, shared.getInt(AfferFree.ADC));
+        assertEquals(7, shared.getLong(AfferFree.SEQUENCE));
+        assertEquals(value.getLong(AfferFree.RECEIVED_MS), shared.getLong(AfferFree.RECEIVED_MS));
+    }
 }

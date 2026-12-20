@@ -17,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
 
 /** Automatic Classic telemetry: installed owner, native Peloton, then private embedded reader. */
 public final class PelotonSensorHelper {
@@ -26,7 +27,15 @@ public final class PelotonSensorHelper {
     private static Context context;
     private static PelotonSensorHelper instance;
     private final Context app;
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    // Serialize teardown and a subsequent startup, so old and new readers never overlap.
+    private static final ExecutorService IO = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "QZ Classic reader");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private Future<?> worker;
+    private boolean qzClient;
+    private int sharedClients;
     private volatile boolean running;
     private volatile long generation;
     private volatile PelotonClassicSample sample;
@@ -42,20 +51,65 @@ public final class PelotonSensorHelper {
     }
     public static synchronized void startSensorUpdates() {
         initialize();
-        if (instance == null || instance.running) return;
-        if (instance.io.isShutdown()) instance = new PelotonSensorHelper(context);
-        instance.running = true;
-        instance.io.execute(instance::read);
+        if (instance == null) return;
+        instance.qzClient = true;
+        instance.startWorker();
     }
     public static synchronized void stopSensorUpdates() {
         if (instance == null) return;
-        instance.running = false;
-        instance.clear();
-        Connection active = instance.connection;
-        if (active != null) active.ready.cancel(true);
-        instance.io.shutdownNow();
+        instance.qzClient = false;
+        stopIfUnused();
     }
-    public static synchronized void shutdown() { stopSensorUpdates(); instance = null; }
+    public static synchronized void shutdown() { stopSensorUpdates(); }
+
+    /** One lease for the public Android service, shared by all of its bound apps. */
+    public static synchronized SharedReader acquireSharedReader(Context app) {
+        if (context == null) setContext(app);
+        initialize();
+        instance.sharedClients++;
+        instance.startWorker();
+        return new SharedReader(instance);
+    }
+
+    public static final class SharedReader implements AutoCloseable {
+        private final PelotonSensorHelper owner;
+        private boolean closed;
+        private SharedReader(PelotonSensorHelper owner) { this.owner = owner; }
+        @Override public void close() {
+            synchronized (PelotonSensorHelper.class) {
+                if (closed) return;
+                closed = true;
+                owner.sharedClients--;
+                stopIfUnused();
+            }
+        }
+    }
+
+    private void startWorker() {
+        if (running) return;
+        running = true;
+        worker = IO.submit(this::read);
+    }
+
+    private static void stopIfUnused() {
+        if (instance == null || instance.qzClient || instance.sharedClients > 0) return;
+        PelotonSensorHelper old = instance;
+        old.running = false;
+        old.clear();
+        Connection active = old.connection;
+        if (active != null) active.ready.cancel(true);
+        if (old.worker != null) old.worker.cancel(true);
+        instance = null;
+        context = null;
+    }
+
+    /** Only publish locally collected data. An external owner is never proxied back as QZ. */
+    public static synchronized Bundle sharedSnapshot() {
+        PelotonClassicSample value = current();
+        Connection active = instance == null ? null : instance.connection;
+        return value != null && active != null && active.kind != Kind.EXTERNAL ? value.bundle() : null;
+    }
+
     public static synchronized boolean isInitialized() { return instance != null; }
     private static synchronized PelotonClassicSample current() {
         PelotonClassicSample value = instance == null ? null : instance.sample;

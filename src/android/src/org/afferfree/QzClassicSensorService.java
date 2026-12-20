@@ -75,6 +75,7 @@ public final class QzClassicSensorService extends Service {
                     data.putDouble(AfferFree.WATTS, reading.watts());
                     data.putInt(AfferFree.RPM, reading.rpm);
                     data.putInt(AfferFree.RESISTANCE, reading.resistance);
+                    if (reading.adc >= 0) data.putInt(AfferFree.ADC, reading.adc);
                     latest = data;
                     error = null;
                     retry = 1000;

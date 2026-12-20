@@ -1,0 +1,11 @@
+--- a/src/android/src/org/afferfree/PassiveBikeBinding.java
++++ b/src/android/src/org/afferfree/PassiveBikeBinding.java
+@@ -27,7 +27,7 @@
+ 
+     private static Intent intent() {
+         // AfferFree advertises the same action. Always target the stock component explicitly.
+-        return new Intent(V1Binder.API).setComponent(SERVICE);
++        return new Intent("com.onepeloton.affernetservice.IV1Interface").setComponent(SERVICE);
+     }
+ 
+     boolean bind() {

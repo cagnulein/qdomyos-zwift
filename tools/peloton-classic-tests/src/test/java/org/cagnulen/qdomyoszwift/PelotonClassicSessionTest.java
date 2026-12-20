@@ -35,7 +35,7 @@ public class PelotonClassicSessionTest {
     private static final String STOCK = "com.onepeloton.affernetservice";
     private static final String PRIVATE = "org.afferfree.QzClassicSensorService";
 
-    private static class Equipment extends IAfferFree.Stub {
+    static class Equipment extends IAfferFree.Stub {
         volatile IMetricsListener listener;
         volatile boolean online;
         volatile int subscriptions, releases;
@@ -53,15 +53,29 @@ public class PelotonClassicSessionTest {
         @Override public void setIncline(int n) { fail(); }
         @Override public void stopBelt() { fail(); }
     }
-    private static class Stock extends Binder {
+    static class Stock extends Binder {
         final boolean live;
+        IBinder callback;
         Stock(boolean live) { this.live = live; attachInterface(null, STOCK + ".IV1Interface"); }
         @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws android.os.RemoteException {
             assertTrue(code == 1 || code == 2);
             data.enforceInterface(STOCK + ".IV1Interface");
             IBinder callback = data.readStrongBinder();
             assertEquals("QDomyos-Zwift", data.readString());
-            if (code == 1 && live) {
+            if (code == 1) { this.callback = callback; if (live) emit(); }
+            else this.callback = null;
+            reply.writeNoException();
+            return true; // Silent fixtures still bind successfully.
+        }
+        void error() throws android.os.RemoteException {
+            Parcel data = Parcel.obtain();
+            try {
+                data.writeInterfaceToken(STOCK + ".IV1Callback"); data.writeLong(1);
+                callback.transact(2, data, null, IBinder.FLAG_ONEWAY);
+            } finally { data.recycle(); }
+        }
+        void emit() throws android.os.RemoteException {
+            if (callback == null) return;
                 Parcel reading = Parcel.obtain();
                 try {
                     reading.writeInterfaceToken(STOCK + ".IV1Callback");
@@ -83,17 +97,15 @@ public class PelotonClassicSessionTest {
                     for (int i = 0; i < 5; i++) reading.writeInt(0);
                     assertTrue(callback.transact(1, reading, null, IBinder.FLAG_ONEWAY));
                 } finally { reading.recycle(); }
-            }
-            reply.writeNoException();
-            return true; // Binds successfully but supplies no sensor readings.
         }
     }
-    private static class Fake extends ContextWrapper {
+    static class Fake extends ContextWrapper {
         final Equipment equipment = new Equipment();
         final List<String> events = Collections.synchronizedList(new ArrayList<>());
         final Map<ServiceConnection, String> bindings = Collections.synchronizedMap(new HashMap<>());
         volatile boolean permission = true, nativeAvailable, nativeLive;
         volatile ServiceConnection external;
+        volatile Stock stock;
         Fake() { super(RuntimeEnvironment.getApplication()); }
         @Override public Context getApplicationContext() { return this; }
         @Override public int checkSelfPermission(String name) {
@@ -106,7 +118,7 @@ public class PelotonClassicSessionTest {
             if (target.equals(STOCK) && !nativeAvailable) return false;
             bindings.put(client, target);
             IBinder binder;
-            if (target.equals(STOCK)) binder = new Stock(nativeLive);
+            if (target.equals(STOCK)) { stock = new Stock(nativeLive); binder = stock; }
             else if (target.equals(PRIVATE)) binder = new QzClassicSensorService().new Local();
             else { binder = equipment; external = client; }
             client.onServiceConnected(name, binder);

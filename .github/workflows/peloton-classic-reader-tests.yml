@@ -6,6 +6,8 @@ on:
       - 'src/devices/pelotonbike/**'
       - 'licenses/AfferFree*'
       - 'tools/peloton-classic-tests/**'
+      - 'tools/afferfree/**'
+      - 'tools/afferfree_upstream.py'
       - '.github/workflows/peloton-classic-reader-tests.yml'
   workflow_dispatch:
 permissions:
@@ -38,8 +40,11 @@ jobs:
           echo "PEL_TEST_AIDL=$SDK_ROOT/build-tools/35.0.0/aidl" >> "$GITHUB_ENV"
       - name: Compile real readers and run Android Binder regression tests
         run: gradle --no-daemon -p tools/peloton-classic-tests test
-      - name: Verify packaged MIT license and provider declarations
-        run: python3 tools/peloton-classic-tests/check_packaging.py
+      - name: Verify upstream provenance, update safety, MIT license and provider declarations
+        run: |
+          python3 tools/afferfree_upstream.py check
+          python3 -m unittest discover -s tools/afferfree/tests -v
+          python3 tools/peloton-classic-tests/check_packaging.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

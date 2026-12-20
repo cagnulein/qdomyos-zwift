@@ -14,6 +14,9 @@
 	      Remove the comment if you do not require these default features. -->
 			<!-- %%INSERT_FEATURES -->
 
+    <permission android:name="org.cagnulen.qdomyoszwift.permission.AFFERFREE"
+                android:protectionLevel="normal" />
+
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
         <package android:name="org.afferfree" />
@@ -186,6 +189,15 @@
                                 </provider>
 		  <service android:name="org.afferfree.QzClassicSensorService"
                            android:exported="false" />
+          <service android:name="org.afferfree.QzAfferFreeService"
+                   android:exported="true"
+                   android:permission="org.cagnulen.qdomyoszwift.permission.AFFERFREE">
+              <intent-filter>
+                  <action android:name="org.afferfree.client.EQUIPMENT" />
+              </intent-filter>
+              <meta-data android:name="org.afferfree.PROVIDER_API" android:value="3" />
+              <meta-data android:name="org.afferfree.MANAGES_AFFERNET" android:value="true" />
+          </service>
           <!-- For adding service(s) please check: https://wiki.qt.io/AndroidServices -->
 		</application>
 
@@ -230,6 +242,7 @@
 	 <!-- Peloton sensor integration permissions (based on Grupetto analysis) -->
 	 <uses-permission android:name="onepeloton.permission.ACCESS_SENSOR_SERVICE" />
          <uses-permission android:name="org.afferfree.permission.BIKE" />
+         <uses-permission android:name="org.cagnulen.qdomyoszwift.permission.AFFERFREE" />
          <uses-permission android:name="com.spop.poverlay.permission.AFFERFREE" />
 	 <uses-permission android:name="onepeloton.permission.SUBSCRIPTION_TYPE_ACCESS" />
          <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />

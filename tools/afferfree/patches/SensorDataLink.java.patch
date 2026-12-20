@@ -1,0 +1,41 @@
+--- a/src/android/src/org/afferfree/SensorDataLink.java
++++ b/src/android/src/org/afferfree/SensorDataLink.java
+@@ -50,7 +50,19 @@
+ 
+     // The same service package can ship on equipment that does not use the original Bike protocol.
+     static boolean supports(String model) {
+-        return model != null && model.toUpperCase(Locale.ROOT).matches("(?:PLTN-)?RB1V[OQ](?:-[0-9]+)?");
++        if (model == null) return false;
++        String value = model.toUpperCase(Locale.ROOT);
++        if (value.startsWith("PLTN-")) value = value.substring(5);
++        int suffix = value.indexOf('-');
++        if (suffix >= 0) {
++            String version = value.substring(suffix + 1);
++            if (version.isEmpty()) return false;
++            for (int i = 0; i < version.length(); i++) {
++                if (version.charAt(i) < '0' || version.charAt(i) > '9') return false;
++            }
++            value = value.substring(0, suffix);
++        }
++        return "RB1VO".equals(value) || "RB1VQ".equals(value);
+     }
+ 
+     static Intent intent() {
+@@ -173,11 +185,12 @@
+     static byte[] frame(String hex) throws IOException {
+         if (hex == null || "TIME_OUT".equals(hex)) throw new SocketTimeoutException("No SensorData reply. Bike serial port may be busy");
+         if (hex.length() > 96) throw new IOException("Oversized SensorData reply");
+-        String[] fields = hex.trim().split("[,\\s]+");
+-        if (fields.length < 8 || fields.length > 11) throw new IOException("Invalid SensorData frame size");
+-        byte[] bytes = new byte[fields.length];
+-        for (int i = 0; i < fields.length; i++) {
+-            String field = fields[i];
++        java.util.StringTokenizer fields = new java.util.StringTokenizer(hex, ", \t\r\n");
++        int count = fields.countTokens();
++        if (count < 8 || count > 11) throw new IOException("Invalid SensorData frame size");
++        byte[] bytes = new byte[count];
++        for (int i = 0; i < count; i++) {
++            String field = fields.nextToken();
+             if (field.length() != 2) throw new IOException("Invalid SensorData byte");
+             int hi = Character.digit(field.charAt(0), 16);
+             int lo = Character.digit(field.charAt(1), 16);

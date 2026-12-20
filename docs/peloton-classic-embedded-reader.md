@@ -29,6 +29,17 @@ callbacks cannot restore readings after a switch. Missing fields are not treated
 zero. Coherent samples expire at 500 ms (USB/shared native), 1000 ms (SensorData),
 or 1500 ms (stock Classic callbacks). Zero watts/cadence is a valid sample.
 
+## Shared service and upstream updates
+
+QZ's own metrics and external clients use one reference-counted engine. The exported
+AfferFree equipment endpoint shares that same session and keeps it alive until the
+last client leaves, including after QZ releases its own connection. It yields to an
+installed external owner. See [the provider and discovery contract](afferfree-qz-provider.md).
+Existing clients need the opt-in discovery helper to find the QZ endpoint.
+
+[Upstream synchronization](afferfree-upstream-updates.md) records exact sources and
+local patches, checks for updates, preserves MIT terms and proposes reviewed updates.
+
 ## PR APK versus nightly
 
 The Classic base branch sets `pelotonSensorBranch = true` in `bluetooth.cpp`.
@@ -69,7 +80,7 @@ replies, complete rounds, checksum errors, missing/reordered replies, cancellati
 provider priority and permissions, stale samples, reconnects and binding handoffs.
 The real QZ Android PR build checks that the original MIT license is in its APK.
 
-AfferFree sources come from revision `ae94dcb12ac226c01178f28569da8553cbda834a`.
+The exact AfferFree source revision is recorded in `tools/afferfree/upstream.json`.
 See `licenses/AfferFree-NOTICE.md` for the subset and modifications, and the complete
 upstream license in `licenses/AfferFree-MIT.txt`, also bundled byte-for-byte at
 `assets/licenses/AfferFree.txt`. The upstream copyright and warranty disclaimer are

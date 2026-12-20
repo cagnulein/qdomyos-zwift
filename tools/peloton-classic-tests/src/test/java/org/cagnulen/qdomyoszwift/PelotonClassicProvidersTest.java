@@ -53,4 +53,21 @@ public class PelotonClassicProvidersTest {
         assertEquals("org.afferfree", selected.intent.getComponent().getPackageName());
     }
     @Test public void noProviderDoesNotInventOne() { assertNull(PelotonClassicProviders.find(permissions(true))); }
+    @Test public void optInDiscoveryFindsQzButReaderNeverDiscoversItself() {
+        Context context = permissions(true);
+        install(context, "org.cagnulen.qdomyoszwift", AfferFree.ACTION_EQUIPMENT);
+        assertEquals("org.cagnulen.qdomyoszwift", org.afferfree.client.AfferFreeProviders.findEquipment(context).getPackage());
+        assertNull(PelotonClassicProviders.find(context));
+        install(context, "com.spop.poverlay", AfferFree.ACTION_EQUIPMENT);
+        assertEquals("com.spop.poverlay", org.afferfree.client.AfferFreeProviders.findEquipment(context).getPackage());
+        install(context, "org.afferfree", AfferFree.ACTION_EQUIPMENT);
+        assertEquals("org.afferfree", org.afferfree.client.AfferFreeProviders.findEquipment(context).getPackage());
+    }
+    @Test public void inaccessiblePreferredProviderDoesNotFallThroughToQz() {
+        Context context = permissions(false);
+        install(context, "org.afferfree", AfferFree.ACTION_EQUIPMENT);
+        install(context, "org.cagnulen.qdomyoszwift", AfferFree.ACTION_EQUIPMENT);
+        assertNull(org.afferfree.client.AfferFreeProviders.findEquipment(context));
+        assertNotNull(org.afferfree.client.AfferFreeProviders.externalOwner(context));
+    }
 }
