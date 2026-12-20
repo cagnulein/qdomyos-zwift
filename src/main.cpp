@@ -674,7 +674,11 @@ static bool scrollItemIntoView(QQuickItem *item) {
     return scrolled;
 }
 
-// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread)
+static bool isReachable(QAccessibleInterface *iface);
+
+// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread). Below Android 9
+// that focus can land under an open modal popup (CustomQtActivity refuses it from 9 on): the page there is
+// not moved (isReachable())
 extern "C" JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(JNIEnv *env, jclass clazz, jint id) {
     Q_UNUSED(env)
@@ -685,7 +689,9 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(J
         QCoreApplication::instance(),
         [id] {
             QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
-            QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+            QQuickItem *item = iface && iface->isValid() && isReachable(iface)
+                                   ? qobject_cast<QQuickItem *>(iface->object())
+                                   : nullptr;
             if (item && item->isVisible() && scrollItemIntoView(item))
                 QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                           "accessibilityTreeChanged", "()V");
@@ -1295,18 +1301,6 @@ static void scrollPage(jint objectId, bool forward) {
     }
 }
 
-// Runs a press or a scroll later on the Qt thread, as the press of a finger would
-static void performLater(jint objectId, const QString &actionName) {
-    QMetaObject::invokeMethod(
-        QCoreApplication::instance(),
-        [objectId, actionName] {
-            QAccessibleInterface *iface = interfaceFromId(objectId);
-            if (iface && iface->isValid())
-                performEffectiveAction(iface, actionName);
-        },
-        Qt::QueuedConnection);
-}
-
 // The functions Java calls, on the Android UI thread
 
 static jclass rectClass = nullptr;
@@ -1423,9 +1417,9 @@ static jboolean clickAction(JNIEnv *, jclass, jint objectId) {
     return kind != ClickKind::None;
 }
 
-// A value control steps its value later (performLater()); a page (pageFlickable()) that can move that way
-// is scrolled on the Qt thread right after the lookup, in the same call, so the page found is the one
-// scrolled
+// A value control is stepped, and a page (pageFlickable()) that can move that way is scrolled, on the Qt
+// thread right after the lookup, in the same call: the object found is the one moved, and no modal popup
+// can open between the check (isReachable()) and the step
 enum class ScrollKind { None, Action, Page };
 
 static jboolean scroll(jint objectId, const QString &actionName) {
@@ -1442,12 +1436,15 @@ static jboolean scroll(jint objectId, const QString &actionName) {
             const NodeData data = nodeData(objectId);
             return (forward ? data.pageForward : data.pageBackward) ? ScrollKind::Page : ScrollKind::None;
         },
-        [objectId, forward](ScrollKind found) {
-            if (found == ScrollKind::Page)
+        [objectId, actionName, forward](ScrollKind found) {
+            if (found == ScrollKind::Action) {
+                QAccessibleInterface *iface = interfaceFromId(objectId);
+                if (iface && iface->isValid())
+                    performEffectiveAction(iface, actionName);
+            } else if (found == ScrollKind::Page) {
                 scrollPage(objectId, forward);
+            }
         });
-    if (kind == ScrollKind::Action)
-        performLater(objectId, actionName);
     return kind != ScrollKind::None;
 }
 
