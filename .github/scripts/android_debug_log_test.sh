@@ -23,27 +23,34 @@ cleanup() {
     rm -rf "$work"
 }
 trap cleanup EXIT
+# Set up a completely new install for EACH case. Force-stop alone leaves a
+# permission/Health Connect activity above QZ in the old task on API 31/36.
+# A cold install also prevents settings cached by the first process from
+# affecting the second case. -g grants declared runtime permissions up front.
 adb uninstall "$pkg" >/dev/null 2>&1 || true
-adb install --no-streaming "$1"
-adb shell appops set "$pkg" MANAGE_EXTERNAL_STORAGE allow
-for permission in BLUETOOTH_SCAN BLUETOOTH_CONNECT BLUETOOTH_ADVERTISE; do
-    adb shell pm grant "$pkg" "android.permission.$permission" || true
-done
-adb shell cmd location set-location-enabled true || true
-adb shell "run-as $pkg mkdir -p 'files/.config/Roberto Viola'"
 list_logs > "$work/before"
-set_logging() {
-    adb shell am force-stop "$pkg"
-    printf '[General]\nlog_debug=%s\nlog_debug_first_setup=false\nandroid_documents_folder=true\nskipLocationServicesDialog=true\n' "$1" > "$work/qz.conf"
+install_case() {
+    adb shell input keyevent KEYCODE_HOME
+    adb install -g --no-streaming "$1"
+    adb shell appops set "$pkg" MANAGE_EXTERNAL_STORAGE allow
+    adb shell cmd location set-location-enabled true || true
+    adb shell "run-as $pkg mkdir -p 'files/.config/Roberto Viola'"
+    printf '[General]\nlog_debug=%s\nlog_debug_first_setup=false\nandroid_documents_folder=true\nskipLocationServicesDialog=true\n' "$2" > "$work/qz.conf"
     adb push "$work/qz.conf" /data/local/tmp/qz-debug-log-test.conf
     adb shell "run-as $pkg cp /data/local/tmp/qz-debug-log-test.conf '$config'"
+    # Verify the exact settings before starting the process.
+    adb shell "run-as $pkg cat '$config'" | tr -d '\r' > "$evidence/settings-$2.txt"
+    grep -Fxq "log_debug=$2" "$evidence/settings-$2.txt"
+    grep -Fxq 'log_debug_first_setup=false' "$evidence/settings-$2.txt"
 }
-set_logging false
+install_case "$1" false
 sh .github/scripts/android_app_start_test.sh
 list_logs > "$work/off"
 test -z "$(comm -13 "$work/before" "$work/off")" || { echo "Debug file created with explicit logging off"; exit 1; }
 echo "PASS: explicit debug logging off" | tee "$evidence/result.txt"
-set_logging true
+adb shell am force-stop "$pkg"
+adb uninstall "$pkg"
+install_case "$1" true
 sh .github/scripts/android_app_start_test.sh
 # The worker writes asynchronously; allow a short bounded wait for the real file.
 for attempt in $(seq 1 15); do
