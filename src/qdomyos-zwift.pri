@@ -640,6 +640,7 @@ devices/fitplusbike/fitplusbike.h \
 devices/fitplusrower/fitplusrower.h \
 devices/fitshowrower/fitshowrower.h \
 devices/ftmsrower/ftmsrower.h \
+devices/ftmsrower/ftmsstrokelength.h \
 homefitnessbuddy.h \
 devices/horizongr7bike/horizongr7bike.h \
 devices/iconceptbike/iconceptbike.h \
