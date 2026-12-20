@@ -13,7 +13,7 @@ class TreadmillInclinationOverrideTest : public testing::Test {
             Inclination = treadmillInclinationOverrideForRawFeedback(rawValue);
             return Inclination.value();
         }
-        double rawInclinationValue() const { return rawInclination.value(); }
+        double rawInclinationValue() { return rawInclination.value(); }
     };
 
     TestSettings testSettings{QStringLiteral("qz-treadmill-inclination-test"),
