@@ -80,7 +80,7 @@ TEST(KickrFastGradePolicy, DeadbandIsCumulativeAndNeverHidesGearChange) {
     EXPECT_EQ(Policy::Send, policy.decide(300, 1.01, 1, false).action);
 }
 
-TEST(KickrFastGradePolicy, ShiftFeedbackIsOptionalAndRestoresWithoutAck) {
+TEST(KickrFastGradePolicy, ShiftFeedbackRestores350msAfterMatchingAck) {
     Policy policy;
     auto first = policy.decide(0, 1, 0, true);
     EXPECT_FALSE(first.pulse);
@@ -91,14 +91,36 @@ TEST(KickrFastGradePolicy, ShiftFeedbackIsOptionalAndRestoresWithoutAck) {
     EXPECT_NEAR(2.35, up.grade, 1e-9);
     policy.sent(250, 1, 1, true, 2);
     EXPECT_TRUE(policy.hasPulse());
-    EXPECT_EQ(Policy::Wait, policy.decide(599, 1.1, 1, true).action);
-    const auto restore = policy.decide(600, 1.1, 1, true);
+    EXPECT_TRUE(policy.acknowledged(350, 1));
+    EXPECT_FALSE(policy.acknowledged(400, 999));
+    EXPECT_EQ(650, policy.decide(600, 1.1, 1, true).delayMs);
+    EXPECT_TRUE(policy.acknowledged(650, 2));
+    EXPECT_EQ(1, policy.decide(999, 1.1, 1, true).delayMs);
+    const auto restore = policy.decide(1000, 1.1, 1, true);
     EXPECT_EQ(Policy::Send, restore.action);
     EXPECT_FALSE(restore.pulse);
     EXPECT_NEAR(2.1, restore.grade, 1e-9);
-    policy.sent(600, 1.1, 1, false, 3);
+    policy.sent(1000, 1.1, 1, false, 3);
     EXPECT_FALSE(policy.hasPulse());
-    EXPECT_EQ(Policy::Skip, policy.decide(900, 1.1, 1, true).action);
+    EXPECT_EQ(Policy::Skip, policy.decide(1300, 1.1, 1, true).action);
+}
+
+TEST(KickrFastGradePolicy, MissingOrLatePulseAckCannotExtendRestoreDeadline) {
+    for (bool lateAck : {false, true}) {
+        Policy policy;
+        send(policy, 0, 0, 0, true, 1);
+        send(policy, 250, 0, 1, true, 2);
+        if (lateAck) {
+            EXPECT_TRUE(policy.acknowledged(1150, 2));
+        }
+        const auto waiting = policy.decide(1249, 0.02, 1, true);
+        EXPECT_EQ(Policy::Wait, waiting.action);
+        EXPECT_EQ(1, waiting.delayMs);
+        const auto restore = policy.decide(1250, 0.02, 1, true);
+        EXPECT_EQ(Policy::Send, restore.action);
+        EXPECT_FALSE(restore.pulse);
+        EXPECT_NEAR(1.02, restore.grade, 1e-9);
+    }
 }
 
 TEST(KickrFastGradePolicy, RapidOppositeShiftReplacesPulseAndUsesLatestTerrain) {
@@ -111,11 +133,25 @@ TEST(KickrFastGradePolicy, RapidOppositeShiftReplacesPulseAndUsesLatestTerrain) 
     EXPECT_TRUE(down.pulse);
     EXPECT_NEAR(-0.25, down.grade, 1e-9);
     policy.sent(500, 0.1, 0, true, 3);
-    EXPECT_EQ(Policy::Wait, policy.decide(849, 0.2, 0, true).action);
-    auto restore = policy.decide(850, 0.2, 0, true);
+    EXPECT_TRUE(policy.acknowledged(550, 2));
+    EXPECT_EQ(600, policy.decide(900, 0.2, 0, true).delayMs);
+    EXPECT_TRUE(policy.acknowledged(920, 3));
+    EXPECT_EQ(Policy::Wait, policy.decide(1269, 0.2, 0, true).action);
+    auto restore = policy.decide(1270, 0.2, 0, true);
     EXPECT_EQ(Policy::Send, restore.action);
     EXPECT_NEAR(0.2, restore.grade, 1e-9);
     EXPECT_FALSE(restore.pulse);
+}
+
+TEST(KickrFastGradePolicy, EarlierReplyWithSameGradeDoesNotAcknowledgePulse) {
+    Policy policy;
+    send(policy, 0, 0, 0, true, 7);
+    send(policy, 250, -1.35, 1, true, 7);
+    EXPECT_TRUE(policy.acknowledged(400, 7));
+    EXPECT_EQ(500, policy.decide(750, -1.35, 1, true).delayMs);
+    EXPECT_TRUE(policy.acknowledged(800, 7));
+    EXPECT_EQ(Policy::Wait, policy.decide(1149, -1.35, 1, true).action);
+    EXPECT_EQ(Policy::Send, policy.decide(1150, -1.35, 1, true).action);
 }
 
 TEST(KickrFastGradePolicy, ModeChangeCancelsFeedbackAndReconnectResetsPacing) {

@@ -34,8 +34,8 @@ public:
         if (restoring)
             wait = std::max(wait, pulseEnd - now);
         // A delayed device reply is a hint that another terrain update could
-        // backlog the trainer. Allow a bounded fallback even if an ACK is lost;
-        // urgent shifts and pulse restoration never wait for a proprietary ACK.
+        // backlog the trainer. Shifts bypass this wait, and pulse restoration
+        // has its own deadline based on the pulse's reply.
         if (!shift && !restoring && !pending.empty())
             wait = std::max(wait, lastSend + 1000 - now);
         if (wait > 0)
@@ -55,7 +55,7 @@ public:
         sentBefore = true;
         lastSend = now;
         pulsePending = pulse;
-        pulseEnd = pulse ? now + 350 : 0;
+        pulseEnd = pulse ? now + pulseTimeoutMs : 0;
         expireReplies(now);
         // At most eight observations even if a trainer stops returning ACKs.
         if (pending.size() >= 8)
@@ -67,6 +67,11 @@ public:
         expireReplies(now);
         for (auto it = pending.begin(); it != pending.end(); ++it) {
             if (it->grade == encodedGrade) {
+                if (pulsePending && it->sentAt == lastSend) {
+                    // Give the acknowledged pulse time to be felt, bounded by
+                    // the original deadline if the trainer replies slowly.
+                    pulseEnd = std::min(pulseEnd, now + pulseHoldMs);
+                }
                 pending.erase(it);
                 return true;
             }
@@ -91,6 +96,9 @@ public:
     }
 
 private:
+    static constexpr Time pulseHoldMs = 350;
+    static constexpr Time pulseTimeoutMs = 1000;
+
     struct PendingReply {
         std::uint16_t grade;
         Time sentAt;
