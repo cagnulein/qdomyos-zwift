@@ -19,7 +19,8 @@ mkdir -p "$WORK/classes" "$WORK/dex"
 cleanup() {
   local rc=$?
   set +e
-  timeout 20 adb -s "$SERVER" shell "run-as $PKG find files -name '*.log' -type f -exec cat {} \\;" > "$WORK/qz-debug.txt" 2>&1
+  # QZ stores its debug log outside the private settings directory.
+  timeout 20 adb -s "$SERVER" shell "find /sdcard/Android/data/$PKG/files /sdcard/Documents/QZ -maxdepth 1 -name 'debug-*.log' -type f -exec cat {} \\;" > "$WORK/qz-debug.txt" 2>&1
   timeout 10 adb -s "$SERVER" shell "run-as $PKG cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'" > "$WORK/qz-settings.txt" 2>&1
   timeout 10 adb -s "$SERVER" shell dumpsys activity activities > "$WORK/qz-activity.txt" 2>&1
   for serial in "$SERVER" "$CLIENT"; do
@@ -33,6 +34,7 @@ cleanup() {
 }
 trap cleanup EXIT
 test -f "$APK"
+python3 .github/scripts/test_android_lan_beacon_loss.py
 "$SDK/emulator/emulator" -version 2>&1 | tee "$WORK/emulator-version.txt"
 # Fail explicitly on an old emulator instead of treating isolated networking as a QZ regression.
 python3 - "$WORK/emulator-version.txt" <<'PY'
@@ -269,12 +271,38 @@ adb -s "$SERVER" shell "run-as $PKG mkdir -p 'files/.config/Roberto Viola'"
 adb -s "$SERVER" shell "run-as $PKG cp /data/local/tmp/qz-mdns.conf 'files/.config/Roberto Viola/qDomyos-Zwift.conf'"
 adb -s "$SERVER" shell am start -n "$PKG/$PKG.CustomQtActivity"
 probe() {
-  local phase="$1" ip="$2"
-  timeout 260 adb -s "$CLIENT" shell am instrument -w -e serverIp "$ip" "$PROBE/.LanProbe" | tee "$WORK/$phase.txt"
-  grep -Fq 'QZ_LAN_PASS:' "$WORK/$phase.txt"
+  local phase="$1" ip="$2" serial
+  for serial in "$SERVER" "$CLIENT"; do
+    adb -s "$serial" shell log -t QzLanPhase "QZ_LAN_PHASE $phase"
+  done
+  if ! timeout 260 adb -s "$CLIENT" shell am instrument -w -e serverIp "$ip" "$PROBE/.LanProbe" | tee "$WORK/$phase.txt"; then
+    return 1
+  fi
+  grep -Fq 'QZ_LAN_PASS:' "$WORK/$phase.txt" || return 1
   if grep -Fq 'QZ_LAN_FAIL:' "$WORK/$phase.txt"; then return 1; fi
 }
-probe initial "$SERVER_IP"
+if ! probe initial "$SERVER_IP"; then
+  # The shared virtual AP can lose beacons during startup. Android then destroys
+  # established TCP sockets, while the other guest waits on a stale connection.
+  # Recover once ONLY for a read timeout with ordered, phase-local Wi-Fi evidence.
+  # A protocol failure, missing evidence, or failed retry remains a hard failure.
+  for serial in "$SERVER" "$CLIENT"; do
+    timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-initial-failure.txt"
+  done
+  if ! grep -Fq 'java.net.SocketTimeoutException: Read timed out' "$WORK/initial.txt" ||
+     ! python3 .github/scripts/android_lan_beacon_loss.py "QZ_LAN_PHASE initial" \
+         "$WORK/$SERVER-initial-failure.txt" "$WORK/$CLIENT-initial-failure.txt"; then
+    exit 1
+  fi
+  echo "INFRASTRUCTURE: initial read timed out after virtual Wi-Fi beacon loss; one recovery attempt"
+  SERVER_IP=$(wait_wifi "$SERVER")
+  CLIENT_IP=$(wait_wifi "$CLIENT")
+  wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" initial-recovery
+  wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial-recovery
+  native_preflight initial-recovery
+  probe initial-retry "$SERVER_IP"
+  cp "$WORK/initial-retry.txt" "$WORK/initial.txt"
+fi
 # Use exactly the discovered ports, not hardcoded ones, on the same Android device.
 read -r WS_PORT DC_PORT < <(awk '$1=="QZ_PORTS" {print $2,$3;exit}' "$WORK/initial.txt")
 timeout 100 adb -s "$SERVER" shell am instrument -w -e mode loopback -e wsPort "$WS_PORT" -e dcPort "$DC_PORT" "$PROBE/.LanProbe" | tee "$WORK/loopback.txt"
