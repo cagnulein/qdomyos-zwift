@@ -25,6 +25,7 @@
 - A stale or different **Manual Device** selection can conflict with the accessory selection and is easy to miss when only the normal sensor page is checked.
 - Verifying that the sensor works directly in another app separates a basic sensor/Bluetooth problem from a QZ device-selection or startup problem.
 - A reviewed BKOOL Air test showed live watts but zero speed/distance and no cadence notifications; a selected separate cadence sensor was absent from the log. A source-selection and wake-up comparison was requested, not yet confirmed. A MYX bike report similarly showed missing tiles after removing the cadence source; the actual saved power-sensor selection remained to be verified. Enabling a role flag does not establish that its source is connected.
+- A follow-up BKOOL Air test confirmed live watts, cadence, calculated speed and accumulating distance with the trainer selected as the primary power source and the separate cadence accessory retained. This confirms measurement and recording, not physical resistance control. In a separate power-source selection test, watts returned after selecting the actual Power Sensor device, but speed remained zero; verify speed source separately before assuming all metrics are recovered.
 
 
 ## Cadence intermittently drops to zero while power keeps updating
@@ -107,6 +108,7 @@
 - For a Garmin watch paired to QZ as a Cycling Power sensor, verify the Garmin Bluetooth and Bike Power Sensor options where applicable. If power works but cadence does not, disconnect the watch from that sensor temporarily and use a separate BLE scanner to subscribe to Cycling Power Measurement (`0x2A63`, service `0x1818`). Capture the measurement flags, crank revolution count and event time at two comfortable cadences and at rest; include Cycling Power Feature (`0x2A65`) if available. Disconnect the scanner before restoring the watch pairing.
 
 - For Garmin running activities receiving QZ treadmill speed/distance over **ANT+ SDM/footpod**, distinguish cadence available in QZ from cadence the watch is expected to measure itself. Record watch model/firmware, activity profile, paired footpod and any sensor-source settings. If a candidate speed-only transmission is supplied, compare that mode with the normal footpod mode using the original watch FIT and QZ log from the same short test; record pace and cadence independently.
+- For a watch receiving virtual running speed/cadence, check whether QZ itself measures cadence or derives it from treadmill speed. At a comfortable fixed speed, compare QZ and watch cadence as the naturally observed step rate changes; do not infer a receiver fault from cadence that is already constant at the source. Record whether the watch can independently select its own cadence while retaining external speed/distance. A COROS report confirmed speed/distance but described a fixed received cadence; independent wrist-cadence selection was not established.
 
 ### Why it matters
 

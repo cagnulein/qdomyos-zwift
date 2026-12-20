@@ -78,6 +78,7 @@
 - Provide two separately labeled short QZ debug logs: a **free ride** with a few safe, manually selected resistance levels and steady cadence, followed by a **modest target-power workout** without clearing the calibration in between. Note resistance, cadence, and watts at each step, plus the QZ settings controlling the allowed resistance range.
 - If QZ power drops to zero or shows implausible spikes at low resistance, record which level and cadence produce those readings. Keep the raw log rather than relying on the filtered Power tile.
 - Compare the console-only physical effort with QZ commanding a similar resistance. A photo of the console showing resistance, cadence, and watts is helpful only if the machine can display those values while not connected to QZ.
+- On an incline-capable bike, also record the physical and reported incline immediately before the failing ERG transition. If support is testing a calibration-based adjustment that requires level incline, compare the same modest workout at the supported level condition while preserving cadence, calibration and native workout state. A reviewed experimental build failed to reach its target at +1% incline, where its faster calibration path was not enabled; the requested 0% retest was still pending.
 
 ### Why it matters
 

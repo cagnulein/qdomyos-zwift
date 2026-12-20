@@ -189,7 +189,7 @@
 - QZ session state, device feedback, motor response and accumulated workout data are distinct. A successful command write or periodic status request is not proof of a physical stop.
 - A reviewed FitShow case was diagnosed by comparing complete native-app and QZ traces rather than isolated command bytes; all four scenarios were subsequently confirmed with a test build. Recording the actual belt response and preserved totals was essential to checking the fix.
 - A follow-up XML workout test explicitly confirmed physical stopping after enabling the program-end stop option. This is distinct from merely setting a zero-speed row, and does not establish that manual Pause/Stop works on every machine.
-- In a Vitalwalk Apollo 11 Max (TM11GY) report, FTMS Pause was acknowledged and the QZ timer paused, but nonzero speed persisted for about 17 seconds and the owner confirmed the belt really kept moving. The original remote paused the belt, and QZ Start restarted it. An experimental model-specific alternative Stop request while keeping the QZ session paused was prepared; physical stopping and subsequent resume without losing workout totals were not yet verified.
+- In a Vitalwalk Apollo 11 Max (TM11GY) report, FTMS Pause was acknowledged and the QZ timer paused, but nonzero speed persisted for about 17 seconds and the owner confirmed the belt really kept moving. The original remote paused the belt, and QZ Start restarted it. A follow-up test of the model-specific alternative confirmed that the belt decelerated to zero after Pause while QZ used the alternate Stop request, and Start restarted the belt. The same test revealed that a structured workout resumed at the machine's initial speed rather than the active row's target. The candidate speed-replay correction still required hardware validation; also verify preserved session totals independently.
 
 
 ## Speed updates only when a treadmill console button is pressed, then returns to zero
@@ -210,3 +210,19 @@
 
 - Correct speed immediately after a console adjustment does not establish correct handling of later status packets. A frozen display, a zero-speed overwrite and a real belt stop are different observations.
 - A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A follow-up hardware test confirmed that the corrected build retained speed during movement and reported zero at physical Stop. The entire console display also blanked when the official Echelon app connected, while the physical buttons remained functional. For that model and setup, the display behavior was not specific to QZ; do not assume the same behavior is normal on other consoles.
+
+## Incline increases with distance on a manually inclined treadmill
+
+### Provide first
+
+- Exact model and profile, QZ build, whether the deck has a motorized incline or only a manual adjustment, and whether the physical deck moves when the QZ incline value changes.
+- Compare the QZ incline and distance at the beginning and end of a short steady walk with the same physical deck position; report whether speed remains plausible.
+
+### If still unclear
+
+- Provide a short debug log from startup through steady motion. Compare the model's actual reported fields with the decoded incline and distance; do not recalibrate a gain to compensate for a counter mistaken for incline.
+- For a supported manual-incline test build, record the entered incline before and after a short session and the unchanged physical deck position. Verify recorded elevation separately. Adjust the physical deck only while the treadmill is safely stopped, following its manual.
+
+### Why it matters
+
+- A reviewed ProForm 105 CST case identified a distance-like value decoded as incline. The owner confirmed the deck is manually adjusted and a TestFlight build held the manually entered incline while still displaying speed. That confirms the tested recording input, not motorized control or automatic measurement of the actual deck angle.

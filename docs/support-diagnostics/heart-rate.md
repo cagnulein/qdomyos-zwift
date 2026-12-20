@@ -16,6 +16,7 @@
 - If QZ is expected to connect directly to the sensor, confirm that the sensor is advertising and is not already occupied by another device or app.
 - Provide screenshots of the relevant QZ Heart Rate Options.
 - Enable QZ Debug Log, reproduce a short session while wearing/using the intended HR source, then provide the generated log and say what HR value/source you expected QZ to use.
+- If machine grip HR is visible in decoded telemetry but a user reports zero HR, establish whether the zero is in the QZ Heart Rate tile or only in the receiving app. Inspect the complete log across grip acquisition and release, and compare the other metrics rather than interpreting an unrelated relay message as a telemetry freeze. A decoded HR value alone does not establish which source won selection or what was transmitted.
 
 ### Why it matters
 
@@ -140,12 +141,14 @@
 - If using QZ Garmin Companion, confirm the companion app is open on the watch, QZ's companion option is enabled, and **Heart Rate Belt Name** is disabled; note whether opening the watch app alone changes the phone's HR tile. Report whether Garmin Connect on the phone recognizes the watch.
 - If HR still stays at zero, send screenshots of the relevant QZ settings and a short QZ debug log covering watch-app startup and a live HR reading. Include the build source if a beta was recently installed.
 - If the same Garmin Companion watch sends HR to one phone but not another, confirm the watch is currently connected in Garmin Connect on the intended phone, not merely listed. Temporarily disconnect the competing phone's Bluetooth without deleting saved pairings, then compare the affected QZ profile's Companion and HR-source settings. Capture the phone log while opening the watch app only if the problem persists; a working strap-to-watch path does not prove delivery to both phones.
+- On Android, if Garmin Companion is connected and the log shows incoming Garmin messages for the registered watch but no QZ application-message callback, record the SDK version, phone/OS and actual callback count. For support-provided diagnostic builds, compare the native watch object registration and the legacy device-ID compatibility path with the same watch and profile. Preserve a previously working phone as a comparison if available; do not infer a delivery fix from SDK version alone.
 
 ### Why it matters
 
 - **ANT+ broadcasting is not Bluetooth advertising.** A Garmin watch can show HR locally while remaining absent from QZ's Bluetooth belt list. A confirmed vívoactive 4 case used the companion path rather than direct Bluetooth HR broadcasting.
 - The watch app, QZ's selected input path, and machine-provided HR can conflict independently. One confirmed test began showing HR when the companion was opened, but a concurrent QZ beta update means the precise cause was not isolated.
 - See the [heart-rate FAQ](../faq/heart-rate.md) for setup guidance; this entry is about selecting the evidence needed to identify the correct input path.
+- A reviewed Forerunner 935/Android test received Garmin messages but delivered no callbacks to QZ. The diagnostic log showed successful callbacks after using the native watch object rather than the older device-ID conversion; the user confirmed live HR again in a subsequent cleaned-up test build. Compatibility of the retained legacy path on the other phone was not retested in that report.
 
 ## The HR sensor is discovered, but there is no active fitness machine
 
