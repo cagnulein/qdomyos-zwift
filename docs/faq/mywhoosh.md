@@ -136,3 +136,15 @@ MyWhoosh calculates virtual speed from the power it receives, the route gradient
 If the avatar is unusually slow, check **Watt Gain** and **Watt Offset** in QZ's advanced settings before changing speed settings. Unless you intentionally calibrated the power against a reference, use **Watt Gain = 1.0** and **Watt Offset = 0**. For example, a gain of 0.1 reduces the reported power to one tenth of its unscaled value (before offset). Keep any required bike-specific power calculation enabled.
 
 A Toputure TEB5 rider confirmed that the setup worked after receiving this correction together with the [separate GPX gearing advice](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). See [the Watt Gain explanation](zwift.md#why-did-zwift-become-slower-after-i-lowered-watt-gain-even-though-speed-gain-is-still-1) for the distinction between power calibration and measured speed, and [the Toputure setup](bike-troubleshooting.md#my-toputure-teb5-reports-unrealistically-high-watts-in-qz-or-mywhoosh-is-there-a-dedicated-power-formula) for the model-specific option.
+
+## MyWhoosh Running receives treadmill speed but does not control incline, or the grade is too low. What should I check?
+
+When QZ can already move the physical treadmill incline manually, check the running-device pairing and MyWhoosh's own gradient setting before modifying QZ's incline calibration.
+
+1. In QZ, leave **Enable Virtual Device** and **Virtual Device Bluetooth** on. Under **Treadmill Options**, turn **Treadmill as a Bike** off.
+2. If MyWhoosh connects QZ under **Cadence** instead of **Run Speed**, turn off **Garmin Bluetooth Sensor** under **Garmin Options**, restart QZ, and pair QZ in the **Run Speed** field of MyWhoosh Running. This changes the advertised device type; a Garmin running-sensor setup may need that option re-enabled when used separately.
+3. Confirm that QZ is recording a session and that speed updates in MyWhoosh.
+4. In MyWhoosh, set **Gradient** to **100%** if you want the full route gradient. A reduced gradient setting can reduce the grade sent to QZ even while speed works.
+5. Match QZ's **Inclination Step** to the physical treadmill's supported increment. Test a modest climb with the treadmill's stop control accessible.
+
+**Confirmed setup:** A Megagym Infinity Pro owner using QZ on a phone and MyWhoosh on a computer confirmed speed pairing under Run Speed after disabling Garmin Bluetooth Sensor, followed by automatic physical incline after setting MyWhoosh Gradient to 100%. The treadmill accepted whole-percentage incline increments with **Inclination Step = 1** and **Simulate Inclination with Speed** off. See the [whole-percent incline guidance](treadmill-troubleshooting.md). This confirms automatic incline on that setup, not automatic speed control by MyWhoosh or support for every treadmill or same-device setup.
