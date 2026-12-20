@@ -358,3 +358,37 @@ TEST_F(HorizonCountdown, FsP30KeepsOneShotFallbackOnlyAfterReachingTarget) {
     HorizonCountdownTestAccess::updateFs(d, 6000);
     EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
 }
+
+
+TEST_F(HorizonCountdown, TargetArrivingAfterStartStillWaitsAndInclineCannotRestartCountdown) {
+    horizontreadmill d(false, false);
+    d.start();
+    HorizonCountdownTestAccess::prepare(d, 1000, 3);
+    HorizonCountdownTestAccess::started(d, 1000, 3);
+    EXPECT_FALSE(HorizonCountdownTestAccess::preamble(d));
+    HorizonCountdownTestAccess::target(d, 2.0);
+    HorizonCountdownTestAccess::prepare(d, 3999, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    HorizonCountdownTestAccess::prepare(d, 4000, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), 2.0);
+}
+
+TEST_F(HorizonCountdown, ZeroSettingDoesNotQueueTm11gyResume) {
+    horizontreadmill d(false, false);
+    HorizonCountdownTestAccess::name(d, QStringLiteral("TM11GY"));
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 0);
+    d.queueProgramSpeedAfterStart(4.1);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    EXPECT_TRUE(HorizonCountdownTestAccess::preamble(d));
+}
+
+TEST_F(HorizonCountdown, FsP30NeverReachedTargetExpiresWithoutRetry) {
+    horizontreadmill d(false, false);
+    HorizonCountdownTestAccess::fs(d, 1000, 4.1, 1.0);
+    HorizonCountdownTestAccess::updateFs(d, 16001);
+    HorizonCountdownTestAccess::feedback(d, 4.1);
+    HorizonCountdownTestAccess::updateFs(d, 17000);
+    HorizonCountdownTestAccess::feedback(d, 1.0);
+    HorizonCountdownTestAccess::updateFs(d, 18000);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+}

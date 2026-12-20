@@ -1524,6 +1524,8 @@ bool horizontreadmill::checkIfForceSpeedNeeding(double requestSpeed) {
 
 // example frame: 55aa320003050400532c00150000
 bool horizontreadmill::domyosTcNeedsFtmsPreamble() {
+    if (startupWaiting || startupDue >= 0 || startupSpeedWrite)
+        return false; // Incline/target writes must not restart the physical countdown.
     QSettings settings;
     if (bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
         settings.value(QZSettings::treadmill_start_countdown, 0).toInt() > 0)
