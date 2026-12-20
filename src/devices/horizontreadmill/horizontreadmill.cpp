@@ -1,4 +1,5 @@
 #include "horizontreadmill.h"
+#include "paragonxtelemetry.h"
 #include "homeform.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "virtualdevices/virtualbike.h"
@@ -85,6 +86,38 @@ void horizontreadmill::waitForAPacket() {
     connect(this, &horizontreadmill::packetReceived, &loop, &QEventLoop::quit);
     timeout.singleShot(3000, &loop, SLOT(quit()));
     loop.exec();
+}
+
+ParagonXTelemetry::NotificationResult
+horizontreadmill::processParagonNotification(const QByteArray &newValue) {
+    // This is the real production notification path. Unit tests call it with
+    // captured BLE fragments and observe the driver's packetReceived signal.
+    auto result = paragonPacketAssembler.accept(
+        reinterpret_cast<const uint8_t *>(newValue.constData()),
+        static_cast<std::size_t>(newValue.size()), [this]() {
+            initPacketRecv = true;
+            emit packetReceived();
+        });
+    const auto &buffer = paragonPacketAssembler.frame();
+    lastPacketComplete = QByteArray(reinterpret_cast<const char *>(buffer.data()),
+                                    static_cast<int>(buffer.size()));
+    customRecv = paragonPacketAssembler.remaining();
+    if (result.recovered) {
+        qDebug() << "Paragon X: recovered truncated status frame at next BLE header";
+    }
+    if (result.completed) {
+        emit debug(QStringLiteral(" << FULL ") + " " + lastPacketComplete.toHex(' '));
+        qDebug() << "full custom packet received";
+    }
+    return result;
+}
+
+void horizontreadmill::applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics) {
+    // Preserve the raw speed for diagnostics while exposing a true zero to
+    // Zwift when the belt reports Pause/Stop (0x02/0x04).
+    paragonSessionState.observe(metrics.machineState);
+    parseSpeed(paragonSessionState.publishedSpeed(metrics.speedKmh));
+    parseInclination(treadmillInclinationOverride(metrics.inclinePercent));
 }
 
 void horizontreadmill::btinit() {
@@ -205,6 +238,15 @@ void horizontreadmill::btinit() {
             writeCharacteristic(gattCustomService, gattWriteCharCustomService, initData03_paragon,
                                 sizeof(initData03_paragon), QStringLiteral("init"), false, true);
 
+        } else if (HORIZON_T202_04) {
+            // the T202-04 never answers the profile upload below
+            horizonT20204SendFrame(0x01, 0x02, nullptr, 0, QStringLiteral("T202-04 info"));
+            waitForAPacket();
+            horizonT20204SendPendingAcks();
+
+            if(homeform::singleton()) {
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization completed!"));
+            }
         } else {
             writeCharacteristic(gattCustomService, gattWriteCharCustomService, initData01, sizeof(initData01),
                                 QStringLiteral("init"), false, true);
@@ -886,6 +928,13 @@ void horizontreadmill::btinit() {
         QThread::msleep(500);
     }
 
+    // RENPHO R-Q004: same unlock characteristic as the YPOO Mini Pro, code taken from the RENPHO Health app
+    if(RENPHO_RQ004 && gattWriteCharControlPointIdYpooMiniPro.isValid()) {
+        uint8_t write[] = {0x01, 0x00, 0x01, 0x02, 0x05, 0x03, 0x04, 0x06};
+        writeCharacteristic(gattFTMSService, gattWriteCharControlPointIdYpooMiniPro, write, sizeof(write), "renphoUnlock", false, false);
+        QThread::msleep(500);
+    }
+
     if (MERACH_TREADMILL && gattMerachUnlockService && gattWriteCharMerachUnlock.isValid() &&
         gattWriteCharMerachUnlock.uuid() == merachUnlockCharId) {
         uint8_t unlock[] = {0xaa, 0x01, 0x00, 0x01, 0x55};
@@ -950,6 +999,26 @@ void horizontreadmill::update() {
             settings.value(QZSettings::moovio_lynx_konect_2_0, QZSettings::default_moovio_lynx_konect_2_0).toBool();
         bool treadmill_direct_distance =
             settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
+        // Paragon X (not Omega Z): the console continues to report the last
+        // speed while paused. Hold outgoing virtual speed at zero immediately
+        // after a local Stop/Pause; do not let a Zwift grade or speed request
+        // move the belt until the user resumes.
+        const bool paragonOnly =
+            gattCustomService &&
+            settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() &&
+            !horizon_treadmill_omega_z;
+        if (paragonOnly) {
+            if (requestStop != -1) {
+                paragonSessionState.stopRequested();
+                Speed = 0;
+            } else if (requestStart != -1) {
+                paragonSessionState.startRequested();
+            }
+            if (paragonSessionState.commandsSuspended() && requestStart == -1) {
+                requestSpeed = -1;
+                requestInclination = -100;
+            }
+        }
         update_metrics(!powerReceivedFromPowerSensor, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
 
         if (firstDistanceCalculated) {
@@ -974,6 +1043,10 @@ void horizontreadmill::update() {
         if (sec1Update++ == (1000 / refresh->interval())) {
 
             sec1Update = 0;
+            if (HORIZON_T202_04 && gattCustomService && initDone) {
+                horizonT20204SendPendingAcks();
+                horizonT20204SendFrame(0x01, 0x12, nullptr, 0, QStringLiteral("T202-04 poll"));
+            }
             if(trx3500_treadmill) {
                 uint8_t write[] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
@@ -1014,8 +1087,13 @@ void horizontreadmill::update() {
             requestSpeed = -1;
         }
         if (requestInclination != -100) {
-            if (!adidas_treadmill && (!FS_TREADMILL || !areInclinationSettingsDefault())) {
-                requestInclination = treadmillInclinationOverrideReverse(requestInclination);
+            // The generic override table only covers 0..15%. Do not clamp ZIPRO Shred's
+            // higher FTMS grades through the reverse lookup.
+            const bool fit3000 = bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
+            if (!adidas_treadmill && (!FS_TREADMILL || !areInclinationSettingsDefault()) &&
+                !(zipro_shred_treadmill && requestInclination > 15.0)) {
+                requestInclination = treadmillInclinationOverrideReverse(requestInclination,
+                                                                          (ks_esp_treadmill || fit3000) ? maxInclination : 15.0);
             }
 
             // this treadmill doesn't send the incline, so i'm forcing it manually
@@ -1055,7 +1133,9 @@ void horizontreadmill::update() {
             }
             requestInclination = -100;
         }
-        if (requestStart != -1) {
+        // keep a start/stop requested while the T202-04 is connecting
+        const bool horizonT20204Waiting = HORIZON_T202_04 && !(gattCustomService && initDone);
+        if (requestStart != -1 && !horizonT20204Waiting) {
             emit debug(QStringLiteral("starting..."));
             if (lastSpeed == 0.0) {
 
@@ -1063,7 +1143,9 @@ void horizontreadmill::update() {
             }
             requestStart = -1;
             emit tapeStarted();
-            if (gattCustomService) {
+            if (gattCustomService && HORIZON_T202_04) {
+                horizonT20204Start();
+            } else if (gattCustomService) {
                 if (!horizon_paragon_x) {
                     if (horizon_treadmill_7_8) {
                         messageID++;
@@ -1120,6 +1202,8 @@ void horizontreadmill::update() {
                                         sizeof(initData03_paragon), QStringLiteral("starting"), false, true);
                 }
             } else if (gattFTMSService) {
+                if (domyos_tc_treadmill)
+                    domyos_tc_ftms_control_requested = true;
                 uint8_t write[] = {FTMS_REQUEST_CONTROL};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "requestControl", false, false);
@@ -1130,10 +1214,13 @@ void horizontreadmill::update() {
             horizonPaused = false;
             lastStart = QDateTime::currentMSecsSinceEpoch();
         }
-        if (requestStop != -1) {
+        if (requestStop != -1 && !horizonT20204Waiting) {
             emit debug(QStringLiteral("stopping..."));
 
-            if (gattCustomService) {
+            if (gattCustomService && HORIZON_T202_04) {
+                horizonT20204Stop(requestPause != -1);
+                requestPause = -1;
+            } else if (gattCustomService) {
                 if (!horizon_paragon_x) {
                     /*if (horizon_treadmill_7_8)*/ {
                         // stop
@@ -1186,6 +1273,8 @@ void horizontreadmill::update() {
                     }
                 }
             } else if (gattFTMSService) {
+                if (domyos_tc_treadmill)
+                    domyos_tc_ftms_control_requested = false;
                 if (requestPause == -1) {
                     uint8_t writeS[] = {FTMS_STOP_PAUSE, 0x01};
 
@@ -1242,7 +1331,15 @@ bool horizontreadmill::checkIfForceSpeedNeeding(double requestSpeed) {
 }
 
 // example frame: 55aa320003050400532c00150000
+bool horizontreadmill::domyosTcNeedsFtmsPreamble() {
+    return !domyos_tc_treadmill || !domyos_tc_ftms_control_requested || rawSpeed.value() == 0.0;
+}
+
 void horizontreadmill::forceSpeed(double requestSpeed) {
+    if (gattCustomService && HORIZON_T202_04) {
+        horizonT20204ForceSpeed(requestSpeed);
+        return;
+    }
     QSettings settings;
     const double miles_conversion = 0.621371;
     bool horizon_treadmill_omega_z =
@@ -1299,7 +1396,9 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL) {
+        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+            if (domyos_tc_treadmill)
+                domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
@@ -1334,6 +1433,10 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
 
 // example frame: 55aa3800030603005d0b0a0000
 void horizontreadmill::forceIncline(double requestIncline) {
+    if (gattCustomService && HORIZON_T202_04) {
+        horizonT20204ForceIncline(requestIncline);
+        return;
+    }
     QSettings settings;
     bool horizon_treadmill_omega_z =
         settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
@@ -1382,7 +1485,9 @@ void horizontreadmill::forceIncline(double requestIncline) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL) {
+        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+            if (domyos_tc_treadmill)
+                domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
@@ -1609,10 +1714,13 @@ void horizontreadmill::setDirectDistance(double treadmillDistance, bool incremen
 
 void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                              const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     bool distanceEval = false;
     bool cadenceAvailable = false;
     QSettings settings;
@@ -1631,24 +1739,76 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     QDateTime now = QDateTime::currentDateTime();
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
 
-    emit debug(QStringLiteral(" << ") + characteristic.uuid().toString() + " " + QString::number(newValue.length()) +
+    emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0xFFF4)) {
-        if (newValue.at(0) == 0x55 && newValue.length() > 7) {
-            lastPacketComplete.clear();
-            customRecv = (((uint16_t)((uint8_t)newValue.at(7)) << 8) | (uint16_t)((uint8_t)newValue.at(6))) + 10;
-            qDebug() << "new custom packet received. Len expected: " << customRecv;
+    // Run BT-* treadmills report physical console actions through the FTMS
+    // Fitness Machine Status characteristic. These existing treadmill signals
+    // are connected to HomeForm's Start/Pause/StopFromDevice slots.
+    if (run_bt_treadmill && uuid == QBluetoothUuid((quint16)0x2ADA)) {
+        if (newValue.size() == 1 && (uint8_t)newValue.at(0) == 0x04) {
+            // A genuine FTMS Start/Resume supersedes the one-time speed fallback.
+            runBtInitialStartPending = false;
+            if (isPaused()) {
+                emit debug(QStringLiteral("RUN BT- FTMS physical Start/Resume"));
+                emit buttonHWStart();
+            }
+        } else if (newValue.size() == 2 && (uint8_t)newValue.at(0) == 0x02) {
+            // Fitness Machine Stopped or Paused by User.
+            if ((uint8_t)newValue.at(1) == 0x01) {
+                // Do not start another session from speed after a definitive Stop.
+                runBtInitialStartPending = false;
+                emit debug(QStringLiteral("RUN BT- FTMS physical Stop"));
+                emit buttonHWStop();
+            } else if ((uint8_t)newValue.at(1) == 0x02) {
+                // Subsequent resumes must use the explicit FTMS 0x04 event.
+                runBtInitialStartPending = false;
+                if (!isPaused()) {
+                    emit debug(QStringLiteral("RUN BT- FTMS physical Pause"));
+                    emit buttonHWPause();
+                }
+            }
         }
+    }
 
-        lastPacketComplete.append(newValue);
-        customRecv -= newValue.length();
-        if (customRecv <= 0) {
-            emit debug(QStringLiteral(" << FULL ") + " " + lastPacketComplete.toHex(' '));
-            qDebug() << "full custom packet received";
-            initPacketRecv = true;
-            customRecv = 0;
-            emit packetReceived();
+    const bool paragonOnly =
+        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() &&
+        !settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+    ParagonXTelemetry::NotificationResult paragonNotification{};
+    bool horizonT20204FrameComplete = false;
+    if (uuid == QBluetoothUuid((quint16)0xFFF4)) {
+        if (paragonOnly) {
+            paragonNotification = processParagonNotification(newValue);
+        } else {
+            // Keep the original frame assembly and completion signals for
+            // other Horizon models completely unchanged.
+            if (newValue.at(0) == 0x55 && newValue.length() > 7) {
+                lastPacketComplete.clear();
+                customRecv = (((uint16_t)((uint8_t)newValue.at(7)) << 8) |
+                              (uint16_t)((uint8_t)newValue.at(6))) + 10;
+                qDebug() << "new custom packet received. Len expected: " << customRecv;
+            }
+
+            lastPacketComplete.append(newValue);
+            customRecv -= newValue.length();
+            if (customRecv <= 0) {
+                emit debug(QStringLiteral(" << FULL ") + " " + lastPacketComplete.toHex(' '));
+                qDebug() << "full custom packet received";
+                initPacketRecv = true;
+                customRecv = 0;
+                if (HORIZON_T202_04 && lastPacketComplete.length() >= 10) {
+                    horizonT20204FrameComplete = true;
+                    const uint8_t type = (uint8_t)lastPacketComplete.at(4);
+                    const uint8_t cmd = (uint8_t)lastPacketComplete.at(5);
+                    // the console resends its messages and holds back the next ones until they are acknowledged
+                    const uint16_t ack = (uint16_t)((type << 8) | cmd);
+                    if ((type == 0x01 || type == 0x02) && cmd != 0x00 && cmd != 0x12 &&
+                        !horizonT20204PendingAcks.contains(ack)) {
+                        horizonT20204PendingAcks.append(ack);
+                    }
+                }
+                emit packetReceived();
+            }
         }
     }
 
@@ -1660,15 +1820,65 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         return;
     }
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0xFFF4) && lastPacketComplete.length() > 70 &&
-        lastPacketComplete.at(0) == 0x55 && lastPacketComplete.at(5) == 0x17) {
-        parseSpeed((((double)(((uint16_t)((uint8_t)lastPacketComplete.at(25)) << 8) |
-                           (uint16_t)((uint8_t)lastPacketComplete.at(24)))) /
-                 100.0) *
-                1.60934); // miles/h
+    if (horizonT20204FrameComplete && lastPacketComplete.length() >= 10 + 0x37 &&
+        (uint8_t)lastPacketComplete.at(4) == 0x01 && (uint8_t)lastPacketComplete.at(5) == 0x12) {
+        // workout data: state - 7 at 0x25 (0..2 while the belt runs), mph * 1000 at 0x33, incline * 10 at 0x35
+        const char *data = lastPacketComplete.constData() + 10;
+        const uint8_t state = (uint8_t)data[0x25];
+        const bool running = state <= 2;
+        const uint16_t rawSpeed = (uint16_t)((uint8_t)data[0x33] | ((uint8_t)data[0x34] << 8));
+        const uint16_t rawIncline = (uint16_t)((uint8_t)data[0x35] | ((uint8_t)data[0x36] << 8));
+        if (running) {
+            horizonT20204LearnUnits(rawSpeed);
+        }
+        double speed = rawSpeed / 1000.0 * 1.609344;
+        if (horizonT20204Metric == 1) {
+            speed = qRound(speed * 10.0) / 10.0; // 0.1 km/h steps, 1.0 km/h reads 0.9978
+        }
+        // the console reports the program speed while the belt is stopped
+        parseSpeed(running ? speed : 0.0);
+        emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()) +
+                   QStringLiteral(" state: ") + QString::number(state));
+        parseInclination(treadmillInclinationOverride((double)rawIncline / 10.0));
+        emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
+        const double elapsedMs = lastRefreshCharacteristicChanged.msecsTo(now);
+        if (firstDistanceCalculated && watts(weight))
+            KCal += ((0.048 * watts(weight) + 1.19) * weight * 3.5 / 200.0) / (60000.0 / elapsedMs);
+        if (firstDistanceCalculated && !treadmill_direct_distance)
+            Distance += Speed.value() / 3600000.0 * elapsedMs;
+        emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
+        distanceEval = true;
+    } else if (uuid == QBluetoothUuid((quint16)0xFFF4) &&
+        ((paragonOnly && (paragonNotification.recovered ||
+                         (paragonNotification.completed && lastPacketComplete.size() > 70 &&
+                          lastPacketComplete.at(0) == 0x55 && lastPacketComplete.at(5) == 0x17))) ||
+         (!paragonOnly && lastPacketComplete.length() > 70 &&
+          lastPacketComplete.at(0) == 0x55 && lastPacketComplete.at(5) == 0x17))) {
+        ParagonXTelemetry::Metrics metrics{};
+        const bool decoded =
+            paragonOnly &&
+            (paragonNotification.recovered
+                 ? (metrics = paragonNotification.recoveredMetrics, true)
+                 : ParagonXTelemetry::decode(
+                       reinterpret_cast<const uint8_t *>(lastPacketComplete.constData()),
+                       static_cast<std::size_t>(lastPacketComplete.size()), false, metrics));
+        if (decoded) {
+            applyParagonTelemetry(metrics);
+        } else {
+            // Retain the preexisting complete-frame parsing for every other
+            // Horizon model (and any Paragon frame of an older format).
+            double speedKmh = (((double)(((uint16_t)((uint8_t)lastPacketComplete.at(25)) << 8) |
+                                           (uint16_t)((uint8_t)lastPacketComplete.at(24)))) /
+                                100.0) * 1.60934;
+            if (paragonOnly) {
+                paragonSessionState.observe(static_cast<uint8_t>(lastPacketComplete.at(14)));
+                speedKmh = paragonSessionState.publishedSpeed(speedKmh);
+            }
+            parseSpeed(speedKmh);
+            parseInclination(treadmillInclinationOverride((double)((uint8_t)lastPacketComplete.at(30)) / 10.0));
+        }
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
-
-        parseInclination(treadmillInclinationOverride((double)((uint8_t)lastPacketComplete.at(30)) / 10.0));
         emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
 
         if (firstDistanceCalculated && watts(weight))
@@ -1688,7 +1898,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         distanceEval = true;
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0xFFF4) && newValue.length() > 70 &&
+    } else if (uuid == QBluetoothUuid((quint16)0xFFF4) && newValue.length() > 70 &&
                newValue.at(0) == 0x55 && newValue.at(5) == 0x12) {
         parseSpeed((((double)(((uint16_t)((uint8_t)newValue.at(62)) << 8) | (uint16_t)((uint8_t)newValue.at(61)))) / 1000.0) *
                        1.60934); // miles/h
@@ -1714,7 +1924,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         distanceEval = true;
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0xFFF4) && newValue.length() == 29 &&
+    } else if (uuid == QBluetoothUuid((quint16)0xFFF4) && newValue.length() == 29 &&
                newValue.at(0) == 0x55) {
         parseSpeed(((double)(((uint16_t)((uint8_t)newValue.at(15)) << 8) | (uint16_t)((uint8_t)newValue.at(14)))) / 10.0);
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
@@ -1738,7 +1948,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         distanceEval = true;
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0xFFF4) && newValue.length() > 10 &&
+    } else if (uuid == QBluetoothUuid((quint16)0xFFF4) && newValue.length() > 10 &&
                (uint8_t)newValue.at(0) == 0x55 && (uint8_t)newValue.at(1) == 0xAA && (uint8_t)newValue.at(2) == 0x00 &&
                (uint8_t)newValue.at(3) == 0x00 && (uint8_t)newValue.at(4) == 0x03 && (uint8_t)newValue.at(5) == 0x03 &&
                (uint8_t)newValue.at(6) == 0x01 && (uint8_t)newValue.at(7) == 0x00 && (uint8_t)newValue.at(8) == 0xf0 &&
@@ -1747,7 +1957,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         Speed = 0;
         horizonPaused = true;
         qDebug() << "stop from the treadmill";
-    } else if (TP1 && characteristic.uuid() == QBluetoothUuid((quint16)0x2ADA) && newValue.length() == 2 &&
+    } else if (TP1 && uuid == QBluetoothUuid((quint16)0x2ADA) && newValue.length() == 2 &&
                (uint8_t)newValue.at(0) == 0x02 && (uint8_t)newValue.at(1) == 0x01) {
         // TP1 treadmill start command received
         qDebug() << "TP1 treadmill: received start packet from treadmill, sending start command";
@@ -1759,7 +1969,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             write[0] = {FTMS_START_RESUME};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "start TP1", false, false);
         }
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2AD2)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2AD2)) {
         union flags {
             struct {
                 uint16_t moreData : 1;
@@ -1901,13 +2111,13 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2ACD
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolic) {
@@ -1922,7 +2132,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             // todo
         }
 
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         bool horizon_treadmill_7_0_at_24 = settings.value(QZSettings::horizon_treadmill_7_0_at_24, QZSettings::default_horizon_treadmill_7_0_at_24).toBool();
         bool horizon_treadmill_omega_z = settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
         bool horizon_treadmill_7_8 = settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool() || horizon_treadmill_omega_z;
@@ -2014,15 +2224,14 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
-            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01)
-                parseInclination(treadmillInclinationOverride((double)(
-                                  (int16_t)(
-                                      ((int16_t)(int8_t)newValue.at(index + 1) << 8) |
-                                      (uint8_t)newValue.at(index)
-                                      )
-                                  ) /
-                                                              10.0));
-            else if(ICONCEPT_FTMS_treadmill || T01) {
+            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01) {
+                double incline = (double)((int16_t)(((int16_t)(int8_t)newValue.at(index + 1) << 8) |
+                                                   (uint8_t)newValue.at(index))) / 10.0;
+                // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
+                if (vision_treadmill)
+                    incline *= 0.15;
+                parseInclination(treadmillInclinationOverride(incline));
+            } else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
                 if(val1 == 0x3C && val2 == 0x00) {
@@ -2160,7 +2369,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         if (Flags.forceBelt) {
             // todo
         }
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACE)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACE)) {
         union flags {
             struct {
                 uint32_t moreData : 1;
@@ -2319,13 +2528,13 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2ACD
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolicEq) {
@@ -2339,7 +2548,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         if (Flags.remainingTime) {
             // todo
         }
-    } else if (characteristic.uuid() == QBluetoothUuid::RSCMeasurement) {
+    } else if (uuid == QBluetoothUuid::RSCMeasurement) {
         uint8_t flags = (uint8_t)newValue.at(0);
         bool InstantaneousStrideLengthPresent = (flags & 0x01);
         bool TotalDistancePresent = (flags & 0x02) ? true : false;
@@ -2380,24 +2589,27 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
     }
 
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-        if (heart == 0.0 ||
-            settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
-            update_hr_from_external();
-        } else {
-
+        if (heart > 0 && !disable_hr_frommachinery) {
             Heart = heart;
+            lastDeviceHeartMs = nowMs;
+        } else {
+            // The treadmill heart rate comes only in some packets (not in RSC): a value received in the last 3
+            // seconds is still current, the external one is used only without it.
+            bool deviceHeartRecent = !disable_hr_frommachinery && lastDeviceHeartMs > 0 &&
+                                     nowMs - lastDeviceHeartMs < 3000;
+            update_hr_from_external(!deviceHeartRecent);
         }
     }
 
-    cadenceFromAppleWatch();
+    bool watchCadence = cadenceFromAppleWatch();
 
     // Calculate cadence from speed if not available from FTMS/RSC or an external cadence sensor and no external
     // power sensor. They come in separate packets: a cadence received in the last 3 seconds is still current.
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     bool deviceCadenceRecent = lastDeviceCadenceMs > 0 && nowMs - lastDeviceCadenceMs < 3000;
     bool sensorCadenceRecent = lastCadenceSensorMs > 0 && nowMs - lastCadenceSensorMs < 3000;
-    if (!cadenceAvailable && !deviceCadenceRecent && !sensorCadenceRecent && Speed.value() > 0) {
+    if (!watchCadence && !cadenceAvailable && !deviceCadenceRecent && !sensorCadenceRecent && Speed.value() > 0) {
         bool garminCompanion =
             settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool();
         bool hasPowerSensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
@@ -2406,7 +2618,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         if (!hasPowerSensor && !garminCompanion) {
             double calculatedCadence = calculateCadenceFromSpeed(Speed.value());
             if (calculatedCadence > 0) {
-                evaluateStepCount();
+                evaluateStepCount(true);
                 parseCadence(calculatedCadence);
                 emit debug(QStringLiteral("Current Cadence (calculated from speed): ") + QString::number(Cadence.value()));
             }
@@ -2424,7 +2636,8 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         lastRefreshCharacteristicChanged = now;
     }
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }
@@ -2460,6 +2673,27 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     qDebug() << QStringLiteral("all services discovered!");
 
+    // a Matrix bike connected as a treadmill: QZ changes nothing by itself, homeform asks to set it in FTMS Bike
+    if (!consoleTypeHintSent) {
+        for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
+            if (s->state() != QLowEnergyService::ServiceDiscovered ||
+                s->serviceUuid() != QBluetoothUuid((quint16)0x1826))
+                continue;
+            QList<QBluetoothUuid> ftmsCharacteristics;
+            const auto ftmsCharacteristicsList = s->characteristics();
+            for (const QLowEnergyCharacteristic &c : ftmsCharacteristicsList)
+                ftmsCharacteristics.append(c.uuid());
+            const QString ftmsTreadmill =
+                settings.value(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill).toString();
+            if (sendsOnlyBikeData(ftmsCharacteristics, bluetoothDevice.name(), ftmsTreadmill)) {
+                consoleTypeHintSent = true;
+                emit debug(QStringLiteral("FTMS service has only Indoor Bike Data: a bike connected as a treadmill"));
+                emit consoleTypeHintFound(BikeDataConsoleTypeHint, bluetoothDevice.name());
+            }
+            break;
+        }
+    }
+
     notificationSubscribed = 0;
 
     for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
@@ -2491,7 +2725,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
                     // some treadmills doesn't have the control point and also are Cross Trainer devices so i need
                     // anyway to get the FTMS Service at least
                     gattFTMSService = s;
-                } else if(c.uuid() == _YpooMiniProCharId && YPOO_MINI_PRO) {
+                } else if(c.uuid() == _YpooMiniProCharId && (YPOO_MINI_PRO || RENPHO_RQ004)) {
                     qDebug() << QStringLiteral("YPOO MINI PRO Control Point found");
                     gattWriteCharControlPointIdYpooMiniPro = c;
                 }
@@ -2508,7 +2742,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
                     gattMerachUnlockService = s;
                 } else if (c.properties() & QLowEnergyCharacteristic::Write &&
                     c.uuid() == _gattWriteCharCustomService &&
-                    !BOWFLEX_T9 && !MX_TM &&
+                    !BOWFLEX_T9 && !MX_TM && !RENPHO_RQ004 &&
                     !settings
                          .value(QZSettings::horizon_treadmill_force_ftms,
                                 QZSettings::default_horizon_treadmill_force_ftms)
@@ -2706,6 +2940,11 @@ void horizontreadmill::serviceScanDone(void) {
                 qDebug() << s << "skipping (TM55 treadmill will use only FTMS 0x1826)";
                 continue;
             }
+            // with BlueZ the T202-04's 0x1801 service never finishes discovering
+            if (HORIZON_T202_04 && s != QBluetoothUuid((quint16)0xFFF0)) {
+                qDebug() << s << "skipping (T202-04 uses only 0xFFF0)";
+                continue;
+            }
 
             qDebug() << s << "discovering...";
             gattCommunicationChannelService.append(m_control->createServiceObject(s));
@@ -2741,7 +2980,22 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
+        if (vision_treadmill) {
+            qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
+        }
+        domyos_tc_treadmill = device.name().toUpper().startsWith(QStringLiteral("DOMYOS-TC-"));
+        domyos_tc_ftms_control_requested = false;
+        ks_esp_treadmill = device.name().toUpper().startsWith(QStringLiteral("KS-ESP-"));
+        if (ks_esp_treadmill) {
+            maxInclination = 25.0;
+            qDebug() << QStringLiteral("KS-ESP treadmill: 25% max inclination");
+        }
         JFTM_T202 = device.name().toUpper().startsWith(QStringLiteral("JFTM T202"));
+        HORIZON_T202_04 = device.name().toUpper().startsWith(QStringLiteral("HORIZON T202-4"));
+        if (HORIZON_T202_04) {
+            qDebug() << QStringLiteral("HORIZON T202-04 workaround ON!");
+        }
         SW3925EAI_TREADMILL = device.name().toUpper().startsWith(QStringLiteral("SW3925EAI-"));
         if (SW3925EAI_TREADMILL) {
             qDebug() << QStringLiteral("SW3925EAI FTMS speed workaround ON!");
@@ -2787,6 +3041,10 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             minInclination = -6.0;
             maxInclination = 40.0;
             qDebug() << QStringLiteral("ADIDAS TREADMILL workaround ON!");
+        } else if (device.name().toUpper().startsWith(QStringLiteral("SHRED"))) {
+            zipro_shred_treadmill = true;
+            maxInclination = 40.0;
+            qDebug() << QStringLiteral("ZIPRO SHRED TREADMILL 40% inclination enabled");
         } else if (device.name().toUpper().startsWith(QStringLiteral("S77"))) {
             sole_s77_treadmill = true;
             qDebug() << QStringLiteral("SOLE S77 TREADMILL workaround ON!");
@@ -2825,12 +3083,15 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             if(domyos_treadmill_ts100) {
                 qDebug() << QStringLiteral("Domyos TS100 mode ON - Fixed 15° inclination");
             }
-        } else if ((device.name().toUpper().startsWith(QStringLiteral("BFX_T9_")))) {
+        } else if ((device.name().toUpper().startsWith(QStringLiteral("BFX_T9")))) {
             qDebug() << QStringLiteral("BOWFLEX T9 found");
             BOWFLEX_T9 = true;
         } else if ((device.name().toUpper().startsWith(QStringLiteral("YPOO-MINI PRO-")))) {
             qDebug() << QStringLiteral("YPOO-MINI PRO found");
             YPOO_MINI_PRO = true;
+        } else if (device.name().toUpper() == QStringLiteral("R-Q004")) {
+            qDebug() << QStringLiteral("RENPHO R-Q004 found");
+            RENPHO_RQ004 = true;
         } else if (device.name().toUpper().startsWith(QStringLiteral("MX-TM "))) {
             qDebug() << QStringLiteral("MX-TM found");
             MX_TM = true;
@@ -2872,6 +3133,13 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().toUpper().startsWith(QStringLiteral("THERUN  T15"))) {
             qDebug() << QStringLiteral("THERUN T15 treadmill found");
             THERUN_T15 = true;
+        } else if (device.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0) {
+            // Go4Fit FIT3000: console range -6..48; whole-percent FTMS targets.
+            // Keep the generic FTMS request-control/start sequence unchanged.
+            minInclination = -6.0;
+            maxInclination = 48.0;
+            settings.setValue(QZSettings::treadmill_step_incline, 1.0);
+            qDebug() << QStringLiteral("FIT3000 treadmill: -6..48 inclination enabled");
         } else if (device.name().startsWith(QStringLiteral("FS-"))) {
             qDebug() << QStringLiteral("FS- treadmill found");
             FS_TREADMILL = true;
@@ -2933,6 +3201,17 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     }
 }
 
+bool horizontreadmill::sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
+                                         const QString &ftmsTreadmill) {
+    // the same name test as the CTM line of bluetooth::deviceDiscovered
+    if (!deviceName.toUpper().startsWith(QStringLiteral("CTM")) || deviceName.length() < 15 ||
+        deviceName.compare(ftmsTreadmill, Qt::CaseInsensitive) == 0)
+        return false;
+    return ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2AD2)) &&
+           !ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2ACD)) &&
+           !ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2ACE));
+}
+
 bool horizontreadmill::connected() {
     if (!m_control) {
 
@@ -2943,6 +3222,8 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
+    if (state == QLowEnergyController::UnconnectedState)
+        domyos_tc_ftms_control_requested = false;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
@@ -2970,6 +3251,101 @@ const int CRC_TABLE[256] = {
     61215, 65342, 53085, 57212, 44955, 49082, 36825, 40952, 28183, 32310, 20053, 24180, 11923, 16050, 3793,  7920,
 };
 
+// Horizon T202-04 (console firmware V3.002), service FFF0 only.
+// Frame: 55 AA | seq | type | cmd | length | CRC-16/CCITT of the payload (0 if empty) | payload, all LE.
+// 01/02 info, 01/12 workout data, 01/14 stop, 02/03 [1] start or resume / [0] pause, 02/05 speed * 10 in the
+// console units, 02/06 incline * 10, xx/00 [cmd, 0] acknowledge.
+void horizontreadmill::horizonT20204SendFrame(uint8_t type, uint8_t cmd, const uint8_t *payload, uint8_t len,
+                                              const QString &info) {
+    uint8_t frame[20] = {0x55, 0xaa};
+    if (len > sizeof(frame) - 10) {
+        return;
+    }
+    messageID++;
+    frame[2] = messageID & 0xff;
+    frame[3] = messageID >> 8;
+    frame[4] = type;
+    frame[5] = cmd;
+    frame[6] = len;
+    if (len > 0) {
+        memcpy(&frame[10], payload, len);
+        const uint16_t crc = (uint16_t)GenerateCRC_CCITT(&frame[10], len);
+        frame[8] = crc & 0xff;
+        frame[9] = crc >> 8;
+    }
+    horizonT20204SentFrames.append(QByteArray((const char *)frame, 10 + len));
+    if (horizonT20204SentFrames.size() > 8) {
+        horizonT20204SentFrames.removeFirst();
+    }
+    if (gattCustomService) {
+        writeCharacteristic(gattCustomService, gattWriteCharCustomService, frame, 10 + len, info, false, false);
+    }
+}
+
+void horizontreadmill::horizonT20204Start() {
+    const uint8_t payload[] = {0x01};
+    horizonT20204SendFrame(0x02, 0x03, payload, sizeof(payload), QStringLiteral("T202-04 start"));
+}
+
+void horizontreadmill::horizonT20204Stop(bool pause) {
+    QSettings settings;
+    Speed = 0;
+    if (settings.value(QZSettings::horizon_treadmill_disable_pause, QZSettings::default_horizon_treadmill_disable_pause)
+            .toBool()) {
+        return;
+    }
+    if (pause) {
+        const uint8_t payload[] = {0x00};
+        horizonT20204SendFrame(0x02, 0x03, payload, sizeof(payload), QStringLiteral("T202-04 pause"));
+        horizonPaused = true;
+    } else {
+        horizonT20204SendFrame(0x01, 0x14, nullptr, 0, QStringLiteral("T202-04 stop"));
+    }
+}
+
+void horizontreadmill::horizonT20204SendPendingAcks() {
+    while (!horizonT20204PendingAcks.isEmpty()) {
+        const uint16_t ack = horizonT20204PendingAcks.takeFirst();
+        const uint8_t payload[] = {(uint8_t)(ack & 0xff), 0x00};
+        horizonT20204SendFrame(ack >> 8, 0x00, payload, sizeof(payload), QStringLiteral("T202-04 ack"));
+    }
+}
+
+// The speed field is always mph * 1000, converted from the 0.1 step speed shown on the console: a multiple of 100
+// in mph, almost never one in km/h. The speed command takes the units shown.
+void horizontreadmill::horizonT20204LearnUnits(uint16_t rawSpeed) {
+    if (horizonT20204Metric != -1 || rawSpeed == 0) {
+        return;
+    }
+    if (rawSpeed % 100 != 0) {
+        horizonT20204Metric = 1;
+        qDebug() << QStringLiteral("T202-04 console shows km/h");
+    } else if (!horizonT20204ImperialSpeeds.contains(rawSpeed)) {
+        horizonT20204ImperialSpeeds.append(rawSpeed);
+        if (horizonT20204ImperialSpeeds.size() >= 3) {
+            horizonT20204Metric = 0;
+            qDebug() << QStringLiteral("T202-04 console shows mph");
+        }
+    }
+}
+
+void horizontreadmill::horizonT20204ForceSpeed(double requestSpeed) {
+    if (horizonT20204Metric == -1) {
+        qDebug() << QStringLiteral("T202-04: console units not known yet, speed not sent");
+        return;
+    }
+    const double speed = horizonT20204Metric == 1 ? requestSpeed : requestSpeed / 1.609344;
+    const uint16_t s = (uint16_t)qRound(speed * 10.0);
+    const uint8_t payload[] = {(uint8_t)(s & 0xff), (uint8_t)(s >> 8), 0x00, 0x00};
+    horizonT20204SendFrame(0x02, 0x05, payload, sizeof(payload), QStringLiteral("T202-04 forceSpeed"));
+}
+
+void horizontreadmill::horizonT20204ForceIncline(double requestIncline) {
+    const uint16_t i = (uint16_t)qRound(qMax(requestIncline, 0.0) * 10.0);
+    const uint8_t payload[] = {(uint8_t)(i & 0xff), (uint8_t)(i >> 8), 0x00};
+    horizonT20204SendFrame(0x02, 0x06, payload, sizeof(payload), QStringLiteral("T202-04 forceIncline"));
+}
+
 // https://crccalc.com/
 int horizontreadmill::GenerateCRC_CCITT(uint8_t *PUPtr8, int PU16_Count, int crcStart) {
     if (PU16_Count == 0) {
@@ -2984,6 +3360,9 @@ int horizontreadmill::GenerateCRC_CCITT(uint8_t *PUPtr8, int PU16_Count, int crc
 }
 
 bool horizontreadmill::autoPauseWhenSpeedIsZero() {
+    // RUN BT- uses explicit FTMS console events instead of zero-speed heuristics.
+    if (run_bt_treadmill)
+        return false;
     if(disableAutoPause == true)
         return false;
 
@@ -3000,6 +3379,23 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
+    if (run_bt_treadmill) {
+        // RUN BT- does not send FTMS 0x04 for the first physical Start.
+        // HomeForm polls this method even at zero speed, so require an observed
+        // zero -> positive transition and consume it just once per connection.
+        // Do not use speed for later Pause/Resume cycles or after Stop.
+        if (!runBtInitialStartPending)
+            return false;
+        if (currentSpeed().value() <= 0.0) {
+            runBtSeenZeroSpeed = true;
+            return false;
+        }
+        if (!runBtSeenZeroSpeed)
+            return false;
+        runBtInitialStartPending = false;
+        emit debug(QStringLiteral("RUN BT- initial belt motion: starting QZ workout"));
+        return true;
+    }
     QSettings settings;
     bool horizon_treadmill_omega_z =
         settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
@@ -3010,7 +3406,7 @@ bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
 
     // the horizon starts with a strange speed, since that i can auto start (maybe the best way to solve this
     // is to understand why it's starting with this strange speed)
-    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill)
+    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill && !vision_treadmill)
         return false;
 
     if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
@@ -3612,6 +4008,8 @@ void horizontreadmill::testProfileCRC() {
 }
 
 double horizontreadmill::minStepInclination() {
+    if (bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0)
+        return 1.0;
     QSettings settings;
     bool toorx_ftms_treadmill = settings.value(QZSettings::toorx_ftms_treadmill, QZSettings::default_toorx_ftms_treadmill).toBool();
     if (kettler_treadmill || T01 || trx3500_treadmill || toorx_ftms_treadmill || sole_tt8_treadmill || ICONCEPT_FTMS_treadmill || SW_TREADMILL || sole_s77_treadmill || FIT || T3G_PRO || T3G_ELITE || run_bt_treadmill)

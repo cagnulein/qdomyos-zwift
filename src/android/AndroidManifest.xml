@@ -98,6 +98,7 @@
 				    android:name=".ForegroundService"
 					 android:enabled="true"
                                          android:foregroundServiceType="connectedDevice"
+                                         android:stopWithTask="true"
                                          android:exported="false"></service>
                 <service
                     android:name=".WearableMessageListenerService"
@@ -113,7 +114,10 @@
                     </intent-filter>
                 </service>
 				<service android:name=".ChannelService"></service>
-				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true"/>
+				<!-- stopWithTask (here and on ForegroundService): removing the QZ task from Recents stops these services
+				     at once, so no restart is scheduled for them even when the process dies before QZ stops them itself
+				     (the system kills the app right after the swipe, as OxygenOS 16 does) -->
+				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true" android:stopWithTask="true"/>
 
             <service android:name="com.cgutman.androidremotedebugger.service.ShellService"
 				    android:enabled="true"
@@ -145,11 +149,16 @@
                                 <activity
                                     android:name=".HealthConnectPermissionActivity"
                                     android:exported="false"
-                                    android:theme="@style/Theme.AppCompat">
+                                    android:theme="@style/Theme.AppCompat" />
+
+                                <activity-alias
+                                    android:name=".HealthConnectRationaleActivity"
+                                    android:exported="true"
+                                    android:targetActivity=".HealthConnectPermissionActivity">
                                     <intent-filter>
                                         <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
                                     </intent-filter>
-                                </activity>
+                                </activity-alias>
 
                                 <activity-alias
                                     android:name="ViewPermissionUsageActivity"
@@ -180,6 +189,8 @@
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<!-- Android 16+: the QZ notification as a Live Update (status bar chip) during a workout; not a runtime permission -->
+<uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_MEDIA_BUTTON" />
     <uses-permission android:name="android.permission.ACCESS_CHECKIN_PROPERTIES"/>
     <!-- Qt 5 historically auto-injected these permissions. Keep the legacy
@@ -201,6 +212,7 @@
     <!-- Android 17: LAN device discovery/control and local TCP/UDP/mDNS servers. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 	 <uses-permission android:name="com.android.vending.BILLING"/>
 	 <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 	 <uses-permission android:name="com.google.android.things.permission.USE_PERIPHERAL_IO" />
