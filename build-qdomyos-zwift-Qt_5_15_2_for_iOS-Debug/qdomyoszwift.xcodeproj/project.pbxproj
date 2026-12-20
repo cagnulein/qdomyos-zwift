@@ -78,6 +78,7 @@
 		61EEC397DC8556BF8C4E36A7 /* ImageIO.framework in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = 3A8EF9C62A8D4790CBB89CEA /* ImageIO.framework */; };
 		62D26402BFE7552BD542F6DF /* echelonconnectsport.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 05E49719C55F36AF26811317 /* echelonconnectsport.cpp */; settings = {ATTRIBUTES = (); }; };
 		5358E0010000000000000001 /* echelonunlock.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 5358E0020000000000000002 /* echelonunlock.cpp */; settings = {ATTRIBUTES = (); }; };
+		DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = DE5ECE020000000000000002 /* deviceregistry.cpp */; settings = {ATTRIBUTES = (); }; };
 		6361329E515248BB41640C07 /* homeform.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 43B640BF6D577F6B03F84A64 /* homeform.cpp */; settings = {ATTRIBUTES = (); }; };
 		692540CF811B06A8710A0A52 /* moc_mainwindow.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = A406BF2677B8A6421FC836FE /* moc_mainwindow.cpp */; settings = {ATTRIBUTES = (); }; };
 		693874FE709E4AC66646624E /* Qt5Bluetooth in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = D53B44F1A36DBDF71393476C /* Qt5Bluetooth */; };
@@ -665,6 +666,7 @@
 		87EBB2AA2D39214E00348B15 /* fitdatabaseprocessor.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EBB29E2D39214E00348B15 /* fitdatabaseprocessor.cpp */; };
 		87EBB2AB2D39214E00348B15 /* moc_workoutmodel.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EBB2A12D39214E00348B15 /* moc_workoutmodel.cpp */; };
 		87EFB56E25BD703D0039DD5A /* proformtreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */; };
+		F59530000000000000000001 /* proformtreadmillgeneric.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = F59530000000000000000002 /* proformtreadmillgeneric.cpp */; };
 		87EFB57025BD704A0039DD5A /* moc_proformtreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EFB56F25BD704A0039DD5A /* moc_proformtreadmill.cpp */; };
 		87EFC5662E918D35005BB573 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87EFC5652E918D35005BB573 /* WidgetKit.framework */; };
 		87EFC5672E918D35005BB573 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87FA94662B6B89FD00B6AB9A /* SwiftUI.framework */; };
@@ -852,6 +854,8 @@
 		05E49719C55F36AF26811317 /* echelonconnectsport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = echelonconnectsport.cpp; path = "/Users/cagnulein/qdomyos-zwift/src/devices/echelonconnectsport/echelonconnectsport.cpp"; sourceTree = "<absolute>"; };
 		5358E0020000000000000002 /* echelonunlock.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = echelonunlock.cpp; path = ../src/devices/echelonconnectsport/echelonunlock.cpp; sourceTree = "<group>"; };
 		5358E0030000000000000003 /* echelonunlock.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = echelonunlock.h; path = ../src/devices/echelonconnectsport/echelonunlock.h; sourceTree = "<group>"; };
+		DE5ECE020000000000000002 /* deviceregistry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = deviceregistry.cpp; path = ../src/devices/deviceregistry.cpp; sourceTree = "<group>"; };
+		DE5ECE030000000000000003 /* deviceregistry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deviceregistry.h; path = ../src/devices/deviceregistry.h; sourceTree = "<group>"; };
 		065DDC58C9522E1543A947AA /* moc_homeform.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = moc_homeform.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/moc_homeform.cpp"; sourceTree = "<absolute>"; };
 		069A8AD683D05D500F8DEC03 /* Qt5QuickControls2 */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Qt5QuickControls2; path = "$(QZ_QT_ROOT)/lib/libQt5QuickControls2$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		06BE5EDC8785D846B747D8E0 /* fit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit.hpp"; sourceTree = "<absolute>"; };
@@ -1890,7 +1894,9 @@
 		87EBB2A42D39214E00348B15 /* workoutmodel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutmodel.h; path = ../src/workoutmodel.h; sourceTree = SOURCE_ROOT; };
 		87EBB2A52D39214E00348B15 /* workoutmodel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = workoutmodel.cpp; path = ../src/workoutmodel.cpp; sourceTree = SOURCE_ROOT; };
 		87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = proformtreadmill.cpp; path = ../src/devices/proformtreadmill/proformtreadmill.cpp; sourceTree = "<group>"; };
+		F59530000000000000000002 /* proformtreadmillgeneric.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = proformtreadmillgeneric.cpp; path = ../src/devices/proformtreadmill/proformtreadmillgeneric.cpp; sourceTree = "<group>"; };
 		87EFB56D25BD703C0039DD5A /* proformtreadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = proformtreadmill.h; path = ../src/devices/proformtreadmill/proformtreadmill.h; sourceTree = "<group>"; };
+		F59530000000000000000003 /* fitproprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = fitproprotocol.h; path = ../src/devices/proformtreadmill/fitproprotocol.h; sourceTree = "<group>"; };
 		87EFB56F25BD704A0039DD5A /* moc_proformtreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_proformtreadmill.cpp; sourceTree = "<group>"; };
 		87EFC5642E918D35005BB573 /* QZWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QZWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		87EFC5652E918D35005BB573 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -3085,7 +3091,9 @@
 				3558A90E62897A3F7A543871 /* kettlerc12bike.cpp */,
 				62131FE0D24D0B93E8E1E73D /* kettlerc12bike.h */,
 				87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */,
+				F59530000000000000000002 /* proformtreadmillgeneric.cpp */,
 				87EFB56D25BD703C0039DD5A /* proformtreadmill.h */,
+				F59530000000000000000003 /* fitproprotocol.h */,
 				87586A4025B8340E00A243C4 /* proformbike.cpp */,
 				87586A3F25B8340D00A243C4 /* proformbike.h */,
 				87E6A85925B5C8B900371D28 /* flywheelbike.cpp */,
@@ -3104,6 +3112,7 @@
 				5316C24095FFE9C3C9ECA922 /* bike.cpp */,
 				B0BE11FB9531A6AD480B20E7 /* bluetooth.cpp */,
 				4820A6CE9EED8109189EB2E7 /* bluetoothdevice.cpp */,
+				DE5ECE020000000000000002 /* deviceregistry.cpp */,
 				844F0603BC6EA83EF920104F /* domyostreadmill.cpp */,
 				05E49719C55F36AF26811317 /* echelonconnectsport.cpp */,
 				5358E0020000000000000002 /* echelonunlock.cpp */,
@@ -3127,6 +3136,7 @@
 				D1C9B603026AB12395E6AC08 /* bike.h */,
 				F87046DE0CFAC61EB6CFC66B /* bluetooth.h */,
 				A606E3B1B35A677B552BC3CA /* bluetoothdevice.h */,
+				DE5ECE030000000000000003 /* deviceregistry.h */,
 				2F875FD21B3CE91076B48D2D /* domyostreadmill.h */,
 				D95B4E8B3F1AEB4D59A86FDE /* echelonconnectsport.h */,
 				5358E0030000000000000003 /* echelonunlock.h */,
@@ -3777,6 +3787,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6CC3B5D2136C7CD6A5CF5A59 /* Build configuration list for PBXNativeTarget "qdomyoszwift" */;
 			buildPhases = (
+				6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */,
 				F7E50F631C51CD5B5DC0BC43 /* Compile Sources */,
 				D1C883685E82D5676953459A /* Link Binary With Libraries */,
 				30414803F31797EB689AE508 /* Copy Bundle Resources */,
@@ -3959,6 +3970,23 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Generate Build Metadata";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/qz_build_info.h",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ncommit=$(git -C \"$PROJECT_DIR\" rev-parse --short=12 HEAD 2>/dev/null || true)\ntimestamp=$(date -u '+%Y-%m-%d %H:%M:%S')\nprintf '#define QZ_BUILD_COMMIT \"%s\"\\n#define QZ_BUILD_UTC \"%s\"\\n' \"$commit\" \"$timestamp\" > \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		876E4E162594748000BD5714 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -4038,6 +4066,7 @@
 				87DA62AA2D2305F5008ADA0F /* characteristicwriteprocessor0003.cpp in Compile Sources */,
 				87DA62AB2D2305F5008ADA0F /* characteristicnotifier0002.cpp in Compile Sources */,
 				20A50533946A39CBD2C89104 /* bluetoothdevice.cpp in Compile Sources */,
+				DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */,
 				87C5F0D126285E7E0067A1B5 /* moc_stagesbike.cpp in Compile Sources */,
 				877486F02FA8E80000A02AFD /* moc_kettlerc12bike.cpp in Compile Sources */,
 				873824E927E647A8004F1B46 /* mdns.cpp in Compile Sources */,
@@ -4199,6 +4228,7 @@
 				87A3BC27265642A300D302E3 /* moc_echelonrower.cpp in Compile Sources */,
 				8768C9092BBC12B80099DBE1 /* socket_local_server.c in Compile Sources */,
 				87EFB56E25BD703D0039DD5A /* proformtreadmill.cpp in Compile Sources */,
+				F59530000000000000000001 /* proformtreadmillgeneric.cpp in Compile Sources */,
 				87DA8465284933D200B550E9 /* fakeelliptical.cpp in Compile Sources */,
 				876E50F52B701C050080FAAF /* moc_zwiftclickremote.cpp in Compile Sources */,
 				87FE5BAF2692F3130056EFC8 /* tacxneo2.cpp in Compile Sources */,
@@ -4933,6 +4963,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,
@@ -5142,6 +5173,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,

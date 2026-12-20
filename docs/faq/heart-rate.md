@@ -59,6 +59,10 @@ Garmin Companion supplies watch data such as heart rate to QZ; it does not mirro
 
 This is **watch → QZ** heart-rate input, not live transmission of bike data from an iPhone to Garmin over ANT+ (which iOS does not support). For the completed workout, use QZ's **Garmin Connect integration** separately. A rider with a Garmin Enduro 3 and QZ on iPhone explicitly confirmed that heart rate appeared in QZ after following the broadcast setup.
 
+A Garmin Forerunner 265 owner using QZ with a LifeSmart treadmill also confirmed successful heart-rate reception after switching from Garmin Companion to direct Bluetooth broadcasting. For this alternative, turn **Garmin Options > Enable Companion App** off, start broadcasting on the watch, enable **Disable HRM from the machinery**, refresh the device list in Heart Rate Options, select the watch under **Heart Belt Name**, and press OK. Fully restart QZ while the watch is still broadcasting. This is separate from completed-activity uploads to Garmin Connect; no change to the upload settings is required.
+
+**Garmin Fenix 8 on Android:** If heart rate initially works but disappears after you return to the watch face or start another watch activity, restart the watch's heart-rate broadcast and leave the broadcast mode active. Let the watch turn its screen off by itself instead of navigating back to the watch face or manually changing activity/mode. Keep the existing QZ heart-rate sensor selection and **Disable HRM from the machinery** setting if they already work. A Fenix 8 / Joroto MR290 user confirmed continuous heart-rate reception in QZ and its FIT recording after following this sequence (135 seconds tested). The test does not establish that all Garmin models behave this way.
+
 ## Can QZ on an iPad use heart rate from an Apple Watch paired to an iPhone?
 
 **Yes.** Run QZ on both the watch's paired **iPhone** and the **iPad**. The watch sends heart rate to QZ on the iPhone, and the iPad can receive that data from the other QZ instance over the local network while the iPad connects to the fitness machine.
@@ -68,6 +72,8 @@ This is **watch → QZ** heart-rate input, not live transmission of bike data fr
 3. Open the **QZ app on Apple Watch**, grant the needed Health permissions and start a workout. Confirm that live heart rate first appears on the watch and then in QZ's Heart tile on the iPhone.
 4. Open QZ on the iPad and connect it to the physical bike/trainer. Keep the iPhone's QZ running and check whether the iPad's **Heart** tile receives the same heart rate. The two QZ instances should discover each other over the LAN; do not try to pair the watch directly to the iPad as a Bluetooth belt.
 5. If the machine's own heart-rate value takes precedence on the iPad, enable **Disable HRM from the machinery** there. Keep the iPhone from connecting to the same physical trainer as the iPad.
+
+**Apple Fitness+ exception:** Starting a Fitness+ workout on the Apple Watch can interrupt the active QZ Watch workout and consequently stop live heart-rate forwarding to the iPhone and iPad. This is a workout-session limitation, not necessarily a LAN or Bluetooth fault. For Fitness+ cycling, use the [QZ virtual cycling sensor workflow](integrations.md#can-qz-send-live-cycling-cadence-and-power-to-an-apple-fitness-workout-using-an-apple-watch) instead: run QZ on the separate iPad, pair its virtual sensor with the watch, and let Fitness+ record the workout and heart rate. This does not guarantee that the watch's heart rate appears on the QZ iPad dashboard.
 
 Only after heart rate appears in QZ on the iPad should you connect Zwift/MyWhoosh or another training app to the iPad's QZ virtual trainer. **Confirmed result:** an iPhone/Apple Watch-to-iPad QZ setup began working after Local Network permission was enabled on the QZ instance that lacked it. This confirms the heart-rate relay, not unrelated trainer-discovery or MyWhoosh pairing problems.
 
@@ -98,3 +104,9 @@ A rider confirmed that resetting Bluetooth on the iPad and reconnecting the Pola
 4. Optionally enable the **PID HR Zone** tile under **Tile Options**. Start the iPhone QZ session and pedal; the controller requires an active, unpaused session, valid heart rate and nonzero speed.
 
 Depending on the bike's capabilities, QZ adjusts a power target, simulated incline or resistance to change effort. This is **code-verified capability guidance**, not a guarantee of control on every bike or an exact medical heart-rate limit. Watch and iPhone Start/Stop remain separate; see the [Apple Watch workflow](ios.md).
+
+## Garmin Companion shows no heart rate on Android 11 with a Forerunner 935. Is there a QZ update?
+
+A Xiaomi Mi 9 (Android 11) and Garmin Forerunner 935 combination was confirmed working with the test build for [PR #6350](https://github.com/cagnulein/qdomyos-zwift/pull/6350), which corrects incoming Garmin Connect IQ message compatibility while retaining the legacy fallback for older combinations. Changing the SDK version alone did not resolve this case.
+
+Use a QZ build containing that fix. Enable **Garmin Companion** in QZ and open QZ Companion on the watch. The owner confirmed heart rate appeared automatically and updated correctly without pressing Start in the companion app. The fix is merged into master; its inclusion in a particular Play Store release and the same result on other phones were not confirmed.

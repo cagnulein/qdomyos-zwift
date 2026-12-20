@@ -1,15 +1,14 @@
 # Qt Bluetooth Android patches
 
-All Android workflows install `jar/QtAndroidBluetooth.jar`. This is the cumulative QZ JAR. It carries the BLE server changes in patches 0002, 0003 and 0004, the permission helper from 0006, and the Racer S client change from 0009. The Qt 5.15.0 native Android bundle also carries the native part of 0006.
-
-For an incremental Java change, start with the cumulative JAR from the target branch. Update the relevant numbered patch and the corresponding source under `qtconnectivity/`. Build the client, its inner classes and the permission helper together. The script replaces only changed entries from these sources and preserves the existing BLE server classes.
+Android builds install the shared `jar/QtAndroidBluetooth.jar` and check its SHA-256. To regenerate it, extract the unmodified QtAndroidBluetooth.jar from the [Qt 5.15.0 Android page16k bundle 1.0.1](https://github.com/cagnulein/qt-5.15.0-android-page16k/releases/tag/1.0.1) before installing the QZ overlays. Use Android platform 37.0 revision 2 and Temurin 17. The tested compiler is [Temurin 17.0.21.1+2](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2). Obtain [Qt Connectivity v5.15.0](https://codeload.github.com/qt/qtconnectivity/tar.gz/refs/tags/v5.15.0) as a source archive.
 
 ```bash
-./build_qtandroid_bluetooth_jar.sh jar/QtAndroidBluetooth.jar \
-  "$ANDROID_HOME/platforms/android-37.0/android.jar" jar/QtAndroidBluetooth.jar
+./build_qtandroid_bluetooth_jar.sh /path/to/QtAndroidBluetooth-base.jar \
+  "$ANDROID_HOME/platforms/android-37.0/android.jar" /path/to/qtconnectivity-5.15.0.tar.gz \
+  jar/QtAndroidBluetooth.jar
 (cd jar && sha256sum QtAndroidBluetooth.jar > ../QtAndroidBluetooth.sha256)
 ```
 
-Android CI compiles these sources again to verify the committed class bytes. The field-tested build was reproduced using [Temurin 17.0.21.1+2](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2) and Android platform 37.0 revision 2. When updating Qt itself, apply patches 0002, 0003, 0004, 0006 and 0009 in that order to the new Qt Connectivity source, resolve any conflicts and regenerate the native bundle and the JAR. Review the BLE server changes as part of that update.
+The script reapplies patches 0002, 0003, 0004, 0006 and 0009 in order. It compiles the patched Java sources together and replaces their class entries, including inner classes, in the Qt bundle JAR. The Qt 5.15.0 native Android bundle carries the native part of 0006. For a new Java fix, add its patch to the ordered list, update the source mirror if used elsewhere, then commit the regenerated JAR and checksum. Android CI rebuilds and compares the entire JAR.
 
-Patches 0005, 0007 and 0008 are carried independently in `jar/QtAndroid.jar` and use `build_qtandroid_jar.sh`.
+Patches 0005, 0007 and 0008 use `build_qtandroid_jar.sh` for `jar/QtAndroid.jar`.

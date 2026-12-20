@@ -29,6 +29,7 @@
 #include <QObject>
 
 #include "treadmill.h"
+#include "kingsmithnativesteps.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -41,6 +42,8 @@ class kingsmithr2treadmill : public treadmill {
     kingsmithr2treadmill(uint32_t poolDeviceTime = 200, bool noConsole = false, bool noHeartService = false,
                          double forceInitSpeed = 0.0, double forceInitInclination = 0.0);
     bool connected() override;
+    void clearStats() override;
+    void setPaused(bool p) override;
     virtual bool canStartStop() override { return false; }
 
   private:
@@ -95,6 +98,7 @@ class kingsmithr2treadmill : public treadmill {
 
     bool initDone = false;
     bool initRequest = false;
+    int missingCommunicationServiceCount = 0;
 
     bool KS_NACH_X21C = false;
     bool KS_NACH_X21C_2 = false;
@@ -103,6 +107,8 @@ class kingsmithr2treadmill : public treadmill {
     bool KS_NGCH_G1C = false;
     bool KS_NGCH_G1C_2 = false;
     bool KS_NACH_MXG = false;
+    KingsmithNativeSteps nativeSteps;
+    double nativeCadence = 0;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;
@@ -117,6 +123,7 @@ class kingsmithr2treadmill : public treadmill {
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);
     void searchingStop();
+    void cadenceSensor(uint8_t cadence) override;
 
   private slots:
 

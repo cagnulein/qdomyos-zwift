@@ -47,7 +47,7 @@ The application follows a hierarchical device architecture:
 ### Adding New Device Support
 1. Create device folder in `src/devices/[devicename]/`
 2. Implement device class inheriting from appropriate base type
-3. Add device detection logic to `bluetooth.cpp`
+3. Add device detection logic to `bluetooth.cpp`, and its entry at the same place to `src/devices/deviceregistry.cpp`
 4. Update `qdomyos-zwift.pri` with new source files
 5. Add tests in `tst/Devices/` following existing patterns
 
@@ -80,6 +80,13 @@ When adding a new device pattern to `src/devices/bluetooth.cpp`, you **MUST** fo
    - Will your pattern match the intended device? (e.g., "KS-NG-X218")
    - Will it incorrectly match other devices? (e.g., "KS-NGCH-X21C")
    - Are there existing patterns that would match your device first?
+
+6. **Add Its DeviceRegistry Entry**: the lists of devices show the machines QZ recognizes first, from
+   `DeviceRegistry` (`src/devices/deviceregistry.cpp`), a table that mirrors this chain without connecting
+   anything. Add the device's entry (driver class name, device type, the branch's condition minus the
+   connection checks) at the same place in the order as its branch, and its test data in `tst/Devices/`.
+   `BluetoothDeviceTestSuite` fails when the registry and the chain disagree. Machines chosen in the settings
+   whatever their name (fake, serial/USB, Wi-Fi, ANT+) have no entry.
 
 **Example Verification Process:**
 

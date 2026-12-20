@@ -106,3 +106,41 @@ The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an
 ## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
 
 For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.
+
+## My ProForm Sport RL connects to QZ but the rowing metrics sometimes stay at zero. What can I try?
+
+Under **Settings > Rower Options**, set **FTMS Rower** to **Disabled**, save the selection and leave **Proform Sport RL** enabled under the NordicTrack/ProForm rower options. Leave the alternative **Proform Rower 750R** profile disabled for this test.
+
+Close iFIT and Kinomap, fully restart QZ with the rower awake, and allow about 12–15 seconds for the proprietary connection to finish initializing. Look for the resistance reading and live rowing metrics rather than relying on the Bluetooth connected indicator. If the metrics remain at zero, fully close and reopen QZ once more.
+
+A Sport RL owner confirmed that this configuration and waiting for initialization restored telemetry on most attempts (about 90% in that setup), with a second launch usually recovering the remaining failures. This is a confirmed workaround for intermittent initialization, not a complete fix or confirmation of automatic resistance control.
+
+## Can I use a ProForm 550R rower with QZ without an iFIT subscription?
+
+QZ includes support for the ProForm 550R's Bluetooth telemetry. The model-specific correction in [PR #4585](https://github.com/cagnulein/qdomyos-zwift/pull/4585) remains in the current ProForm rower driver and filters invalid telemetry frames before interpreting cadence and speed.
+
+If your rower communicates directly with QZ, you can use QZ to record a standalone rowing session without an iFIT subscription. Wake the rower, close the manufacturer app, connect QZ and verify live stroke rate, pace/distance and any available power data before relying on the setup. You can try the Android, Windows or Mac trial before purchasing.
+
+This is verified driver support, not a new successful hardware test of the customer's particular 550R. Automatic resistance control and the availability of individual metrics should be tested separately; do not assume all console revisions support them.
+
+## Can I display stroke rate, total strokes and stroke length while rowing?
+
+Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
+
+These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
+
+## Can I use QZ as a local display for an Echelon ECH-ROW without an Echelon subscription?
+
+Yes, QZ has a dedicated Bluetooth driver for the **ECH-ROW**. It discovers the rower locally and reads stroke rate and resistance, calculating metrics such as distance from the local data. You do not need an Echelon cloud workout or a separate training app to display the metrics in QZ. The driver also implements resistance control; verify that this works with your particular firmware before relying on it.
+
+For a permanently mounted Android tablet, distinguish the paid Google Play app from the sideloaded GitHub trial/supporter APK, which can require online license activation. The local Bluetooth telemetry does not establish that the app can be licensed or restarted indefinitely without internet access: test the chosen installation offline after a restart before relying on it, and contact QZ support if an offline-only setup is essential. Cloud uploads still require connectivity.
+
+## My KingSmith WM10 rower shows cadence but zero watts in QZ or MyWhoosh. What should I try?
+
+The KingSmith WM10 can transmit rowing power over Bluetooth even if watts are not shown on its own console. Older QZ builds could clear the power reading when a subsequent FTMS packet contained other metrics but no power field.
+
+1. Use a newer QZ build containing the corrected FTMS rowing-data handling. Automatic WM10 detection was added in [PR #6193](https://github.com/cagnulein/qdomyos-zwift/pull/6193); if needed, select the advertised WM10 under **FTMS Rower** and restart QZ.
+2. Enable **Virtual Rower**, then verify live rowing metrics in QZ before pairing the QZ virtual rower in MyWhoosh. See the [MyWhoosh virtual rower setup above](#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try).
+3. Verify that MyWhoosh displays changing watts rather than relying on estimated power or the console's display.
+
+A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that power and other metrics worked after following the update guidance from QZ 2.20.29. The exact updated build number was not reported. This confirms live metric forwarding, not automatic resistance control.

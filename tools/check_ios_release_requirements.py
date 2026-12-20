@@ -117,12 +117,86 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         version = tuple(int(part) for part in versions[0].split("."))
         self.assertGreaterEqual(version, (2, 240, 0))
 
+    def test_testflight_uploads_share_a_non_canceling_queue(self) -> None:
+        workflow = self.read(".github/workflows/release-testflight.yml")
+        group = (
+            "group: ${{ ((github.event_name == 'pull_request' && "
+            "github.event.label.name == 'testflight-upload') || inputs.publish) "
+            "&& 'qz-testflight-upload' || "
+            "format('qz-ios-archive-{0}-{1}', github.run_id, github.run_attempt) }}"
+        )
+        self.assertIn(
+            "  release-ios:\n    concurrency:\n      " + group
+            + "\n      cancel-in-progress: false\n      queue: max\n",
+            workflow,
+        )
+        self.assertIn(
+            "PUBLISH_TO_TESTFLIGHT: ${{ (github.event_name == 'pull_request' && "
+            "github.event.label.name == 'testflight-upload') || inputs.publish }}",
+            workflow,
+        )
+
+    def test_testflight_waits_for_processing_before_releasing_queue(self) -> None:
+        fastfile = self.read("fastlane/Fastfile")
+        lane = fastfile.split("lane :testflight do", 1)[1]
+        self.assertIn("result = archive_release", lane)
+        self.assertIn("skip_waiting_for_build_processing: false", lane)
+        self.assertIn("distribute_external: false", lane)
+        self.assertIn('changelog: ENV.fetch("TESTFLIGHT_CHANGELOG")', lane)
+
     def test_qt_bundle_is_the_xcode27_uiscene_build(self) -> None:
         setup = self.read(
             "build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/"
             "ci_scripts/ci_post_clone.sh"
         )
         self.assertIn('qt-5.15.2-xcode27-uiscene.tar.xz', setup)
+
+
+    def test_native_workout_session_is_opt_in_and_version_gated(self) -> None:
+        self.assertIn("default_ios_native_workout_session = false;", self.read("src/qzsettings.h"))
+        self.assertIn('QStringLiteral("ios_native_workout_session")', self.read("src/qzsettings.cpp"))
+        self.assertIn("property bool ios_native_workout_session: false", self.read("src/settings.qml"))
+        self.assertIn("setExperimentalLiveWorkoutEnabled:settings.value(", self.read("src/ios/lockscreen.mm"))
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        self.assertIn("@objc var experimentalLiveWorkoutEnabled = false", swift)
+        start = swift.split("@objc func startWorkOut(deviceType: UInt16) {", 1)[1].split("@objc func stopWorkOut()", 1)[0]
+        self.assertIn("if #available(iOS 26.0, *), experimentalLiveWorkoutEnabled,", start)
+        self.assertIn("(0...4).contains(WorkoutTracking.sport), startNativeWorkout()", start)
+        self.assertLess(start.index("startNativeWorkout()"), start.index("startHeartRateStreamingQuery()"))
+        self.assertIn("WorkoutTracking.workoutBuilder.beginCollection", start)
+
+    def test_native_workout_all_sports_and_summary_metrics(self) -> None:
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        for activity in ("walking", "running", "cycling", "rowing", "elliptical"):
+            self.assertIn(f"activityType = HKWorkoutActivityType.{activity}", swift)
+        finish = swift.split("private func finishNativeWorkout", 1)[1].split("func workoutSession(", 1)[0]
+        self.assertIn("appendSummary(.activeEnergyBurned", finish)
+        self.assertIn("if WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1", finish)
+        for metric in ("stepCount", "distanceWalkingRunning", "flightsClimbed"):
+            self.assertIn(f"appendSummary(.{metric}", finish)
+        for incremental_distance in ("distanceCycling", "distanceRowing"):
+            self.assertNotIn(f"appendSummary(.{incremental_distance}", finish)
+        self.assertLess(finish.index("builder.add(samples)"), finish.rindex("addMetadata()"))
+        lockscreen = self.read("src/ios/lockscreen.mm")
+        for function in ("startWorkout(", "stopWorkout(", "workoutTrackingUpdate("):
+            body = lockscreen.split(f"void lockscreen::{function}", 1)[1].split("\n}", 1)[0]
+            self.assertIn("!appleWatchAppInstalled()", body)
+
+    def test_native_workout_hr_source_and_lifecycle_guards(self) -> None:
+        # Source-level safety guards; the actual HealthKit callbacks require an iPhone.
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        self.assertIn("for type in source.typesToCollect where type != heartRateType", swift)
+        self.assertIn("source.disableCollection(for: type)", swift)
+        self.assertIn("liveBuilder.dataSource?.disableCollection(for: heartRateType)", swift)
+        self.assertIn("!WorkoutTracking.isUsingBluetoothHR,", swift)
+        self.assertIn("WorkoutTracking.workoutBuilder === workoutBuilder", swift)
+        self.assertIn("sampleDate <= last", swift)
+        self.assertIn("if toState == .stopped", swift)
+        self.assertIn("!nativeWorkoutStopping && !nativeWorkoutFinishing", swift)
+        self.assertIn("!nativeWorkoutFinishing else { return }", swift)
+        finish = swift.split("private func finishNativeWorkout", 1)[1].split("func workoutSession(", 1)[0]
+        self.assertLess(finish.index("builder.endCollection"), finish.index("builder.finishWorkout"))
+        self.assertLess(finish.index("builder.finishWorkout"), finish.index("session.end()"))
 
 
 if __name__ == "__main__":

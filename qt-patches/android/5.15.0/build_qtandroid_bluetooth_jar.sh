@@ -1,69 +1,69 @@
 #!/usr/bin/env bash
-# Compile the maintained Bluetooth client and permission helper on top of
-# the cumulative QZ JAR. Existing server classes and resources are carried over.
+# Build the QZ Bluetooth JAR from the Qt bundle and the ordered source patches.
 set -euo pipefail
 
-if [ "$#" -ne 3 ]; then
-    echo "Usage: $0 <base QtAndroidBluetooth.jar> <android.jar> <output jar>" >&2
-    echo "       $0 --verify <android.jar> <QtAndroidBluetooth.jar>" >&2
+if [ "$#" -lt 4 ] || [ "$#" -gt 5 ] || { [ "$#" -eq 5 ] && [ "$5" != "--verify" ]; }; then
+    echo "Usage: $0 <base QtAndroidBluetooth.jar> <android.jar> <Qt Connectivity source tar.gz> <output.jar> [--verify]" >&2
     exit 1
 fi
 
-here=$(cd "$(dirname "$0")" && pwd)
-source_dir="$here/qtconnectivity/src/android/bluetooth/src"
-package=org/qtproject/qt5/android/bluetooth
-android_jar=$2
-output=$3
+patch_dir=$(cd "$(dirname "$0")" && pwd)
 base_jar=$1
-if [ "$1" = "--verify" ]; then
-    base_jar=$output
-fi
-
+android_jar=$2
+source_archive=$3
+output_jar=$4
+package=org/qtproject/qt5/android/bluetooth
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+source_tree="$work/qtconnectivity"
 classes="$work/classes"
+mkdir -p "$source_tree" "$classes"
+tar -xzf "$source_archive" --strip-components=1 -C "$source_tree"
+
+patches=(
+    0002-Applied-BLE-peripheral-patch.patch
+    0003-Enhanced-BLE-server-notifications.patch
+    0004-Remove-automatic-LEServer-write-notifications.patch
+    0006-Android-BluetoothScan-neverForLocation.patch
+    0009-Android-support-Racer-S-characteristic-read.patch
+)
+for patch in "${patches[@]}"; do
+    git -C "$source_tree" apply --whitespace=nowarn "$patch_dir/$patch"
+    while IFS=$'\t' read -r added deleted path; do
+        case "$path" in
+            src/android/bluetooth/src/*.java) printf '%s\n' "$source_tree/$path" ;;
+        esac
+    done < <(git apply --numstat "$patch_dir/$patch")
+done > "$work/java-sources"
+mapfile -t sources < <(LC_ALL=C sort -u "$work/java-sources")
+test "${#sources[@]}" -ne 0
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$android_jar" -cp "$base_jar" \
-    -d "$classes" "$source_dir/$package/QtBluetoothLE.java" "$source_dir/$package/QtBluetoothUtility.java"
-# This source is also a resource in the field-tested JAR.
-cp "$source_dir/$package/QtBluetoothLE.java" "$classes/$package/"
+    -d "$classes" "${sources[@]}"
 
-python3 - "$base_jar" "$classes" "$package" > "$work/changes" <<'PY'
-from pathlib import Path
-import re
-import sys
-import zipfile
-
-jar_path, classes, package = sys.argv[1:]
-classes = Path(classes)
-generated = {path.relative_to(classes).as_posix(): path for path in classes.rglob("*") if path.is_file()}
-compiled_class = re.compile(rf"{package}/(?:QtBluetoothLE|QtBluetoothUtility)(?:\$[^/]+)?\.class")
-with zipfile.ZipFile(jar_path) as jar:
-    entries = set(jar.namelist())
-    obsolete = sorted(name for name in entries - generated.keys() if compiled_class.fullmatch(name))
-    if obsolete:
-        sys.exit("Remove obsolete compiled classes from the base JAR first: " + ", ".join(obsolete))
-    for name in sorted(generated):
-        if name not in entries or jar.read(name) != generated[name].read_bytes():
-            print(name)
-PY
-mapfile -t changes < "$work/changes"
-
-if [ "$1" = "--verify" ]; then
-    if [ "${#changes[@]}" -ne 0 ]; then
-        printf 'JAR entries differ from the sources:\n' >&2
-        printf '  %s\n' "${changes[@]}" >&2
-        exit 1
-    fi
-    echo "Qt Bluetooth client and permission helper match the committed JAR"
-    exit 0
-fi
+# Preserve the Java resource shipped by the verified Racer S build.
+cp "$source_tree/src/android/bluetooth/src/$package/QtBluetoothLE.java" "$classes/$package/"
+jar tf "$base_jar" > "$work/base-entries"
+(cd "$classes" && find . -type f | cut -c3- | LC_ALL=C sort) > "$work/entries"
+for source in "${sources[@]}"; do
+    family="$package/$(basename "$source" .java)"
+    while IFS= read -r entry; do
+        case "$entry" in
+            "$family.class"|"$family"\$*.class)
+                if [ ! -f "$classes/$entry" ]; then
+                    echo "Obsolete class in the base JAR: $entry" >&2
+                    exit 1
+                fi
+                ;;
+        esac
+    done < "$work/base-entries"
+done
 
 cp "$base_jar" "$work/QtAndroidBluetooth.jar"
-if [ "${#changes[@]}" -ne 0 ]; then
-    (
-        cd "$classes"
-        jar --update --date=1980-01-01T00:00:02Z --file "$work/QtAndroidBluetooth.jar" "${changes[@]}"
-    )
+(cd "$classes" && jar --update --date=1980-01-01T00:00:02Z --file "$work/QtAndroidBluetooth.jar" @"$work/entries")
+
+if [ "${5:-}" = "--verify" ]; then
+    cmp "$work/QtAndroidBluetooth.jar" "$output_jar"
+    echo "Rebuilt Qt Bluetooth JAR matches the committed JAR"
+else
+    cp "$work/QtAndroidBluetooth.jar" "$output_jar"
 fi
-cp "$work/QtAndroidBluetooth.jar" "$output"
-echo "Written $output"
