@@ -57,6 +57,8 @@ class metric {
     static double calculateWeightLoss(double kcal);
     static double calculateVO2Max(QList<SessionLine> *session);
     static double calculateKCalfromHR(double HR_AVG, double elapsed);
+    static double cyclingCaloriesPerMinute(double watts, double weightKg);
+    static double cyclingCaloriesPerMinute(double watts, double weightKg, bool useModel);
     static double calculateBMR();
     static double calculateActiveKCal(double totalKCal, double elapsed);
 

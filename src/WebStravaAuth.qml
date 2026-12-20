@@ -16,6 +16,10 @@ Item {
 
     WebView {
         anchors.fill: parent
+        // Off the screen while a QML popup is open over it (main.qml, popupsOverNativeViews).
+        // Moved, not hidden: a hidden native view loses its surface (see ChartJsTest.qml)
+        anchors.leftMargin: -window.nativeViewOffset
+        anchors.rightMargin: window.nativeViewOffset
         height: parent.height
         width: parent.width
         visible: !rootItem.generalPopupVisible

@@ -22,6 +22,7 @@ proformtreadmill::proformtreadmill(bool noWriteResistance, bool noHeartService) 
     refresh = new QTimer(this);
     this->noWriteResistance = noWriteResistance;
     this->noHeartService = noHeartService;
+    genericMode = QSettings().value(QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic).toBool();
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &proformtreadmill::update);
     refresh->start(200ms);
@@ -96,7 +97,7 @@ void proformtreadmill::forceIncline(double incline) {
                 proform_treadmill_sport_8_5 || proform_treadmill_505_cst || proform_505_cst_80_44 || proform_carbon_tl || proform_proshox2 || nordictrack_s20i_treadmill || proform_595i_proshox2 ||
                proform_treadmill_8_7 || proform_carbon_tl_PFTL59720 || proform_treadmill_sport_70 || proform_treadmill_575i || proform_performance_300i || proform_performance_400i || proform_treadmill_c700 ||
                 proform_treadmill_c960i || nordictrack_tseries5_treadmill || proform_carbon_tl_PFTL59722c || proform_treadmill_1500_pro || proform_trainer_8_0 || proform_trainer_8_0_pftl59721_int_0 || proform_trainer_8_0_pftl59721_0 || proform_treadmill_705_cst_V80_44 ||
-                nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || proform_treadmill_sport_3_0 || proform_treadmill_995i || nordictrack_series_7 ||
+                nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || proform_treadmill_sport_3_0 || proform_treadmill_995i || nordictrack_series_7 || nordictrack_tseries8_treadmill ||
                 proform_carbon_tlx_treadmill || proform_carbon_tlx_v84_314_treadmill || proform_carbon_tl_PFTL59723_6 || proform_treadmill_cst_505_pftl59420_0 || proform_treadmill_cst_505_pftl59420_2026 || proform_treadmill_sport_55 || proform_treadmill_sport_6_0
                ) {
         write[14] = write[11] + write[12] + 0x12;
@@ -144,7 +145,7 @@ void proformtreadmill::forceSpeed(double speed) {
                proform_treadmill_sport_8_5 || proform_treadmill_505_cst || proform_505_cst_80_44 || proform_treadmill_705_cst || proform_treadmill_705_cst_V78_239 || proform_carbon_tl || proform_proshox2 || nordictrack_s20i_treadmill || proform_595i_proshox2 ||
                proform_treadmill_8_7 || proform_carbon_tl_PFTL59720 || proform_treadmill_sport_70 || proform_treadmill_575i || proform_performance_300i || proform_performance_400i || proform_treadmill_c700 ||
                proform_treadmill_c960i || nordictrack_tseries5_treadmill || proform_carbon_tl_PFTL59722c || proform_treadmill_1500_pro || proform_trainer_8_0 || proform_trainer_8_0_pftl59721_int_0 || proform_trainer_8_0_pftl59721_0 || proform_treadmill_705_cst_V80_44 ||
-               nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || proform_treadmill_sport_3_0 || proform_treadmill_995i || nordictrack_series_7 ||
+               nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || proform_treadmill_sport_3_0 || proform_treadmill_995i || nordictrack_series_7 || nordictrack_tseries8_treadmill ||
                proform_carbon_tlx_treadmill || proform_carbon_tlx_v84_314_treadmill || proform_carbon_tl_PFTL59723_6 || proform_treadmill_cst_505_pftl59420_0 || proform_treadmill_cst_505_pftl59420_2026 || proform_treadmill_105_cst || proform_treadmill_305_cst || proform_treadmill_sport_55 || proform_treadmill_sport_6_0) {
         write[14] = write[11] + write[12] + 0x11;
     } else if (!nordictrack_t65s_treadmill && !nordictrack_elite_800 && !nordictrack_t65s_treadmill_81_miles && !nordictrack_s30_treadmill && !nordictrack_s20_treadmill && !nordictrack_t65s_83_treadmill) {
@@ -165,6 +166,7 @@ void proformtreadmill::forceSpeed(double speed) {
 }
 
 void proformtreadmill::update() {
+    if (genericMode) { genericUpdate(); return; }
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
@@ -198,6 +200,9 @@ void proformtreadmill::update() {
                 emit debug(QStringLiteral("writing cached speed ") + QString::number(cachedSpeedRequest));
                 forceSpeed(cachedSpeedRequest);
 
+                if (nordictrack_tseries8_treadmill && homeform::singleton()) {
+                    homeform::singleton()->syncTreadmillStateFromDevice(true);
+                }
                 if (homeform::singleton()) {
                     homeform::singleton()->setToastRequested(
                         QObject::tr("Applying cached speed request %1")
@@ -550,6 +555,108 @@ void proformtreadmill::update() {
                 if (requestStop != -1) {
                     emit debug(QStringLiteral("stopping..."));
                     requestStop = -1;
+                }
+                break;
+            }
+            counterPoll++;
+            if (counterPoll > 5) {
+                counterPoll = 0;
+            }
+        } else if (nordictrack_tseries8_treadmill) {
+            // NordicTrack T Series 8 sendPoll cycle from issue #5126.
+            // The telemetry marker is 0x95/0x91, not the Series 7 0x81/0x7d.
+            uint8_t noOpData1[] = {0xfe, 0x02, 0x19, 0x03};
+            uint8_t noOpData2[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x15, 0x04, 0x15,
+                                   0x02, 0x00, 0x0f, 0x80, 0x02, 0x40, 0x00, 0x00,
+                                   0x00, 0x00, 0x00, 0x00};
+            uint8_t noOpData3[] = {0xff, 0x07, 0x00, 0x00, 0x00, 0x95, 0x00, 0x10,
+                                   0x91, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                   0x00, 0x00, 0x00, 0x00};
+            uint8_t noOpData4[] = {0xfe, 0x02, 0x14, 0x03};
+            uint8_t noOpData5[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x10, 0x04, 0x10,
+                                   0x02, 0x00, 0x0a, 0x13, 0x94, 0x33, 0x00, 0x10,
+                                   0x40, 0x10, 0x00, 0x80};
+            uint8_t noOpData6[] = {0xff, 0x02, 0x18, 0xf2, 0x00, 0x00, 0x00, 0x00,
+                                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                   0x00, 0x00, 0x00, 0x00};
+
+            switch (counterPoll) {
+            case 0:
+                writeCharacteristic(noOpData1, sizeof(noOpData1), QStringLiteral("noOp"));
+                break;
+            case 1:
+                writeCharacteristic(noOpData2, sizeof(noOpData2), QStringLiteral("noOp"));
+                break;
+            case 2:
+                writeCharacteristic(noOpData3, sizeof(noOpData3), QStringLiteral("noOp"));
+                if (requestInclination != -100) {
+                    if (requestInclination < 0)
+                        requestInclination = 0;
+                    if (requestInclination != currentInclination().value() &&
+                        requestInclination >= 0 && requestInclination <= 15) {
+                        emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
+                        forceIncline(requestInclination);
+                    }
+                    requestInclination = -100;
+                }
+                if (requestSpeed != -1) {
+                    constexpr double minimumRunningSpeed = 1.60; // km/h, observed after Start in #5126.
+                    const double beltSpeed = currentSpeed().value();
+                    const bool speedWriteAllowed = !isPaused() || beltSpeed <= 0;
+                    double targetSpeed = requestSpeed;
+                    if (beltSpeed >= minimumRunningSpeed && targetSpeed > 0 && targetSpeed < minimumRunningSpeed) {
+                        targetSpeed = minimumRunningSpeed;
+                    }
+                    if (speedWriteAllowed && targetSpeed != beltSpeed && targetSpeed >= 0 && targetSpeed <= 22) {
+                        emit debug(QStringLiteral("writing speed ") + QString::number(targetSpeed));
+                        forceSpeed(targetSpeed);
+                    } else if (!speedWriteAllowed) {
+                        emit debug(QStringLiteral("ignoring speed request while treadmill is paused"));
+                    }
+                    requestSpeed = -1;
+                }
+                break;
+            case 3:
+                writeCharacteristic(noOpData4, sizeof(noOpData4), QStringLiteral("noOp"));
+                break;
+            case 4:
+                writeCharacteristic(noOpData5, sizeof(noOpData5), QStringLiteral("noOp"));
+                break;
+            case 5:
+                writeCharacteristic(noOpData6, sizeof(noOpData6), QStringLiteral("noOp"));
+                if (requestStart != -1) {
+                    // iFIT uses mode 2 to start and mode 13 to resume (#5126).
+                    // Do not replay the workout setup block: it overwrites speed,
+                    // incline and console settings.
+                    const uint8_t mode = tseries8WorkoutStarted ? 0x0d : 0x02;
+                    uint8_t start1[] = {0xfe, 0x02, 0x0d, 0x02};
+                    uint8_t start2[] = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x02,
+                                        0x00, 0x10, mode, 0x00, static_cast<uint8_t>(0x21 + mode),
+                                        0x00, 0x00, 0x00, 0x00, 0x00};
+                    requestStart = -1;
+                    tseries8WorkoutStarted = true;
+                    emit debug(QStringLiteral("starting..."));
+                    writeCharacteristic(start1, sizeof(start1), QStringLiteral("start1"));
+                    writeCharacteristic(start2, sizeof(start2), QStringLiteral("start2"), false, true);
+                    emit tapeStarted();
+                }
+                if (requestStop != -1 || requestPause != -1) {
+                    // bluetoothdevice::stop(true) sets both requests; pause takes precedence.
+                    const bool pause = requestPause != -1;
+                    const uint8_t mode = pause ? 0x03 : 0x04;
+                    uint8_t stop1[] = {0xfe, 0x02, 0x0d, 0x02};
+                    uint8_t stop2[] = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x02,
+                                       0x00, 0x10, mode, 0x00, static_cast<uint8_t>(0x21 + mode),
+                                       0x00, 0x00, 0x00, 0x00, 0x00};
+                    requestStop = -1;
+                    requestPause = -1;
+                    cachedSpeedRequest = -1;
+                    requestSpeed = -1;
+                    if (!pause)
+                        tseries8WorkoutStarted = false;
+                    writeCharacteristic(stop1, sizeof(stop1), QStringLiteral("stop1"));
+                    writeCharacteristic(stop2, sizeof(stop2), QStringLiteral("stop2"), false, true);
+                    emit debug(QStringLiteral("stopping..."));
                 }
                 break;
             }
@@ -3074,16 +3181,49 @@ void proformtreadmill::update() {
                 }
                 if (requestStart != -1) {
                     emit debug(QStringLiteral("starting..."));
-
-                    // btinit();
-
+                    // Start sequence captured from the native iFIT app (Carbon TL PFTL59724.3, Manual Start):
+                    // three setup messages, then the workout mode set to 0x02 (running).
+                    uint8_t start1[] = {0xfe, 0x02, 0x11, 0x02};
+                    uint8_t start2[] = {0xff, 0x11, 0x02, 0x04, 0x02, 0x0d, 0x04, 0x0d, 0x02, 0x05,
+                                        0x00, 0x00, 0x00, 0x00, 0x08, 0x58, 0x02, 0x00, 0x7a, 0x00};
+                    uint8_t start3[] = {0xfe, 0x02, 0x15, 0x03};
+                    uint8_t start4[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x11, 0x04, 0x11, 0x02, 0x09,
+                                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x58};
+                    uint8_t start5[] = {0xff, 0x03, 0x02, 0x00, 0xfa, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    uint8_t start6[] = {0xfe, 0x02, 0x17, 0x03};
+                    uint8_t start7[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x13, 0x04, 0x13, 0x02, 0x0c,
+                                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    uint8_t start8[] = {0xff, 0x05, 0x00, 0x80, 0x00, 0x00, 0xa5, 0x00, 0x00, 0x00,
+                                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    uint8_t start9[] = {0xfe, 0x02, 0x0d, 0x02};
+                    uint8_t start10[] = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x02,
+                                         0x00, 0x10, 0x02, 0x00, 0x23, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    writeCharacteristic(start1, sizeof(start1), QStringLiteral("start1"));
+                    writeCharacteristic(start2, sizeof(start2), QStringLiteral("start2"), false, true);
+                    writeCharacteristic(start3, sizeof(start3), QStringLiteral("start3"));
+                    writeCharacteristic(start4, sizeof(start4), QStringLiteral("start4"));
+                    writeCharacteristic(start5, sizeof(start5), QStringLiteral("start5"), false, true);
+                    writeCharacteristic(start6, sizeof(start6), QStringLiteral("start6"));
+                    writeCharacteristic(start7, sizeof(start7), QStringLiteral("start7"));
+                    writeCharacteristic(start8, sizeof(start8), QStringLiteral("start8"), false, true);
+                    writeCharacteristic(start9, sizeof(start9), QStringLiteral("start9"));
+                    writeCharacteristic(start10, sizeof(start10), QStringLiteral("start10"), false, true);
                     requestStart = -1;
                     emit tapeStarted();
                 }
-                if (requestStop != -1) {
-                    emit debug(QStringLiteral("stopping..."));
-                    // writeCharacteristic(initDataF0C800B8, sizeof(initDataF0C800B8), "stop tape");
+                // Carbon TL (PFTL59724.3, from an iFIT capture): pause and stop both set workout mode 0x03, which
+                // stops the belt; start (mode 0x02) resumes. Mode 0x01 is refused (status 0x04) while running and in
+                // repeated tests also after 0x03, so it is not sent.
+                if (requestStop != -1 || requestPause != -1) {
+                    emit debug(requestPause == -1 ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
+                    uint8_t pause1[] = {0xfe, 0x02, 0x0d, 0x02};
+                    uint8_t pause2[] = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x02,
+                                        0x00, 0x10, 0x03, 0x00, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    writeCharacteristic(pause1, sizeof(pause1), QStringLiteral("pause1"));
+                    writeCharacteristic(pause2, sizeof(pause2), QStringLiteral("pause2"), false, true);
                     requestStop = -1;
+                    requestPause = -1;
                 }
                 break;
             }
@@ -4330,7 +4470,7 @@ void proformtreadmill::update() {
 }
 
 void proformtreadmill::changeInclinationRequested(double grade, double percentage) {
-    if (percentage < 0)
+    if (!genericMode && percentage < 0)
         percentage = 0;
     changeInclination(grade, percentage);
 }
@@ -4341,6 +4481,10 @@ void proformtreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                              const QByteArray &newValue) {
+    if (genericMode) {
+        if (characteristic.uuid() == gattNotify1Characteristic.uuid()) genericNotification(newValue);
+        return;
+    }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
     QSettings settings;
@@ -4392,7 +4536,7 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         ((proform_trainer_8_0_pftl59721_int_0 || proform_trainer_8_0_pftl59721_0) &&
          (newValue.at(4) != 0x02 || (newValue.at(5) != 0x2e && newValue.at(5) != 0x2f))) ||
 
-        ((norditrack_s25i_treadmill || nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || proform_carbon_tlx_treadmill || proform_carbon_tlx_v84_314_treadmill || proform_carbon_tl_PFTL59723_6 || freemotion_t10_9b_hci) &&
+        ((norditrack_s25i_treadmill || nordictrack_treadmill_ultra_le || nordictrack_treadmill_commercial_le || proform_treadmill_carbon_tls || nordictrack_tseries8_treadmill || proform_carbon_tlx_treadmill || proform_carbon_tlx_v84_314_treadmill || proform_carbon_tl_PFTL59723_6 || freemotion_t10_9b_hci) &&
          (newValue.at(4) != 0x02 || (newValue.at(5) != 0x2f))) ||
 
         ((nordictrack_t65s_treadmill || nordictrack_t65s_treadmill_81_miles || proform_pro_1000_treadmill || nordictrack_t65s_83_treadmill || nordictrack_s30_treadmill ||
@@ -4423,11 +4567,30 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     if (m_watts > 3000 && !proform_treadmill_se && !nordictrack_s20i_treadmill && !nordictrack_tseries5_treadmill && !proform_treadmill_sport_3_0 && !proform_carbon_tlx_treadmill && !proform_carbon_tlx_v84_314_treadmill && !proform_carbon_tl_PFTL59723_6 && !freemotion_t10_9b_hci && !nordictrack_elite_800) {
         m_watts = 0;
     } else {
-        if (!proform_cadence_lt) {
+        // The 105 CST poll does not request incline: bytes 12-13 are a
+        // distance counter. Keep the existing incline until a verified field
+        // is available instead of reporting distance as a grade.
+        if (!proform_cadence_lt && !proform_treadmill_105_cst) {
             Inclination =
                 (double)(((int16_t)((int8_t)newValue.at(13)) << 8) + (int16_t)((uint8_t)newValue.at(12))) / 100.0;
         }
         Speed = (double)(((uint16_t)((uint8_t)newValue.at(11)) << 8) + (uint16_t)((uint8_t)newValue.at(10))) / 100.0;
+        if (nordictrack_tseries8_treadmill && Speed.value() > 0) {
+            tseries8WorkoutStarted = true;
+        }
+        if (nordictrack_tseries8_treadmill && !initialStateReported && homeform::singleton()) {
+            // The first telemetry notification can still report zero speed while a
+            // Start command is in flight. Do not turn the UI back to Paused: the
+            // belt may already be starting and the speed controls would be blocked.
+            // Keep the normal stopped-state sync when no Start was requested.
+            const bool startPendingOrSent = requestStart != -1 || tseries8WorkoutStarted;
+            if (Speed.value() > 0 || !startPendingOrSent) {
+                initialStateReported = true;
+                homeform::singleton()->syncTreadmillStateFromDevice(Speed.value() > 0);
+            } else {
+                emit debug(QStringLiteral("T Series 8: ignoring zero-speed initial telemetry during Start"));
+            }
+        }
         if (watts(weight))
             KCal +=
                 ((((0.048 * ((double)watts(weight)) + 1.19) * weight * 3.5) / 200.0) /
@@ -4483,6 +4646,9 @@ void proformtreadmill::btinit() {
 #else
     int sleepms = 400;
 #endif    
+
+    initialStateReported = false;
+    tseries8WorkoutStarted = false;
 
     QSettings settings;    
     nordictrack10 =
@@ -4570,6 +4736,7 @@ void proformtreadmill::btinit() {
     proform_treadmill_carbon_tls = settings.value(QZSettings::proform_treadmill_carbon_tls, QZSettings::default_proform_treadmill_carbon_tls).toBool();
     proform_treadmill_995i = settings.value(QZSettings::proform_treadmill_995i, QZSettings::default_proform_treadmill_995i).toBool();
     nordictrack_series_7 = settings.value(QZSettings::nordictrack_series_7, QZSettings::default_nordictrack_series_7).toBool();
+    nordictrack_tseries8_treadmill = settings.value(QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill).toBool();
     proform_treadmill_sport_3_0 = settings.value(QZSettings::proform_treadmill_sport_3_0, QZSettings::default_proform_treadmill_sport_3_0).toBool();
     proform_carbon_tlx_treadmill = settings.value(QZSettings::proform_carbon_tlx_treadmill, QZSettings::default_proform_carbon_tlx_treadmill).toBool();
     proform_carbon_tlx_v84_314_treadmill = settings.value(QZSettings::proform_carbon_tlx_v84_314_treadmill, QZSettings::default_proform_carbon_tlx_v84_314_treadmill).toBool();
@@ -4689,6 +4856,55 @@ void proformtreadmill::btinit() {
         QThread::msleep(sleepms);
         writeCharacteristic(initData25, sizeof(initData25), QStringLiteral("init pkt4756"), false, false);
         QThread::msleep(sleepms);
+    } else if (nordictrack_tseries8_treadmill) {
+        // NordicTrack T Series 8 initialization frames from issue #5126.
+        // The 0x2c/0x08 handshake block is kept separate from Series 7
+        // because its captured bytes and the two 0x11 frames differ.
+        QByteArray initFrames[] = {
+            QByteArray::fromHex("fe020802"),
+            QByteArray::fromHex("ff08020402040204818700000000000000000000"),
+            QByteArray::fromHex("fe020802"),
+            QByteArray::fromHex("ff08020402040404808800000000000000000000"),
+            QByteArray::fromHex("fe020802"),
+            QByteArray::fromHex("ff08020402040404889000000000000000000000"),
+            QByteArray::fromHex("fe020b02"),
+            QByteArray::fromHex("ff0b020402070207820000008b00000000000000"),
+            QByteArray::fromHex("fe020a02"),
+            QByteArray::fromHex("ff0a0204020602068400008c0000000000000000"),
+            QByteArray::fromHex("fe020802"),
+            QByteArray::fromHex("ff08020402040204959b00000000000000000000"),
+            QByteArray::fromHex("fe022c04"),
+            QByteArray::fromHex("001202040228042890077632f4b4723e08c09e6a"),
+            QByteArray::fromHex("01123c0cdaa690482602e4c4a28e98704e5a2c3c"),
+            QByteArray::fromHex("ff080a1620a00200002d00000000000000000000"),
+            QByteArray::fromHex("fe021903"),
+            QByteArray::fromHex("0012020402150415020e00000000000000000000"),
+            QByteArray::fromHex("ff070000001001003a0000000000000000000000"),
+            QByteArray::fromHex("fe021703"),
+            QByteArray::fromHex("0012020402130413020c00000000000000000000"),
+            QByteArray::fromHex("ff0500800000a500000000000000000000000000"),
+            QByteArray::fromHex("fe021903"),
+            QByteArray::fromHex("001202040215041502000f001000d81c480000e0"),
+            QByteArray::fromHex("ff070000001000086e0000000000000000000000"),
+            QByteArray::fromHex("fe021403"),
+            QByteArray::fromHex("001202040210041002000a139433001040100080"),
+            QByteArray::fromHex("ff0218f200000000000000000000000000000000"),
+            QByteArray::fromHex("fe021102"),
+            QByteArray::fromHex("ff110204020d040d020500000000085802007a00"),
+            QByteArray::fromHex("fe021102"),
+            QByteArray::fromHex("ff110204020d040d020500000000085802007a00"),
+            QByteArray::fromHex("fe021903"),
+            QByteArray::fromHex("0012020402150415020e00000000000000000000"),
+            QByteArray::fromHex("ff070000001001003a0000000000000000000000"),
+            QByteArray::fromHex("fe021002"),
+            QByteArray::fromHex("ff100204020c040c020400000002e41f001b0000")};
+
+        constexpr int sleepms = 400;
+        for (QByteArray &frame : initFrames) {
+            writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.size()),
+                                QStringLiteral("init T Series 8"));
+            QThread::msleep(sleepms);
+        }
     } else if (nordictrack_series_7) {
         // NordicTrack Series 7 initialization frames (36 packets: pkt526 to pkt709)
         uint8_t initData1[4] = {0xfe, 0x02, 0x08, 0x02};
@@ -10265,6 +10481,9 @@ void proformtreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
+        if (genericMode && (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid())) {
+            genericFail(QStringLiteral("FitPro characteristics missing")); return;
+        }
         Q_ASSERT(gattWriteCharacteristic.isValid());
         Q_ASSERT(gattNotify1Characteristic.isValid());
 
@@ -10318,12 +10537,21 @@ void proformtreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 void proformtreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
-    initRequest = true;
+    if (genericMode) {
+        if (descriptor.uuid() != QBluetoothUuid::ClientCharacteristicConfiguration || newValue != QByteArray::fromHex("0100")) return;
+        genericReset();
+        genericNext = GenericStep::DeviceInfo;
+        return; // signal readiness only after a valid FitPro poll
+    } else { initRequest = true; }
     emit connectedAndDiscovered();
 }
 
 void proformtreadmill::characteristicWritten(const QLowEnergyCharacteristic &characteristic,
                                              const QByteArray &newValue) {
+    if (genericMode) {
+        if (characteristic.uuid() == gattWriteCharacteristic.uuid()) genericWritten(newValue);
+        return;
+    }
     Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
@@ -10334,11 +10562,13 @@ void proformtreadmill::serviceScanDone(void) {
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("00001533-1412-efde-1523-785feabcd123"));
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (genericMode && !gattCommunicationChannelService) { genericFail(QStringLiteral("FitPro service missing")); return; }
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &proformtreadmill::stateChanged);
     gattCommunicationChannelService->discoverDetails();
 }
 
 void proformtreadmill::errorService(QLowEnergyService::ServiceError err) {
+    if (genericMode) genericFail(QStringLiteral("BLE service error"));
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
     emit debug(QStringLiteral("proformtreadmill::errorService") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
                m_control->errorString());
@@ -10393,7 +10623,7 @@ bool proformtreadmill::connected() {
     if (!m_control) {
         return false;
     }
-    return m_control->state() == QLowEnergyController::DiscoveredState;
+    return m_control->state() == QLowEnergyController::DiscoveredState && (!genericMode || genericReady);
 }
 
 void proformtreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
@@ -10401,6 +10631,7 @@ void proformtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        if (genericMode) genericReset();
         connectBackLater();
     }
 }

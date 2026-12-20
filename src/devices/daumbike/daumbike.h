@@ -13,6 +13,7 @@
 #include <QTimer>
 
 #include "DaumUSB.h"
+#include "DaumPremiumTCP.h"
 #include "devices/bike.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "virtualdevices/virtualbike.h"
@@ -66,6 +67,7 @@ class daumbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     DaumUSB *myDaum = nullptr;
+    DaumPremiumTCP *premium = nullptr;
     FtmsControlPointCommand m_lastFtmsCommand = FTMS_REQUEST_CONTROL;
 
 #ifdef Q_OS_IOS
