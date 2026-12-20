@@ -17,12 +17,14 @@
 - If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
 - If the activity reached Strava or local history but the workout-report email is missing, record the workout date/time and which artifacts are missing (report, FIT, charts or debug log). Check the recipient mailbox and spam folder for the matching workout subject; where available, support can compare the delivery status for that report before asking for configuration changes. Distinguish a missing send from a delivered message not found by the user. An open-tracking event alone does not establish that the recipient personally read the message.
+- For consecutive workouts, establish whether the user intentionally stopped and restarted the machine or whether the app created a second session unexpectedly. Check the FIT and on-screen summary for **each** session before requesting a repeat. If only the second email is missing, request the debug log spanning the second Stop, and record whether Charts was opened during that session. A log ending at the first Stop cannot diagnose the later email; opening Charts is a reproduction detail, not a proven cause.
 
 ### Why it matters
 
 - Live telemetry is not proof that a workout was recorded and finalized.
 - Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
 - A reviewed case reported a successful Strava upload but a missing report; the delivery service recorded delivery of the matching workout message, which was subsequently forwarded. The missing report was therefore not evidence of failed recording or upload.
+- In a reviewed treadmill report, both intentionally split sessions had separate readable FIT files and on-screen summaries; only the second email was missing. The owner also confirmed that unintended recording after shutdown was no longer occurring. These were separate symptoms; the second session's stop-time log was still missing.
 
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
@@ -154,6 +156,7 @@
 - In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
 - QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
 - FIT cadence conversion and total-strides are separate export paths. A reviewed follow-up reported correct cadence but doubled activity steps. A subsequent test build containing the walking/running stride conversion was reported to correct the activity step count. Verify the specific build and export fields before proposing another cadence adjustment or assuming a sensor fault; the receiving platform's daily step counter remains a separate question.
+- In a reviewed Apple Health walk, disabling Direct Distance from Treadmill restored plausible QZ and Health distances relative to the console, and Health listed a separate QZ step record. That confirms recording of steps, not their measurement source. QZ's summary label said Run; the actual Apple Fitness activity type and the matching debug log were still needed to establish whether the watch saved an Indoor Walk or Indoor Run.
 
 ## A physical rower workout is saved or uploaded as cycling
 

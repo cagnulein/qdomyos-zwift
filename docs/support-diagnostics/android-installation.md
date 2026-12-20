@@ -89,6 +89,7 @@
 - Identify the console hardware, exact console APK variant and build, and the platform/build of the second QZ instance. Describe which instance connects to the physical machine and which is expected to connect to a published virtual device.
 - Confirm that cadence/power (bike) or speed/incline (treadmill) are already live on the console before attempting the second connection.
 - For NordicTrack/ProForm bike installations, report **TDF Companion IP** separately on the console and the receiving phone/computer; distinguish a local `localhost` value used by the FitPro console from a saved legacy Companion IP on the receiver. Screenshot the receiver's **Manual Device** selection and the actual virtual-device name it discovers.
+- Ask what the second device is intended to do (display metrics, control the workout, or relay watch HR). A full direct-console QZ installation can run local workouts without the obsolete treadmill Companion. Verify local telemetry and safe separate local actuator tests before troubleshooting a phone that may be needed only for HR.
 
 ### If still unclear
 
@@ -99,6 +100,7 @@
 
 - The legacy Companion IP can select a different connection path before discovery of the intended virtual device. In a confirmed console-to-Mac case, clearing the receiver's old IP and selecting the virtual device restored cadence and power without changing the console.
 - A working direct-console hardware link does not establish that its virtual-device client works; resolving those stages independently avoids changing a healthy USB connection. See the [NordicTrack/ProForm console FAQ](../faq/nordictrack-ifit.md) for the separate console setup requirements.
+- A reviewed NordicTrack 1250 console test obtained live speed/incline with the gRPC build after the direct USB build failed. The phone still showed zero; Apple Watch-to-phone-to-console HR delivery and automatic workout control were not yet confirmed. On that console, Home returned to Android's desktop and Recents listed QZ but not iFIT. Preserve the working gRPC configuration and running iFIT; the absence of an iFIT task in Recents is not proof that the service stopped, and a launcher replacement is not an appropriate diagnostic prerequisite.
 
 ## An embedded console opens USB-HID but the FitPro session never starts
 
