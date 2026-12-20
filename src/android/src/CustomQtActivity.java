@@ -579,7 +579,8 @@ public class CustomQtActivity extends QtActivity {
             }
         }
 
-        // A modal popup opened (main.cpp, popupsOpened): the focus to first, its title or its first stop
+        // A modal popup opened (main.cpp, popupsOpened): the focus to first - its selected stop (the item
+        // of the shown value in an open list), else its title or its first stop
         void popupOpened(int popup, final int first) {
             afterTheClicks(new Runnable() {
                 @Override
