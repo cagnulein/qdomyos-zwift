@@ -101,7 +101,9 @@ Use the standard Android app. If testing a nightly release, choose **`android-de
 
 Do not choose **`android-debug-fitpro-elliptical.apk`** merely because your equipment is an elliptical: FitPro packages are for direct USB-HID access when QZ runs on a supported NordicTrack/ProForm console. The NordicTrack gRPC packages are also console-specific. See the [console build-selection guide](nordictrack-ifit.md) for those setups.
 
-Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
+If you accidentally installed **`android-debug-fitpro-bike.apk`** on a phone or tablet for a direct Bluetooth ProForm/NordicTrack bike connection, switch back to the standard Android build. After switching, check **Settings > Bike Options > Proform/Norditrack Options > TDF Companion IP**. If it contains `localhost` left over from the console build and you intend to use Bluetooth (not the iFIT Companion or direct-console method), clear the field completely, press **OK**, and restart QZ. Console builds set this IP to `localhost` deliberately; the standard Bluetooth configuration leaves it empty. Back up your settings and workouts before any uninstall.
+
+A ProForm 225 CSX user confirmed working power readings after moving from an incorrect FitPro USB package to the correct Bluetooth test build with the above setup. The power correction was experimental, and resistance control was not verified. Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
 
 ## Can I install QZ on an Echelon Android console that cannot use Google Play?
 

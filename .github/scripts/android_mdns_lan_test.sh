@@ -92,6 +92,57 @@ boot() {
   done
   echo "Boot failed: $1"; cat "$WORK/$role-emulator.txt"; adb devices -l; return 1
 }
+# Require the Android framework and package manager to remain available across
+# several checks; sys.boot_completed alone can be left set during a restart.
+wait_package_manager() {
+  local serial="$1" deadline=$((SECONDS + 180)) stable=0 previous_pid="" pid boot service
+  while (( SECONDS < deadline )); do
+    boot=$(timeout 5 adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+    service=$(timeout 5 adb -s "$serial" shell service check package 2>/dev/null | tr -d '\r' || true)
+    pid=$(timeout 5 adb -s "$serial" shell pidof system_server 2>/dev/null | tr -d '\r' || true)
+    if [[ "$boot" == 1 && "$service" == "Service package: found" && -n "$pid" ]]; then
+      if [[ "$pid" == "$previous_pid" ]]; then
+        stable=$((stable + 1))
+      else
+        stable=1
+      fi
+      previous_pid="$pid"
+      if (( stable >= 3 )); then
+        echo "$serial: package manager stable (system_server $pid)"
+        return 0
+      fi
+    else
+      stable=0
+      previous_pid=""
+    fi
+    sleep 5
+  done
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: package manager not stable on $serial"
+  return 1
+}
+install_apk() {
+  local serial="$1" apk="$2" attempt rc output="$WORK/$1-install.txt"
+  for attempt in 1 2 3; do
+    wait_package_manager "$serial" || return 1
+    if timeout 120 adb -s "$serial" install -g --no-streaming "$apk" > "$output" 2>&1; then
+      cat "$output"
+      return 0
+    else
+      rc=$?
+    fi
+    cat "$output"
+    # Retry only failures consistent with an unavailable Android framework.
+    if ! grep -Fq "Can't find service: package" "$output" &&
+       ! grep -Fq "device offline" "$output" &&
+       ! grep -Fq "device not found" "$output" &&
+       (( rc != 124 )); then
+      return "$rc"
+    fi
+    echo "INFRASTRUCTURE: install unavailable on $serial (attempt $attempt/3, exit $rc)"
+  done
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: install did not recover on $serial"
+  return 1
+}
 wifi_ip() {
   adb -s "$1" shell ip -4 addr show wlan0 | tr -d '\r' | awk '$1=="inet" {split($2,a,"/");print a[1];exit}'
 }
@@ -105,9 +156,11 @@ wait_wifi() {
   echo "Wi-Fi IPv4 unavailable on $1" >&2; return 1
 }
 launch server 5554
-launch client 5556
 boot "$SERVER" server
+wait_package_manager "$SERVER"
+launch client 5556
 boot "$CLIENT" client
+wait_package_manager "$CLIENT"
 for serial in "$SERVER" "$CLIENT"; do
   # The API 31 image can prefer its isolated cellular NIC (10.0.2.15)
   # even after Wi-Fi DHCP succeeds. Model a Wi-Fi-only LAN on both peers.
@@ -149,8 +202,8 @@ wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial
 # Check that the virtual LAN itself is working before attributing failures to QZ.
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
 # Preflight before installing QZ: independent native NSD advertiser and client.
-adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
-adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
+install_apk "$SERVER" "$WORK/probe.apk"
+install_apk "$CLIENT" "$WORK/probe.apk"
 native_preflight() {
   local phase="$1" TOKEN PREFLIGHT_PID READY attempt
   TOKEN=$(openssl rand -hex 8)
@@ -186,7 +239,7 @@ native_preflight() {
   echo "INFRASTRUCTURE_PREFLIGHT_PASS: native Android DNS-SD and TCP peer-to-peer"
 }
 native_preflight initial
-adb -s "$SERVER" install -g --no-streaming "$APK"
+install_apk "$SERVER" "$APK"
 adb -s "$SERVER" shell settings put global hide_error_dialogs 1
 adb -s "$SERVER" shell settings put secure location_mode 3
 adb -s "$SERVER" shell cmd location set-location-enabled true || true

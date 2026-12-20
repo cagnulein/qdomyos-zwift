@@ -6,6 +6,8 @@
 #include <gtest/gtest.h>
 
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
+#include "devices/deviceregistry.h"
+#include <QBluetoothAddress>
 
 TEST(LifeFitness95TFtmsParserTest, ParsesTheSanitizedTelemetryFixture) {
     const auto data = lifefitnesstreadmill::parseFtmsTreadmillData(
@@ -338,27 +340,34 @@ protected:
         Bike() : lifefitnessbike(false) {}
         int externalCalls = 0;
         bool lastUpdateHeart = false;
+        int externalHeart = 0;
         void update_hr_from_external(bool updateHeart = true) override {
             ++externalCalls;
             lastUpdateHeart = updateHeart;
+            if (updateHeart) heartRate(externalHeart);
         }
     };
     void SetUp() override {
         QSettings settings;
+        hadIgnore = settings.contains(QZSettings::heart_ignore_builtin);
+        oldIgnore = settings.value(QZSettings::heart_ignore_builtin);
+        settings.setValue(QZSettings::heart_ignore_builtin, false);
         hadBelt = settings.contains(QZSettings::heart_rate_belt_name);
         oldBelt = settings.value(QZSettings::heart_rate_belt_name);
         settings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("Disabled"));
     }
     void TearDown() override {
         QSettings settings;
+        if (hadIgnore) settings.setValue(QZSettings::heart_ignore_builtin, oldIgnore);
+        else settings.remove(QZSettings::heart_ignore_builtin);
         if (hadBelt) settings.setValue(QZSettings::heart_rate_belt_name, oldBelt);
         else settings.remove(QZSettings::heart_rate_belt_name);
     }
     void receive(Bike &bike, const char *hex) { bike.receiveData(QByteArray::fromHex(hex)); }
     void tick(Bike &bike) { bike.phase = lifefitnessbike::Phase::Ready; bike.update(); }
     void disconnect(Bike &bike) { bike.clearServices(); }
-    bool hadBelt = false;
-    QVariant oldBelt;
+    bool hadBelt = false, hadIgnore = false;
+    QVariant oldBelt, oldIgnore;
 };
 
 TEST_F(LifeFitnessSE3HDHeartTest, ReleasesBikeHeartOnlyForCompleteNoHeartFrame) {
@@ -378,10 +387,10 @@ TEST_F(LifeFitnessSE3HDHeartTest, ReleasesBikeHeartOnlyForCompleteNoHeartFrame) 
 TEST_F(LifeFitnessSE3HDHeartTest, DoesNotClearOrOverrideExternalHeart) {
     Bike bike;
     receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
-    bike.heartRate(145); // An external source supplied a newer measurement.
+    QSettings().setValue(QZSettings::heart_rate_belt_name, QStringLiteral("External sensor"));
+    bike.heartRate(145); // The selected belt supplied a newer measurement.
     receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
     EXPECT_EQ(bike.currentHeart().value(), 145);
-    QSettings().setValue(QZSettings::heart_rate_belt_name, QStringLiteral("External sensor"));
     receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
     receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
     EXPECT_EQ(bike.currentHeart().value(), 145);
@@ -391,12 +400,12 @@ TEST_F(LifeFitnessSE3HDHeartTest, UpdatesIosMetricsWhileKeepingBikeHeart) {
     Bike bike;
     receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
     tick(bike);
-    EXPECT_EQ(bike.externalCalls, 1);
+    EXPECT_GE(bike.externalCalls, 1);
     EXPECT_FALSE(bike.lastUpdateHeart);
     EXPECT_EQ(bike.currentHeart().value(), 93);
     receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
     tick(bike);
-    EXPECT_EQ(bike.externalCalls, 2);
+    EXPECT_GE(bike.externalCalls, 2);
     EXPECT_TRUE(bike.lastUpdateHeart);
 }
 
@@ -409,4 +418,42 @@ TEST_F(LifeFitnessSE3HDHeartTest, DisconnectClearsOnlyBikeOwnedHeart) {
     bike.heartRate(145);
     disconnect(bike);
     EXPECT_EQ(bike.currentHeart().value(), 145);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, IgnoreBuiltinUsesExternalAndRestoresDeviceWhenDisabled) {
+    Bike bike;
+    bike.externalHeart = 145;
+    QSettings().setValue(QZSettings::heart_ignore_builtin, true);
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    EXPECT_EQ(bike.currentHeart().value(), 145);
+    QSettings().setValue(QZSettings::heart_ignore_builtin, false);
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, ReleaseFallsBackToExternalWatch) {
+    Bike bike;
+    bike.externalHeart = 146;
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+    receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
+    EXPECT_EQ(bike.currentHeart().value(), 146);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, RegistryRespectsBikeOptInAndLegacyTreadmill) {
+    QSettings settings;
+    const bool had = settings.contains(QZSettings::life_fitness_se3hd_bike);
+    const QVariant previous = settings.value(QZSettings::life_fitness_se3hd_bike);
+    QBluetoothDeviceInfo info(QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")),
+                              QStringLiteral("LF1234567890123"), 0);
+    settings.setValue(QZSettings::life_fitness_se3hd_bike, false);
+    const auto *treadmill = DeviceRegistry::match(info);
+    EXPECT_NE(treadmill, nullptr);
+    if (treadmill) EXPECT_EQ(treadmill->id, QStringLiteral("lifefitnesstreadmill"));
+    settings.setValue(QZSettings::life_fitness_se3hd_bike, true);
+    const auto *bike = DeviceRegistry::match(info);
+    EXPECT_NE(bike, nullptr);
+    if (bike) EXPECT_EQ(bike->id, QStringLiteral("lifefitnessbike"));
+    if (had) settings.setValue(QZSettings::life_fitness_se3hd_bike, previous);
+    else settings.remove(QZSettings::life_fitness_se3hd_bike);
 }

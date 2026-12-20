@@ -51,6 +51,7 @@ public:
     DEFINE_DEVICE(CSafeRower, "CSafe Rower");
     DEFINE_DEVICE(CSafeElliptical, "CSafe Elliptical");
     DEFINE_DEVICE(CSCBike_Named, "CSC Bike (Named)");
+    DEFINE_DEVICE(CSCSpeedBike, "CSC Speed Sensor Bike");
     DEFINE_DEVICE(CSCBike, "CSC Bike");
     DEFINE_DEVICE(Chronobike, "Chronobike");
     DEFINE_DEVICE(ComputrainerBike, "Computrainer Bike");
@@ -188,6 +189,7 @@ public:
     DEFINE_DEVICE(VolavaFTMSBike, "Volava FTMS Bike");
     DEFINE_DEVICE(BodytoneActiveBike, "Bodytone Active Bike");
     DEFINE_DEVICE(BodyBikeSmartPlus, "BODY BIKE Smart+");
+    DEFINE_DEVICE(MyxBikeSensor, "MYX Bike Sensor");
     DEFINE_DEVICE(WahooKickrSnapBike_KICKRCORE, "Wahoo KICKR CORE");
     DEFINE_DEVICE(WahooKickrSarisTrainer, "Wahoo Kickr Saris Trainer");
     DEFINE_DEVICE(WahooKickrSnapBike, "Wahoo Kickr Snap Bike");

@@ -5,6 +5,9 @@
 #include <QDebug>
 #include <QtEndian>
 #include <cmath>
+#ifdef Q_OS_ANDROID
+#include "keepawakehelper.h"
+#endif
 
 namespace {
 QBluetoothUuid shortUuid(quint16 uuid) { return QBluetoothUuid(uuid); }
@@ -140,6 +143,7 @@ void lifefitnessbike::clearServices() {
     if (bikeHeartActive && Heart.updateSequence() == bikeHeartSequence)
         Heart = 0;
     bikeHeartActive = false;
+    lastDeviceHeartRateMs = 0;
     reportedDistance = reportedEnergy = false;
     crankFraction = 0;
     Speed = 0; Cadence = 0; m_watt = 0;
@@ -430,23 +434,32 @@ void lifefitnessbike::receiveData(const QByteArray &value) {
         m_watt = qMax(0, d.power);
     if (d.hasResistance) { Resistance = d.resistance; emit resistanceRead(Resistance.value()); }
     if (d.hasEnergy) { reportedEnergy = true; KCal = d.energy; }
-    const bool bikeHeartAllowed =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
-            .toString().startsWith(QStringLiteral("Disabled"));
-    if (!bikeHeartAllowed) {
+    const bool beltSelected = !settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                                   .toString().startsWith(QStringLiteral("Disabled"));
+    const bool ignoreBuiltin = settings.value(QZSettings::heart_ignore_builtin,
+                                              QZSettings::default_heart_ignore_builtin).toBool();
+#ifdef Q_OS_ANDROID
+    if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+        Heart = (uint8_t)KeepAwakeHelper::heart();
         bikeHeartActive = false;
-    } else if (d.hasHeart) {
-        Heart = d.heart;
-        bikeHeartActive = true;
-        bikeHeartSequence = Heart.updateSequence();
-    } else if (bikeHeartActive && value.size() == 26 &&
-               quint8(value.at(0)) == 0xfa && quint8(value.at(1)) == 0x09) {
-        // This complete SE3HD layout loses the HR field when the grips are released.
-        // Leave an external update alone if it has replaced the bike reading.
+        lastDeviceHeartRateMs = 0;
+        return;
+    }
+#endif
+    const bool released = !d.hasHeart && value.size() == 26 &&
+                          quint8(value.at(0)) == 0xfa && quint8(value.at(1)) == 0x09;
+    if (bikeHeartActive && (beltSelected || ignoreBuiltin || released)) {
         if (Heart.updateSequence() == bikeHeartSequence)
             Heart = 0;
         bikeHeartActive = false;
+        lastDeviceHeartRateMs = 0;
     }
+    updateHeartFromDeviceOrExternal(d.hasHeart ? d.heart : 0);
+    if (!beltSelected && !ignoreBuiltin && d.hasHeart && d.heart > 0) {
+        bikeHeartActive = true;
+        bikeHeartSequence = Heart.updateSequence();
+    }
+
 }
 
 void lifefitnessbike::update() {
@@ -471,6 +484,11 @@ void lifefitnessbike::update() {
     } else crankFraction = 0;
     if (!reportedEnergy && watts() > 0)
         KCal += (watts() * 0.2) / 4184.0 / 0.24;
-    update_hr_from_external(Heart.value() == 0);
+#ifdef Q_OS_ANDROID
+    if (QSettings().value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+        Heart = (uint8_t)KeepAwakeHelper::heart();
+    else
+#endif
+        updateHeartFromDeviceOrExternal(0);
     update_metrics(false, watts());
 }

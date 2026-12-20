@@ -49,6 +49,10 @@
         <translation>%1 ilmoittaa olevansa kuntopyörä, ei juoksumatto.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 lähettää kuntopyörän tietoja, ei juoksumaton. Jos se on kuntopyörä, valitse se kohdassa FTMS-pyörä.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Ei tietoja valinnalla Kuntopyörä? Kokeile sitten Toorx FTMS Bike.</translation>
     </message>
@@ -4641,6 +4645,11 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <source>This workout sport does not match the connected device.</source>
         <translation>Harjoituksen laji ei vastaa yhdistettyä laitetta.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MUSTA NÄYTTÖ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5117,8 +5126,8 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation type="vanished">Lukitse ruudut</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Avaa ruutujen lukitus</translation>
+        <source>Edit tiles</source>
+        <translation>Muokkaa ruutuja</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5136,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Enable auto resistance</source>
         <translation>Ota automaattinen vastus käyttöön</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Lisää vaihtoehtoja</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5195,6 +5208,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Done</source>
         <translation>Valmis</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
     </message>
 </context>
 <context>
@@ -9501,6 +9518,34 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Arvioi kalorit tehon ja kehon painon perusteella ACSM:n pyöräilymallilla. Poista käytöstä, jos haluat käyttää aiempaa kaavaa. Pyörän ilmoittamat kalorit ja käyttöön otettu sykeperusteinen kalorilaskenta ovat edelleen etusijalla.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS:n natiivi harjoituskerta (kokeellinen)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Vastaanota syketietoja yhteensopivista AirPods-kuulokkeista tai muista HealthKit-lähteistä, vaikka iPhonen näyttö olisi sammutettu tai lukittu. Vaatii iOS 26:n tai uudemman. Salli pyydettäessä harjoitustietojen käyttö laitteen ollessa lukittuna. Oletusarvoisesti pois käytöstä. Käynnistä QZ uudelleen asetuksen muuttamisen jälkeen.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Nopeusanturin asetukset</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Nopeusanturi pyöränä</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Käytä pyörän ensisijaisena nopeutena renkaan nopeutta ja arvioi teho watteina sen perusteella. Erillinen poljinkierrosanturi voi pysyä yhdistettynä lisälaitteena. Oletusarvoisesti pois käytöstä.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Nopeusanturi:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Valitse renkaaseen asennettu Bluetooth CSC -nopeusanturi. Renkaan ympärysmitta haetaan vaihdeasetuksista. Teho watteina on arvio, joka tulee tarkistaa harjoitusvastuksella.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10361,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Ruutujen asetukset</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Painikeruutu, joka peittää QZ:n mustalla tasolla harjoituksen aikana, OLED-näyttöjä varten. Poista se painamalla mitä tahansa kohtaa pitkään 1.5 sekunnin ajan; se katoaa myös Pysäytä-painikkeesta ja harjoitusohjelman päättyessä.</translation>
     </message>
 </context>
 <context>

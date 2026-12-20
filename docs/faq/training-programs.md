@@ -114,7 +114,7 @@ By default, QZ **does not send an automatic Stop command** when the training pro
 
 To request a physical stop automatically, open **Settings > Training Program Options** and enable the option to **stop the treadmill at the end** of the program (search Settings for `stop` if needed). No extra XML attribute is required. A final XML row with `speed="0.0"` is not equivalent to sending the treadmill's Stop command.
 
-QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. Do not assume every treadmill accepts remote Stop commands; this is code-verified behavior, not a confirmed automatic-stop test on the Domyos Challenge Run.
+QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. A Domyos Challenge Run owner explicitly confirmed that the treadmill stopped automatically at the end of an XML workout after successfully enabling this option in an Android test build. This confirms automatic stopping on that setup, not on every treadmill or firmware. Do not assume every treadmill accepts remote Stop commands; verify the behavior safely on your own machine.
 
 ## My QZ XML resistance workout loads but stays on the first interval. How can I make it run?
 
@@ -160,3 +160,15 @@ This works with the QZ training-program engine, including compatible imported Ga
 On the tested QZ 2.22.0 build, a Horizon 7.4 AT user confirmed that fully restarting QZ **before loading a new training program** made the treadmill start reliably. Reconnect the treadmill and verify that the intended program has loaded before starting. Test at low speed with the physical safety stop accessible.
 
 This is a workaround confirmed on the tested build, not a guarantee that every treadmill startup issue has the same cause. A separate experimental setting was being tested; no claim is made about that setting or other builds.
+
+## A GPX route makes my bike's resistance too high on climbs. Can I make it easier?
+
+If QZ controls your bike using gradient commands, changing **Resistance Gain** may not scale the gradient sent to the bike. Instead, try QZ's local virtual gears:
+
+1. Under **QZ Settings > Tiles Options**, enable the **Gears** tile.
+2. Start the GPX route with automatic resistance control enabled.
+3. While riding at a comfortable effort, press **Gear −** gradually and check whether the physical resistance decreases on the same uphill section.
+
+On compatible bikes using gradient-based local virtual gearing, downshifting reduces the effective gradient sent to the trainer; it does not change the elevation profile of the GPX file. This is separate from changing the reported watts with Watt Gain.
+
+A Toputure TEB5 rider reported that everything worked after receiving these instructions together with a separate MyWhoosh power-setting correction. This is a confirmed configuration workaround for that setup, not a guarantee that every trainer uses the same gradient/gear control path. See [local virtual gear controls](zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift).

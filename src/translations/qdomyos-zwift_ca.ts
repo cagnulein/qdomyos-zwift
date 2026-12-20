@@ -49,6 +49,10 @@
         <translation>%1 indica que és una bicicleta, no una cinta de córrer.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 envia dades de bicicleta, no de cinta de córrer. Si és una bicicleta, tria-la a Bicicleta FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>No hi ha dades amb Bicicleta? Aleshores prova Toorx FTMS Bike.</translation>
     </message>
@@ -4641,6 +4645,11 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <source>This workout sport does not match the connected device.</source>
         <translation>L’esport d’aquest entrenament no coincideix amb el dispositiu connectat.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>PANTALLA NEGRA</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5117,8 +5126,8 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation type="vanished">Bloca les rajoles</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloca les rajoles</translation>
+        <source>Edit tiles</source>
+        <translation>Edita les rajoles</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5136,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Enable auto resistance</source>
         <translation>Activa la resistència automàtica</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Més opcions</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5195,6 +5208,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Done</source>
         <translation>Fet</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Pantalla negra</translation>
     </message>
 </context>
 <context>
@@ -9501,6 +9518,34 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilitza el model ACSM per estimar les calories a partir de la potència i el pes corporal. Desactiva’l per utilitzar la fórmula anterior. Les calories comunicades per la bicicleta i les basades en la freqüència cardíaca, si estan activades, tenen prioritat.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sessió d’entrenament nativa d’iOS (experimental)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Rep la freqüència cardíaca d’AirPods compatibles o d’altres fonts de HealthKit fins i tot quan la pantalla de l’iPhone està apagada o bloquejada. Requereix iOS 26 o posterior. Si se’t demana, permet l’accés a les dades d’entrenament amb el dispositiu bloquejat. Desactivat per defecte. Reinicia QZ després de canviar aquesta opció.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opcions del sensor de velocitat</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensor de velocitat com a bicicleta</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Utilitza la velocitat de la roda com a velocitat principal de la bicicleta i n’estima la potència en watts. Un sensor de cadència separat pot continuar connectat com a accessori. Desactivat per defecte.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensor de velocitat:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selecciona el sensor de velocitat Bluetooth CSC muntat a la roda. La circumferència de la roda s’obté de la configuració dels canvis. La potència en watts és una estimació que cal validar al rodet.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10361,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opcions de les rajoles</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Pantalla negra</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Rajola de botó que cobreix QZ amb una capa negra durant l’entrenament, per a pantalles OLED. Mantén premut a qualsevol lloc durant 1.5 segons per treure-la; també desapareix amb Atura i en acabar un programa d’entrenament.</translation>
     </message>
 </context>
 <context>

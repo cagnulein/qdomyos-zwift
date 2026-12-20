@@ -237,8 +237,9 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
-    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical:
-    // {hint: trxappgateusbtreadmill::ConsoleTypeHint, name, ftms: Toorx FTMS Bike is worth a try}; empty: no hint
+    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
+    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
@@ -302,6 +303,27 @@ class homeform : public QObject {
     Q_INVOKABLE void searchForDeviceList() {
         if (bluetoothManager)
             bluetoothManager->searchForDeviceList();
+    }
+    // The kind of fitness machine QZ recognizes from a Bluetooth name of the list of devices (without the signal):
+    // "bike", "treadmill", "elliptical", "rower", "stairclimber", "jumprope", or "" for any other device (see
+    // bluetooth::recognizedMachine())
+    Q_INVOKABLE QString recognizedMachine(const QString &deviceName) const {
+        switch (bluetoothManager ? bluetoothManager->recognizedMachine(deviceName) : UNKNOWN) {
+        case BIKE:
+            return QStringLiteral("bike");
+        case TREADMILL:
+            return QStringLiteral("treadmill");
+        case ELLIPTICAL:
+            return QStringLiteral("elliptical");
+        case ROWING:
+            return QStringLiteral("rower");
+        case STAIRCLIMBER:
+            return QStringLiteral("stairclimber");
+        case JUMPROPE:
+            return QStringLiteral("jumprope");
+        default:
+            return QString();
+        }
     }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
     // name, the saved one): connect it without a restart; Disabled chosen drops it and turns to the Wear OS watch
@@ -1278,6 +1300,7 @@ public:
     DataObject *autoVirtualShiftingSprint;
     DataObject *powerAvg;
     DataObject *hrv;
+    DataObject *blackScreen;
 
   private:
     static homeform *m_singleton;
@@ -1758,6 +1781,10 @@ public:
     void chartFooterVisibleChanged(bool value);
     void chartTreadmillModeChanged(bool value);
     void manualCscBikeResistanceAdjusted(resistance_t resistance);
+    // the Black screen tile was pressed: main.qml shows the black layer over QZ
+    void blackScreenRequested();
+    // the workout was stopped or the train program reached its end: main.qml removes the black layer
+    void blackScreenDismissRequested();
     void currentSpeedChanged(double value);
     void mapsVisibleChanged(bool value);
     void autoResistanceChanged(bool value);

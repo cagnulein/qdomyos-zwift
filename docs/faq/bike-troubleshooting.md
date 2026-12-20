@@ -281,3 +281,11 @@ An iPhone user with a Schwinn IC3.5 confirmed that explicitly selecting the FTMS
 If the power reading works normally after starting the QZ session, check **Settings > Advanced Settings > Instant Power on Pause**. Enable it if you want watts to be calculated while the session is paused as well. The setting is off by default, as documented in the current settings UI.
 
 This does not start workout recording or fix missing power packets from a trainer. If watts also remain zero during an active session, troubleshoot the physical device connection separately.
+
+## My Echelon bike connects, but live metrics and resistance control no longer work. What should I check?
+
+If you manually selected the Echelon under **Settings > Bike Options > FTMS Bike**, set that selector to **Disabled**, press **OK**, and fully restart QZ. Let QZ discover the bike automatically, then verify that the metrics update and the **Resistance** tile changes the physical resistance before reconnecting another training app.
+
+An Echelon rider confirmed that clearing this selection restored both resistance control and live metrics. QZ has a dedicated Echelon driver; forcing the generic FTMS selection is not necessary for this proprietary Bluetooth connection. Do not clear a required FTMS selection on an unrelated trainer.
+
+For an Echelon Connect EX-3 using the proprietary Echelon protocol, QZ can display cadence, resistance, estimated watts, speed and distance. Its Echelon driver calculates speed and distance and estimates power from cadence and resistance; these are not necessarily measurements sent directly by the console. Completed activities can be uploaded to Garmin Connect or Strava. If the bike's firmware requires unlocking before telemetry is available, see the [Echelon direct-unlock guidance above](#can-a-newer-qz-build-unlock-an-echelon-ex-3-or-ex-7s-without-opening-the-echelon-app-on-a-second-device).

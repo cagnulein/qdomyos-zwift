@@ -2,6 +2,7 @@
 #include "discoveryoptions.h"
 #include "bluetooth.h"
 #include "bluetoothsignalreceiver.h"
+#include "deviceregistry.h"
 #include "devicetestdataindex.h"
 #include "qzsettings.h"
 
@@ -186,6 +187,103 @@ std::vector<DeviceDiscoveryInfo> BluetoothDeviceTestSuite::getConfigurations(con
     }
 
     return result;
+}
+
+bool BluetoothDeviceTestSuite::chainWaitsForAccessory(const QString &deviceName) const {
+    const QSettings &settings = this->testSettings.qsettings;
+    auto waitsFor = [&](const QString &nameKey, const QString &defaultName, bool usedAsMachine) {
+        const QString name = settings.value(nameKey, defaultName).toString();
+        return !usedAsMachine && !name.startsWith(QStringLiteral("Disabled")) && name != deviceName;
+    };
+    auto enabled = [&](const QString &key, bool defaultValue) { return settings.value(key, defaultValue).toBool(); };
+
+    const bool cscAsMachine =
+        enabled(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike) ||
+        enabled(QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill);
+    const bool powerAsMachine =
+        enabled(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike) ||
+        enabled(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill);
+
+    return waitsFor(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name, false) ||
+           waitsFor(QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name,
+                    enabled(QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton)) ||
+           waitsFor(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name, cscAsMachine) ||
+           waitsFor(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name, powerAsMachine) ||
+           waitsFor(QZSettings::elite_rizer_name, QZSettings::default_elite_rizer_name, false) ||
+           waitsFor(QZSettings::elite_sterzo_smart_name, QZSettings::default_elite_sterzo_smart_name, false) ||
+           enabled(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable) ||
+           enabled(QZSettings::zwift_click, QZSettings::default_zwift_click) ||
+           enabled(QZSettings::zwift_play, QZSettings::default_zwift_play) ||
+           enabled(QZSettings::sram_axs_controller, QZSettings::default_sram_axs_controller) ||
+           enabled(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller) ||
+           enabled(QZSettings::cycplus_bc2_controller, QZSettings::default_cycplus_bc2_controller) ||
+           enabled(QZSettings::thinkrider_controller, QZSettings::default_thinkrider_controller);
+}
+
+void BluetoothDeviceTestSuite::test_registryMatchesDetection(const bool validNames, const bool enablingConfigs) {
+    // Chosen in the settings (fake, serial/USB, Wi-Fi/IP, ANT+, iFit ADB), not by a Bluetooth advertisement
+    static const QStringList settingsChosenDrivers = {
+        QStringLiteral("fakebike"), QStringLiteral("fakeelliptical"), QStringLiteral("fakerower"),
+        QStringLiteral("faketreadmill"), QStringLiteral("proformwifibike"), QStringLiteral("proformtelnetbike"),
+        QStringLiteral("proformwifitreadmill"), QStringLiteral("computrainerbike"), QStringLiteral("volavausbbike"),
+        QStringLiteral("kettlerusbbike"), QStringLiteral("daumbike"), QStringLiteral("freebeatbike"),
+        QStringLiteral("csaferower"), QStringLiteral("waterrowerusb"), QStringLiteral("csafeelliptical"),
+        QStringLiteral("antbike"), QStringLiteral("android_antbike"), QStringLiteral("trixterxdreambike"),
+        QStringLiteral("nordictrackifitadbtreadmill"), QStringLiteral("nordictrackifitadbbike"),
+        QStringLiteral("nordictrackifitadbelliptical"), QStringLiteral("nordictrackifitadbrower")};
+
+    auto testData = this->testParam;
+
+    bluetooth bt(this->defaultDiscoveryOptions);
+
+    auto names = validNames ? testData->NamePatternGroup()->DeviceNames() : testData->NamePatternGroup()->InvalidDeviceNames();
+
+    for(QString deviceName : names)
+    {
+        auto configurations = this->getConfigurations(testData, deviceName, enablingConfigs);
+
+        for(size_t i=0; i<configurations.size(); i++){
+
+            DeviceDiscoveryInfo discoveryInfo = configurations[i];
+            this->testSettings.loadFrom(discoveryInfo);
+            this->applyCiSafeRuntimeSettings();
+
+            const QBluetoothDeviceInfo deviceInfo = *discoveryInfo.DeviceInfo();
+            const DeviceRegistry::Entry *entry = DeviceRegistry::match(deviceInfo);
+
+            this->tryDetectDevice(bt, deviceInfo);
+            bluetoothdevice *device = bt.device();
+            const std::string detected = this->getTypeName(device);
+
+            const bool skip = settingsChosenDrivers.contains(QString::fromStdString(detected)) ||
+                              (!device && this->chainWaitsForAccessory(deviceName));
+
+            if(!skip) {
+                const std::string expected = entry ? entry->id.toStdString() : "nullptr";
+                const QString where = QString("%1 using %2valid name: \"%3\" and %4abling configuration: %5")
+                                          .arg(testData->Name()).arg(validNames ? "" : "in").arg(deviceName)
+                                          .arg(enablingConfigs ? "en" : "dis").arg(i);
+
+                bool known = !device;
+                for(const DeviceRegistry::Entry &e : DeviceRegistry::entries())
+                    known = known || e.id.toStdString() == detected;
+
+                if(!known)
+                    ADD_FAILURE() << "DeviceRegistry has no entry for " << detected << " (" << where.toStdString()
+                                  << "): add one in src/devices/deviceregistry.cpp at the same place in the order as "
+                                     "its branch in bluetooth::deviceDiscovered(), see AGENTS.md";
+                else
+                    EXPECT_EQ(expected, detected)
+                        << "DeviceRegistry::match() and bluetooth::deviceDiscovered() disagree for " << where.toStdString()
+                        << ": keep the entries in src/devices/deviceregistry.cpp in step with the chain";
+
+                if(device && entry && expected == detected)
+                    EXPECT_EQ(entry->type, device->deviceType()) << "Wrong device type in the DeviceRegistry entry for " << detected;
+            }
+
+            bt.restart();
+        }
+    }
 }
 
 void BluetoothDeviceTestSuite::test_deviceDetection_validNames_enabled() {

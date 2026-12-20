@@ -49,6 +49,10 @@
         <translation>يُفيد %1 بأنه دراجة، وليس جهاز مشي.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>يُرسل %1 بيانات دراجة، وليس بيانات جهاز مشي. إذا كان دراجة، فاختره في FTMS Bike.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>لا توجد بيانات مع «دراجة»؟ جرّب إذن Toorx FTMS Bike.</translation>
     </message>
@@ -4626,6 +4630,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>نوع الرياضة في هذا التمرين لا يتطابق مع الجهاز المتصل.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>شاشة سوداء</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5066,8 +5075,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">قفل المربعات</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>إلغاء قفل المربعات</translation>
+        <source>Edit tiles</source>
+        <translation>تعديل المربعات</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5076,6 +5085,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>تمكين المقاومة التلقائية</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات إضافية</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5144,6 +5157,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>تم</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>شاشة سوداء</translation>
     </message>
 </context>
 <context>
@@ -9431,6 +9448,34 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>استخدم نموذج ACSM لتقدير السعرات من القدرة ووزن الجسم. عطّل الخيار لاستخدام المعادلة السابقة. تظل الأولوية للسعرات التي تبلغ عنها الدراجة وللسعرات المستندة إلى معدل ضربات القلب عند تفعيلها.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>جلسة تمرين iOS الأصلية (تجريبية)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>استقبل معدل ضربات القلب من سماعات AirPods المتوافقة أو مصادر HealthKit الأخرى حتى عندما تكون شاشة iPhone مطفأة أو مقفلة. يتطلب iOS 26 أو أحدث. عند الطلب، اسمح بالوصول إلى بيانات التمرين أثناء قفل الجهاز. معطّل افتراضيًا. أعد تشغيل QZ بعد تغيير هذا الإعداد.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>خيارات مستشعر السرعة</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>مستشعر السرعة كدراجة</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>استخدم سرعة العجلة باعتبارها السرعة الأساسية للدراجة وقدّر القدرة بالواط منها. يمكن أن يبقى مستشعر إيقاع الدواسات المنفصل متصلاً كملحق. معطّل افتراضيًا.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>مستشعر السرعة:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>اختر مستشعر سرعة Bluetooth CSC المثبت على العجلة. يؤخذ محيط العجلة من إعدادات التروس. القدرة بالواط تقديرية ويجب التحقق منها على جهاز التدريب.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10246,6 +10291,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>خيارات المربعات</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>شاشة سوداء</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>مربع على شكل زر يغطي QZ بطبقة سوداء أثناء التمرين، لشاشات OLED. اضغط مطولًا في أي مكان لمدة 1.5 ثانية لإزالتها؛ وتختفي أيضًا عند الضغط على إيقاف وعند انتهاء برنامج التدريب.</translation>
     </message>
 </context>
 <context>

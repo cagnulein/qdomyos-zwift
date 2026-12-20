@@ -137,11 +137,14 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - For Wahoo trainers, capture the Without Wheel Diameter Protocol setting, virtual gearing configuration, and actual drivetrain tooth counts.
 - Provide a short QZ debug log with two deliberate shifts on flat terrain. Stop if resistance becomes excessive. For simulation-grade-based gearing, record the last raw grade received from the training app, the gear before/after each shift, the adjusted grade sent to the machine and its response. Include a shift while the route grade is constant to test whether QZ reapplies the adjusted target without waiting for a new external request.
+- For intermittent multi-second shifting latency, record the input source (physical controller versus receiving-app button), approximate press time, QZ gear update, outgoing resistance command time and when the effort actually changes. Compare a fast and a slow reproduction using the same build and pairing; a prompt write in the log is not a measurement of physical response.
 
 ### Why it matters
 
 - Gear display synchronization alone does not prove a control command reached the trainer.
 - Controllable pairing and drivetrain scaling can fail independently. In a reviewed Kinomap case, the gear counter advanced but no revised grade was sent until a subsequent simulation request. Separately, a downhill ride supplied only positive raw grades; the gear-adjusted grade and reported resistance changed when a new request arrived. Compare incoming grade, adjusted command and actual resistance independently; a route label or high simulated speed does not establish that a negative grade reached QZ.
+- In a reviewed KICKR CORE retest, the rider reported improved response and the log showed a resistance write within 0.2 seconds of the recorded shift. The earlier reported 5–8-second delay was not captured; neither its cause nor the actual motor response latency was established.
+
 
 ## Two controller buttons shift in the same direction
 
@@ -291,6 +294,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a universal workaround. In a subsequent two-phone bike report, changing host roles was followed by several rides without the previous connection dropouts, although one app crash still occurred. Record each device's role, OS/build and number of successful sessions; the observation does not identify a specific Android Bluetooth defect.
 - For a session with missing distance or time in the receiving app, also provide QZ's original FIT recording and the receiving app's workout summary from that **same session**, including units and approximate interruption/recovery times. Compare the QZ recording against the external summary and the QZ debug log's virtual link/subscription events before changing sensor settings. Share files privately. A FIT file supplements, but does not replace, the debug log.
 - If the receiving app initially controls speed but later rejects the virtual treadmill, record the QZ build source and version, the FTMS treadmill selection, and whether QZ's **own** speed/incline buttons still control the machine after the warning. Capture one timed debug log spanning the warning.
+- For repeated physical BLE link loss on one phone, compare the same machine with QZ on another phone and with a compatible reference app connected directly on the affected phone, with QZ completely closed. If an Android bug report with Bluetooth HCI events is available, compare the link-layer disconnect reason and last successful telemetry/command acknowledgment with the QZ log. Do not repeat already-negative Wi-Fi or scanning-setting tests; keep the treadmill stationary for intentional disconnect tests.
 
 ### Why it matters
 
@@ -299,6 +303,8 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - A QZ-only baseline isolates incoming machine telemetry from the receiving-app connection; testing accessories separately avoids assuming they cause Bluetooth interference.
 - In a reported multi-minute session, resistance and incline worked until intermittent disconnects; checking QZ's own tiles established that the physical machine connection, not just the receiving app's pairing, had dropped.
 - In a separate treadmill-to-training-app case, the virtual Bluetooth subscriptions were interrupted while QZ continued to receive speed/distance and record a complete FIT workout. Comparing the two recordings isolated the loss to the downstream link; it did not establish why that link disconnected.
+- In a Domyos T900D case (#6335), the reported HCI disconnect reason was Link Layer Response Timeout (`0x22`), despite recent successful telemetry and command acknowledgments. The same Pixel reproduced the drops in Kinomap connected directly with QZ closed; a Galaxy A53 running QZ was stable. Turning off Wi-Fi did not help. This narrows the issue to the shared phone/machine link, not a proven fault in either component or a QZ-only defect.
+
 
 ## Virtual gears repeatedly shift down while pedaling despite manual gear changes
 
@@ -399,3 +405,22 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
 - A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build. A subsequent log showed distinct press/release events but zero connected OpenBikeControl TCP clients; it did not confirm delivery to the game or successful junction selection.
+
+## MyWhoosh and QZ show different gears, or a single shift jumps several gears
+
+### Provide first
+
+- QZ build/platform, MyWhoosh platform, trainer/controller models, exact starting gear shown by each app, and whether physical effort follows each shift.
+- Report whether the MyWhoosh Device Connection OpenBikeControl icon is active separately from the virtual trainer pairing, and record QZ's OpenBikeControl, Override Local Gear Changes, Align Gear, Gear Startup Value, Gear Gain/Offset and debouncing settings.
+- Compare one deliberate press/release of each controller button with an on-screen QZ gear change. Record the change in each gear counter, and whether a mismatch begins immediately, after reconnecting, or only partway through a ride. A controller LED alone is not evidence that input is absent.
+
+### If still unclear
+
+- With both applications fully closed, restart QZ first and reconnect MyWhoosh's OpenBikeControl explicitly. Verify that the client remains connected during the ride. Compare a short free ride with the two startup gear values matched if possible, keeping gain/offset unchanged for that comparison.
+- Capture the QZ debug log from startup through the first shift mismatch. Correlate individual physical press/release notifications, the QZ gear change, outbound OpenBikeControl events, initial gear-alignment bursts and TCP client connect/disconnect events. If more than one client connects from the same host, note whether a new synchronization burst coincides with the jump.
+- If physical presses generate repeated input notifications even without a game connection, investigate debouncing separately from duplicate events on the network path. See the [MyWhoosh FAQ](../faq/mywhoosh.md) for normal pairing; do not repeatedly unlock an already working controller.
+
+### Why it matters
+
+- In a reviewed setup, Bluetooth trainer data worked and QZ received Click presses but the OpenBikeControl client was absent in some sessions. Explicit controller connection restored game gear display, but initial gear numbers still differed.
+- A later capture showed a second TCP connection from the same host concurrent with another gear synchronization burst and a large jump in the receiving app. This is evidence for comparing connection lifecycle and event counts, not proof that every skipped gear has that cause. Matching startup gears alone did not establish a resolved fix.
