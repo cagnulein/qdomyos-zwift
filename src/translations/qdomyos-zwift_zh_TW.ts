@@ -10453,6 +10453,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Preset Speed 10</source>
         <translation>預設速度 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>配速（單車）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>依單車速度計算的目前每英里或每公里配速，第二行顯示平均配速與最快配速（單車）</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

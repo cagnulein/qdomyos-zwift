@@ -10453,6 +10453,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Preset Speed 10</source>
         <translation>ความเร็วที่ตั้งไว้ 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>เพซ (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>เพซปัจจุบันต่อไมล์​หรือกิโลเมตรจาก​ความเร็วจักรยาน พร้อมเพซเฉลี่ยและ​เพซสูงสุดในบรรทัด​ที่สอง (จักรยาน)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

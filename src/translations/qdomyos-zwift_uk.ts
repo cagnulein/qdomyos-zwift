@@ -10553,6 +10553,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Preset Speed 10</source>
         <translation>Пресет швидкості 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Темп (велосипед)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Поточний темп на милю або кілометр за швидкістю велосипеда, у другому рядку – середній і найкращий темп (велосипед)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

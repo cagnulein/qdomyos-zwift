@@ -10453,6 +10453,14 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Presetare viteză 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritm (bicicletă)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmul curent pe milă sau kilometru din viteza bicicletei, cu ritmul mediu și cel maxim pe al doilea rând (bicicletă)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

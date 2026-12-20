@@ -10549,6 +10549,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Preset Speed 10</source>
         <translation>속도 프리셋 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>자전거 속도로 계산한 마일 또는 킬로미터당 현재 페이스, 두 번째 줄에 평균 및 최고 페이스(자전거)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
