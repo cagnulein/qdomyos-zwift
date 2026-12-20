@@ -711,7 +711,7 @@ static void pressWithSpace(QQuickItem *button) {
 // the page it is in, not only when it is that part: a header or a footer that is a plain Item is no
 // accessible object, and its buttons and texts are children of the page one by one (Qt 6 leaves those
 // where they are). Every walk of the children for TalkBack goes through this function
-// (reachableChildren() too).
+// (reachableChildren() too), but not the hit test of touchedChildAt(), which keeps Qt's order.
 static QVector<QAccessibleInterface *> accessibleChildren(QAccessibleInterface *iface) {
     QVector<QAccessibleInterface *> children;
     const int count = iface->childCount();
