@@ -1,0 +1,65 @@
+import org.gradle.api.artifacts.transform.*
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.file.FileSystemLocation
+import org.gradle.api.provider.Provider
+import java.util.zip.ZipFile
+
+plugins { id 'java' }
+repositories { google(); mavenCentral() }
+
+// Robolectric uses AndroidX AARs. This JVM harness compiles the actual production
+// reader without requiring Qt, native libraries, or an Android app installation.
+abstract class AarClasses implements TransformAction<TransformParameters.None> {
+    @InputArtifact abstract Provider<FileSystemLocation> getInputArtifact()
+    void transform(TransformOutputs outputs) {
+        def output = outputs.file('classes.jar')
+        new ZipFile(inputArtifact.get().asFile).withCloseable { archive ->
+            output.bytes = archive.getInputStream(archive.getEntry('classes.jar')).bytes
+        }
+    }
+}
+dependencies {
+    registerTransform(AarClasses) {
+        from.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'aar')
+        to.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'jar')
+    }
+    compileOnly files(System.getenv('PEL_TEST_ANDROID_JAR'))
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'org.robolectric:android-all:15-robolectric-12650502'
+}
+configurations.testCompileClasspath.attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'jar')
+configurations.testRuntimeClasspath.attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'jar')
+
+def androidRoot = file('../../src/android')
+def generatedAidl = layout.buildDirectory.dir('generated/aidl')
+
+tasks.register('generateAidl') {
+    inputs.dir(new File(androidRoot, 'aidl'))
+    outputs.dir(generatedAidl)
+    doLast {
+        generatedAidl.get().asFile.mkdirs()
+        fileTree(new File(androidRoot, 'aidl')).matching { include '**/*.aidl' }.files.sort().each { aidl ->
+            exec {
+                commandLine System.getenv('PEL_TEST_AIDL'),
+                    '-p' + System.getenv('PEL_TEST_FRAMEWORK_AIDL'),
+                    '-I' + new File(androidRoot, 'aidl'),
+                    '-o' + generatedAidl.get().asFile, aidl
+            }
+        }
+    }
+}
+sourceSets.main.java {
+    srcDirs = [new File(androidRoot, 'src'), generatedAidl]
+    include 'org/afferfree/**', 'PelotonSensorHelper.java', 'PelotonClassic*.java', 'BikeData.java', 'QLog.java'
+}
+tasks.named('compileJava') {
+    dependsOn 'generateAidl'
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+test {
+    maxHeapSize = '1g'
+    systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
+}

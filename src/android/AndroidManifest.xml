@@ -16,6 +16,10 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="org.afferfree" />
+        <package android:name="com.spop.poverlay" />
+        <package android:name="com.onepeloton.affernetservice" />
+        <package android:name="com.peloton.service.SensorData" />
     </queries>
 
     <supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/>
@@ -180,7 +184,9 @@
                                 <provider android:name=".FitFileProvider" android:authorities="${applicationId}.fitshare" android:exported="false" android:grantUriPermissions="true">
                                     <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fit_share_paths" />
                                 </provider>
-		  <!-- For adding service(s) please check: https://wiki.qt.io/AndroidServices -->
+		  <service android:name="org.afferfree.QzClassicSensorService"
+                           android:exported="false" />
+          <!-- For adding service(s) please check: https://wiki.qt.io/AndroidServices -->
 		</application>
 
 <!-- AGP 9 reads minSdk/targetSdk from build.gradle; keep only the library override here. -->
@@ -223,6 +229,8 @@
 	 
 	 <!-- Peloton sensor integration permissions (based on Grupetto analysis) -->
 	 <uses-permission android:name="onepeloton.permission.ACCESS_SENSOR_SERVICE" />
+         <uses-permission android:name="org.afferfree.permission.BIKE" />
+         <uses-permission android:name="com.spop.poverlay.permission.AFFERFREE" />
 	 <uses-permission android:name="onepeloton.permission.SUBSCRIPTION_TYPE_ACCESS" />
          <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
          <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />

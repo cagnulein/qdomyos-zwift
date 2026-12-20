@@ -1,0 +1,117 @@
+package org.afferfree;
+
+import android.app.Service;
+import android.content.Intent;
+import android.os.Binder;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.os.SystemClock;
+import org.afferfree.client.AfferFree;
+import org.afferfree.protocol.V1Status;
+import org.cagnulen.qdomyoszwift.PelotonClassicProviders;
+import org.cagnulen.qdomyoszwift.QLog;
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Private, bind-only Classic reader. Its lifetime follows QZ's equipment session. */
+public final class QzClassicSensorService extends Service {
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private volatile boolean stopped;
+    private volatile Bundle latest;
+    private volatile SensorDataLink link;
+    private volatile PassiveBikeBinding passive;
+    private volatile String error = "Connecting to Classic sensors";
+
+    public final class Local extends Binder {
+        public Bundle getLatest() {
+            Bundle value = latest;
+            return AfferFree.isFresh(value) ? new Bundle(value) : null;
+        }
+        public String getConnectionError() { return error; }
+    }
+
+    @Override public IBinder onBind(Intent intent) { return new Local(); }
+    @Override public void onCreate() {
+        super.onCreate();
+        io.execute(this::read);
+    }
+
+    private void read() {
+        boolean stopAttempted = false;
+        long sequence = 0;
+        int retry = 1000;
+        try {
+            while (!stopped && !Thread.currentThread().isInterrupted()) {
+                int delay = 50;
+                try {
+                    // A provider installed during a ride must get exclusive access, too.
+                    if (PelotonClassicProviders.find(this) != null) {
+                        if (passive != null) { passive.close(); passive = null; }
+                        throw new IOException("External equipment provider available");
+                    }
+                    if (!SensorDataLink.supports(Build.MODEL)) {
+                        throw new IOException("Unsupported Classic tablet model: " + Build.MODEL);
+                    }
+                    if (link == null) {
+                        if (!SensorDataLink.available(this)) throw new IOException("Classic SensorData service unavailable");
+                        if (passive == null && !stopAttempted) {
+                            passive = new PassiveBikeBinding(this);
+                            if (passive.bind()) Thread.sleep(PassiveBikeBinding.PROBE_MS);
+                        }
+                        link = new SensorDataLink(this);
+                        if (stopped) break;
+                        link.connect();
+                    }
+                    V1Status reading = link.poll();
+                    if (stopped) break;
+                    if (passive != null) passive.receivedReading();
+                    Bundle data = new Bundle();
+                    data.putString(AfferFree.MACHINE, AfferFree.BIKE);
+                    data.putString(AfferFree.SOURCE, AfferFree.SENSOR_DATA);
+                    data.putLong(AfferFree.RECEIVED_MS, SystemClock.elapsedRealtime());
+                    data.putLong(AfferFree.SEQUENCE, ++sequence);
+                    data.putDouble(AfferFree.WATTS, reading.watts());
+                    data.putInt(AfferFree.RPM, reading.rpm);
+                    data.putInt(AfferFree.RESISTANCE, reading.resistance);
+                    latest = data;
+                    error = null;
+                    retry = 1000;
+                } catch (IOException | RuntimeException failure) {
+                    latest = null;
+                    error = failure.getMessage();
+                    QLog.w("PelotonClassic", "Internal reader: " + error);
+                    if (passive != null && passive.missedReading()) stopAttempted = true;
+                    closeLink();
+                    delay = retry;
+                    retry = Math.min(8000, retry * 2);
+                }
+                Thread.sleep(delay);
+            }
+        } catch (InterruptedException cancelled) {
+            Thread.currentThread().interrupt();
+        } finally {
+            latest = null;
+            closeLink();
+            if (passive != null) passive.close();
+        }
+    }
+
+    private void closeLink() {
+        SensorDataLink current = link;
+        link = null;
+        if (current != null) current.close();
+    }
+
+    @Override public void onDestroy() {
+        stopped = true;
+        latest = null;
+        SensorDataLink current = link;
+        if (current != null) current.cancel();
+        PassiveBikeBinding stock = passive;
+        if (stock != null) stock.cancel();
+        io.shutdownNow();
+        super.onDestroy();
+    }
+}

@@ -14,6 +14,7 @@
 
 #ifdef Q_OS_ANDROID
 #include <QAndroidJniObject>
+#include <QAndroidJniEnvironment>
 #include <QtAndroid>
 #endif
 
@@ -82,6 +83,13 @@ pelotonbike::pelotonbike(bool noWriteResistance, bool noHeartService) {
     });
 }
 
+pelotonbike::~pelotonbike() {
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "shutdown", "()V");
+#endif
+}
+
 bool pelotonbike::inclinationAvailableByHardware() { return true; }
 
 void pelotonbike::forceResistance(double resistance) {}
@@ -128,17 +136,26 @@ void pelotonbike::update() {
 #ifdef Q_OS_ANDROID
     // Use Peloton sensor data if available, otherwise fall back to OCR
     if (pelotonSensorInitialized && isPelotonSensorConnected()) {
-        // Read sensor values from Java backend
-        float power = getPelotonPower();
-        float cadence = getPelotonCadence();
-        float resistance = getPelotonResistance();
-        float speed = getPelotonSpeed() * 1.609344;
-        
-        // Update metrics with sensor data
-        m_watt = power;
-        Cadence = cadence;
-        Resistance = resistance;
-        Speed = speed;
+        // Read one complete snapshot so a provider change cannot mix measurements.
+        QAndroidJniObject snapshot = QAndroidJniObject::callStaticObjectMethod(
+            "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "getCurrentMetrics", "()[F");
+        QAndroidJniEnvironment env;
+        if (snapshot.isValid() && env->GetArrayLength(snapshot.object<jfloatArray>()) == 4) {
+            jfloat metrics[4];
+            env->GetFloatArrayRegion(snapshot.object<jfloatArray>(), 0, 4, metrics);
+            m_watt = metrics[0];
+            Cadence = metrics[1];
+            Resistance = metrics[2];
+            Speed = metrics[3] * 1.609344;
+        }
+        pelotonSensorWasConnected = true;
+    } else if (pelotonSensorWasConnected) {
+        // Expire the last sensor reading; leave the legacy OCR path usable afterwards.
+        m_watt = 0;
+        Cadence = 0;
+        Resistance = 0;
+        Speed = 0;
+        pelotonSensorWasConnected = false;
     }
 #endif
     

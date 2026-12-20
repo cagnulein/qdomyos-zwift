@@ -802,10 +802,22 @@ jobs:
         if: always()
         run: ccache --show-stats
 
+      - name: Verify AfferFree MIT license is packaged
+        run: |
+          python3 tools/peloton-classic-tests/check_packaging.py
+          python3 - <<'PYLICENSE'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path('output/android/build/outputs/apk/debug/android-debug.apk')
+          with ZipFile(apk) as archive:
+              assert archive.read('assets/licenses/AfferFree.txt') == Path('licenses/AfferFree-MIT.txt').read_bytes()
+          print('Complete upstream MIT license verified inside candidate APK')
+          PYLICENSE
+
       - name: Archive apk binary
         uses: actions/upload-artifact@v4
         with:
-          name: peloton-v1-grupetto
+          name: peloton-classic-android-trial
           path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/
 
   android-emulator-test:
@@ -868,7 +880,7 @@ jobs:
       - name: Download APK Artifact
         uses: actions/download-artifact@v4
         with:
-          name: peloton-v1-grupetto
+          name: peloton-classic-android-trial
           path: apk-debug
           
       - name: Setup Java for Android Emulator

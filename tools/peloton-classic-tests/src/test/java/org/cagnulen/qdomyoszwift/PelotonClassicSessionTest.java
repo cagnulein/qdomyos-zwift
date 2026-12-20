@@ -1,0 +1,162 @@
+package org.cagnulen.qdomyoszwift;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.os.Binder;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.os.Parcel;
+import org.afferfree.QzClassicSensorService;
+import org.afferfree.client.AfferFree;
+import org.afferfree.client.IAfferFree;
+import org.afferfree.client.IMetricsListener;
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(manifest = Config.NONE, sdk = 28)
+public class PelotonClassicSessionTest {
+    private Fake context;
+    private static final String STOCK = "com.onepeloton.affernetservice";
+    private static final String PRIVATE = "org.afferfree.QzClassicSensorService";
+
+    private static class Equipment extends IAfferFree.Stub {
+        volatile IMetricsListener listener;
+        volatile boolean online;
+        volatile int subscriptions, releases;
+        @Override public Bundle getLatest() { return online ? PelotonClassicSampleTest.reading() : null; }
+        @Override public void subscribe(IMetricsListener next) { listener = next; subscriptions++; }
+        @Override public void unsubscribe(IMetricsListener previous) { releases++; }
+        @Override public String getConnectionError() { return online ? null : "Sensors offline"; }
+        @Override public void setResistance(int n) { fail("Classic must never send a motor command"); }
+        @Override public void setTargetPower(int n) { fail(); }
+        @Override public void stopTargetPower() { fail(); }
+        @Override public void setMotorPosition(int n) { fail(); }
+        @Override public void homeMotor() { fail(); }
+        @Override public void calibrateBike() { fail(); }
+        @Override public void setSpeed(int n) { fail(); }
+        @Override public void setIncline(int n) { fail(); }
+        @Override public void stopBelt() { fail(); }
+    }
+    private static class Stock extends Binder {
+        Stock() { attachInterface(null, STOCK + ".IV1Interface"); }
+        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+            assertTrue(code == 1 || code == 2);
+            reply.writeNoException();
+            return true; // Binds successfully but supplies no sensor readings.
+        }
+    }
+    private static class Fake extends ContextWrapper {
+        final Equipment equipment = new Equipment();
+        final List<String> events = Collections.synchronizedList(new ArrayList<>());
+        final Map<ServiceConnection, String> bindings = Collections.synchronizedMap(new HashMap<>());
+        volatile boolean permission = true, nativeAvailable;
+        volatile ServiceConnection external;
+        Fake() { super(RuntimeEnvironment.getApplication()); }
+        @Override public Context getApplicationContext() { return this; }
+        @Override public int checkSelfPermission(String name) {
+            return permission ? PackageManager.PERMISSION_GRANTED : PackageManager.PERMISSION_DENIED;
+        }
+        @Override public boolean bindService(Intent intent, ServiceConnection client, int flags) {
+            ComponentName name = intent.getComponent();
+            String target = name.getPackageName().equals(STOCK) ? STOCK : name.getClassName();
+            events.add("bind:" + target);
+            if (target.equals(STOCK) && !nativeAvailable) return false;
+            bindings.put(client, target);
+            IBinder binder;
+            if (target.equals(STOCK)) binder = new Stock();
+            else if (target.equals(PRIVATE)) binder = new QzClassicSensorService().new Local();
+            else { binder = equipment; external = client; }
+            client.onServiceConnected(name, binder);
+            return true;
+        }
+        @Override public void unbindService(ServiceConnection client) {
+            String target = bindings.remove(client);
+            assertNotNull("Every binding must be released once", target);
+            events.add("unbind:" + target);
+        }
+        void installExternal() { PelotonClassicProvidersTest.install(this, "org.afferfree", AfferFree.ACTION_EQUIPMENT); }
+    }
+    private void start() { PelotonSensorHelper.setContext(context); PelotonSensorHelper.initialize(); PelotonSensorHelper.startSensorUpdates(); }
+    private static void waitFor(BooleanSupplier condition) throws Exception {
+        long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        while (!condition.getAsBoolean() && System.nanoTime() < end) Thread.sleep(10);
+        assertTrue("Timed out waiting for reader state", condition.getAsBoolean());
+    }
+    @After public void close() throws Exception {
+        PelotonSensorHelper.shutdown();
+        if (context != null) waitFor(() -> context.bindings.isEmpty());
+    }
+    @Test public void missingNativeUsesPrivateReaderWithNoExtraApk() throws Exception {
+        context = new Fake(); start();
+        waitFor(() -> context.events.contains("bind:" + PRIVATE));
+        assertFalse(PelotonSensorHelper.isConnected());
+    }
+    @Test public void successfulBinderWithoutTelemetryFallsBackAndReleasesNativeFirst() throws Exception {
+        context = new Fake(); context.nativeAvailable = true; start();
+        waitFor(() -> context.events.contains("bind:" + STOCK));
+        Thread.sleep(100);
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(6));
+        waitFor(() -> context.events.contains("bind:" + PRIVATE));
+        assertTrue(context.events.indexOf("unbind:" + STOCK) < context.events.indexOf("bind:" + PRIVATE));
+    }
+    @Test public void offlineStandaloneNeverOpensNativeOrPrivateReaderAndRecoversOnSameSubscription() throws Exception {
+        context = new Fake(); context.installExternal(); start();
+        waitFor(() -> context.equipment.subscriptions == 1);
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(6));
+        Thread.sleep(300);
+        assertEquals(1, context.events.size());
+        assertFalse(PelotonSensorHelper.isConnected());
+        context.equipment.online = true;
+        waitFor(PelotonSensorHelper::isConnected);
+        assertEquals(219.5f, PelotonSensorHelper.getCurrentMetrics()[0], 0);
+        assertEquals(1, context.equipment.subscriptions);
+        context.equipment.online = false;
+        context.equipment.listener.onDisconnected();
+        assertFalse(PelotonSensorHelper.isConnected());
+    }
+    @Test public void installingProviderDuringRideReleasesPrivateReaderBeforeSubscribing() throws Exception {
+        context = new Fake(); start();
+        waitFor(() -> context.events.contains("bind:" + PRIVATE));
+        context.installExternal(); context.equipment.online = true;
+        waitFor(PelotonSensorHelper::isConnected);
+        assertTrue(context.events.indexOf("unbind:" + PRIVATE) < context.events.indexOf("bind:org.afferfree.Equipment"));
+    }
+    @Test public void missingReadPermissionNeverFallsThroughToHardwareReader() throws Exception {
+        context = new Fake(); context.installExternal(); context.permission = false; start();
+        Thread.sleep(500);
+        assertTrue(context.events.isEmpty());
+        context.permission = true;
+        waitFor(() -> context.equipment.subscriptions == 1);
+    }
+    @Test public void deadBindingsAreRecreatedAndLateCallbacksCannotRestoreOldData() throws Exception {
+        context = new Fake(); context.installExternal(); context.equipment.online = true; start();
+        waitFor(PelotonSensorHelper::isConnected);
+        IMetricsListener old = context.equipment.listener;
+        context.equipment.online = false;
+        context.external.onBindingDied(new ComponentName("org.afferfree", "org.afferfree.Equipment"));
+        waitFor(() -> context.equipment.releases == 1);
+        old.onMetrics(PelotonClassicSampleTest.reading());
+        assertFalse(PelotonSensorHelper.isConnected());
+        waitFor(() -> context.equipment.subscriptions == 2);
+        PelotonSensorHelper.shutdown();
+        old.onMetrics(PelotonClassicSampleTest.reading());
+        assertFalse(PelotonSensorHelper.isConnected());
+        assertArrayEquals(new float[4], PelotonSensorHelper.getCurrentMetrics(), 0);
+    }
+}

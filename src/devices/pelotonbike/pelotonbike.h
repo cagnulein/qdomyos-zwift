@@ -34,6 +34,7 @@ class pelotonbike : public bike {
     Q_OBJECT
   public:
     pelotonbike(bool noWriteResistance, bool noHeartService);
+    ~pelotonbike() override;
     bool connected() override;
     bool inclinationAvailableByHardware() override;
 
@@ -66,6 +67,7 @@ class pelotonbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool pelotonSensorInitialized = false;
+    bool pelotonSensorWasConnected = false;
 
     QUdpSocket* pelotonOCRsocket = nullptr;
 

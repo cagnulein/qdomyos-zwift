@@ -1,0 +1,56 @@
+package org.cagnulen.qdomyoszwift;
+
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
+import org.afferfree.client.AfferFree;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import static org.robolectric.Shadows.shadowOf;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(manifest = Config.NONE, sdk = 28)
+public class PelotonClassicProvidersTest {
+    static void install(Context context, String pkg, String action) {
+        ResolveInfo result = new ResolveInfo();
+        result.serviceInfo = new ServiceInfo();
+        result.serviceInfo.packageName = pkg;
+        result.serviceInfo.name = pkg + ".Equipment";
+        result.serviceInfo.exported = true;
+        result.serviceInfo.enabled = true;
+        shadowOf(context.getPackageManager()).addResolveInfoForIntent(new Intent(action).setPackage(pkg), result);
+    }
+    static Context permissions(boolean granted) {
+        return new ContextWrapper(RuntimeEnvironment.getApplication()) {
+            @Override public int checkSelfPermission(String name) {
+                return granted ? PackageManager.PERMISSION_GRANTED : PackageManager.PERMISSION_DENIED;
+            }
+        };
+    }
+    @Test public void prefersStandaloneEquipmentThenStandaloneUsbThenSharedProvider() {
+        Context context = permissions(true);
+        install(context, "com.spop.poverlay", AfferFree.ACTION_EQUIPMENT);
+        assertEquals("com.spop.poverlay", PelotonClassicProviders.find(context).intent.getComponent().getPackageName());
+        install(context, "org.afferfree", AfferFree.ACTION_USB);
+        assertEquals(AfferFree.ACTION_USB, PelotonClassicProviders.find(context).intent.getAction());
+        install(context, "org.afferfree", AfferFree.ACTION_EQUIPMENT);
+        assertEquals("org.afferfree", PelotonClassicProviders.find(context).intent.getComponent().getPackageName());
+        assertEquals(AfferFree.ACTION_EQUIPMENT, PelotonClassicProviders.find(context).intent.getAction());
+    }
+    @Test public void deniedPreferredProviderStillOwnsHardware() {
+        Context context = permissions(false);
+        install(context, "org.afferfree", AfferFree.ACTION_EQUIPMENT);
+        install(context, "com.spop.poverlay", AfferFree.ACTION_EQUIPMENT);
+        PelotonClassicProviders.Target selected = PelotonClassicProviders.find(context);
+        assertFalse(selected.permitted);
+        assertEquals("org.afferfree", selected.intent.getComponent().getPackageName());
+    }
+    @Test public void noProviderDoesNotInventOne() { assertNull(PelotonClassicProviders.find(permissions(true))); }
+}
