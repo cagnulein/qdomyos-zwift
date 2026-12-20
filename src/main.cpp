@@ -61,6 +61,7 @@
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
+#include <algorithm>
 #include <chrono>
 #include <jni.h>
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
@@ -707,6 +708,68 @@ static void pressWithSpace(QQuickItem *button) {
     QCoreApplication::sendEvent(button, &release);
 }
 
+// A ListView or a GridView (QQuickItemView) creates its delegates in the order it needs them, not in
+// the order of its model, and puts each in its contentItem (qquickitemview.cpp v5.15.0:2371, 2412),
+// while Qt gives the children of an item in the order they were created (QAccessibleQuickItem::
+// childItems(), qaccessiblequickitem.cpp v5.15.0:156-176; still so in Qt 6.8, :407-427). A list that
+// opens in its middle (UiComboBox at its value) creates the items above the first one it shows after
+// it, and TalkBack's swipe went from that item up instead of down. So the children that are, or are
+// inside, the items of the contentItem of one view - its delegates, and its header, footer and section
+// headings too, which it puts there as well (:2503, qquicklistview.cpp v5.15.0:1033) - go by the place
+// of that item, top to bottom and then left to right; the children inside one such item, and all the
+// others, keep their order.
+static QQuickItem *viewDelegate(QQuickItem *item, const QQuickItem *stop) {
+    for (QQuickItem *it = item; it && it != stop; it = it->parentItem()) {
+        QQuickItem *content = it->parentItem();
+        QQuickItem *view = content && content != stop ? content->parentItem() : nullptr;
+        if (view && view->inherits("QQuickItemView") &&
+            qvariant_cast<QQuickItem *>(view->property("contentItem")) == content)
+            return it;
+    }
+    return nullptr;
+}
+
+static void sortViewDelegates(QVector<QAccessibleInterface *> &children, const QQuickItem *stop) {
+    struct Entry {
+        int slot;
+        const QQuickItem *view;
+        const QQuickItem *delegate;
+    };
+    QVector<Entry> entries;
+    for (int i = 0; i < children.size(); ++i) {
+        QAccessibleInterface *child = children.at(i);
+        QQuickItem *item = child && child->isValid() ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+        if (const QQuickItem *delegate = viewDelegate(item, stop))
+            entries.append({i, delegate->parentItem()->parentItem(), delegate});
+    }
+    if (entries.size() < 2)
+        return;
+    const QVector<QAccessibleInterface *> before = children;
+    QVector<bool> done(entries.size(), false);
+    for (int e = 0; e < entries.size(); ++e) {
+        if (done.at(e))
+            continue;
+        QVector<int> group; // the entries of one view, in Qt's order
+        for (int f = e; f < entries.size(); ++f) {
+            if (!done.at(f) && entries.at(f).view == entries.at(e).view) {
+                group.append(f);
+                done[f] = true;
+            }
+        }
+        QVector<int> order = group;
+        std::stable_sort(order.begin(), order.end(), [&entries](int a, int b) {
+            const QQuickItem *first = entries.at(a).delegate;
+            const QQuickItem *second = entries.at(b).delegate;
+            if (first->y() != second->y())
+                return first->y() < second->y();
+            return first->x() < second->x();
+        });
+        // the slots of this view's children stay theirs, in the new order
+        for (int k = 0; k < group.size(); ++k)
+            children[entries.at(group.at(k)).slot] = before.at(entries.at(order.at(k)).slot);
+    }
+}
+
 // The children of an accessible object in the order TalkBack walks them. Qt 5.15.0 gives those of a
 // Page, and so of a Dialog (its popup item is a QQuickPage), in the order the header, the footer and
 // the content were set as children of the page, not as they are shown: the footer came before the
@@ -723,6 +786,7 @@ static QVector<QAccessibleInterface *> accessibleChildren(QAccessibleInterface *
     const int count = iface->childCount();
     for (int i = 0; i < count; ++i)
         children.append(iface->child(i));
+    sortViewDelegates(children, qobject_cast<QQuickItem *>(iface->object()));
     QQuickItem *page = qobject_cast<QQuickItem *>(iface->object());
     if (!page || !page->inherits("QQuickPage"))
         return children;
