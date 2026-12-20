@@ -15,6 +15,17 @@ public:
     void ftmsStroke(uint16_t count) { updatePM5StrokeCount(count, PM5StrokeSource::Ftms); }
     void advanceDistance(double km) { Distance += km; }
     void setHardwareDistance(double km) { Distance = km; }
+    void strokeLengthSample(double count, double km, bool countPresent = true,
+                            bool active = true, bool nativeDriveLength = false) {
+        StrokesCount = count;
+        Distance = km;
+        updateStrokeLengthEstimate(countPresent, active, nativeDriveLength);
+    }
+    void concept2DriveLength(uint8_t cm) {
+        QByteArray packet(7, '\0');
+        packet[6] = static_cast<char>(cm);
+        parseConcept2Data(QBluetoothUuid(QStringLiteral("ce060035-43e5-11e4-916c-0800200c9a66")), packet);
+    }
 };
 uint32_t decodeDistance(const QByteArray &field) {
     return static_cast<uint8_t>(field.at(0)) |
@@ -160,4 +171,81 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokeCountWhenRawHardwareCounterResets) 
     EXPECT_EQ(QByteArray::fromHex("06 02"), strokes.field(hardware, 0));
     hardware = 1;
     EXPECT_EQ(QByteArray::fromHex("07 02"), strokes.field(hardware, 0));
+}
+
+TEST(FtmsStrokeLength, EstimatesDistancePerStrokeFromCounterDeltas) {
+    ReplayRower device;
+    device.strokeLengthSample(10, 0.027);
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().value());
+    device.strokeLengthSample(14, 0.037);
+    EXPECT_NEAR(2.5, device.currentStrokesLength().value(), 1e-9);
+    EXPECT_NEAR(2.5, device.currentStrokesLength().average(), 1e-9);
+
+    device.strokeLengthSample(14, 0.037); // duplicate
+    device.strokeLengthSample(15, 0.041);
+    EXPECT_NEAR(4.0, device.currentStrokesLength().value(), 1e-9);
+    EXPECT_NEAR(3.25, device.currentStrokesLength().average(), 1e-9);
+    EXPECT_NEAR(4.0, device.currentStrokesLength().max(), 1e-9);
+}
+
+TEST(FtmsStrokeLength, HandlesSplitNotificationsWithoutCountingDuplicates) {
+    ReplayRower device;
+    device.strokeLengthSample(0, 0.025, false); // distance-only before first count
+    device.strokeLengthSample(10, 0.025);
+    device.strokeLengthSample(11, 0.025); // count first
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().value());
+    device.strokeLengthSample(11, 0.028, false);
+    EXPECT_NEAR(3.0, device.currentStrokesLength().value(), 1e-9);
+    device.strokeLengthSample(11, 0.031, false); // distance first
+    device.strokeLengthSample(12, 0.031);
+    EXPECT_NEAR(3.0, device.currentStrokesLength().value(), 1e-9);
+}
+
+TEST(FtmsStrokeLength, RebaselinesOnCounterAndDistanceResets) {
+    FtmsStrokeLengthEstimator estimator;
+    estimator.observe(true, 100, 1.0, true);
+    EXPECT_NEAR(3.0, estimator.observe(true, 101, 1.003, true).metres, 1e-9);
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 0, 1.004, true).metres);
+    EXPECT_NEAR(2.0, estimator.observe(true, 1, 1.006, true).metres, 1e-9);
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 2, 0.0, true).metres);
+    EXPECT_NEAR(4.0, estimator.observe(true, 3, 0.004, true).metres, 1e-9);
+}
+
+TEST(FtmsStrokeLength, ExcludesIdlePauseAndNewWorkout) {
+    ReplayRower device;
+    device.strokeLengthSample(1, 0.003);
+    device.strokeLengthSample(2, 0.006);
+    device.strokeLengthSample(2, 0.006, true, false);
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().value());
+    device.setPaused(true);
+    device.strokeLengthSample(20, 0.060);
+    device.setPaused(false);
+    device.strokeLengthSample(21, 0.063);
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().value());
+    device.strokeLengthSample(22, 0.065);
+    EXPECT_NEAR(2.0, device.currentStrokesLength().value(), 1e-9);
+    device.clearStats();
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().value());
+    EXPECT_DOUBLE_EQ(0, device.currentStrokesLength().average());
+}
+
+TEST(FtmsStrokeLength, RejectsInvalidAndZeroDeltaSamples) {
+    FtmsStrokeLengthEstimator estimator;
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 0, 0.0, true).metres);
+    EXPECT_FALSE(estimator.observe(true, 0, 0.0, true).updated);
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 1, std::nan(""), true).metres);
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 2, 0.006, true).metres);
+    EXPECT_NEAR(3.0, estimator.observe(true, 3, 0.009, true).metres, 1e-9);
+    estimator.reset(); // reconnect / stale telemetry
+    EXPECT_DOUBLE_EQ(0, estimator.observe(true, 50, 0.20, true).metres);
+}
+
+TEST(FtmsStrokeLength, PreservesConcept2PhysicalDriveLength) {
+    ReplayRower device;
+    device.concept2DriveLength(120);
+    EXPECT_NEAR(1.2, device.currentStrokesLength().value(), 1e-9);
+    device.strokeLengthSample(10, 0.024, true, true, true);
+    device.strokeLengthSample(11, 0.030, true, true, true);
+    EXPECT_NEAR(1.2, device.currentStrokesLength().value(), 1e-9);
+    EXPECT_NEAR(1.2, device.currentStrokesLength().average(), 1e-9);
 }
