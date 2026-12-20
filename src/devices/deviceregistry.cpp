@@ -86,6 +86,8 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
     flywheel_life_fitness_ic8 =
         settings.value(QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8).toBool();
     life_fitness_ic5 = settings.value(QZSettings::life_fitness_ic5, QZSettings::default_life_fitness_ic5).toBool();
+    life_fitness_se3hd_bike = settings.value(QZSettings::life_fitness_se3hd_bike,
+                                               QZSettings::default_life_fitness_se3hd_bike).toBool();
     technogym_bike = settings.value(QZSettings::technogym_bike, QZSettings::default_technogym_bike).toBool();
     powerSensorName = settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString();
     pafers_treadmill = settings.value(QZSettings::pafers_treadmill, QZSettings::default_pafers_treadmill).toBool();
@@ -410,6 +412,10 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
         {QStringLiteral("speraxtreadmill"), TREADMILL, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("SPERAX_RM01")) ||
                      c.upperName.startsWith(QStringLiteral("SPERAX_RM-02")));
+         }},
+        {QStringLiteral("lifefitnessbike"), BIKE, [](const Context &c) {
+             return c.life_fitness_se3hd_bike && c.upperName.startsWith(QStringLiteral("LF")) &&
+                    (c.name.length() == 18 || c.name.length() == 15);
          }},
         {QStringLiteral("lifefitnesstreadmill"), TREADMILL, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("LF")) && (c.name.length() == 18 || c.name.length() == 15));

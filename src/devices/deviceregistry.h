@@ -70,6 +70,7 @@ class DeviceRegistry {
         bool hammerRacerS = false;
         bool flywheel_life_fitness_ic8 = false;
         bool life_fitness_ic5 = false;
+        bool life_fitness_se3hd_bike = false;
         bool technogym_bike = false;
         bool pafers_treadmill = false;
         bool pafers_rower = false;
