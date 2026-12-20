@@ -96,6 +96,6 @@ QZ does not hide the status bar and the navigation bar, and on an LCD screen the
 
 ## Can QZ show my pace (minutes per kilometer or mile) on a bike?
 
-Yes, with the **Pace (Bike)** tile. Open **Settings > Tiles Options**, turn on **Pace (Bike)** at the end of the list and, if you like, change its order index. On a bike the tile shows the current pace from the bike speed, and the average and maximum pace on its second line; with miles it is per mile. While the bike stands still it shows a dash.
+Yes, with the **Pace (Bike)** tile. Open **Settings > Tiles Options**, turn on **Pace (Bike)** at the end of the list and, if you like, change its order index (by default it comes after the other tiles). On the home page the tile is named **Pace (m/km)** (or **Pace (m/mi)**). On a bike it shows the current pace from the bike speed, and the average (AVG) and fastest (MAX) pace on its second line; with miles it is per mile. While the bike stands still it shows a dash.
 
-The tile has its own setting, off by default: the **Pace** tile of treadmills, ellipticals and rowers keeps its own switch and place on their home page. This behavior is verified in the current QZ code and was tested on an Android phone with a simulated bike; a support confirmation is not yet available.
+The tile has its own setting, off by default: the **Pace** tile of the other machines (treadmills, ellipticals, rowers and others) keeps its own switch and place on their home page. This behavior is verified in the current QZ code and was tested on an Android phone with a simulated bike; a support confirmation is not yet available.
