@@ -107,11 +107,13 @@ The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
   Quick. The same order is used by the Android bridge in `src/main.cpp`.
 - `095604c9af` (QTBUG-108848), on top of the patch above: the element of a
   container (a window, or a shown `Dialog` with a title) goes after its
-  children. iOS takes the order of the elements as their z-order, and in 5.15
-  the dialog came first: VoiceOver could start on the name of the dialog
-  instead of the element the patch above chooses, when the elements were made
-  again after the dialog faded in. The check for an invisible container of
-  Qt 6 (`c6f323f4d4`) is not taken: a dialog is invisible while it fades in.
+  children, as Qt notes that iOS takes the order of the elements as their
+  z-order. In 5.15 a shown dialog was the first element when the elements were
+  made after it faded in, and VoiceOver was seen to start on its name rather
+  than on the element `dialogElement()` chose; that function now no longer takes
+  the dialog itself as its first element either. The check for an invisible
+  container of Qt 6 (`c6f323f4d4`) is not taken: a dialog is invisible while it
+  fades in.
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS

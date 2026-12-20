@@ -7,7 +7,12 @@ Backport of qtbase 095604c9af (QTBUG-108848, Qt 6.5) to 5.15.2, on top of
 qtbase-qz-a11y-page-order.patch (the children go in the order of
 qt_ios_accessibleChildren()). The check for an invisible container that Qt 6
 has here comes from c6f323f4d4 and is not taken: a dialog is invisible while it
-fades in, and its children would be missing from the elements then.
+fades in, and its children would be missing from the elements then. The original
+lists 5.15 in its Pick-to.
+
+With the container last, the element of a shown dialog is the last one VoiceOver
+reads, so QZ's dialogElement() (qtbase-qz-a11y-dialog-focus.patch) no longer
+takes the dialog itself as its first element.
 
 Original message:
 
@@ -35,6 +40,20 @@ elements.
 
 Fixes: QTBUG-108848
 ---
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index 8486884..31fbf5f 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -159,7 +159,8 @@ static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *dialogElement(QAccessibleI
+                 return element;
+             if (!focused && state.focused)
+                 focused = element;
+-            if (!first)
++            // QZ: not the dialog itself, which VoiceOver reads after its children (095604c9af)
++            if (!first && iface != dialog)
+                 first = element;
+         }
+         // in VoiceOver's order: a dialog from its header, not from the buttons of its footer
 diff --git a/src/plugins/platforms/ios/quiview_accessibility.mm b/src/plugins/platforms/ios/quiview_accessibility.mm
 index 0f3301a..82b19dd 100644
 --- a/src/plugins/platforms/ios/quiview_accessibility.mm
