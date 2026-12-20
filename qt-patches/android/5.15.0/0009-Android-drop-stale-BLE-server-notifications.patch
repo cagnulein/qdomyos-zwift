@@ -1,19 +1,27 @@
 diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLEServer.java b/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLEServer.java
 --- a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLEServer.java
 +++ b/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLEServer.java
-@@ -82,7 +82,7 @@
- 
+@@ -57,6 +57,7 @@
+ import android.bluetooth.le.BluetoothLeAdvertiser;
+ import android.os.ParcelUuid;
+ import android.os.Handler;
++import android.os.DeadObjectException;
+ import android.os.Looper;
+ import android.util.Log;
+
+@@ -82,7 +83,7 @@
+
      // Bluetooth members
      private final BluetoothAdapter mBluetoothAdapter;
 -    private BluetoothGattServer mGattServer = null;
 +    private volatile BluetoothGattServer mGattServer = null;
      private BluetoothLeAdvertiser mLeAdvertiser = null;
- 
+
      private String mRemoteName = "";
-@@ -228,6 +228,11 @@
+@@ -228,6 +229,11 @@
              timeoutHandler.removeCallbacksAndMessages(null);
          }
- 
+
 +        public synchronized void clear() {
 +            notificationQueue.clear();
 +            sendComplete();
@@ -22,8 +30,8 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
          public synchronized void pushNotification(BluetoothGattCharacteristic characteristic, BluetoothDevice device) {
              for (Iterator<Entry> it = notificationQueue.iterator(); it.hasNext(); ) {
                  Entry entry = it.next();
-@@ -257,10 +262,12 @@
- 
+@@ -257,10 +263,12 @@
+
                  // Set up a timeout if this notification is never marked as sent.
                  timeoutHandler.removeCallbacksAndMessages(null);
 +                final BluetoothGattServerCallback listener = mGattServerListener;
@@ -36,7 +44,7 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
                      }
                  }, RUNNABLE_TIMEOUT);
                  return notification;
-@@ -311,8 +318,12 @@
+@@ -311,7 +319,11 @@
      /*
       * Call back handler for the Gatt Server.
       */
@@ -44,13 +52,12 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
 +    private BluetoothGattServerCallback mGattServerListener;
 +
 +    private BluetoothGattServerCallback createGattServerListener()
-     {
-+        return new BluetoothGattServerCallback()
 +    {
++        return new BluetoothGattServerCallback()
+     {
          @Override
          public void onConnectionStateChange(BluetoothDevice device, int status, int newState) {
-             Log.w(TAG, "Our gatt server connection state changed, new state: " + newState + " " + status);
-@@ -471,8 +482,13 @@
+@@ -471,8 +483,13 @@
          public void onNotificationSent(BluetoothDevice device, int status) {
              Log.w(TAG, "onNotificationSent: " + device + " " + status);
              super.onNotificationSent(device, status);
@@ -64,14 +71,14 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
 +                sendNextNotificationOrIndication();
 +            }
          }
- 
+
          // MTU change disabled since it requires API level 22. Right now we only enforce lvl 21
-@@ -481,36 +497,46 @@
+@@ -481,36 +498,46 @@
  //            super.onMtuChanged(device, mtu);
  //        }
      };
 +    }
- 
+
      public boolean connectServer()
      {
 -        if (mGattServer != null)
@@ -82,20 +89,25 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
 -            Log.w(TAG, "Bluetooth service not available.");
 -            return false;
 -        }
+-
+-        mGattServer = manager.openGattServer(qtContext, mGattServerListener);
+-
+-        if (mGattServer != null) {
+-            leServerConnectionStateChange(qtObject, 0 /*NoError*/, 2 /*QLowEnergyController::ConnectedState*/);
+-            return true;
+-        }
+-
+-        return false;
 +        synchronized (this) {
 +            if (mGattServer != null)
 +                return true;
- 
--        mGattServer = manager.openGattServer(qtContext, mGattServerListener);
++
 +            BluetoothManager manager = (BluetoothManager) qtContext.getSystemService(Context.BLUETOOTH_SERVICE);
 +            if (manager == null) {
 +                Log.w(TAG, "Bluetooth service not available.");
 +                return false;
 +            }
- 
--        if (mGattServer != null) {
--            leServerConnectionStateChange(qtObject, 0 /*NoError*/, 2 /*QLowEnergyController::ConnectedState*/);
--            return true;
++
 +            clientCharacteristicNotificationManager.clear();
 +            mGattServerListener = createGattServerListener();
 +            mGattServer = manager.openGattServer(qtContext, mGattServerListener);
@@ -103,13 +115,12 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
 +                mGattServerListener = null;
 +                return false;
 +            }
-         }
- 
--        return false;
++        }
++
 +        leServerConnectionStateChange(qtObject, 0 /*NoError*/, 2 /*QLowEnergyController::ConnectedState*/);
 +        return true;
      }
- 
+
      public void disconnectServer()
      {
 -        if (mGattServer == null)
@@ -122,7 +133,7 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
 +        }
 +        if (server == null)
              return;
- 
+
 -        mGattServer.close();
 -        mGattServer = null;
 -
@@ -130,22 +141,23 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
          mRemoteName = mRemoteAddress = "";
          leServerConnectionStateChange(qtObject, 0 /*NoError*/, 0 /*QLowEnergyController::UnconnectedState*/);
      }
-@@ -557,8 +583,11 @@
+@@ -557,8 +584,11 @@
          Check the client characteristics configuration for the given characteristic
          and sends notifications or indications as per required.
       */
 -    private void sendNotificationsOrIndications(BluetoothGattCharacteristic characteristic)
+-    {
 +    private synchronized void sendNotificationsOrIndications(BluetoothGattCharacteristic characteristic)
-     {
++    {
 +        if (mGattServer == null)
 +            return;
 +
          final ListIterator<BluetoothDevice> iter =
                  clientCharacteristicManager.getToBeUpdatedDevices(characteristic).listIterator();
- 
-@@ -578,7 +607,12 @@
+
+@@ -578,7 +608,12 @@
      }
- 
+
  
 -    private void sendNextNotificationOrIndication() {
 +    private synchronized void sendNextNotificationOrIndication() {
@@ -157,12 +169,32 @@ diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBlu
          ClientCharacteristicNotificationManager.Notification notification = clientCharacteristicNotificationManager.popNotification();
          while (notification != null) {
              final byte[] clientCharacteristicConfig = clientCharacteristicManager.valueFor(notification.characteristic, notification.device);
-@@ -594,8 +628,9 @@
+@@ -594,8 +629,29 @@
                      continue;
                  }
                  
 -                if (mGattServer.notifyCharacteristicChanged(notification.device, notification.characteristic, confirm) == false) {
-+                if (server.notifyCharacteristicChanged(notification.device, notification.characteristic, confirm) == false) {
++                final boolean notified;
++                try {
++                    notified = server.notifyCharacteristicChanged(notification.device, notification.characteristic, confirm);
++                } catch (RuntimeException ex) {
++                    // Android can wrap a dead Bluetooth Binder in RuntimeException even
++                    // while the Java GATT server reference is still non-null.
++                    if (!(ex.getCause() instanceof DeadObjectException))
++                        throw ex;
++                    Log.w(TAG, "Bluetooth service died while sending notification: " + ex);
++                    mGattServer = null;
++                    mGattServerListener = null;
++                    clientCharacteristicNotificationManager.clear();
++                    clientCharacteristicManager = new ClientCharacteristicManager();
++                    try {
++                        server.close();
++                    } catch (RuntimeException closeError) {
++                        Log.w(TAG, "Bluetooth service unavailable while closing server: " + closeError);
++                    }
++                    return; // Adapter recovery will create a fresh server and subscriptions.
++                }
++                if (!notified) {
                      Log.w(TAG, "Failed to notify characteristic change");
 +                    clientCharacteristicNotificationManager.sendComplete();
                      notification = clientCharacteristicNotificationManager.popNotification();

@@ -265,6 +265,7 @@ class bluetooth : public QObject, public SignalHandler {
     }
 
   private:
+    friend class BluetoothPowerRecoveryTestAccess;
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.
@@ -506,6 +507,15 @@ class bluetooth : public QObject, public SignalHandler {
     int hrmDiscoveryOffered = 0;
 
 
+    void connectPowerSensor();
+    void startPowerSensorRecovery(const QBluetoothDeviceInfo &trainer);
+    void stopPowerSensorRecovery();
+    void retryPowerSensorRecovery();
+    QTimer powerRecoveryTimer;
+    QString powerRecoveryName;
+    QBluetoothDeviceInfo powerRecoveryTrainer;
+    qint64 powerRecoveryDeadlineMs = 0;
+    qint64 powerRecoveryScanMs = 0;
     QTimer discoveryTimeout;
     bool discoveryFinishedHandled = false;
     int rescanCount = 0;

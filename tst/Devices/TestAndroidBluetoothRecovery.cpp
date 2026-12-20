@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "devices/androidbluetoothrecovery.h"
 #include "devices/bike.h"
 #include "devices/ftmsbike/ftmsbike.h"
@@ -146,4 +147,103 @@ TEST(AndroidBluetoothRecovery, FtmsBikeAnnouncesEachRecreatedInstanceOnce) {
         FtmsBikeRecoveryTestAccess::descriptorWritten(replacement);
         EXPECT_EQ(announcements, 2);
     }
+}
+
+#include "devices/bluetooth.h"
+
+class BluetoothPowerRecoveryTestAccess {
+  public:
+    static void start(bluetooth &manager, const QBluetoothDeviceInfo &trainer) {
+        manager.startPowerSensorRecovery(trainer);
+    }
+    static void retry(bluetooth &manager) { manager.retryPowerSensorRecovery(); }
+    static bool active(const bluetooth &manager) { return manager.powerRecoveryTimer.isActive(); }
+    static void expire(bluetooth &manager) { manager.powerRecoveryDeadlineMs = 0; }
+    static void attachTrainer(bluetooth &manager, const QBluetoothDeviceInfo &trainer) {
+        manager.ftmsBike = new ftmsbike(false, false, 0, 1.0);
+        manager.ftmsBike->bluetoothDevice = trainer;
+    }
+    static void cleanup(bluetooth &manager) {
+        manager.stopPowerSensorRecovery();
+        delete manager.powerSensor;
+        manager.powerSensor = nullptr;
+        delete manager.ftmsBike;
+        manager.ftmsBike = nullptr;
+    }
+    static bool hasPowerSensor(const bluetooth &manager) { return manager.powerSensor != nullptr; }
+};
+
+class PowerSensorRecoveryTest : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("PowerSensorRecovery")};
+    std::unique_ptr<bluetooth> manager;
+    const QBluetoothDeviceInfo trainer{QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")),
+                                        QStringLiteral("Recovery trainer"), 0};
+    const QBluetoothDeviceInfo left{QBluetoothAddress(QStringLiteral("11:22:33:44:55:67")),
+                                     QStringLiteral("AssiomaPRO17155L"), 0};
+    void SetUp() override {
+        settings.activate();
+        settings.qsettings.clear();
+        settings.qsettings.setValue(QZSettings::power_sensor_name, left.name());
+        manager.reset(new bluetooth(false, QString(), false, false, 200, false, false, 4, 1.0, false));
+        manager->homeformLoaded = true;
+        BluetoothPowerRecoveryTestAccess::attachTrainer(*manager, trainer);
+    }
+    void TearDown() override { BluetoothPowerRecoveryTestAccess::cleanup(*manager); }
+};
+
+TEST_F(PowerSensorRecoveryTest, LateLeftAdvertisementAttachesWithoutRebuildingTrainer) {
+    auto *original = manager->device();
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    manager->deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("11:22:33:44:55:68")),
+                                                  QStringLiteral("AssiomaPRO17156R"), 0));
+    EXPECT_TRUE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
+    manager->deviceDiscovered(left);
+    EXPECT_TRUE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    EXPECT_EQ(manager->device(), original);
+}
+
+TEST_F(PowerSensorRecoveryTest, AttachesAlreadyDiscoveredSelectedSensorOnRetry) {
+    manager->devices.append(left);
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    BluetoothPowerRecoveryTestAccess::retry(*manager);
+    EXPECT_TRUE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+}
+
+TEST_F(PowerSensorRecoveryTest, StopsWhenSelectionChangesOrDeadlineExpires) {
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Different sensor"));
+    BluetoothPowerRecoveryTestAccess::retry(*manager);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    settings.qsettings.setValue(QZSettings::power_sensor_name, left.name());
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    BluetoothPowerRecoveryTestAccess::expire(*manager);
+    BluetoothPowerRecoveryTestAccess::retry(*manager);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
+}
+
+TEST_F(PowerSensorRecoveryTest, HonorsNoReconnectionAndDifferentTrainer) {
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    settings.qsettings.setValue(QZSettings::bluetooth_no_reconnection, true);
+    BluetoothPowerRecoveryTestAccess::retry(*manager);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    settings.qsettings.setValue(QZSettings::bluetooth_no_reconnection, false);
+    BluetoothPowerRecoveryTestAccess::start(*manager, left); // Saved trainer address no longer matches.
+    BluetoothPowerRecoveryTestAccess::retry(*manager);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
+}
+
+TEST_F(PowerSensorRecoveryTest, IgnoresDisabledAndPrimaryPowerSensorModes) {
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+    settings.qsettings.setValue(QZSettings::power_sensor_name, left.name());
+    settings.qsettings.setValue(QZSettings::power_sensor_as_bike, true);
+    BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
+    EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
 }

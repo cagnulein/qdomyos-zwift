@@ -57,6 +57,7 @@ import android.bluetooth.le.AdvertiseSettings;
 import android.bluetooth.le.BluetoothLeAdvertiser;
 import android.os.ParcelUuid;
 import android.os.Handler;
+import android.os.DeadObjectException;
 import android.os.Looper;
 import android.util.Log;
 
@@ -628,7 +629,27 @@ public class QtBluetoothLEServer {
                     continue;
                 }
                 
-                if (server.notifyCharacteristicChanged(notification.device, notification.characteristic, confirm) == false) {
+                final boolean notified;
+                try {
+                    notified = server.notifyCharacteristicChanged(notification.device, notification.characteristic, confirm);
+                } catch (RuntimeException ex) {
+                    // Android can wrap a dead Bluetooth Binder in RuntimeException even
+                    // while the Java GATT server reference is still non-null.
+                    if (!(ex.getCause() instanceof DeadObjectException))
+                        throw ex;
+                    Log.w(TAG, "Bluetooth service died while sending notification: " + ex);
+                    mGattServer = null;
+                    mGattServerListener = null;
+                    clientCharacteristicNotificationManager.clear();
+                    clientCharacteristicManager = new ClientCharacteristicManager();
+                    try {
+                        server.close();
+                    } catch (RuntimeException closeError) {
+                        Log.w(TAG, "Bluetooth service unavailable while closing server: " + closeError);
+                    }
+                    return; // Adapter recovery will create a fresh server and subscriptions.
+                }
+                if (!notified) {
                     Log.w(TAG, "Failed to notify characteristic change");
                     clientCharacteristicNotificationManager.sendComplete();
                     notification = clientCharacteristicNotificationManager.popNotification();

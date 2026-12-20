@@ -6,6 +6,7 @@ metadata. This tests the Java decision, not Android split APK installation or BL
 """
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -117,3 +118,6 @@ with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(["java", "-cp", str(classes), "org.qtproject.qt5.android.bluetooth.Test",
                             str(sdk), mode], check=True)
 print("Qt Bluetooth permission regression: 36 cases passed")
+
+# Exercise BLE notification recovery alongside the existing host JVM permission tests.
+subprocess.run([sys.executable, str(ROOT / 'test_qtandroid_bluetooth_notifications.py')], check=True)
