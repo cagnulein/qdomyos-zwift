@@ -1,0 +1,106 @@
+name: Verify FtmsStrokeLength on PR 6402
+on:
+  push:
+    branches:
+      - codex/validate-ftms-stroke-6402
+permissions:
+  contents: read
+env:
+  DISPLAY: ':99'
+jobs:
+  verify-ftms-stroke-length:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Xvfb install and run
+        run: |
+          sudo apt-get install -y xvfb
+          Xvfb -ac ${{ env.DISPLAY }} -screen 0 1280x780x24 &
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d2cd762bad45e758a5e95287887b986deb6c2c2
+          persist-credentials: false
+      - name: Checkout submodule repo
+        uses: actions/checkout@v4
+        with:
+          repository: bluetiger9/SmtpClient-for-Qt
+          path: "src/smtpclient/"
+          ref: 3fa4a0fe5797070339422cf18b5e9ed8dcb91f9c
+      - name: Checkout googletest
+        uses: actions/checkout@v4
+        with:
+          repository: google/googletest
+          path: "tst/googletest/"
+          ref: "v1.18.0"
+      - name: Checkout qHttpServer
+        uses: actions/checkout@v4
+        with:
+          repository: qt-labs/qthttpserver
+          path: "src/qthttpserver"
+
+      - name: Install packages required to run QZ inside workflow
+        run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql libqt5serialport5-dev
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: '5.15.2'
+          host: 'linux'
+          modules: 'qtnetworkauth qtcharts'
+          cache: 'true'
+          cache-key-prefix: 'install-qt-action-linux'                    
+
+      - name: Cache qthttpserver build
+        id: cache-qthttpserver-linux
+        uses: actions/cache@v4
+        with:
+          path: src/qthttpserver
+          key: qthttpserver-linux-${{ runner.os }}-qt5.15.2-v1
+
+      - name: download 3rd party files for qthttpserver
+        if: steps.cache-qthttpserver-linux.outputs.cache-hit != 'true'
+        run: |
+            cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
+
+      - name: Build qthttpserver
+        if: steps.cache-qthttpserver-linux.outputs.cache-hit != 'true'
+        run: |
+            cd src/qthttpserver
+            qmake
+            make -j8
+            cd ../..
+
+      - name: Install qthttpserver
+        run: |
+            cd src/qthttpserver
+            make install
+            cd ../..
+
+      - name: Compile Linux Desktop
+        run: qmake && make -j8
+
+      - name: Run and verify all six FTMS stroke length tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tst
+          GTEST_OUTPUT=xml:ftms-stroke-results.xml GTEST_COLOR=no ./qdomyos-zwift-tests --gtest_filter=FtmsStrokeLength.*
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("ftms-stroke-results.xml").getroot()
+          expected = {"EstimatesDistancePerStrokeFromCounterDeltas", "HandlesSplitNotificationsWithoutCountingDuplicates", "RebaselinesOnCounterAndDistanceResets", "ExcludesIdlePauseAndNewWorkout", "RejectsInvalidAndZeroDeltaSamples", "PreservesConcept2PhysicalDriveLength"}
+          actual = {t.attrib["name"]: t for t in root.iter("testcase") if t.attrib.get("classname") == "FtmsStrokeLength"}
+          assert set(actual) == expected, (expected, list(actual))
+          for name, result in actual.items():
+              assert result.get("status") == "run" and result.get("result") == "completed", (name, result.attrib)
+              assert not any(result.find(tag) is not None for tag in ("failure", "error", "skipped")), name
+              print(f"PASS FtmsStrokeLength.{name}")
+          PY
+      - name: Upload FTMS stroke length test XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ftms-stroke-test-results
+          path: tst/ftms-stroke-results.xml
+          if-no-files-found: error
