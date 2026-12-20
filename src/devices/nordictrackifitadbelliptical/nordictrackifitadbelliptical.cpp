@@ -4,6 +4,7 @@
 #include "keepawakehelper.h"
 #endif
 #include <QDateTime>
+#include <QNetworkDatagram>
 #include <QFile>
 #include <QMetaEnum>
 #include <QProcess>
@@ -11,6 +12,12 @@
 #include <QThread>
 #include <chrono>
 #include <math.h>
+#include <cmath>
+#ifdef Q_OS_ANDROID
+#include <QAndroidJniEnvironment>
+#include <QAndroidJniObject>
+#include <QtAndroid>
+#endif
 
 using namespace std::chrono_literals;
 
@@ -175,7 +182,11 @@ nordictrackifitadbelliptical::nordictrackifitadbelliptical(bool noWriteResistanc
     firstStateChanged = 1;
     // ********************************************************************************************************
 
-    if (nordictrack_ifit_adb_remote) {
+    initializeGrpcService();
+    if (grpcInitialized)
+        startGrpcMetricsUpdates();
+
+    if (nordictrack_ifit_adb_remote && !grpcInitialized) {
 #ifdef Q_OS_ANDROID
         QAndroidJniObject IP = QAndroidJniObject::fromString(ip).object<jstring>();
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "createConnection",
@@ -250,6 +261,11 @@ double nordictrackifitadbelliptical::getDouble(QString v) {
 }
 
 void nordictrackifitadbelliptical::processPendingDatagrams() {
+    if (grpcInitialized) {
+        while (socket->hasPendingDatagrams())
+            socket->receiveDatagram();
+        return;
+    }
     qDebug() << "in !";
     QHostAddress sender;
     QSettings settings;
@@ -511,7 +527,30 @@ void nordictrackifitadbelliptical::forceResistance(double resistance) {}
 void nordictrackifitadbelliptical::update() {
 
     QSettings settings;
-    update_metrics(false, 0);
+    if (grpcInitialized) {
+        applyGrpcMetrics(getGrpcSpeed(), getGrpcIncline(), getGrpcWatts(),
+                         getGrpcCadence(), getGrpcResistance(), getGrpcHeartRate());
+        // First AirGlide build is telemetry-only. Never route client requests
+        // to the legacy ADB/UDP command path while testing gRPC.
+        requestResistance = -1;
+        requestInclination = -100;
+        const auto now = QDateTime::currentDateTime();
+        const double elapsedMs = lastRefreshCharacteristicChanged.msecsTo(now);
+        Distance += Speed.value() * elapsedMs / 3600000.0;
+        if (watts())
+            KCal += ((0.048 * watts() + 1.19) * settings.value(QZSettings::weight, QZSettings::default_weight).toDouble()
+                     * 3.5 / 200.0) * elapsedMs / 60000.0;
+        lastRefreshCharacteristicChanged = now;
+#ifdef Q_OS_ANDROID
+        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+            Heart = (uint8_t)KeepAwakeHelper::heart();
+        else
+#endif
+        if (Heart.value() <= 0 || settings.value(QZSettings::heart_ignore_builtin,
+                                               QZSettings::default_heart_ignore_builtin).toBool())
+            update_hr_from_external();
+    }
+    update_metrics(false, watts());
 
     if (initRequest) {
         initRequest = false;
@@ -665,4 +704,187 @@ uint16_t nordictrackifitadbelliptical::wattsFromResistance(double inclination, d
     }
 
     return power;
+}
+
+// Keep telemetry application separate from JNI so zero/stopped readings and
+// sensor precedence can be regression tested on desktop builds.
+void nordictrackifitadbelliptical::applyGrpcMetrics(double speed, double incline, double power,
+                                                   double cadence, double resistance, double heartRate) {
+    QSettings settings;
+    if (std::isfinite(power) && power >= 0) onWatt(power);
+    if (std::isfinite(cadence) && cadence >= 0) onCadence(cadence);
+    if (std::isfinite(resistance) && resistance >= 0) onResistance(resistance);
+    if (std::isfinite(incline)) Inclination = incline;
+    if (settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
+        Speed = metric::calculateSpeedFromPower(watts(), Inclination.value(), Speed.value(),
+                fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), 20);
+    } else if (std::isfinite(speed) && speed >= 0) {
+        Speed = speed;
+        speedReadFromTM = true;
+    }
+    if (std::isfinite(heartRate) && heartRate >= 0) onHRM(heartRate);
+    emit debug(QString("gRPC Elliptical: speed=%1 incline=%2 watts=%3 cadence=%4 resistance=%5 HR=%6 (read-only)")
+               .arg(Speed.value()).arg(Inclination.value()).arg(m_watt.value())
+               .arg(Cadence.value()).arg(Resistance.value()).arg(Heart.value()));
+}
+
+nordictrackifitadbelliptical::~nordictrackifitadbelliptical() {
+    refresh->stop();
+    stopGrpcMetricsUpdates();
+}
+
+void nordictrackifitadbelliptical::initializeGrpcService() {
+#ifdef Q_OS_ANDROID
+    if (!grpcInitialized) {
+        try {
+            QSettings settings;
+            QString ip = settings.value(QZSettings::proform_elliptical_ip, QZSettings::default_proform_elliptical_ip).toString();
+
+            // Set Android context first
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+                "setContext",
+                "(Landroid/content/Context;)V",
+                QtAndroid::androidContext().object()
+            );
+
+            // Now initialize the service with the host IP
+            QAndroidJniObject hostObj = QAndroidJniObject::fromString(ip);
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+                "initialize",
+                "(Ljava/lang/String;)V",
+                hostObj.object<jstring>()
+            );
+            QAndroidJniEnvironment env;
+            if (env->ExceptionCheck()) {
+                env->ExceptionDescribe();
+                env->ExceptionClear();
+                emit debug("Failed to initialize elliptical gRPC JNI bridge");
+                return;
+            }
+            grpcInitialized = true;
+            emit debug("gRPC service initialized successfully with host: " + ip);
+        } catch (...) {
+            emit debug("Failed to initialize gRPC service");
+            grpcInitialized = false;
+        }
+    }
+#endif
+}
+
+void nordictrackifitadbelliptical::startGrpcMetricsUpdates() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "startMetricsUpdates",
+            "()V"
+        );
+        emit debug("Started gRPC metrics updates");
+    }
+#endif
+}
+
+void nordictrackifitadbelliptical::stopGrpcMetricsUpdates() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "stopMetricsUpdates",
+            "()V"
+        );
+        emit debug("Stopped gRPC metrics updates");
+    }
+#endif
+}
+
+double nordictrackifitadbelliptical::getGrpcSpeed() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double speed = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentSpeed",
+            "()D"
+        );
+        qDebug() << "getGrpcSpeed() returned:" << speed << "km/h";
+        return speed;
+    }
+#endif
+    return 0.0;
+}
+
+double nordictrackifitadbelliptical::getGrpcIncline() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double incline = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentIncline",
+            "()D"
+        );
+        qDebug() << "getGrpcIncline() returned:" << incline << "%";
+        return incline;
+    }
+#endif
+    return 0.0;
+}
+
+double nordictrackifitadbelliptical::getGrpcWatts() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double watts = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentWatts",
+            "()D"
+        );
+        qDebug() << "getGrpcWatts() returned:" << watts << "W";
+        return watts;
+    }
+#endif
+    return 0.0;
+}
+
+double nordictrackifitadbelliptical::getGrpcCadence() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double cadence = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentRpm",
+            "()D"
+        );
+        qDebug() << "getGrpcCadence() returned:" << cadence << "rpm";
+        return cadence;
+    }
+#endif
+    return 0.0;
+}
+
+double nordictrackifitadbelliptical::getGrpcResistance() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double resistance = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentResistance",
+            "()D"
+        );
+        qDebug() << "getGrpcResistance() returned:" << resistance;
+        return resistance;
+    }
+#endif
+    return 0.0;
+}
+
+double nordictrackifitadbelliptical::getGrpcHeartRate() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        double heartRate = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
+            "getCurrentHeartRate",
+            "()D"
+        );
+        qDebug() << "getGrpcHeartRate() returned:" << heartRate << "bpm";
+        return heartRate;
+    }
+#endif
+    return 0.0;
 }
