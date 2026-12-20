@@ -38,12 +38,12 @@ jobs:
       - name: Test the smoothing of the chart lines
         run: python3 -m unittest -v tests/test_chart_smoothing.py
 
-      # the live charts of a workout: off draws the raw points as before; on, the power and the
-      # speed line are the trailing moving average
-      - name: Test the smoothing of the live charts
-        run: python3 -m unittest -v tests/test_live_chart_smoothing.py
-
       # a long workout keeps the peaks of each slice of the time axis; the page redrawn every
       # second must not pick other peaks along the whole line
       - name: Test the thinning of the chart lines
         run: python3 -m unittest -v tests/test_chart_thinning.py
+
+      # the live charts of a workout: off draws the raw points as before; on, the power and the
+      # speed line are the trailing moving average
+      - name: Test the smoothing of the live charts
+        run: python3 -m unittest -v tests/test_live_chart_smoothing.py
