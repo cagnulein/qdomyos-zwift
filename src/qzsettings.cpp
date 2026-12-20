@@ -934,6 +934,7 @@ const QString QZSettings::treadmill_runn_closed_loop = QStringLiteral("treadmill
 const QString QZSettings::inclination_delay_seconds = QStringLiteral("inclination_delay_seconds");
 const QString QZSettings::ergDataPoints = QStringLiteral("ergDataPoints");
 const QString QZSettings::default_ergDataPoints = QStringLiteral("");
+const QString QZSettings::ergtable_lock = QStringLiteral("ergtable_lock");
 const QString QZSettings::proform_carbon_tl = QStringLiteral("proform_carbon_tl");
 const QString QZSettings::proform_proshox2 = QStringLiteral("proform_proshox2");
 const QString QZSettings::proform_tdf_10_0 = QStringLiteral("proform_tdf_10_0");
@@ -2210,6 +2211,7 @@ QVariant allSettings[][2] = {
     {QZSettings::treadmill_runn_closed_loop, QZSettings::default_treadmill_runn_closed_loop},
     {QZSettings::inclination_delay_seconds, QZSettings::default_inclination_delay_seconds},
     {QZSettings::ergDataPoints, QZSettings::default_ergDataPoints},
+    {QZSettings::ergtable_lock, QZSettings::default_ergtable_lock},
     {QZSettings::proform_carbon_tl, QZSettings::default_proform_carbon_tl},
     {QZSettings::proform_proshox2, QZSettings::default_proform_proshox2},
     {QZSettings::proform_tdf_10_0, QZSettings::default_proform_tdf_10_0},
