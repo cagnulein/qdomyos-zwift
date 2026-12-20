@@ -1,3 +1,4 @@
+#include "devices/horizontreadmill/horizontreadmill.h"
 #include "homeform.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
@@ -7457,6 +7458,17 @@ void homeform::Start_inner(bool send_event_to_device) {
 #endif
         if (bluetoothManager->device() && send_event_to_device) {
             bluetoothManager->device()->start();
+            if (paused && !stopped && trainProgram && trainProgram->isStarted()) {
+                const trainrow row = trainProgram->currentRow();
+                if (row.forcespeed && row.speed > 0) {
+                    if (auto *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device())) {
+                        const double speed = !isnan(row.latitude) && !isnan(row.longitude)
+                            ? trainProgram->avgSpeedFromGpxStep(trainProgram->currentRowIndex(), 60)
+                            : row.speed;
+                        horizon->queueProgramSpeedAfterStart(speed);
+                    }
+                }
+            }
         }
 
         if (watchLongBreak(QDateTime::currentDateTime()))

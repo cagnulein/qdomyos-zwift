@@ -26,6 +26,7 @@ extern quint8 QZ_EnableDiscoveryCharsAndDescripttors;
 
 horizontreadmill::horizontreadmill(bool noWriteResistance, bool noHeartService) {
 
+    startupClock.start();
     testProfileCRC();
 
     m_watt.setType(metric::METRIC_WATT, deviceType());
@@ -959,9 +960,150 @@ void horizontreadmill::btinit() {
 
 float horizontreadmill::float_one_point_round(float value) { return ((float)((int)(value * 10))) / 10; }
 
+uint8_t horizontreadmill::ftmsStopParameter(const QString &name, bool pause) {
+    return pause && name.compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) != 0 ? 0x02 : 0x01;
+}
+
+void horizontreadmill::cancelStartupSpeed() {
+    ++startupGeneration;
+    startupDue = -1;
+    startupSpeed = -1;
+    startupWaiting = false;
+    startupSpeedWrite = false;
+    m_fsPendingStartSpeed = -1;
+    m_fsStartupRetryWindowStarted = 0;
+    m_fsStartupTargetSpeed = -1;
+    m_fsStartupTargetReached = false;
+    m_fsStartupRetryDone = false;
+}
+
+void horizontreadmill::stop(bool pause) {
+    cancelStartupSpeed();
+    requestSpeed = -1;
+    requestStart = -1;
+    treadmill::stop(pause);
+}
+
+void horizontreadmill::queueProgramSpeedAfterStart(double speed) {
+    QSettings settings;
+    // TM11GY Stop-for-Pause loses the row speed. Preserve the legacy zero-setting path.
+    if (settings.value(QZSettings::treadmill_start_countdown, 0).toInt() > 0 &&
+        bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
+        qIsFinite(speed) && speed > 0 && speed <= 22 && requestStop == -1)
+        changeSpeed(speed); // Apply normal gain/limits once, before deferring the device target.
+}
+
+void horizontreadmill::prepareStartupSpeed(qint64 now, int seconds, bool ftms) {
+    if (requestStop != -1 || requestPause != -1) {
+        cancelStartupSpeed();
+        requestSpeed = -1;
+        requestStart = -1;
+        return;
+    }
+    if (seconds <= 0 || !ftms) {
+        if (startupWaiting || startupDue >= 0) cancelStartupSpeed();
+        return;
+    }
+    if (requestStart != -1 && !startupWaiting) {
+        startupWaiting = true;
+        startupDue = -1;
+        startupSpeed = -1;
+    }
+    if (!startupWaiting && startupDue < 0) return;
+    if (requestSpeed != -1) {
+        if (requestSpeed <= 0 || !qIsFinite(requestSpeed)) {
+            cancelStartupSpeed();
+            return;
+        }
+        startupSpeed = requestSpeed; // A newer target replaces the deferred one.
+        requestSpeed = -1;
+    }
+    if (startupWaiting) return;
+    if (now > startupDue + 5000) {
+        qDebug() << "FTMS startup target expired without a driver update";
+        cancelStartupSpeed();
+    } else if (now >= startupDue && startupSpeed > 0) {
+        requestSpeed = startupSpeed;
+        startupSpeed = -1;
+        startupDue = -1;
+        startupSpeedWrite = true;
+        qDebug() << "FTMS applying target after physical startup countdown" << requestSpeed;
+    }
+}
+
+void horizontreadmill::armStartupSpeed(qint64 now, int seconds) {
+    if (startupWaiting) {
+        startupWaiting = false;
+        startupDue = now + qBound(0, seconds, 30) * 1000;
+    }
+}
+
+void horizontreadmill::updateFsStartupSpeed(qint64 nowMs) {
+    if (FS_TREADMILL) {
+
+        // Any explicit stop cancels a startup recovery. This also prevents a
+        // manual stop during the 15-second window from being undone by a retry.
+        if (requestStop != -1) {
+            m_fsStartupRetryWindowStarted = 0;
+            m_fsStartupTargetSpeed = -1.0;
+            m_fsPendingStartSpeed = -1.0;
+            m_fsStartupTargetReached = false;
+            m_fsStartupRetryDone = false;
+        }
+
+        // Start/Resume is processed later in this update than speed requests.
+        // Therefore release a deferred speed only on the following update, after
+        // requestStart has been consumed by the driver.
+        if (m_fsPendingStartSpeed > 1.1 && requestStart == -1) {
+            requestSpeed = m_fsPendingStartSpeed;
+            if (m_fsStartupRetryWindowStarted > 0 &&
+                nowMs <= (m_fsStartupRetryWindowStarted + 15000)) {
+                m_fsStartupTargetSpeed = m_fsPendingStartSpeed;
+                m_fsStartupTargetReached = false;
+                m_fsStartupRetryDone = false;
+            }
+            qDebug() << "FS treadmill: applying deferred post-start speed target"
+                     << m_fsPendingStartSpeed;
+            m_fsPendingStartSpeed = -1.0;
+        }
+
+        if (m_fsStartupRetryWindowStarted > 0) {
+            if (nowMs > (m_fsStartupRetryWindowStarted + 15000)) {
+                qDebug() << "FS treadmill: startup speed retry window expired";
+                m_fsStartupRetryWindowStarted = 0;
+                m_fsStartupTargetSpeed = -1.0;
+                m_fsPendingStartSpeed = -1.0;
+                m_fsStartupTargetReached = false;
+                m_fsStartupRetryDone = false;
+            } else if (m_fsStartupTargetSpeed > 1.1 && !m_fsStartupRetryDone) {
+                const double currentSpeedValue = currentSpeed().value();
+                const double targetTolerance = qMax(0.2, minStepSpeed());
+
+                if (!m_fsStartupTargetReached && currentSpeedValue > 1.1 &&
+                    qAbs(currentSpeedValue - m_fsStartupTargetSpeed) <= targetTolerance) {
+                    m_fsStartupTargetReached = true;
+                    qDebug() << "FS treadmill: startup target reached" << currentSpeedValue
+                             << m_fsStartupTargetSpeed;
+                } else if (m_fsStartupTargetReached && requestSpeed == -1 &&
+                           !startupWaiting && startupDue < 0 && currentSpeedValue >= 0.9 &&
+                           currentSpeedValue <= 1.1) {
+                    requestSpeed = m_fsStartupTargetSpeed;
+                    m_fsStartupRetryDone = true;
+                    qDebug() << "FS treadmill: detected 1 km/h startup fallback, reapplying target"
+                             << m_fsStartupTargetSpeed;
+                }
+            }
+        }
+    }
+
+}
+
+
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
+        cancelStartupSpeed();
+        requestSpeed = requestStart = -1;
         emit disconnected();
         return;
     }
@@ -981,62 +1123,10 @@ void horizontreadmill::update() {
 
         QSettings settings;
 
-        if (FS_TREADMILL) {
-            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+        const int startupSeconds = qBound(0, settings.value(QZSettings::treadmill_start_countdown, 0).toInt(), 30);
+        prepareStartupSpeed(startupClock.elapsed(), startupSeconds, !gattCustomService && gattFTMSService);
 
-            // Any explicit stop cancels a startup recovery. This also prevents a
-            // manual stop during the 15-second window from being undone by a retry.
-            if (requestStop != -1) {
-                m_fsStartupRetryWindowStarted = 0;
-                m_fsStartupTargetSpeed = -1.0;
-                m_fsPendingStartSpeed = -1.0;
-                m_fsStartupTargetReached = false;
-                m_fsStartupRetryDone = false;
-            }
-
-            // Start/Resume is processed later in this update than speed requests.
-            // Therefore release a deferred speed only on the following update, after
-            // requestStart has been consumed by the driver.
-            if (m_fsPendingStartSpeed > 1.1 && requestStart == -1) {
-                requestSpeed = m_fsPendingStartSpeed;
-                if (m_fsStartupRetryWindowStarted > 0 &&
-                    nowMs <= (m_fsStartupRetryWindowStarted + 15000)) {
-                    m_fsStartupTargetSpeed = m_fsPendingStartSpeed;
-                    m_fsStartupTargetReached = false;
-                    m_fsStartupRetryDone = false;
-                }
-                qDebug() << "FS treadmill: applying deferred post-start speed target"
-                         << m_fsPendingStartSpeed;
-                m_fsPendingStartSpeed = -1.0;
-            }
-
-            if (m_fsStartupRetryWindowStarted > 0) {
-                if (nowMs > (m_fsStartupRetryWindowStarted + 15000)) {
-                    qDebug() << "FS treadmill: startup speed retry window expired";
-                    m_fsStartupRetryWindowStarted = 0;
-                    m_fsStartupTargetSpeed = -1.0;
-                    m_fsPendingStartSpeed = -1.0;
-                    m_fsStartupTargetReached = false;
-                    m_fsStartupRetryDone = false;
-                } else if (m_fsStartupTargetSpeed > 1.1 && !m_fsStartupRetryDone) {
-                    const double currentSpeedValue = currentSpeed().value();
-                    const double targetTolerance = qMax(0.2, minStepSpeed());
-
-                    if (!m_fsStartupTargetReached && currentSpeedValue > 1.1 &&
-                        qAbs(currentSpeedValue - m_fsStartupTargetSpeed) <= targetTolerance) {
-                        m_fsStartupTargetReached = true;
-                        qDebug() << "FS treadmill: startup target reached" << currentSpeedValue
-                                 << m_fsStartupTargetSpeed;
-                    } else if (m_fsStartupTargetReached && currentSpeedValue >= 0.9 &&
-                               currentSpeedValue <= 1.1) {
-                        requestSpeed = m_fsStartupTargetSpeed;
-                        m_fsStartupRetryDone = true;
-                        qDebug() << "FS treadmill: detected 1 km/h startup fallback, reapplying target"
-                                 << m_fsStartupTargetSpeed;
-                    }
-                }
-            }
-        }
+        updateFsStartupSpeed(QDateTime::currentMSecsSinceEpoch());
 
         bool horizon_treadmill_omega_z =
             settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
@@ -1171,11 +1261,13 @@ void horizontreadmill::update() {
             bool forceSpeedNeed = checkIfForceSpeedNeeding(requestSpeed);
             qDebug() << "requestSpeed=" << requestSpeed << minSpeed << forceSpeedNeed
                      << float_one_point_round(speedForControl);
-            if (float_one_point_round(requestSpeed) != float_one_point_round(speedForControl) && minSpeed && requestSpeed >= 0 && requestSpeed <= 22 &&
-                forceSpeedNeed) {
+            if ((startupSpeedWrite || float_one_point_round(requestSpeed) != float_one_point_round(speedForControl)) &&
+                (startupSpeedWrite || minSpeed) && requestSpeed >= 0 && requestSpeed <= 22 &&
+                (startupSpeedWrite || forceSpeedNeed)) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
                 forceSpeed(float_one_point_round(requestSpeed));
             }
+                startupSpeedWrite = false;
                 requestSpeed = -1;
             }
         }
@@ -1226,7 +1318,8 @@ void horizontreadmill::update() {
             }
             requestInclination = -100;
         }
-        if (requestStart != -1) {
+        if (requestStart != -1 && requestStop == -1) {
+            const unsigned generation = startupGeneration;
             emit debug(QStringLiteral("starting..."));
             if (lastSpeed == 0.0) {
 
@@ -1296,13 +1389,19 @@ void horizontreadmill::update() {
                 uint8_t write[] = {FTMS_REQUEST_CONTROL};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "requestControl", false, false);
+                // writeCharacteristic runs an event loop: Stop/disconnect may arrive
+                // while Request Control is in flight. Never start after cancellation.
+                if (generation == startupGeneration && requestStop == -1) {
                 write[0] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "start simulation", false, false);
+                }
             }
+            if (generation == startupGeneration && !gattCustomService && gattFTMSService)
+                armStartupSpeed(startupClock.elapsed(), startupSeconds);
             horizonPaused = false;
             lastStart = QDateTime::currentMSecsSinceEpoch();
-            if (FS_TREADMILL) {
+            if (FS_TREADMILL && generation == startupGeneration) {
                 m_fsStartupRetryWindowStarted = lastStart;
                 m_fsStartupTargetSpeed = -1.0;
                 m_fsStartupTargetReached = false;
@@ -1376,7 +1475,7 @@ void horizontreadmill::update() {
                 } else {
                     requestPause = -1;
                     Speed = 0; // forcing the speed to be sure, maybe I could remove this
-                    uint8_t writeS[] = {FTMS_STOP_PAUSE, 0x02};
+                    uint8_t writeS[] = {FTMS_STOP_PAUSE, ftmsStopParameter(bluetoothDevice.name(), true)};
 
                     writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, writeS, sizeof(writeS),
                                         QStringLiteral("stop"), false, true);
@@ -1425,6 +1524,10 @@ bool horizontreadmill::checkIfForceSpeedNeeding(double requestSpeed) {
 
 // example frame: 55aa320003050400532c00150000
 bool horizontreadmill::domyosTcNeedsFtmsPreamble() {
+    QSettings settings;
+    if (bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
+        settings.value(QZSettings::treadmill_start_countdown, 0).toInt() > 0)
+        return false;
     return !domyos_tc_treadmill || !domyos_tc_ftms_control_requested || rawSpeed.value() == 0.0;
 }
 
@@ -1485,7 +1588,7 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && !startupSpeedWrite && domyosTcNeedsFtmsPreamble()) {
             if (domyos_tc_treadmill)
                 domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
@@ -1803,6 +1906,12 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 }
 
 void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
+    if (uuid == QBluetoothUuid(quint16(0x2ADA)) && !newValue.isEmpty() &&
+        (quint8(newValue.at(0)) == 0x02 || quint8(newValue.at(0)) == 0x03)) {
+        cancelStartupSpeed();
+        requestSpeed = requestStart = -1;
+    }
+
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
     // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
@@ -3225,8 +3334,11 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
-    if (state == QLowEnergyController::UnconnectedState)
+    if (state == QLowEnergyController::UnconnectedState) {
         domyos_tc_ftms_control_requested = false;
+        cancelStartupSpeed();
+        requestSpeed = requestStart = -1;
+    }
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 

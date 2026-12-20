@@ -25,6 +25,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -41,6 +42,8 @@ class horizontreadmill : public treadmill {
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void forceSpeed(double requestSpeed);
+    void stop(bool pause) override;
+    void queueProgramSpeedAfterStart(double speed);
     void forceIncline(double requestIncline);
     double minStepInclination() override;
     double minStepSpeed() override;
@@ -49,6 +52,18 @@ class horizontreadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
   private:
+    friend class HorizonCountdownTestAccess;
+    static uint8_t ftmsStopParameter(const QString &name, bool pause);
+    void cancelStartupSpeed();
+    void updateFsStartupSpeed(qint64 nowMs);
+    void prepareStartupSpeed(qint64 now, int seconds, bool ftms);
+    void armStartupSpeed(qint64 now, int seconds);
+    QElapsedTimer startupClock;
+    qint64 startupDue = -1;
+    double startupSpeed = -1;
+    bool startupWaiting = false;
+    bool startupSpeedWrite = false;
+    unsigned startupGeneration = 0;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();

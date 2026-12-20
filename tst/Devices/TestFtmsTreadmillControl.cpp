@@ -2,6 +2,7 @@
 #include <utility>
 
 #include "Tools/testsettings.h"
+#include "qzsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "devices/elliptical.h"
@@ -215,4 +216,145 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         DomyosTcFtmsControlTestAccess::report(device, machine, machine);
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
+}
+
+
+// Exercise the driver's production state transitions with an injected clock.
+class HorizonCountdownTestAccess {
+  public:
+    static void prepare(horizontreadmill &d, qint64 now, int seconds, bool ftms = true) {
+        d.prepareStartupSpeed(now, seconds, ftms);
+    }
+    static void started(horizontreadmill &d, qint64 now, int seconds) {
+        d.requestStart = -1;
+        d.requestStop = d.requestPause = -1;
+        d.armStartupSpeed(now, seconds);
+    }
+    static void target(horizontreadmill &d, double speed) { d.requestSpeed = speed; }
+    static double pending(const horizontreadmill &d) { return d.startupSpeed; }
+    static void name(horizontreadmill &d, const QString &name) {
+        d.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), name, 0);
+    }
+    static void disconnect(horizontreadmill &d) {
+        d.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+    static void physicalStop(horizontreadmill &d) {
+        d.processCharacteristic(QBluetoothUuid(quint16(0x2ADA)), QByteArray::fromHex("0201"));
+    }
+    static uint8_t pause(const QString &name) { return horizontreadmill::ftmsStopParameter(name, true); }
+    static bool preamble(horizontreadmill &d) { return d.domyosTcNeedsFtmsPreamble(); }
+    static void fs(horizontreadmill &d, qint64 started, double target, double speed) {
+        d.FS_TREADMILL = true;
+        d.m_fsStartupRetryWindowStarted = started;
+        d.m_fsStartupTargetSpeed = target;
+        d.Speed = speed;
+    }
+    static void feedback(horizontreadmill &d, double speed) { d.Speed = speed; }
+    static void updateFs(horizontreadmill &d, qint64 now) { d.updateFsStartupSpeed(now); }
+};
+
+class HorizonCountdown : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonCountdown")};
+    void SetUp() override { settings.activate(); settings.qsettings.clear(); }
+    void start(horizontreadmill &d, qint64 now, double target) {
+        HorizonCountdownTestAccess::started(d, now, 0);
+        d.start();
+        HorizonCountdownTestAccess::target(d, target);
+        HorizonCountdownTestAccess::prepare(d, now, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+        HorizonCountdownTestAccess::started(d, now, 3);
+    }
+};
+
+TEST_F(HorizonCountdown, ZeroAndCustomProtocolPreserveImmediateTarget) {
+    for (bool ftms : {false, true}) {
+        horizontreadmill d(false, false);
+        d.start();
+        HorizonCountdownTestAccess::target(d, 4.1);
+        HorizonCountdownTestAccess::prepare(d, 1000, 0, ftms);
+        EXPECT_NEAR(d.requestedSpeed(), 4.1, 0.001);
+    }
+    horizontreadmill custom(false, false);
+    custom.start();
+    HorizonCountdownTestAccess::target(custom, 4.1);
+    HorizonCountdownTestAccess::prepare(custom, 1000, 3, false);
+    EXPECT_NEAR(custom.requestedSpeed(), 4.1, 0.001);
+}
+
+TEST_F(HorizonCountdown, FirstStartAndResumeWaitThreeSecondsAndUseLatestTarget) {
+    horizontreadmill d(false, false);
+    for (qint64 now : {1000, 10000}) {
+        start(d, now, 4.1);
+        HorizonCountdownTestAccess::prepare(d, now + 2999, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+        HorizonCountdownTestAccess::target(d, 2.0);
+        HorizonCountdownTestAccess::prepare(d, now + 3000, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), 2.0);
+        HorizonCountdownTestAccess::target(d, -1);
+        HorizonCountdownTestAccess::prepare(d, now + 4000, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1); // No blind retry without reaching target.
+        d.stop(true);
+        HorizonCountdownTestAccess::started(d, now + 5000, 3);
+        // Simulate the stop command having been consumed by the device update.
+        HorizonCountdownTestAccess::prepare(d, now + 6000, 3);
+    }
+}
+
+TEST_F(HorizonCountdown, PauseStopDisconnectAndPhysicalStopCancelTargets) {
+    for (int action : {0, 1, 2, 3}) {
+        horizontreadmill d(false, false);
+        start(d, 1000, 4.1);
+        if (action < 2) d.stop(action == 0);
+        else if (action == 2) HorizonCountdownTestAccess::disconnect(d);
+        else HorizonCountdownTestAccess::physicalStop(d);
+        HorizonCountdownTestAccess::prepare(d, 4000, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+        EXPECT_DOUBLE_EQ(HorizonCountdownTestAccess::pending(d), -1);
+    }
+}
+
+TEST_F(HorizonCountdown, ExpiredOrDisabledCountdownDoesNotReleaseTarget) {
+    for (bool disabled : {false, true}) {
+        horizontreadmill d(false, false);
+        start(d, 1000, 4.1);
+        HorizonCountdownTestAccess::prepare(d, 9001, disabled ? 0 : 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+        EXPECT_DOUBLE_EQ(HorizonCountdownTestAccess::pending(d), -1);
+    }
+}
+
+TEST_F(HorizonCountdown, ExactTm11gyPauseAndOptInResumeKeepOtherModelsUnchanged) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    for (const QString &name : {QStringLiteral("TM11GY"), QStringLiteral("tm11gy"),
+                               QStringLiteral("TM11GY-other"), QStringLiteral("FS-xxxx"),
+                               QStringLiteral("HORIZON")}) {
+        horizontreadmill d(false, false);
+        HorizonCountdownTestAccess::name(d, name);
+        const bool tm = name.compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0;
+        EXPECT_EQ(HorizonCountdownTestAccess::pause(name), tm ? 0x01 : 0x02);
+        d.queueProgramSpeedAfterStart(4.1);
+        if (tm) {
+            EXPECT_NEAR(d.requestedSpeed(), 4.1, 0.001);
+            EXPECT_FALSE(HorizonCountdownTestAccess::preamble(d));
+        } else EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    }
+}
+
+TEST_F(HorizonCountdown, FsP30KeepsOneShotFallbackOnlyAfterReachingTarget) {
+    horizontreadmill d(false, false);
+    HorizonCountdownTestAccess::fs(d, 1000, 4.1, 1.0);
+    HorizonCountdownTestAccess::updateFs(d, 2000);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    HorizonCountdownTestAccess::feedback(d, 4.1);
+    HorizonCountdownTestAccess::updateFs(d, 3000);
+    HorizonCountdownTestAccess::feedback(d, 1.0);
+    HorizonCountdownTestAccess::updateFs(d, 4000);
+    EXPECT_NEAR(d.requestedSpeed(), 4.1, 0.001);
+    HorizonCountdownTestAccess::target(d, -1);
+    HorizonCountdownTestAccess::updateFs(d, 5000);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    d.stop(true);
+    HorizonCountdownTestAccess::updateFs(d, 6000);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
 }
