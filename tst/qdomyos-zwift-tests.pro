@@ -65,6 +65,7 @@ SOURCES += \
         Devices/TestYpooM5Distance.cpp \
         Devices/TestFtmsTreadmillControl.cpp \
         Devices/TestParagonXTelemetry.cpp \
+        Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
         Devices/TestTreadmillHeartRate.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
