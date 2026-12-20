@@ -1505,8 +1505,9 @@ Page {
         // a child of the box as it is made; the box then shows Cancel first only by moving it in its
         // model (QQuickDialogButtonBoxPrivate::updateLayout, QQuickContainerPrivate::moveItem), and a
         // screen reader goes by the children: it read OK, then Cancel, the other way round from the
-        // screen (QTBUG-140463 is the same in ListView, still open in Qt 6). Declared here, the
-        // children come in the order of the screen. The texts are those of the standard buttons
+        // screen (the same kind of mismatch as QTBUG-140463 in ListView, still open in Qt 6).
+        // Declared here, the children come in the order of the screen. The texts are those of the
+        // standard buttons.
         footer: DialogButtonBox {
             Button {
                 text: qsTranslate("QPlatformTheme", "Cancel")
