@@ -392,3 +392,19 @@ TEST_F(HorizonCountdown, FsP30NeverReachedTargetExpiresWithoutRetry) {
     HorizonCountdownTestAccess::updateFs(d, 18000);
     EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
 }
+
+
+TEST_F(HorizonCountdown, ManualControlCancelsAndResumePreservesNewerRequest) {
+    horizontreadmill d(false, false);
+    start(d, 1000, 4.1);
+    d.setAutoResistance(false);
+    HorizonCountdownTestAccess::prepare(d, 4000, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    EXPECT_DOUBLE_EQ(HorizonCountdownTestAccess::pending(d), -1);
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    d.setAutoResistance(true);
+    HorizonCountdownTestAccess::name(d, QStringLiteral("TM11GY"));
+    HorizonCountdownTestAccess::target(d, 2.0);
+    d.queueProgramSpeedAfterStart(4.1);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), 2.0);
+}

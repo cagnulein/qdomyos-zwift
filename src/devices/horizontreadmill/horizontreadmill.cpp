@@ -989,7 +989,7 @@ void horizontreadmill::queueProgramSpeedAfterStart(double speed) {
     // TM11GY Stop-for-Pause loses the row speed. Preserve the legacy zero-setting path.
     if (settings.value(QZSettings::treadmill_start_countdown, 0).toInt() > 0 &&
         bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
-        qIsFinite(speed) && speed > 0 && speed <= 22 && requestStop == -1)
+        qIsFinite(speed) && speed > 0 && speed <= 22 && requestStop == -1 && requestSpeed == -1)
         changeSpeed(speed); // Apply normal gain/limits once, before deferring the device target.
 }
 
@@ -998,6 +998,11 @@ void horizontreadmill::prepareStartupSpeed(qint64 now, int seconds, bool ftms) {
         cancelStartupSpeed();
         requestSpeed = -1;
         requestStart = -1;
+        return;
+    }
+    if (!autoResistanceEnable && (startupWaiting || startupDue >= 0)) {
+        cancelStartupSpeed();
+        requestSpeed = -1;
         return;
     }
     if (seconds <= 0 || !ftms) {
