@@ -23,10 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Install Android SDK tools and test platform
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Select Android build tools
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          test -r "$SDK_ROOT/platforms/android-35/android.jar"
+          test -r "$SDK_ROOT/platforms/android-35/framework.aidl"
+          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
           echo "PEL_TEST_ANDROID_JAR=$SDK_ROOT/platforms/android-35/android.jar" >> "$GITHUB_ENV"
           echo "PEL_TEST_FRAMEWORK_AIDL=$SDK_ROOT/platforms/android-35/framework.aidl" >> "$GITHUB_ENV"
           echo "PEL_TEST_AIDL=$SDK_ROOT/build-tools/35.0.0/aidl" >> "$GITHUB_ENV"
