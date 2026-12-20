@@ -12,6 +12,9 @@
 // homeform::loadSettings() with a profile or settings file: the keys with "password" in the name are encrypted
 // with cryptoKeySettingsProfiles, which is random for each installation
 namespace {
+const quint64 kKey = Q_UINT64_C(0x0123456789ABCDEF);
+const quint64 kOtherKey = kKey ^ Q_UINT64_C(0x5A5A5A5A5A5A5A5A);
+
 class ProfileSettingsDecryptTest : public ::testing::Test {
   protected:
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("ProfileSettingsDecrypt")};
@@ -20,6 +23,8 @@ class ProfileSettingsDecryptTest : public ::testing::Test {
     void SetUp() override {
         settings.activate();
         settings.qsettings.clear();
+        // the key of this installation: homeform::cryptoKeySettingsProfiles() makes a new one only when it is 0
+        QSettings().setValue(QZSettings::cryptoKeySettingsProfiles, kKey);
         ASSERT_TRUE(dir.isValid());
     }
 
@@ -47,22 +52,19 @@ class ProfileSettingsDecryptTest : public ::testing::Test {
 } // namespace
 
 TEST_F(ProfileSettingsDecryptTest, ProfileOfThisInstallationIsDecrypted) {
-    const QString path = writeProfile(homeform::cryptoKeySettingsProfiles(), QStringLiteral("peloton-secret"),
-                                      QStringLiteral("zwift-secret"));
+    const QString path = writeProfile(kKey, QStringLiteral("peloton-secret"), QStringLiteral("zwift-secret"));
 
     homeform::loadSettings(QUrl::fromLocalFile(path));
 
     EXPECT_EQ(stored(QZSettings::peloton_password), QStringLiteral("peloton-secret"));
     EXPECT_EQ(stored(QZSettings::zwift_password), QStringLiteral("zwift-secret"));
-    EXPECT_EQ(QSettings().value(QZSettings::ftp).toDouble(), 250.0);
+    EXPECT_DOUBLE_EQ(QSettings().value(QZSettings::ftp).toDouble(), 250.0);
 }
 
 TEST_F(ProfileSettingsDecryptTest, ProfileOfAnotherInstallationKeepsTheCurrentPasswords) {
-    const quint64 key = homeform::cryptoKeySettingsProfiles();
     QSettings().setValue(QZSettings::peloton_password, QZSettings::default_peloton_password);
     QSettings().setValue(QZSettings::zwift_password, QStringLiteral("current-zwift"));
-    const QString path =
-        writeProfile(key ^ Q_UINT64_C(0x5A5A5A5A5A5A5A5A), QStringLiteral("password"), QStringLiteral("other-zwift"));
+    const QString path = writeProfile(kOtherKey, QStringLiteral("other-peloton"), QStringLiteral("other-zwift"));
 
     homeform::loadSettings(QUrl::fromLocalFile(path));
 
@@ -70,18 +72,17 @@ TEST_F(ProfileSettingsDecryptTest, ProfileOfAnotherInstallationKeepsTheCurrentPa
     EXPECT_EQ(stored(QZSettings::peloton_password), QZSettings::default_peloton_password);
     EXPECT_EQ(stored(QZSettings::zwift_password), QStringLiteral("current-zwift"));
     // the keys that are not encrypted are still loaded
-    EXPECT_EQ(QSettings().value(QZSettings::ftp).toDouble(), 250.0);
+    EXPECT_DOUBLE_EQ(QSettings().value(QZSettings::ftp).toDouble(), 250.0);
 }
 
 // "New Profile" in profiles.qml: the current profile is saved (Yes in "Save Current Profile?"), then
 // homeform::restoreSettings() calls QZSettings::restoreAll(); later the saved profile is loaded again
 TEST_F(ProfileSettingsDecryptTest, ProfileSavedBeforeNewProfileIsDecryptedAfterRestoreAll) {
-    const quint64 key = homeform::cryptoKeySettingsProfiles();
-    const QString path = writeProfile(key, QStringLiteral("peloton-secret"), QStringLiteral("zwift-secret"));
+    const QString path = writeProfile(kKey, QStringLiteral("peloton-secret"), QStringLiteral("zwift-secret"));
 
     QZSettings::restoreAll();
 
-    EXPECT_EQ(homeform::cryptoKeySettingsProfiles(), key);
+    EXPECT_EQ(QSettings().value(QZSettings::cryptoKeySettingsProfiles).toULongLong(), kKey);
     EXPECT_EQ(stored(QZSettings::peloton_password), QZSettings::default_peloton_password);
 
     homeform::loadSettings(QUrl::fromLocalFile(path));
