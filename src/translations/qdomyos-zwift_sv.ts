@@ -100,31 +100,31 @@
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som cykel</translation>
     </message>
     <message>
         <source>recognized as a treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som löpband</translation>
     </message>
     <message>
         <source>recognized as an elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som crosstrainer</translation>
     </message>
     <message>
         <source>recognized as a rower</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som roddmaskin</translation>
     </message>
     <message>
         <source>recognized as a stair climber</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som trappmaskin</translation>
     </message>
     <message>
         <source>recognized as a jump rope</source>
-        <translation type="unfinished"></translation>
+        <translation>identifierad som hopprep</translation>
     </message>
     <message>
         <source>All other Bluetooth devices found</source>
-        <translation type="unfinished"></translation>
+        <translation>Alla andra upptäckta Bluetooth-enheter</translation>
     </message>
 </context>
 <context>
@@ -5302,11 +5302,11 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>Build %1 · %2 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygge %1 · %2 UTC</translation>
     </message>
     <message>
         <source>Build %1 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygge %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9659,27 +9659,27 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-avvikelsekompensation för extern effektmätare</translation>
     </message>
     <message>
         <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
-        <translation type="unfinished"></translation>
+        <translation>För cyklar med inbyggt ERG-läge och extern effektmätare kompenseras skillnaden mellan trainerns och effektmätarens mätvärden. Wattfiltren för ökning och minskning begränsar korrigeringen i respektive riktning. Av som standard (tidigare kompensation).</translation>
     </message>
     <message>
         <source>Volava USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Volava USB-cykelalternativ</translation>
     </message>
     <message>
         <source>ADC at minimum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC vid minsta motstånd:</translation>
     </message>
     <message>
         <source>ADC at maximum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC vid största motstånd:</translation>
     </message>
     <message>
         <source>Nordictrack T Series 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10507,23 +10507,23 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Preset Speed 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Förinställd hastighet 6</translation>
     </message>
     <message>
         <source>Preset Speed 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Förinställd hastighet 7</translation>
     </message>
     <message>
         <source>Preset Speed 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Förinställd hastighet 8</translation>
     </message>
     <message>
         <source>Preset Speed 9</source>
-        <translation type="unfinished"></translation>
+        <translation>Förinställd hastighet 9</translation>
     </message>
     <message>
         <source>Preset Speed 10</source>
-        <translation type="unfinished"></translation>
+        <translation>Förinställd hastighet 10</translation>
     </message>
 </context>
 <context>

@@ -100,31 +100,31 @@
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som sykkel</translation>
     </message>
     <message>
         <source>recognized as a treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som tredemølle</translation>
     </message>
     <message>
         <source>recognized as an elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som ellipsemaskin</translation>
     </message>
     <message>
         <source>recognized as a rower</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som romaskin</translation>
     </message>
     <message>
         <source>recognized as a stair climber</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som trappemaskin</translation>
     </message>
     <message>
         <source>recognized as a jump rope</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenkjent som hoppetau</translation>
     </message>
     <message>
         <source>All other Bluetooth devices found</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle andre Bluetooth-enheter som ble funnet</translation>
     </message>
 </context>
 <context>
@@ -5302,11 +5302,11 @@ Skal QZ få endre denne verdien?
     </message>
     <message>
         <source>Build %1 · %2 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygg %1 · %2 UTC</translation>
     </message>
     <message>
         <source>Build %1 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygg %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9659,27 +9659,27 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-avvikskompensasjon for ekstern wattmåler</translation>
     </message>
     <message>
         <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
-        <translation type="unfinished"></translation>
+        <translation>Kompenserer for forskjellen mellom målingene fra treneren og wattmåleren på sykler med innebygd ERG og ekstern wattmåler. Wattfiltrene for økning og reduksjon begrenser korrigeringen i hver retning. Av som standard (tidligere kompensasjon).</translation>
     </message>
     <message>
         <source>Volava USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternativer for Volava USB-sykkel</translation>
     </message>
     <message>
         <source>ADC at minimum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC ved minste motstand:</translation>
     </message>
     <message>
         <source>ADC at maximum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC ved største motstand:</translation>
     </message>
     <message>
         <source>Nordictrack T Series 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10507,23 +10507,23 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Preset Speed 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Forhåndsvalg for fart 6</translation>
     </message>
     <message>
         <source>Preset Speed 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Forhåndsvalg for fart 7</translation>
     </message>
     <message>
         <source>Preset Speed 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Forhåndsvalg for fart 8</translation>
     </message>
     <message>
         <source>Preset Speed 9</source>
-        <translation type="unfinished"></translation>
+        <translation>Forhåndsvalg for fart 9</translation>
     </message>
     <message>
         <source>Preset Speed 10</source>
-        <translation type="unfinished"></translation>
+        <translation>Forhåndsvalg for fart 10</translation>
     </message>
 </context>
 <context>

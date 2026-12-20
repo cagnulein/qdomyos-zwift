@@ -100,31 +100,31 @@
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>bisiklet olarak tanındı</translation>
     </message>
     <message>
         <source>recognized as a treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>koşu bandı olarak tanındı</translation>
     </message>
     <message>
         <source>recognized as an elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>eliptik bisiklet olarak tanındı</translation>
     </message>
     <message>
         <source>recognized as a rower</source>
-        <translation type="unfinished"></translation>
+        <translation>kürek makinesi olarak tanındı</translation>
     </message>
     <message>
         <source>recognized as a stair climber</source>
-        <translation type="unfinished"></translation>
+        <translation>merdiven makinesi olarak tanındı</translation>
     </message>
     <message>
         <source>recognized as a jump rope</source>
-        <translation type="unfinished"></translation>
+        <translation>atlama ipi olarak tanındı</translation>
     </message>
     <message>
         <source>All other Bluetooth devices found</source>
-        <translation type="unfinished"></translation>
+        <translation>Bulunan diğer tüm Bluetooth cihazları</translation>
     </message>
 </context>
 <context>
@@ -5318,11 +5318,11 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
     <message>
         <source>Build %1 · %2 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Derleme %1 · %2 UTC</translation>
     </message>
     <message>
         <source>Build %1 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>Derleme %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9683,27 +9683,27 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
-        <translation type="unfinished"></translation>
+        <translation>Harici güç ölçer ERG sapma telafisi</translation>
     </message>
     <message>
         <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
-        <translation type="unfinished"></translation>
+        <translation>Yerleşik ERG moduna ve harici güç ölçere sahip bisikletlerde, antrenman cihazı ile güç ölçer arasındaki ölçüm farkını telafi eder. Watt artırma ve azaltma filtreleri her yöndeki düzeltmeyi sınırlar. Varsayılan olarak kapalıdır (önceki telafi yöntemi).</translation>
     </message>
     <message>
         <source>Volava USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Volava USB bisiklet seçenekleri</translation>
     </message>
     <message>
         <source>ADC at minimum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimum dirençte ADC:</translation>
     </message>
     <message>
         <source>ADC at maximum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimum dirençte ADC:</translation>
     </message>
     <message>
         <source>Nordictrack T Series 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10531,23 +10531,23 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Preset Speed 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Hız ön ayarı 6</translation>
     </message>
     <message>
         <source>Preset Speed 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Hız ön ayarı 7</translation>
     </message>
     <message>
         <source>Preset Speed 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Hız ön ayarı 8</translation>
     </message>
     <message>
         <source>Preset Speed 9</source>
-        <translation type="unfinished"></translation>
+        <translation>Hız ön ayarı 9</translation>
     </message>
     <message>
         <source>Preset Speed 10</source>
-        <translation type="unfinished"></translation>
+        <translation>Hız ön ayarı 10</translation>
     </message>
 </context>
 <context>

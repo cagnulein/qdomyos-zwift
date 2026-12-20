@@ -100,31 +100,31 @@
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為健身車</translation>
     </message>
     <message>
         <source>recognized as a treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為跑步機</translation>
     </message>
     <message>
         <source>recognized as an elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為橢圓機</translation>
     </message>
     <message>
         <source>recognized as a rower</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為划船機</translation>
     </message>
     <message>
         <source>recognized as a stair climber</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為樓梯機</translation>
     </message>
     <message>
         <source>recognized as a jump rope</source>
-        <translation type="unfinished"></translation>
+        <translation>辨識為跳繩</translation>
     </message>
     <message>
         <source>All other Bluetooth devices found</source>
-        <translation type="unfinished"></translation>
+        <translation>找到的所有其他藍牙裝置</translation>
     </message>
 </context>
 <context>
@@ -5246,11 +5246,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Build %1 · %2 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>組建版本 %1 · %2 UTC</translation>
     </message>
     <message>
         <source>Build %1 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>組建版本 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9587,27 +9587,27 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
-        <translation type="unfinished"></translation>
+        <translation>外部功率計 ERG 偏差補償</translation>
     </message>
     <message>
         <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
-        <translation type="unfinished"></translation>
+        <translation>對於具有原生 ERG 模式及外部功率計的健身車，補償訓練台與功率計讀值之間的差異。功率上調與下調瓦數濾波器分別限制各方向的修正量。預設關閉（原有補償方式）。</translation>
     </message>
     <message>
         <source>Volava USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Volava USB 健身車選項</translation>
     </message>
     <message>
         <source>ADC at minimum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>最小阻力時的 ADC：</translation>
     </message>
     <message>
         <source>ADC at maximum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>最大阻力時的 ADC：</translation>
     </message>
     <message>
         <source>Nordictrack T Series 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10435,23 +10435,23 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>Preset Speed 6</source>
-        <translation type="unfinished"></translation>
+        <translation>預設速度 6</translation>
     </message>
     <message>
         <source>Preset Speed 7</source>
-        <translation type="unfinished"></translation>
+        <translation>預設速度 7</translation>
     </message>
     <message>
         <source>Preset Speed 8</source>
-        <translation type="unfinished"></translation>
+        <translation>預設速度 8</translation>
     </message>
     <message>
         <source>Preset Speed 9</source>
-        <translation type="unfinished"></translation>
+        <translation>預設速度 9</translation>
     </message>
     <message>
         <source>Preset Speed 10</source>
-        <translation type="unfinished"></translation>
+        <translation>預設速度 10</translation>
     </message>
 </context>
 <context>

@@ -100,31 +100,31 @@
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นจักรยาน</translation>
     </message>
     <message>
         <source>recognized as a treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นลู่วิ่ง</translation>
     </message>
     <message>
         <source>recognized as an elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นเครื่องเดินวงรี</translation>
     </message>
     <message>
         <source>recognized as a rower</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นเครื่องกรรเชียงบก</translation>
     </message>
     <message>
         <source>recognized as a stair climber</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นเครื่องก้าวขึ้นบันได</translation>
     </message>
     <message>
         <source>recognized as a jump rope</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบว่าเป็นเชือกกระโดด</translation>
     </message>
     <message>
         <source>All other Bluetooth devices found</source>
-        <translation type="unfinished"></translation>
+        <translation>อุปกรณ์ Bluetooth อื่น ๆ ทั้งหมดที่พบ</translation>
     </message>
 </context>
 <context>
@@ -5246,11 +5246,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Build %1 · %2 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>บิลด์ %1 · %2 UTC</translation>
     </message>
     <message>
         <source>Build %1 UTC</source>
-        <translation type="unfinished"></translation>
+        <translation>บิลด์ %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9587,27 +9587,27 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
-        <translation type="unfinished"></translation>
+        <translation>การชดเชยค่าคลาดเคลื่อน ERG ของมิเตอร์วัดกำลังภายนอก</translation>
     </message>
     <message>
         <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
-        <translation type="unfinished"></translation>
+        <translation>สำหรับจักรยานที่มี ERG ในตัวและมิเตอร์วัดกำลังภายนอก ให้ชดเชยความแตกต่างระหว่างค่าที่อ่านได้จากเทรนเนอร์และมิเตอร์วัดกำลัง ตัวกรองวัตต์ขาขึ้นและขาลงจำกัดการแก้ไขในแต่ละทิศทาง ค่าเริ่มต้นคือปิด (การชดเชยแบบเดิม)</translation>
     </message>
     <message>
         <source>Volava USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวเลือกจักรยาน Volava USB</translation>
     </message>
     <message>
         <source>ADC at minimum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC ที่แรงต้านต่ำสุด:</translation>
     </message>
     <message>
         <source>ADC at maximum resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>ADC ที่แรงต้านสูงสุด:</translation>
     </message>
     <message>
         <source>Nordictrack T Series 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10435,23 +10435,23 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Preset Speed 6</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วที่ตั้งไว้ 6</translation>
     </message>
     <message>
         <source>Preset Speed 7</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วที่ตั้งไว้ 7</translation>
     </message>
     <message>
         <source>Preset Speed 8</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วที่ตั้งไว้ 8</translation>
     </message>
     <message>
         <source>Preset Speed 9</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วที่ตั้งไว้ 9</translation>
     </message>
     <message>
         <source>Preset Speed 10</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วที่ตั้งไว้ 10</translation>
     </message>
 </context>
 <context>
