@@ -652,6 +652,66 @@ static void pressWithSpace(QQuickItem *button) {
     QCoreApplication::sendEvent(button, &release);
 }
 
+// A modal popup (a side menu, a dialog) takes the presses below it, but Qt still gives a screen reader
+// all the window: TalkBack's swipes walk the page under the open menu, and a touch on a menu entry finds
+// the page (Qt 5.15.0 QAccessibleQuickWindow::childAt, qaccessiblequickview.cpp:128-140; still so in
+// Qt 6.9, QTBUG-138496). As a dialog of Android is a window of its own, while a modal popup is open the
+// window's children a screen reader gets are that popup and the popups opened after it (a notice over
+// a dialog); without one - all of them, as before. QQuickPopup puts the item of a popup it opens in
+// the window's overlay (qquickpopup.cpp:434) and shows it (:441, ObjectShow), and hides it when it
+// closed (:484, ObjectHide), so a shown popup item is an open popup, in the order they opened. Shown
+// is QQuickItem::isVisible(), not the invisible state: that one is set at opacity 0 too
+// (qaccessiblequickitem.cpp:190), and a dialog that fades in is at 0 when ObjectShow has TalkBack
+// read the tree again - nothing tells it when the fade ends.
+static bool isPopupItem(QAccessibleInterface *iface) {
+    QObject *object = iface ? iface->object() : nullptr;
+    return object && object->inherits("QQuickPopupItem");
+}
+
+static QVector<QAccessibleInterface *> reachableChildren(QAccessibleInterface *iface) {
+    QVector<QAccessibleInterface *> children;
+    int modal = -1;
+    const bool window = iface->role() == QAccessible::Window;
+    const int count = iface->childCount();
+    for (int i = 0; i < count; ++i) {
+        QAccessibleInterface *child = iface->child(i);
+        if (!child || !child->isValid())
+            continue;
+        children.append(child);
+        if (!window || !isPopupItem(child))
+            continue;
+        const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
+        // the item's QObject parent is its popup (qquickpopupitem.cpp:164)
+        const QObject *popup = child->object()->parent();
+        if (item && item->isVisible() && popup && popup->property("modal").toBool())
+            modal = children.size() - 1;
+    }
+    if (modal < 0)
+        return children;
+    QVector<QAccessibleInterface *> above;
+    for (int i = modal; i < children.size(); ++i) {
+        if (isPopupItem(children.at(i)))
+            above.append(children.at(i));
+    }
+    return above;
+}
+
+// Whether a screen reader may act on this object: it lies in a child of the window that
+// reachableChildren() gives. TalkBack's focus stays where it was when a menu opens over it (the menu
+// button), and a double tap or a scroll there would press or move what is under the modal popup.
+static bool isReachable(QAccessibleInterface *iface) {
+    QAccessibleInterface *top = iface;
+    QAccessibleInterface *parent = top ? top->parent() : nullptr;
+    while (parent && parent->isValid() && parent->role() != QAccessible::Window &&
+           parent->role() != QAccessible::Application) {
+        top = parent;
+        parent = top->parent();
+    }
+    if (!top || !parent || !parent->isValid() || parent->role() != QAccessible::Window)
+        return true;
+    return reachableChildren(parent).contains(top);
+}
+
 // How TalkBack's double tap presses an accessible object (Qt thread). A Qt Quick Controls button
 // gets the space key a keyboard presses it with (nextCheckState() with exclusive groups, clicked(),
 // its Action): QQuickAbstractButton has no accessible press in Qt 5.15, and Qt's press action
@@ -665,10 +725,12 @@ static void pressWithSpace(QQuickItem *button) {
 // press to TalkBack's tap. As in Qt 6, a role that has a press of its own (Button, CheckBox,
 // RadioButton) lists it without a handler too, and such an object is "pressed" with no handler
 // run: any other item given such a role needs Accessible.onPressAction (or onToggleAction).
+// Nothing under an open modal popup is pressed (isReachable()): TalkBack then taps the node, and the
+// popup takes that tap as a finger's.
 enum class ClickKind { None, Key, Press, Toggle };
 
 static ClickKind clickKind(QAccessibleInterface *iface) {
-    if (!iface || !iface->isValid() || !iface->actionInterface())
+    if (!iface || !iface->isValid() || !iface->actionInterface() || !isReachable(iface))
         return ClickKind::None;
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
     if (item && item->inherits("QQuickAbstractButton"))
@@ -965,12 +1027,24 @@ static bool insideActionable(QAccessibleInterface *iface) {
     return false;
 }
 
-// The deepest accessible object under a point of the screen (logical pixels), as a touch finds it
+// The deepest accessible object under a point of the screen (logical pixels), as a touch finds it.
+// QAccessibleQuickWindow::childAt (qaccessiblequickview.cpp:128-140 of v5.15.0) over the children a
+// screen reader may reach (reachableChildren): with a modal popup open, a touch beside it finds
+// nothing rather than the page under it
 static QAccessibleInterface *accessibleAt(const QPoint &pos) {
     QAccessibleInterface *root = interfaceFromId(-1);
     if (!root || !root->isValid())
         return nullptr;
-    QAccessibleInterface *child = root->childAt(pos.x(), pos.y());
+    const QVector<QAccessibleInterface *> children = reachableChildren(root);
+    QAccessibleInterface *child = nullptr;
+    for (int i = children.size() - 1; i >= 0 && !child; --i) {
+        QAccessibleInterface *candidate = children.at(i);
+        if (candidate->state().invisible)
+            continue;
+        child = candidate->childAt(pos.x(), pos.y());
+        if (!child && candidate->rect().contains(pos))
+            child = candidate;
+    }
     QAccessibleInterface *lastChild = nullptr;
     while (child && child != lastChild) {
         lastChild = child;
@@ -1008,10 +1082,12 @@ static NodeData nodeData(jint objectId) {
     data.valid = true;
     const QAccessible::State state = iface->state();
     const QStringList actions = effectiveActionNames(iface);
-    data.clickable = actions.contains(QAccessibleActionInterface::pressAction()) ||
-                     actions.contains(QAccessibleActionInterface::toggleAction());
-    data.increase = actions.contains(QAccessibleActionInterface::increaseAction());
-    data.decrease = actions.contains(QAccessibleActionInterface::decreaseAction());
+    // Under an open modal popup nothing is pressed or moved (clickKind(), scroll()): no action is shown either
+    const bool reachable = isReachable(iface);
+    data.clickable = reachable && (actions.contains(QAccessibleActionInterface::pressAction()) ||
+                                   actions.contains(QAccessibleActionInterface::toggleAction()));
+    data.increase = reachable && actions.contains(QAccessibleActionInterface::increaseAction());
+    data.decrease = reachable && actions.contains(QAccessibleActionInterface::decreaseAction());
     data.description = accessibleDescription(iface);
     if (QAccessibleTextInterface *textIface = iface->textInterface()) {
         if (textIface->selectionCount() > 0) {
@@ -1033,7 +1109,12 @@ static NodeData nodeData(jint objectId) {
     data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
     data.focused = state.focused;
-    data.visible = !state.invisible;
+    // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
+    // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
+    // CustomQtActivity gives no focus to such a node. Android 9+ only: CustomQtActivity drops the
+    // nodes cached as not visible with a pane change when the popup hides, and there is none before
+    static const bool paneChanges = QtAndroid::androidSdkVersion() >= 28;
+    data.visible = !state.invisible && (reachable || !paneChanges);
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
     data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
                         (!item || item->isEnabled());
@@ -1093,12 +1174,9 @@ static jintArray childIdListForAccessibleObject(JNIEnv *env, jclass, jint object
         QVector<jint> ids;
         QAccessibleInterface *iface = interfaceFromId(objectId);
         if (iface && iface->isValid()) {
-            const int count = iface->childCount();
-            for (int i = 0; i < count; ++i) {
-                QAccessibleInterface *child = iface->child(i);
-                if (child && child->isValid())
-                    ids.append(jint(QAccessible::uniqueId(child)));
-            }
+            const QVector<QAccessibleInterface *> children = reachableChildren(iface);
+            for (QAccessibleInterface *child : children)
+                ids.append(jint(QAccessible::uniqueId(child)));
         }
         return ids;
     });
@@ -1143,6 +1221,7 @@ static jint hitTest(JNIEnv *, jclass, jfloat x, jfloat y) {
         QAccessibleInterface *root = interfaceFromId(-1);
         if (root && root->isValid()) {
             const QPoint pos = QHighDpi::fromNativePixels(QPoint(int(x), int(y)), root->window());
+            // accessibleAt(): with a modal popup open, only it and the popups opened after it
             if (QAccessibleInterface *hit = accessibleAt(pos))
                 return jint(QAccessible::uniqueId(hit));
         }
@@ -1170,7 +1249,7 @@ static jboolean clickAction(JNIEnv *, jclass, jint objectId) {
 static jboolean scroll(jint objectId, const QString &actionName) {
     const bool scrollable = runOnQtThread(false, [objectId, actionName] {
         QAccessibleInterface *iface = interfaceFromId(objectId);
-        return iface && iface->isValid() && effectiveActionNames(iface).contains(actionName);
+        return iface && iface->isValid() && isReachable(iface) && effectiveActionNames(iface).contains(actionName);
     });
     if (scrollable)
         performLater(objectId, actionName);
@@ -1408,8 +1487,13 @@ static void popupsOpened() {
         QObject *popup = popupItem ? popupItem->parent() : nullptr;
         if (popup && !popup->property("opened").toBool())
             continue;
-        items.removeAt(i);
         QAccessibleInterface *iface = popupItem ? QAccessible::queryAccessibleInterface(popupItem) : nullptr;
+        // a popup under a modal one opened at about the same time (two questions at the start) is out of
+        // TalkBack's reach (reachableChildren): the focus goes into the one on top, and this one stays
+        // in the list, so it gets the focus when the top one closes (ObjectHide runs this again)
+        if (iface && iface->isValid() && !isReachable(iface))
+            continue;
+        items.removeAt(i);
         if (!iface || !iface->isValid())
             continue;
         PopupFocus found;
@@ -1451,19 +1535,26 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         // the popup and the list of popups opening are read and changed on the Qt thread only
         const bool onQtThread = QThread::currentThread() == timer->thread();
         if (event->type() == QAccessible::ObjectShow) {
+            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
+            // modal from its show: the page under it is out of reach from then (reachableChildren), not
+            // only once it opened (a popup closed before its enter transition ends, or with no stop)
+            const bool modal = popup && popup->property("modal").toBool();
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
-                                                      "accessibilityPopupShown", "(I)V", key);
+                                                      "accessibilityPopupShown", "(IZ)V", key,
+                                                      jboolean(modal));
             if (onQtThread && !watchedPopupItems().contains(popupItem)) {
                 watchedPopupItems().insert(popupItem);
                 QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
                     watchedPopupItems().remove(item);
-                    if (QAccessible::isActive())
+                    if (QAccessible::isActive()) {
                         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                                   "accessibilityPopupHidden", "(I)V", key);
+                        // no ObjectHide comes, so a popup that waited under this one gets the focus here
+                        accessibilityRefreshTimer()->start();
+                    }
                 });
             }
-            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
-            if (popup && popup->property("modal").toBool()) {
+            if (modal) {
                 const QMetaObject *meta = popup->metaObject();
                 const int opened = meta->indexOfSignal("opened()");
                 const int start = timer->metaObject()->indexOfSlot("start()");
