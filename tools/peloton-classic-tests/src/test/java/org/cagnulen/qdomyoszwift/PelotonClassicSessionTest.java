@@ -54,9 +54,36 @@ public class PelotonClassicSessionTest {
         @Override public void stopBelt() { fail(); }
     }
     private static class Stock extends Binder {
-        Stock() { attachInterface(null, STOCK + ".IV1Interface"); }
-        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+        final boolean live;
+        Stock(boolean live) { this.live = live; attachInterface(null, STOCK + ".IV1Interface"); }
+        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws android.os.RemoteException {
             assertTrue(code == 1 || code == 2);
+            data.enforceInterface(STOCK + ".IV1Interface");
+            IBinder callback = data.readStrongBinder();
+            assertEquals("QDomyos-Zwift", data.readString());
+            if (code == 1 && live) {
+                Parcel reading = Parcel.obtain();
+                try {
+                    reading.writeInterfaceToken(STOCK + ".IV1Callback");
+                    reading.writeInt(1);
+                    reading.writeLong(86); reading.writeLong(21950);
+                    reading.writeLong(0); reading.writeLong(0);
+                    reading.writeInt(31); reading.writeInt(31);
+                    reading.writeString("V1"); reading.writeByteArray(new byte[0]); reading.writeString("");
+                    for (int i = 0; i < 6; i++) reading.writeInt(0);
+                    for (int i = 0; i < 5; i++) { reading.writeInt(0); reading.writeString(""); }
+                    reading.writeIntArray(new int[15]);
+                    reading.writeString(""); reading.writeInt(0);
+                    for (int i = 0; i < 4; i++) reading.writeString("");
+                    reading.writeFloat(0); reading.writeInt(0); reading.writeString(""); reading.writeString("");
+                    for (int i = 0; i < 3; i++) reading.writeInt(0);
+                    reading.writeFloat(0); reading.writeInt(0); reading.writeInt(0); reading.writeFloat(31);
+                    reading.writeString(""); reading.writeInt(0); reading.writeInt(0); reading.writeString("V1");
+                    reading.writeInt(0); reading.writeInt(0); reading.writeInt(0); reading.writeFloat(0);
+                    for (int i = 0; i < 5; i++) reading.writeInt(0);
+                    assertTrue(callback.transact(1, reading, null, IBinder.FLAG_ONEWAY));
+                } finally { reading.recycle(); }
+            }
             reply.writeNoException();
             return true; // Binds successfully but supplies no sensor readings.
         }
@@ -65,7 +92,7 @@ public class PelotonClassicSessionTest {
         final Equipment equipment = new Equipment();
         final List<String> events = Collections.synchronizedList(new ArrayList<>());
         final Map<ServiceConnection, String> bindings = Collections.synchronizedMap(new HashMap<>());
-        volatile boolean permission = true, nativeAvailable;
+        volatile boolean permission = true, nativeAvailable, nativeLive;
         volatile ServiceConnection external;
         Fake() { super(RuntimeEnvironment.getApplication()); }
         @Override public Context getApplicationContext() { return this; }
@@ -79,7 +106,7 @@ public class PelotonClassicSessionTest {
             if (target.equals(STOCK) && !nativeAvailable) return false;
             bindings.put(client, target);
             IBinder binder;
-            if (target.equals(STOCK)) binder = new Stock();
+            if (target.equals(STOCK)) binder = new Stock(nativeLive);
             else if (target.equals(PRIVATE)) binder = new QzClassicSensorService().new Local();
             else { binder = equipment; external = client; }
             client.onServiceConnected(name, binder);
@@ -106,6 +133,12 @@ public class PelotonClassicSessionTest {
         context = new Fake(); start();
         waitFor(() -> context.events.contains("bind:" + PRIVATE));
         assertFalse(PelotonSensorHelper.isConnected());
+    }
+    @Test public void workingNativeCallbacksPreservePowerCadenceAndResistanceWithoutFallback() throws Exception {
+        context = new Fake(); context.nativeAvailable = true; context.nativeLive = true; start();
+        waitFor(PelotonSensorHelper::isConnected);
+        assertArrayEquals(new float[]{219.5f, 86, 31}, java.util.Arrays.copyOf(PelotonSensorHelper.getCurrentMetrics(), 3), 0);
+        assertFalse(context.events.contains("bind:" + PRIVATE));
     }
     @Test public void successfulBinderWithoutTelemetryFallsBackAndReleasesNativeFirst() throws Exception {
         context = new Fake(); context.nativeAvailable = true; start();

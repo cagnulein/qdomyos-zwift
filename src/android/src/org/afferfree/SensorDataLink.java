@@ -188,11 +188,12 @@ final class SensorDataLink implements ServiceConnection, AutoCloseable {
     static byte[] frame(String hex) throws IOException {
         if (hex == null || "TIME_OUT".equals(hex)) throw new SocketTimeoutException("No SensorData reply. Bike serial port may be busy");
         if (hex.length() > 96) throw new IOException("Oversized SensorData reply");
-        String[] fields = hex.trim().split("[,\\s]+");
-        if (fields.length < 8 || fields.length > 11) throw new IOException("Invalid SensorData frame size");
-        byte[] bytes = new byte[fields.length];
-        for (int i = 0; i < fields.length; i++) {
-            String field = fields[i];
+        java.util.StringTokenizer fields = new java.util.StringTokenizer(hex, ", \t\r\n");
+        int count = fields.countTokens();
+        if (count < 8 || count > 11) throw new IOException("Invalid SensorData frame size");
+        byte[] bytes = new byte[count];
+        for (int i = 0; i < count; i++) {
+            String field = fields.nextToken();
             if (field.length() != 2) throw new IOException("Invalid SensorData byte");
             int hi = Character.digit(field.charAt(0), 16);
             int lo = Character.digit(field.charAt(1), 16);

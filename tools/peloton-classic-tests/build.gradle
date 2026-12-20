@@ -42,6 +42,7 @@ tasks.register('generateAidl') {
         fileTree(new File(androidRoot, 'aidl')).matching { include '**/*.aidl' }.files.sort().each { aidl ->
             exec {
                 commandLine System.getenv('PEL_TEST_AIDL'),
+                    '--min_sdk_version=21',
                     '-p' + System.getenv('PEL_TEST_FRAMEWORK_AIDL'),
                     '-I' + new File(androidRoot, 'aidl'),
                     '-o' + generatedAidl.get().asFile, aidl
