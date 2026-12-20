@@ -2487,6 +2487,8 @@ class QZSettings {
 
     static const QString ergDataPoints;
     static const QString default_ergDataPoints;
+    static const QString ergtable_lock;
+    static constexpr bool default_ergtable_lock = false;
 
     static const QString proform_carbon_tl;
     static constexpr bool default_proform_carbon_tl = false;    
