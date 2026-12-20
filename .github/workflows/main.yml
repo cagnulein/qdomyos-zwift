@@ -522,14 +522,16 @@ jobs:
           path: src/qdomyos-zwift         
 
       - name: Test
-        run: cd tst; GTEST_OUTPUT=xml:test-results/ GTEST_COLOR=1 ./qdomyos-zwift-tests; cd ..
+        working-directory: tst
+        run: GTEST_OUTPUT=xml:test-results/all-tests.xml GTEST_COLOR=1 ./qdomyos-zwift-tests
 
       - name: Test DirCon loopback integration
-        run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
+        working-directory: tst
+        run: GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: test_results_xml
           path: tst/test-results/**/*.xml
