@@ -88,4 +88,5 @@ jobs:
           path: |
             tools/peloton-classic-tests/android/instrumentation.txt
             tools/peloton-classic-tests/android/logcat.txt
+            tools/peloton-classic-tests/android/discovery-diagnostics.txt
             tools/peloton-classic-tests/android/provider/build/outputs/androidTest-results/

@@ -12,6 +12,8 @@ adb install -r "$project/provider/build/outputs/apk/debug/provider-debug.apk"
 adb install -r "$project/provider/build/outputs/apk/androidTest/debug/provider-debug-androidTest.apk"
 adb logcat -c
 adb shell am instrument -w org.cagnulen.qdomyoszwift.test/androidx.test.runner.AndroidJUnitRunner | tee "$project/instrumentation.txt"
+adb shell dumpsys package org.afferfree > "$project/discovery-diagnostics.txt"
+adb shell dumpsys activity services >> "$project/discovery-diagnostics.txt"
 if ! grep -Fq 'OK (4 tests)' "$project/instrumentation.txt"; then
     adb logcat -d > "$project/logcat.txt"
     exit 1

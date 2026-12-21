@@ -18,10 +18,26 @@ public class ClassicProcessTest {
     private final List<ServiceConnection> bindings = new ArrayList<>();
     private IProbe a, b, sensor;
     private interface Condition { boolean ready() throws Exception; }
-    private static void waitFor(Condition c) throws Exception {
+    private void waitFor(Condition c) throws Exception {
         long end = SystemClock.elapsedRealtime() + 15000;
         while (!c.ready() && SystemClock.elapsedRealtime() < end) Thread.sleep(25);
-        assertTrue("Timed out waiting for real Binder/worker state", c.ready());
+        boolean ready = c.ready();
+        if (!ready) android.util.Log.e("ClassicProcessTest", diagnostics());
+        assertTrue("Timed out waiting for real Binder/worker state: " + (ready ? "" : diagnostics()), ready);
+    }
+    private String diagnostics() {
+        StringBuilder text = new StringBuilder();
+        try {
+            text.append(" sensor=").append(sensor == null ? null : sensor.command(0));
+            text.append(" clientA=").append(a == null ? null : a.command(0));
+            text.append(" clientB=").append(b == null ? null : b.command(0));
+            PelotonClassicProviders.Target owner = PelotonClassicProviders.find(app);
+            text.append(" owner=").append(owner == null ? null : owner.key());
+            android.content.pm.ApplicationInfo info = app.getPackageManager().getApplicationInfo("org.afferfree", 0);
+            text.append(" standaloneAppEnabled=").append(info.enabled);
+            text.append(" stopped=").append((info.flags & android.content.pm.ApplicationInfo.FLAG_STOPPED) != 0);
+        } catch (Exception failure) { text.append(" diagnosticsError=").append(failure); }
+        return text.toString();
     }
     private IProbe bind(String pkg, String cls, String action) throws Exception {
         CompletableFuture<IBinder> ready = new CompletableFuture<>();
@@ -34,10 +50,25 @@ public class ClassicProcessTest {
     }
     private void standalone(boolean enabled) throws Exception {
         String command = "pm " + (enabled ? "enable " : "disable ") + "org.afferfree/qz.classic.fixture.StandaloneService";
+        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
         try (ParcelFileDescriptor fd = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command);
              java.io.FileInputStream input = new java.io.FileInputStream(fd.getFileDescriptor())) {
-            byte[] data = new byte[1024]; while (input.read(data) >= 0) { }
+            byte[] data = new byte[1024]; int count;
+            while ((count = input.read(data)) >= 0) output.write(data, 0, count);
         }
+        String result = output.toString("UTF-8");
+        android.util.Log.i("ClassicProcessTest", command + " => " + result);
+        assertTrue("PackageManager command did not succeed: " + result,
+                result.contains("new state: " + (enabled ? "enabled" : "disabled")));
+        ComponentName name = new ComponentName("org.afferfree", "qz.classic.fixture.StandaloneService");
+        int expected = enabled ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        assertEquals("Effective component override after shell command", expected,
+                app.getPackageManager().getComponentEnabledSetting(name));
+        android.content.pm.ResolveInfo resolved = app.getPackageManager().resolveService(AfferFree.intent(), 0);
+        android.util.Log.i("ClassicProcessTest", "Standalone resolved=" + resolved + diagnostics());
+        if (enabled) assertNotNull("Enabled standalone must be discoverable before handoff: " + diagnostics(), resolved);
+        else assertNull("Disabled standalone must not be discoverable", resolved);
     }
     @Before public void setup() throws Exception {
         // Simulate only the Classic model gate in this instrumentation process. No production bypass exists.
