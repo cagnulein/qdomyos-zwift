@@ -536,9 +536,24 @@ jobs:
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
+      - name: Verify SW Runna stop regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/sw-runna-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='SwFtmsControl.*:FtmsTreadmillControlTest.*'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/sw-runna-stop.xml").getroot()
+          for name in ("SwFtmsControl", "FtmsTreadmillControlTest"):
+              cases = [case for suite in root.findall("testsuite") if suite.get("name") == name
+                       for case in suite.findall("testcase")]
+              assert cases, f"No tests executed for {name}"
+              assert all(case.get("status") == "run" and case.get("result") == "completed"
+                         and case.find("failure") is None for case in cases), name
+          PY
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: test_results_xml
           path: tst/test-results/**/*.xml
