@@ -62,6 +62,11 @@ class virtualbike : public virtualdevice {
                                     const QByteArray &latestFrame, qint64 lastFrame, qint64 now);
 
   private:
+    friend class VirtualBikeBleRecoveryTestAccess;
+    bool bleRecoveryPending = false;
+    void scheduleBleRecovery();
+    // Virtual so host tests can exercise scheduling without a Bluetooth adapter.
+    virtual void initializePeripheral();
     QLowEnergyController *leController = nullptr;
     QLowEnergyService *serviceHR = nullptr;
     QLowEnergyService *serviceBattery = nullptr;

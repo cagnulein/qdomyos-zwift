@@ -10,6 +10,84 @@
 #include <QHostAddress>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QEventLoop>
+#include "virtualdevices/virtualbike.h"
+
+class VirtualBikeBleRecoveryTestAccess {
+  public:
+    static void schedule(virtualbike &endpoint) { endpoint.scheduleBleRecovery(); }
+    static bool pending(const virtualbike &endpoint) { return endpoint.bleRecoveryPending; }
+    static void seedCommands(virtualbike &endpoint) {
+        endpoint.lastFTMSFrameReceived = 123;
+        endpoint.lastDirconFTMSFrameReceived = 456;
+    }
+    static qint64 bleCommand(const virtualbike &endpoint) { return endpoint.lastFTMSFrameReceived; }
+    static qint64 dirconCommand(const virtualbike &endpoint) { return endpoint.lastDirconFTMSFrameReceived; }
+};
+
+class TestBleEndpoint : public virtualbike {
+  public:
+    explicit TestBleEndpoint(bluetoothdevice *device) : virtualbike(device) {}
+    int rebuilds = 0;
+  private:
+    void initializePeripheral() override { ++rebuilds; }
+};
+
+class VirtualBikeBleRecoveryTest : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("BleEndpointRecovery")};
+    bike trainer;
+    std::unique_ptr<TestBleEndpoint> endpoint;
+    void SetUp() override {
+        settings.activate();
+        settings.qsettings.clear();
+        settings.qsettings.setValue(QZSettings::dircon_yes, false);
+        settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+        endpoint.reset(new TestBleEndpoint(&trainer));
+        settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, true);
+        settings.qsettings.setValue(QZSettings::bluetooth_relaxed, false);
+    }
+    static void drainRecovery() {
+        QEventLoop loop;
+        QTimer::singleShot(1200, &loop, &QEventLoop::quit);
+        loop.exec();
+    }
+};
+
+TEST_F(VirtualBikeBleRecoveryTest, CoalescesCallbacksAndResetsOnlyBleControl) {
+    VirtualBikeBleRecoveryTestAccess::seedCommands(*endpoint);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    EXPECT_EQ(endpoint->rebuilds, 0); // Never destroy a controller inside its callback.
+    EXPECT_TRUE(VirtualBikeBleRecoveryTestAccess::pending(*endpoint));
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 1);
+    EXPECT_FALSE(VirtualBikeBleRecoveryTestAccess::pending(*endpoint));
+    EXPECT_EQ(VirtualBikeBleRecoveryTestAccess::bleCommand(*endpoint), 0);
+    EXPECT_EQ(VirtualBikeBleRecoveryTestAccess::dirconCommand(*endpoint), 456);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 2);
+}
+
+TEST_F(VirtualBikeBleRecoveryTest, HonorsDisabledAndRelaxedSettingsAtExecution) {
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 0);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, true);
+    settings.qsettings.setValue(QZSettings::bluetooth_relaxed, true);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 0);
+    EXPECT_FALSE(VirtualBikeBleRecoveryTestAccess::pending(*endpoint));
+}
+
+TEST_F(VirtualBikeBleRecoveryTest, DestructionCancelsQueuedRecovery) {
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    endpoint.reset();
+    drainRecovery(); // Context-bound timer cannot touch the destroyed virtual device.
+}
 
 TEST(AndroidBluetoothRecovery, RecoversOnceAfterAdapterIsOn) {
     AndroidBluetoothRecovery recovery;
