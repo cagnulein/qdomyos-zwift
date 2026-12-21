@@ -3379,6 +3379,9 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
+    if (!connected())
+        return false;
+
     if (run_bt_treadmill) {
         // RUN BT- does not send FTMS 0x04 for the first physical Start.
         // HomeForm polls this method even at zero speed, so require an observed
