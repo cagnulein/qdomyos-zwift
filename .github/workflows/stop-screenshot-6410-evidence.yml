@@ -1,0 +1,21 @@
+name: Stop screenshot native comparison (PR 6410)
+on:
+  push:
+    branches:
+      - codex/visual-stop-screenshot-6410
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: stop_workout_screenshot
+      before_run: '50681980393'
+      before_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
+      before_source_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
+      after_run: '50753496906'
+      after_sha: 'a319d1c259eb5df87ae5b0b74360abe091b97cd2'
+      after_source_sha: '830d17c3c901c3888378bd3bf5a54df158d780f5'
+      api_level: 36
+      font_scale: 1.0
