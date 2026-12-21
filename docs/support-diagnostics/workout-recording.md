@@ -18,6 +18,7 @@
 - Provide a QZ debug log with the approximate start and stop times.
 - If the activity reached Strava or local history but the workout-report email is missing, record the workout date/time and which artifacts are missing (report, FIT, charts or debug log). Check the recipient mailbox and spam folder for the matching workout subject; where available, support can compare the delivery status for that report before asking for configuration changes. Distinguish a missing send from a delivered message not found by the user. An open-tracking event alone does not establish that the recipient personally read the message.
 - For consecutive workouts, establish whether the user intentionally stopped and restarted the machine or whether the app created a second session unexpectedly. Check the FIT and on-screen summary for **each** session before requesting a repeat. If only the second email is missing, request the debug log spanning the second Stop, and record whether Charts was opened during that session. A log ending at the first Stop cannot diagnose the later email; opening Charts is a reproduction detail, not a proven cause.
+- For a frozen live Odometer tile, compare the final local QZ history and external activity distance for that exact session, then ask whether elapsed time and live speed continued when the tile froze. Preserve the existing distance-source and upload settings when both saved distances are correct; capture a timed debug log and screenshot of the stuck tile before changing them.
 
 ### Why it matters
 
@@ -25,6 +26,7 @@
 - Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
 - A reviewed case reported a successful Strava upload but a missing report; the delivery service recorded delivery of the matching workout message, which was subsequently forwarded. The missing report was therefore not evidence of failed recording or upload.
 - In a reviewed treadmill report, both intentionally split sessions had separate readable FIT files and on-screen summaries; only the second email was missing. The owner also confirmed that unintended recording after shutdown was no longer occurring. These were separate symptoms; the second session's stop-time log was still missing.
+- A NordicTrack T Series 8 report confirmed a stuck live Odometer during two activities, but the local workout history and Garmin Connect showed the correct saved distance. This narrows the symptom to live distance presentation or its source rather than a demonstrated loss of recorded distance; the cause remained unverified.
 
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
