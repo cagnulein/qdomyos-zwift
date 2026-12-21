@@ -1470,6 +1470,8 @@ const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("
 const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
+const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
+
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
@@ -2635,6 +2637,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
     {QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name},
     {QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike},
+    {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
@@ -2676,3 +2679,4 @@ void QZSettings::restoreAll() {
         settings.setValue(allSettings[i][0].toString(), allSettings[i][1]);
     }
 }
+
