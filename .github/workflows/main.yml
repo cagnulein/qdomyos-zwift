@@ -533,6 +533,22 @@ jobs:
       - name: Test
         run: cd tst; GTEST_OUTPUT=xml:test-results/ GTEST_COLOR=1 ./qdomyos-zwift-tests; cd ..
 
+      - name: Test MQTT discovery regressions
+        run: |
+          set -euo pipefail
+          cd tst
+          ./qdomyos-zwift-tests --gtest_filter=MqttDiscoveryTest.* --gtest_output=xml:test-results/mqtt-discovery.xml 2>&1 | tee mqtt-discovery.log
+
+      - name: Upload MQTT discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-discovery-evidence
+          path: |
+            tst/test-results/mqtt-discovery.xml
+            tst/mqtt-discovery.log
+          if-no-files-found: error
+
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 

@@ -154,10 +154,12 @@ MQTTPublisher::~MQTTPublisher() {
 
 void MQTTPublisher::setDevice(bluetoothdevice* device) {
     m_device = device;
+    if (m_device && isConnected())
+        publishDiscoveryConfig();
 }
 
 void MQTTPublisher::onBluetoothDeviceConnected(bluetoothdevice *device) {
-    m_device = device;
+    setDevice(device);
 }
 
 void MQTTPublisher::onBluetoothDeviceDisconnected() {
@@ -472,15 +474,16 @@ void MQTTPublisher::processDeviceCommand(const QString& deviceType, const QStrin
 
 QJsonObject MQTTPublisher::getDeviceInfo() const {
     QJsonObject device;
+    device["identifiers"] = QJsonArray{m_userNickname};
     
     if (m_device) {
-        device["identifiers"] = QJsonArray{m_device->bluetoothDevice.address().toString()};
+        if (!m_device->bluetoothDevice.address().isNull())
+            device["connections"] = QJsonArray{QJsonArray{"bluetooth", m_device->bluetoothDevice.address().toString()}};
         device["name"] = QString("QZ Fitness Device (%1)").arg(m_userNickname);
         device["model"] = m_device->bluetoothDevice.name();
         device["manufacturer"] = "QDomyos-Zwift";
         device["sw_version"] = QCoreApplication::applicationVersion();
     } else {
-        device["identifiers"] = QJsonArray{m_userNickname};
         device["name"] = QString("QZ Fitness Device (%1)").arg(m_userNickname);
         device["manufacturer"] = "QDomyos-Zwift";
         device["sw_version"] = QCoreApplication::applicationVersion();
@@ -603,7 +606,7 @@ void MQTTPublisher::publishWorkoutData() {
     if (m_manager) {
         bluetoothdevice *currentDevice = m_manager->device();
         if (currentDevice != m_device.data()) {
-            m_device = currentDevice;
+            setDevice(currentDevice);
         }
     }
 

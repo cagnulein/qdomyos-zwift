@@ -42,6 +42,7 @@ private slots:
     void onBluetoothDeviceDisconnected();
 
 private:
+    friend class MqttDiscoveryTest;
     const QString STATUS_TOPIC = "status";
     const QString STATUS_ONLINE = "online";
     const QString STATUS_OFFLINE = "offline";
