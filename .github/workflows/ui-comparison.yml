@@ -130,6 +130,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python -m pip install websocket-client==1.8.0
+      - name: Install native screenshot OCR for workout screenshot test
+        if: inputs.scenario == 'stop_workout_screenshot'
+        run: sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
       - name: Run real Android comparison
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
