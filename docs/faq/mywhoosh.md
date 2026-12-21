@@ -20,6 +20,10 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+**Confirmed Zwift Hub + Click V2 Android test-build setup:** If MyWhoosh receives power/cadence but the Controllable role is missing, verify that **Enable Virtual Device** and **Virtual Device Bluetooth** are on. Disable **Bike Power Sensor** and **Cycling/Running Sensor (Peloton compatibility)** so QZ exposes the virtual trainer rather than only sensor data. Use the OpenBikeControl settings above, with Click connected to QZ. An owner confirmed shifting and resistance response during free rides, including hills, with this setup and the right-hand Click V2 controller. When the Click also failed in ROUVY, restarting the tablet restored the controller there before another successful MyWhoosh test.
+
+With local gear changes overridden, MyWhoosh owns the gear number: QZ's local Gears tile may remain at zero. MyWhoosh sends simulation commands combining the route grade and its own gearing, so a gear shift does not imply a fixed one-percentage-point incline change. Long-session connection reliability and heart-rate forwarding were not established by this test.
+
 ## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
 
 If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.

@@ -43,6 +43,8 @@ This setting is especially relevant when the treadmill advertises a usable FTMS 
 
 Note that some treadmill consoles disable their physical controls while an app has an active Bluetooth control connection. That behavior can be firmware-specific and is separate from QZ's protocol selection.
 
+**Horizon T202-04:** QZ has a dedicated command path for this older T202 variant; it does not use all of the same commands as later Horizon models. Support was tested on a physical T202-04 by the contributor and merged in [#6385](https://github.com/cagnulein/qdomyos-zwift/pull/6385). Use a build that includes this change before assuming a communication failure is a settings issue. This establishes support for the tested model, not every T202 revision or a particular App Store release.
+
 **Horizon Paragon X: Zwift incline does not move the treadmill.** If QZ is already connected and the treadmill supports physical incline control, check that **Simulate Inclination with Speed** is disabled. A Paragon X rider explicitly confirmed that physical incline started following Zwift's hills after disabling this option. Test at a low speed with the emergency stop accessible. This fixed incline control only; the rider's separate stop and stale-speed reporting issues were still under investigation.
 
 ## My Horizon 7.4AT is set to km/h, but QZ shows a value about 1.609 times higher. How can I keep Peloton automatic speed control working?

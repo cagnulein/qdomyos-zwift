@@ -34,6 +34,8 @@ In this setup the watch does not need to be paired to QZ as an ANT+ sensor. Conf
 
 **For Garmin Training Effect-related FIT data**, enable the optional **Garmin device / Training Effect** setting in QZ's Garmin options before recording. This setting is **disabled by default**. The FIT exporter then writes Garmin device identity and training-effect-related fields instead of its ordinary device identity. A user confirmed that ordinary Garmin Connect login and activity upload worked; the optional setting's effect on their Training Effect display was **not separately confirmed**. Garmin Connect determines which metrics it accepts and displays, so a VO2max estimate or Training Effect score is **not guaranteed** merely by uploading a workout.
 
+**Garmin Venu 4 missing from the FIT device list:** In **Settings > Garmin Options**, enable **Use Garmin device in the FIT file**, then select **Venu4** (45 mm) or **Venu4S** (the smaller model) under **Garmin device for FIT file**. If the entry is missing in an older build, update QZ. An Android user on 2.20.29 confirmed that the Venu4 entry appeared after joining the [Google Play beta](https://play.google.com/apps/testing/org.cagnulen.qdomyoszwift) and updating from the store. The exact beta build and the resulting Training Effect were not verified. This setting changes the identity written to new FIT files; it is not a live watch-pairing setting.
+
 Choose **ANT+ SDM/footpod** when you want the watch itself to see and record the treadmill speed/distance during the workout. Choose **Garmin Connect FIT upload** when your main goal is simply to have the finished activity and its metrics in Garmin Connect.
 
 ## Can I use a basic indoor bike with a Bluetooth cadence sensor in MyWhoosh through QZ?
@@ -83,6 +85,8 @@ If a trainer or smart roller suddenly applies unexpectedly high physical resista
 In another confirmed support case, QZ could see the physical trainer/power source but was not exposing the expected bike data path until **Power Sensor as a Bike** was enabled; after enabling it, the setup began working.
 
 A BKOOL Air rider also confirmed that QZ could record power, cadence, calculated speed and distance with the BKOOL Air selected as the power sensor and a separate cadence sensor supplying cadence. For this sensor-only arrangement, use the power sensor as the bike, keep the separate cadence sensor as an accessory rather than the primary bike, and use speed calculated from power. That test confirms local data collection, not automatic resistance control or a completed MyWhoosh ride.
+
+If the same sensor is also selected as **Cadence Sensor** and QZ shows power but zero cadence/speed, try setting **Settings > Accessories > Cadence Sensor** to **Disabled**, leaving the device selected as **Power Sensor**, **Power Sensor as a Bike** enabled and speed calculated from power enabled. Restart QZ and check its dashboard before opening a training app. A user on iOS test build 1817 confirmed the local metrics returned after this change. This applies when the bike/power source already supplies usable cadence data; keep a genuinely separate cadence sensor selected if needed. The subsequent MyWhoosh connection was not yet verified.
 
 ## Can QZ send live cycling cadence and power to an Apple Fitness+ workout using an Apple Watch?
 
@@ -480,6 +484,9 @@ For completed workouts, QZ can upload the activity directly to Garmin Connect; n
 2. Press **Test Garmin Login** and complete any authentication or verification prompt.
 
 **Two-factor authentication (MFA):** QZ supports Garmin's security-code prompt; you do not need to disable two-factor authentication. If Garmin requests a code, enter the code delivered by Garmin in QZ's prompt, which may appear automatically during startup. If login fails before the code prompt or Garmin requests a password change, first verify your login and complete any required account recovery directly at Garmin Connect in a browser. Enter the current credentials in QZ, save them and restart QZ. An Android user on QZ 2.20.29 confirmed successful authentication after these steps, including receiving and entering the emailed code. The completed-activity upload had not yet been tested. A settings-saved message alone does not establish successful authentication. Do not repeatedly retry if Garmin issues security warnings, and never send your password or security code to support.
+
+An iOS user who received **"failed to extract ticket from login response"** also confirmed that signing in to Garmin Connect in Safari, completing any verification there, and running **Test Garmin Login** with the affected QZ profile active restored login. Enter any security code only in the authentication prompt. This confirms authentication, not a subsequent workout upload.
+
 3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
 4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
 

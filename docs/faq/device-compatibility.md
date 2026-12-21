@@ -40,6 +40,12 @@ If QZ detects the Kettler but all metrics stay at zero, discovery alone is not e
 
 **iPhone/iPad limitation:** QZ on iOS cannot use the Android Bluetooth Classic/SPP discovery path for a legacy RACER S, and the QZ Kettler USB-serial route is not an iOS workaround. If the bike does not advertise a usable BLE service and only offers Bluetooth Classic or legacy USB, use an **Android device** for the QZ-to-bike connection, then run Kinomap or another training app on a separate iPad and pair it with QZ's virtual device. This is a platform/setup limitation, not evidence that the bike is broken.
 
+## Does the Bluetooth Low Energy Kettler Racer S work with QZ?
+
+Distinguish a BLE Racer S from an older Bluetooth Classic/SPP Racer S. The Classic and USB instructions above do not establish BLE compatibility.
+
+A Kettler Racer S BLE owner confirmed that incorrect cadence on the iPhone App Store build was corrected by iOS TestFlight build **1763**. An Android-specific Racer S support build has also been tested, but the newer rebuilt Android Bluetooth implementation is still under development ([#6258](https://github.com/cagnulein/qdomyos-zwift/pull/6258)). Check with QZ support for a build appropriate to the exact Bluetooth protocol and platform. These are limited test-build results, not confirmation of current store availability, automatic resistance or every Racer S generation.
+
 ## Is a Bodytone DS60 advertising as SMB1 compatible with QZ and MyWhoosh?
 
 Yes. QZ recognizes Bluetooth fitness bikes advertising with an **SMB1** name through its FTMS bike support. A confirmed Bodytone DS60/SMB1 setup connected to QZ and supported automatic resistance control from MyWhoosh through QZ.
