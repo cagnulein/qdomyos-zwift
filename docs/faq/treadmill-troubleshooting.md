@@ -43,6 +43,8 @@ This setting is especially relevant when the treadmill advertises a usable FTMS 
 
 Note that some treadmill consoles disable their physical controls while an app has an active Bluetooth control connection. That behavior can be firmware-specific and is separate from QZ's protocol selection.
 
+**Horizon T202-04:** QZ has a dedicated command path for this older T202 variant; it does not use all of the same commands as later Horizon models. Support was tested on a physical T202-04 by the contributor and merged in [#6385](https://github.com/cagnulein/qdomyos-zwift/pull/6385). Use a build that includes this change before assuming a communication failure is a settings issue. This establishes support for the tested model, not every T202 revision or a particular App Store release.
+
 **Horizon Paragon X: Zwift incline does not move the treadmill.** If QZ is already connected and the treadmill supports physical incline control, check that **Simulate Inclination with Speed** is disabled. A Paragon X rider explicitly confirmed that physical incline started following Zwift's hills after disabling this option. Test at a low speed with the emergency stop accessible. This fixed incline control only; the rider's separate stop and stale-speed reporting issues were still under investigation.
 
 ## My Horizon 7.4AT is set to km/h, but QZ shows a value about 1.609 times higher. How can I keep Peloton automatic speed control working?
@@ -375,3 +377,15 @@ For the ProForm 105 CST **PETL38817.0** with manually adjustable incline feet an
 Use a QZ build containing [PR #6369](https://github.com/cagnulein/qdomyos-zwift/pull/6369). Adjust the physical deck according to the treadmill manual first. Then use QZ's **Incline + / -** buttons to enter the actual grade manually. These buttons set the grade used by QZ; they do not measure or physically move the deck. Do not expect automatic incline commands to change that manually entered grade.
 
 An owner of this model confirmed on iOS TestFlight build **1812** that the displayed incline no longer increased with distance, the manually entered 1.5% grade stayed constant, and speed continued to update. The fix is merged into master, but availability in the stable store release was not confirmed. The measured physical grade and downstream elevation export were not validated in that test.
+
+## My ProForm Power 545i shows data, but QZ or Kinomap cannot control it after connecting. What should I check?
+
+For the ProForm Power 545i (PETL79817.0, Bluetooth name `I_TL`), an owner confirmed Android control with the **ProForm/NordicTrack Generic (Experimental)** profile in the test build from [PR #6334](https://github.com/cagnulein/qdomyos-zwift/pull/6334). That change is still under review; do not assume that the stable store build or iOS already includes the tested fixes.
+
+1. Close the other training apps, select the experimental profile under **Treadmill Options > Proform/Nordictrack Options > Specific Model**, and restart QZ.
+2. With the treadmill stationary, allow initialization to finish before pressing Start in QZ. In this setup, waiting about 30 seconds after connection was a useful troubleshooting step; this is not a universal startup delay.
+3. With the belt unoccupied and the physical STOP and safety key available, verify Start and small speed/incline changes from QZ first. Then connect Kinomap without restarting QZ and verify automatic incline changes. Stop physically if anything behaves unexpectedly.
+
+After a successful QZ Start, the owner confirmed physical speed and incline changes from QZ and automatic Kinomap incline changes; logs confirmed Kinomap requests from 0% to 3%. The console also reported zero speed setpoint following QZ Stop. Automatic speed control, remote Stop from Kinomap and iOS compatibility have not been established for this setup. Use the treadmill's physical STOP or QZ's local Stop to end the session; do not rely on Kinomap to stop the belt.
+
+If QZ opens as though a workout is already running while the treadmill is stationary, check **Pause on Start (Treadmill)** using the settings search. Enabling it is a suggested test for the initial workout state, not yet a confirmed remedy on this model. See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.

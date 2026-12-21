@@ -20,6 +20,10 @@ class bike : public bluetoothdevice {
                                                        double externalPower, double maxDifference);
     static bool targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
                                                 bool autoResistance);
+    static bool targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive);
+    static bool trainingProgramRuns(bool programStarted, bool programHasRows);
+    static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                                    bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
 
     virtualbike *VirtualBike();
 

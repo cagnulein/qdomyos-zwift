@@ -9,6 +9,21 @@ struct TestYpooM5ControlPointQueue {
         // Keep the Objective-C selector used by lockscreen.mm aligned with Swift.
         let forwarding = #selector(virtualtreadmill_zwift.enableControlPointForwarding(speedRange:inclineRange:))
         precondition(NSStringFromSelector(forwarding) == "enableControlPointForwardingWithSpeedRange:inclineRange:")
+        let wahoo = makeWahooRunService()
+        precondition(wahoo.uuid == wahooRunServiceUUID && wahoo.isPrimary)
+        let chars = wahoo.characteristics ?? []
+        precondition(chars.count == 2)
+        precondition(chars[0].uuid == wahooRunNotifyUUID && chars[0].properties.contains([.read, .notify, .writeWithoutResponse]))
+        precondition(chars[1].uuid == wahooRunWriteUUID && chars[1].properties.contains([.writeWithoutResponse, .indicate]))
+        precondition(wahooRunGrade(Data([0x11, 0x28, 0x04])) == 1064)
+        precondition(wahooRunGrade(Data([0x11, 0x47, 0x04])) == 1095)
+        precondition(wahooRunGrade(Data([0x11, 0x9c, 0xff])) == -100)
+        precondition(wahooRunGrade(Data([0x11, 0xff, 0x7f])) == 32767)
+        precondition(wahooRunGrade(Data([0x11, 0x00, 0x80])) == -32768)
+        precondition(wahooRunGrade(Data()) == nil)
+        precondition(wahooRunGrade(Data([0x11, 0])) == nil)
+        precondition(wahooRunGrade(Data([0x02, 0, 0])) == nil)
+        precondition(wahooRunSimulationCommand(-100) == Data([0x11, 0, 0, 0x9c, 0xff, 0, 0]))
         let queue = TreadmillControlPointWriteQueue()
         let start = Data([0x07])
         let speed = Data([0x02, 0x78, 0x00])
@@ -30,6 +45,14 @@ struct TestYpooM5ControlPointQueue {
         precondition(queue.enqueue(stop) == .success)
         precondition(queue.take() == stop)
         precondition(queue.take() == nil)
+
+        // A Wahoo slope remains serialized and is discarded by a subsequent Stop.
+        let wahooSlope = wahooRunSimulationCommand(1064)
+        precondition(queue.enqueue(wahooSlope) == .success)
+        precondition(queue.take() == Data([0x11, 0, 0, 0x28, 0x04, 0, 0]))
+        precondition(queue.enqueue(wahooSlope) == .success)
+        precondition(queue.enqueue(stop) == .success)
+        precondition(queue.take() == stop && queue.take() == nil)
 
         let zeroSpeed = Data([0x02, 0, 0])
         precondition(queue.enqueue(start) == .success)

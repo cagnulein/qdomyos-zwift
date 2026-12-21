@@ -42,6 +42,7 @@ SOURCES += \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
+        ToolTests/profilesettingsdecrypttests.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \
         ToolTests/zwiftworkouttestsuite.cpp \
         ToolTests/workoutimporttestsuite.cpp \
@@ -96,6 +97,7 @@ SOURCES += \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
+        Devices/TestTargetZoneStart.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

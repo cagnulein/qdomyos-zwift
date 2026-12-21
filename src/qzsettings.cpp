@@ -1469,6 +1469,8 @@ const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
 const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
+
+const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
 const QString QZSettings::tile_bike_pace_enabled = QStringLiteral("tile_bike_pace_enabled");
 const QString QZSettings::tile_bike_pace_order = QStringLiteral("tile_bike_pace_order");
 
@@ -2637,6 +2639,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
     {QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name},
     {QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike},
+    {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
     {QZSettings::tile_bike_pace_enabled, QZSettings::default_tile_bike_pace_enabled},
     {QZSettings::tile_bike_pace_order, QZSettings::default_tile_bike_pace_order},
 };
@@ -2672,6 +2675,12 @@ void QZSettings::restoreAll() {
     qDebug() << QStringLiteral("RESTORING SETTINGS!");
     QSettings settings;
     for (uint32_t i = 0; i < allSettingsCount; i++) {
+        // The key of the profiles is kept: "New Profile" saves the current profile just before this, and a new
+        // key would leave the passwords of that profile impossible to decrypt
+        if (allSettings[i][0].toString() == cryptoKeySettingsProfiles) {
+            continue;
+        }
         settings.setValue(allSettings[i][0].toString(), allSettings[i][1]);
     }
 }
+

@@ -98,6 +98,8 @@ Replace the APK filename with the gRPC or FitPro build appropriate for your mach
 
 If your console does not have the newer iFIT 3D interface, the gRPC build will not work. Use the FitPro USB build instead.
 
+**NordicTrack S10i:** An S10i owner explicitly confirmed that the gRPC bike build worked when installed on their console, including physical elevation control while following a GPX route. This is a confirmed result for that console and build path, not a guarantee for every S10i console generation, FitPro USB, or ERG/resistance control.
+
 ### NordicTrack X24 Gen 7: QZ receives metrics but cannot change resistance
 
 On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistance commands were rejected while the native workout was idle. Start a **Manual / Quick Start workout directly in iFIT**, then open QZ and keep that native workout active. With Zwift disconnected and ERG disabled, pedal gently and test a small resistance increase and decrease from QZ before connecting another training app.
