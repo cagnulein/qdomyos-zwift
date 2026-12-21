@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 public class ClassicProcessTest {
     private final Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
     private final List<ServiceConnection> bindings = new ArrayList<>();
-    private IProbe a, b, sensor;
+    private IProbe a, b, sensor, standaloneControl;
     private interface Condition { boolean ready() throws Exception; }
     private void waitFor(Condition c) throws Exception {
         long end = SystemClock.elapsedRealtime() + 15000;
@@ -49,21 +49,14 @@ public class ClassicProcessTest {
         bindings.add(c); return IProbe.Stub.asInterface(ready.get(10, TimeUnit.SECONDS));
     }
     private void standalone(boolean enabled) throws Exception {
-        String command = "pm " + (enabled ? "enable " : "disable ") + "org.afferfree/qz.classic.fixture.StandaloneService";
-        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
-        try (ParcelFileDescriptor fd = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command);
-             java.io.FileInputStream input = new java.io.FileInputStream(fd.getFileDescriptor())) {
-            byte[] data = new byte[1024]; int count;
-            while ((count = input.read(data)) >= 0) output.write(data, 0, count);
-        }
-        String result = output.toString("UTF-8");
-        android.util.Log.i("ClassicProcessTest", command + " => " + result);
-        assertTrue("PackageManager command did not succeed: " + result,
-                result.contains("new state: " + (enabled ? "enabled" : "disabled")));
+        Bundle result = standaloneControl.command(enabled ? 1 : 2);
+        android.util.Log.i("ClassicProcessTest", "Standalone framework toggle " + enabled + " => " + result);
+        assertEquals("Fixture-side discovery after framework toggle", enabled, result.getBoolean("discoverable"));
         ComponentName name = new ComponentName("org.afferfree", "qz.classic.fixture.StandaloneService");
         int expected = enabled ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-        assertEquals("Effective component override after shell command", expected,
+        assertEquals("Fixture-side effective component override", expected, result.getInt("enabledState"));
+        assertEquals("Client-side effective component override after framework toggle", expected,
                 app.getPackageManager().getComponentEnabledSetting(name));
         android.content.pm.ResolveInfo resolved = app.getPackageManager().resolveService(AfferFree.intent(), 0);
         android.util.Log.i("ClassicProcessTest", "Standalone resolved=" + resolved + diagnostics());
@@ -74,6 +67,7 @@ public class ClassicProcessTest {
         // Simulate only the Classic model gate in this instrumentation process. No production bypass exists.
         java.lang.reflect.Field model = Build.class.getDeclaredField("MODEL"); model.setAccessible(true); model.set(null, "PLTN-RB1VO-2");
         assertEquals("PLTN-RB1VO-2", Build.MODEL);
+        standaloneControl = bind("org.afferfree", "qz.classic.fixture.StandaloneControlService", "qz.classic.CONTROL");
         standalone(false);
         sensor = bind("com.peloton.service.SensorData", "com.peloton.sensor.ControlService", "qz.classic.CONTROL");
         waitFor(() -> sensor.command(0).getInt("sessions") == 0);
@@ -88,8 +82,8 @@ public class ClassicProcessTest {
     @After public void cleanup() throws Exception {
         if (a != null) a.command(2); if (b != null) b.command(2); PelotonSensorHelper.shutdown();
         Thread.sleep(400);
+        if (standaloneControl != null) standalone(false);
         for (ServiceConnection c : bindings) app.unbindService(c);
-        standalone(false);
     }
     private static boolean reading(IProbe probe) throws Exception { return probe.command(0).containsKey(AfferFree.WATTS); }
     private void launch(boolean qzFirst) throws Exception {

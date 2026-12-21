@@ -40,3 +40,10 @@ service may be destroyed/recreated. Enabling the standalone component also tests
 an explicit PackageManager override of its disabled manifest default. The script
 rejects Android `ServiceConnectionLeaked` diagnostics in addition to requiring all
 four assertions to pass.
+
+The standalone fixture also has a separate always-enabled control service. It
+changes only its own equipment component via PackageManager; instrumentation
+asserts both the fixture's and QZ's effective enabled state and resolution before
+attempting handoff. This replaces a UiAutomation shell `pm` invocation that
+returned no output and did not update the component on the API-28 runner. The
+control never opens SensorData and is excluded from production APK sources.
