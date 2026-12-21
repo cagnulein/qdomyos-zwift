@@ -146,6 +146,7 @@ class ftmsbike : public bike {
     void enableManualResistancePowerAdjustment(resistance_t resistance);
     static resistance_t normalizedResistanceForDevice(const QString &deviceName, double rawResistance);
     static resistance_t rawResistanceForDevice(const QString &deviceName, resistance_t displayedResistance);
+    static bool isMerachS29C(const QString &deviceName);
     static bool uses16BitResistanceForDevice(const QString &deviceName);
     static bool isMatchingFtmsControlResponse(const QBluetoothUuid &characteristicUuid,
                                               const QByteArray &response, uint8_t requestedOpcode);
