@@ -214,3 +214,26 @@ TEST(IConsoleTypeHint, TrinfitEstimatedPowerWithAndWithoutHeartRate) {
     EXPECT_EQ(Driver::estimateTrinfitPower(80, 90, 150, 100, 170, 200), 50);
     EXPECT_EQ(Driver::estimateTrinfitPower(80, 200, 150, 100, 151, 2000), 2000);
 }
+
+TEST(IConsoleTypeHint, TrinfitHeartRateAcrossHundreds) {
+    quint8 cadence = 0, heart = 0;
+    struct Sample { const char *packet; int cadence; int heart; };
+    const Sample samples[] = {
+        // Captured at the 99/100/101 boundary and at 105 bpm.
+        {"f0b200c800000000002f0000000000000063fc", 47, 99},
+        {"f0b200c800000000003000000000000001009b", 48, 100},
+        {"f0b200c800000000002e00000000000001019a", 46, 101},
+        {"f0b200c800000000002d00000000000001059d", 45, 105},
+        // Synthetic boundary, missing and malformed HR fixtures.
+        {"f0b200c80000000000300000000000000132cd", 48, 150},
+        {"f0b200c80000000000300000000000000237d3", 48, 255},
+        {"f0b200c800000000003000000000000000009a", 48, 0},
+        {"f0b200c800000000003000000000000003009d", 48, 0},
+        {"f0b200c80000000000300000000000000164ff", 48, 0},
+    };
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex(sample.packet), cadence, heart)) << sample.packet;
+        EXPECT_EQ(cadence, sample.cadence) << sample.packet;
+        EXPECT_EQ(heart, sample.heart) << sample.packet;
+    }
+}
