@@ -20,6 +20,10 @@ class bike : public bluetoothdevice {
                                                        double externalPower, double maxDifference);
     static bool targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
                                                 bool autoResistance);
+    static bool targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive);
+    static bool trainingProgramRuns(bool programStarted, bool programHasRows);
+    static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                                    bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
 
     virtualbike *VirtualBike();
 
@@ -85,7 +89,7 @@ class bike : public bluetoothdevice {
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
     // connects next can't get it back with Return to app; the app that comes back is followed from its next command
-    void forgetAppCommand();
+    virtual void forgetAppCommand();
 
   public Q_SLOTS:
     void changeResistance(resistance_t res) override;

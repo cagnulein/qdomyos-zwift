@@ -27,6 +27,17 @@
         -webkit-user-select: none;
         -ms-user-select: none;
     }
+    /* The summary: equal columns and no text in the band of the QZ logo in the middle (15 % of the
+       width, the background of the table), at any font size; a longer text wraps at its spaces */
+    table[background] {
+        table-layout: fixed;
+    }
+    table[background] td:first-child {
+        padding-right: 8%;
+    }
+    table[background] td:last-child {
+        padding-left: 8%;
+    }
     </style>
     <!-- Modern look: shared sizes, then the chart pages -->
     <link rel="stylesheet" href="qz-modern.css">
@@ -86,6 +97,18 @@
         </tr>
         <tr class="summary_run_row" align="center" style="display:none;color:white;font-size:16px;font-weight:500;">
             <td colspan="2" class="summary_run_gap">—</td>
+        </tr>
+    </table>
+    <!-- The step count: its own block across the summary, shown only when the workout has steps; a table of
+         its own, below the one with the QZ logo, so the logo stays in the middle of the six blocks above -->
+    <table class="summary_steps_table" width="100%" style="display: none;">
+        <tr align="center" style='color: grey; font-size: 12px; font-weight:500; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+        '>
+            <td><span class="summary_steps_label">Step Count</span></td>
+        </tr>
+        <tr>
+            <td class="summary_steps" align="center" style='color: white; font-size: 16px; font-weight:500; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+            '>0</td>
         </tr>
     </table>
     <hr width="50%"  style='color: white;'/>

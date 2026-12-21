@@ -72,12 +72,13 @@
 ### If still unclear
 
 - Enable the Pace Last 500m tile if not visible, and provide time-matched screenshots or readings from QZ and the receiving app; identify whether the receiving app uses the QZ virtual PM5 or another profile.
-- Send a short QZ debug log of the steady effort. If HR-based power is explicitly being tested on a build that supports it, provide the configured calibration pairs, live HR and displayed estimated watts; keep that separate from the baseline raw-power test.
+- Send a short QZ debug log of the steady effort. If watts alternate between valid values and zero while stroke rate and distance continue, include the original same-session FIT and the approximate zero intervals. For FTMS, compare successive Rower Data (`0x2AD1`) flags and payloads: distinguish an absent power field from an explicitly transmitted zero, and compare the last valid measurement with the recorded samples. If HR-based power is explicitly being tested on a build that supports it, provide the configured calibration pairs, live HR and displayed estimated watts; keep that separate from the baseline raw-power test.
 
 ### Why it matters
 
 - A low watt value reported by both a direct reference app and QZ can originate upstream at the rower, rather than from QZ's virtual-device path. A reviewed case used this comparison to establish similarly low readings.
 - Pace in minutes per 500 m and speed in km/h may describe the same quantity (for example, 1:30/500 m is 20 km/h); comparing like-for-like values prevents a unit conversion from being mistaken for a decoding problem. Different summary or instantaneous fields need not agree, and the receiving app's calculation may be unknown.
+- In a confirmed JOROTO MR290 comparison, alternating FTMS packets included and omitted power; the older build incorrectly replaced the valid reading with zero on packets without power. A newer build retained power correctly and the original FIT no longer showed those dropouts. Continued stroke rate and distance did not establish that every packet carried power. An absent optional field is not an explicit zero; actual stop and stale-data handling still need separate checks.
 - Estimated power is not measured power. Check the installed build and selected input path before treating a calibration as evidence of a telemetry defect.
 
 ## The receiving app shows erratic split pace or keeps rowing after the physical rower stops
@@ -93,8 +94,80 @@
 
 - If QZ's physical telemetry and idle values are correct, compare the two virtual profiles supported by the receiving app: PM5 emulation versus standard FTMS rower (Virtual Rower enabled, PM5 disabled). Restart QZ and re-pair the appropriate advertised device between tests, keeping the physical setup and gain settings unchanged.
 - Provide one short QZ debug log per failing profile, including the transition from steady rowing to no strokes and its approximate time. If available, note whether the virtual stroke count continues to advance after the physical stop.
+- If disabling PM5 still leaves a PM5-named device visible, fully quit QZ (on iOS, from the app switcher), remove the saved virtual-device pairing on the receiving host if present, reopen QZ with the intended profile and capture a fresh BLE scan of its actual service UUIDs. Include the startup log and any pairing prompts on both hosts. Distinguish a cached name from a currently advertised proprietary service; compare the platform/build and each pairing role.
 
 ### Why it matters
 
 - Correct incoming telemetry and a virtual stroke stream that continues at idle are separate paths. Changing the physical rower parser or gain settings before identifying the affected path may obscure the issue.
-- QZ has distinct PM5 and FTMS virtual rower implementations. In a confirmed MyWhoosh comparison, standard FTMS resolved erratic pace and continued avatar motion while QZ's own metrics were already correct. Other app/build combinations may still need PM5, so record the actual profile rather than assuming one mode is universally correct.
+- QZ has distinct PM5 and FTMS virtual rower implementations. A reviewed iOS scan still exposed proprietary PM5 services despite the reported disabled setting, whereas the Android comparison could pair the rower/cadence roles. This is a reason to verify actual services rather than infer the profile from its saved name; the underlying cause was not confirmed. In a confirmed MyWhoosh comparison, standard FTMS resolved erratic pace and continued avatar motion while QZ's own metrics were already correct. Other app/build combinations may still need PM5, so record the actual profile rather than assuming one mode is universally correct.
+
+## Stroke count or distance advances while the rower reports zero cadence or watts
+
+### Provide first
+
+- Exact rower model, advertised name, QZ build/platform and the console's displayed fields. In a short QZ-only test, report stroke count, stroke rate, distance, speed and watts at rest, while rowing steadily, and after stopping.
+- If the console alternates watts and stroke rate on one display, identify the label and units for each reading. Compare a comfortable effort at approximately the same stroke rate but different pull strength, noting whether distance and reported watts change independently.
+- Report whether the issue is visible in QZ itself or only in an exported file or receiving app. For a distance discrepancy, reset the console before the session, start QZ before the first stroke, and compare the console and live QZ distance at the same stop point before either is reset. Compare those values with the original FIT separately. A DKN rower test reported 1,500 m on the console versus 1,340 m in the results; the affected stage remained unverified.
+
+### If still unclear
+
+- Provide a short startup-to-idle debug log with timestamps of first strokes, steady rowing and stopping. Compare cumulative stroke-count and distance changes against the native cadence, speed, power and status fields before deciding whether any value can be derived.
+- If comparing exported workouts, provide original files from the same timed activity and identify which app recorded each one. Check elapsed duration and session stroke counts before comparing averages; if counts appear cumulative across sessions, report the final count of one session and initial count of the next.
+
+### Why it matters
+
+- A reviewed FitShow rower reported an idle status and zero native cadence/power while cumulative strokes increased. Distance and stroke-count deltas can support estimated speed or cadence, but are not evidence of independently measured mechanical power.
+- A console field that tracks stroke rate rather than effort cannot establish true watts. If native watts are mostly zero or repeatedly track a fixed offset from strokes/min, compare several time-matched values at different pull strengths. In a reviewed FitShow case the reported watts tracked cadence minus two even when nonzero. A pace-based estimation experiment also produced implausible values; do not infer mechanical power from those fields. Preserve separately validated stroke count, cadence and distance recovery, and check whether an unavailable power field is omitted or recorded as zero in the original FIT before interpreting a receiving app's display. Model-specific changes to omit unreliable power were still being tested. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.
+
+## Rower telemetry works, but QZ resistance buttons or workout targets do not move the motor
+
+### Provide first
+
+- Exact rower and console model, QZ build/platform, active rower profile and relevant FTMS selections. Report whether the console displays electronic resistance and whether its physical controls and manufacturer app can actually change the load.
+- Report the QZ Auto Resistance (magnet icon) state and compare the requested resistance, QZ's reported value, console value and felt load for a small comfortable increase and decrease.
+- State separately whether a QZ-only resistance workout starts, its interval clock advances, and the programmed targets are applied at row boundaries.
+
+### If still unclear
+
+- With the manufacturer app closed, repeat a brief QZ-only manual and short structured resistance test at comfortable levels, using the supported control setting for that build. Stop if the physical response is unexpected. Provide the workout definition and one timed debug log showing requested and reported levels.
+- If the manufacturer's app genuinely controls the motor but QZ does not, a short manufacturer-app Bluetooth capture with QZ closed can help compare the command path. Request it only after confirming the physical response and selected profile.
+
+### Why it matters
+
+- A changing target or a working telemetry parser does not prove that the motor moves. The Auto Resistance state can gate control, including manual tile actions on specific drivers.
+- A reviewed ProForm Sport RL test confirmed both manual and structured resistance changes in a model-specific build with Auto Resistance enabled. An earlier test had reported no response with the magnet disabled. Confirm the actual state and repeat a short structured test before treating manual and programmed control as separate defects.
+
+## A cadence sensor on a non-smart rower reports strokes but QZ repeatedly drops to zero
+
+### Provide first
+
+- Sensor model and mode, QZ build/platform, physical mounting position and orientation, and whether Virtual Rower is enabled. Identify which app runs on each device.
+- With the receiving app closed, compare QZ cadence and estimated power while rowing steadily at a comfortable stroke rate, during somewhat faster strokes, and after stopping. Note whether both readings fall to zero despite uninterrupted rowing.
+
+### If still unclear
+
+- Provide a short QZ debug log with the steady rowing and stop timestamps; include a mounting photo if it helps interpret sensor motion. Compare incoming cadence/revolution events and the time between them against QZ's zeroing timeout. A brief FIT or video identifies the symptom but does not establish the incoming event timing.
+- If a supported virtual-rowing-specific timeout correction is being tested, retain the original sensor orientation and settings. Verify steady cadence at normal rowing rates and that metrics still return to zero after actual stopping. Check the receiving app separately after QZ's readings are stable.
+
+### Why it matters
+
+- A cycling cadence sensor on a rowing handle produces motion events at a different rate from bicycle crank rotations. Regular events can arrive more slowly than a cycling inactivity timeout.
+- A reviewed Magene S3/EXR test showed regular strokes but periodic zero cadence and estimated power in QZ, stopping the avatar. A mounting rotation did not help; a log-based investigation identified premature timeout resets. A follow-up test of a longer virtual-rowing timeout still required unusually fast handle movement to obtain readings; disabling Cadence Sensor as a Bike also prevented detection in that setup. Compare normal strokes against the rower's own displayed stroke rate, inspect raw event acceptance/filtering as well as timeout behavior, and avoid assuming the longer timeout solved the problem. A fresh log was requested. This does not establish that cadence alone measures mechanical rowing power. See the [rowing FAQ](../faq/rowing.md) for supported configurations.
+
+## Live rowing distance differs from the saved workout, or stroke totals are missing
+
+### Provide first
+
+- Exact rower model, driver and QZ build. Compare live distance, the physical console distance, QZ history and any uploaded distance from the same completed session, using the same units.
+- Record the **Direct Distance from Treadmill** setting even for a rower when the driver supports it. Separately report whether stroke rate, total strokes and stroke length are present or absent in QZ and whether the physical console provides those values.
+- Distinguish a device-reported stroke count or distance from QZ-derived values. A reported stroke length might refer to distance per stroke rather than physical handle travel.
+
+### If still unclear
+
+- Compare the distance reported by the machine with the speed-integrated recording distance in a timed debug log. If they differ, and the selected driver supports direct distance, compare a short new session with direct distance enabled, checking local history before the uploaded summary. Keep calibration unchanged.
+- For a build that estimates missing totals from stroke rate, verify a short steady interval against a manually counted or machine-reported total, then check pauses, disconnection/telemetry gaps and a new workout reset. Check average distance per stroke against the same session's accumulated distance and completed strokes. Do not treat estimated totals as independent sensor measurements.
+
+### Why it matters
+
+- In a DKN rower case, support identified separate machine-reported distance on the live tile and speed-integrated distance in the recording. Enabling Direct Distance from Treadmill made the live and uploaded distances much closer according to the owner, but a small residual difference remained unexplained.
+- The same build reported stroke rate but did not populate total strokes or stroke length. A candidate calculation integrates stroke rate over valid active time and derives average metres per stroke, excluding pauses and gaps; it still required physical verification. The setting names and availability are driver/build-specific. See the [rowing FAQ](../faq/rowing.md) for normal distance and pace behavior.

@@ -37,6 +37,7 @@
 #ifndef Q_OS_IOS
 #include "devices/computrainerbike/computrainerbike.h"
 #include "devices/kettlerusbbike/kettlerusbbike.h"
+#include "devices/volavausbbike/volavausbbike.h"
 #include "devices/daumbike/daumbike.h"
 #include "devices/freebeatbike/freebeatbike.h"
 #include "devices/csaferower/csaferower.h"
@@ -67,6 +68,7 @@
 #include "devices/fitmetria_fanfit/fitmetria_fanfit.h"
 #include "devices/fitplusbike/fitplusbike.h"
 #include "devices/fitplusrower/fitplusrower.h"
+#include "devices/fitshowrower/fitshowrower.h"
 
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
 #include "devices/flywheelbike/flywheelbike.h"
@@ -241,6 +243,13 @@ class bluetooth : public QObject, public SignalHandler {
      */
     void searchForDeviceList();
 
+    /**
+     * @brief recognizedMachine The kind of fitness machine (BIKE, TREADMILL, ELLIPTICAL, ...) the DeviceRegistry
+     * recognizes for a device found with this Bluetooth name, or UNKNOWN: the lists of devices show these machines
+     * first, labelled. Nothing is connected.
+     */
+    BLUETOOTH_TYPE recognizedMachine(const QString &name) const;
+
     // True when the advertised services include one of a fitness machine (FTMS, Cycling Power, Cycling Speed and
     // Cadence, the Concept2 PM5 or Echelon service), as QZ's own virtual devices and most machines advertise next
     // to Heart Rate: such a device is not offered as a heart rate sensor (heartRateSensorScan()).
@@ -286,6 +295,7 @@ class bluetooth : public QObject, public SignalHandler {
 #ifndef Q_OS_IOS
     computrainerbike *computrainerBike = nullptr;
     kettlerusbbike *kettlerUsbBike = nullptr;
+    volavausbbike *volavaUsbBike = nullptr;
     daumbike *daumBike = nullptr;
     freebeatbike *freebeatBike = nullptr;
     csaferower *csafeRower = nullptr;
@@ -368,6 +378,7 @@ class bluetooth : public QObject, public SignalHandler {
     chronobike *chronoBike = nullptr;
     fitplusbike *fitPlusBike = nullptr;
     fitplusrower *fitPlusRower = nullptr;
+    fitshowrower *fitShowRower = nullptr;
     echelonrower *echelonRower = nullptr;
     ftmsrower *ftmsRower = nullptr;
     smartrowrower *smartrowRower = nullptr;
@@ -458,6 +469,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool heartRateBeltAvaiable();
     bool ftmsAccessoryAvaiable();
     bool cscSensorAvaiable();
+    bool speedSensorAvaiable();
     bool powerSensorAvaiable();
     bool eliteRizerAvaiable();
     bool eliteSterzoSmartAvaiable();

@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>A(z) %1 szerint ez kerékpár vagy elliptikus tréner, nem futópad. Melyik?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>A(z) %1 szerint ez kerékpár, nem futópad.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>A(z) %1 kerékpáradatokat küld, nem futópadadatokat. Ha kerékpár, válassza ki az FTMS-kerékpár beállításban.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nincs adat a Kerékpár választással? Akkor próbálja a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike, majd a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike beállítást.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kerékpár</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptikus tréner</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Beállítások megnyitása</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Most nem</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Ne kérdezze újra</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Hatalmas köszönet&lt;br&gt;minden fejlesztőnek&lt;br&gt;(ábécérendben):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>kerékpárként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>futópadként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>elliptikus trénerként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>evezőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>lépcsőzőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ugrókötélként felismerve</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Minden egyéb észlelt Bluetooth-eszköz</translation>
     </message>
 </context>
 <context>
@@ -1203,6 +1281,14 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>Coach S connected!</source>
         <translation>Coach S csatlakoztatva!</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>A Shimano Di2 csatlakozott!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>A Kingsmith futópad Bluetooth-szolgáltatása nem érhető el. Újrapróbáljuk a csatlakozást; ha a probléma továbbra is fennáll, indítsa újra a futópadot.</translation>
     </message>
 </context>
 <context>
@@ -2558,6 +2644,61 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>FOKOZAT +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Nincs kapcsolat a QZ-vel</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: nagyobb vagy kisebb csempék</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Elrendezés</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Csempék vagy tömör sorok az ablak méretétől függően</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Csempék</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Nagy csempék, mint a QZ főképernyőjén</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Tömör</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Mérésenként egy sor, olyan sűrűn, mint a Klasszikus</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klasszikus</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Az eredeti táblázat</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Válassza ki a megjelenítendő mérőszámokat</translation>
     </message>
@@ -2672,6 +2813,10 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>Interval {number}, {field}: {error}</source>
         <translation>{number}. szakasz, {field}: {error}</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Összes szintemelkedés</translation>
     </message>
 </context>
 <context>
@@ -3491,6 +3636,18 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Sebesség(%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Ablak átméretezése</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Ablak nagyítása</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Ablak kicsinyítése</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Emelkedés (%)</translation>
     </message>
@@ -3728,6 +3885,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Hőzóna %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zóna %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Maghőmérséklet</translation>
@@ -3811,7 +3973,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/A</translation>
+        <translation type="vanished">N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4143,6 +4305,61 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Az Android 30&#xa0;s alatt 5 Bluetooth-keresést engedélyez, a következő %1 s múlva indul.</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>szüneteltetve</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>leállítva</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>folyamatban</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Ell. %1</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Szünet</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -4493,6 +4710,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Az edzés sportága nem egyezik a csatlakoztatott eszközzel.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>FEKETE KÉPERNYŐ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4651,6 +4873,26 @@ Megkeresi őket?
 A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Ez a FitShow-eszköz kerékpárnak tűnik. Kerékpárról van szó?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Igen: a QZ bekapcsolja ezt: „Fit Plus kerékpár”, majd bezárul. Nyissa meg újra, és kerékpárként csatlakozik az eszközhöz.
+Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (a kerékpár kézzel továbbra is beállítható: „Fit Plus kerékpár” a Fitplus-kerékpár beállításai között).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Ez a FitShow-eszköz evezőgépnek tűnik. Evezőgépről van szó?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Igen: a QZ bekapcsolja ezt: „FitShow evezőgép”, majd bezárul. Nyissa meg újra, és evezőgépként csatlakozik az eszközhöz.
+Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőgép kézzel továbbra is beállítható: „FitShow evezőgép” az Evezőgép beállításai között).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Már csatlakozott a Pelotonhoz. Szeretne kijelentkezni?</translation>
     </message>
@@ -4711,12 +4953,12 @@ A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translati
         <translation>FIT-fájl megosztása</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Csempék feloldása</translation>
+        <source>Edit tiles</source>
+        <translation>Csempék szerkesztése</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Csempék rögzítése</translation>
+        <translation type="vanished">Csempék rögzítése</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -4725,6 +4967,10 @@ A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translati
     <message>
         <source>Enable auto resistance</source>
         <translation>Automatikus ellenállás bekapcsolása</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>További lehetőségek</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5050,6 +5296,18 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <source>Done</source>
         <translation>Kész</translation>
     </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5159,6 +5417,13 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Other folders</source>
         <translation>Egyéb mappák</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Az általános FitPro-protokoll kommunikációja sikertelen. Használja a futópad fizikai STOP gombját.</translation>
     </message>
 </context>
 <context>
@@ -5434,6 +5699,90 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Pace Chart Position</source>
         <translation>Tempódiagram helye</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Szintemelkedés</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalória</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Össztáv</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Ellenállás</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Fogyás</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Átlagos watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Összes munka (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Köridő</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Eltelt idő</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Mozgásidő</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-eltolás</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Óra</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Célkadencia</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Célteljesítmény</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Fokozat</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6318,7 +6667,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Csak Android: a lebegő ablak szélessége</translation>
+        <translation type="vanished">Csak Android: a lebegő ablak szélessége</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6326,7 +6675,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Csak Android: a lebegő ablak magassága</translation>
+        <translation type="vanished">Csak Android: a lebegő ablak magassága</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -6395,6 +6744,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Csak iOS: válassza ki, melyik két mérőszám jelenjen meg az Élő tevékenységek kompakt Dynamic Island sávján. Alapértelmezett: bal oldalon Pulzus, jobb oldalon Watt.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update mérőszám (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 és újabb: az edzés közben a QZ-értesítés állapotsori chipjében megjelenő mérőszám. Érték nélkül (például pulzusmérő nélkül) a chip az edzésidőt mutatja. Alapértelmezés: pulzus.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -7508,6 +7865,22 @@ Please enter it below:</source>
         <translation>Hozzáadja a virtuális címkét a Strava-tevékenységhez.</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Csak Android: a lebegő ablak szélessége dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Csak Android: a lebegő ablak magassága dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update mérőszám futópadhoz (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -8249,11 +8622,23 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Szimulált eszköz</translation>
+        <translation type="vanished">Szimulált eszköz</translation>
+    </message>
+    <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Szimulált eszköz (kerékpár)</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Azt szimulálja, hogy a QZ egy kerékpárhoz csatlakozik. Ha be van kapcsolva, a QZ a pulzus alapján számítja a kalóriát. Mikor hasznos ez a beállítás: ○ Ha Peloton-órák adatait szeretné rögzíteni edzőgép nélküli óráknál (pl. erősítő edzésnél vagy jógánál). ○ Ha a csempéket szeretné elrendezni a QZ irányítópultján anélkül, hogy csatlakozna az edzőgéphez. ○ Ha a QZ Apple Watch alkalmazást szeretné használni anélkül, hogy csatlakozna az edzőgéphez.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>A tekeréshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Ha az edzés szüneteltetve van vagy leállt, előbb nyomja meg az Indítás gombot.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8262,6 +8647,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett futópadot szimulál.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Az elinduláshoz nyomja meg a + gombot a főképernyő Sebesség csempéjén.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8280,12 +8669,20 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett elliptikus trénert szimulál.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Magától nem mozog.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Szimulált evezőgép</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett evezőgépet szimulál.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Az evezéshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -8674,6 +9071,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow evezőgép</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Az FS- kezdetű nevű eszközökhöz a FitShow saját evezőgép-protokollját használja. Ez a beállítás elsőbbséget élvez az FS- eszközök többi beállításával szemben.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>
@@ -9177,8 +9582,104 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Csak a jobb oldali Zwift-vezérlő használata</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Nem igényel Zwift-feloldást.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pulzusmérés szüneteltetése a Wear OS órán az edzések között</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>A Wear OS órán futó QZ alkalmazással az óra csak edzés közben méri a pulzust, az edzések között pedig az akkumulátor kímélése érdekében szünetelteti a mérést. Kapcsold ki ezt a beállítást, ha azt szeretnéd, hogy a mérés addig folytatódjon, amíg a QZ meg van nyitva a telefonon, például ha az edzőeszköz nem küld sebesség- vagy pedálfordulatszám-adatot.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Shimano Di2 beállítások</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>A QZ-ben a fékváltókarokon található Di2 gombokkal válthatsz. Az E-TUBE Project alkalmazásban rendeld az egyik gombot a D-FLY Ch1 (felváltás), a másikat a D-FLY Ch2 (leváltás) funkcióhoz. Ezután zárd be az E-TUBE alkalmazást, hogy a hátsó váltó csatlakozhasson.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Ch1 és Ch2 felcserélése</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>A Ch1 lefelé, a Ch2 felfelé vált.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack általános (kísérleti)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Kísérleti BLE-protokoll. Indítsa újra a QZ-t. Az első teszteléskor álljon a futószalag mellé, rögzítse a biztonsági kulcsot, és kommunikációs hiba esetén használja a fizikai STOP gombot.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Kerékpáros kalóriák kerékpározási modell alapján</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Az ACSM kerékpározási modellel becsülje a kalóriákat a teljesítmény és a testsúly alapján. Kapcsolja ki a korábbi képlet használatához. A kerékpár által jelentett kalóriák és a pulzusalapú kalóriaszámítás, ha engedélyezett, továbbra is elsőbbséget élveznek.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Natív iOS-edzésmunkamenet (kísérleti)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Pulzusadatok fogadása támogatott AirPods eszközökről vagy más HealthKit-forrásokból akkor is, ha az iPhone képernyője ki van kapcsolva vagy zárolva van. iOS 26 vagy újabb szükséges. Ha a rendszer kéri, engedélyezze a zárolt eszköz edzésadataihoz való hozzáférést. Alapértelmezésben kikapcsolva. A módosítás után indítsa újra a QZ-t.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Sebességérzékelő beállításai</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sebességérzékelő kerékpárként</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>A kerék sebességét használja a kerékpár elsődleges sebességeként, és ebből becsüli meg a teljesítményt wattban. Egy külön pedálfordulat-érzékelő tartozékként csatlakoztatva maradhat. Alapértelmezés szerint kikapcsolva.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sebességérzékelő:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Válaszd ki a kerékre szerelt Bluetooth CSC sebességérzékelőt. A kerék kerületét a fokozatbeállításokból veszi át. A wattban megadott teljesítmény becslés, amelyet a görgőn kell ellenőrizni.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Külső teljesítménymérő ERG-eltérésének kompenzálása</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Beépített ERG móddal és külső teljesítménymérővel rendelkező kerékpároknál kompenzálja a görgő és a teljesítménymérő mért értékei közötti eltérést. A teljesítménynövelési és -csökkentési wattszűrők mindkét irányban korlátozzák a korrekciót. Alapértelmezés szerint kikapcsolva (korábbi kompenzáció).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB kerékpár beállításai</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC minimális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC maximális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -9995,6 +10496,34 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Gombcsempe, amely edzés közben fekete réteggel takarja le a QZ-t, OLED-kijelzőkhöz. Az eltávolításához tartsa lenyomva bárhol 1.5 másodpercig; a Stop gombbal és az edzésprogram végén is eltűnik.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>6. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>7. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>8. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>9. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>10. előbeállított sebesség</translation>
     </message>
 </context>
 <context>

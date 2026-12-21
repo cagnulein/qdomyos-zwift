@@ -461,11 +461,105 @@ TestCase {
         verify(!c.dirty)
     }
 
+    // fitWidestItem (the lists of the wizard): the box takes the width of its widest item without the
+    // list being opened, and again when the items change; without it the box keeps the 120 of its
+    // background, as before
+    readonly property var longItems: [ "a", "an item much longer than the box of 120 holds" ]
+    Component { id: fitCombo; UiComboBox { fitWidestItem: true; model: testCase.longItems } }
+    Component { id: plainCombo; UiComboBox { model: testCase.longItems } }
+
+    function test_combo_fit_widest_item() {
+        var c = make(fitCombo)
+        verify(c.widestItem > 120)
+        verify(c.contentItem.implicitWidth >= c.widestItem)
+        verify(c.implicitWidth >= c.widestItem + c.leftPadding + c.rightPadding)
+        var wide = c.implicitWidth
+        c.model = [ "a", "b" ]
+        verify(c.widestItem < 120)
+        verify(c.implicitWidth < wide)
+        compare(c.implicitWidth, c.implicitBackgroundWidth + c.leftInset + c.rightInset)
+    }
+
+    function test_combo_without_fit_keeps_background_width() {
+        var c = make(plainCombo)
+        compare(c.contentItem.implicitWidth, 0)
+        compare(c.implicitWidth, c.implicitBackgroundWidth + c.leftInset + c.rightInset)
+    }
+
     function test_combo_without_saved_never_dirty() {
         var c = createTemporaryObject(Qt.createComponent("../../src/UiComboBox.qml"), testCase,
                                       { model: [ "a", "b" ] })
         verify(c)
         c.currentIndex = 1
         verify(!c.dirty)
+    }
+
+    // ---- DeviceComboBox: the machines recognized first ----
+
+    // rootItem of the app: the devices found and what QZ recognizes them as
+    readonly property var devicesFound: [ "Disabled", "Wifi", "Kinomap (90%)", "I_EL1234 (70%)", "Phone (80%)" ]
+    readonly property string otherDevices: "All other Bluetooth devices found"
+    QtObject {
+        id: rootItem
+        property var bluetoothDevices: []
+        function recognizedMachine(name) { return name === "I_EL1234" ? "elliptical" : "" }
+        function searchForDeviceList() {}
+    }
+    Component {
+        id: deviceCombo
+        DeviceComboBox {
+            width: 300
+            value: "Phone (80%)"
+            recognizedFirst: true
+        }
+    }
+
+    function rowsOf(c, role) {
+        var found = []
+        for (var i = 0; i < c.count; ++i)
+            found.push(c.model.get(i)[role])
+        return found
+    }
+
+    function test_device_combo_recognized_first() {
+        rootItem.bluetoothDevices = devicesFound
+        var c = make(deviceCombo)
+        c.fill()
+        compare(rowsOf(c, "name"), [ "Disabled", "Wifi", "I_EL1234 (70%)", "Kinomap (90%)", "Phone (80%)" ])
+        compare(rowsOf(c, "note"), [ "", "", "recognized as an elliptical", "", "" ])
+        compare(rowsOf(c, "section"), [ "", "", "", otherDevices, otherDevices ])
+        compare(c.currentIndex, 4)           // the device chosen, where it is now
+        // the note and the header make the list longer
+        verify(c.extraHeight > 0)
+    }
+
+    function test_device_combo_new_devices_under_the_header() {
+        rootItem.bluetoothDevices = devicesFound
+        var c = make(deviceCombo)
+        c.fill()
+        rootItem.bluetoothDevices = devicesFound.concat([ "Watch (60%)" ])
+        c.addNewDevices()
+        compare(c.textAt(5), "Watch (60%)")
+        compare(c.model.get(5).section, otherDevices)
+    }
+
+    function test_device_combo_no_header_without_a_machine() {
+        rootItem.bluetoothDevices = [ "Disabled", "Kinomap (90%)", "Phone (80%)" ]
+        var c = make(deviceCombo)
+        c.fill()
+        compare(rowsOf(c, "name"), rootItem.bluetoothDevices)
+        compare(rowsOf(c, "section"), [ "", "", "" ])
+        compare(c.extraHeight, 0)
+    }
+
+    function test_device_combo_as_before() {
+        // the heart rate and sensor lists
+        rootItem.bluetoothDevices = devicesFound
+        var c = make(deviceCombo, { recognizedFirst: false })
+        c.fill()
+        compare(rowsOf(c, "name"), devicesFound)
+        compare(rowsOf(c, "note"), [ "", "", "", "", "" ])
+        compare(c.currentIndex, 4)
+        compare(c.extraHeight, 0)
     }
 }
