@@ -2057,6 +2057,36 @@ trainprogram *trainprogram::load(const QString &filename, bluetooth *b, QString 
     }
 }
 
+QByteArray trainprogram::routeGpx(const QList<trainrow> &rows) {
+    QByteArray data;
+    QXmlStreamWriter writer(&data);
+    writer.writeStartDocument();
+    writer.writeStartElement(QStringLiteral("gpx"));
+    writer.writeDefaultNamespace(QStringLiteral("http://www.topografix.com/GPX/1/1"));
+    writer.writeAttribute(QStringLiteral("version"), QStringLiteral("1.1"));
+    writer.writeAttribute(QStringLiteral("creator"), QStringLiteral("QZ"));
+    writer.writeStartElement(QStringLiteral("trk"));
+    writer.writeStartElement(QStringLiteral("trkseg"));
+    int points = 0;
+    for (const trainrow &row : rows) {
+        const QGeoCoordinate point(row.latitude, row.longitude);
+        if (!point.isValid())
+            continue;
+        writer.writeStartElement(QStringLiteral("trkpt"));
+        writer.writeAttribute(QStringLiteral("lat"), QString::number(row.latitude, 'f', 8));
+        writer.writeAttribute(QStringLiteral("lon"), QString::number(row.longitude, 'f', 8));
+        if (qIsFinite(row.altitude))
+            writer.writeTextElement(QStringLiteral("ele"), QString::number(row.altitude, 'f', 3));
+        writer.writeEndElement();
+        ++points;
+    }
+    writer.writeEndElement();
+    writer.writeEndElement();
+    writer.writeEndElement();
+    writer.writeEndDocument();
+    return points >= 2 ? data : QByteArray();
+}
+
 QList<trainrow> trainprogram::loadXML(const QString &filename, BLUETOOTH_TYPE device_type) {
     QList<trainrow> list;
     QFile input(filename);
