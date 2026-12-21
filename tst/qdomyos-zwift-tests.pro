@@ -97,6 +97,7 @@ SOURCES += \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
+        Devices/TestTargetZoneStart.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 
