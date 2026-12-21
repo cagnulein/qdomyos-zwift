@@ -155,21 +155,27 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
-        // Stop the equipment immediately, but do not capture the dashboard (or
-        // open the next popup) until this confirmation has finished closing.
-        property bool confirmedStopPending: false
+        // Only a confirmed modern Stop needs a synchronous dismissal. Exclude
+        // both the card and its dimmer from the window grab, without postponing
+        // the normal Stop flow: saving the workout can open Health Connect on
+        // Android before an asynchronous post-stop capture would run.
+        property bool closeForCapture: false
+        dim: modern && !closeForCapture
         onYesClicked: {
-            confirmedStopPending = true;
-            close();
-            stop_clicked();
-        }
-        onNoClicked: close()
-        onClosed: {
-            if (confirmedStopPending) {
-                confirmedStopPending = false;
-                Qt.callLater(complete_stop);
+            if (modern) {
+                var previousExit = exit;
+                closeForCapture = true;
+                exit = null;
+                close();
+                inner_stop();
+                exit = previousExit;
+                closeForCapture = false;
+            } else {
+                close();
+                inner_stop();
             }
         }
+        onNoClicked: close()
     }
 
     // The same question in the modern look: its standard question card, the answers go to the popup below
@@ -552,10 +558,6 @@ HomeForm {
 
     function inner_stop() {
         stop_clicked();
-        complete_stop();
-    }
-
-    function complete_stop() {
         if (rootItem.rpeFeelPopupEnabled()) {
             rpeFeelPopup.selectedRpe = 5;
             rpeFeelPopup.selectedFeel = 50;

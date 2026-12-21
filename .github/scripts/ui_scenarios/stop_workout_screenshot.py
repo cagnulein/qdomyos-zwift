@@ -3,7 +3,7 @@ import csv
 import json
 import subprocess
 import time
-from android_ui_test import adb, shell, wait_for
+from android_ui_test import PKG, adb, shell, wait_for
 
 QZ_DIR = "/sdcard/Documents/QZ"
 
@@ -11,6 +11,7 @@ def cases(fixtures):
     yield "modern-confirm", (True, True)
     yield "classic-confirm", (False, True)
     yield "modern-no-confirm", (True, False)
+    yield "classic-no-confirm", (False, False)
 
 def prepare(ui, case):
     modern, confirm = case
@@ -86,7 +87,7 @@ def toolbar_point(ui, modern, label):
     if modern:
         box = region(ui, 0.66 if stop else 0.28, 0.145, 0.20, 0.08)
     else:
-        box = region(ui, 0.69 if stop else 0.34, 0.18, 0.18 if stop else 0.19, 0.06 if stop else 0.065)
+        box = region(ui, 0.69 if stop else 0.34, 0.1875, 0.12 if stop else 0.13, 0.047)
     for word, x, y in ocr_words(screen(), box, 7):
         if word == label.casefold():
             return x, y
@@ -120,6 +121,50 @@ def dialog_action(ui, labels):
 def click_dialog(ui, labels):
     point = wait_for(lambda: dialog_action(ui, labels), "visible dialog action " + str(labels), 30)
     shell("input", "tap", *point)
+
+def complete_jpeg(remote, path):
+    # The filename becomes visible while Qt is still writing it. A partial
+    # pull is not a production screenshot. Require the actual JPEG EOI and
+    # a successful strict decode, never substitute a screenshot of the UI.
+    adb("pull", remote, path)
+    raw = path.read_bytes()
+    if not raw.startswith(b"\xff\xd8") or not raw.endswith(b"\xff\xd9"):
+        return False
+    subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(path),
+                    "-frames:v", "1", "-f", "null", "-"],
+                   capture_output=True, check=True, timeout=20)
+    return True
+
+
+def jpeg_ocr(path):
+    text = subprocess.check_output(["tesseract", str(path), "stdout", "--psm", "11"],
+                                   stderr=subprocess.DEVNULL, timeout=20).decode().casefold()
+    return " ".join(text.split())
+
+
+def assert_jpeg_content(text, modern, confirm, variant):
+    if modern and confirm and variant == "before":
+        assert "stop workout" in text, "Baseline JPEG lacks the visible Stop Workout title"
+    else:
+        expected = ("speed", "inclination", "elapsed", "calories", "odometer")
+        assert all(label in text for label in expected), (
+            "JPEG missing real dashboard tile labels", text)
+        assert "stop workout" not in text, ("Confirmation visible in JPEG", text)
+
+
+def summary_foreground():
+    # The disposable emulator has no Health Connect account/permission.
+    # Saving a FIT may open its permission activity. Dismiss only these
+    # known permission activities (never Back from the QZ summary).
+    focus = next((line for line in shell("dumpsys", "window").splitlines()
+                  if "mCurrentFocus" in line), "")
+    if PKG in focus and "CustomQtActivity" in focus:
+        return True
+    if ("healthconnect.controller" in focus
+            or (PKG in focus and "HealthConnectPermissionActivity" in focus)):
+        shell("input", "keyevent", "KEYCODE_BACK")
+    return False
+
 
 def run(ui, case):
     modern, confirm = case
@@ -165,12 +210,23 @@ def run(ui, case):
     files = wait_for(lambda: dashboard_jpegs() - initial, "actual saved dashboard JPEG", 30)
     assert len(files) == 1, files
     path = ui.out / f"{ui.variant}-workout-email.jpg"
-    adb("pull", QZ_DIR + "/" + next(iter(files)), path)
-    assert path.read_bytes().startswith(b"\xff\xd8"), "QZ did not write a JPEG"
-    wait_for(lambda: "chartjs/chart.htm" in log(), "real workout summary opened", 30)
+    wait_for(lambda: complete_jpeg(QZ_DIR + "/" + next(iter(files)), path),
+             "complete written QZ JPEG (EOI and strict decode)", 30)
+    wait_for(lambda: "chartjs/chart.htm" in log(), "real workout summary requested", 30)
+    wait_for(summary_foreground, "QZ summary in foreground after permission activity", 45)
+    # Verify a real loaded native WebView, not merely a request in logcat.
+    with ui.webview("/chartjs/chart.htm") as ws:
+        wait_for(lambda: ui.evaluate(ws, "document.readyState === 'complete' && document.body.children.length > 0"),
+                 "loaded workout summary WebView", 30)
+    wait_for(summary_foreground, "workout summary remains in QZ foreground", 30)
     assert log().count("Stop pressed - paused") == stop_count + 1, "expected exactly one Stop"
     assert dashboard_jpegs() - initial == files, "duplicate dashboard captures"
     ui.shot("summary")
+    # Assert content for every completed variant, even if an unrelated
+    # case fails before the harness can run its cross-variant compare().
+    ocr = jpeg_ocr(path)
+    (ui.out / f"{ui.variant}-jpeg-ocr.txt").write_text(ocr)
+    assert_jpeg_content(ocr, modern, confirm, ui.variant)
 
 def central_pixels(path):
     # Match the saved QQuickWindow JPEG directly against actual native
@@ -193,15 +249,21 @@ def compare(root):
     # the screen a second later. Classic native dialogs are not part of
     # QQuickWindow's grab, but must still stop and save once.
     report = {}
-    for case in ("modern-confirm", "classic-confirm", "modern-no-confirm"):
+    for case in ("modern-confirm", "classic-confirm", "modern-no-confirm", "classic-no-confirm"):
         folder = root / case
         for variant in ("before", "after"):
             image = central_pixels(folder / f"{variant}-workout-email.jpg")
             home = central_pixels(folder / f"{variant}-dashboard.png")
             data = {"dashboard_distance": distance(image, home)}
-            modal_folder = folder if case != "modern-no-confirm" else root / "modern-confirm"
+            modal_folder = root / case.replace("-no-confirm", "-confirm")
             modal = central_pixels(modal_folder / f"{variant}-confirm-dialog.png")
             data["dialog_distance"] = distance(image, modal)
+            saved = folder / f"{variant}-workout-email.jpg"
+            # Pixel-distance ordering alone accepts a flat/blank image if
+            # the dashboard and modal have different backgrounds. Check that
+            # the original JPEG contains the actual dashboard tile labels.
+            ocr = jpeg_ocr(saved)
+            data["jpeg_ocr"] = ocr
             report[f"{case}/{variant}"] = data
     (root / "workout-jpeg-comparison.json").write_text(json.dumps(report, indent=2))
     before = report["modern-confirm/before"]
@@ -210,8 +272,12 @@ def compare(root):
         "Baseline did not reproduce a dialog in the actual JPEG", before)
     assert after["dashboard_distance"] < after["dialog_distance"], (
         "Candidate JPEG still resembles the confirmation more than the dashboard", after)
-    for case in ("classic-confirm", "modern-no-confirm"):
+    assert_jpeg_content(before["jpeg_ocr"], True, True, "before")
+    for case in ("modern-confirm", "classic-confirm", "modern-no-confirm", "classic-no-confirm"):
         for variant in ("before", "after"):
+            if case == "modern-confirm" and variant == "before":
+                continue
             data = report[f"{case}/{variant}"]
+            assert_jpeg_content(data["jpeg_ocr"], case.startswith("modern"), not case.endswith("no-confirm"), variant)
             assert data["dashboard_distance"] < data["dialog_distance"], (
                 "Unexpected overlay or non-dashboard JPEG", case, variant, data)
