@@ -3174,6 +3174,7 @@ import AndroidStatusBar 1.0
             property int tile_black_screen_order: 85
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
+            property bool ergtable_lock: false
 
 
         }
@@ -6165,6 +6166,35 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Similar to the above, but sets a maximum target resistance. Default is 999.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: ergTableLockDelegate
+                        text: qsTr("Lock ERG Calibration Table")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ergtable_lock
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.ergtable_lock = checked
+                    }
+
+                    Label {
+                        text: qsTr("Prevent automatic updates to the ERG calibration table during workouts. QZ continues to use the saved table for resistance control. Turn this off to resume learning. Default is off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

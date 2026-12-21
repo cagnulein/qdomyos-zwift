@@ -104,6 +104,14 @@ class ergTable : public QObject {
     }
 
     void collectData(uint16_t cadence, uint16_t wattage, uint16_t resistance, bool ignoreResistanceTiming = false) {
+        QSettings settings;
+        if (settings.value(QZSettings::ergtable_lock, QZSettings::default_ergtable_lock).toBool()) {
+            // Do not learn from workout samples while the calibration is locked.
+            // Restart the resistance stabilization interval when collection resumes.
+            lastResistanceValue = 0xFFFF;
+            return;
+        }
+
         if (resistance != lastResistanceValue) {
             qDebug() << "resistance changed";
             lastResistanceTime = QDateTime::currentDateTime();

@@ -612,6 +612,70 @@ void ErgTableTestSuite::test_resistanceCadenceBanding() {
 }
 
 
+
+TEST(ErgTableLockTest, LockedTableKeepsExistingCalibrationAndResistanceLookup) {
+    TestSettings testSettings("Roberto Viola", "QDomyos-Zwift ERG Lock Testing");
+    testSettings.activate();
+    const QString calibration = QStringLiteral("80|100|1;80|150|2;80|200|3");
+    testSettings.qsettings.setValue(QZSettings::ergDataPoints, calibration);
+    testSettings.qsettings.setValue(QZSettings::ergtable_lock, true);
+    testSettings.qsettings.sync();
+
+    ergTable erg;
+    const auto resistance = erg.resistanceFromPowerRequest(175, 80, 3);
+    EXPECT_EQ(2, resistance);
+    for (int i = 0; i < 20; ++i) {
+        erg.collectData(80, 300, 2, true);
+        erg.collectData(90, 350, 2, true);
+    }
+
+    ASSERT_EQ(3, erg.getConsolidatedData().size());
+    EXPECT_TRUE(erg.getWattageData().isEmpty());
+    EXPECT_DOUBLE_EQ(150.0, erg.estimateWattage(80, 2));
+    EXPECT_EQ(resistance, erg.resistanceFromPowerRequest(175, 80, 3));
+    EXPECT_TRUE(QSettings().value(QZSettings::ergDataPoints).toString() == calibration);
+
+    ergTable reloaded;
+    EXPECT_DOUBLE_EQ(150.0, reloaded.estimateWattage(80, 2));
+    EXPECT_EQ(3, reloaded.getConsolidatedData().size());
+
+    // Unlocking resumes learning on the same instance, without a restart.
+    testSettings.qsettings.setValue(QZSettings::ergtable_lock, false);
+    testSettings.qsettings.sync();
+    for (int i = 0; i < WattageStats::MIN_SAMPLES_REQUIRED - 1; ++i)
+        erg.collectData(80, 180, 2, true);
+    EXPECT_DOUBLE_EQ(150.0, erg.estimateWattage(80, 2));
+    erg.collectData(80, 180, 2, true);
+    EXPECT_DOUBLE_EQ(180.0, erg.estimateWattage(80, 2));
+    EXPECT_FALSE(QSettings().value(QZSettings::ergDataPoints).toString() == calibration);
+    ergTable learned;
+    EXPECT_DOUBLE_EQ(180.0, learned.estimateWattage(80, 2));
+    testSettings.qsettings.clear();
+}
+
+TEST(ErgTableLockTest, DefaultLearnsAndLockStopsNewPoints) {
+    TestSettings testSettings("Roberto Viola", "QDomyos-Zwift ERG Lock Default Testing");
+    testSettings.activate();
+    testSettings.qsettings.clear();
+    testSettings.qsettings.sync();
+    ergTable erg;
+
+    for (int i = 0; i < WattageStats::MIN_SAMPLES_REQUIRED; ++i)
+        erg.collectData(80, 120, 1, true);
+    EXPECT_DOUBLE_EQ(120.0, erg.estimateWattage(80, 1));
+    ASSERT_EQ(1, erg.getConsolidatedData().size());
+
+    testSettings.qsettings.setValue(QZSettings::ergtable_lock, true);
+    testSettings.qsettings.sync();
+    for (int i = 0; i < 20; ++i)
+        erg.collectData(90, 200, 1, true);
+
+    EXPECT_EQ(1, erg.getConsolidatedData().size());
+    EXPECT_EQ(1, erg.getWattageData().size());
+    EXPECT_TRUE(QSettings().value(QZSettings::ergDataPoints).toString() == QStringLiteral("80|120|1"));
+    testSettings.qsettings.clear();
+}
+
 // S01PRO telemetry from a 2026-11-24 workout (median at each RPM/level).
 #include "devices/pitpatbike/pitpaterg.h"
 
