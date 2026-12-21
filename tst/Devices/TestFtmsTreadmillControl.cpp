@@ -216,3 +216,60 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
 }
+
+class SwFtmsControlTestAccess {
+  public:
+    static void select(horizontreadmill &d, bool sw) { d.SW_TREADMILL = sw; }
+    static void feed(horizontreadmill &d, const QByteArray &v) {
+        d.ftmsCharacteristicChanged(QLowEnergyCharacteristic(), v);
+    }
+    static void speed(horizontreadmill &d, double v) { d.Speed = v; }
+    static int startRequest(horizontreadmill &d) { return d.requestStart; }
+    static int stopRequest(horizontreadmill &d) { return d.requestStop; }
+    static int pauseRequest(horizontreadmill &d) { return d.requestPause; }
+};
+
+TEST(SwFtmsControl, RunnaPauseThenFinishSupersedesPendingPauseAndStart) {
+    horizontreadmill device(false, false);
+    SwFtmsControlTestAccess::select(device, true);
+    CharacteristicWriteProcessor2AD9 processor(1, 0, &device, nullptr);
+    QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                     [&device](const QLowEnergyCharacteristic &, const QByteArray &v) {
+                         SwFtmsControlTestAccess::feed(device, v);
+                     });
+    device.start();
+    for (double speed : {1.0, 0.0}) {
+        SwFtmsControlTestAccess::speed(device, speed);
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0802"), reply), CP_OK);
+        EXPECT_EQ(SwFtmsControlTestAccess::stopRequest(device), 1);
+        EXPECT_EQ(SwFtmsControlTestAccess::pauseRequest(device), 1);
+        EXPECT_EQ(SwFtmsControlTestAccess::startRequest(device), -1);
+        reply.clear();
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(SwFtmsControlTestAccess::stopRequest(device), 1);
+        EXPECT_EQ(SwFtmsControlTestAccess::pauseRequest(device), -1);
+    }
+}
+
+TEST(SwFtmsControl, KeepsStartGuardAndIgnoresMalformedStopAndOtherModels) {
+    horizontreadmill device(false, false);
+    SwFtmsControlTestAccess::select(device, true);
+    SwFtmsControlTestAccess::speed(device, 1);
+    SwFtmsControlTestAccess::feed(device, QByteArray::fromHex("07"));
+    EXPECT_EQ(SwFtmsControlTestAccess::startRequest(device), -1);
+    for (const char *packet : {"", "08", "0800", "0803", "080100", "00"}) {
+        SwFtmsControlTestAccess::feed(device, QByteArray::fromHex(packet));
+        EXPECT_EQ(SwFtmsControlTestAccess::stopRequest(device), -1);
+    }
+    SwFtmsControlTestAccess::select(device, false);
+    for (const char *packet : {"0801", "0802"}) {
+        SwFtmsControlTestAccess::feed(device, QByteArray::fromHex(packet));
+        EXPECT_EQ(SwFtmsControlTestAccess::stopRequest(device), -1);
+    }
+    SwFtmsControlTestAccess::select(device, true);
+    SwFtmsControlTestAccess::speed(device, 0);
+    SwFtmsControlTestAccess::feed(device, QByteArray::fromHex("07"));
+    EXPECT_EQ(SwFtmsControlTestAccess::startRequest(device), 1);
+}
