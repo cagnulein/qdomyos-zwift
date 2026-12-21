@@ -536,6 +536,21 @@ jobs:
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
+      - name: Verify virtual FTMS treadmill control regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/virtual-ftms-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsTreadmillControlTest.*:YpooTreadmillTest.*'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/virtual-ftms-stop.xml").getroot()
+          for name in ("FtmsTreadmillControlTest", "YpooTreadmillTest"):
+              cases = [case for suite in root.findall("testsuite") if suite.get("name") == name
+                       for case in suite.findall("testcase")]
+              assert cases, f"No tests executed for {name}"
+              assert all(case.get("status") == "run" and case.get("result") == "completed"
+                         and case.find("failure") is None for case in cases), name
+          PY
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
