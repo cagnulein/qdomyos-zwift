@@ -244,7 +244,12 @@ bool trxappgateusbbike::decodeTrinfitS500i(const QByteArray &packet, quint8 &cad
     if (checksum != quint8(packet.at(18)))
         return false;
     cadence = quint8(packet.at(9));
-    heart = quint8(packet.at(17));
+    // TRINFIT reports HR as decimal hundreds and remainder in two binary bytes.
+    // The device capture crosses 99 -> 100 -> 101 with bytes 00 63 -> 01 00 -> 01 01.
+    const int remainder = quint8(packet.at(17));
+    const int decodedHeart = 100 * quint8(packet.at(16)) + remainder;
+    // Keep cadence usable if the HR field is malformed; zero denotes missing HR.
+    heart = remainder < 100 && decodedHeart <= 255 ? static_cast<quint8>(decodedHeart) : 0;
     return true;
 }
 
