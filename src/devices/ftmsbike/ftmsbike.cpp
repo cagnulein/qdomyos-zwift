@@ -663,6 +663,10 @@ resistance_t ftmsbike::resistanceFromPowerRequest(uint16_t power) {
     return _ergTable.resistanceFromPowerRequest(power, Cadence.value(), max_resistance);
 }
 
+bool ftmsbike::isMerachS29C(const QString &deviceName) {
+    return deviceName.startsWith(QStringLiteral("MRK-S29C-"), Qt::CaseInsensitive);
+}
+
 bool ftmsbike::uses16BitResistanceForDevice(const QString &deviceName) {
     // Apply the Matrix R30 XR FTMS control and 16-bit resistance workaround
     // to all MX-RB devices, regardless of their Bluetooth name suffix.
@@ -922,7 +926,7 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
         
         if(JFBK5_0 || DIRETO_XR || YPBM || FIT_BK || ZIPRO_RAVE || SPEEDRACEX || MRK_S28 || USDC_D700 || FS_YK || TUNTURI_E50_168 || VIFHTR ||
            INCONDI_S150I || FS_SB_RCR || HS_5000L || DRUMFIT ||
-           uses16BitResistanceForDevice(bluetoothDevice.name()) ||
+           uses16BitResistanceForDevice(bluetoothDevice.name()) || isMerachS29C(bluetoothDevice.name()) ||
            (settings.value(QZSettings::force_resistance_instead_inclination,
                            QZSettings::default_force_resistance_instead_inclination).toBool() &&
             settings.value(QZSettings::resistance_compatibility,
@@ -3343,6 +3347,9 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith("MRK-S26C-")) {
             qDebug() << QStringLiteral("MRK-S26C found");
             MRK_S26C = true;
+        } else if (isMerachS29C(device.name())) {
+            qDebug() << QStringLiteral("MRK-S29C found");
+            resistance_lvl_mode = true;
         } else if(device.name().toUpper().startsWith("MRK-S28-")) {
             qDebug() << QStringLiteral("MRK-S28 found");
             MRK_S28 = true;
