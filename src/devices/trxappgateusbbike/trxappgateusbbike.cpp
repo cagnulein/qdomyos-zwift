@@ -243,7 +243,11 @@ bool trxappgateusbbike::decodeTrinfitS500i(const QByteArray &packet, quint8 &cad
         checksum += quint8(packet.at(i));
     if (checksum != quint8(packet.at(18)))
         return false;
-    cadence = quint8(packet.at(9));
+    // Like HR, cadence uses decimal hundreds and a binary remainder.
+    // Captured at 100 rpm: bytes 8/9 are 01 00, not a stopped bike.
+    const int cadenceRemainder = quint8(packet.at(9));
+    const int decodedCadence = 100 * quint8(packet.at(8)) + cadenceRemainder;
+    cadence = cadenceRemainder < 100 && decodedCadence <= 255 ? static_cast<quint8>(decodedCadence) : 0;
     // TRINFIT reports HR as decimal hundreds and remainder in two binary bytes.
     // The device capture crosses 99 -> 100 -> 101 with bytes 00 63 -> 01 00 -> 01 01.
     const int remainder = quint8(packet.at(17));
