@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconhecido como bicicleta</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconhecido como passadeira</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconhecido como elíptica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconhecido como máquina de remo</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconhecido como máquina de escadas</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconhecido como corda de saltar</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Todos os outros dispositivos Bluetooth encontrados</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5048,8 +5079,8 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
         <translation>Compartilhar arquivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear blocos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar blocos</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5062,6 +5093,10 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
     <message>
         <source>Enable auto resistance</source>
         <translation>Ativar resistência automática</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Mais opções</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5288,6 +5323,14 @@ Permitir que o QZ altere esse valor?
     <message>
         <source>Black screen</source>
         <translation>Tela preta</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Compilação %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Compilação %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9208,7 +9251,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo simulado</translation>
+        <translation type="vanished">Dispositivo simulado</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9661,6 +9704,30 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas definições das mudanças. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensação do desvio ERG do medidor de potência externo</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Para bicicletas com ERG nativo e um medidor de potência externo, compensa a diferença entre as leituras do treinador e do medidor de potência. Os filtros de watts de subida e descida limitam a correção em cada direção. Desativado por predefinição (compensação anterior).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opções da bicicleta Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC na resistência mínima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC na resistência máxima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10501,6 +10568,26 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Um bloco-botão que cobre o QZ com uma camada preta durante o treino, para telas OLED. Mantenha pressionado em qualquer lugar por 1.5 segundos para removê-la; ela também desaparece com Parar e no fim de um programa de treino.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocidade Pré-definida 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocidade Pré-definida 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocidade Pré-definida 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocidade Pré-definida 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocidade Pré-definida 10</translation>
     </message>
 </context>
 <context>

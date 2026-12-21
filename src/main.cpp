@@ -33,6 +33,11 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QList>
+
+// Android support logs must remain available even in optimized native builds.
+#if defined(Q_OS_ANDROID) && defined(QT_NO_DEBUG_OUTPUT)
+#error "QZ Android builds must keep qDebug output enabled"
+#endif
 #ifdef CHARTJS
 #include <QtWebView/QtWebView>
 #endif

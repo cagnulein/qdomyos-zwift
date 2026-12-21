@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>rozpoznano jako rower</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>rozpoznano jako bieżnię</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>rozpoznano jako orbitrek</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>rozpoznano jako ergometr wioślarski</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>rozpoznano jako stepper</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>rozpoznano jako skakankę</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Wszystkie pozostałe znalezione urządzenia Bluetooth</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -4938,8 +4969,8 @@ Nie: QZ pozostawi je jako bieżnię i nie zapyta ponownie (ergometr wioślarski 
         <translation>Udostępnij plik FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Odblokuj kafelki</translation>
+        <source>Edit tiles</source>
+        <translation>Edytuj kafelki</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4952,6 +4983,10 @@ Nie: QZ pozostawi je jako bieżnię i nie zapyta ponownie (ergometr wioślarski 
     <message>
         <source>Enable auto resistance</source>
         <translation>Włącz automatyczny opór</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Więcej opcji</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5280,6 +5315,14 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>Black screen</source>
         <translation>Czarny ekran</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Kompilacja %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Kompilacja %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8627,7 +8670,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Symulowane urządzenie</translation>
+        <translation type="vanished">Symulowane urządzenie</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9638,6 +9681,30 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Wybierz czujnik prędkości Bluetooth CSC zamontowany na kole. Obwód koła jest pobierany z ustawień przełożeń. Moc w watach jest wartością szacunkową, którą należy zweryfikować na trenażerze.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Kompensacja odchylenia ERG zewnętrznego miernika mocy</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>W rowerach z natywnym trybem ERG i zewnętrznym miernikiem mocy kompensuje różnicę między odczytami trenażera i miernika mocy. Filtry zwiększania i zmniejszania mocy ograniczają korektę w każdym kierunku. Domyślnie wyłączone (poprzednia metoda kompensacji).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opcje roweru Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC przy minimalnym oporze:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC przy maksymalnym oporze:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10461,6 +10528,26 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Kafelek-przycisk, który podczas treningu zakrywa QZ czarną warstwą, do ekranów OLED. Przytrzymaj w dowolnym miejscu przez 1.5 sekundy, aby ją usunąć; znika też po naciśnięciu Stop i na końcu programu treningowego.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Zaprogramowana prędkość 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Zaprogramowana prędkość 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Zaprogramowana prędkość 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Zaprogramowana prędkość 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Zaprogramowana prędkość 10</translation>
     </message>
 </context>
 <context>

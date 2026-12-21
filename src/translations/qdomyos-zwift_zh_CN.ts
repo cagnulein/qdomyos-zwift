@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>识别为自行车</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>识别为跑步机</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>识别为椭圆机</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>识别为划船机</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>识别为登山机</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>识别为跳绳</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>找到的所有其他蓝牙设备</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5052,8 +5083,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>分享 FIT 文件</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>解锁卡片</translation>
+        <source>Edit tiles</source>
+        <translation>编辑卡片</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5066,6 +5097,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>启用自动阻力</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>更多选项</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5292,6 +5327,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>黑屏</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>构建版本 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>构建版本 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9168,7 +9211,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>模拟设备</translation>
+        <translation type="vanished">模拟设备</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9693,6 +9736,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>选择安装在车轮上的 Bluetooth CSC 速度传感器。车轮周长取自齿轮设置。功率（瓦）为估算值，应在骑行台上验证。</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>外部功率计 ERG 偏差补偿</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>对于支持原生 ERG 模式并配有外部功率计的自行车，补偿骑行台与功率计读数之间的差异。功率上调和下调瓦数滤波器分别限制各方向的修正量。默认关闭（旧版补偿方式）。</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 自行车选项</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>最小阻力时的 ADC：</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>最大阻力时的 ADC：</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10529,6 +10596,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>按钮卡片：训练时用黑色图层覆盖 QZ，适用于 OLED 屏幕。在任意位置长按 1.5 秒即可移除；按“停止”或训练计划结束时也会消失。</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>预设速度 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>预设速度 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>预设速度 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>预设速度 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>预设速度 10</translation>
     </message>
 </context>
 <context>

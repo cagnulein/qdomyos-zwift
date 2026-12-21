@@ -139,6 +139,7 @@ class ftmsbike : public bike {
     bool applyGearModifier() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
+    void forgetAppCommand() override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
     double maxGears() override;
     double minGears() override;
@@ -163,6 +164,12 @@ class ftmsbike : public bike {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    friend class FtmsBikeSimulationReplayTestAccess;
+    enum class StandaloneInclinationAction { None, NewRequest, GearChange };
+    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
+                                                               bool replayAllowed, double &grade);
+    QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
+    QByteArray simulationFrameWithGears(const QByteArray &frame);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
@@ -175,7 +182,10 @@ class ftmsbike : public bike {
         bool write_without_response = false;
     };
 
-    bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
+    // Hardware boundary: tests exercise update and control routing with no radio.
+    virtual QLowEnergyController::ControllerState trainerControllerState() const;
+    virtual bool trainerControlPointAvailable() const;
+    virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void writeCharacteristicZwiftPlay(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);

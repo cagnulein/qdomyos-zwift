@@ -45,6 +45,7 @@ SOURCES += \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
+        ToolTests/profilesettingsdecrypttests.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \
         ToolTests/zwiftworkouttestsuite.cpp \
         ToolTests/workoutimporttestsuite.cpp \
@@ -62,11 +63,13 @@ SOURCES += \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestFtmsBikeResistance.cpp \
         Devices/TestBkoolBikeCadence.cpp \
+        Devices/TestMyxBikeSensor.cpp \
         Devices/TestYpooM5Control.cpp \
         Devices/TestYpooTreadmill.cpp \
         Devices/TestYpooM5Distance.cpp \
         Devices/TestFtmsTreadmillControl.cpp \
         Devices/TestParagonXTelemetry.cpp \
+        Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
         Devices/TestTreadmillHeartRate.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
@@ -98,6 +101,7 @@ SOURCES += \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
+        Devices/TestTargetZoneStart.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

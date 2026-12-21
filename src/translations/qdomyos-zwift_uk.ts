@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>розпізнано як велотренажер</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>розпізнано як бігову доріжку</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>розпізнано як орбітрек</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>розпізнано як гребний тренажер</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>розпізнано як степер</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>розпізнано як скакалку</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Усі інші знайдені пристрої Bluetooth</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5040,8 +5071,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Поділитися файлом FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Відкріпити плитки</translation>
+        <source>Edit tiles</source>
+        <translation>Змінити плитки</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5054,6 +5085,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>Увімкнути автоопір</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Інші параметри</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5280,6 +5315,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>Чорний екран</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Збірка %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Збірка %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9188,7 +9231,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Фіктивний пристрій</translation>
+        <translation type="vanished">Фіктивний пристрій</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9641,6 +9684,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Виберіть датчик швидкості Bluetooth CSC, встановлений на колесі. Довжина кола колеса береться з налаштувань передач. Потужність у ватах є оцінкою, яку слід перевірити на велотренажері.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Компенсація відхилення ERG за зовнішнім вимірювачем потужності</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Для велотренажерів із вбудованим режимом ERG та зовнішнім вимірювачем потужності компенсує різницю між показниками тренажера й вимірювача потужності. Фільтри збільшення та зменшення потужності у ватах обмежують корекцію в кожному напрямку. Типово вимкнено (попередній спосіб компенсації).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Параметри велотренажера Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>АЦП за мінімального опору:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>АЦП за максимального опору:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10465,6 +10532,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Плитка-кнопка: під час тренування закриває QZ чорним шаром, для екранів OLED. Щоб прибрати шар, натисніть будь-де й утримуйте 1.5 секунди; він зникає і кнопкою «Стоп», і наприкінці програми тренування.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Пресет швидкості 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Пресет швидкості 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Пресет швидкості 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Пресет швидкості 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Пресет швидкості 10</translation>
     </message>
 </context>
 <context>

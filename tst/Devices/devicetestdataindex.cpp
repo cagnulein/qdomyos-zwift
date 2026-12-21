@@ -1822,6 +1822,13 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("PHANTOM+", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
 
+    // MYX bike sensor (Cycling Power, XOR-masked): the sensor names itself "BKSNSR<serial>"
+    RegisterNewDeviceTestData(DeviceIndex::MyxBikeSensor)
+        ->expectDevice<stagesbike>()
+        ->acceptDeviceName("BKSNSR", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("BKSNS", DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith(noSettingsNeeded);
+
 
     // Wahoo KICKR CORE
     RegisterNewDeviceTestData(DeviceIndex::WahooKickrSnapBike_KICKRCORE)

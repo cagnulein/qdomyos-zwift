@@ -3500,11 +3500,11 @@ void homeform::toggleFloatingMetrics() {
 
 void homeform::updateFloatingMetrics() {
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    QList<QPair<QString, QString>> metrics;
+    QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
         if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
-            metrics.append(qMakePair(tile->name(), tile->value()));
+            metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
 #endif
@@ -6807,12 +6807,37 @@ bool homeform::handleKeyboardShortcut(const QString &sequence) {
 
  
 
+// T.Zone +/-: the watts the 1% FTP step starts from (bike::targetZoneStartPower), 0 when there is nothing to
+// start from. The program row sets the power with the same check as
+// trainprogram::adjustPowerOffsetForTrainingProgram. With an app in ERG the last requested power is what QZ keeps
+// on the bike: the app sends its target only when it changes, and virtualbike::bikeProvider re-sends the last
+// requested power with the same check (virtualbike::resendLastTargetPower), also after Pause/Start or a power
+// zone preset. appErgMode is zwift_erg as it was before this press, as an applied T.Zone press sets it to true.
+// Whether the tile holds a target: bike::targetZoneTileHoldsTarget, and no running program (bike::trainingProgramRuns,
+// the same rule as the T.Power(W) loop in updateTargetPowerOverride).
+static int32_t targetZoneBasePower(bike *dev, bool overridePower, trainprogram *program, double ftp,
+                                   bool appErgMode) {
+    const bool programRuns = program && bike::trainingProgramRuns(program->isStarted(), !program->rows.isEmpty());
+    const bool programPower = programRuns && program->currentRow().power != -1;
+    virtualbike *virtualBike = dev->VirtualBike();
+    const qint64 lastAppFrame = virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0;
+    const bool appActive = lastAppFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastAppFrame + 2000;
+    const bool appErg = lastAppFrame > 0 && appErgMode;
+    const bool ownErg = dev->ergModeSupportedAvailableBySoftware();
+    const bool tileHolds = bike::targetZoneTileHoldsTarget(overridePower, ownErg, appActive);
+    return bike::targetZoneStartPower(tileHolds, programRuns, programPower, appErg,
+                                      dev->lastRequestedPower().value(), dev->wattsMetric().average5s(), ftp);
+}
+
 void homeform::Plus(const QString &name) {
     QSettings settings;
 
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     qDebug() << QStringLiteral("Plus") << name;
-    if (name.contains(QStringLiteral("target_power")) || name.contains(QStringLiteral("target_zone"))) {
+    // what the app was sending before this press, for the T.Zone start below
+    const bool appErgMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
+    // T.Zone sets it below, only when the press is applied
+    if (name.contains(QStringLiteral("target_power"))) {
         settings.setValue(QZSettings::zwift_erg, true);
     } else if (name.contains(QStringLiteral("resistance")) || name.contains(QStringLiteral("inclination"))) {
         settings.setValue(QZSettings::zwift_erg, false);
@@ -6915,7 +6940,9 @@ void homeform::Plus(const QString &name) {
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
                 double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() + step;
-                ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
+                if (!proform || !proform->setManual105CstInclination(perc))
+                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
@@ -7085,10 +7112,26 @@ void homeform::Plus(const QString &name) {
         double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
         if (currentFtp > 0 && bluetoothManager->device() && 
             bluetoothManager->device()->deviceType() == BIKE) {
-            double currentTargetPower = ((bike *)bluetoothManager->device())->lastRequestedPower().value();
-            double powerIncrement = currentFtp * 0.01; // 1% of FTP
-            double newTargetPower = currentTargetPower + powerIncrement;
+            // 1% of FTP in whole watts, as the training program offset below is in whole watts
+            const int32_t powerIncrement = qMax(1, qRound(currentFtp * 0.01));
+            const int32_t currentTargetPower =
+                targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
+                                    appErgMode);
+            if (currentTargetPower <= 0) {
+                // no target and almost no power ridden: the tile would hold almost no load
+                qDebug() << "Target zone plus ignored: no target and under 10% of FTP ridden";
+                return;
+            }
+            const int32_t newTargetPower = currentTargetPower + powerIncrement;
+            // as T.Power(W): the tile loop in update() keeps the target over the app's commands, and a running
+            // training program keeps the change, which it would otherwise replace at its next tick
+            settings.setValue(QZSettings::zwift_erg, true);
+            m_overridePower = true;
             ((bike *)bluetoothManager->device())->changePower(newTargetPower);
+            if (trainProgram) {
+                trainProgram->adjustPowerOffsetForTrainingProgram(powerIncrement);
+            }
+            updateTargetPowerOverride((bike *)bluetoothManager->device());
             qDebug() << "Target power increased by" << powerIncrement << "W (1% of FTP) from" << currentTargetPower << "to" << newTargetPower;
         }
     } else {
@@ -7132,7 +7175,10 @@ void homeform::Minus(const QString &name) {
     QSettings settings;
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     qDebug() << QStringLiteral("Minus") << name;
-    if (name.contains(QStringLiteral("target_power")) || name.contains(QStringLiteral("target_zone"))) {
+    // what the app was sending before this press, for the T.Zone start below
+    const bool appErgMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
+    // T.Zone sets it below, only when the press is applied
+    if (name.contains(QStringLiteral("target_power"))) {
         settings.setValue(QZSettings::zwift_erg, true);
     } else if (name.contains(QStringLiteral("resistance")) || name.contains(QStringLiteral("inclination"))) {
         settings.setValue(QZSettings::zwift_erg, false);
@@ -7237,7 +7283,9 @@ void homeform::Minus(const QString &name) {
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
                 double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() - step;
-                ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
+                if (!proform || !proform->setManual105CstInclination(perc))
+                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
@@ -7409,11 +7457,21 @@ void homeform::Minus(const QString &name) {
         double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
         if (currentFtp > 0 && bluetoothManager->device() && 
             bluetoothManager->device()->deviceType() == BIKE) {
-            double currentTargetPower = ((bike *)bluetoothManager->device())->lastRequestedPower().value();
-            double powerDecrement = currentFtp * 0.01; // 1% of FTP
-            double newTargetPower = currentTargetPower - powerDecrement;
-            if (newTargetPower < 0) newTargetPower = 0; // Prevent negative power
+            // 1% of FTP in whole watts, as the training program offset below is in whole watts
+            const int32_t powerDecrement = qMax(1, qRound(currentFtp * 0.01));
+            const int32_t currentTargetPower =
+                targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
+                                    appErgMode);
+            // as T.Power(W): not below 1 W, so the tile loop in update() (target > 0) keeps running
+            const int32_t newTargetPower = currentTargetPower > 0 ? qMax(1, currentTargetPower - powerDecrement) : 0;
+            if (newTargetPower == currentTargetPower) return;
+            settings.setValue(QZSettings::zwift_erg, true);
+            m_overridePower = true;
             ((bike *)bluetoothManager->device())->changePower(newTargetPower);
+            if (trainProgram) {
+                trainProgram->adjustPowerOffsetForTrainingProgram(-powerDecrement);
+            }
+            updateTargetPowerOverride((bike *)bluetoothManager->device());
             qDebug() << "Target power decreased by" << powerDecrement << "W (1% of FTP) from" << currentTargetPower << "to" << newTargetPower;
         }
     } else {
@@ -7434,8 +7492,13 @@ void homeform::setTargetPowerReleaseVisible(bool value) {
 
 bool homeform::updateTargetPowerOverride(bike *device) {
     // the condition of the T.Power(W) loop in update(); also called right after +/- on the tile, so the app's
-    // resistance is held from the first press and not only from the next update() tick
-    const bool loop = (!trainProgram || !trainProgram->isStarted()) && !device->ergModeSupportedAvailableBySoftware() &&
+    // resistance is held from the first press and not only from the next update() tick.
+    // A program without rows is no program (bike::trainingProgramRuns): Start after Pause or Stop marks even the
+    // empty one as started (restart() and bikeStarted -> onTapeStarted()), and the loop would stay off until QZ is
+    // restarted.
+    const bool programRunning =
+        trainProgram && bike::trainingProgramRuns(trainProgram->isStarted(), !trainProgram->rows.isEmpty());
+    const bool loop = !programRunning && !device->ergModeSupportedAvailableBySoftware() &&
                       device->lastRequestedPower().value() > 0 && m_overridePower;
     device->setTargetPowerOverrideActive(loop);
     setTargetPowerReleaseVisible(device->targetPowerReleaseAvailable());
@@ -13900,7 +13963,15 @@ void homeform::loadSettings(const QUrl &filename) {
                 } else {
                     SimpleCrypt crypt;
                     crypt.setKey(cryptoKeySettingsProfiles());
-                    settings.setValue(s, crypt.decryptToString(settings2Load.value(s).toString()));
+                    const QString value = crypt.decryptToString(settings2Load.value(s).toString());
+                    // A file encrypted with another key (another installation) does not decrypt: SimpleCrypt
+                    // returns an empty string, which would replace the current value (an empty peloton_password
+                    // opens the Peloton authentication question at the start). Keep the current value instead
+                    if (crypt.lastError() == SimpleCrypt::ErrorNoError) {
+                        settings.setValue(s, value);
+                    } else {
+                        qDebug() << "homeform::loadSettings" << s << "not decrypted, current value kept";
+                    }
                 }
             }
         }

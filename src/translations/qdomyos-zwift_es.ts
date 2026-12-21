@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconocido como bicicleta</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconocido como cinta de correr</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconocido como elíptica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconocido como máquina de remo</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconocido como máquina de escaleras</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconocido como cuerda de saltar</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Todos los demás dispositivos Bluetooth encontrados</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5048,8 +5079,8 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
         <translation>Compartir archivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear mosaicos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar mosaicos</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5062,6 +5093,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
     <message>
         <source>Enable auto resistance</source>
         <translation>Activar resistencia automática</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5288,6 +5323,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>Pantalla negra</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Versión %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Versión %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9212,7 +9255,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo falso</translation>
+        <translation type="vanished">Dispositivo falso</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9665,6 +9708,30 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Selecciona el sensor de velocidad Bluetooth CSC montado en la rueda. La circunferencia de la rueda se toma de los ajustes de marchas. La potencia en vatios es una estimación que debe verificarse en el rodillo.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensación de diferencia ERG del potenciómetro externo</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Para bicicletas con ERG nativo y un potenciómetro externo, compensa la diferencia entre las lecturas del rodillo y del potenciómetro. Los filtros de vatios de subida y bajada limitan la corrección en cada dirección. Desactivado por defecto (compensación anterior).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opciones de bicicleta Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC con resistencia mínima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC con resistencia máxima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10505,6 +10572,26 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Un mosaico de botón que cubre QZ con una capa negra durante el entrenamiento, para pantallas OLED. Mantén pulsado en cualquier lugar durante 1.5 segundos para quitarla; también desaparece con Detener y al terminar un programa de entrenamiento.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocidad predefinida 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocidad predefinida 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocidad predefinida 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocidad predefinida 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocidad predefinida 10</translation>
     </message>
 </context>
 <context>

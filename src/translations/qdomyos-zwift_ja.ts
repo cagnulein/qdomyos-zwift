@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>バイクとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>トレッドミルとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>エリプティカルとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>ローイングマシンとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>ステアクライマーとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>縄跳びとして認識</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>検出されたその他すべてのBluetoothデバイス</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5048,8 +5079,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>FITファイルを共有</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>タイルのロックを解除</translation>
+        <source>Edit tiles</source>
+        <translation>タイルを編集</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5062,6 +5093,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>自動負荷調整を有効にする</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>その他のオプション</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5288,6 +5323,14 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Black screen</source>
         <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>ビルド %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>ビルド %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9244,7 +9287,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>仮想デバイス（バイク）のシミュレート</translation>
+        <translation type="vanished">仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9697,6 +9740,30 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>車輪に取り付けた Bluetooth CSC 速度センサーを選択してください。車輪の周長はギア設定から取得します。出力（ワット）は推定値であり、トレーナーで確認する必要があります。</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>外部パワーメーターのERG偏差補正</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>ネイティブERGと外部パワーメーターを搭載したバイクで、トレーナーとパワーメーターの測定値の差を補正します。上昇・下降ワットフィルターは各方向の補正量を制限します。デフォルトはオフ（従来の補正）です。</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USBバイク設定</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>最小抵抗時のADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>最大抵抗時のADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10533,6 +10600,26 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>ワークアウト中にQZを黒いレイヤーで覆うボタンタイルです（OLED画面向け）。どこでも1.5秒間長押しすると解除されます。ストップを押したときや、トレーニングプログラムの終了時にも消えます。</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>プリセット速度 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>プリセット速度 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>プリセット速度 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>プリセット速度 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>プリセット速度 10</translation>
     </message>
 </context>
 <context>

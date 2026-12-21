@@ -3,6 +3,7 @@
 #include "devices/fitshowrower/fitshowrower.h"
 #include "devices/m3ibike/m3ibike.h"
 #include "devices/sportsplusbike/sportsplusbike.h"
+#include "devices/stagesbike/stagesbike.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 #include "devices/yesoulbike/yesoulbike.h"
 #include "qzsettings.h"
@@ -129,7 +130,10 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
                            .match(name)
                            .hasMatch();
     isRI009R = upperName.contains(QStringLiteral("RI009R"));
-    isTrxAppGateUsbBikeTC = upperName.startsWith(QStringLiteral("TC")) && name.length() == 5;
+    isTrxAppGateUsbBikeTC =
+        !(name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0 &&
+          settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool()) &&
+        upperName.startsWith(QStringLiteral("TC")) && name.length() == 5;
     for (int idx = 2; isTrxAppGateUsbBikeTC && idx < name.length(); ++idx) {
         if (!name.at(idx).isDigit())
             isTrxAppGateUsbBikeTC = false;
@@ -168,6 +172,13 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
          }},
         {QString(), UNKNOWN, [](const Context &c) {
              return c.speed_sensor_as_bike;
+         }},
+        {QStringLiteral("trxappgateusbrower"), ROWING, [](const Context &c) {
+             return c.name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0 &&
+                    c.settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool() &&
+                    c.ftms_bike.contains(QZSettings::default_ftms_bike) &&
+                    c.ftms_rower.contains(QZSettings::default_ftms_rower) &&
+                    !c.hasService(QBluetoothUuid((quint16)0x1826));
          }},
         {QStringLiteral("m3ibike"), BIKE, [](const Context &c) {
              return c.name.startsWith(QStringLiteral("M3")) && m3ibike::isCorrectUnit(c.info);
@@ -784,7 +795,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      ((c.upperName.startsWith("KU")) && c.name.length() == 2) ||
                      (c.upperName.startsWith("ELITETRAINER")) || (c.upperName.startsWith("MISURO B+")) ||
                      (c.upperName.startsWith("TOUR 600")) || (c.upperName.startsWith("SMART+ #")) ||
-                     (c.upperName.startsWith("PHANTOM+ #")) ||
+                     (c.upperName.startsWith("PHANTOM+ #")) || stagesbike::isMyxSensorName(c.name) ||
                      (c.upperName.startsWith(QStringLiteral("QD")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("RM")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("DR")) && c.name.length() == 2) ||
@@ -1143,3 +1154,4 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
     };
     return registry;
 }
+

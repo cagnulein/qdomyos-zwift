@@ -57,6 +57,7 @@
 - If QZ's live power itself alternates between a very low reading and the plausible console value, preserve the raw incoming readings in the log before treating the receiving app as the source of the error. If QZ is stable but the receiving app differs, inspect the virtual power stream and pairing roles instead.
 
 - For a resistance jump when a workout first loads, capture the first target request, actual watts and cadence immediately before and after the jump, then repeat with a comfortable steady cadence already established before starting the same workout. Keep the existing ERG settings unchanged for that comparison.
+- When a calibration-based resistance lookup may depend on physical incline, disconnect the external ERG controller and use the machine's normal manual workout at a comfortable fixed resistance and approximately steady cadence. Compare settled measured watts at zero incline, a small supported nonzero incline, and zero again, without changing gain, calibration or resistance. Confirm actual resistance and cadence at each level, and record both console and QZ power. Do not extrapolate a flat calibration to other inclines without evidence.
 
 ### Why it matters
 
@@ -64,6 +65,7 @@
 - In a USB ergometer investigation, QZ-only and MyWhoosh-controlled captures exposed a discrepancy that was initially attributed to outbound power but was subsequently traced to intermittent low power values coming from the machine. This illustrates why synchronized readings and paired A/B logs are more informative than changing ERG filters first.
 - Averaging can conceal brief invalid readings without establishing their source; retain the original capture and avoid treating an unconfirmed filter adjustment as a resolved fix.
 - In a reviewed MyWhoosh startup log, actual watts were below the requested target at low cadence and QZ increased resistance; when cadence and watts increased above target it reduced resistance. This establishes target-feedback behavior in that capture; the steady-cadence retest remained pending.
+- In a reviewed NordicTrack X24 test at zero physical incline, the rider confirmed that ERG reached the requested moderate power, maintained it with occasional small discrete resistance corrections and decreased smoothly when the target fell. The support analysis reported an average close to target after settling. Compare actual power and correction frequency, not just the presence of alternating resistance levels. The faster calibration path was limited to zero incline; whether the same resistance and cadence produce different measured watts at other inclines remained open.
 
 ## ERG target cannot be reached even at the highest resistance
 
@@ -78,6 +80,7 @@
 - Provide two separately labeled short QZ debug logs: a **free ride** with a few safe, manually selected resistance levels and steady cadence, followed by a **modest target-power workout** without clearing the calibration in between. Note resistance, cadence, and watts at each step, plus the QZ settings controlling the allowed resistance range.
 - If QZ power drops to zero or shows implausible spikes at low resistance, record which level and cadence produce those readings. Keep the raw log rather than relying on the filtered Power tile.
 - Compare the console-only physical effort with QZ commanding a similar resistance. A photo of the console showing resistance, cadence, and watts is helpful only if the machine can display those values while not connected to QZ.
+- On an incline-capable bike, also record the physical and reported incline immediately before the failing ERG transition. If support is testing a calibration-based adjustment that requires level incline, compare the same modest workout at the supported level condition while preserving cadence, calibration and native workout state. A reviewed experimental build failed to reach its target at +1% incline, where its faster calibration path was not enabled; the requested 0% retest was still pending.
 
 ### Why it matters
 

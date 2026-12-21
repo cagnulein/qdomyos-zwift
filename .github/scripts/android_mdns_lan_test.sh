@@ -19,6 +19,10 @@ mkdir -p "$WORK/classes" "$WORK/dex"
 cleanup() {
   local rc=$?
   set +e
+  # QZ stores its debug log outside the private settings directory.
+  timeout 20 adb -s "$SERVER" shell "find /sdcard/Android/data/$PKG/files /sdcard/Documents/QZ -maxdepth 1 -name 'debug-*.log' -type f -exec cat {} \\;" > "$WORK/qz-debug.txt" 2>&1
+  timeout 10 adb -s "$SERVER" shell "run-as $PKG cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'" > "$WORK/qz-settings.txt" 2>&1
+  timeout 10 adb -s "$SERVER" shell dumpsys activity activities > "$WORK/qz-activity.txt" 2>&1
   for serial in "$SERVER" "$CLIENT"; do
     timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-logcat.txt" 2>&1
     timeout 10 adb -s "$serial" shell ip addr > "$WORK/$serial-addresses.txt" 2>&1
@@ -30,6 +34,7 @@ cleanup() {
 }
 trap cleanup EXIT
 test -f "$APK"
+python3 .github/scripts/test_android_lan_beacon_loss.py
 "$SDK/emulator/emulator" -version 2>&1 | tee "$WORK/emulator-version.txt"
 # Fail explicitly on an old emulator instead of treating isolated networking as a QZ regression.
 python3 - "$WORK/emulator-version.txt" <<'PY'
@@ -92,6 +97,57 @@ boot() {
   done
   echo "Boot failed: $1"; cat "$WORK/$role-emulator.txt"; adb devices -l; return 1
 }
+# Require the Android framework and package manager to remain available across
+# several checks; sys.boot_completed alone can be left set during a restart.
+wait_package_manager() {
+  local serial="$1" deadline=$((SECONDS + 180)) stable=0 previous_pid="" pid boot service
+  while (( SECONDS < deadline )); do
+    boot=$(timeout 5 adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+    service=$(timeout 5 adb -s "$serial" shell service check package 2>/dev/null | tr -d '\r' || true)
+    pid=$(timeout 5 adb -s "$serial" shell pidof system_server 2>/dev/null | tr -d '\r' || true)
+    if [[ "$boot" == 1 && "$service" == "Service package: found" && -n "$pid" ]]; then
+      if [[ "$pid" == "$previous_pid" ]]; then
+        stable=$((stable + 1))
+      else
+        stable=1
+      fi
+      previous_pid="$pid"
+      if (( stable >= 3 )); then
+        echo "$serial: package manager stable (system_server $pid)"
+        return 0
+      fi
+    else
+      stable=0
+      previous_pid=""
+    fi
+    sleep 5
+  done
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: package manager not stable on $serial"
+  return 1
+}
+install_apk() {
+  local serial="$1" apk="$2" attempt rc output="$WORK/$1-install.txt"
+  for attempt in 1 2 3; do
+    wait_package_manager "$serial" || return 1
+    if timeout 120 adb -s "$serial" install -g --no-streaming "$apk" > "$output" 2>&1; then
+      cat "$output"
+      return 0
+    else
+      rc=$?
+    fi
+    cat "$output"
+    # Retry only failures consistent with an unavailable Android framework.
+    if ! grep -Fq "Can't find service: package" "$output" &&
+       ! grep -Fq "device offline" "$output" &&
+       ! grep -Fq "device not found" "$output" &&
+       (( rc != 124 )); then
+      return "$rc"
+    fi
+    echo "INFRASTRUCTURE: install unavailable on $serial (attempt $attempt/3, exit $rc)"
+  done
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: install did not recover on $serial"
+  return 1
+}
 wifi_ip() {
   adb -s "$1" shell ip -4 addr show wlan0 | tr -d '\r' | awk '$1=="inet" {split($2,a,"/");print a[1];exit}'
 }
@@ -105,9 +161,11 @@ wait_wifi() {
   echo "Wi-Fi IPv4 unavailable on $1" >&2; return 1
 }
 launch server 5554
-launch client 5556
 boot "$SERVER" server
+wait_package_manager "$SERVER"
+launch client 5556
 boot "$CLIENT" client
+wait_package_manager "$CLIENT"
 for serial in "$SERVER" "$CLIENT"; do
   # The API 31 image can prefer its isolated cellular NIC (10.0.2.15)
   # even after Wi-Fi DHCP succeeds. Model a Wi-Fi-only LAN on both peers.
@@ -149,8 +207,8 @@ wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial
 # Check that the virtual LAN itself is working before attributing failures to QZ.
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
 # Preflight before installing QZ: independent native NSD advertiser and client.
-adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
-adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
+install_apk "$SERVER" "$WORK/probe.apk"
+install_apk "$CLIENT" "$WORK/probe.apk"
 native_preflight() {
   local phase="$1" TOKEN PREFLIGHT_PID READY attempt
   TOKEN=$(openssl rand -hex 8)
@@ -186,7 +244,7 @@ native_preflight() {
   echo "INFRASTRUCTURE_PREFLIGHT_PASS: native Android DNS-SD and TCP peer-to-peer"
 }
 native_preflight initial
-adb -s "$SERVER" install -g --no-streaming "$APK"
+install_apk "$SERVER" "$APK"
 adb -s "$SERVER" shell settings put global hide_error_dialogs 1
 adb -s "$SERVER" shell settings put secure location_mode 3
 adb -s "$SERVER" shell cmd location set-location-enabled true || true
@@ -194,6 +252,7 @@ adb -s "$SERVER" shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # Follow the existing CI fake-device configuration; enable treadmill and both network services.
 cat > "$WORK/qz.conf" <<'CONF'
 [General]
+log_debug=true
 applewatch_fakedevice=false
 fakedevice_treadmill=true
 bluetooth_lastdevice_name=Fake
@@ -212,12 +271,38 @@ adb -s "$SERVER" shell "run-as $PKG mkdir -p 'files/.config/Roberto Viola'"
 adb -s "$SERVER" shell "run-as $PKG cp /data/local/tmp/qz-mdns.conf 'files/.config/Roberto Viola/qDomyos-Zwift.conf'"
 adb -s "$SERVER" shell am start -n "$PKG/$PKG.CustomQtActivity"
 probe() {
-  local phase="$1" ip="$2"
-  timeout 260 adb -s "$CLIENT" shell am instrument -w -e serverIp "$ip" "$PROBE/.LanProbe" | tee "$WORK/$phase.txt"
-  grep -Fq 'QZ_LAN_PASS:' "$WORK/$phase.txt"
+  local phase="$1" ip="$2" serial
+  for serial in "$SERVER" "$CLIENT"; do
+    adb -s "$serial" shell log -t QzLanPhase "QZ_LAN_PHASE $phase"
+  done
+  if ! timeout 260 adb -s "$CLIENT" shell am instrument -w -e serverIp "$ip" "$PROBE/.LanProbe" | tee "$WORK/$phase.txt"; then
+    return 1
+  fi
+  grep -Fq 'QZ_LAN_PASS:' "$WORK/$phase.txt" || return 1
   if grep -Fq 'QZ_LAN_FAIL:' "$WORK/$phase.txt"; then return 1; fi
 }
-probe initial "$SERVER_IP"
+if ! probe initial "$SERVER_IP"; then
+  # The shared virtual AP can lose beacons during startup. Android then destroys
+  # established TCP sockets, while the other guest waits on a stale connection.
+  # Recover once ONLY for a read timeout with ordered, phase-local Wi-Fi evidence.
+  # A protocol failure, missing evidence, or failed retry remains a hard failure.
+  for serial in "$SERVER" "$CLIENT"; do
+    timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-initial-failure.txt"
+  done
+  if ! grep -Fq 'java.net.SocketTimeoutException: Read timed out' "$WORK/initial.txt" ||
+     ! python3 .github/scripts/android_lan_beacon_loss.py "QZ_LAN_PHASE initial" \
+         "$WORK/$SERVER-initial-failure.txt" "$WORK/$CLIENT-initial-failure.txt"; then
+    exit 1
+  fi
+  echo "INFRASTRUCTURE: initial read timed out after virtual Wi-Fi beacon loss; one recovery attempt"
+  SERVER_IP=$(wait_wifi "$SERVER")
+  CLIENT_IP=$(wait_wifi "$CLIENT")
+  wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" initial-recovery
+  wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial-recovery
+  native_preflight initial-recovery
+  probe initial-retry "$SERVER_IP"
+  cp "$WORK/initial-retry.txt" "$WORK/initial.txt"
+fi
 # Use exactly the discovered ports, not hardcoded ones, on the same Android device.
 read -r WS_PORT DC_PORT < <(awk '$1=="QZ_PORTS" {print $2,$3;exit}' "$WORK/initial.txt")
 timeout 100 adb -s "$SERVER" shell am instrument -w -e mode loopback -e wsPort "$WS_PORT" -e dcPort "$DC_PORT" "$PROBE/.LanProbe" | tee "$WORK/loopback.txt"

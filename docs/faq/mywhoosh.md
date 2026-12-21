@@ -20,6 +20,10 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+**Confirmed Zwift Hub + Click V2 Android test-build setup:** If MyWhoosh receives power/cadence but the Controllable role is missing, verify that **Enable Virtual Device** and **Virtual Device Bluetooth** are on. Disable **Bike Power Sensor** and **Cycling/Running Sensor (Peloton compatibility)** so QZ exposes the virtual trainer rather than only sensor data. Use the OpenBikeControl settings above, with Click connected to QZ. An owner confirmed shifting and resistance response during free rides, including hills, with this setup and the right-hand Click V2 controller. When the Click also failed in ROUVY, restarting the tablet restored the controller there before another successful MyWhoosh test.
+
+With local gear changes overridden, MyWhoosh owns the gear number: QZ's local Gears tile may remain at zero. MyWhoosh sends simulation commands combining the route grade and its own gearing, so a gear shift does not imply a fixed one-percentage-point incline change. Long-session connection reliability and heart-rate forwarding were not established by this test.
+
 ## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
 
 If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
@@ -136,3 +140,15 @@ MyWhoosh calculates virtual speed from the power it receives, the route gradient
 If the avatar is unusually slow, check **Watt Gain** and **Watt Offset** in QZ's advanced settings before changing speed settings. Unless you intentionally calibrated the power against a reference, use **Watt Gain = 1.0** and **Watt Offset = 0**. For example, a gain of 0.1 reduces the reported power to one tenth of its unscaled value (before offset). Keep any required bike-specific power calculation enabled.
 
 A Toputure TEB5 rider confirmed that the setup worked after receiving this correction together with the [separate GPX gearing advice](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). See [the Watt Gain explanation](zwift.md#why-did-zwift-become-slower-after-i-lowered-watt-gain-even-though-speed-gain-is-still-1) for the distinction between power calibration and measured speed, and [the Toputure setup](bike-troubleshooting.md#my-toputure-teb5-reports-unrealistically-high-watts-in-qz-or-mywhoosh-is-there-a-dedicated-power-formula) for the model-specific option.
+
+## MyWhoosh Running receives treadmill speed but does not control incline, or the grade is too low. What should I check?
+
+When QZ can already move the physical treadmill incline manually, check the running-device pairing and MyWhoosh's own gradient setting before modifying QZ's incline calibration.
+
+1. In QZ, leave **Enable Virtual Device** and **Virtual Device Bluetooth** on. Under **Treadmill Options**, turn **Treadmill as a Bike** off.
+2. If MyWhoosh connects QZ under **Cadence** instead of **Run Speed**, turn off **Garmin Bluetooth Sensor** under **Garmin Options**, restart QZ, and pair QZ in the **Run Speed** field of MyWhoosh Running. This changes the advertised device type; a Garmin running-sensor setup may need that option re-enabled when used separately.
+3. Confirm that QZ is recording a session and that speed updates in MyWhoosh.
+4. In MyWhoosh, set **Gradient** to **100%** if you want the full route gradient. A reduced gradient setting can reduce the grade sent to QZ even while speed works.
+5. Match QZ's **Inclination Step** to the physical treadmill's supported increment. Test a modest climb with the treadmill's stop control accessible.
+
+**Confirmed setup:** A Megagym Infinity Pro owner using QZ on a phone and MyWhoosh on a computer confirmed speed pairing under Run Speed after disabling Garmin Bluetooth Sensor, followed by automatic physical incline after setting MyWhoosh Gradient to 100%. The treadmill accepted whole-percentage incline increments with **Inclination Step = 1** and **Simulate Inclination with Speed** off. See the [whole-percent incline guidance](treadmill-troubleshooting.md). This confirms automatic incline on that setup, not automatic speed control by MyWhoosh or support for every treadmill or same-device setup.

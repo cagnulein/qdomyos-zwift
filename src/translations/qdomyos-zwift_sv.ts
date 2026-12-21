@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>identifierad som cykel</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>identifierad som löpband</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>identifierad som crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>identifierad som roddmaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>identifierad som trappmaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>identifierad som hopprep</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alla andra upptäckta Bluetooth-enheter</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -4922,8 +4953,8 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
         <translation>Dela FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås upp panelerna</translation>
+        <source>Edit tiles</source>
+        <translation>Redigera panelerna</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4936,6 +4967,10 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
     <message>
         <source>Enable auto resistance</source>
         <translation>Slå på automatiskt motstånd</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Fler alternativ</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5264,6 +5299,14 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Black screen</source>
         <translation>Svart skärm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Bygge %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Bygge %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8579,7 +8622,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simulerad enhet</translation>
+        <translation type="vanished">Simulerad enhet</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9614,6 +9657,30 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Välj Bluetooth CSC-hastighetssensorn som är monterad på hjulet. Hjulomkretsen hämtas från växelinställningarna. Effekten i watt är en uppskattning och bör kontrolleras på trainern.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-avvikelsekompensation för extern effektmätare</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>För cyklar med inbyggt ERG-läge och extern effektmätare kompenseras skillnaden mellan trainerns och effektmätarens mätvärden. Wattfiltren för ökning och minskning begränsar korrigeringen i respektive riktning. Av som standard (tidigare kompensation).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-cykelalternativ</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC vid minsta motstånd:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC vid största motstånd:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10437,6 +10504,26 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>En knappanel som täcker QZ med ett svart lager under träningen, för OLED-skärmar. Håll ned var som helst i 1.5 sekunder för att ta bort den; den försvinner också vid Stoppa och när ett träningsprogram tar slut.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Förinställd hastighet 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Förinställd hastighet 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Förinställd hastighet 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Förinställd hastighet 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Förinställd hastighet 10</translation>
     </message>
 </context>
 <context>
