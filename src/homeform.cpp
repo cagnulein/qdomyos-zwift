@@ -3510,6 +3510,12 @@ void homeform::updateFloatingMetrics() {
 #endif
 }
 
+QList<double> homeform::metricHistory(const QString &metric, int seconds) const {
+    QSettings settings;
+    return SessionLine::history(Session, metric, seconds,
+                                settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool());
+}
+
 void homeform::sortTiles() {
     // Language and units may have changed in the settings; a device renames some tiles below
     setTileNames();
@@ -7582,6 +7588,7 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            emit workoutHistoryChanged();
             chartImagesFilenames.clear();
             mailSent = false;
 
@@ -10654,6 +10661,7 @@ void homeform::update() {
                 bluetoothManager->device()->getRRIntervalsAndClear());
 
             Session.append(s);
+            emit workoutHistoryChanged();
 
             if (lapTrigger) {
                 lapTrigger = false;
