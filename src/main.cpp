@@ -770,6 +770,34 @@ static void sortViewDelegates(QVector<QAccessibleInterface *> &children, const Q
     }
 }
 
+// The ListView or GridView that is the content of a popup (the list of a ComboBox, a Menu): such a view
+// has no node of its own (it has no accessible role), its items are children of the popup's node
+static QQuickItem *popupListView(QQuickItem *popupItem) {
+    if (!popupItem || !popupItem->inherits("QQuickPopupItem"))
+        return nullptr;
+    QQuickItem *view = qvariant_cast<QQuickItem *>(popupItem->property("contentItem"));
+    return view && view->inherits("QQuickItemView") ? view : nullptr;
+}
+
+// Whether an item lies in an item of the list of a popup (popupListView(), viewDelegate()) that is wholly
+// out of the list, above or below what it shows. Qt 5.15 does not clip by the list: such an item still on
+// the window is neither invisible nor offscreen (qaccessiblequickitem.cpp v5.15.0:190-193), so one partly
+// on the screen, above the list, was visible to TalkBack: with the items in the order of their place
+// (sortViewDelegates()) the one above the item a list opened at was the first visible stop of the popup,
+// and in the emulator log, about half a second after the focus went to that item (popupsOpened()), the
+// focus moved there, not by our code, and the list scrolled to it. A list of Android gives TalkBack the
+// items it shows; past the edge TalkBack scrolls the list, which is a scroll view for it (pageFlickable()).
+static bool outOfPopupList(QQuickItem *item) {
+    QQuickItem *delegate = viewDelegate(item, nullptr);
+    if (!delegate)
+        return false;
+    QQuickItem *view = delegate->parentItem()->parentItem();
+    if (popupListView(view->parentItem()) != view)
+        return false;
+    const QRectF rect = delegate->mapRectToItem(view, QRectF(0, 0, delegate->width(), delegate->height()));
+    return rect.bottom() <= 0.5 || rect.top() >= view->height() - 0.5;
+}
+
 // The children of an accessible object in the order TalkBack walks them. Qt 5.15.0 gives those of a
 // Page, and so of a Dialog (its popup item is a QQuickPage), in the order the header, the footer and
 // the content were set as children of the page, not as they are shown: the footer came before the
@@ -1174,7 +1202,8 @@ struct NodeData {
 
 // The Flickable an accessible object scrolls as a page for TalkBack, as Android's ScrollView does: a
 // ScrollView (its Flickable, contentItem), or a Flickable (but not the one of a ScrollView, which has a
-// node of its own) that scrollItemIntoView() scrolls too (scrollsForScreenReader()), vertically. Qt 5.15
+// node of its own) that scrollItemIntoView() scrolls too (scrollsForScreenReader()), vertically; for a
+// popup, the list that is its content (popupListView(): the list has no node of its own). Qt 5.15
 // makes a node scrollable only with increase or decrease actions, which of the scrolling items only a
 // ScrollBar has (androidjniaccessibility.cpp:268,275-281, qaccessiblequickitem.cpp:239-243, 5.15.0), so a
 // swipe past the last item on the screen went to the scroll bar and back to the top, and the items below
@@ -1185,6 +1214,9 @@ static QQuickItem *pageFlickable(QAccessibleInterface *iface) {
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
     if (!item)
         return nullptr;
+    // a popup whose content is a list (popupListView()): the list scrolls for the popup's node
+    if (QQuickItem *list = popupListView(item))
+        return scrollsForScreenReader(list) && list->property("flickableDirection").toInt() != 1 ? list : nullptr;
     if (item->inherits("QQuickScrollView")) {
         item = qvariant_cast<QQuickItem *>(item->property("contentItem"));
     } else if (QAccessibleInterface *parent = iface->parent()) {
@@ -1246,9 +1278,14 @@ static bool insideActionable(QAccessibleInterface *iface) {
 
 // What childAt() finds under a point (the deepest visible object, QAccessibleQuickItem::childAt() of
 // 5.15.0), but not the scroll bar of a page (pageScrollBar()): then the visible child of the page under it,
-// from the last child, or else the page itself
+// from the last child, or else the page itself. Nor an item out of the list of a popup (outOfPopupList()):
+// childAt() does not clip by the list, which has no node, so a touch just above the popup found the item
+// scrolled out there
 static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos) {
     QAccessibleInterface *child = iface->childAt(pos.x(), pos.y());
+    QQuickItem *childItem = child ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+    if (childItem && outOfPopupList(childItem))
+        return nullptr;
     if (!pageScrollBar(child))
         return child;
     QAccessibleInterface *page = child->parent();
@@ -1348,8 +1385,8 @@ static NodeData nodeData(jint objectId) {
     // CustomQtActivity gives no focus to such a node. Android 9+ only: CustomQtActivity drops the
     // nodes cached as not visible with a pane change when the popup hides, and there is none before
     static const bool paneChanges = QtAndroid::androidSdkVersion() >= 28;
-    data.visible = !state.invisible && (reachable || !paneChanges);
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    data.visible = !state.invisible && (reachable || !paneChanges) && !(item && outOfPopupList(item));
     data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
                         (!item || item->isEnabled());
     // only a page TalkBack sees (data.visible) and may move (reachable): scroll() refuses one it does not
@@ -1757,8 +1794,9 @@ static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int d
         QAccessibleInterface *child = children.at(i);
         if (!child || !child->isValid())
             continue;
-        const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
-        if (item && !item->isVisible())
+        QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
+        // nor an item out of the popup's list: TalkBack does not see it (nodeData(), outOfPopupList())
+        if (item && (!item->isVisible() || outOfPopupList(item)))
             continue;
         const QAccessible::State state = child->state();
         if (state.focusable || clickKind(child) != ClickKind::None) {
