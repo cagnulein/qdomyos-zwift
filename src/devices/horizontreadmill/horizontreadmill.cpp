@@ -2866,6 +2866,15 @@ void horizontreadmill::ftmsCharacteristicChanged(const QLowEnergyCharacteristic 
     if ((quint8)newValue.at(0) == 0x07 && SW_TREADMILL && currentSpeed().value() == 0.0) {
         qDebug() << "SW FTMS start received from virtual treadmill -> starting real treadmill";
         start();
+    } else if (SW_TREADMILL && newValue.size() == 2 && (quint8)newValue.at(0) == 0x08) {
+        const quint8 action = (quint8)newValue.at(1);
+        if (action == 0x01 || action == 0x02) {
+            // Finish must supersede a pending Pause, including at zero speed.
+            requestStart = -1;
+            requestPause = -1;
+            stop(action == 0x02);
+            qDebug() << "SW FTMS stop/pause received from virtual treadmill" << action;
+        }
     }
 }
 
