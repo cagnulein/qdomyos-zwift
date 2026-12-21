@@ -628,6 +628,9 @@ static qreal coveredTop(QQuickItem *flickable) {
                 bottom = qMax(bottom, child->y() + part->y() + part->height());
         covered = qMax(covered, bottom);
     }
+    // and what the page says is laid over the top of the view from outside it (coveredTop: the app
+    // toolbar over the tile grid of the home page, Home.qml)
+    covered = qMax(covered, flickable->property("coveredTop").toReal());
     // under half of the view, so a page scrolled past it still moves forward
     return qMax(qreal(0), qMin(covered, half - 1));
 }
@@ -1195,6 +1198,7 @@ struct NodeData {
     bool increase = false;
     bool decrease = false;
     bool editableText = false;
+    bool heading = false;
     // a page (pageFlickable()) that can be scrolled forward (down) or backward (up)
     bool pageForward = false;
     bool pageBackward = false;
@@ -1345,6 +1349,15 @@ static bool coveredByActionable(QAccessibleInterface *iface, const QString &text
     return false;
 }
 
+// A text for TalkBack: a StaticText (Text, Label) or a Heading (a title over a part of the page: "Available
+// tiles" of the edit mode of the home page). Qt counts a Heading as no text (isTextRole() of
+// qaccessiblequickitem.cpp v6.8.2:415-418, StaticText and EditableText), so it is no stop on Android and a
+// touch on it gives the whole window (QTBUG-93290, closed as Invalid with Accessible.focusable: true on
+// each heading); Android's own heading is a TextView marked with setHeading() (nodeData(), populateNode())
+static bool textRole(QAccessible::Role role) {
+    return role == QAccessible::StaticText || role == QAccessible::Heading;
+}
+
 static NodeData nodeData(jint objectId) {
     NodeData data;
     QAccessibleInterface *iface = interfaceFromId(objectId);
@@ -1377,8 +1390,10 @@ static NodeData nodeData(jint objectId) {
     // (QAccessibleQuickItem::state() of Qt 6 sets focusable for a text role over it); a text that is to
     // be passed over takes Accessible.ignored: true. An empty text (a value before the first data) is no stop,
     // nor a text a touch would not find, under a pressable object of its own (coveredByActionable()).
-    data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
+    // A heading is such a text too (textRole()).
+    data.focusable = state.focusable || (textRole(iface->role()) && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
+    data.heading = iface->role() == QAccessible::Heading;
     data.focused = state.focused;
     // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
     // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
@@ -1456,6 +1471,7 @@ static jmethodID setTextSelectionMethod = nullptr;
 static jmethodID setVisibleToUserMethod = nullptr;
 static jmethodID setClassNameMethod = nullptr;
 static jmethodID setEditableMethod = nullptr;
+static jmethodID setHeadingMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1643,6 +1659,10 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         if (setEditableMethod)
             env->CallVoidMethod(node, setEditableMethod, jboolean(true));
     }
+    // A heading (textRole()) is marked so, as Qt 6 does (populateNode() of androidjniaccessibility.cpp,
+    // dev:955-956): TalkBack says "heading" and stops there when it moves by headings
+    if (setHeadingMethod)
+        env->CallVoidMethod(node, setHeadingMethod, jboolean(data.heading));
     jstring description =
         env->NewString(reinterpret_cast<const jchar *>(data.description.constData()), jsize(data.description.size()));
     env->CallVoidMethod(node, setContentDescriptionMethod, description);
@@ -1696,6 +1716,8 @@ static void registerOverQt() {
     // not required: without them a text field only stays the plain node of Qt 5.15.0
     setClassNameMethod = findMethod(nodeClass, "setClassName", "(Ljava/lang/CharSequence;)V");
     setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
+    // Android 9 (API 28) and later: before it a heading is only the text it is
+    setHeadingMethod = findMethod(nodeClass, "setHeading", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1805,7 +1827,7 @@ static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int d
                 found.first = jint(QAccessible::uniqueId(child));
             if (state.selected)
                 found.selected = jint(QAccessible::uniqueId(child));
-        } else if (child->role() == QAccessible::StaticText) {
+        } else if (textRole(child->role())) {
             if (found.first == -1 && !child->text(QAccessible::Name).isEmpty())
                 found.first = jint(QAccessible::uniqueId(child));
         } else {

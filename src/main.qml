@@ -2482,7 +2482,7 @@ ApplicationWindow {
             text: homeTitle && !fitsCentred && !fitsFree ? shortTitleMetrics.text : stackView.currentItem.title
             visible: !homeTitle || fitsCentred || fitsFree || fitsShort
             // The page title is a heading: the VoiceOver rotor "Headings" jumps to it (trait Header on
-            // iOS); TalkBack on Qt 5.15 gets no role and reads it as before
+            // iOS); TalkBack says "heading" too (main.cpp, populateNode())
             Accessible.role: Accessible.Heading
             // A page without a title gives undefined: as "", or the empty title would take the focus
             Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
