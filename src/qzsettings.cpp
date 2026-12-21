@@ -132,6 +132,7 @@ const QString QZSettings::default_heart_rate_belt_name = QStringLiteral("Disable
 const QString QZSettings::heart_ignore_builtin = QStringLiteral("heart_ignore_builtin");
 const QString QZSettings::kcal_ignore_builtin = QStringLiteral("kcal_ignore_builtin");
 const QString QZSettings::ant_cadence = QStringLiteral("ant_cadence");
+const QString QZSettings::ant_sdm_speed_only = QStringLiteral("ant_sdm_speed_only");
 const QString QZSettings::ant_heart = QStringLiteral("ant_heart");
 const QString QZSettings::ant_garmin = QStringLiteral("ant_garmin");
 const QString QZSettings::top_bar_enabled = QStringLiteral("top_bar_enabled");

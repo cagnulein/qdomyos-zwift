@@ -329,7 +329,7 @@ public class ChannelService extends Service {
 
         if (Ant.speedRequest) {
             if(Ant.treadmill && sdmChannelController == null) {
-                sdmChannelController = new SDMChannelController(acquireChannel());
+                sdmChannelController = new SDMChannelController(acquireChannel(), Ant.sdmSpeedOnly);
             } else if(powerChannelController == null) {
                 powerChannelController = new PowerChannelController(acquireChannel());
                 speedChannelController = new SpeedChannelController(acquireChannel());
