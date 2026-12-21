@@ -20,7 +20,7 @@ ColumnLayout {
         target: rootItem
         function onAndroidDocumentPicked(kind, localUrl) {
             if (kind === "training") {
-                trainprogram_open_clicked(localUrl)
+                openWorkoutPreview(localUrl)
             }
         }
         // programs of a previous install were copied back into the training folder
