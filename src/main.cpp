@@ -1685,7 +1685,7 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
             env->CallVoidMethod(node, setEditableMethod, jboolean(true));
     }
     // A heading (textRole()) is marked so, as Qt 6 does (populateNode() of androidjniaccessibility.cpp,
-    // dev:955-956): TalkBack says "heading" and stops there when it moves by headings
+    // v6.8.2:531-532): TalkBack says "heading" and stops there when it moves by headings
     if (setHeadingMethod)
         env->CallVoidMethod(node, setHeadingMethod, jboolean(data.heading));
     jstring description =

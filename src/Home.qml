@@ -1496,7 +1496,7 @@ HomeForm {
         Accessible.role: Accessible.Pane
         Accessible.ignored: Qt.platform.os !== "android"
         // How much of the top of the grid the toolbar covers (main.cpp, coveredTop(); a touch there goes
-        // to the toolbar, underCoveredTop()): it hangs over the grid except while the tiles are moved,
+        // to the toolbar, underCoveredTop()): it hangs over the grid except in the edit mode (0 there),
         // and slides away with the scroll (barHidden)
         readonly property real coveredTop: window.lockTiles ? 0 : headerToolbar.contentHeight - headerToolbar.barHidden
 
