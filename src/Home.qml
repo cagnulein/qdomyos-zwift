@@ -155,11 +155,21 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
+        // Stop the equipment immediately, but do not capture the dashboard (or
+        // open the next popup) until this confirmation has finished closing.
+        property bool confirmedStopPending: false
         onYesClicked: {
+            confirmedStopPending = true;
             close();
-            inner_stop();
+            stop_clicked();
         }
         onNoClicked: close()
+        onClosed: {
+            if (confirmedStopPending) {
+                confirmedStopPending = false;
+                Qt.callLater(complete_stop);
+            }
+        }
     }
 
     // The same question in the modern look: its standard question card, the answers go to the popup below
@@ -542,6 +552,10 @@ HomeForm {
 
     function inner_stop() {
         stop_clicked();
+        complete_stop();
+    }
+
+    function complete_stop() {
         if (rootItem.rpeFeelPopupEnabled()) {
             rpeFeelPopup.selectedRpe = 5;
             rpeFeelPopup.selectedFeel = 50;
