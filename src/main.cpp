@@ -899,6 +899,16 @@ static bool isReachable(QAccessibleInterface *iface) {
     return reachableChildren(parent).contains(top);
 }
 
+// A text for TalkBack: a StaticText (Text, Label) or a Heading (a title over a part of the page: "Available
+// tiles" of the edit mode of the home page). Qt counts a Heading as no text (isTextRole() of
+// qaccessiblequickitem.cpp v6.8.2:415-418, StaticText and EditableText), so it is no stop on Android and a
+// touch on it gives the whole window (QTBUG-93290, closed as Invalid with Accessible.focusable: true on
+// each heading); Android's own heading is a TextView marked with setHeading() (nodeData(), populateNode()).
+// Outside the namespace androidAccessibility: findPopupFocus() reads it too
+static bool textRole(QAccessible::Role role) {
+    return role == QAccessible::StaticText || role == QAccessible::Heading;
+}
+
 // How TalkBack's double tap presses an accessible object (Qt thread). A Qt Quick Controls button
 // gets the space key a keyboard presses it with (nextCheckState() with exclusive groups, clicked(),
 // its Action): QQuickAbstractButton has no accessible press in Qt 5.15, and Qt's press action
@@ -1371,15 +1381,6 @@ static bool coveredByActionable(QAccessibleInterface *iface, const QString &text
             return accessibleDescription(node).contains(text);
     }
     return false;
-}
-
-// A text for TalkBack: a StaticText (Text, Label) or a Heading (a title over a part of the page: "Available
-// tiles" of the edit mode of the home page). Qt counts a Heading as no text (isTextRole() of
-// qaccessiblequickitem.cpp v6.8.2:415-418, StaticText and EditableText), so it is no stop on Android and a
-// touch on it gives the whole window (QTBUG-93290, closed as Invalid with Accessible.focusable: true on
-// each heading); Android's own heading is a TextView marked with setHeading() (nodeData(), populateNode())
-static bool textRole(QAccessible::Role role) {
-    return role == QAccessible::StaticText || role == QAccessible::Heading;
 }
 
 static NodeData nodeData(jint objectId) {
