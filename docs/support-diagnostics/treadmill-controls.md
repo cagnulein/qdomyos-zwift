@@ -140,12 +140,14 @@
 - With other fitness devices powered off, compare **separate QZ restarts** using the explicitly selected FTMS treadmill profile and the supported model-specific profile (if available). Record which profile handles speed versus incline; do not assume they provide identical control capabilities.
 - If nRF Connect data is already available, include the advertised **Fitness Machine Service (0x1826)**, **Control Point (0x2AD9)** and supported speed/incline ranges. A control-point success indication such as **80 02 01** or **80 03 01** should be recorded alongside the **actual physical response**, not treated as proof of movement.
 - If the difference persists, provide **two short, separately labeled QZ debug logs** with the active profile, connection target, and approximate time of each safe command. Request a manufacturer-app Bluetooth trace only if these comparisons cannot identify the command path.
+- If live telemetry and incline work through iConsole but the belt stops unexpectedly, establish whether the machine actually stopped, whether the console displayed Stop or an error, and whether QZ issued Stop or still received replies afterward. Compare a separate QZ-only FTMS connection with the matching Manual Device and FTMS selectors, if supported. Keep the belt unoccupied, preserve physical Stop and safety-key operation, and discontinue tests if stopping is unpredictable.
 
 ### Why it matters
 
 - Some treadmills advertise standard FTMS alongside a manufacturer-specific control path. Reading metrics and receiving a successful FTMS response do not establish that **both** physical actuators can be controlled through the same selected protocol.
 - Recording speed and incline independently, along with the selected profile, distinguishes **driver/protocol selection** from command rejection, an unexpected physical response, and a third-party app pairing issue.
 - Nearby fitness machines can be discovered instead of the intended treadmill; the actual connected Bluetooth name must be confirmed before interpreting control results. See [connection and discovery](connection-and-discovery.md) for device selection intake.
+- In a JTX Sprint-9 Pro report, choosing the matching iConsole advertisement in Manual Device restored live tiles and physically working incline. The belt then stopped without user intervention; according to the support log analysis, the treadmill continued replying and QZ had not sent Stop. The current iConsole path does not implement speed control. A command/keep-alive issue is a hypothesis; speed control via the separate FTMS path and stable operation remained unverified.
 
 ## Physical treadmill Pause/Resume works, but the first Start does not begin QZ recording
 
@@ -205,11 +207,13 @@
 - Capture a short QZ-only log with the treadmill unoccupied, using normal console controls at the lowest safe speed, with physical Stop and safety key accessible. Record the times of two small speed changes, the steady period and Stop; stop physically if behavior is unexpected.
 - Compare event-triggered speed notifications with subsequent periodic status notifications and the session state. Determine whether the later zero is received from the machine or introduced in QZ before altering speed gains.
 - For a model-specific parsing correction, repeat the same test and confirm that steady nonzero speed is retained during belt movement and that a real Stop still produces zero.
+- For a Pafers adapter with a possible minimum-speed ambiguity, check existing captures of genuinely stopped and low-speed moving states for a separate state indicator. Never use a zero in QZ alone as proof that the belt is stationary; do not start a programmed workout until the display ambiguity and availability of physical controls are resolved.
 
 ### Why it matters
 
 - Correct speed immediately after a console adjustment does not establish correct handling of later status packets. A frozen display, a zero-speed overwrite and a real belt stop are different observations.
 - A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A follow-up hardware test confirmed that the corrected build retained speed during movement and reported zero at physical Stop. The entire console display also blanked when the official Echelon app connected, while the physical buttons remained functional. For that model and setup, the display behavior was not specific to QZ; do not assume the same behavior is normal on other consoles.
+- On a BH ZX20 Dual with a Pafers DualKit Smart, the owner confirmed that FitConsole showed 1.0 km/h while the belt was actually moving and physical controls remained usable in that app. The current QZ Pafers driver maps decoded 1.0 km/h to zero, so that value alone cannot distinguish the states if the adapter reports it for both. The owner had not validated QZ-connected physical controls or remote speed/incline response. The ability of the driver to send commands is not hardware confirmation.
 
 ## Incline increases with distance on a manually inclined treadmill
 

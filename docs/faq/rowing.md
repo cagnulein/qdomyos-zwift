@@ -144,3 +144,9 @@ The KingSmith WM10 can transmit rowing power over Bluetooth even if watts are no
 3. Verify that MyWhoosh displays changing watts rather than relying on estimated power or the console's display.
 
 A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that power and other metrics worked after following the update guidance from QZ 2.20.29. The exact updated build number was not reported. This confirms live metric forwarding, not automatic resistance control.
+
+## My Sportstech PROwer OAK connects as a Horizon treadmill or shows no rowing data. What should I try?
+
+Use a QZ build containing the Sportstech FTMS rower discovery fixes ([#5584](https://github.com/cagnulein/qdomyos-zwift/pull/5584) and [#6081](https://github.com/cagnulein/qdomyos-zwift/pull/6081)). The rower advertises a Bluetooth name beginning with `FIT-RW-`. Older builds could match this as a Horizon treadmill instead of an FTMS rower.
+
+Close other apps connected to the rower, restart the updated QZ, and check that the rowing dashboard displays live data. A PROwer OAK owner confirmed rowing data worked with an updated iOS TestFlight build. The exact build number and the accuracy or availability of every rowing metric were not confirmed. For larger metric tiles, see [tile sizing](settings.md#can-i-change-qzs-text-size-independently-of-my-phones-text-size).

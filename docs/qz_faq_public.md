@@ -49,14 +49,16 @@ recognized, send a debug log so support for it can be added or fixed.
 ### 19. Kinomap-compatible bikes (Kettler, Merach, and others)
 **Q: Does QZ work with bikes that connect to Kinomap (e.g. Kettler Racer S, Merach S28)?**
 
-Yes - any indoor bike that supports the Kinomap BLE protocol can connect
-to QZ using that protocol, with working auto resistance. This includes
-Kettler bikes and other brands such as Merach that use the same Kinomap
-BLE stack. Once QZ is connected, apps like Zwift, MyWhoosh and Rouvy can
-control resistance automatically through QZ.
+QZ supports many bikes that use the Kinomap BLE protocol, but compatibility
+with Kinomap alone does not guarantee that QZ can read every metric or
+control resistance. The exact model, Bluetooth protocol and QZ build matter.
+For example, the Bluetooth Low Energy Kettler Racer S has different support
+requirements from the legacy Bluetooth Classic Racer S.
 
-Try the trial first; if your bike isn't detected or resistance doesn't
-behave correctly, send a debug log.
+See [device compatibility](faq/device-compatibility.md#does-the-bluetooth-low-energy-kettler-racer-s-work-with-qz)
+for the confirmed Kettler test-build results and platform limits. Try the
+appropriate QZ build first; if your bike is not detected or resistance does
+not behave correctly, contact support.
 
 ### 21. Speed shown in training app differs from bike console
 **Q: My bike console shows (e.g.) 25 km/h but the training app (Kinomap, Zwift, etc.) shows only 8 km/h - why?**

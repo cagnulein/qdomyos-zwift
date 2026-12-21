@@ -43,6 +43,7 @@ SOURCES += \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
+        ToolTests/profilesettingsdecrypttests.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \
         ToolTests/zwiftworkouttestsuite.cpp \
         ToolTests/workoutimporttestsuite.cpp \

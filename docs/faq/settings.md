@@ -66,6 +66,8 @@ To choose a separate size for QZ, turn **Use System Text Size** off, then set **
 
 The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
 
+To change the size of the **metric tiles themselves**, use **Settings > General UI Options > Tile size** (formerly **UI Zoom**). The default is 100; use a larger value, such as 120, for larger tiles or a smaller value to fit more tiles. Enter the number without a percent sign and confirm the change. This is separate from changing the text size. A rower user confirmed that increasing the tile size made the metrics larger.
+
 ## Can I reset modified QZ settings without reinstalling the app?
 
 Yes, in builds with the **Changed** filter in QZ Settings. First save a backup of your current settings using the [settings transfer procedure](#how-can-i-transfer-qz-settings-to-a-new-phone). Open **Settings**, clear the search field and select **Changed** to list modified settings. Tap **Reset all**, review the confirmation showing the number of affected settings, and confirm **Reset**. Restart QZ if prompted and reconfigure the equipment and integrations you need.

@@ -87,6 +87,16 @@ QZ's ZWO parser uses **sportType** together with **durationType** to distinguish
 
 For workouts that specify `pace=\"4\"`, QZ uses the **Marathon pace** in **Training Program settings** as the reference and scales it using the interval power percentages (for example, `OnPower` and `OffPower`). Match QZ's configured paces to your Zwift paces before comparing treadmill speed targets. Rendering the graph does **not** by itself confirm that treadmill speed control has been tested.
 
+## Why are treadmill speed targets imported from Intervals.icu different from my planned speeds?
+
+A running ZWO export can contain relative pace percentages rather than absolute speed targets. For example, when a file specifies `pace="2"`, QZ uses its configured **10 km pace** as the reference speed and scales it by the interval targets. This can produce speeds that look like an incorrect mph/km/h conversion if QZ's pace reference differs from Intervals.icu's reference.
+
+1. Check the original ZWO's pace reference and the reference running speed in Intervals.icu. For `pace="2"`, convert that reference speed to the equivalent **total time for 10 km** (10,000 divided by the speed in metres per second gives the total time in seconds).
+2. In QZ's **Training Program Pace** settings (also listed under Training Program Options), set **10 km pace (total time)** to that total time, not the pace per mile or kilometre.
+3. Reopen the original downloaded workout and inspect its speed targets. Do not start automatic treadmill control until the preview is correct. Do not change treadmill speed calibration merely to compensate for mismatched workout references.
+
+QZ's current ZWO parser maps `pace="2"` to the 10 km pace setting. A Horizon T101-08 user confirmed the preview became correct after aligning the reference pace; a subsequent physical workout at the corrected targets was not yet confirmed. This is distinct from a treadmill reporting the wrong live speed. See also [Intervals.icu workout downloads](integrations.md#can-qz-download-planned-workouts-from-intervalsicu-or-only-upload-completed-activities).
+
 ## Why does bike resistance fall when I pedal faster during a QZ workout?
 
 If the workout has a **target power in watts (ERG mode)**, this is expected: the controller changes resistance to keep power near the target. At a higher cadence it generally needs less resistance; when you slow down it increases resistance. This is different from a workout that holds a specified **resistance level**.

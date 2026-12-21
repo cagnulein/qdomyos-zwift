@@ -191,6 +191,8 @@ The current code uses Gears Gain to control the step applied to local gear chang
 
 QZ's settings UI explicitly warns that enabling **Get Gears from Zwift** together with QZ's **Zwift Play/Click** controller options can cause conflicts, and offers to disable those options. If using Zwift on **Apple TV** over QZ's Wi-Fi/DIRCON virtual-trainer connection, this setup also leaves the Apple TV's Bluetooth connection available for Zwift Click; see [Apple TV/Wi-Fi bridging](integrations.md).
 
+A rider with a **Wahoo KICKR v5 and physical Cog**, QZ on an iPhone and Zwift on a Mac, confirmed that the trainer and controllers worked with this configuration. This confirms that setup, not every KICKR model or all workout/control modes.
+
 **This is not the MyWhoosh setup.** For MyWhoosh with QZ/OpenBikeControl, the Click normally connects to QZ and **Get Gears from Zwift** is disabled; see [MyWhoosh](mywhoosh.md). The specific reports of disappearing Click controllers or overly strong resistance in Zwift were still being investigated, so this is code-verified configuration guidance rather than a claimed confirmed fix for those symptoms.
 
 ## Why did Zwift become slower after I lowered Watt Gain, even though Speed Gain is still 1?
