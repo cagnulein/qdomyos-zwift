@@ -793,7 +793,11 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
 
     //! [Provide Heartbeat]
     QObject::connect(&bikeTimer, &QTimer::timeout, this, &virtualbike::bikeProvider);
-    if (virtual_device_tacx)
+    if (garminAndroidPowerSensor && !settings.value(QZSettings::race_mode, QZSettings::default_race_mode).toBool() && !zwift_play_emulator) {
+        // Diagnostic build only: isolate a possible Garmin notification backlog.
+        bikeTimer.setTimerType(Qt::PreciseTimer);
+        bikeTimer.start(2500ms);
+    } else if (virtual_device_tacx)
         bikeTimer.start(250ms);
     else if (settings.value(QZSettings::race_mode, QZSettings::default_race_mode).toBool() || zwift_play_emulator)
         bikeTimer.start(50ms);
