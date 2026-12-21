@@ -24,11 +24,14 @@ public class QzClassicSensorServiceTest {
     private WorkerContext context;
     private static class WorkerContext extends SensorDataTest.Fake {
         int stockBinds, stockReleases, stops;
+        WorkerContext previous;
         WorkerContext(SensorDataTest.Mode mode) { super(mode); }
+        @Override public Context getApplicationContext() { return this; }
         @Override public boolean bindService(Intent intent, ServiceConnection client, int flags) {
             if (intent.getComponent().getPackageName().equals("com.onepeloton.affernetservice")) {
                 stockBinds++; client.onServiceConnected(intent.getComponent(), new Binder()); return true;
             }
+            if (previous != null) assertEquals("Old reader must unbind before replacement binds", previous.bindings, previous.releases);
             return super.bindService(intent, client, flags);
         }
         @Override public void unbindService(ServiceConnection client) {
@@ -37,9 +40,11 @@ public class QzClassicSensorServiceTest {
         }
         @Override public boolean stopService(Intent intent) { stops++; return true; }
     }
-    private void start(SensorDataTest.Mode mode) {
+    private void start(SensorDataTest.Mode mode) { start(mode, null); }
+    private void start(SensorDataTest.Mode mode, WorkerContext previous) {
         ShadowBuild.setModel("PLTN-RB1VO-2");
         context = new WorkerContext(mode);
+        context.previous = previous;
         ServiceInfo info = new ServiceInfo();
         info.packageName = "com.peloton.service.SensorData"; info.name = "com.peloton.sensor.SensorService";
         info.exported = true; info.enabled = true;
@@ -58,6 +63,15 @@ public class QzClassicSensorServiceTest {
         assertTrue("Actual worker did not reach expected state", condition.getAsBoolean());
     }
     @After public void close() throws Exception { if (controller != null) { controller.destroy(); waitFor(() -> context.releases == context.bindings); } }
+    @Test public void replacementWaitsForDestroyedWorkersApplicationBindingToRelease() throws Exception {
+        start(SensorDataTest.Mode.GOOD);
+        waitFor(() -> reader.getLatest() != null);
+        WorkerContext old = context;
+        controller.destroy();
+        start(SensorDataTest.Mode.GOOD, old);
+        waitFor(() -> reader.getLatest() != null);
+        assertEquals(old.bindings, old.releases);
+    }
     @Test public void actualWorkerRecoversOneLostAdcOnSameBindingAndDoesNotStopAffernet() throws Exception {
         start(SensorDataTest.Mode.ONCE_BAD_ADC);
         waitFor(() -> context.commands.size() >= 12 && reader.getLatest() != null);

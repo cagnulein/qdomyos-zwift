@@ -45,8 +45,9 @@ public final class AfferFreeProviders {
         for (int i = 0; i < count; i++) {
             Intent candidate = candidates[i];
             ResolveInfo info = context.getPackageManager().resolveService(candidate, 0);
-            if (info == null || info.serviceInfo == null || !info.serviceInfo.exported
-                    || !info.serviceInfo.enabled) continue;
+            // resolveService(flags=0) already applies enabled-state overrides. serviceInfo.enabled
+            // is only the manifest default and can remain false after pm/component enable.
+            if (info == null || info.serviceInfo == null || !info.serviceInfo.exported) continue;
             String pkg = candidate.getPackage();
             String permission = QZ_PACKAGE.equals(pkg) ? QZ_READ_PERMISSION
                     : "com.spop.poverlay".equals(pkg) ? "com.spop.poverlay.permission.AFFERFREE"

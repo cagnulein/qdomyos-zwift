@@ -44,6 +44,18 @@ public class PelotonClassicProvidersTest {
         assertEquals("org.afferfree", PelotonClassicProviders.find(context).intent.getComponent().getPackageName());
         assertEquals(AfferFree.ACTION_EQUIPMENT, PelotonClassicProviders.find(context).intent.getAction());
     }
+    @Test public void resolvedExplicitlyEnabledComponentWinsEvenWhenManifestDefaultIsDisabled() {
+        Context context = permissions(true);
+        ResolveInfo result = new ResolveInfo(); result.serviceInfo = new ServiceInfo();
+        result.serviceInfo.packageName = "org.afferfree"; result.serviceInfo.name = "org.afferfree.Equipment";
+        result.serviceInfo.exported = true; result.serviceInfo.enabled = false;
+        // A resolver result after an explicit enable override, as exercised on real Android by the handoff test.
+        shadowOf(context.getPackageManager()).addResolveInfoForIntent(AfferFree.intent(), result);
+        context.getPackageManager().setComponentEnabledSetting(
+                new android.content.ComponentName("org.afferfree", "org.afferfree.Equipment"),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+        assertEquals("org.afferfree", PelotonClassicProviders.find(context).intent.getComponent().getPackageName());
+    }
     @Test public void deniedPreferredProviderStillOwnsHardware() {
         Context context = permissions(false);
         install(context, "org.afferfree", AfferFree.ACTION_EQUIPMENT);

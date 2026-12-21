@@ -17,3 +17,8 @@ if ! grep -Fq 'OK (4 tests)' "$project/instrumentation.txt"; then
     exit 1
 fi
 adb logcat -d > "$project/logcat.txt"
+
+# A passing assertion suite must also leave no Android service binding leaks.
+if grep -Fq 'ServiceConnectionLeaked' "$project/logcat.txt"; then
+    exit 1
+fi

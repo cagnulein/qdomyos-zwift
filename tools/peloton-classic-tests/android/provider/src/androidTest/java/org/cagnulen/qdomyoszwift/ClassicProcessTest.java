@@ -44,7 +44,9 @@ public class ClassicProcessTest {
         java.lang.reflect.Field model = Build.class.getDeclaredField("MODEL"); model.setAccessible(true); model.set(null, "PLTN-RB1VO-2");
         assertEquals("PLTN-RB1VO-2", Build.MODEL);
         standalone(false);
-        sensor = bind("com.peloton.service.SensorData", "com.peloton.sensor.SensorService", "qz.classic.CONTROL");
+        sensor = bind("com.peloton.service.SensorData", "com.peloton.sensor.ControlService", "qz.classic.CONTROL");
+        waitFor(() -> sensor.command(0).getInt("sessions") == 0);
+        sensor.command(1);
         a = bind("qz.classic.client.a", "qz.classic.fixture.ProbeService", "qz.classic.PROBE");
         b = bind("qz.classic.client.b", "qz.classic.fixture.ProbeService", "qz.classic.PROBE");
         assertNotEquals(Process.myPid(), a.command(0).getInt("pid"));

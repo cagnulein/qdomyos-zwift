@@ -104,3 +104,10 @@ adding reciprocal preferred-provider lists alone can cause binding cycles. This
 coordination has been requested upstream and is pending agreement, not claimed
 as already implemented. Existing standalone-only clients still need the opt-in
 helper, QZ visibility/read permission and support for `qz_native`.
+
+Private SensorData and passive bindings use the application context: Android must
+not remove a service-context binding before the worker's cancellation/finally
+cleanup. Private worker instances share a serial executor, so a replacement waits
+for the destroyed worker to release its raw binding. Discovery trusts the enabled
+state selected by `resolveService(0)`, including explicit component overrides,
+rather than treating `ServiceInfo.enabled`'s manifest default as the effective state.

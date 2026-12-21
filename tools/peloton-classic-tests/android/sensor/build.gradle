@@ -12,7 +12,7 @@ android {
     sourceSets.main {
         aidl.srcDirs = ['../common/aidl', '../../../../src/android/aidl']
         java.srcDirs = ['../common/java', '../../../../src/android/src']
-        java.includes = ['com/peloton/sensor/SensorService.java']
+        java.includes = ['com/peloton/sensor/*.java']
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }

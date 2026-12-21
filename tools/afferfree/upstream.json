@@ -56,9 +56,9 @@
       "upstream_path": "client/src/main/java/org/afferfree/client/GrupettoFallback.java",
       "path": "src/android/src/org/afferfree/client/AfferFreeProviders.java",
       "patch": "tools/afferfree/patches/AfferFreeProviders.java.patch",
-      "patch_sha256": "c9f58b7f905003ce9f6a65c291007ea946ff1484f69818a70c644f1ea325c84a",
+      "patch_sha256": "212fbb3fa3dc1c2822ebc5ee742dcda257f0832950cd76713d68790b5beff081",
       "upstream_sha256": "069082d1097ea180b6cdd6f3af4da34cde482d85348f3faf18cf923a2e5486a1",
-      "sha256": "2694f16e761c9e16b8435de78c7220df48bf71eeb97f86e1cacb458d82bd603e"
+      "sha256": "f8e9773bd8fa02f2dcf688cbd333beadc81b2c0bcc9ccb3f1dedab965066d477"
     },
     {
       "upstream_path": "client/src/main/aidl/org/afferfree/client/IAfferFree.aidl",

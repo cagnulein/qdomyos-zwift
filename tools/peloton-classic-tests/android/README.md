@@ -31,3 +31,12 @@ tools/peloton-classic-tests/android/run.sh
 The Peloton Classic reader workflow runs this on an API-28 x86_64 emulator and
 uploads the complete instrumentation result and logcat. It requires all four
 tests to execute and pass; the JVM-only reader job is not a substitute.
+
+The vendor control Binder lives in a separate `ControlService`. Keeping a second
+intent bound to `SensorService` itself would keep that service alive: Android can
+reuse its cached Binder, so counting `onBind` calls would not measure reader
+reconnections. Statistics remain in the vendor process, while the actual sensor
+service may be destroyed/recreated. Enabling the standalone component also tests
+an explicit PackageManager override of its disabled manifest default. The script
+rejects Android `ServiceConnectionLeaked` diagnostics in addition to requiring all
+four assertions to pass.

@@ -8,13 +8,19 @@ import qz.classic.fixture.IProbe;
 /** Test-only vendor Messenger service. Production SensorDataLink sends all actual requests. */
 public final class SensorService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Set<String> sessions = new HashSet<>();
-    private int starts, releases, maxSessions, requests, losses, rejected, late;
-    private boolean zero;
-    private long pauseUntil;
-    private final IProbe.Stub control = new IProbe.Stub() {
+    private static final Set<String> sessions = new HashSet<>();
+    private static int starts, releases, maxSessions, requests, losses, rejected, late;
+    private static boolean zero;
+    private static long pauseUntil;
+    private static final Object LOCK = new Object();
+    static final IProbe.Stub control = new IProbe.Stub() {
         public Bundle command(int operation) {
-            synchronized (SensorService.this) {
+            synchronized (LOCK) {
+                if (operation == 1) {
+                    if (!sessions.isEmpty()) throw new IllegalStateException("Reset while reader active");
+                    starts = releases = maxSessions = requests = losses = rejected = late = 0;
+                    zero = false; pauseUntil = 0;
+                }
                 if (operation == 10) losses = 1;
                 if (operation == 11) rejected = 1;
                 if (operation == 12) losses = 2;
@@ -39,7 +45,8 @@ public final class SensorService extends Service {
         r.getData().putString("responseHexString", value);
         try { to.send(r); } catch (RemoteException ignored) { }
     }
-    private synchronized boolean read(Message m) {
+    private boolean read(Message m) { synchronized (LOCK) { return readLocked(m); } }
+    private boolean readLocked(Message m) {
         String id = m.getData().getString("requestId"), cmd = m.getData().getString("command");
         if (m.what != 12 || id == null || cmd == null || m.replyTo == null) return true;
         requests++;
@@ -51,7 +58,7 @@ public final class SensorService extends Service {
         if (q == 0x4a && losses > 0) {
             losses--; reply(m.replyTo, id, "TIME_OUT");
             Messenger to = m.replyTo;
-            main.postDelayed(() -> { synchronized (SensorService.this) { late++; } reply(to, id, frame(0x4a, 4, 556)); }, 200);
+            main.postDelayed(() -> { synchronized (LOCK) { late++; } reply(to, id, frame(0x4a, 4, 556)); }, 200);
             return true;
         }
         int digits = q == 0x44 ? 5 : q == 0x4a ? 4 : 3;
@@ -60,12 +67,11 @@ public final class SensorService extends Service {
         reply(m.replyTo, id, frame(q, digits, value)); return true;
     }
     private final Messenger reader = new Messenger(new Handler(Looper.getMainLooper(), this::read));
-    public synchronized IBinder onBind(Intent intent) {
-        if ("qz.classic.CONTROL".equals(intent.getAction())) return control;
-        starts++; return reader.getBinder();
+    public IBinder onBind(Intent intent) {
+        synchronized (LOCK) { starts++; return reader.getBinder(); }
     }
-    public synchronized boolean onUnbind(Intent intent) {
-        if (!"qz.classic.CONTROL".equals(intent.getAction())) { releases++; sessions.clear(); }
+    public boolean onUnbind(Intent intent) {
+        synchronized (LOCK) { releases++; sessions.clear(); }
         return false;
     }
 }

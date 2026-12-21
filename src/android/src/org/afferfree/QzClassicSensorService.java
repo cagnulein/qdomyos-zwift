@@ -14,10 +14,15 @@ import org.cagnulen.qdomyoszwift.QLog;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /** Private, bind-only Classic reader. Its lifetime follows QZ's equipment session. */
 public final class QzClassicSensorService extends Service {
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    // A replacement service waits for the previous worker's finally block to release its binding.
+    private static final ExecutorService IO = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "QZ Classic SensorData"); thread.setDaemon(true); return thread;
+    });
+    private Future<?> worker;
     private volatile boolean stopped;
     private boolean stopAttempted;
     private volatile Bundle latest;
@@ -36,7 +41,7 @@ public final class QzClassicSensorService extends Service {
     @Override public IBinder onBind(Intent intent) { return new Local(); }
     @Override public void onCreate() {
         super.onCreate();
-        io.execute(this::read);
+        worker = IO.submit(this::read);
     }
 
     private void read() {
@@ -58,10 +63,10 @@ public final class QzClassicSensorService extends Service {
                     if (link == null) {
                         if (!SensorDataLink.available(this)) throw new IOException("Classic SensorData service unavailable");
                         if (passive == null && !stopAttempted) {
-                            passive = new PassiveBikeBinding(this);
+                            passive = new PassiveBikeBinding(getApplicationContext());
                             if (passive.bind()) Thread.sleep(PassiveBikeBinding.PROBE_MS);
                         }
-                        link = new SensorDataLink(this);
+                        link = new SensorDataLink(getApplicationContext());
                         if (stopped) break;
                         link.connect();
                     }
@@ -130,7 +135,7 @@ public final class QzClassicSensorService extends Service {
         if (current != null) current.cancel();
         PassiveBikeBinding stock = passive;
         if (stock != null) stock.cancel();
-        io.shutdownNow();
+        if (worker != null) worker.cancel(true);
         super.onDestroy();
     }
 }
