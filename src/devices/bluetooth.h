@@ -476,6 +476,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool fitmetriaFanfitAvaiable();
     bool zwiftDeviceAvaiable();
     bool sramDeviceAvaiable();
+    bool genericDeviceDialogShownThisSession = false;
     bool shimanoDi2DeviceAvaiable();
     bool cycplusBC2DeviceAvaiable();
     bool thinkriderDeviceAvaiable();
@@ -545,6 +546,7 @@ class bluetooth : public QObject, public SignalHandler {
 
     void bluetoothDeviceConnected(bluetoothdevice *b);
     void bluetoothDeviceDisconnected();
+    void genericDevicesFound(QStringList deviceNames, QStringList deviceAddresses, QStringList deviceServiceTypes);
     void zwiftClickPlus();
     void zwiftClickMinus();
     void zwiftPlayPlus();
@@ -576,6 +578,7 @@ class bluetooth : public QObject, public SignalHandler {
     void zwiftRideRightOnOff(bool pressed);
   public slots:
     void restart();
+    void confirmGenericDevice(QString deviceName, QString deviceType, bool reportToTeam, QString deviceAddress, QString serviceType);
     // Connects the heart rate sensor without a restart. name: the one chosen (OK in Heart Rate Options, Connect on the
     // offer bar); empty – a tap on the heart rate tile or the Bluetooth icon: the saved one, or with none chosen a
     // search for one to offer.
