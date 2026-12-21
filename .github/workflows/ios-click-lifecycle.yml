@@ -1,0 +1,14 @@
+name: iOS Click lifecycle
+on:
+  pull_request:
+  push:
+    branches: [master]
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test three independent Click sessions
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -g tst/ios_click_connection/main.cpp -o /tmp/click-lifecycle
+          /tmp/click-lifecycle
