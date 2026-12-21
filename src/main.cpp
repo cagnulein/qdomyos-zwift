@@ -1673,8 +1673,13 @@ static bool accessibleIgnored(QObject *object) {
 // question: a text inside a stop is read with it, and the walk does not go into a stop), so a dialog
 // is read from its title, as a dialog of Android is. A popup with nothing to press or focus (a notice)
 // keeps no focus: hasStop false.
+// A stop that is selected (Accessible.selected: the item of the shown value in the open list of
+// UiComboBox) takes the focus instead: else a long list, which Qt opens
+// with that item at its top (qquickcombobox.cpp v5.15.0:343-350), jumped back to its first item
+// when the focus went there (scrollItemIntoView). VoiceOver starts on the same item (UiComboBox).
 struct PopupFocus {
     jint first = -1;
+    jint selected = -1;
     bool hasStop = false;
 };
 
@@ -1683,17 +1688,21 @@ static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int d
         return;
     // in TalkBack's order: a dialog from its header, not from the buttons of its footer
     const QVector<QAccessibleInterface *> children = accessibleChildren(iface);
-    for (int i = 0; i < children.size() && !found.hasStop; ++i) {
+    // after the first stop the walk goes on only for a selected one (the item of a list)
+    for (int i = 0; i < children.size() && found.selected == -1; ++i) {
         QAccessibleInterface *child = children.at(i);
         if (!child || !child->isValid())
             continue;
         const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
         if (item && !item->isVisible())
             continue;
-        if (child->state().focusable || clickKind(child) != ClickKind::None) {
+        const QAccessible::State state = child->state();
+        if (state.focusable || clickKind(child) != ClickKind::None) {
             found.hasStop = true;
             if (found.first == -1)
                 found.first = jint(QAccessible::uniqueId(child));
+            if (state.selected)
+                found.selected = jint(QAccessible::uniqueId(child));
         } else if (child->role() == QAccessible::StaticText) {
             if (found.first == -1 && !child->text(QAccessible::Name).isEmpty())
                 found.first = jint(QAccessible::uniqueId(child));
@@ -1738,10 +1747,11 @@ static void popupsOpened() {
             continue;
         PopupFocus found;
         findPopupFocus(iface, found);
-        if (found.hasStop && found.first != -1)
+        const jint target = found.selected != -1 ? found.selected : found.first;
+        if (found.hasStop && target != -1)
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityPopupOpened", "(II)V",
-                                                      jint(QAccessible::uniqueId(iface)), found.first);
+                                                      jint(QAccessible::uniqueId(iface)), target);
     }
 }
 
