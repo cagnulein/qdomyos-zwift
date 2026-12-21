@@ -157,6 +157,8 @@ class ftmsbike : public bike {
     bool inclinationAvailableBySoftware() override { return !resistance_lvl_mode; }
 
   private:
+    // The persistent virtual endpoint reconnects this driver's private FTMS slot.
+    friend class virtualbike;
     // Access the descriptor callback in the Bluetooth recovery regression test.
     friend class FtmsBikeRecoveryTestAccess;
     bool connectedAndDiscoveredOk = false;
