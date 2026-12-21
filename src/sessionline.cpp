@@ -72,7 +72,7 @@ QList<double> SessionLine::history(const QList<SessionLine> &session, const QStr
         else if (metric == QLatin1String("target_cadence"))
             values.append(line.target_cadence);
         else if (metric == QLatin1String("target_speed"))
-            values.append(line.target_speed);
+            values.append(miles ? line.target_speed * 0.621371 : line.target_speed);
         else if (metric == QLatin1String("target_inclination"))
             values.append(line.target_inclination);
         else if (metric == QLatin1String("target_resistance"))

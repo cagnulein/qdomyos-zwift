@@ -3460,6 +3460,19 @@ QString homeform::resistancePresetTileLabel(const QString &label, const QString 
     return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
+double homeform::targetSpeedKmh(bluetoothdevice *device) {
+    switch (device->deviceType()) {
+    case TREADMILL:
+        return ((treadmill *)device)->lastRequestedSpeed().value();
+    case ROWING:
+        return ((rower *)device)->lastRequestedSpeed().value();
+    case ELLIPTICAL:
+        return ((elliptical *)device)->lastRequestedSpeed().value();
+    default:
+        return 0;
+    }
+}
+
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
 void homeform::setHrZoneTileNames(bool individualMode) {
     DataObject *tiles[] = {tile_hr_time_in_zone_1, tile_hr_time_in_zone_2, tile_hr_time_in_zone_3,
@@ -10627,7 +10640,7 @@ void homeform::update() {
                             lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
                             bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
                             target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                            target_incline->value().toDouble(), target_speed->value().toDouble(),
+                            target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
                             bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                             0.0, QList<double>());
                         
@@ -10664,7 +10677,7 @@ void homeform::update() {
                 lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
                 bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
                 target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                target_incline->value().toDouble(), target_speed->value().toDouble(),
+                target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
                 bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                 bluetoothManager->device()->currentHRV().value(),
                 bluetoothManager->device()->getRRIntervalsAndClear());
