@@ -42,8 +42,11 @@ class horizontreadmill : public treadmill {
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void forceSpeed(double requestSpeed);
+    void start() override;
     void stop(bool pause) override;
     void queueProgramSpeedAfterStart(double speed);
+    bool tm11gyCountdownEnabled() const;
+    bool tm11gyStartupTargetReleased() const { return tm11gyTargetReleased; }
     void forceIncline(double requestIncline);
     double minStepInclination() override;
     double minStepSpeed() override;
@@ -58,6 +61,15 @@ class horizontreadmill : public treadmill {
     void updateFsStartupSpeed(qint64 nowMs);
     void prepareStartupSpeed(qint64 now, int seconds, bool ftms);
     void armStartupSpeed(qint64 now, int seconds);
+    void beginTm11gyStart(qint64 now, int seconds);
+    void processTm11gyStatus(const QByteArray &data, qint64 now);
+    bool tm11gyTracking = false;
+    bool tm11gyReady = false;
+    bool tm11gyTargetReleased = false;
+    bool tm11gyStartupFailed = false;
+    qint64 tm11gyStartAt = -1;
+    qint64 tm11gyFirstStatusAt = -1;
+    int tm11gyCountdownMs = 0;
     QElapsedTimer startupClock;
     qint64 startupDue = -1;
     double startupSpeed = -1;

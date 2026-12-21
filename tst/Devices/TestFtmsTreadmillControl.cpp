@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 #include <utility>
+#include <memory>
 
 #include "Tools/testsettings.h"
 #include "qzsettings.h"
+#include "trainprogram.h"
+#include <QTemporaryDir>
 #include "characteristics/characteristicnotifier2acd.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "devices/elliptical.h"
@@ -222,6 +225,21 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
 // Exercise the driver's production state transitions with an injected clock.
 class HorizonCountdownTestAccess {
   public:
+    static void begin(horizontreadmill &d, qint64 now, int seconds = 3) { d.beginTm11gyStart(now, seconds); }
+    static void status(horizontreadmill &d, qint64 now, const char *packet = "04") {
+        d.processTm11gyStatus(QByteArray::fromHex(packet), now);
+    }
+    static bool failed(horizontreadmill &d) { return d.tm11gyStartupFailed; }
+    static void attach(bluetooth &b, horizontreadmill *d) { b.horizonTreadmill = d; d->refresh->stop(); }
+    static void localXml(trainprogram &p, bool local = true) { p.localXmlProgram = local; p.timer.stop(); }
+    static bool isLocalXml(trainprogram &p) { return p.localXmlProgram; }
+    static int ticks(trainprogram &p) { return p.ticks; }
+    static bool compensated(trainprogram &p) { return p.treadmillStartCountdownCompensationApplied; }
+    static void tick(trainprogram &p) {
+        p.lastSchedulerCall = QDateTime::currentDateTime().addSecs(-1);
+        p.currentTimerJitter = 0;
+        p.scheduler();
+    }
     static void prepare(horizontreadmill &d, qint64 now, int seconds, bool ftms = true) {
         d.prepareStartupSpeed(now, seconds, ftms);
     }
@@ -407,4 +425,158 @@ TEST_F(HorizonCountdown, ManualControlCancelsAndResumePreservesNewerRequest) {
     HorizonCountdownTestAccess::target(d, 2.0);
     d.queueProgramSpeedAfterStart(4.1);
     EXPECT_DOUBLE_EQ(d.requestedSpeed(), 2.0);
+}
+
+
+TEST_F(HorizonCountdown, Tm11gyWaitsForSecondSpacedStatusNotTimerOrFalseSpeed) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    horizontreadmill d(false, false);
+    HorizonCountdownTestAccess::name(d, QStringLiteral("TM11GY"));
+    start(d, 1000, 4.1);
+    HorizonCountdownTestAccess::begin(d, 1000);
+    // Captured older log: first 04 at +940 ms, false 4.02 km/h during countdown,
+    // second 04 at +3953 ms, with no speed command at that second notification.
+    HorizonCountdownTestAccess::status(d, 1940);
+    HorizonCountdownTestAccess::feedback(d, 4.02);
+    HorizonCountdownTestAccess::status(d, 2040); // duplicate, not readiness
+    HorizonCountdownTestAccess::prepare(d, 4000, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+    EXPECT_FALSE(d.tm11gyStartupTargetReleased());
+    HorizonCountdownTestAccess::status(d, 4953);
+    HorizonCountdownTestAccess::prepare(d, 5000, 3);
+    EXPECT_NEAR(d.requestedSpeed(), 4.1, 0.001);
+    EXPECT_TRUE(d.tm11gyStartupTargetReleased());
+    HorizonCountdownTestAccess::target(d, -1);
+    HorizonCountdownTestAccess::status(d, 6000);
+    HorizonCountdownTestAccess::prepare(d, 6100, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1); // Exactly one release.
+}
+
+TEST_F(HorizonCountdown, Tm11gyMissingOrLateSecondStatusExpiresWithoutSpeedOrStartRetry) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    horizontreadmill d(false, false);
+    HorizonCountdownTestAccess::name(d, QStringLiteral("TM11GY"));
+    start(d, 1000, 1.0);
+    HorizonCountdownTestAccess::begin(d, 1000);
+    HorizonCountdownTestAccess::status(d, 1500);
+    HorizonCountdownTestAccess::prepare(d, 9001, 3);
+    EXPECT_TRUE(HorizonCountdownTestAccess::failed(d));
+    EXPECT_FALSE(d.tm11gyStartupTargetReleased());
+    HorizonCountdownTestAccess::status(d, 10000);
+    HorizonCountdownTestAccess::prepare(d, 10001, 3);
+    EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+}
+
+TEST_F(HorizonCountdown, Tm11gyStatusCannotReviveCancelledStartup) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    for (int action : {0, 1, 2, 3}) {
+        horizontreadmill d(false, false);
+        HorizonCountdownTestAccess::name(d, QStringLiteral("TM11GY"));
+        start(d, 1000, 1.0);
+        HorizonCountdownTestAccess::begin(d, 1000);
+        HorizonCountdownTestAccess::status(d, 1500);
+        if (action < 2) d.stop(action == 0);
+        else if (action == 2) HorizonCountdownTestAccess::disconnect(d);
+        else HorizonCountdownTestAccess::physicalStop(d);
+        HorizonCountdownTestAccess::status(d, 4600);
+        HorizonCountdownTestAccess::prepare(d, 4700, 3);
+        EXPECT_DOUBLE_EQ(d.requestedSpeed(), -1);
+        EXPECT_FALSE(d.tm11gyStartupTargetReleased());
+    }
+}
+
+TEST_F(HorizonCountdown, LocalXmlFirstFiveSecondRowSurvivesCountdownAndResume) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    settings.qsettings.setValue(QZSettings::continuous_moving, true);
+    bluetooth manager(false, QString(), false, false, 200, true, false, 4, 1.0, false);
+    auto *d = new horizontreadmill(false, false);
+    HorizonCountdownTestAccess::attach(manager, d);
+    HorizonCountdownTestAccess::name(*d, QStringLiteral("TM11GY"));
+    trainrow first; first.duration = QTime(0, 0, 5); first.speed = 1.0; first.forcespeed = true;
+    trainrow second = first; second.speed = 1.2;
+    trainprogram p({first, second}, &manager);
+    HorizonCountdownTestAccess::localXml(p);
+    QObject::connect(&p, &trainprogram::changeSpeed, d, &horizontreadmill::changeSpeed);
+    p.restart(); d->setPaused(false);
+    d->start();
+    HorizonCountdownTestAccess::tick(p); // Prime first target before the driver handles Start.
+    EXPECT_DOUBLE_EQ(d->requestedSpeed(), 1.0);
+    HorizonCountdownTestAccess::prepare(*d, 1000, 3);
+    HorizonCountdownTestAccess::begin(*d, 1000);
+    HorizonCountdownTestAccess::started(*d, 1000, 3);
+    HorizonCountdownTestAccess::status(*d, 1500);
+    for (int i = 0; i < 6; ++i) HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 0);
+    EXPECT_EQ(p.currentRowIndex(), 0);
+    HorizonCountdownTestAccess::status(*d, 4600);
+    HorizonCountdownTestAccess::prepare(*d, 4700, 3);
+    EXPECT_DOUBLE_EQ(d->requestedSpeed(), 1.0);
+    HorizonCountdownTestAccess::feedback(*d, 1.0);
+    for (int i = 0; i < 3; ++i) HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 3);
+    EXPECT_FALSE(HorizonCountdownTestAccess::compensated(p));
+    d->stop(true);
+    for (int i = 0; i < 3; ++i) HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 3);
+    HorizonCountdownTestAccess::started(*d, 8000, 0); // stop consumed
+    d->start();
+    HorizonCountdownTestAccess::target(*d, 1.0);
+    HorizonCountdownTestAccess::prepare(*d, 8000, 3);
+    HorizonCountdownTestAccess::begin(*d, 8000);
+    HorizonCountdownTestAccess::started(*d, 8000, 3);
+    HorizonCountdownTestAccess::status(*d, 8500);
+    HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 3);
+    HorizonCountdownTestAccess::status(*d, 11600);
+    HorizonCountdownTestAccess::prepare(*d, 11700, 3);
+    for (int i = 0; i < 2; ++i) HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 5);
+    EXPECT_EQ(p.currentRowIndex(), 0);
+    HorizonCountdownTestAccess::tick(p);
+    EXPECT_EQ(p.currentRowIndex(), 1);
+}
+
+TEST_F(HorizonCountdown, P30AndExternallyClockedProgramsKeepInitialCompensation) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 3);
+    settings.qsettings.setValue(QZSettings::continuous_moving, true);
+    for (bool localXml : {false, true}) {
+        bluetooth manager(false, QString(), false, false, 200, true, false, 4, 1.0, false);
+        auto *d = new horizontreadmill(false, false);
+        HorizonCountdownTestAccess::attach(manager, d);
+        HorizonCountdownTestAccess::name(*d, localXml ? QStringLiteral("FS-P30") : QStringLiteral("TM11GY"));
+        HorizonCountdownTestAccess::feedback(*d, 1.0);
+        d->setPaused(false);
+        trainrow row; row.duration = QTime(0, 1, 0); row.speed = 2.0; row.forcespeed = true;
+        trainprogram p({row}, &manager);
+        HorizonCountdownTestAccess::localXml(p, localXml);
+        p.restart();
+        HorizonCountdownTestAccess::tick(p);
+        EXPECT_EQ(HorizonCountdownTestAccess::ticks(p), 4);
+        EXPECT_TRUE(HorizonCountdownTestAccess::compensated(p));
+    }
+}
+
+
+TEST_F(HorizonCountdown, XmlLoaderMarksOriginAndZeroCountdownKeepsLegacyClock) {
+    settings.qsettings.setValue(QZSettings::treadmill_start_countdown, 0);
+    settings.qsettings.setValue(QZSettings::continuous_moving, true);
+    bluetooth manager(false, QString(), false, false, 200, true, false, 4, 1.0, false);
+    auto *d = new horizontreadmill(false, false);
+    HorizonCountdownTestAccess::attach(manager, d);
+    HorizonCountdownTestAccess::name(*d, QStringLiteral("TM11GY"));
+    HorizonCountdownTestAccess::feedback(*d, 1.0);
+    d->setPaused(false);
+    trainrow row; row.duration = QTime(0, 0, 5); row.speed = 1.0; row.forcespeed = true;
+    QTemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    const QString filename = directory.filePath(QStringLiteral("first-step.xml"));
+    ASSERT_TRUE(trainprogram::saveXML(filename, {row}, TREADMILL));
+    std::unique_ptr<trainprogram> p(trainprogram::load(filename, &manager, QStringLiteral("XML")));
+    ASSERT_TRUE(p);
+    EXPECT_TRUE(HorizonCountdownTestAccess::isLocalXml(*p));
+    p->restart();
+    HorizonCountdownTestAccess::tick(*p);
+    EXPECT_EQ(HorizonCountdownTestAccess::ticks(*p), 1);
+    EXPECT_FALSE(HorizonCountdownTestAccess::compensated(*p));
+    EXPECT_FALSE(d->tm11gyCountdownEnabled());
 }

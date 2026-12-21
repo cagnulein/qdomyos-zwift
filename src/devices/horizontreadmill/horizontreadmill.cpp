@@ -964,8 +964,39 @@ uint8_t horizontreadmill::ftmsStopParameter(const QString &name, bool pause) {
     return pause && name.compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) != 0 ? 0x02 : 0x01;
 }
 
+bool horizontreadmill::tm11gyCountdownEnabled() const {
+    QSettings settings;
+    return bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
+        settings.value(QZSettings::treadmill_start_countdown, 0).toInt() > 0;
+}
+
+void horizontreadmill::beginTm11gyStart(qint64 now, int seconds) {
+    if (!tm11gyCountdownEnabled() || seconds <= 0) return;
+    tm11gyTracking = true;
+    tm11gyReady = tm11gyTargetReleased = tm11gyStartupFailed = false;
+    tm11gyFirstStatusAt = -1;
+    tm11gyStartAt = now;
+    tm11gyCountdownMs = qBound(0, seconds, 30) * 1000;
+}
+
+void horizontreadmill::processTm11gyStatus(const QByteArray &data, qint64 now) {
+    // Both TM11GY captures show 04 at countdown start and completion.
+    // Do not interpret one notification, duplicates or reported speed as readiness.
+    if (!tm11gyTracking || tm11gyReady || tm11gyStartupFailed || data != QByteArray::fromHex("04") ||
+        now < tm11gyStartAt || requestStop != -1 || requestPause != -1) return;
+    if (tm11gyFirstStatusAt < 0) {
+        tm11gyFirstStatusAt = now;
+    } else if (now - tm11gyFirstStatusAt >= qMax(500, tm11gyCountdownMs - 500) &&
+               now - tm11gyStartAt <= tm11gyCountdownMs + 5000) {
+        tm11gyReady = true;
+        qDebug() << "TM11GY physical countdown completed: second spaced 04 status";
+    }
+}
+
 void horizontreadmill::cancelStartupSpeed() {
     ++startupGeneration;
+    tm11gyTracking = tm11gyReady = tm11gyTargetReleased = false;
+    tm11gyFirstStatusAt = tm11gyStartAt = -1;
     startupDue = -1;
     startupSpeed = -1;
     startupWaiting = false;
@@ -975,6 +1006,14 @@ void horizontreadmill::cancelStartupSpeed() {
     m_fsStartupTargetSpeed = -1;
     m_fsStartupTargetReached = false;
     m_fsStartupRetryDone = false;
+}
+
+void horizontreadmill::start() {
+    if (tm11gyCountdownEnabled()) {
+        cancelStartupSpeed();
+        tm11gyStartupFailed = false;
+    }
+    treadmill::start();
 }
 
 void horizontreadmill::stop(bool pause) {
@@ -1009,14 +1048,19 @@ void horizontreadmill::prepareStartupSpeed(qint64 now, int seconds, bool ftms) {
         if (startupWaiting || startupDue >= 0) cancelStartupSpeed();
         return;
     }
+    if (tm11gyStartupFailed && requestStart == -1) {
+        requestSpeed = -1;
+        return;
+    }
     if (requestStart != -1 && !startupWaiting) {
+        tm11gyStartupFailed = false;
         startupWaiting = true;
         startupDue = -1;
         startupSpeed = -1;
     }
     if (!startupWaiting && startupDue < 0) return;
     if (requestSpeed != -1) {
-        if (requestSpeed <= 0 || !qIsFinite(requestSpeed)) {
+        if (requestSpeed <= 0 || (tm11gyTracking && requestSpeed > 22) || !qIsFinite(requestSpeed)) {
             cancelStartupSpeed();
             return;
         }
@@ -1026,12 +1070,15 @@ void horizontreadmill::prepareStartupSpeed(qint64 now, int seconds, bool ftms) {
     if (startupWaiting) return;
     if (now > startupDue + 5000) {
         qDebug() << "FTMS startup target expired without a driver update";
+        const bool failedTm11gy = tm11gyTracking;
         cancelStartupSpeed();
-    } else if (now >= startupDue && startupSpeed > 0) {
+        tm11gyStartupFailed = failedTm11gy;
+    } else if ((tm11gyTracking ? tm11gyReady : now >= startupDue) && startupSpeed > 0) {
         requestSpeed = startupSpeed;
         startupSpeed = -1;
         startupDue = -1;
         startupSpeedWrite = true;
+        if (tm11gyTracking) tm11gyTargetReleased = true;
         qDebug() << "FTMS applying target after physical startup countdown" << requestSpeed;
     }
 }
@@ -1397,6 +1444,7 @@ void horizontreadmill::update() {
                 // writeCharacteristic runs an event loop: Stop/disconnect may arrive
                 // while Request Control is in flight. Never start after cancellation.
                 if (generation == startupGeneration && requestStop == -1) {
+                beginTm11gyStart(startupClock.elapsed(), startupSeconds);
                 write[0] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "start simulation", false, false);
@@ -1913,6 +1961,8 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 }
 
 void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
+    if (uuid == QBluetoothUuid(quint16(0x2ADA)))
+        processTm11gyStatus(newValue, startupClock.elapsed());
     if (uuid == QBluetoothUuid(quint16(0x2ADA)) && !newValue.isEmpty() &&
         (quint8(newValue.at(0)) == 0x02 || quint8(newValue.at(0)) == 0x03)) {
         cancelStartupSpeed();

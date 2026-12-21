@@ -791,8 +791,25 @@ void trainprogram::scheduler() {
     const int treadmillStartCountdown =
         qMax(0, settings.value(QZSettings::treadmill_start_countdown,
                                QZSettings::default_treadmill_start_countdown).toInt());
+    auto *horizon = bluetoothManager ? qobject_cast<horizontreadmill *>(bluetoothManager->device()) : nullptr;
+    const bool tm11gyLocalClock = localXmlProgram && horizon && horizon->tm11gyCountdownEnabled() &&
+        currentStep < rows.size() && rows.at(currentStep).forcespeed && rows.at(currentStep).speed > 0 &&
+        rows.at(currentStep).distance < 0 && !isBlockingTransitionRow(rows.at(currentStep));
+    if (tm11gyLocalClock && started && enabled && !rows.isEmpty() &&
+        !horizon->tm11gyStartupTargetReleased()) {
+        if (ticks == 0 && currentStep == 0 && !tm11gyInitialTargetQueued &&
+            rows.first().forcespeed && rows.first().speed > 0) {
+            emit changeSpeed(rows.first().speed);
+            tm11gyInitialTargetQueued = true;
+        }
+        // Waiting time is physical startup time, not workout time. Also discard
+        // timer jitter so it cannot be added back after countdown/Resume.
+        currentTimerJitter = 0;
+        return;
+    }
+
     const bool treadmillStartupCountdownActive =
-        started && bluetoothManager && bluetoothManager->device() &&
+        !tm11gyLocalClock && started && bluetoothManager && bluetoothManager->device() &&
         bluetoothManager->device()->deviceType() == TREADMILL && currentStep == 0 &&
         treadmillStartCountdown > 0 && treadmillStartCountdownElapsed < treadmillStartCountdown;
 
@@ -1075,7 +1092,7 @@ void trainprogram::scheduler() {
         lastOdometer = odometerFromTheDevice;
         emit intervalTransitionApplied();
 
-        if (bluetoothManager->device()->deviceType() == TREADMILL && treadmillStartCountdown > 0 &&
+        if (!tm11gyLocalClock && bluetoothManager->device()->deviceType() == TREADMILL && treadmillStartCountdown > 0 &&
             !treadmillStartCountdownCompensationApplied) {
             ticks += treadmillStartCountdown;
             treadmillStartCountdownCompensationApplied = true;
@@ -1881,6 +1898,7 @@ void trainprogram::onTapeStarted() { started = true; }
 void trainprogram::restart() {
     trainingProgramPowerOffset = 0;
 
+    tm11gyInitialTargetQueued = false;
     treadmillStartCountdownElapsed = 0;
     treadmillStartCountdownCompensationApplied = false;
     anticipatedTreadmillSpeedStep = -1;
@@ -2188,6 +2206,7 @@ trainprogram *trainprogram::load(const QString &filename, bluetooth *b, QString 
             dtype = b->device()->deviceType();
         dtype = xmlDeviceType(filename, dtype);
         trainprogram *program = new trainprogram(loadXML(filename, dtype), b);
+        program->localXmlProgram = true;
         program->loadedDeviceType = dtype;
         return program;
     }

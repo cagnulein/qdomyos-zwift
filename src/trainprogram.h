@@ -211,6 +211,10 @@ private slots:
     void intervalTransitionApplied();
 
   private:
+    friend class HorizonCountdownTestAccess;
+    // Set only by the XML file-loading path, never inferred from a Peloton singleton.
+    bool localXmlProgram = false;
+    bool tm11gyInitialTargetQueued = false;
     void end();
     bool advanceBlockingStep(const QString &toastMessage);
     bool currentHeartRateEndConditionSatisfied() const;

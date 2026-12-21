@@ -257,6 +257,7 @@ class bluetooth : public QObject, public SignalHandler {
     }
 
   private:
+    friend class HorizonCountdownTestAccess;
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.
