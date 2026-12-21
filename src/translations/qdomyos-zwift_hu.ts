@@ -49,6 +49,10 @@
         <translation>A(z) %1 szerint ez kerékpár, nem futópad.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>A(z) %1 kerékpáradatokat küld, nem futópadadatokat. Ha kerékpár, válassza ki az FTMS-kerékpár beállításban.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Nincs adat a Kerékpár választással? Akkor próbálja a Toorx FTMS-kerékpár beállítást.</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Hatalmas köszönet&lt;br&gt;minden fejlesztőnek&lt;br&gt;(ábécérendben):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>kerékpárként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>futópadként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>elliptikus trénerként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>evezőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>lépcsőzőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ugrókötélként felismerve</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Minden egyéb észlelt Bluetooth-eszköz</translation>
     </message>
 </context>
 <context>
@@ -4675,6 +4710,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Az edzés sportága nem egyezik a csatlakoztatott eszközzel.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>FEKETE KÉPERNYŐ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4913,8 +4953,8 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
         <translation>FIT-fájl megosztása</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Csempék feloldása</translation>
+        <source>Edit tiles</source>
+        <translation>Csempék szerkesztése</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4927,6 +4967,10 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
     <message>
         <source>Enable auto resistance</source>
         <translation>Automatikus ellenállás bekapcsolása</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>További lehetőségek</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5251,6 +5295,18 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Done</source>
         <translation>Kész</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8566,7 +8622,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Szimulált eszköz</translation>
+        <translation type="vanished">Szimulált eszköz</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9573,6 +9629,58 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Az ACSM kerékpározási modellel becsülje a kalóriákat a teljesítmény és a testsúly alapján. Kapcsolja ki a korábbi képlet használatához. A kerékpár által jelentett kalóriák és a pulzusalapú kalóriaszámítás, ha engedélyezett, továbbra is elsőbbséget élveznek.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Natív iOS-edzésmunkamenet (kísérleti)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Pulzusadatok fogadása támogatott AirPods eszközökről vagy más HealthKit-forrásokból akkor is, ha az iPhone képernyője ki van kapcsolva vagy zárolva van. iOS 26 vagy újabb szükséges. Ha a rendszer kéri, engedélyezze a zárolt eszköz edzésadataihoz való hozzáférést. Alapértelmezésben kikapcsolva. A módosítás után indítsa újra a QZ-t.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Sebességérzékelő beállításai</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sebességérzékelő kerékpárként</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>A kerék sebességét használja a kerékpár elsődleges sebességeként, és ebből becsüli meg a teljesítményt wattban. Egy külön pedálfordulat-érzékelő tartozékként csatlakoztatva maradhat. Alapértelmezés szerint kikapcsolva.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sebességérzékelő:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Válaszd ki a kerékre szerelt Bluetooth CSC sebességérzékelőt. A kerék kerületét a fokozatbeállításokból veszi át. A wattban megadott teljesítmény becslés, amelyet a görgőn kell ellenőrizni.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Külső teljesítménymérő ERG-eltérésének kompenzálása</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Beépített ERG móddal és külső teljesítménymérővel rendelkező kerékpároknál kompenzálja a görgő és a teljesítménymérő mért értékei közötti eltérést. A teljesítménynövelési és -csökkentési wattszűrők mindkét irányban korlátozzák a korrekciót. Alapértelmezés szerint kikapcsolva (korábbi kompenzáció).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB kerékpár beállításai</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC minimális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC maximális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10388,6 +10496,34 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Gombcsempe, amely edzés közben fekete réteggel takarja le a QZ-t, OLED-kijelzőkhöz. Az eltávolításához tartsa lenyomva bárhol 1.5 másodpercig; a Stop gombbal és az edzésprogram végén is eltűnik.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>6. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>7. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>8. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>9. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>10. előbeállított sebesség</translation>
     </message>
 </context>
 <context>

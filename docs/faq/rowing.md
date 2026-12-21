@@ -128,3 +128,25 @@ This is verified driver support, not a new successful hardware test of the custo
 Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
 
 These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
+
+## Can I use QZ as a local display for an Echelon ECH-ROW without an Echelon subscription?
+
+Yes, QZ has a dedicated Bluetooth driver for the **ECH-ROW**. It discovers the rower locally and reads stroke rate and resistance, calculating metrics such as distance from the local data. You do not need an Echelon cloud workout or a separate training app to display the metrics in QZ. The driver also implements resistance control; verify that this works with your particular firmware before relying on it.
+
+For a permanently mounted Android tablet, distinguish the paid Google Play app from the sideloaded GitHub trial/supporter APK, which can require online license activation. The local Bluetooth telemetry does not establish that the app can be licensed or restarted indefinitely without internet access: test the chosen installation offline after a restart before relying on it, and contact QZ support if an offline-only setup is essential. Cloud uploads still require connectivity.
+
+## My KingSmith WM10 rower shows cadence but zero watts in QZ or MyWhoosh. What should I try?
+
+The KingSmith WM10 can transmit rowing power over Bluetooth even if watts are not shown on its own console. Older QZ builds could clear the power reading when a subsequent FTMS packet contained other metrics but no power field.
+
+1. Use a newer QZ build containing the corrected FTMS rowing-data handling. Automatic WM10 detection was added in [PR #6193](https://github.com/cagnulein/qdomyos-zwift/pull/6193); if needed, select the advertised WM10 under **FTMS Rower** and restart QZ.
+2. Enable **Virtual Rower**, then verify live rowing metrics in QZ before pairing the QZ virtual rower in MyWhoosh. See the [MyWhoosh virtual rower setup above](#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try).
+3. Verify that MyWhoosh displays changing watts rather than relying on estimated power or the console's display.
+
+A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that power and other metrics worked after following the update guidance from QZ 2.20.29. The exact updated build number was not reported. This confirms live metric forwarding, not automatic resistance control.
+
+## My Sportstech PROwer OAK connects as a Horizon treadmill or shows no rowing data. What should I try?
+
+Use a QZ build containing the Sportstech FTMS rower discovery fixes ([#5584](https://github.com/cagnulein/qdomyos-zwift/pull/5584) and [#6081](https://github.com/cagnulein/qdomyos-zwift/pull/6081)). The rower advertises a Bluetooth name beginning with `FIT-RW-`. Older builds could match this as a Horizon treadmill instead of an FTMS rower.
+
+Close other apps connected to the rower, restart the updated QZ, and check that the rowing dashboard displays live data. A PROwer OAK owner confirmed rowing data worked with an updated iOS TestFlight build. The exact build number and the accuracy or availability of every rowing metric were not confirmed. For larger metric tiles, see [tile sizing](settings.md#can-i-change-qzs-text-size-independently-of-my-phones-text-size).

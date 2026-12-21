@@ -49,6 +49,10 @@
         <translation>%1 回報它是健身車，而不是跑步機。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 傳送的是健身車資料，而不是跑步機資料。如果它是健身車，請在「FTMS 健身車」中選擇它。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>選擇「健身車」後沒有資料？那就試試「Toorx FTMS 健身車」。</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>衷心感謝&lt;br&gt;所有開發者&lt;br&gt;（按字母順序）：</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>辨識為健身車</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>辨識為跑步機</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>辨識為橢圓機</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>辨識為划船機</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>辨識為樓梯機</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>辨識為跳繩</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>找到的所有其他藍牙裝置</translation>
     </message>
 </context>
 <context>
@@ -4641,6 +4676,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>此訓練的運動類型與已連線的裝置不符。</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>黑色螢幕</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5117,8 +5157,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">鎖定資訊磚</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>解除鎖定資訊磚</translation>
+        <source>Edit tiles</source>
+        <translation>編輯資訊磚</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5167,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>啟用自動阻力</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>更多選項</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5195,6 +5239,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>完成</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黑色螢幕</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>組建版本 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>組建版本 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8394,7 +8450,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>模擬裝置</translation>
+        <translation type="vanished">模擬裝置</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9501,6 +9557,58 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>使用 ACSM 騎乘模型根據功率與體重估算熱量。關閉後使用舊公式。自行車回報的熱量以及啟用時依心率計算的熱量仍然優先。</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS 原生體能訓練工作階段（實驗性）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>即使 iPhone 螢幕關閉或鎖定，也能接收相容 AirPods 或其他 HealthKit 來源的心率資料。需要 iOS 26 或更新版本。若出現提示，請允許裝置鎖定時存取訓練資料。預設關閉。變更此設定後請重新啟動 QZ。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度感測器選項</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>將速度感測器用作自行車</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>將車輪速度作為自行車的主要速度，並據此估算功率（瓦）。獨立的踏頻感測器可繼續作為配件連線。預設關閉。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度感測器：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>選擇安裝於車輪上的 Bluetooth CSC 速度感測器。車輪周長取自齒輪設定。功率（瓦）為估算值，應在訓練台上驗證。</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>外部功率計 ERG 偏差補償</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>對於具有原生 ERG 模式及外部功率計的健身車，補償訓練台與功率計讀值之間的差異。功率上調與下調瓦數濾波器分別限制各方向的修正量。預設關閉（原有補償方式）。</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 健身車選項</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>最小阻力時的 ADC：</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>最大阻力時的 ADC：</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10424,34 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Tiles Options</source>
         <translation>資訊磚選項</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黑色螢幕</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>按鈕資訊磚：訓練時以黑色圖層覆蓋 QZ，適用於 OLED 螢幕。在任意位置長按 1.5 秒即可移除；按下「停止」或訓練計畫結束時也會消失。</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>預設速度 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>預設速度 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>預設速度 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>預設速度 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>預設速度 10</translation>
     </message>
 </context>
 <context>

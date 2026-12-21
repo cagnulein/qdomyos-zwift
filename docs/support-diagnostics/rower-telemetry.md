@@ -107,7 +107,7 @@
 
 - Exact rower model, advertised name, QZ build/platform and the console's displayed fields. In a short QZ-only test, report stroke count, stroke rate, distance, speed and watts at rest, while rowing steadily, and after stopping.
 - If the console alternates watts and stroke rate on one display, identify the label and units for each reading. Compare a comfortable effort at approximately the same stroke rate but different pull strength, noting whether distance and reported watts change independently.
-- Report whether the issue is visible in QZ itself or only in an exported file or receiving app.
+- Report whether the issue is visible in QZ itself or only in an exported file or receiving app. For a distance discrepancy, reset the console before the session, start QZ before the first stroke, and compare the console and live QZ distance at the same stop point before either is reset. Compare those values with the original FIT separately. A DKN rower test reported 1,500 m on the console versus 1,340 m in the results; the affected stage remained unverified.
 
 ### If still unclear
 
@@ -152,4 +152,22 @@
 ### Why it matters
 
 - A cycling cadence sensor on a rowing handle produces motion events at a different rate from bicycle crank rotations. Regular events can arrive more slowly than a cycling inactivity timeout.
-- A reviewed Magene S3/EXR test showed regular strokes but periodic zero cadence and estimated power in QZ, stopping the avatar. A mounting rotation did not help; a log-based investigation identified premature timeout resets. A virtual-rowing-specific timeout change was prepared but still required hardware validation. This does not establish that cadence alone measures mechanical rowing power. See the [rowing FAQ](../faq/rowing.md) for supported configurations.
+- A reviewed Magene S3/EXR test showed regular strokes but periodic zero cadence and estimated power in QZ, stopping the avatar. A mounting rotation did not help; a log-based investigation identified premature timeout resets. A follow-up test of a longer virtual-rowing timeout still required unusually fast handle movement to obtain readings; disabling Cadence Sensor as a Bike also prevented detection in that setup. Compare normal strokes against the rower's own displayed stroke rate, inspect raw event acceptance/filtering as well as timeout behavior, and avoid assuming the longer timeout solved the problem. A fresh log was requested. This does not establish that cadence alone measures mechanical rowing power. See the [rowing FAQ](../faq/rowing.md) for supported configurations.
+
+## Live rowing distance differs from the saved workout, or stroke totals are missing
+
+### Provide first
+
+- Exact rower model, driver and QZ build. Compare live distance, the physical console distance, QZ history and any uploaded distance from the same completed session, using the same units.
+- Record the **Direct Distance from Treadmill** setting even for a rower when the driver supports it. Separately report whether stroke rate, total strokes and stroke length are present or absent in QZ and whether the physical console provides those values.
+- Distinguish a device-reported stroke count or distance from QZ-derived values. A reported stroke length might refer to distance per stroke rather than physical handle travel.
+
+### If still unclear
+
+- Compare the distance reported by the machine with the speed-integrated recording distance in a timed debug log. If they differ, and the selected driver supports direct distance, compare a short new session with direct distance enabled, checking local history before the uploaded summary. Keep calibration unchanged.
+- For a build that estimates missing totals from stroke rate, verify a short steady interval against a manually counted or machine-reported total, then check pauses, disconnection/telemetry gaps and a new workout reset. Check average distance per stroke against the same session's accumulated distance and completed strokes. Do not treat estimated totals as independent sensor measurements.
+
+### Why it matters
+
+- In a DKN rower case, support identified separate machine-reported distance on the live tile and speed-integrated distance in the recording. Enabling Direct Distance from Treadmill made the live and uploaded distances much closer according to the owner, but a small residual difference remained unexplained.
+- The same build reported stroke rate but did not populate total strokes or stroke length. A candidate calculation integrates stroke rate over valid active time and derives average metres per stroke, excluding pauses and gaps; it still required physical verification. The setting names and availability are driver/build-specific. See the [rowing FAQ](../faq/rowing.md) for normal distance and pace behavior.

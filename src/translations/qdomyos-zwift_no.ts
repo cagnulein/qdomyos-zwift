@@ -49,6 +49,10 @@
         <translation>%1 melder at den er en sykkel, ikke en tredemølle.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sender sykkeldata, ikke tredemølledata. Hvis det er en sykkel, velg den under FTMS-sykkel.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Ingen data med Sykkel? Prøv da Toorx FTMS-sykkel.</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>En stor takk til&lt;br&gt;alle utviklerne&lt;br&gt;(i alfabetisk rekkefølge):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>gjenkjent som sykkel</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>gjenkjent som tredemølle</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>gjenkjent som ellipsemaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>gjenkjent som romaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>gjenkjent som trappemaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>gjenkjent som hoppetau</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle andre Bluetooth-enheter som ble funnet</translation>
     </message>
 </context>
 <context>
@@ -4675,6 +4710,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Treningsøktens idrett samsvarer ikke med den tilkoblede enheten.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SVART SKJERM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4913,8 +4953,8 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås opp flisene</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger flisene</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4927,6 +4967,10 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
     <message>
         <source>Enable auto resistance</source>
         <translation>Slå på automatisk motstand</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Flere alternativer</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5251,6 +5295,18 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Done</source>
         <translation>Ferdig</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skjerm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Bygg %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Bygg %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8566,7 +8622,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simulert enhet</translation>
+        <translation type="vanished">Simulert enhet</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9573,6 +9629,58 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Bruk ACSMs sykkelmodell for å estimere kalorier fra effekt og kroppsvekt. Slå av for å bruke den gamle formelen. Kalorier rapportert av sykkelen og pulsbaserte kalorier når aktivert har fortsatt prioritet.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Innebygd iOS-treningsøkt (eksperimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Motta puls fra kompatible AirPods eller andre HealthKit-kilder også når iPhone-skjermen er avslått eller låst. Krever iOS 26 eller nyere. Hvis du blir spurt, tillat tilgang til treningsdata når enheten er låst. Av som standard. Start QZ på nytt etter endring.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Innstillinger for hastighetssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighetssensor som sykkel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Bruk hjulhastigheten som sykkelens primære hastighet og estimer effekten i watt ut fra den. En separat kadenssensor kan fortsatt være tilkoblet som tilbehør. Av som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighetssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Velg Bluetooth CSC-hastighetssensoren som er montert på hjulet. Hjulomkretsen hentes fra girinnstillingene. Effekten i watt er et estimat og bør kontrolleres på sykkelrullen.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-avvikskompensasjon for ekstern wattmåler</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Kompenserer for forskjellen mellom målingene fra treneren og wattmåleren på sykler med innebygd ERG og ekstern wattmåler. Wattfiltrene for økning og reduksjon begrenser korrigeringen i hver retning. Av som standard (tidligere kompensasjon).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Alternativer for Volava USB-sykkel</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ved minste motstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ved største motstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10388,6 +10496,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skjerm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>En knappflis som dekker QZ med et svart lag under treningen, for OLED-skjermer. Trykk og hold hvor som helst i 1.5 sekunder for å fjerne det; det forsvinner også ved Stopp og når et treningsprogram er ferdig.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Forhåndsvalg for fart 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Forhåndsvalg for fart 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Forhåndsvalg for fart 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Forhåndsvalg for fart 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Forhåndsvalg for fart 10</translation>
     </message>
 </context>
 <context>

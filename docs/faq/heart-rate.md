@@ -104,3 +104,9 @@ A rider confirmed that resetting Bluetooth on the iPad and reconnecting the Pola
 4. Optionally enable the **PID HR Zone** tile under **Tile Options**. Start the iPhone QZ session and pedal; the controller requires an active, unpaused session, valid heart rate and nonzero speed.
 
 Depending on the bike's capabilities, QZ adjusts a power target, simulated incline or resistance to change effort. This is **code-verified capability guidance**, not a guarantee of control on every bike or an exact medical heart-rate limit. Watch and iPhone Start/Stop remain separate; see the [Apple Watch workflow](ios.md).
+
+## Garmin Companion shows no heart rate on Android 11 with a Forerunner 935. Is there a QZ update?
+
+A Xiaomi Mi 9 (Android 11) and Garmin Forerunner 935 combination was confirmed working with the test build for [PR #6350](https://github.com/cagnulein/qdomyos-zwift/pull/6350), which corrects incoming Garmin Connect IQ message compatibility while retaining the legacy fallback for older combinations. Changing the SDK version alone did not resolve this case.
+
+Use a QZ build containing that fix. Enable **Garmin Companion** in QZ and open QZ Companion on the watch. The owner confirmed heart rate appeared automatically and updated correctly without pressing Start in the companion app. The fix is merged into master; its inclusion in a particular Play Store release and the same result on other phones were not confirmed.

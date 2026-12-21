@@ -167,6 +167,17 @@ void DeviceTestDataIndex::Initialize() {
             info.setValue(QZSettings::cadence_sensor_as_bike, enable);
         });
 
+    // Explicit speed sensor mode must not require a separate cadence sensor.
+    const QString cscSpeedName = QStringLiteral("WheelSpeedSensor-");
+    RegisterNewDeviceTestData(DeviceIndex::CSCSpeedBike)
+        ->expectDevice<cscbike>()
+        ->acceptDeviceName(cscSpeedName, DeviceNameComparison::StartsWith)
+        ->rejectDeviceName("X" + cscSpeedName, DeviceNameComparison::Exact)
+        ->configureSettingsWith([cscSpeedName](DeviceDiscoveryInfo &info, bool enable) -> void {
+            info.setValue(QZSettings::speed_sensor_name, enable ? cscSpeedName : QStringLiteral("Disabled"));
+            info.setValue(QZSettings::speed_sensor_as_bike, enable);
+        });
+
     // CSafe Rower
     RegisterNewDeviceTestData(DeviceIndex::CSafeRower)
         ->expectDevice<csaferower>()
@@ -1811,6 +1822,13 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("PHANTOM+", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
 
+    // MYX bike sensor (Cycling Power, XOR-masked): the sensor names itself "BKSNSR<serial>"
+    RegisterNewDeviceTestData(DeviceIndex::MyxBikeSensor)
+        ->expectDevice<stagesbike>()
+        ->acceptDeviceName("BKSNSR", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("BKSNS", DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith(noSettingsNeeded);
+
 
     // Wahoo KICKR CORE
     RegisterNewDeviceTestData(DeviceIndex::WahooKickrSnapBike_KICKRCORE)
@@ -1844,6 +1862,9 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER ELLIPTICAL"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // Horizon Andes 7.1: BLE name is sufficient, including scans without FTMS UUID.
+        ->acceptDeviceName("JFEPANDES7.1 ", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
         // FED Fitness app (Feier / YOSUDA) elliptical name list
         ->acceptDeviceNames({"FEIER-EM-", "YOSUDA-EM", "NICEDAY-EM", "UPGO-EM", "YSD-EM", "ND-EM", "FED_EM", "FED-TYJ-EV"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)

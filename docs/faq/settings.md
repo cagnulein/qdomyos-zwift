@@ -33,6 +33,8 @@ If you are using QZ's **supporter/Patreon email-based unlock** on a compatible i
 
 In a confirmed case, the email had an uppercase first letter; changing it to lowercase stopped QZ from closing after ten minutes. This is a **supporter-email unlock** troubleshooting step, not a way to transfer an Apple App Store purchase to Google Play or vice versa. If it still times out, check that the subscription is active and contact QZ support with the email configured in QZ.
 
+A previous Google Play purchase does not automatically unlock separately distributed console APKs. For the standalone Peloton installation, a Patreon subscription or a one-time standalone license is available; contact QZ support for the one-time license and manual activation. Once the license is active, use the same lowercase email in **General Options > Email**, save and fully restart QZ with an internet connection. This licensing email is separate from authentication for workout-upload services.
+
 ## QZ connects to a nearby trainer instead of the fitness machine I selected. How can I force the main device?
 
 If QZ detects multiple supported Bluetooth fitness machines in the same room, selecting a specific **FTMS Treadmill** or **FTMS Bike** protocol alone may not prevent another supported machine from becoming QZ's main device.
@@ -63,3 +65,33 @@ Yes, on builds with the new text-scaling controls. Open **Settings > General UI 
 To choose a separate size for QZ, turn **Use System Text Size** off, then set **Text size** to a value between 80% and 170% and confirm the change. Start at 100% if labels or switches do not fit comfortably on the screen. If the setting is missing, check whether your installed build includes the newer UI text-scaling controls.
 
 The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
+
+To change the size of the **metric tiles themselves**, use **Settings > General UI Options > Tile size** (formerly **UI Zoom**). The default is 100; use a larger value, such as 120, for larger tiles or a smaller value to fit more tiles. Enter the number without a percent sign and confirm the change. This is separate from changing the text size. A rower user confirmed that increasing the tile size made the metrics larger.
+
+## Can I reset modified QZ settings without reinstalling the app?
+
+Yes, in builds with the **Changed** filter in QZ Settings. First save a backup of your current settings using the [settings transfer procedure](#how-can-i-transfer-qz-settings-to-a-new-phone). Open **Settings**, clear the search field and select **Changed** to list modified settings. Tap **Reset all**, review the confirmation showing the number of affected settings, and confirm **Reset**. Restart QZ if prompted and reconfigure the equipment and integrations you need.
+
+The reset applies to the modified settings shown by the current filter, not every setting in every profile. If a search term is still present, only matching listed settings are reset. You can instead create a fresh default profile if you want to keep your existing setup intact. This behavior is verified in QZ's current Settings UI; it is not a factory reset of the fitness machine or an instruction to delete workout history.
+
+## Where can I see which trainer is connected in the Modern interface?
+
+Open the menu using the button in the **top-left corner** of the Modern dashboard. The connected trainer information appears at the top of the left sidebar, rather than in the location used by the Classic interface.
+
+A support user who could not find the trainer information in the Modern interface confirmed finding it in the sidebar.
+
+## Can QZ black out its screen during a workout, for example on an OLED display?
+
+Yes, with the **Black screen** tile. Open **Settings > Tiles Options**, turn on **Black screen** and, if you like, change its order index (by default it is the last tile of the home page). During a workout, tap the tile: QZ covers its window with a black layer, stays in the foreground, keeps the screen on and keeps recording the workout. A tap or a drop of sweat on the layer does nothing.
+
+The layer goes away:
+
+- when you press and hold anywhere for about **1.5 seconds**;
+- with **Back** on Android or **Esc** on a keyboard;
+- when the workout is stopped by Stop, for example from the console, the web page or the keyboard Stop shortcut;
+- at the end of a training program, also when **Stop at the end** is off (the workout goes on);
+- when a training program step waits for **Lap** and shows its prompt.
+
+With TalkBack or VoiceOver the layer is a button named **Black screen**; double-tap it to remove it.
+
+QZ does not hide the status bar and the navigation bar, and on an LCD screen the backlight stays on: the layer only makes the picture black. QZ's Android floating window is a separate window and is not covered. This behavior is verified in the current QZ code and was tested on Android phones and the iOS simulator; a support confirmation is not yet available.

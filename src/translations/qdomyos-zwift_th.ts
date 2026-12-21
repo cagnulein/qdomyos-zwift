@@ -49,6 +49,10 @@
         <translation>%1 แจ้งว่าเป็นจักรยาน ไม่ใช่ลู่วิ่ง</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 ส่งข้อมูลจักรยาน ไม่ใช่ข้อมูลลู่วิ่ง ถ้าเป็นจักรยาน ให้เลือกใน “จักรยาน FTMS”</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>ไม่มีข้อมูลเมื่อเลือก “จักรยาน”? ลอง “จักรยาน Toorx FTMS”</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>ขอขอบคุณอย่างยิ่ง&lt;br&gt;นักพัฒนาทุกคน&lt;br&gt;(เรียงตามตัวอักษร):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>ตรวจพบว่าเป็นจักรยาน</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>ตรวจพบว่าเป็นลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>ตรวจพบว่าเป็นเครื่องเดินวงรี</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>ตรวจพบว่าเป็นเครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>ตรวจพบว่าเป็นเครื่องก้าวขึ้นบันได</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ตรวจพบว่าเป็นเชือกกระโดด</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>อุปกรณ์ Bluetooth อื่น ๆ ทั้งหมดที่พบ</translation>
     </message>
 </context>
 <context>
@@ -4641,6 +4676,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>ประเภทกีฬาของ​การออกกำลังกายนี้​ไม่ตรงกับอุปกรณ์ที่​เชื่อมต่อ</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>หน้าจอดำ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5117,8 +5157,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">ล็อกไทล์</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>ปลดล็อกไทล์</translation>
+        <source>Edit tiles</source>
+        <translation>แก้ไขไทล์</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5167,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>เปิด​แรงต้านอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>ตัวเลือกเพิ่มเติม</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5195,6 +5239,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>เสร็จสิ้น</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>หน้าจอดำ</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>บิลด์ %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>บิลด์ %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8394,7 +8450,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>อุปกรณ์จำลอง</translation>
+        <translation type="vanished">อุปกรณ์จำลอง</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9501,6 +9557,58 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>ใช้แบบจำลองการปั่นจักรยานของ ACSM เพื่อประมาณแคลอรีจากกำลังและน้ำหนักตัว ปิดเพื่อใช้สูตรเดิม แคลอรีที่จักรยานรายงานและแคลอรีจากอัตราการเต้นของหัวใจเมื่อเปิดใช้งานยังคงมีความสำคัญก่อน</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>เซสชันการออกกำลังกายแบบเนทีฟของ iOS (ทดลอง)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>รับอัตราการเต้นหัวใจจาก AirPods ที่รองรับหรือแหล่งข้อมูล HealthKit อื่น ๆ แม้หน้าจอ iPhone จะปิดหรือล็อกอยู่ ต้องใช้ iOS 26 ขึ้นไป หากมีการแจ้งเตือน ให้อนุญาตการเข้าถึงข้อมูลการออกกำลังกายขณะล็อกเครื่อง ปิดไว้โดยค่าเริ่มต้น เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>ตัวเลือกเซ็นเซอร์ความเร็ว</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>ใช้เซ็นเซอร์ความเร็วเป็นจักรยาน</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>ใช้ความเร็วล้อเป็นความเร็วหลักของจักรยานและประมาณกำลังเป็นวัตต์จากค่านั้น เซ็นเซอร์รอบขาแยกต่างหากยังคงเชื่อมต่อเป็นอุปกรณ์เสริมได้ ค่าเริ่มต้นคือปิด</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>เซ็นเซอร์ความเร็ว:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>เลือกเซ็นเซอร์ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้ค่าจากการตั้งค่าเกียร์ กำลังในหน่วยวัตต์เป็นค่าประมาณและควรตรวจสอบกับเทรนเนอร์</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>การชดเชยค่าคลาดเคลื่อน ERG ของมิเตอร์วัดกำลังภายนอก</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>สำหรับจักรยานที่มี ERG ในตัวและมิเตอร์วัดกำลังภายนอก ให้ชดเชยความแตกต่างระหว่างค่าที่อ่านได้จากเทรนเนอร์และมิเตอร์วัดกำลัง ตัวกรองวัตต์ขาขึ้นและขาลงจำกัดการแก้ไขในแต่ละทิศทาง ค่าเริ่มต้นคือปิด (การชดเชยแบบเดิม)</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>ตัวเลือกจักรยาน Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ที่แรงต้านต่ำสุด:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ที่แรงต้านสูงสุด:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10424,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>ตัวเลือกไทล์</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>หน้าจอดำ</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>ไทล์ปุ่มที่ปิดทับ QZ ด้วยชั้นสีดำระหว่างการออกกำลังกาย สำหรับหน้าจอ OLED กดค้างที่ใดก็ได้ 1.5 วินาทีเพื่อปิด และจะหายไปเองเมื่อกดหยุดหรือเมื่อโปรแกรมการฝึกจบ</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>ความเร็วที่ตั้งไว้ 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>ความเร็วที่ตั้งไว้ 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>ความเร็วที่ตั้งไว้ 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>ความเร็วที่ตั้งไว้ 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>ความเร็วที่ตั้งไว้ 10</translation>
     </message>
 </context>
 <context>
