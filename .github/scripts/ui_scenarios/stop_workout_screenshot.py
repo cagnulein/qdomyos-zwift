@@ -72,6 +72,13 @@ def region(ui, x, y, w, h):
     width, height = map(int, ui.size.split("x"))
     return tuple(round(v) for v in (x*width, y*height, w*width, h*height))
 
+def dashboard_ready(ui):
+    # The toolbar is also rendered on the Bluetooth discovery screen.
+    # Require both treadmill tiles before interacting with its controls.
+    words = ocr_words(screen(), region(ui, 0.02, 0.24, 0.96, 0.33), 11)
+    labels = {word for word, _, _ in words}
+    return {"speed", "inclination"} <= labels
+
 def toolbar_point(ui, modern, label):
     # These regions are grounded in the actual native 720x1280 captures.
     # OCR must see the exact requested button label before any touch.
@@ -119,6 +126,7 @@ def run(ui, case):
     # A fake treadmill can auto-start on connection despite pause_on_start.
     # Explicitly exercise Pause/Start if already running rather than waiting
     # for a Start button that is visibly absent on both reference builds.
+    wait_for(lambda: dashboard_ready(ui), "connected fake treadmill dashboard", 75)
     state = wait_for(lambda: ("Pause" if toolbar_point(ui, modern, "Pause")
                               else "Start" if toolbar_point(ui, modern, "Start") else None),
                      "native fake treadmill toolbar ready", 60)
