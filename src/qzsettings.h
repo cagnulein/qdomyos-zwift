@@ -3757,6 +3757,8 @@ class QZSettings {
      */
     static const QString tile_black_screen_order;
     static constexpr int default_tile_black_screen_order = 85;
+    static const QString dkn_h2o_ar_tc174;
+    static constexpr bool default_dkn_h2o_ar_tc174 = false;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
@@ -3772,3 +3774,4 @@ class QZSettings {
 };
 
 #endif
+

@@ -56,6 +56,40 @@ bool bike::targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool
     return autoResistance && externalControllerActive && !appErgMode;
 }
 
+bool bike::targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive) {
+    // T.Zone +/-: whether the last requested power is the target the tile set. Without its own ERG the
+    // T.Power(W) loop in homeform::update() re-sends it over the app's commands. A bike with its own ERG keeps
+    // the last power it was asked for, as T.Power(W) steps from it there, until the app sends a command: within
+    // 2 s of the app's frame the bike may be following the app's grade instead.
+    return overridePower && (!bikeHasOwnErg || !appActive);
+}
+
+bool bike::trainingProgramRuns(bool programStarted, bool programHasRows) {
+    // Whether a training program with rows is running, so it, not T.Power(W) or T.Zone, drives the bike: the T.Power(W)
+    // loop (homeform::updateTargetPowerOverride) and the T.Zone start (homeform.cpp, targetZoneBasePower). A
+    // program without rows is no program: Start after Pause or Stop marks even the empty one as started
+    // (trainprogram::restart()), and the loop would stay off until QZ is restarted.
+    return programStarted && programHasRows;
+}
+
+int bike::targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                               bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp) {
+    // T.Zone +/-: the watts the step starts from, 0 when there is nothing to start from (the press is ignored).
+    // The last requested power, when it is a real target: the tile holds it and no program runs
+    // (trainingProgramRuns), the program row sets the power, or the app is in ERG and QZ keeps that power
+    // on the bike. Otherwise the power ridden now: in free ride the app may send only a grade, the last requested
+    // power is then 0 or an old value, and the tile would hold that.
+    // Below 10% of FTP (coasting) there is no start: the tile would hold almost no load.
+    const int requested = qRound(lastRequestedPower);
+    // a held target is above 0, as the loop needs (homeform::updateTargetPowerOverride)
+    if ((tileHoldsTarget && !programRuns && requested > 0) || programRowHasPower ||
+        (appSendsPower && requested > 0)) {
+        return requested;
+    }
+    const int ridden = qRound(ridden5s);
+    return ridden >= qMax(1, qRound(ftp * 0.10)) ? ridden : 0;
+}
+
 bool bike::targetPowerReleaseAvailable() {
     return targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable &&
            m_lastAppCommand != AppCommand::None;
