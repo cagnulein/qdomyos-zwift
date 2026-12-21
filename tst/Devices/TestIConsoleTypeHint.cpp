@@ -237,3 +237,31 @@ TEST(IConsoleTypeHint, TrinfitHeartRateAcrossHundreds) {
         EXPECT_EQ(heart, sample.heart) << sample.packet;
     }
 }
+
+TEST(IConsoleTypeHint, TrinfitCadenceAcrossHundredsAndEstimatedPower) {
+    using Driver = trxappgateusbbike;
+    quint8 cadence = 0, heart = 0;
+    struct Sample { const char *packet; int cadence; int heart; int power; int fallbackPower; };
+    const Sample samples[] = {
+        // Captured around the false stop at 20:41:46: 95 -> 100 -> 98 rpm, HR 106.
+        {"f0b200c800000000005f0000000000000106d0", 95, 106, 134, 114},
+        {"f0b200c8000000000100000000000000010672", 100, 106, 134, 120},
+        {"f0b200c80000000000620000000000000106d3", 98, 106, 134, 117},
+        // Synthetic boundary, higher cadence without HR, and uint8 range checks.
+        {"f0b200c80000000000630000000000000106d4", 99, 106, 134, 118},
+        {"f0b200c8000000000101000000000000010673", 101, 106, 134, 121},
+        {"f0b200c800000000011400000000000000007f", 120, 0, 144, 144},
+        {"f0b200c80000000002370000000000000106aa", 255, 106, 134, 306},
+        {"f0b200c80000000002380000000000000106ab", 0, 106, 0, 0},
+        {"f0b200c80000000001640000000000000106d6", 0, 106, 0, 0},
+        {"f0b200c8000000000000000000000000010671", 0, 106, 0, 0},
+    };
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(Driver::decodeTrinfitS500i(QByteArray::fromHex(sample.packet), cadence, heart)) << sample.packet;
+        EXPECT_EQ(cadence, sample.cadence) << sample.packet;
+        EXPECT_EQ(heart, sample.heart) << sample.packet;
+        // Richard's two-point HR calibration, plus operation without the belt.
+        EXPECT_EQ(Driver::estimateTrinfitPower(cadence, heart, 150, 200, 170, 230), sample.power) << sample.packet;
+        EXPECT_EQ(Driver::estimateTrinfitPower(cadence, 0, 150, 200, 170, 230), sample.fallbackPower) << sample.packet;
+    }
+}
