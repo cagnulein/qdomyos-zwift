@@ -1302,30 +1302,54 @@ static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const Q
     return page;
 }
 
+// Whether a point is in the top band of a page that something declared before the page covers: the
+// band its "coveredTop" property names (the home tile grid under the toolbar, Home.qml), for the page
+// itself and anything in it. Only the property, not coveredTop(): a sticky header copy is a child of
+// its Flickable and is touched there
+static bool underCoveredTop(QAccessibleInterface *iface, const QPoint &pos) {
+    for (QAccessibleInterface *a = iface; a && a->isValid(); a = a->parent()) {
+        const QAccessible::Role role = a->role();
+        if (role == QAccessible::Window || role == QAccessible::Application)
+            return false;
+        QQuickItem *item = qobject_cast<QQuickItem *>(a->object());
+        if (!item)
+            continue;
+        const QVariant cover = item->property("coveredTop");
+        if (cover.isValid())
+            return pos.y() < a->rect().top() + cover.toReal();
+    }
+    return false;
+}
+
 // The deepest accessible object under a point of the screen (logical pixels), as a touch finds it.
 // QAccessibleQuickWindow::childAt (qaccessiblequickview.cpp:128-140 of v5.15.0) over the children a
 // screen reader may reach (reachableChildren): with a modal popup open, a touch beside it finds
-// nothing rather than the page under it; past the scroll bar of a page (touchedChildAt())
+// nothing rather than the page under it; past the scroll bar of a page (touchedChildAt()). A find in
+// the band of a page under the toolbar (underCoveredTop()) does not count, and the touch goes on to
+// the children declared before, the toolbar: the home grid reaches up under it, and its own rect
+// (QAccessibleQuickItem::childAt returns the child whose rect holds the point) or a tile scrolled up
+// there took the touches of the toolbar buttons
 static QAccessibleInterface *accessibleAt(const QPoint &pos) {
     QAccessibleInterface *root = interfaceFromId(-1);
     if (!root || !root->isValid())
         return nullptr;
     const QVector<QAccessibleInterface *> children = reachableChildren(root);
-    QAccessibleInterface *child = nullptr;
-    for (int i = children.size() - 1; i >= 0 && !child; --i) {
+    for (int i = children.size() - 1; i >= 0; --i) {
         QAccessibleInterface *candidate = children.at(i);
         if (candidate->state().invisible)
             continue;
-        child = touchedChildAt(candidate, pos);
+        QAccessibleInterface *child = touchedChildAt(candidate, pos);
         if (!child && candidate->rect().contains(pos))
             child = candidate;
+        QAccessibleInterface *lastChild = nullptr;
+        while (child && child != lastChild) {
+            lastChild = child;
+            child = touchedChildAt(child, pos);
+        }
+        if (lastChild && !underCoveredTop(lastChild, pos))
+            return lastChild;
     }
-    QAccessibleInterface *lastChild = nullptr;
-    while (child && child != lastChild) {
-        lastChild = child;
-        child = touchedChildAt(child, pos);
-    }
-    return lastChild;
+    return nullptr;
 }
 
 // Whether a touch on the middle of this text finds another object, focusable or pressable (or inside

@@ -1495,8 +1495,9 @@ HomeForm {
         // Flickable itself (ios_app_delegate.mm)
         Accessible.role: Accessible.Pane
         Accessible.ignored: Qt.platform.os !== "android"
-        // How much of the top of the grid the toolbar covers (main.cpp, coveredTop()): it hangs over
-        // the grid except while the tiles are moved, and slides away with the scroll (barHidden)
+        // How much of the top of the grid the toolbar covers (main.cpp, coveredTop(); a touch there goes
+        // to the toolbar, underCoveredTop()): it hangs over the grid except while the tiles are moved,
+        // and slides away with the scroll (barHidden)
         readonly property real coveredTop: window.lockTiles ? 0 : headerToolbar.contentHeight - headerToolbar.barHidden
 
         delegate: Item {
