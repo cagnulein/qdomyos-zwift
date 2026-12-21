@@ -306,6 +306,14 @@ public class CustomQtActivity extends QtActivity {
         // refused last (refusedId), as an order built before the change still sends the next swipe there
         private boolean windowsChangeSent = false;
         private int refusedId = View.NO_ID;
+        // The node the focus goes to in the modal popup opened last (popupOpened), till a modal popup hides:
+        // TalkBack's own focus after a change of the windows or panes (a Qt popup is in the same window) or
+        // a lost focus goes, after the focus it restores and the input focus, to
+        // the node with hasRequestInitialAccessibilityFocus() (Android 14+), else to the first focusable
+        // one in its order (findInitialFocusFromTargetWindowRoot of TalkBack's FocusManagerInternal,
+        // OrderedTraversalController.java:133-136). On the emulator (API 35) it came ~0.2 s after ours
+        // and took a list opened at its end from its value to the first item on the screen.
+        private int initialFocusId = View.NO_ID;
 
         ScrollToFocusProvider(AccessibilityNodeProvider qt, View host) {
             this.qt = qt;
@@ -326,6 +334,10 @@ public class CustomQtActivity extends QtActivity {
             if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0
                     && !isPage(node)) {
                 node.setClassName("android.widget.SeekBar");
+            }
+            if (node != null && virtualViewId != View.NO_ID && virtualViewId == initialFocusId
+                    && Build.VERSION.SDK_INT >= 34) {
+                node.setRequestInitialAccessibilityFocus(true);
             }
             if (node != null && virtualViewId != View.NO_ID && virtualViewId == focusedId) {
                 CharSequence text = node.getContentDescription();
@@ -582,6 +594,7 @@ public class CustomQtActivity extends QtActivity {
         // A modal popup opened (main.cpp, popupsOpened): the focus to first - its selected stop (the item
         // of the shown value in an open list), else its title or its first stop
         void popupOpened(int popup, final int first) {
+            initialFocusId = first;
             afterTheClicks(new Runnable() {
                 @Override
                 public void run() {
@@ -595,6 +608,9 @@ public class CustomQtActivity extends QtActivity {
         void popupHidden(int popup) {
             final Integer opener = popupOpeners.remove(popup);
             final boolean modal = modalPopups.remove(popup);
+            if (modal) {
+                initialFocusId = View.NO_ID;
+            }
             if (modal) {
                 windowsChangeSent = false;
             }
