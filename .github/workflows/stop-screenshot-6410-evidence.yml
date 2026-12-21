@@ -14,8 +14,8 @@ jobs:
       before_run: '50681980393'
       before_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
       before_source_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
-      after_run: '50767798174'
-      after_sha: '3ffaa5a56f1196e81b4aaa17ae91d67e1cd8f45d'
-      after_source_sha: 'c9363ab9e6f3edd4c5f0fd5a35bc7ad4242ef7e1'
+      after_run: '50777834446'
+      after_sha: '746f751d5bb482b9911dbbd36d389110631e12a7'
+      after_source_sha: 'e2e4713b58626c3689cacb959eb0e44d17a982aa'
       api_level: 36
       font_scale: 1.0
