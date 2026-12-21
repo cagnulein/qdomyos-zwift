@@ -132,36 +132,37 @@ void pelotonbike::pelotonOCRprocessPendingDatagrams() {
 void pelotonbike::update() {
 
     QSettings settings;
+    bool sensorAccounting = false;
     
 #ifdef Q_OS_ANDROID
-    // Use Peloton sensor data if available, otherwise fall back to OCR
-    if (pelotonSensorInitialized && isPelotonSensorConnected()) {
-        // Read one complete snapshot so a provider change cannot mix measurements.
+    if (pelotonSensorInitialized) {
         QAndroidJniObject snapshot = QAndroidJniObject::callStaticObjectMethod(
-            "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "getCurrentMetrics", "()[F");
+            "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "getCurrentSnapshot", "()[D");
         QAndroidJniEnvironment env;
-        if (snapshot.isValid() && env->GetArrayLength(snapshot.object<jfloatArray>()) == 4) {
-            jfloat metrics[4];
-            env->GetFloatArrayRegion(snapshot.object<jfloatArray>(), 0, 4, metrics);
-            m_watt = metrics[0];
-            Cadence = metrics[1];
-            Resistance = metrics[2];
-            Speed = metrics[3] * 1.609344;
+        jdouble values[5];
+        const double *sample = nullptr;
+        if (snapshot.isValid() && env->GetArrayLength(snapshot.object<jdoubleArray>()) == 5) {
+            env->GetDoubleArrayRegion(snapshot.object<jdoubleArray>(), 0, 5, values);
+            sample = values;
         }
-        pelotonSensorWasConnected = true;
-    } else if (pelotonSensorWasConnected) {
-        // Expire the last sensor reading; leave the legacy OCR path usable afterwards.
-        m_watt = 0;
-        Cadence = 0;
-        Resistance = 0;
-        Speed = 0;
-        pelotonSensorWasConnected = false;
+        const bool useSensor = sample || classicMetrics.active();
+        const jlong now = QAndroidJniObject::callStaticMethod<jlong>("android/os/SystemClock", "elapsedRealtime", "()J");
+        classicMetrics.update(sample, now);
+        if (useSensor) {
+            m_watt = classicMetrics.watts;
+            Cadence = classicMetrics.cadence;
+            Resistance = classicMetrics.resistance;
+            Speed = classicMetrics.speedKmh;
+            CrankRevs += classicMetrics.crankDelta;
+            if (classicMetrics.crankDelta) LastCrankEventTime = classicMetrics.crankEventTime;
+            sensorAccounting = true;
+        }
     }
 #endif
     
     update_metrics(false, 0);
 
-    if (Cadence.value() > 0) {
+    if (!sensorAccounting && Cadence.value() > 0) {
         CrankRevs++;
         LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
     }
@@ -172,15 +173,22 @@ void pelotonbike::update() {
         settings.value(QZSettings::ios_heart_companion, QZSettings::default_ios_heart_companion).toBool();
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
 
-    if (watts())
-        KCal += ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
-                 (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
-    // KCal = (((uint16_t)((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t) newValue.at(14)));
-    Distance += ((Speed.value() / 3600000.0) *
-                 ((double)lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime())));
-
+#ifdef Q_OS_ANDROID
+    if (sensorAccounting) {
+        KCal += classicMetrics.calorieFactor * weight;
+        Distance += classicMetrics.distanceKm;
+    } else
+#endif
+    {
+        if (watts())
+            KCal += ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+                     (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
+                                    QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
+                                                                      // kg * 3.5) / 200 ) / 60
+        // KCal = (((uint16_t)((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t) newValue.at(14)));
+        Distance += ((Speed.value() / 3600000.0) *
+                     ((double)lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime())));
+    }
     lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
 
 #ifdef Q_OS_ANDROID

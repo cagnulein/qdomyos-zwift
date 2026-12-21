@@ -15,6 +15,11 @@ public final class V1Session {
         byte[] query(V1.Query query) throws IOException;
     }
 
+    /** Complete transport reply rejected by framing, checksum or sensor range validation. */
+    public static final class RejectedFrameException extends IOException {
+        public RejectedFrameException(String message, Throwable cause) { super(message, cause); }
+    }
+
     public static V1Status readRound(Reader reader) throws IOException {
         try {
             byte[] rpm = reader.query(V1.Query.RPM);
@@ -26,7 +31,7 @@ public final class V1Session {
             V1.Query.ADC.decode(adc);
             return V1.sample(rpm, power, adc, reader.query(V1.Query.RESISTANCE));
         } catch (IllegalArgumentException e) {
-            throw new IOException(e.getMessage(), e);
+            throw new RejectedFrameException(e.getMessage(), e);
         }
     }
 

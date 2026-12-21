@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 public final class QzClassicSensorService extends Service {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private volatile boolean stopped;
+    private boolean stopAttempted;
     private volatile Bundle latest;
     private volatile SensorDataLink link;
     private volatile PassiveBikeBinding passive;
@@ -39,7 +40,7 @@ public final class QzClassicSensorService extends Service {
     }
 
     private void read() {
-        boolean stopAttempted = false;
+        boolean goodLink = false;
         long sequence = 0;
         int retry = 1000;
         try {
@@ -64,7 +65,14 @@ public final class QzClassicSensorService extends Service {
                         if (stopped) break;
                         link.connect();
                     }
-                    V1Status reading = link.poll();
+                    V1Status reading;
+                    try { reading = pollOnce(); }
+                    catch (IOException firstFailure) {
+                        if (!goodLink || !link.canRetry()) throw firstFailure;
+                        Thread.sleep(50);
+                        reading = pollOnce();
+                    }
+                    goodLink = true;
                     if (stopped) break;
                     if (passive != null) passive.receivedReading();
                     Bundle data = new Bundle();
@@ -83,8 +91,8 @@ public final class QzClassicSensorService extends Service {
                     latest = null;
                     error = failure.getMessage();
                     QLog.w("PelotonClassic", "Internal reader: " + error);
-                    if (passive != null && passive.missedReading()) stopAttempted = true;
                     closeLink();
+                    goodLink = false;
                     delay = retry;
                     retry = Math.min(8000, retry * 2);
                 }
@@ -96,6 +104,16 @@ public final class QzClassicSensorService extends Service {
             latest = null;
             closeLink();
             if (passive != null) passive.close();
+        }
+    }
+
+    private V1Status pollOnce() throws IOException {
+        try { return link.poll(); }
+        catch (IOException failure) {
+            // Only completed failed polls count toward the one passive Affernet stop.
+            // Binding/startup errors, cancellation and Binder death are separate lifecycle events.
+            if (link.canRetry() && passive != null && passive.missedReading()) stopAttempted = true;
+            throw failure;
         }
     }
 

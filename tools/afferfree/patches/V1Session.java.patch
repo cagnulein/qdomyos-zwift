@@ -1,6 +1,6 @@
 --- a/src/android/src/org/afferfree/protocol/V1Session.java
 +++ b/src/android/src/org/afferfree/protocol/V1Session.java
-@@ -1,16 +1,10 @@
+@@ -1,21 +1,20 @@
  package org.afferfree.protocol;
  
  import java.io.IOException;
@@ -19,7 +19,22 @@
  
      /** Read a complete frame for a fixed sensor query, over serial or Android SensorData. */
      @FunctionalInterface
-@@ -33,60 +27,4 @@
+     public interface Reader {
+         byte[] query(V1.Query query) throws IOException;
++    }
++
++    /** Complete transport reply rejected by framing, checksum or sensor range validation. */
++    public static final class RejectedFrameException extends IOException {
++        public RejectedFrameException(String message, Throwable cause) { super(message, cause); }
+     }
+ 
+     public static V1Status readRound(Reader reader) throws IOException {
+@@ -29,64 +28,8 @@
+             V1.Query.ADC.decode(adc);
+             return V1.sample(rpm, power, adc, reader.query(V1.Query.RESISTANCE));
+         } catch (IllegalArgumentException e) {
+-            throw new IOException(e.getMessage(), e);
++            throw new RejectedFrameException(e.getMessage(), e);
          }
      }
  

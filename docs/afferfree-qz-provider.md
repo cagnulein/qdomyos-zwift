@@ -74,3 +74,33 @@ Robolectric tests run real AIDL/Parcel round trips, multiple subscribers, defens
 snapshots, stale-data disconnects, denied permissions, owner handoff before the first
 reading, automatic startup without QZ UI and teardown after the last consumer.
 A separate-process Android client and physical Bike verification remain pending.
+
+## Recovery and coordinated ownership follow-up
+
+QZ's native timeout runs from the last valid frame (opening time is used only before
+its first frame). Current resistance is the Classic measurement, not a motor target.
+External equipment uses a guarded initial snapshot and ordered callbacks. Sequences
+are tracked per binding; invalid or older frames do not tear down a healthy owner.
+A sensor disconnect keeps the subscription; Binder death creates a new binding.
+
+The private worker retries one failed SensorData round in place after a successful
+round on that binding. Retry uses new request IDs/deadline and sequential fields.
+Partial/late replies are discarded. Validation failures are distinguished from lost
+transport. Two actual failed polls, rather than bind failures or cancellations,
+are required before releasing passive Affernet and requesting its one stop.
+
+Public readings still expire at 500 ms for native/USB and 1,000 ms for SensorData;
+original timestamps, sequence provenance and available ADC are retained. The Qt
+consumer obtains one nullable timestamped JNI snapshot. Only its internal metrics
+hold the last reading for at most three seconds from the original sample. Real
+zero readings take effect immediately. Time-based crank, distance and energy
+accounting is bounded by that window and never fills a longer outage on recovery.
+The OCR path and other platforms retain their existing accounting.
+
+Standalone AfferFree retains first priority. The current embedded-provider order
+remains intentionally one-way. An active-owner preference and simultaneous-start
+arbitration require a shared, side-effect-free ownership contract in both apps;
+adding reciprocal preferred-provider lists alone can cause binding cycles. This
+coordination has been requested upstream and is pending agreement, not claimed
+as already implemented. Existing standalone-only clients still need the opt-in
+helper, QZ visibility/read permission and support for `qz_native`.

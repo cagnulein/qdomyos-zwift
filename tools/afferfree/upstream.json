@@ -24,17 +24,17 @@
       "upstream_path": "protocol/src/main/java/org/afferfree/protocol/V1Session.java",
       "path": "src/android/src/org/afferfree/protocol/V1Session.java",
       "patch": "tools/afferfree/patches/V1Session.java.patch",
-      "patch_sha256": "034b10b1c1e5a052d79064c6021a767de74c4c3cac0f44e0b61b304313aaf043",
+      "patch_sha256": "b9678a9f6687149cdad438a44de15c44197a13ed4e693ed342b18c1ec5acab98",
       "upstream_sha256": "4f99b7c040b2b3e8cff21d4c5cec45b5d6c8436e58f009f3d865b5693f0f0474",
-      "sha256": "12b147ce997c90f4056fa3871993276987446c468dbe1316a6d5eeb125b14b5c"
+      "sha256": "b36564746e3a785182711d8628b63e26ca0ef78fb304c6507d5657bc18a5d022"
     },
     {
       "upstream_path": "app/src/main/java/org/afferfree/SensorDataLink.java",
       "path": "src/android/src/org/afferfree/SensorDataLink.java",
       "patch": "tools/afferfree/patches/SensorDataLink.java.patch",
-      "patch_sha256": "277c53da1435b570c11fbf2498d640c4ab423bf5d438108bce5e9b19958f32e0",
+      "patch_sha256": "79c84b0f488033307b2b415da5e9f64d5d9c51f3cd6419cd6b6904b6c31d686b",
       "upstream_sha256": "aff1dcd8425665aef330b5cbc55ba200c1bb9e9a0389b790985a8ab3c07b34b5",
-      "sha256": "b8ce3cea58edd40ebe7003dce9c70e72c16003fe96a759155af769b9aa92b568"
+      "sha256": "bbe715abeede8dcf604812f4c936781b7d7439699a10b804f7438b696e57bc1c"
     },
     {
       "upstream_path": "app/src/main/java/org/afferfree/PassiveBikeBinding.java",

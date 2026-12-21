@@ -82,7 +82,7 @@ public class PelotonClassicSessionTest {
                     reading.writeInt(1);
                     reading.writeLong(86); reading.writeLong(21950);
                     reading.writeLong(0); reading.writeLong(0);
-                    reading.writeInt(31); reading.writeInt(31);
+                    reading.writeInt(31); reading.writeInt(0);
                     reading.writeString("V1"); reading.writeByteArray(new byte[0]); reading.writeString("");
                     for (int i = 0; i < 6; i++) reading.writeInt(0);
                     for (int i = 0; i < 5; i++) { reading.writeInt(0); reading.writeString(""); }
@@ -168,6 +168,7 @@ public class PelotonClassicSessionTest {
         assertEquals(1, context.events.size());
         assertFalse(PelotonSensorHelper.isConnected());
         context.equipment.online = true;
+        context.equipment.listener.onMetrics(PelotonClassicSampleTest.reading());
         waitFor(PelotonSensorHelper::isConnected);
         assertEquals(219.5f, PelotonSensorHelper.getCurrentMetrics()[0], 0);
         assertEquals(1, context.equipment.subscriptions);
@@ -188,6 +189,47 @@ public class PelotonClassicSessionTest {
         assertTrue(context.events.isEmpty());
         context.permission = true;
         waitFor(() -> context.equipment.subscriptions == 1);
+    }
+    @Test public void nativeGapMinutesIntoRideDoesNotSwitchUntilFiveSecondsAfterLastGoodFrame() throws Exception {
+        context = new Fake(); context.nativeAvailable = true; context.nativeLive = true; start();
+        waitFor(PelotonSensorHelper::isConnected);
+        Object owner = org.robolectric.util.ReflectionHelpers.getStaticField(PelotonSensorHelper.class, "instance");
+        Object active = org.robolectric.util.ReflectionHelpers.getField(owner, "connection");
+        org.robolectric.util.ReflectionHelpers.setField(active, "opened", android.os.SystemClock.elapsedRealtime() - 420000L);
+        context.stock.emit(); context.stock.error();
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2));
+        Thread.sleep(300);
+        assertFalse(context.events.contains("bind:" + PRIVATE));
+        assertNull(PelotonSensorHelper.getCurrentSnapshot());
+        context.stock.emit();
+        assertEquals(31, PelotonSensorHelper.getCurrentSnapshot()[2], 0);
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(501));
+        assertNull(PelotonSensorHelper.getCurrentSnapshot());
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(5));
+        waitFor(() -> context.events.contains("bind:" + PRIVATE));
+    }
+    @Test public void callbacksRejectOldAndInvalidFramesWithoutPollingOrResubscribing() throws Exception {
+        context = new Fake(); context.installExternal(); start();
+        waitFor(() -> context.equipment.subscriptions == 1);
+        Bundle value = PelotonClassicSampleTest.reading(); value.putLong(AfferFree.SEQUENCE, 2);
+        context.equipment.listener.onMetrics(value);
+        assertEquals(219.5, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        value.putDouble(AfferFree.WATTS, 123); value.putLong(AfferFree.SEQUENCE, 1);
+        context.equipment.listener.onMetrics(value);
+        assertEquals(219.5, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        value.putDouble(AfferFree.WATTS, 3000); value.putLong(AfferFree.SEQUENCE, 3);
+        context.equipment.listener.onMetrics(value);
+        assertEquals(219.5, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        value.putDouble(AfferFree.WATTS, 0); value.putInt(AfferFree.RPM, 0);
+        context.equipment.listener.onMetrics(value);
+        assertEquals(0, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        assertEquals(0, PelotonSensorHelper.getCurrentSnapshot()[1], 0);
+        context.equipment.listener.onDisconnected();
+        value.putLong(AfferFree.SEQUENCE, 4); value.putDouble(AfferFree.WATTS, 210);
+        context.equipment.listener.onMetrics(value);
+        assertEquals(210, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        Thread.sleep(300);
+        assertEquals(1, context.equipment.subscriptions);
     }
     @Test public void deadBindingsAreRecreatedAndLateCallbacksCannotRestoreOldData() throws Exception {
         context = new Fake(); context.installExternal(); context.equipment.online = true; start();

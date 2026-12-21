@@ -37,20 +37,20 @@ public class SensorDataTest {
     private static final String ADC = "F5,4A,3F,F6";
     private static final String LEVEL = "F5,49,3E,F6";
 
-    private enum Mode {
-        GOOD, COMBINED, REORDERED, LOST_FIELD,
+    enum Mode {
+        GOOD, COMBINED, REORDERED, LOST_FIELD, ONCE_BAD_ADC, ONCE_RANGE, TWO_LOSSES,
         TIME_OUT, SILENT, WRONG_CHECKSUM, MISMATCH, REJECT, DENIED, WRONG_BINDER, DIED
     }
 
     /** Simulate Android's binding lifecycle and the real asynchronous Messenger reply contract. */
-    private static final class Fake extends ContextWrapper {
-        final Mode mode;
+    static class Fake extends ContextWrapper {
+        volatile Mode mode;
         final List<String> commands = new ArrayList<>(), ids = new ArrayList<>();
         ServiceConnection connection;
         ComponentName name;
         int bindings, releases;
 
-        Fake(Mode mode) { super(null); this.mode = mode; }
+        Fake(Mode mode) { super(org.robolectric.RuntimeEnvironment.getApplication()); this.mode = mode; }
 
         @Override public boolean bindService(Intent intent, ServiceConnection client, int flags) {
             assertEquals(Context.BIND_AUTO_CREATE, flags);
@@ -105,6 +105,15 @@ public class SensorDataTest {
                 reply(message.replyTo, 14, ids.get(3), hex);
                 return true;
             }
+            if (mode == Mode.ONCE_BAD_ADC && commands.size() == 7) {
+                reply(message.replyTo, 14, id, "TIME_OUT"); return true;
+            }
+            if (mode == Mode.ONCE_BAD_ADC && commands.size() == 9) {
+                // The old batch's ADC reply cannot complete the new round.
+                reply(message.replyTo, 14, ids.get(6), "F1 4A 04 36 35 35 30 0F F6");
+            }
+            if (mode == Mode.ONCE_RANGE && commands.size() == 8) hex = "F1 49 03 31 30 31 CF F6";
+            if (mode == Mode.TWO_LOSSES && command.equals(ADC)) hex = "TIME_OUT";
             if (mode == Mode.TIME_OUT) hex = "TIME_OUT";
             if (mode == Mode.WRONG_CHECKSUM && command.equals(ADC)) hex = "F1 4A 04 36 35 35 30 00 F6";
             if (mode == Mode.MISMATCH && command.equals(POWER)) hex = "F1 49 03 31 33 30 D1 F6";
@@ -178,6 +187,27 @@ public class SensorDataTest {
         }
     }
 
+    @Test public void failedBatchRetriesSequentiallyWithFreshIdsAndRejectsLateAdc() throws Exception {
+        Fake context = new Fake(Mode.ONCE_BAD_ADC);
+        try (SensorDataLink link = new SensorDataLink(context)) {
+            link.connect(); link.poll();
+            assertThrows(java.net.SocketTimeoutException.class, link::poll);
+            assertTrue(link.canRetry());
+            assertEquals(86, link.poll().rpm);
+            assertEquals(12, context.commands.size());
+            assertEquals(12, new HashSet<>(context.ids).size());
+            assertFalse(context.ids.get(6).equals(context.ids.get(10)));
+        }
+        assertEquals(1, context.bindings);
+    }
+    @Test public void checksumValidOutOfRangeFrameIsRejectedWithoutTransportDeath() throws Exception {
+        Fake context = new Fake(Mode.ONCE_RANGE);
+        try (SensorDataLink link = new SensorDataLink(context)) {
+            link.connect(); link.poll();
+            assertThrows(org.afferfree.protocol.V1Session.RejectedFrameException.class, link::poll);
+            assertTrue(link.canRetry()); assertEquals(31, link.poll().resistance);
+        }
+    }
     @Test public void cancelledAndDisconnectedSessionsDoNotSendFurtherReads() throws Exception {
         Fake context = new Fake(Mode.GOOD);
         try (SensorDataLink link = new SensorDataLink(context)) {

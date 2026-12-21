@@ -27,6 +27,11 @@ public final class PelotonClassicSample {
         telemetry.putLong(AfferFree.SEQUENCE, NATIVE_SEQUENCE.incrementAndGet());
     }
 
+    public PelotonClassicSample(double watts, double cadence, double resistance, long received, long maxAge, int adc) {
+        this(watts, cadence, resistance, received, maxAge);
+        if (adc >= 0) telemetry.putInt(AfferFree.ADC, adc);
+    }
+
     public static PelotonClassicSample from(Bundle data) {
         if (data == null || !AfferFree.BIKE.equals(data.getString(AfferFree.MACHINE))
                 || !data.containsKey(AfferFree.WATTS) || !data.containsKey(AfferFree.RPM)
@@ -53,13 +58,25 @@ public final class PelotonClassicSample {
         return result;
     }
 
-    public boolean fresh() {
-        long age = SystemClock.elapsedRealtime() - received;
+    public boolean fresh() { return fresh(SystemClock.elapsedRealtime()); }
+
+    public boolean fresh(long now) {
+        long age = now - received;
         return age >= 0 && age <= maxAge;
     }
 
     public float[] metrics() {
         if (!fresh()) return new float[4];
+        return values();
+    }
+
+    /** Caller has already made its single freshness decision for this immutable reading. */
+    public double[] snapshot() {
+        float[] value = values();
+        return new double[]{value[0], value[1], value[2], value[3], received};
+    }
+
+    private float[] values() {
         // Preserve the Classic branch's Peloton speed estimate, in mph for the existing C++ conversion.
         double root = Math.sqrt(watts);
         float speed = watts < 0.1f ? 0 : (float) (watts < 26f

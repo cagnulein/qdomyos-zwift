@@ -129,14 +129,18 @@ final class SensorDataLink implements ServiceConnection, AutoCloseable {
         return true;
     }
 
+    boolean canRetry() { return failure == null && remote != null && !Thread.currentThread().isInterrupted(); }
+
     V1Status poll() throws IOException {
         round++;
         deadline = SystemClock.elapsedRealtime() + AfferFree.SENSOR_DATA_MAX_AGE_MS;
+        boolean batch = separateFields;
+        separateFields = false; // Any failed batch retries sequentially with a new round/deadline.
         try {
             // Learn the reply format first. A combined frame needs only the cadence request.
             // For a known four-frame sensor, queue one round so the serial reader needn't
             // wait for an extra Messenger round trip between each measurement.
-            if (separateFields) {
+            if (batch) {
                 request(V1.Query.RPM);
                 request(V1.Query.POWER);
                 request(V1.Query.ADC);
@@ -168,7 +172,8 @@ final class SensorDataLink implements ServiceConnection, AutoCloseable {
         try {
             remote.send(message);
         } catch (RemoteException e) {
-            throw new IOException("Bike SensorData disconnected", e);
+            fail("Bike SensorData disconnected");
+            throw failure;
         }
         return reply;
     }
@@ -187,17 +192,17 @@ final class SensorDataLink implements ServiceConnection, AutoCloseable {
 
     static byte[] frame(String hex) throws IOException {
         if (hex == null || "TIME_OUT".equals(hex)) throw new SocketTimeoutException("No SensorData reply. Bike serial port may be busy");
-        if (hex.length() > 96) throw new IOException("Oversized SensorData reply");
+        if (hex.length() > 96) throw new V1Session.RejectedFrameException("Oversized SensorData reply", null);
         java.util.StringTokenizer fields = new java.util.StringTokenizer(hex, ", \t\r\n");
         int count = fields.countTokens();
-        if (count < 8 || count > 11) throw new IOException("Invalid SensorData frame size");
+        if (count < 8 || count > 11) throw new V1Session.RejectedFrameException("Invalid SensorData frame size", null);
         byte[] bytes = new byte[count];
         for (int i = 0; i < count; i++) {
             String field = fields.nextToken();
-            if (field.length() != 2) throw new IOException("Invalid SensorData byte");
+            if (field.length() != 2) throw new V1Session.RejectedFrameException("Invalid SensorData byte", null);
             int hi = Character.digit(field.charAt(0), 16);
             int lo = Character.digit(field.charAt(1), 16);
-            if (hi < 0 || lo < 0) throw new IOException("Invalid SensorData hex");
+            if (hi < 0 || lo < 0) throw new V1Session.RejectedFrameException("Invalid SensorData hex", null);
             bytes[i] = (byte) (hi * 16 + lo);
         }
         return bytes;

@@ -1,0 +1,33 @@
+# Real Android process regression tests
+
+`run.sh` builds a **test-only** provider APK from the production Java/AIDL sources,
+two client APKs with different Android UIDs/processes, a vendor SensorData
+Messenger fixture and an initially disabled standalone provider fixture. None of
+these fixture components, bypasses, permissions or test entry points are packaged
+in the QZ trial APK.
+
+The instrumentation process sets its own `Build.MODEL` to an original Classic
+model using reflection before the production worker starts. SensorData replies
+are simulated. The actual private worker, Messenger requests, public AIDL service,
+lease lifetime and client Binder callbacks execute on Android, not Robolectric.
+PID and UID assertions enforce process isolation.
+
+The four scenarios cover QZ-first/client-first startup, QZ closing while another
+consumer remains, last-consumer release, a missed ADC with a late reply, a
+checksum-valid out-of-range frame, two consecutive failed polls, real zeros,
+a 2.3-second transport gap, and standalone introduction/removal.
+
+The standalone fixture is a test central owner, not a claim that coordinated
+embedded-owner arbitration has been implemented in another app. The existing
+one-way priority is exercised. Native UI before/after validation and a 15-minute
+ride on a physical Classic remain pending independently of these tests.
+
+Run with JDK 17, Gradle 8.13, Android SDK 35/build tools and an API-28+ emulator:
+
+```sh
+tools/peloton-classic-tests/android/run.sh
+```
+
+The Peloton Classic reader workflow runs this on an API-28 x86_64 emulator and
+uploads the complete instrumentation result and logcat. It requires all four
+tests to execute and pass; the JVM-only reader job is not a substitute.

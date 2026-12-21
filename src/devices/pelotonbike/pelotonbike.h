@@ -22,6 +22,7 @@
 #include "virtualdevices/virtualbike.h"
 
 #ifdef Q_OS_ANDROID
+#include "pelotonclassicmetrics.h"
 #include <QAndroidJniObject>
 #include <QtAndroid>
 #endif
@@ -67,7 +68,9 @@ class pelotonbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool pelotonSensorInitialized = false;
-    bool pelotonSensorWasConnected = false;
+#ifdef Q_OS_ANDROID
+    PelotonClassicMetrics classicMetrics;
+#endif
 
     QUdpSocket* pelotonOCRsocket = nullptr;
 

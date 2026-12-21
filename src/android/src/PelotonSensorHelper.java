@@ -12,6 +12,7 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 import org.afferfree.QzClassicSensorService;
 import org.afferfree.client.IAfferFree;
+import org.afferfree.client.AfferFree;
 import org.afferfree.client.IMetricsListener;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -120,6 +121,12 @@ public final class PelotonSensorHelper {
         PelotonClassicSample value = current();
         return value == null ? new float[4] : value.metrics();
     }
+    /** Missing/stale data is null, never a manufactured zero. One freshness decision per JNI call. */
+    public static synchronized double[] getCurrentSnapshot() {
+        PelotonClassicSample value = instance == null ? null : instance.sample;
+        return instance != null && instance.running && value != null && value.fresh(SystemClock.elapsedRealtime())
+                ? value.snapshot() : null;
+    }
     // Retain the branch's existing Java/JNI API for callers outside pelotonbike.
     public static float getCurrentPower() { return getCurrentMetrics()[0]; }
     public static float getCurrentCadence() { return getCurrentMetrics()[1]; }
@@ -174,10 +181,8 @@ public final class PelotonSensorHelper {
                         if (active.dead) throw new RemoteException("Equipment service connection lost");
                         if (active.kind == Kind.EMBEDDED) {
                             accept(active.token, PelotonClassicSample.from(active.local.getLatest()));
-                        } else if (active.kind == Kind.EXTERNAL) {
-                            // Also poll snapshots: sensor recovery is allowed on the same subscription.
-                            accept(active.token, PelotonClassicSample.from(active.api.getLatest()));
-                        } else if (SystemClock.elapsedRealtime() - active.opened > 5000 && currentSample() == null) {
+                        } else if (active.kind == Kind.NATIVE && SystemClock.elapsedRealtime()
+                                - (active.lastGood >= 0 ? active.lastGood : active.opened) >= 5000) {
                             QLog.w(TAG, "Native service has no fresh telemetry; switching to embedded Classic reader");
                             release();
                             open(new Intent(app, QzClassicSensorService.class), Kind.EMBEDDED);
@@ -200,11 +205,6 @@ public final class PelotonSensorHelper {
         }
     }
 
-    private PelotonClassicSample currentSample() {
-        PelotonClassicSample value = sample;
-        return value != null && value.fresh() ? value : null;
-    }
-
     private void open(Intent intent, Kind kind) throws Exception {
         Connection next = new Connection(kind, generation);
         connection = next;
@@ -219,7 +219,7 @@ public final class PelotonSensorHelper {
                 }
                 next.api = IAfferFree.Stub.asInterface(binder);
                 next.api.subscribe(next.listener);
-                accept(next.token, PelotonClassicSample.from(next.api.getLatest()));
+                next.externalSnapshot(next.api.getLatest());
             } else if (kind == Kind.EMBEDDED) {
                 if (!(binder instanceof QzClassicSensorService.Local)) throw new IllegalStateException("Unexpected private reader");
                 next.local = (QzClassicSensorService.Local) binder;
@@ -245,13 +245,14 @@ public final class PelotonSensorHelper {
         volatile boolean dead;
         boolean bound;
         long opened;
+        volatile long lastGood = -1;
+        long lastSequence = Long.MIN_VALUE, lastReceived = Long.MIN_VALUE;
         IAfferFree api;
         QzClassicSensorService.Local local;
         IBinder nativeBinder;
         final IMetricsListener listener = new IMetricsListener.Stub() {
             @Override public void onMetrics(Bundle data) {
-                try { accept(token, PelotonClassicSample.from(data)); }
-                catch (RuntimeException invalid) { accept(token, null); }
+                externalSnapshot(data);
             }
             @Override public void onDisconnected() { accept(token, null); }
         };
@@ -264,8 +265,11 @@ public final class PelotonSensorHelper {
                         accept(token, null);
                     } else {
                         BikeData reading = BikeData.CREATOR.createFromParcel(data);
-                        accept(token, new PelotonClassicSample(reading.getPower() / 100.0, reading.getRPM(),
-                                reading.getTargetResistance(), SystemClock.elapsedRealtime(), 1500));
+                        long now = SystemClock.elapsedRealtime();
+                        PelotonClassicSample value = new PelotonClassicSample(reading.getPower() / 100.0, reading.getRPM(),
+                                reading.getCurrentResistance(), now, AfferFree.MAX_AGE_MS, reading.getADValue());
+                        accept(token, value);
+                        lastGood = now;
                     }
                     if (reply != null) reply.writeNoException();
                     return true;
@@ -276,6 +280,22 @@ public final class PelotonSensorHelper {
             }
         };
 
+        synchronized void externalSnapshot(Bundle data) {
+            try {
+                PelotonClassicSample value = PelotonClassicSample.from(data);
+                if (value == null) return;
+                long received = data.getLong(AfferFree.RECEIVED_MS);
+                boolean sequenced = data.containsKey(AfferFree.SEQUENCE);
+                long sequence = data.getLong(AfferFree.SEQUENCE);
+                if (received < lastReceived || (sequenced && sequence <= lastSequence)) return;
+                lastReceived = received;
+                if (sequenced) lastSequence = sequence;
+                accept(token, value);
+            } catch (RuntimeException invalid) {
+                // Reject a bad sample without releasing a healthy equipment owner.
+                QLog.w(TAG, "Rejected equipment sample: " + invalid.getMessage());
+            }
+        }
         Connection(Kind kind, long token) { this.kind = kind; this.token = token; }
         @Override public void onServiceConnected(ComponentName name, IBinder binder) { ready.complete(binder); }
         @Override public void onServiceDisconnected(ComponentName name) { lost(); }

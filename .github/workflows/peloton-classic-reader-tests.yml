@@ -40,6 +40,10 @@ jobs:
           echo "PEL_TEST_AIDL=$SDK_ROOT/build-tools/35.0.0/aidl" >> "$GITHUB_ENV"
       - name: Compile real readers and run Android Binder regression tests
         run: gradle --no-daemon -p tools/peloton-classic-tests test
+      - name: Replay Classic internal hold and cadence accounting
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror tools/peloton-classic-tests/metrics_test.cpp -o /tmp/classic-metrics-test
+          /tmp/classic-metrics-test
       - name: Verify upstream provenance, update safety, MIT license and provider declarations
         run: |
           python3 tools/afferfree_upstream.py check
@@ -50,3 +54,38 @@ jobs:
         with:
           name: peloton-classic-reader-test-results
           path: tools/peloton-classic-tests/build/reports/tests/test
+
+  classic-processes:
+    needs: classic-reader
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - name: Enable KVM access
+        run: sudo chmod 666 /dev/kvm
+      - name: Run real reader with two separate Android client apps
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: tools/peloton-classic-tests/android/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peloton-classic-process-test-results
+          path: |
+            tools/peloton-classic-tests/android/instrumentation.txt
+            tools/peloton-classic-tests/android/logcat.txt
+            tools/peloton-classic-tests/android/provider/build/outputs/androidTest-results/
