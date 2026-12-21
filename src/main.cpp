@@ -711,7 +711,7 @@ static void pressWithSpace(QQuickItem *button) {
 // A ListView or a GridView (QQuickItemView) creates its delegates in the order it needs them, not in
 // the order of its model, and puts each in its contentItem (qquickitemview.cpp v5.15.0:2371, 2412),
 // while Qt gives the children of an item in the order they were created (QAccessibleQuickItem::
-// childItems(), qaccessiblequickitem.cpp v5.15.0:156-176; still so in Qt 6.8, :407-427). A list that
+// childItems(), qaccessiblequickitem.cpp v5.15.0:156-176; still so in Qt 6.8, v6.8.0:390-413). A list that
 // opens in its middle (UiComboBox at its value) creates the items above the first one it shows after
 // it, and TalkBack's swipe went from that item up instead of down. So the children that are, or are
 // inside, the items of the contentItem of one view - its delegates, and its header, footer and section
