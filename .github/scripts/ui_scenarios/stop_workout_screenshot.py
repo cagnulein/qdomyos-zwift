@@ -124,7 +124,7 @@ def compare(root):
             image = central_pixels(folder / f"{variant}-workout-email.jpg")
             home = central_pixels(folder / f"{variant}-dashboard.png")
             data = {"dashboard_distance": distance(image, home)}
-            if case.endswith("-confirm"):
+            if case in ("modern-confirm", "classic-confirm"):
                 modal = central_pixels(folder / f"{variant}-confirm-dialog.png")
                 data["dialog_distance"] = distance(image, modal)
             report[f"{case}/{variant}"] = data
