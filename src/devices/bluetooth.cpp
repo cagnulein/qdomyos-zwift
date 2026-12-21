@@ -3,6 +3,7 @@
 #include "homeform.h"
 #include <QOperatingSystemVersion>
 #include "mywhooshlink.h"
+#include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
 #include <QRegularExpression>
 #include <QDateTime>
@@ -80,6 +81,7 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
             this->startDiscovery();
         }
     });
+    connect(&powerRecoveryTimer, &QTimer::timeout, this, &bluetooth::retryPowerSensorRecovery);
     connect(&heartRateSensorScanTimer, &QTimer::timeout, this, &bluetooth::heartRateSensorScan);
 
     QString nordictrack_2950_ip =
@@ -249,6 +251,11 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
             if (adapter.isValid() && adapter.callMethod<jint>("getState") == 12) // BluetoothAdapter.STATE_ON
                 bluetoothSwitchedOn();
         });
+        // Monitor the adapter even after a bike has connected. The discovery-only poll above stops then.
+        bluetoothRecoveryPoll.setInterval(1000);
+        connect(&bluetoothRecoveryPoll, &QTimer::timeout, this, &bluetooth::pollBluetoothAdapterRecovery);
+        pollBluetoothAdapterRecovery();
+        bluetoothRecoveryPoll.start();
 #endif
         // Safety net: on some platforms (e.g. Android containers/emulators without a functional
         // Bluetooth adapter, such as Waydroid) the discovery agent's finished()/timeout signal never
@@ -279,7 +286,84 @@ bluetooth::~bluetooth() {
     }*/
 }
 
-void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) { emit this->bluetoothDeviceConnected(b); }
+void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) {
+    restoreVirtualEndpoint(b);
+#ifdef Q_OS_ANDROID
+    if (bluetoothWorkoutRecovery && b == device()) {
+        auto restore = std::move(bluetoothWorkoutRecovery);
+        bluetoothWorkoutRecovery = {};
+        if (b && b->deviceType() == BIKE && b->bluetoothDevice.isValid() &&
+            SAME_BLUETOOTH_DEVICE(b->bluetoothDevice, bluetoothRecoveryDevice)) {
+            restore(*b);
+            debug(QStringLiteral("Android Bluetooth recovery: restored workout statistics"));
+        } else {
+            debug(QStringLiteral("Android Bluetooth recovery: different device, discarding saved statistics"));
+        }
+    }
+#endif
+    emit this->bluetoothDeviceConnected(b);
+}
+
+#ifdef Q_OS_ANDROID
+void bluetooth::pollBluetoothAdapterRecovery() {
+    const jlong packed = QAndroidJniObject::callStaticMethod<jlong>(
+        "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+    if (packed < 0)
+        return;
+
+    const int state = int(quint32(packed));
+    const quint32 generation = quint32(quint64(packed) >> 32);
+    if (!bluetoothRecovery.observe(state, generation))
+        return;
+
+    // Do not tear down Wi-Fi/USB trainers or start a treadmill again after an adapter outage.
+    // First validate this recovery path with BLE bikes, the reported failure.
+    bluetoothdevice *current = device();
+    if (!current || current->deviceType() != BIKE || !current->hasBleController() ||
+        !current->bluetoothDevice.isValid() || current->bluetoothDevice.address().isNull() ||
+        onlyDiscover || QSettings().value(QZSettings::bluetooth_no_reconnection,
+                                          QZSettings::default_bluetooth_no_reconnection).toBool()) {
+        return;
+    }
+
+    debug(QStringLiteral("Android Bluetooth recovery: adapter ON after outage, rebuilding GATT connections"));
+    bluetoothRecoveryDevice = current->bluetoothDevice;
+    bluetoothWorkoutRecovery = current->captureBluetoothWorkoutState();
+    preserveVirtualEndpoint(current);
+    // The existing restart path destroys the stale trainer, accessory and virtual-device GATT
+    // objects. Reusing the old Qt controller after a system Bluetooth crash is not reliable.
+    stopDiscovery();
+    discoveryFinishedHandled = false;
+    forceHeartBeltOffForTimeout = false;
+    restart();
+    startPowerSensorRecovery(bluetoothRecoveryDevice);
+}
+#endif
+
+void bluetooth::preserveVirtualEndpoint(bluetoothdevice *trainer) {
+    auto *endpoint = trainer ? dynamic_cast<virtualbike *>(trainer->VirtualDevice()) : nullptr;
+    if (!endpoint)
+        return;
+    trainer->takeVirtualDevice();
+    preservedVirtualEndpoint = endpoint;
+    preservedVirtualTrainer = trainer->bluetoothDevice;
+    endpoint->setParent(this);
+    endpoint->rebindTrainer(nullptr);
+    debug(QStringLiteral("Android Bluetooth recovery: preserved virtual BLE endpoint"));
+}
+
+void bluetooth::restoreVirtualEndpoint(bluetoothdevice *trainer) {
+    if (!preservedVirtualEndpoint || !trainer)
+        return;
+    if (!SAME_BLUETOOTH_DEVICE(trainer->bluetoothDevice, preservedVirtualTrainer))
+        return;
+    auto *endpoint = preservedVirtualEndpoint;
+    preservedVirtualEndpoint = nullptr;
+    endpoint->rebindTrainer(trainer);
+    endpoint->setParent(nullptr);
+    trainer->adoptVirtualDevice(endpoint);
+    debug(QStringLiteral("Android Bluetooth recovery: rebound original virtual BLE endpoint"));
+}
 
 void bluetooth::onHomeformReady() {
     homeformLoaded = true;
@@ -1280,6 +1364,12 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             << device.deviceUuid();
 #endif
     ;
+
+    // Recovery scans only attach the selected accessory; never create a second trainer.
+    if (!powerRecoveryName.isEmpty() && this->device()) {
+        retryPowerSensorRecovery();
+        return;
+    }
 
     // not required for mobile I guess
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
@@ -4085,6 +4175,125 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     }
 }
 
+void bluetooth::connectPowerSensor() {
+    QSettings settings;
+    const bool power_as_bike = settings.value(QZSettings::power_sensor_as_bike,
+                                             QZSettings::default_power_sensor_as_bike).toBool();
+    const bool power_as_treadmill = settings.value(QZSettings::power_sensor_as_treadmill,
+                                                  QZSettings::default_power_sensor_as_treadmill).toBool();
+    const QString powerSensorName = settings.value(QZSettings::power_sensor_name,
+                                                   QZSettings::default_power_sensor_name).toString();
+    if (!power_as_bike && !power_as_treadmill) {
+        for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
+            if (((b.name().startsWith(powerSensorName))) && !powerSensor && !powerSensorRun &&
+                !powerSensorName.startsWith(QStringLiteral("Disabled"))) {
+                settings.setValue(QZSettings::power_sensor_lastdevice_name, b.name());
+
+#ifndef Q_OS_IOS
+                settings.setValue(QZSettings::power_sensor_address, b.address().toString());
+#else
+                settings.setValue(QZSettings::power_sensor_address, b.deviceUuid().toString());
+#endif
+                if (device() && device()->deviceType() == BIKE) {
+                    powerSensor = new stagesbike(false, false, true);
+                    // connect(heartRateBelt, SIGNAL(disconnected()), this, SLOT(restart()));
+
+                    connect(powerSensor, &stagesbike::debug, this, &bluetooth::debug);
+                    connect(powerSensor, &bluetoothdevice::powerChanged, this->device(), &bluetoothdevice::powerSensor);
+                    connect(powerSensor, &bluetoothdevice::cadenceChanged, this->device(),
+                            &bluetoothdevice::cadenceSensor);
+                    powerSensor->deviceDiscovered(b);
+                } else if (device() && device()->deviceType() == TREADMILL) {
+                    powerSensorRun = new strydrunpowersensor(false, false, true);
+                    // connect(heartRateBelt, SIGNAL(disconnected()), this, SLOT(restart()));
+
+                    connect(powerSensorRun, &strydrunpowersensor::onHeartRate, this->device(),
+                            &bluetoothdevice::heartRate);
+                    connect(powerSensorRun, &strydrunpowersensor::debug, this, &bluetooth::debug);
+                    connect(powerSensorRun, &bluetoothdevice::powerChanged, this->device(),
+                            &bluetoothdevice::powerSensor);
+                    connect(powerSensorRun, &bluetoothdevice::cadenceChanged, this->device(),
+                            &bluetoothdevice::cadenceSensor);
+                    connect(powerSensorRun, &bluetoothdevice::speedChanged, this->device(),
+                            &bluetoothdevice::speedSensor);
+                    connect(powerSensorRun, &bluetoothdevice::inclinationChanged, this->device(),
+                            &bluetoothdevice::inclinationSensor);
+                    connect(powerSensorRun, &bluetoothdevice::instantaneousStrideLengthChanged, this->device(),
+                            &bluetoothdevice::instantaneousStrideLengthSensor);
+                    connect(powerSensorRun, &bluetoothdevice::groundContactChanged, this->device(),
+                            &bluetoothdevice::groundContactSensor);
+                    connect(powerSensorRun, &bluetoothdevice::verticalOscillationChanged, this->device(),
+                            &bluetoothdevice::verticalOscillationSensor);
+                    powerSensorRun->deviceDiscovered(b);
+                }
+
+                if(homeform::singleton())
+                    homeform::singleton()->setToastRequested(QObject::tr("%1 (power sensor) connected!").arg(b.name()));
+
+                break;
+            }
+        }
+    }
+
+}
+
+void bluetooth::startPowerSensorRecovery(const QBluetoothDeviceInfo &trainer) {
+    stopPowerSensorRecovery();
+    QSettings settings;
+    const QString name = settings.value(QZSettings::power_sensor_name,
+                                        QZSettings::default_power_sensor_name).toString();
+    if (name.isEmpty() || name.startsWith(QStringLiteral("Disabled")) ||
+        settings.value(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike).toBool() ||
+        settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool())
+        return;
+    powerRecoveryName = name;
+    powerRecoveryTrainer = trainer;
+    powerRecoveryDeadlineMs = QDateTime::currentMSecsSinceEpoch() + 180000;
+    powerRecoveryScanMs = 0;
+    powerRecoveryTimer.start(2000);
+}
+
+void bluetooth::stopPowerSensorRecovery() {
+    powerRecoveryTimer.stop();
+    powerRecoveryName.clear();
+}
+
+void bluetooth::retryPowerSensorRecovery() {
+    if (powerRecoveryName.isEmpty())
+        return;
+    QSettings settings;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (now >= powerRecoveryDeadlineMs || onlyDiscover ||
+        settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool() ||
+        settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString() != powerRecoveryName ||
+        settings.value(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike).toBool() ||
+        settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool()) {
+        stopPowerSensorRecovery();
+        return;
+    }
+    if (!device())
+        return; // Wait for the primary trainer to be rebuilt first.
+    if (device()->deviceType() != BIKE ||
+        !SAME_BLUETOOTH_DEVICE(device()->bluetoothDevice, powerRecoveryTrainer)) {
+        stopPowerSensorRecovery();
+        return;
+    }
+    connectPowerSensor();
+    if (powerSensor || powerSensorRun) {
+        debug(QStringLiteral("Android Bluetooth recovery: reattached selected power sensor ") + powerRecoveryName);
+        stopPowerSensorRecovery();
+        return; // Its controller now owns connection retries.
+    }
+    if (!useDiscovery || !discoveryAgent || discoveryAgent->isActive() || now - powerRecoveryScanMs < 30000)
+        return;
+    pruneScanStarts(now);
+    if (scanStartsMs.size() >= 4)
+        return; // Leave room under Android's five scan starts per 30 seconds.
+    powerRecoveryScanMs = now;
+    debug(QStringLiteral("Android Bluetooth recovery: searching again for power sensor ") + powerRecoveryName);
+    startDiscovery();
+}
+
 void bluetooth::connectedAndDiscovered() {
 #ifdef Q_OS_ANDROID
     if (coachSDirectInProgress && kettlerCoachRower &&
@@ -4153,12 +4362,6 @@ void bluetooth::connectedAndDiscovered() {
         !speedSensorName.isEmpty() && !speedSensorName.startsWith(QStringLiteral("Disabled"));
     QString cscName =
         settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString();
-    bool power_as_bike =
-        settings.value(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike).toBool();
-    bool power_as_treadmill =
-        settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool();
-    QString powerSensorName =
-        settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString();
     QString eliteRizerName =
         settings.value(QZSettings::elite_rizer_name, QZSettings::default_elite_rizer_name).toString();
     QString eliteSterzoSmartName =
@@ -4325,57 +4528,7 @@ void bluetooth::connectedAndDiscovered() {
         }
     }
 
-    if (!power_as_bike && !power_as_treadmill) {
-        for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
-            if (((b.name().startsWith(powerSensorName))) && !powerSensor && !powerSensorRun &&
-                !powerSensorName.startsWith(QStringLiteral("Disabled"))) {
-                settings.setValue(QZSettings::power_sensor_lastdevice_name, b.name());
-
-#ifndef Q_OS_IOS
-                settings.setValue(QZSettings::power_sensor_address, b.address().toString());
-#else
-                settings.setValue(QZSettings::power_sensor_address, b.deviceUuid().toString());
-#endif
-                if (device() && device()->deviceType() == BIKE) {
-                    powerSensor = new stagesbike(false, false, true);
-                    // connect(heartRateBelt, SIGNAL(disconnected()), this, SLOT(restart()));
-
-                    connect(powerSensor, &stagesbike::debug, this, &bluetooth::debug);
-                    connect(powerSensor, &bluetoothdevice::powerChanged, this->device(), &bluetoothdevice::powerSensor);
-                    connect(powerSensor, &bluetoothdevice::cadenceChanged, this->device(),
-                            &bluetoothdevice::cadenceSensor);
-                    powerSensor->deviceDiscovered(b);
-                } else if (device() && device()->deviceType() == TREADMILL) {
-                    powerSensorRun = new strydrunpowersensor(false, false, true);
-                    // connect(heartRateBelt, SIGNAL(disconnected()), this, SLOT(restart()));
-
-                    connect(powerSensorRun, &strydrunpowersensor::onHeartRate, this->device(),
-                            &bluetoothdevice::heartRate);
-                    connect(powerSensorRun, &strydrunpowersensor::debug, this, &bluetooth::debug);
-                    connect(powerSensorRun, &bluetoothdevice::powerChanged, this->device(),
-                            &bluetoothdevice::powerSensor);
-                    connect(powerSensorRun, &bluetoothdevice::cadenceChanged, this->device(),
-                            &bluetoothdevice::cadenceSensor);
-                    connect(powerSensorRun, &bluetoothdevice::speedChanged, this->device(),
-                            &bluetoothdevice::speedSensor);
-                    connect(powerSensorRun, &bluetoothdevice::inclinationChanged, this->device(),
-                            &bluetoothdevice::inclinationSensor);
-                    connect(powerSensorRun, &bluetoothdevice::instantaneousStrideLengthChanged, this->device(),
-                            &bluetoothdevice::instantaneousStrideLengthSensor);
-                    connect(powerSensorRun, &bluetoothdevice::groundContactChanged, this->device(),
-                            &bluetoothdevice::groundContactSensor);
-                    connect(powerSensorRun, &bluetoothdevice::verticalOscillationChanged, this->device(),
-                            &bluetoothdevice::verticalOscillationSensor);
-                    powerSensorRun->deviceDiscovered(b);
-                }
-
-                if(homeform::singleton())
-                    homeform::singleton()->setToastRequested(QObject::tr("%1 (power sensor) connected!").arg(b.name()));
-
-                break;
-            }
-        }
-    }
+    connectPowerSensor();
 
     for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
         if (((b.name().startsWith(eliteRizerName))) && !eliteRizer &&
@@ -5231,6 +5384,7 @@ void bluetooth::startHeartRateSensorScan(const QString &heartRateBeltName, bool 
 }
 
 void bluetooth::restart() {
+    stopPowerSensorRecovery();
 #ifdef Q_OS_ANDROID
     coachSDirectInProgress = false;
 #endif

@@ -53,7 +53,9 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
     if (existingDirconManager) {
         attachDirconManager(existingDirconManager);
     } else if (settings.value(QZSettings::dircon_yes, QZSettings::default_dircon_yes).toBool()) {
-        attachDirconManager(new DirconManager(Bike, bikeResistanceOffset, bikeResistanceGain, this));
+        // Borrowed, not owned: the endpoint has process lifetime so that a client
+        // holding a cached discovery record always finds someone listening.
+        attachDirconManager(DirconManager::shared(Bike, bikeResistanceOffset, bikeResistanceGain));
     }
     if (!settings.value(QZSettings::virtual_device_bluetooth, QZSettings::default_virtual_device_bluetooth).toBool() ||
         noBluetoothAdapter())
@@ -645,120 +647,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             serviceDataChanged.addCharacteristic(charData);
         }
 
-        //! [Start Advertising]
-        leController = QLowEnergyController::createPeripheral();
-        Q_ASSERT(leController);
-
-        if (service_changed)
-            serviceChanged = leController->addService(serviceDataChanged);
-
-        if (!echelon && !ifit) {
-            if (!heart_only) {
-                if (virtual_device_tacx) {
-                    serviceFIT = leController->addService(serviceDataFIT);
-                    QThread::msleep(100); // give time to Android to add the service async.ly
-                    service = leController->addService(serviceData);
-                    QThread::msleep(100); // give time to Android to add the service async.ly
-                    serviceCSC = leController->addService(serviceDataCSC);
-                    QThread::msleep(100); // give time to Android to add the service async.ly
-                    serviceTacxCustom = leController->addService(serviceDataTacxCustom);
-                } else if (!cadence && !power) {
-
-                    serviceFIT = leController->addService(serviceDataFIT);
-
-                    if(zwift_play_emulator) {
-                        QThread::msleep(100); // give time to Android to add the service async.ly
-                        serviceZwiftPlayBike = leController->addService(serviceDataZwiftPlayBike);
-                    } else if(watt_bike_emulator) {
-                        QThread::msleep(100); // give time to Android to add the service async.ly
-                        serviceWattAtomBike = leController->addService(serviceDataWattAtomBike);
-                    }
-                } else {
-                    service = leController->addService(serviceData);
-                }
-            }
-        } else if (ifit) {
-            service = leController->addService(serviceData);
-        } else {
-
-            service = leController->addService(serviceEchelon);
-            QThread::msleep(100); // give time to Android to add the service async.ly
-            service = leController->addService(serviceData);
-        }
-        QThread::msleep(100); // give time to Android to add the service async.ly
-
-        if(virtual_device_tacx) {
-          serviceDIS = leController->addService(serviceDataDIS);
-          QThread::msleep(100); // give time to Android to add the service async.ly
-        }
-      
-        if (battery) {
-            serviceBattery = leController->addService(serviceDataBattery);
-        }
-
-        if (!this->noHeartService || heart_only) {
-            serviceHR = leController->addService(serviceDataHR);
-        }
-
-        if (!echelon && !ifit) {
-            if (!heart_only) {
-                if (virtual_device_tacx) {
-                    QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                    QObject::connect(serviceTacxCustom, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                } else if (!cadence && !power) {
-                    QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                    QObject::connect(serviceWattAtomBike, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                    QObject::connect(serviceZwiftPlayBike, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                } else {
-                    QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
-                                     &virtualbike::characteristicChanged);
-                }
-            }
-        } else if (ifit) {
-            QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
-                             &virtualbike::characteristicChanged);
-        } else {
-            QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
-                             &virtualbike::characteristicChanged);
-        }
-
-        bool bluetooth_relaxed =
-            settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool();
-        QLowEnergyAdvertisingParameters pars = QLowEnergyAdvertisingParameters();
-        if (!bluetooth_relaxed) {
-            pars.setInterval(100, 100);
-        }
-
-#ifdef Q_OS_ANDROID
-        if (virtual_device_tacx) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingTacxNeo2T",
-                                                      "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
-        } else if (echelon) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingEchelon",
-                                                      "(Landroid/content/Context;Ljava/lang/String;)V",
-                                                      QtAndroid::androidContext().object(),
-                                                      QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
-        } else if (garminPowerMeter()) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingCyclingPower",
-                                                      "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
-        } else {
-            leController->startAdvertising(pars, advertisingData, advertisingData);
-        }
-#else
-        leController->startAdvertising(pars, advertisingData, advertisingData);
-#endif
-
-        //! [Start Advertising]
+        initializePeripheral();
     }
 
     //! [Provide Heartbeat]
@@ -771,16 +660,250 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         bikeTimer.start(1s);
 
     //! [Provide Heartbeat]
+
+}
+
+// Build the same GATT layout and callbacks on startup and after a BLE disconnect.
+void virtualbike::initializePeripheral() {
+    QSettings settings;
+    const bool cadence = settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
+    bool power = settings.value(QZSettings::bike_power_sensor, QZSettings::default_bike_power_sensor).toBool();
+    const bool battery = settings.value(QZSettings::battery_service, QZSettings::default_battery_service).toBool();
+    const bool service_changed = settings.value(QZSettings::service_changed, QZSettings::default_service_changed).toBool();
+    const bool heart_only = settings.value(QZSettings::virtual_device_onlyheart, QZSettings::default_virtual_device_onlyheart).toBool();
+    const bool echelon = isEchelonVirtualEnabled();
+    const bool ifit = settings.value(QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit).toBool();
+    const bool virtual_device_tacx = settings.value(QZSettings::virtual_device_tacx, QZSettings::default_virtual_device_tacx).toBool();
+    if (virtual_device_tacx)
+        power = true;
+    const bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
+    const bool watt_bike_emulator = settings.value(QZSettings::watt_bike_emulator, QZSettings::default_watt_bike_emulator).toBool();
+    const QString echelonAdvertisingName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
+            !Bike->bluetoothDevice.name().isEmpty() ? Bike->bluetoothDevice.name() : QStringLiteral("ECHEX-5s-113399");
+    leController = QLowEnergyController::createPeripheral();
+#ifdef Q_OS_ANDROID
+    const jlong adapterStatus = QAndroidJniObject::callStaticMethod<jlong>(
+        "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+    if (adapterStatus >= 0)
+        peripheralAdapterGeneration = quint32(quint64(adapterStatus) >> 32);
+#endif
+    Q_ASSERT(leController);
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualbike::reconnect);
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualbike::appClientDisconnected);
     QObject::connect(
         leController,
         static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error), this,
         &virtualbike::error);
+
+    if (service_changed)
+        serviceChanged = leController->addService(serviceDataChanged);
+
+    if (!echelon && !ifit) {
+        if (!heart_only) {
+            if (virtual_device_tacx) {
+                serviceFIT = leController->addService(serviceDataFIT);
+                QThread::msleep(100); // give time to Android to add the service async.ly
+                service = leController->addService(serviceData);
+                QThread::msleep(100); // give time to Android to add the service async.ly
+                serviceCSC = leController->addService(serviceDataCSC);
+                QThread::msleep(100); // give time to Android to add the service async.ly
+                serviceTacxCustom = leController->addService(serviceDataTacxCustom);
+            } else if (!cadence && !power) {
+
+                serviceFIT = leController->addService(serviceDataFIT);
+
+                if(zwift_play_emulator) {
+                    QThread::msleep(100); // give time to Android to add the service async.ly
+                    serviceZwiftPlayBike = leController->addService(serviceDataZwiftPlayBike);
+                } else if(watt_bike_emulator) {
+                    QThread::msleep(100); // give time to Android to add the service async.ly
+                    serviceWattAtomBike = leController->addService(serviceDataWattAtomBike);
+                }
+            } else {
+                service = leController->addService(serviceData);
+            }
+        }
+    } else if (ifit) {
+        service = leController->addService(serviceData);
+    } else {
+
+        service = leController->addService(serviceEchelon);
+        QThread::msleep(100); // give time to Android to add the service async.ly
+        service = leController->addService(serviceData);
+    }
+    QThread::msleep(100); // give time to Android to add the service async.ly
+
+    if(virtual_device_tacx) {
+      serviceDIS = leController->addService(serviceDataDIS);
+      QThread::msleep(100); // give time to Android to add the service async.ly
+    }
+
+    if (battery) {
+        serviceBattery = leController->addService(serviceDataBattery);
+    }
+
+    if (!this->noHeartService || heart_only) {
+        serviceHR = leController->addService(serviceDataHR);
+    }
+
+    if (!echelon && !ifit) {
+        if (!heart_only) {
+            if (virtual_device_tacx) {
+                QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+                QObject::connect(serviceTacxCustom, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+            } else if (!cadence && !power) {
+                QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+                QObject::connect(serviceWattAtomBike, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+                QObject::connect(serviceZwiftPlayBike, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+            } else {
+                QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
+                                 &virtualbike::characteristicChanged);
+            }
+        }
+    } else if (ifit) {
+        QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
+                         &virtualbike::characteristicChanged);
+    } else {
+        QObject::connect(service, &QLowEnergyService::characteristicChanged, this,
+                         &virtualbike::characteristicChanged);
+    }
+
+    bool bluetooth_relaxed =
+        settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool();
+    QLowEnergyAdvertisingParameters pars = QLowEnergyAdvertisingParameters();
+    if (!bluetooth_relaxed) {
+        pars.setInterval(100, 100);
+    }
+
+#ifdef Q_OS_ANDROID
+    if (virtual_device_tacx) {
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+                                                  "startAdvertisingTacxNeo2T",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
+    } else if (echelon) {
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+                                                  "startAdvertisingEchelon",
+                                                  "(Landroid/content/Context;Ljava/lang/String;)V",
+                                                  QtAndroid::androidContext().object(),
+                                                  QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
+    } else if (garminPowerMeter()) {
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+                                                  "startAdvertisingCyclingPower",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
+    } else {
+        leController->startAdvertising(pars, advertisingData, advertisingData);
+    }
+#else
+    leController->startAdvertising(pars, advertisingData, advertisingData);
+#endif
+
+
+}
+
+void virtualbike::scheduleBleRecovery() {
+    if (trainerSuspended)
+        return;
+    if (bleRecoveryPending)
+        return;
+    bleRecoveryPending = true;
+    const auto generation = ++bleRecoveryGeneration;
+    // Never rebuild a controller from inside one of its own callbacks.
+    QTimer::singleShot(1000, this, [this, generation]() {
+        if (generation != bleRecoveryGeneration || trainerSuspended)
+            return;
+        bleRecoveryPending = false;
+        QSettings settings;
+        if (!settings.value(QZSettings::virtual_device_bluetooth, QZSettings::default_virtual_device_bluetooth).toBool() ||
+            settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool())
+            return;
+        if (connected())
+            return; // A client recovered before the deferred rebuild.
+#ifdef Q_OS_ANDROID
+        const jlong packed = QAndroidJniObject::callStaticMethod<jlong>(
+            "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+        // Adapter outages belong to the trainer recovery path. Never let a queued
+        // disconnect callback replace its preserved peripheral, even if ON was
+        // observed here before bluetooth's polling timer has run.
+        if (packed >= 0 && quint32(quint64(packed) >> 32) != peripheralAdapterGeneration)
+            return;
+        if (packed < 0 || int(quint32(packed)) != 12) {
+            scheduleBleRecovery();
+            return;
+        }
+#endif
+        qDebug() << "virtualbike: rebuilding BLE peripheral after disconnect";
+#ifdef Q_OS_ANDROID
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                "(Landroid/content/Context;)V",
+                                                QtAndroid::androidContext().object());
+#endif
+        if (leController) {
+            leController->disconnect(this);
+            leController->stopAdvertising();
+            leController->disconnectFromDevice();
+            delete leController;
+            leController = nullptr;
+        }
+        serviceHR = serviceBattery = serviceFIT = service = serviceChanged = serviceCSC = nullptr;
+        serviceTacxCustom = serviceWattAtomBike = serviceZwiftPlayBike = serviceDIS = nullptr;
+        // A new connection must take control again; never replay a previous client's command.
+        lastFTMSFrameReceived = 0;
+        initializePeripheral();
+    });
+}
+
+void virtualbike::rebindTrainer(bluetoothdevice *trainer) {
+    // Neither suspension nor rebinding changes the peripheral/controller/services.
+    ++bleRecoveryGeneration;
+    bleRecoveryPending = false;
+    if (Bike)
+        disconnect(this, nullptr, Bike, nullptr);
+    Bike = trainer;
+    trainerSuspended = !trainer;
+    lastFTMSFrameReceived = lastDirconFTMSFrameReceived = 0;
+    iFit_LastFrameReceived.clear();
+    if (writeP2AD9) writeP2AD9->setDevice(trainer);
+    if (writeP0003) writeP0003->setDevice(trainer);
+    CharacteristicNotifier *notifiers[] = {notif2AD2, notif2AD9, notif2A63, notif2A37, notif2A5B, notif0002, notif0004};
+    for (auto *notifier : notifiers) {
+        if (notifier) notifier->setDevice(trainer);
+    }
+    if (dirconManager) dirconManager->setDevice(trainer);
+    if (!trainer) {
+        bikeTimer.stop();
+        return;
+    }
+    if (auto *ftms = dynamic_cast<ftmsbike *>(trainer)) {
+        connect(this, &virtualbike::changeInclination, ftms, &ftmsbike::changeInclination);
+        connect(this, &virtualbike::ftmsCharacteristicChanged, ftms, &ftmsbike::ftmsCharacteristicChanged);
+    } else {
+        connect(this, &virtualbike::changeInclination, trainer, &bluetoothdevice::inclinationChanged);
+    }
+    if (bikeTimer.interval() > 0)
+        bikeTimer.start();
 }
 
 virtualbike::~virtualbike() {
     bikeTimer.stop();
+
+    // The manager outlives this virtual device. If nothing detached it, there is no
+    // successor taking over, and our device is on its way out too - ~bluetoothdevice()
+    // deletes its virtual device - so drop the binding before it dangles. A bridge
+    // switch calls detachDirconManager() first, so dirconManager is already null here
+    // and the incoming virtual device keeps the endpoint bound. The device check
+    // guards the case where a successor has already rebound it to something else.
+    if (dirconManager && dirconManager->device() == Bike) {
+        qDebug() << "virtualbike: releasing the shared Dircon device binding";
+        dirconManager->setDevice(nullptr);
+    }
+    dirconManager = nullptr;
 
 #ifdef Q_OS_ANDROID
     QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
@@ -803,7 +926,10 @@ void virtualbike::attachDirconManager(DirconManager *manager) {
     }
 
     dirconManager = manager;
-    dirconManager->setParent(this);
+    // Deliberately not re-parented. The manager is owned by the application object;
+    // adopting it here would put it back under bluetoothdevice::setVirtualDevice(),
+    // which deletes the outgoing virtual device and would take the listener and the
+    // mDNS advertisement down with it on the next bridge switch.
     connect(dirconManager, SIGNAL(changeInclination(double, double)), this,
             SIGNAL(changeInclination(double, double)));
     connect(dirconManager, SIGNAL(ftmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)), this,
@@ -819,7 +945,9 @@ DirconManager *virtualbike::detachDirconManager() {
     }
 
     disconnect(dirconManager, nullptr, this, nullptr);
-    dirconManager->setParent(nullptr);
+    // No re-parenting to undo - see attachDirconManager(). Handing the pointer back
+    // is what stops ~virtualbike() from releasing the device binding out from under
+    // the virtual device that is about to take over.
     auto preservedDirconManager = dirconManager;
     dirconManager = nullptr;
     return preservedDirconManager;
@@ -1121,6 +1249,8 @@ QByteArray virtualbike::decodeBleZwiftLoad(const QByteArray &receivedData) {
 }
 
 void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (!Bike)
+        return;
     QByteArray reply;
     QSettings settings;
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
@@ -1830,18 +1960,25 @@ void virtualbike::writeCharacteristic(QLowEnergyService *service, const QLowEner
 }
 
 void virtualbike::appClientDisconnected() {
-    if (!lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
+    if (Bike && !lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
     lastFTMSFrameReceived = 0;
 }
 
 void virtualbike::dirconClientDisconnected() {
-    if (!lastFTMSFrameReceived && Bike->deviceType() == BIKE)
+    if (Bike && !lastFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
     lastDirconFTMSFrameReceived = 0;
 }
 
 void virtualbike::reconnect() {
+    if (trainerSuspended)
+        return;
+#ifdef Q_OS_ANDROID
+    appClientDisconnected();
+    scheduleBleRecovery();
+    return;
+#endif
 
     QSettings settings;
     bool bluetooth_relaxed =
@@ -2006,6 +2143,8 @@ void virtualbike::receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode) {
 }
 
 void virtualbike::bikeProvider() {
+    if (!Bike)
+        return;
 
     QSettings settings;
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
@@ -2421,6 +2560,8 @@ void virtualbike::error(QLowEnergyController::Error newError) {
 
 void virtualbike::dirconFtmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                   const QByteArray &newValue) {
+    if (!Bike)
+        return;
     lastDirconFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
     // Dircon is now the active transport for this ride: invalidate the BLE latch so the
     // iOS lockscreen bridge in bikeProvider() stops re-pushing its stale cached power/slope

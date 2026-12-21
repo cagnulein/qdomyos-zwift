@@ -41,6 +41,7 @@ class virtualbike : public virtualdevice {
     bool connected() override;
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     DirconManager *detachDirconManager();
+    void rebindTrainer(bluetoothdevice *trainer);
     bool ftmsDeviceConnected() { return lastFTMSFrameReceived != 0 || lastDirconFTMSFrameReceived != 0; }
     qint64 whenLastFTMSFrameReceived() {
         if (lastFTMSFrameReceived != 0)
@@ -62,6 +63,14 @@ class virtualbike : public virtualdevice {
                                     const QByteArray &latestFrame, qint64 lastFrame, qint64 now);
 
   private:
+    friend class VirtualBikeBleRecoveryTestAccess;
+    bool bleRecoveryPending = false;
+    quint64 bleRecoveryGeneration = 0;
+    bool trainerSuspended = false;
+    quint32 peripheralAdapterGeneration = 0;
+    void scheduleBleRecovery();
+    // Virtual so host tests can exercise scheduling without a Bluetooth adapter.
+    virtual void initializePeripheral();
     friend class FtmsBikeSimulationReplayTestAccess;
     // Keep platform transport bookkeeping at the same boundary as the received control frame.
     int receiveBleFtmsFrame(const QLowEnergyCharacteristic &characteristic, const QByteArray &frame,
