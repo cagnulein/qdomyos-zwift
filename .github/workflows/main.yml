@@ -1614,6 +1614,7 @@ jobs:
           path: "src/qthttpserver"
 
       - uses: actions/setup-python@v5
+        id: ocr-python
         with:
           python-version: '3.10'
           cache: 'pip'
@@ -1752,7 +1753,8 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
             mkdir adb
             mkdir python
-            Copy-Item -Path $env:pythonLocation -Destination python/x64 -Recurse -ErrorAction Stop
+            $ocrPythonDir = Split-Path -Parent '${{ steps.ocr-python.outputs.python-path }}'
+            Copy-Item -Path $ocrPythonDir -Destination python/x64 -Recurse -ErrorAction Stop
             cp ../../adb/* adb/
             cd ..
             cd appx
