@@ -171,6 +171,7 @@ class horizontreadmill : public treadmill {
     bool domyosTcNeedsFtmsPreamble();
     friend class DomyosTcFtmsControlTestAccess;
     bool domyos_treadmill_ts100 = false;
+    friend class SwFtmsControlTestAccess;
     bool SW_TREADMILL = false;
     bool SW3925EAI_TREADMILL = false;
     bool BOWFLEX_T9 = false;
