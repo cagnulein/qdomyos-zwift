@@ -189,6 +189,7 @@
 #include "ios/lockscreen.h"
 #endif
 
+class virtualbike;
 class bluetooth : public QObject, public SignalHandler {
 
     Q_OBJECT
@@ -266,6 +267,10 @@ class bluetooth : public QObject, public SignalHandler {
 
   private:
     friend class BluetoothPowerRecoveryTestAccess;
+    virtualbike *preservedVirtualEndpoint = nullptr;
+    QBluetoothDeviceInfo preservedVirtualTrainer;
+    void preserveVirtualEndpoint(bluetoothdevice *trainer);
+    void restoreVirtualEndpoint(bluetoothdevice *trainer);
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.

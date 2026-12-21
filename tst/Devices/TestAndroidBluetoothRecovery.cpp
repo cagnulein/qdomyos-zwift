@@ -11,6 +11,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QEventLoop>
+#include <QPointer>
 #include "virtualdevices/virtualbike.h"
 
 class VirtualBikeBleRecoveryTestAccess {
@@ -230,6 +231,8 @@ TEST(AndroidBluetoothRecovery, FtmsBikeAnnouncesEachRecreatedInstanceOnce) {
 
 class BluetoothPowerRecoveryTestAccess {
   public:
+    static void preserve(bluetooth &manager, bluetoothdevice *trainer) { manager.preserveVirtualEndpoint(trainer); }
+    static void restore(bluetooth &manager, bluetoothdevice *trainer) { manager.restoreVirtualEndpoint(trainer); }
     static void start(bluetooth &manager, const QBluetoothDeviceInfo &trainer) {
         manager.startPowerSensorRecovery(trainer);
     }
@@ -329,4 +332,29 @@ TEST_F(PowerSensorRecoveryTest, IgnoresDisabledAndPrimaryPowerSensorModes) {
     settings.qsettings.setValue(QZSettings::power_sensor_as_bike, true);
     BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
     EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::active(*manager));
+}
+
+TEST_F(PowerSensorRecoveryTest, KeepsOriginalVirtualEndpointAcrossTrainerDestruction) {
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    settings.qsettings.setValue(QZSettings::dircon_yes, false);
+    auto *original = new TestBleEndpoint(manager->device());
+    manager->device()->adoptVirtualDevice(original);
+    QPointer<virtualdevice> alive(original);
+    VirtualBikeBleRecoveryTestAccess::schedule(*original);
+    BluetoothPowerRecoveryTestAccess::preserve(*manager, manager->device());
+    EXPECT_EQ(manager->device()->VirtualDevice(), nullptr);
+    BluetoothPowerRecoveryTestAccess::cleanup(*manager); // Deletes the physical trainer.
+    ASSERT_FALSE(alive.isNull());
+    BluetoothPowerRecoveryTestAccess::attachTrainer(*manager, trainer);
+    BluetoothPowerRecoveryTestAccess::restore(*manager, manager->device());
+    ASSERT_EQ(manager->device()->VirtualDevice(), original);
+    EXPECT_FALSE(VirtualBikeBleRecoveryTestAccess::pending(*original));
+    EXPECT_EQ(original->rebuilds, 0);
+    BluetoothPowerRecoveryTestAccess::preserve(*manager, manager->device());
+    BluetoothPowerRecoveryTestAccess::cleanup(*manager);
+    ASSERT_FALSE(alive.isNull());
+    BluetoothPowerRecoveryTestAccess::attachTrainer(*manager, trainer);
+    BluetoothPowerRecoveryTestAccess::restore(*manager, manager->device());
+    EXPECT_EQ(manager->device()->VirtualDevice(), original);
+    EXPECT_EQ(original->rebuilds, 0);
 }

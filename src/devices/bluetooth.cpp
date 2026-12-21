@@ -3,6 +3,7 @@
 #include "homeform.h"
 #include <QOperatingSystemVersion>
 #include "mywhooshlink.h"
+#include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
 #include <QRegularExpression>
 #include <QDateTime>
@@ -286,6 +287,7 @@ bluetooth::~bluetooth() {
 }
 
 void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) {
+    restoreVirtualEndpoint(b);
 #ifdef Q_OS_ANDROID
     if (bluetoothWorkoutRecovery && b == device()) {
         auto restore = std::move(bluetoothWorkoutRecovery);
@@ -327,6 +329,7 @@ void bluetooth::pollBluetoothAdapterRecovery() {
     debug(QStringLiteral("Android Bluetooth recovery: adapter ON after outage, rebuilding GATT connections"));
     bluetoothRecoveryDevice = current->bluetoothDevice;
     bluetoothWorkoutRecovery = current->captureBluetoothWorkoutState();
+    preserveVirtualEndpoint(current);
     // The existing restart path destroys the stale trainer, accessory and virtual-device GATT
     // objects. Reusing the old Qt controller after a system Bluetooth crash is not reliable.
     stopDiscovery();
@@ -336,6 +339,31 @@ void bluetooth::pollBluetoothAdapterRecovery() {
     startPowerSensorRecovery(bluetoothRecoveryDevice);
 }
 #endif
+
+void bluetooth::preserveVirtualEndpoint(bluetoothdevice *trainer) {
+    auto *endpoint = trainer ? dynamic_cast<virtualbike *>(trainer->VirtualDevice()) : nullptr;
+    if (!endpoint)
+        return;
+    trainer->takeVirtualDevice();
+    preservedVirtualEndpoint = endpoint;
+    preservedVirtualTrainer = trainer->bluetoothDevice;
+    endpoint->setParent(this);
+    endpoint->rebindTrainer(nullptr);
+    debug(QStringLiteral("Android Bluetooth recovery: preserved virtual BLE endpoint"));
+}
+
+void bluetooth::restoreVirtualEndpoint(bluetoothdevice *trainer) {
+    if (!preservedVirtualEndpoint || !trainer)
+        return;
+    if (!SAME_BLUETOOTH_DEVICE(trainer->bluetoothDevice, preservedVirtualTrainer))
+        return;
+    auto *endpoint = preservedVirtualEndpoint;
+    preservedVirtualEndpoint = nullptr;
+    endpoint->rebindTrainer(trainer);
+    endpoint->setParent(nullptr);
+    trainer->adoptVirtualDevice(endpoint);
+    debug(QStringLiteral("Android Bluetooth recovery: rebound original virtual BLE endpoint"));
+}
 
 void bluetooth::onHomeformReady() {
     homeformLoaded = true;

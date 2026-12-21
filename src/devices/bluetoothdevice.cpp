@@ -15,6 +15,17 @@
 
 bluetoothdevice::bluetoothdevice() {}
 
+virtualdevice *bluetoothdevice::takeVirtualDevice() {
+    auto *endpoint = virtualDevice;
+    virtualDevice = nullptr;
+    virtualDeviceMode = NONE;
+    return endpoint;
+}
+
+void bluetoothdevice::adoptVirtualDevice(virtualdevice *endpoint) {
+    setVirtualDevice(endpoint, PRIMARY);
+}
+
 bluetoothdevice::~bluetoothdevice() {
     if(this->virtualDevice) {
         delete this->virtualDevice;

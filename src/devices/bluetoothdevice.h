@@ -227,6 +227,8 @@ class bluetoothdevice : public QObject {
      * @brief VirtualDevice The virtual bridge to Zwift for example, or to any 3rd party app.
      */
     virtualdevice *VirtualDevice();
+    virtualdevice *takeVirtualDevice();
+    void adoptVirtualDevice(virtualdevice *endpoint);
 
     /**
      * @brief watts Calculates the amount of power used. Units: watts

@@ -681,6 +681,12 @@ void virtualbike::initializePeripheral() {
     const QString echelonAdvertisingName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
             !Bike->bluetoothDevice.name().isEmpty() ? Bike->bluetoothDevice.name() : QStringLiteral("ECHEX-5s-113399");
     leController = QLowEnergyController::createPeripheral();
+#ifdef Q_OS_ANDROID
+    const jlong adapterStatus = QAndroidJniObject::callStaticMethod<jlong>(
+        "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+    if (adapterStatus >= 0)
+        peripheralAdapterGeneration = quint32(quint64(adapterStatus) >> 32);
+#endif
     Q_ASSERT(leController);
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualbike::reconnect);
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualbike::appClientDisconnected);
@@ -802,11 +808,16 @@ void virtualbike::initializePeripheral() {
 }
 
 void virtualbike::scheduleBleRecovery() {
+    if (trainerSuspended)
+        return;
     if (bleRecoveryPending)
         return;
     bleRecoveryPending = true;
+    const auto generation = ++bleRecoveryGeneration;
     // Never rebuild a controller from inside one of its own callbacks.
-    QTimer::singleShot(1000, this, [this]() {
+    QTimer::singleShot(1000, this, [this, generation]() {
+        if (generation != bleRecoveryGeneration || trainerSuspended)
+            return;
         bleRecoveryPending = false;
         QSettings settings;
         if (!settings.value(QZSettings::virtual_device_bluetooth, QZSettings::default_virtual_device_bluetooth).toBool() ||
@@ -817,6 +828,11 @@ void virtualbike::scheduleBleRecovery() {
 #ifdef Q_OS_ANDROID
         const jlong packed = QAndroidJniObject::callStaticMethod<jlong>(
             "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+        // Adapter outages belong to the trainer recovery path. Never let a queued
+        // disconnect callback replace its preserved peripheral, even if ON was
+        // observed here before bluetooth's polling timer has run.
+        if (packed >= 0 && quint32(quint64(packed) >> 32) != peripheralAdapterGeneration)
+            return;
         if (packed < 0 || int(quint32(packed)) != 12) {
             scheduleBleRecovery();
             return;
@@ -841,6 +857,37 @@ void virtualbike::scheduleBleRecovery() {
         lastFTMSFrameReceived = 0;
         initializePeripheral();
     });
+}
+
+void virtualbike::rebindTrainer(bluetoothdevice *trainer) {
+    // Neither suspension nor rebinding changes the peripheral/controller/services.
+    ++bleRecoveryGeneration;
+    bleRecoveryPending = false;
+    if (Bike)
+        disconnect(this, nullptr, Bike, nullptr);
+    Bike = trainer;
+    trainerSuspended = !trainer;
+    lastFTMSFrameReceived = lastDirconFTMSFrameReceived = 0;
+    iFit_LastFrameReceived.clear();
+    if (writeP2AD9) writeP2AD9->setDevice(trainer);
+    if (writeP0003) writeP0003->setDevice(trainer);
+    CharacteristicNotifier *notifiers[] = {notif2AD2, notif2AD9, notif2A63, notif2A37, notif2A5B, notif0002, notif0004};
+    for (auto *notifier : notifiers) {
+        if (notifier) notifier->setDevice(trainer);
+    }
+    if (dirconManager) dirconManager->setDevice(trainer);
+    if (!trainer) {
+        bikeTimer.stop();
+        return;
+    }
+    if (auto *ftms = dynamic_cast<ftmsbike *>(trainer)) {
+        connect(this, &virtualbike::changeInclination, ftms, &ftmsbike::changeInclination);
+        connect(this, &virtualbike::ftmsCharacteristicChanged, ftms, &ftmsbike::ftmsCharacteristicChanged);
+    } else {
+        connect(this, &virtualbike::changeInclination, trainer, &bluetoothdevice::inclinationChanged);
+    }
+    if (bikeTimer.interval() > 0)
+        bikeTimer.start();
 }
 
 virtualbike::~virtualbike() {
@@ -1202,6 +1249,8 @@ QByteArray virtualbike::decodeBleZwiftLoad(const QByteArray &receivedData) {
 }
 
 void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (!Bike)
+        return;
     QByteArray reply;
     QSettings settings;
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
@@ -1911,18 +1960,20 @@ void virtualbike::writeCharacteristic(QLowEnergyService *service, const QLowEner
 }
 
 void virtualbike::appClientDisconnected() {
-    if (!lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
+    if (Bike && !lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
     lastFTMSFrameReceived = 0;
 }
 
 void virtualbike::dirconClientDisconnected() {
-    if (!lastFTMSFrameReceived && Bike->deviceType() == BIKE)
+    if (Bike && !lastFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
     lastDirconFTMSFrameReceived = 0;
 }
 
 void virtualbike::reconnect() {
+    if (trainerSuspended)
+        return;
 #ifdef Q_OS_ANDROID
     appClientDisconnected();
     scheduleBleRecovery();
@@ -2092,6 +2143,8 @@ void virtualbike::receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode) {
 }
 
 void virtualbike::bikeProvider() {
+    if (!Bike)
+        return;
 
     QSettings settings;
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
@@ -2507,6 +2560,8 @@ void virtualbike::error(QLowEnergyController::Error newError) {
 
 void virtualbike::dirconFtmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                   const QByteArray &newValue) {
+    if (!Bike)
+        return;
     lastDirconFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
     // Dircon is now the active transport for this ride: invalidate the BLE latch so the
     // iOS lockscreen bridge in bikeProvider() stops re-pushing its stale cached power/slope
