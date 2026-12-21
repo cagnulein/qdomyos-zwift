@@ -1,8 +1,6 @@
 name: Stop screenshot native comparison (PR 6410)
 on:
-  push:
-    branches:
-      - codex/visual-stop-screenshot-6410
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
