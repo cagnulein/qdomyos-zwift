@@ -17,6 +17,8 @@ on:
       - 'src/qml.qrc'
       - 'tests/test_live_chart_smoothing.py'
       - 'tests/live_chart_smoothing_harness.js'
+      - 'src/inner_templates/chartjs/globals.js'
+      - 'tests/test_live_chart_time_axis.py'
       - '.github/workflows/chart-smoothing.yml'
   workflow_dispatch:
 
@@ -47,3 +49,7 @@ jobs:
       # speed line are the trailing moving average
       - name: Test the smoothing of the live charts
         run: python3 -m unittest -v tests/test_live_chart_smoothing.py
+
+      # the time axis of the live charts: a round step of time, m:ss in the first hour
+      - name: Test the time axis of the live charts
+        run: python3 -m unittest -v tests/test_live_chart_time_axis.py
