@@ -305,6 +305,23 @@ void paferstreadmill::btinit(bool startTape) {
         settings
             .value(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus)
             .toBool();
+    if (!pafers_treadmill_bh_iboxster_plus) {
+        // FitConsole connection capture on BH ZX20 Dual / DualKit Smart:
+        // query capabilities, select console mode, then stop. Connecting must
+        // not preset speed/inclination or select the legacy remote-control mode.
+        uint8_t queries[] = {0xbb, 0x0c, 0x25, 0x1f, 0xb5, 0xb6, 0xb7, 0xb8, 0x28, 0x0b};
+        for (uint8_t command : queries) {
+            uint8_t query[] = {0x55, command, 0x01, 0xff};
+            writeCharacteristic(query, sizeof(query), QStringLiteral("init query"), false, true);
+        }
+        uint8_t consoleMode[] = {0x55, 0x08, 0x01, 0x00};
+        uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+        writeCharacteristic(consoleMode, sizeof(consoleMode), QStringLiteral("init console mode"), false, true);
+        writeCharacteristic(stop, sizeof(stop), QStringLiteral("init stop"), false, true);
+        initDone = true;
+        return;
+    }
+
     uint8_t initData1[] = {0x55, 0xbb, 0x01, 0xff};
     uint8_t initData2[] = {0x55, 0x0c, 0x01, 0xff};
     uint8_t initData3[] = {0x55, 0x1f, 0x01, 0xff};
