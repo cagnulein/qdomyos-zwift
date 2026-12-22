@@ -14,14 +14,16 @@ def cases(fixtures):
     yield "classic-no-confirm", (False, False)
 
 def prepare(ui, case):
-    modern, confirm = case
+    modern, confirm = case[:2]
+    rpe = len(case) == 3
     ui.configure("[General]\n"
                  "fakedevice_treadmill=true\nbluetooth_lastdevice_name=Fake\n"
                  "skipLocationServicesDialog=true\nui_modern_new_install_checked=true\n"
                  f"ui_modern={str(modern).lower()}\n"
                  f"confirm_stop_workout={str(confirm).lower()}\n"
                  "app_language=en\npause_on_start=true\ncontinuous_moving=true\n"
-                 "top_bar_enabled=true\nrpe_feel_popup_enabled=false\n"
+                 "top_bar_enabled=true\n"
+                 f"rpe_feel_popup_enabled={str(rpe).lower()}\n"
                  "android_documents_folder=true\nlog_debug=true\n"
                  "user_email=\ntemplate_inner_QZWS_port=6666\n")
 
@@ -166,8 +168,70 @@ def summary_foreground():
     return False
 
 
+def rpe_title(words):
+    labels = " ".join(word for word, _, _ in words)
+    return "how was this workout" in labels and "perceived exertion" in labels
+
+
+def rpe_words(ui):
+    # Both looks draw the RPE card inside QQuickWindow. OCR the central
+    # area, including both action buttons, and never tap by guessed coordinates.
+    return ocr_words(screen(), region(ui, 0.02, 0.15, 0.96, 0.70), 11)
+
+
+def rpe_action_point(ui, action):
+    words = rpe_words(ui)
+    if not rpe_title(words):
+        return None
+    # Both buttons must be visible. Avoid any "save" label elsewhere in the UI.
+    buttons = {word: (x, y) for word, x, y in words if word in ("save", "skip")}
+    if set(buttons) == {"save", "skip"} and abs(buttons["save"][1] - buttons["skip"][1]) < 30:
+        return buttons[action]
+
+
+def workout_fits():
+    return {name for name in shell("ls", "-1", QZ_DIR + "/fit", check=False).splitlines()
+            if name.endswith(".fit")}
+
+
+def assert_saved_rpe(ui, initial_fits, action):
+    import fitdecode
+    files = wait_for(lambda: workout_fits() - initial_fits, "finalized workout FIT", 30)
+    assert len(files) == 1, ("expected exactly one final FIT", files)
+    path = ui.out / f"{ui.variant}-workout.fit"
+    adb("pull", QZ_DIR + "/fit/" + next(iter(files)), path)
+    # FIT session global message 18; workout_feel=192, workout_rpe=193.
+    # Check the raw values, independent of the decoder's display scaling.
+    with fitdecode.FitReader(path, check_crc=fitdecode.CrcCheck.RAISE) as reader:
+        sessions = [frame for frame in reader if isinstance(frame, fitdecode.FitDataMessage)
+                    and frame.global_mesg_num == 18]
+    assert len(sessions) == 1, ("expected one workout session", len(sessions))
+    values = tuple(sessions[0].get_value(field, raw_value=True, fallback=None)
+                   for field in (193, 192))
+    if action == "save":
+        assert values == (50, 50), ("Save did not preserve default RPE/feel", values)
+    else:
+        assert all(value in (None, 255) for value in values), ("Skip stored RPE/feel", values)
+    assert workout_fits() - initial_fits == files, "duplicate final FIT"
+    (ui.out / f"{ui.variant}-rpe-fit.json").write_text(json.dumps({
+        "action": action, "workout_rpe_raw": values[0], "workout_feel_raw": values[1]
+    }, indent=2))
+
+
+def assert_rpe_jpeg(text, variant):
+    if variant == "before":
+        assert "how was this workout" in text and "perceived exertion" in text, (
+            "Baseline did not reproduce RPE card in the actual JPEG", text)
+    else:
+        assert_jpeg_content(text, False, False, variant)
+        assert not any(marker in text for marker in (
+            "how was this workout", "perceived exertion", "how did you feel")), (
+            "RPE card visible in candidate JPEG", text)
+
+
 def run(ui, case):
-    modern, confirm = case
+    modern, confirm = case[:2]
+    rpe_action = case[2] if len(case) == 3 else None
     # A fake treadmill can auto-start on connection despite pause_on_start.
     # Explicitly exercise Pause/Start if already running rather than waiting
     # for a Start button that is visibly absent on both reference builds.
@@ -184,6 +248,7 @@ def run(ui, case):
     ui.shot("running")
     initial = dashboard_jpegs()
     assert not initial, initial
+    initial_fits = workout_fits() if rpe_action else None
     stop_count = log().count("Stop pressed - paused")
     if confirm:
         click_toolbar(ui, modern, "Stop")
@@ -207,6 +272,15 @@ def run(ui, case):
     # Require the production Stop signal before waiting for a JPEG or summary.
     wait_for(lambda: log().count("Stop pressed - paused") == stop_count + 1,
              "immediate production Stop signal", 5)
+    if rpe_action:
+        point = wait_for(lambda: rpe_action_point(ui, rpe_action),
+                         "visible RPE title and Save/Skip buttons", 35)
+        ui.shot("rpe-dialog")
+        assert dashboard_jpegs() == initial, "captured JPEG before RPE answer"
+        assert workout_fits() == initial_fits, "finalized FIT before RPE answer"
+        assert log().count("Stop pressed - paused") == stop_count + 1, "RPE delayed/duplicated Stop"
+        assert "chartjs/chart.htm" not in log(), "summary opened before RPE answer"
+        shell("input", "tap", *point)
     files = wait_for(lambda: dashboard_jpegs() - initial, "actual saved dashboard JPEG", 30)
     assert len(files) == 1, files
     path = ui.out / f"{ui.variant}-workout-email.jpg"
@@ -226,7 +300,11 @@ def run(ui, case):
     # case fails before the harness can run its cross-variant compare().
     ocr = jpeg_ocr(path)
     (ui.out / f"{ui.variant}-jpeg-ocr.txt").write_text(ocr)
-    assert_jpeg_content(ocr, modern, confirm, ui.variant)
+    if rpe_action:
+        assert_saved_rpe(ui, initial_fits, rpe_action)
+        assert_rpe_jpeg(ocr, ui.variant)
+    else:
+        assert_jpeg_content(ocr, modern, confirm, ui.variant)
 
 def central_pixels(path):
     # Match the saved QQuickWindow JPEG directly against actual native
