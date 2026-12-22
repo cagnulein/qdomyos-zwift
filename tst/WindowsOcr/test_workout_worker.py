@@ -72,6 +72,9 @@ class WorkoutWorkerTest(unittest.TestCase):
             '9.9 kph incline 3': 'None;None',
             'target 3 incline': 'None;None',
             'nan kph': 'None;None',
+            '1e2 kph': 'None;None',
+            '1_0 kph': 'None;None',
+            'incline 1e2': 'None;None',
             '-1 kph': 'None;None',
         }
         for text, expected in examples.items():
