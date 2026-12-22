@@ -3510,6 +3510,12 @@ void homeform::updateFloatingMetrics() {
 #endif
 }
 
+QList<double> homeform::metricHistory(const QString &metric, int seconds) const {
+    QSettings settings;
+    return SessionLine::history(Session, metric, seconds,
+                                settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool());
+}
+
 void homeform::sortTiles() {
     // Language and units may have changed in the settings; a device renames some tiles below
     setTileNames();
@@ -4399,6 +4405,12 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
                 addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
+            }
+
+            if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
+                settings.value(QZSettings::tile_target_incline_order, 28).toInt() == i) {
+                target_incline->setGridId(i);
+                addTile(list, target_incline, QZSettings::tile_target_incline_enabled, QZSettings::tile_target_incline_order);
             }
 
             if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
@@ -7591,6 +7603,7 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            emit workoutHistoryChanged();
             chartImagesFilenames.clear();
             mailSent = false;
 
@@ -8910,6 +8923,9 @@ void homeform::update() {
                 QString::number(((bike *)bluetoothManager->device())->lastRequestedCadence().value(), 'f', 0));
             this->target_power->setValue(
                 QString::number(((bike *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
+            const double rawInclination = ((bike *)bluetoothManager->device())->lastRequestedInclination();
+            this->target_incline->setValue(rawInclination != -100 ? QString::number(rawInclination, 'f', 1) : QStringLiteral("N/A"));
+            this->target_incline->setSecondLine(QStringLiteral(""));
             if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
                 this->target_power->setSecondLine(
                     tr("%1%2W")
@@ -10668,6 +10684,7 @@ void homeform::update() {
                 bluetoothManager->device()->getRRIntervalsAndClear());
 
             Session.append(s);
+            emit workoutHistoryChanged();
 
             if (lapTrigger) {
                 lapTrigger = false;

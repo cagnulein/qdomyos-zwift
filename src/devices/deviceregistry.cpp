@@ -633,6 +633,10 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                       (c.flywheel_life_fitness_ic8 || c.life_fitness_ic5) == false && !c.technogym_bike &&
                       c.name.length() == 6));
          }},
+        {QStringLiteral("kettlerracersbike"), BIKE, [](const Context &c) {
+             return (c.upperName.startsWith(QStringLiteral("RACER S")) || c.upperName == QStringLiteral("RACERS")) &&
+                    c.hasService(QBluetoothUuid(QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a")));
+         }},
         {QStringLiteral("ftmsbike"), BIKE, [](const Context &c) {
              return ((c.name.startsWith("FS-") && c.hammerRacerS && !c.fitshow_rower) ||
                      c.upperName.startsWith("HS-5000L") ||

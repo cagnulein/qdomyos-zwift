@@ -25,6 +25,7 @@ SOURCES += \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
+        Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
         TrainingProgram/trainprogramtestsuite.cpp \
@@ -40,6 +41,7 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
+        ToolTests/sessionhistorytests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
