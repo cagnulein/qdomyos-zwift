@@ -948,6 +948,13 @@ ApplicationWindow {
         if (OS_VERSION !== "Android") {
             return
         }
+        // The black layer of the Black screen tile is not modal, so Back comes here: it removes
+        // the layer only, the page under it stays
+        if (blackScreenLayer.opened) {
+            close.accepted = false
+            blackScreenLayer.close()
+            return
+        }
         if (navigateBack(true)) {
             close.accepted = false
             return
@@ -1166,6 +1173,7 @@ ApplicationWindow {
                 width: parent.width
                 // "Disabled" and "Wifi" of the settings list mean nothing here
                 hidden: ["Disabled", "Wifi"]
+                recognizedFirst: true
                 displayText: popupGymMode.pickedDevice !== "" ? popupGymMode.pickedDevice : qsTr("Select a device")
                 // The size of master; a text wider than the box (a long name, a bigger text, de at 170 %
                 // was cut to "Wählen Sie ein Ge") is made smaller to fit, down to the size of the
@@ -1394,6 +1402,78 @@ ApplicationWindow {
         ignoreUnknownSignals: true
         function onWahooWheelQuestionRequested() {
             popupWahooWheel.open()
+        }
+    }
+
+    // The Black screen tile: a black layer over QZ during a workout, so an OLED screen stays dark
+    // while QZ stays in the foreground (the screen stays on as before). Its MouseArea covers the
+    // whole window and takes every touch; the WebViews (the chart) are moved away meanwhile: they
+    // are native views drawn over QML. Removed by a press and hold of 1.5 s (a tap or a drop of
+    // sweat does nothing), by Android Back (onClosing) or Esc, by Stop and at the end of a train
+    // program (homeform::blackScreenDismissRequested), and when a program asks for Lap (below).
+    // A popup QZ opens later is drawn over it; a toast is not a popup and stays under it.
+    // Not modal and without CloseOnEscape: either one blocks every Shortcut of this file while the
+    // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
+    // that acts as a keyboard must still stop the workout
+    readonly property bool blackScreenShown: blackScreenLayer.opened
+    // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
+    // last column and the first row stayed light), and that edge is cleared with the colour of the
+    // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
+    // 6.8). Black while the layer is shown, the same binding otherwise
+    color: blackScreenShown ? "black" : Material.backgroundColor
+    // "Press Lap to continue" (a step of a train program that waits for Lap) is drawn in the
+    // window, under the layer: the program would wait unseen, so the layer goes away
+    onLapPromptVisibleChanged: {
+        if (lapPromptVisible)
+            blackScreenLayer.close()
+    }
+    Popup {
+        id: blackScreenLayer
+        parent: Overlay.overlay
+        x: 0
+        y: 0
+        width: parent ? parent.width : 0
+        height: parent ? parent.height : 0
+        modal: false
+        dim: false
+        padding: 0
+        closePolicy: Popup.NoAutoClose
+        enter: Transition {}
+        exit: Transition {}
+        background: Rectangle { color: "black" }
+        contentItem: MouseArea {
+            pressAndHoldInterval: 1500
+            onPressAndHold: blackScreenLayer.close()
+            // a screen reader activates it with its own gesture (TalkBack: double tap) and reads it
+            // as a button, so no hint about the press and hold
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Black screen")
+            Accessible.onPressAction: blackScreenLayer.close()
+        }
+        // popupOverNativeViewsShown() takes modal popups only: the layer adds itself
+        onAboutToShow: {
+            if (window.popupsOverNativeViews.indexOf(blackScreenLayer) === -1)
+                window.popupsOverNativeViews = window.popupsOverNativeViews.concat([blackScreenLayer])
+        }
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+    }
+    // Esc on a desktop or a keyboard; an open modal popup or one with CloseOnEscape (a short notice
+    // too) blocks it and closes first
+    Shortcut {
+        sequence: "Esc"
+        enabled: blackScreenLayer.opened
+        onActivated: blackScreenLayer.close()
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onBlackScreenRequested() {
+            blackScreenLayer.open()
+        }
+        function onBlackScreenDismissRequested() {
+            blackScreenLayer.close()
         }
     }
 

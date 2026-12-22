@@ -100,6 +100,7 @@ const QString QZSettings::bike_resistance_gain_f = QStringLiteral("bike_resistan
 const QString QZSettings::zwift_erg = QStringLiteral("zwift_erg");
 const QString QZSettings::zwift_erg_filter = QStringLiteral("zwift_erg_filter");
 const QString QZSettings::zwift_erg_filter_down = QStringLiteral("zwift_erg_filter_down");
+const QString QZSettings::external_erg_bias_compensation = QStringLiteral("external_erg_bias_compensation");
 const QString QZSettings::zwift_negative_inclination_x2 = QStringLiteral("zwift_negative_inclination_x2");
 const QString QZSettings::zwift_inclination_offset = QStringLiteral("zwift_inclination_offset");
 const QString QZSettings::zwift_inclination_gain = QStringLiteral("zwift_inclination_gain");
@@ -292,6 +293,7 @@ const QString QZSettings::nordictrack_treadmill_commercial_le = QStringLiteral("
 const QString QZSettings::proform_treadmill_carbon_tls = QStringLiteral("proform_treadmill_carbon_tls");
 const QString QZSettings::proform_treadmill_995i = QStringLiteral("proform_treadmill_995i");
 const QString QZSettings::nordictrack_series_7 = QStringLiteral("nordictrack_series_7");
+const QString QZSettings::nordictrack_tseries8_treadmill = QStringLiteral("nordictrack_tseries8_treadmill");
 const QString QZSettings::nordictrack_se7i = QStringLiteral("nordictrack_se7i");
 const QString QZSettings::proform_treadmill_sport_3_0 = QStringLiteral("proform_treadmill_sport_3_0");
 const QString QZSettings::toorx_3_0 = QStringLiteral("toorx_3_0");
@@ -379,6 +381,9 @@ const QString QZSettings::default_cadence_sensor_name = QStringLiteral("Disabled
 const QString QZSettings::cadence_sensor_as_bike = QStringLiteral("cadence_sensor_as_bike");
 const QString QZSettings::cadence_sensor_as_treadmill = QStringLiteral("cadence_sensor_as_treadmill");
 const QString QZSettings::cadence_sensor_speed_ratio = QStringLiteral("cadence_sensor_speed_ratio");
+const QString QZSettings::speed_sensor_name = QStringLiteral("speed_sensor_name");
+const QString QZSettings::default_speed_sensor_name = QStringLiteral("Disabled");
+const QString QZSettings::speed_sensor_as_bike = QStringLiteral("speed_sensor_as_bike");
 const QString QZSettings::cscbike_custom_resistance_power_table = QStringLiteral("cscbike_custom_resistance_power_table");
 const QString QZSettings::cscbike_custom_resistance_level_1 = QStringLiteral("cscbike_custom_resistance_level_1");
 const QString QZSettings::cscbike_custom_watt_1 = QStringLiteral("cscbike_custom_watt_1");
@@ -1246,6 +1251,7 @@ const QString QZSettings::zwiftplay_gear_lb = QStringLiteral("zwiftplay_gear_lb"
 const QString QZSettings::zwiftplay_gear_rb = QStringLiteral("zwiftplay_gear_rb");
 
 const QString QZSettings::ios_background_keepalive = QStringLiteral("ios_background_keepalive");
+const QString QZSettings::ios_native_workout_session = QStringLiteral("ios_native_workout_session");
 const QString QZSettings::renpho_bike_knob_gears = QStringLiteral("renpho_bike_knob_gears");
 
 // MyWhoosh Link settings
@@ -1442,6 +1448,7 @@ const QString QZSettings::resistance_compatibility = QStringLiteral("resistance_
 
 const QString QZSettings::strava_synthetic_gps_track = QStringLiteral("strava_synthetic_gps_track");
 const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_calories_model");
+const QString QZSettings::bike_calories_model = QStringLiteral("bike_calories_model");
 
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
@@ -1460,6 +1467,8 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
+const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -1511,6 +1520,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwift_erg, QZSettings::default_zwift_erg},
     {QZSettings::zwift_erg_filter, QZSettings::default_zwift_erg_filter},
     {QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down},
+    {QZSettings::external_erg_bias_compensation, QZSettings::default_external_erg_bias_compensation},
     {QZSettings::zwift_negative_inclination_x2, QZSettings::default_zwift_negative_inclination_x2},
     {QZSettings::zwift_inclination_offset, QZSettings::default_zwift_inclination_offset},
     {QZSettings::zwift_inclination_gain, QZSettings::default_zwift_inclination_gain},
@@ -2604,6 +2614,7 @@ QVariant allSettings[][2] = {
     {QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter},
     {QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21},
     {QZSettings::chart_smooth_lines, QZSettings::default_chart_smooth_lines},
+    {QZSettings::bike_calories_model, QZSettings::default_bike_calories_model},
     {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
     {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
     {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
@@ -2618,6 +2629,12 @@ QVariant allSettings[][2] = {
     {QZSettings::android_live_update_chip_metric_treadmill,
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
+    {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
+    {QZSettings::ios_native_workout_session, QZSettings::default_ios_native_workout_session},
+    {QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled},
+    {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
+    {QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name},
+    {QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

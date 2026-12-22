@@ -49,6 +49,10 @@
         <translation>%1 zgłasza, że to rower, a nie bieżnia.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 wysyła dane roweru, a nie bieżni. Jeśli to rower, wybierz go w Rower FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Brak danych z opcją Rower? Spróbuj wtedy Rower Toorx FTMS.</translation>
     </message>
@@ -4691,6 +4695,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Dyscyplina tego treningu nie odpowiada podłączonemu urządzeniu.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>CZARNY EKRAN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5267,6 +5276,10 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>Done</source>
         <translation>Gotowe</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Czarny ekran</translation>
     </message>
 </context>
 <context>
@@ -9589,6 +9602,42 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperymentalny protokół BLE. Uruchom ponownie QZ. Podczas pierwszego testu stań obok pasa bieżni, zamocuj klucz bezpieczeństwa i użyj fizycznego przycisku STOP w razie awarii komunikacji.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Kalorie rowerowe według modelu kolarskiego</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Użyj modelu ACSM do szacowania kalorii na podstawie mocy i masy ciała. Wyłącz, aby użyć poprzedniego wzoru. Kalorie raportowane przez rower oraz obliczane na podstawie tętna, jeśli włączone, nadal mają pierwszeństwo.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Natywna sesja treningowa iOS (eksperymentalna)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Odbieraj tętno ze zgodnych słuchawek AirPods lub innych źródeł HealthKit nawet przy wyłączonym lub zablokowanym ekranie iPhone’a. Wymaga iOS 26 lub nowszego. Jeśli pojawi się monit, zezwól na dostęp do danych treningu przy zablokowanym urządzeniu. Domyślnie wyłączone. Uruchom ponownie QZ po zmianie ustawienia.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opcje czujnika prędkości</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Czujnik prędkości jako rower</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Używa prędkości koła jako głównej prędkości roweru i na jej podstawie szacuje moc w watach. Osobny czujnik kadencji może pozostać podłączony jako akcesorium. Domyślnie wyłączone.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Czujnik prędkości:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Wybierz czujnik prędkości Bluetooth CSC zamontowany na kole. Obwód koła jest pobierany z ustawień przełożeń. Moc w watach jest wartością szacunkową, którą należy zweryfikować na trenażerze.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10404,6 +10453,14 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Czarny ekran</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Kafelek-przycisk, który podczas treningu zakrywa QZ czarną warstwą, do ekranów OLED. Przytrzymaj w dowolnym miejscu przez 1.5 sekundy, aby ją usunąć; znika też po naciśnięciu Stop i na końcu programu treningowego.</translation>
     </message>
 </context>
 <context>

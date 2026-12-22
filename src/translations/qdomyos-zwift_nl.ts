@@ -49,6 +49,10 @@
         <translation>%1 meldt een fiets te zijn, geen loopband.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 stuurt fietsgegevens, geen loopbandgegevens. Is het een fiets, kies hem dan bij FTMS-fiets.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Geen gegevens met Fiets? Probeer dan Toorx FTMS-fiets.</translation>
     </message>
@@ -4691,6 +4695,11 @@ Bij de eerste start kan dit even duren.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>De sport van deze training komt niet overeen met het verbonden apparaat.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ZWART SCHERM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5267,6 +5276,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Done</source>
         <translation>Gereed</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Zwart scherm</translation>
     </message>
 </context>
 <context>
@@ -9589,6 +9602,42 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimenteel BLE-protocol. Start QZ opnieuw. Ga bij de eerste test naast de loopband staan, bevestig de veiligheidssleutel en gebruik de fysieke STOP-knop als de communicatie mislukt.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Fietscalorieën volgens fietsmodel</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Gebruik het ACSM-fietsmodel om calorieën te schatten op basis van vermogen en lichaamsgewicht. Schakel uit om de oude formule te gebruiken. Door de fiets gemelde calorieën en ingeschakelde hartslagcalorieën behouden voorrang.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Native iOS-trainingssessie (experimenteel)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Ontvang hartslaggegevens van ondersteunde AirPods of andere HealthKit-bronnen, ook als het iPhone-scherm uit of vergrendeld is. Vereist iOS 26 of nieuwer. Geef indien gevraagd toegang tot trainingsgegevens wanneer het apparaat vergrendeld is. Standaard uitgeschakeld. Start QZ opnieuw na het wijzigen van deze instelling.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opties voor snelheidssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Snelheidssensor als fiets</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Gebruik de wielsnelheid als primaire fietssnelheid en schat het vermogen in watt op basis daarvan. Een aparte cadanssensor kan als accessoire verbonden blijven. Standaard uitgeschakeld.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Snelheidssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selecteer de Bluetooth CSC-snelheidssensor op het wiel. De wielomtrek wordt uit de versnellingsinstellingen gehaald. Het vermogen in watt is een schatting en moet op de trainer worden gecontroleerd.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10404,6 +10453,14 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Zwart scherm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Een knoptegel die QZ tijdens de training bedekt met een zwarte laag, voor OLED-schermen. Houd 1.5 seconde ergens ingedrukt om hem te verwijderen; hij verdwijnt ook bij Stop en aan het einde van een trainingsprogramma.</translation>
     </message>
 </context>
 <context>

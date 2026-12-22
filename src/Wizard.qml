@@ -856,6 +856,8 @@ Page {
 
                     ValueComboBox {
                         id: pelotonDifficultyTextField
+                        // as wide as its widest item: a translation is not cut in the box of 120
+                        fitWidestItem: true
                         model: [ "lower", "upper", "average" ]
                         labels: ({ "lower": qsTr("lower"), "upper": qsTr("upper"), "average": qsTr("average") })
                         value: settings.peloton_difficulty
@@ -1767,6 +1769,7 @@ Page {
                             id: filterDeviceTextField
                             labels: ({ "Disabled": qsTr("Disabled") })
                             value: settings.filter_device
+                            recognizedFirst: true
                             Layout.fillHeight: false
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -1883,6 +1886,8 @@ Page {
 
                     UiComboBox {
                         id: unitSystemComboBox
+                        // as wide as its widest item: a translation is not cut in the box of 120
+                        fitWidestItem: true
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: window.ui.modern ? 12 : 0
                         model: [qsTr("Metric"), qsTr("Imperial")]
@@ -2045,8 +2050,10 @@ Page {
                         id: genderComboBox
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: window.ui.modern ? 4 : 0
-                        // Modern look: as wide as the counters above it (-1: the classic implicit width)
+                        // Modern look: as wide as the counters above it (-1: the classic implicit width);
+                        // wider when its widest item does not fit (UiComboBox Layout.minimumWidth)
                         Layout.preferredWidth: window.ui.modern ? 160 : -1
+                        fitWidestItem: true
                         model: ["Male", "Female"]
                         labels: ({ "Male": qsTr("Male"), "Female": qsTr("Female") })
                         currentIndex: settings.sex === "Male" ? 0 : 1

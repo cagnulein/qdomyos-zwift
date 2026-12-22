@@ -49,6 +49,10 @@
         <translation>%1 indică faptul că este o bicicletă, nu o bandă de alergare.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 trimite date de bicicletă, nu de bandă de alergare. Dacă este o bicicletă, alegeți-o la Bicicletă FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Nu apar date cu Bicicletă? Încercați atunci Toorx FTMS Bike.</translation>
     </message>
@@ -4641,6 +4645,11 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <source>This workout sport does not match the connected device.</source>
         <translation>Sportul acestui antrenament nu corespunde dispozitivului conectat.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ECRAN NEGRU</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5195,6 +5204,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Done</source>
         <translation>Gata</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
     </message>
 </context>
 <context>
@@ -9493,6 +9506,42 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocol BLE experimental. Repornește QZ. La prima testare, stai lângă banda de alergare, atașează cheia de siguranță și folosește butonul fizic STOP dacă apare o eroare de comunicare.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorii pe bicicletă conform modelului de ciclism</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesiune de antrenament nativă iOS (experimentală)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Primește ritmul cardiac de la AirPods compatibile sau alte surse HealthKit chiar și când ecranul iPhone-ului este stins sau blocat. Necesită iOS 26 sau o versiune mai nouă. Dacă ți se solicită, permite accesul la datele de antrenament când dispozitivul este blocat. Dezactivată implicit. Repornește QZ după modificare.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opțiuni senzor de viteză</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Senzor de viteză ca bicicletă</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Folosește viteza roții ca viteză principală a bicicletei și estimează puterea în wați pe baza acesteia. Un senzor de cadență separat poate rămâne conectat ca accesoriu. Dezactivat implicit.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Senzor de viteză:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selectează senzorul de viteză Bluetooth CSC montat pe roată. Circumferința roții este preluată din setările treptelor de viteză. Puterea în wați este o estimare și trebuie verificată pe trainer.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10308,6 +10357,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opțiuni panouri</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Un panou-buton care acoperă QZ cu un strat negru în timpul antrenamentului, pentru ecrane OLED. Apasă lung oriunde timp de 1.5 secunde pentru a-l elimina; dispare și la Oprește și la finalul unui program de antrenament.</translation>
     </message>
 </context>
 <context>
