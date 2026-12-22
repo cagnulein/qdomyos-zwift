@@ -256,6 +256,7 @@ class homeform : public QObject {
     Q_PROPERTY(bool iPadMultiWindowMode READ iPadMultiWindowMode)
 
     Q_PROPERTY(bool currentCoordinateValid READ currentCoordinateValid)
+    Q_PROPERTY(bool mapPositionValid READ mapPositionValid)
     Q_PROPERTY(bool trainProgramLoadedWithVideo READ trainProgramLoadedWithVideo)
 
     Q_PROPERTY(QString getStravaAuthUrl READ getStravaAuthUrl NOTIFY stravaAuthUrlChanged)
@@ -1204,6 +1205,12 @@ public:
         return false;
     }
 
+    // the map opens on the start of the route too, before the equipment moves
+    bool mapPositionValid() {
+        return bluetoothManager && bluetoothManager->device() &&
+               bluetoothManager->device()->mapCoordinate().isValid();
+    }
+
     bool trainProgramLoadedWithVideo() { return (trainProgram && trainProgram->videoAvailable); }
 
     QString getStravaAuthUrl() { return stravaAuthUrl; }
@@ -1325,6 +1332,8 @@ public:
     QList<SessionLine> Session;
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
+    QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
     QString backupFitFileName =
         QStringLiteral("QZ-backup-") +

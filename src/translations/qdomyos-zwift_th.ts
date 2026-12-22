@@ -4859,6 +4859,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>เชื่อมต่อ Intervals.icu อยู่แล้ว ต้องการออกจาก​ระบบหรือไม่?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>หากต้องการ​ดูแผนที่ ให้เชื่อมต่อ​อุปกรณ์ของคุณ​และเปิดเส้นทาง GPX</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>ย้ายไทล์ได้แล้ว!</translation>
     </message>

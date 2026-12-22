@@ -5023,6 +5023,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
         <translation>Estás ya conectado a Intervals.icu. ¿Quieres cerrar sesión?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Para ver el mapa, conecta tu equipo y abre una ruta GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Atrás</translation>
     </message>

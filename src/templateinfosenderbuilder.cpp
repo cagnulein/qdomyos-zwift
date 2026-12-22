@@ -1156,11 +1156,12 @@ void TemplateInfoSenderBuilder::onGetLatLon(TemplateInfoSender *tempSender) {
     if (!device)
         return;
     QJsonObject main;
-    main[QStringLiteral("content")] = QString::number(device->currentCordinate().latitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().longitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().altitude(), 'g', 18) + "," +
-                                      QString::number(device->currentAzimuth(), 'g', 18) + "," +
-                                      QString::number(device->averageAzimuthNext300m());
+    const QGeoCoordinate position = device->mapCoordinate();
+    main[QStringLiteral("content")] = QString::number(position.latitude(), 'g', 18) + "," +
+                                      QString::number(position.longitude(), 'g', 18) + "," +
+                                      QString::number(position.altitude(), 'g', 18) + "," +
+                                      QString::number(device->mapAzimuth(), 'g', 18) + "," +
+                                      QString::number(device->mapAverageAzimuthNext300m());
     main[QStringLiteral("msg")] = QStringLiteral("R_getlatlon");
     QJsonDocument out(main);
     tempSender->send(out.toJson());

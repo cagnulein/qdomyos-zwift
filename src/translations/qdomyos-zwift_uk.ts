@@ -4969,6 +4969,10 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
         <translation>Ви вже під’єднані до Intervals.icu. Вийти з облікового запису?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Щоб побачити карту, підключіть тренажер і відкрийте маршрут GPX.</translation>
+    </message>
+    <message>
         <source>Remember to save profile &quot;%1&quot; if you want to keep these changes in this profile.</source>
         <translation>Не забудьте зберегти профіль «%1», якщо хочете залишити в ньому ці зміни.</translation>
     </message>

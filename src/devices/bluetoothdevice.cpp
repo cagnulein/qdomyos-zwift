@@ -652,9 +652,23 @@ void bluetoothdevice::changeGeoPosition(QGeoCoordinate p, double azimuth, double
     coordinateTS = QDateTime::currentMSecsSinceEpoch();
     coordinateOdometer = odometer();
     coordinate = p;
+    mapStart = QGeoCoordinate();
     this->setAverageAzimuthNext300m(avgAzimuthNext300Meters);
     this->azimuth = azimuth;
 }
+
+void bluetoothdevice::setMapStart(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters) {
+    mapStart = p;
+    mapStartAzimuth = azimuth;
+    mapStartAzimuthAvgNext300m = avgAzimuthNext300Meters;
+}
+
+QGeoCoordinate bluetoothdevice::mapCoordinate() { return mapStart.isValid() ? mapStart : currentCordinate(); }
+double bluetoothdevice::mapAzimuth() { return mapStart.isValid() ? mapStartAzimuth : currentAzimuth(); }
+double bluetoothdevice::mapAverageAzimuthNext300m() {
+    return mapStart.isValid() ? mapStartAzimuthAvgNext300m : averageAzimuthNext300m();
+}
+
 QGeoCoordinate bluetoothdevice::currentCordinate() {
     if (coordinateTS) {
         double distance = odometer() - coordinateOdometer;

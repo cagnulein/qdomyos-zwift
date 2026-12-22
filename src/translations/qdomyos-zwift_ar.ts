@@ -4829,6 +4829,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>لعرض الخريطة، صِل جهازك وافتح مسار GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation type="unfinished"></translation>
     </message>
