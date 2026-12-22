@@ -1753,7 +1753,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
         setGears(gear);
     }
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         union flags {
             struct {
                 uint16_t moreData : 1;
