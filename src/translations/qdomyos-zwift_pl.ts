@@ -256,6 +256,10 @@
         <translation>QZ nie zmienia teraz oporu. „Zastosuj”: poziomy z kafelków Opór, Docelowy opór i ustawień wstępnych działają, dopóki automatyczny opór pozostaje wyłączony. Polecenia aplikacji (np. Zwift) są nadal ignorowane.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ nie zmienia teraz prędkości ani nachylenia. „Zastosuj”: kafelki prędkości i nachylenia, także ustawienia wstępne, działają, dopóki automatyczny opór pozostaje wyłączony. Polecenia aplikacji (np. Zwift) są nadal ignorowane.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Zastosuj</translation>
     </message>

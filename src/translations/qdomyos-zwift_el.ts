@@ -410,6 +410,10 @@ Would you like to enable the required services?</source>
         <translation>Το QZ δεν αλλάζει τώρα την αντίσταση. Εφαρμογή: τα επίπεδα από τα πλακίδια Αντίσταση, Στόχος αντίστασης και Προκαθορισμένη αντίσταση εφαρμόζονται ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>Το QZ δεν αλλάζει τώρα την ταχύτητα και την κλίση. Εφαρμογή: τα πλακίδια ταχύτητας και κλίσης, μαζί με τα προκαθορισμένα, λειτουργούν ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Εφαρμογή</translation>
     </message>

@@ -407,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>QZ अभी प्रतिरोध नहीं बदल रहा है। लागू करें: प्रतिरोध, लक्ष्य प्रतिरोध और प्रीसेट टाइलों के स्तर लागू होंगे जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ अभी गति और झुकाव नहीं बदल रहा है। लागू करें: गति और झुकाव की टाइलें, प्रीसेट सहित, काम करेंगी जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>लागू करें</translation>
     </message>

@@ -3050,9 +3050,79 @@ static bool isResistanceTileButton(const QString &name) {
            name.startsWith(QStringLiteral("preset_resistance_"));
 }
 
+static bool isSpeedTileButton(const QString &name) {
+    return name == QStringLiteral("speed_plus") || name == QStringLiteral("speed_minus") ||
+           name.startsWith(QStringLiteral("preset_speed_"));
+}
+
+static bool isInclinationTileButton(const QString &name) {
+    return name == QStringLiteral("inclination_plus") || name == QStringLiteral("inclination_minus") ||
+           name.startsWith(QStringLiteral("preset_inclination_"));
+}
+
+// Whether a speed or inclination tile button of this treadmill does nothing with Auto Resistance off
+// (treadmill::changeSpeed and changeInclination only record the request then) and would work with it on.
+// T.Speed and T.Incline are not here: they still change the gain or offset then, and what they send is the last
+// recorded request, so applying a press would drive the belt to the speed of an app that is being ignored
+static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString &name) {
+    const bool speedButton = isSpeedTileButton(name);
+    if (!speedButton && !isInclinationTileButton(name)) {
+        return false;
+    }
+    // wahoodircontreadmill sends the command with Auto Resistance off too: these tiles already work there
+    if (dynamic_cast<wahoodircontreadmill *>(dev)) {
+        return false;
+    }
+    // these never write a speed or an inclination, with Auto Resistance on or off
+    if (dynamic_cast<heartratebelt *>(dev) || dynamic_cast<moxy5sensor *>(dev) ||
+        dynamic_cast<kettlerrun7treadmill *>(dev) || dynamic_cast<lifespantreadmill *>(dev)) {
+        return false;
+    }
+    // treadmill::simulateInclinationWithSpeed turns the inclination into a speed based on the last recorded
+    // request, which can be the one of an app that is being ignored: never move the belt by that
+    QSettings settings;
+    if (!speedButton && settings
+                            .value(QZSettings::treadmill_simulate_inclination_with_speed,
+                                   QZSettings::default_treadmill_simulate_inclination_with_speed)
+                            .toBool()) {
+        return false;
+    }
+    // a Stryd has no belt to drive, only its inclination can be set
+    if (speedButton && dynamic_cast<strydrunpowersensor *>(dev)) {
+        return false;
+    }
+    if (auto *proform = dynamic_cast<proformtreadmill *>(dev)) {
+        // the generic mode drops the request while Auto Resistance is off when it writes it, so a press applied
+        // here would never reach the treadmill: keep it as it is
+        if (proform->isGenericMode()) {
+            return false;
+        }
+        // the inclination of the 105 CST is entered by the runner, + and - already work (see Plus)
+        if ((name == QStringLiteral("inclination_plus") || name == QStringLiteral("inclination_minus")) &&
+            proform->hasManualInclination()) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int homeform::resistanceTilePressed(const QString &kind, const QString &name) {
     bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (!dev || dev->autoResistance() || !isResistanceTileButton(name)) {
+    if (!dev || dev->autoResistance()) {
+        return 0;
+    }
+    if (dev->deviceType() == TREADMILL) {
+        if (!treadmillTileNeedsAutoResistance(dev, name)) {
+            return 0;
+        }
+        if (!m_resistanceTilesWithoutAutoResistance) {
+            qDebug() << QStringLiteral("treadmill tile with auto resistance off: asking") << kind << name;
+            return 2;
+        }
+        applyResistanceTileWithAutoResistanceOff(kind, name);
+        return 1;
+    }
+    if (!isResistanceTileButton(name)) {
         return 0;
     }
     // only bikes and rowers drop the level with Auto Resistance off (elliptical::changeResistance always applies it)
@@ -3081,8 +3151,8 @@ void homeform::applyResistanceTileWithAutoResistanceOff(const QString &kind, con
     }
     m_resistanceTilesWithoutAutoResistance = true;
     qDebug() << QStringLiteral("resistance tile with auto resistance off") << kind << name;
-    // changeResistance() drops the level while Auto Resistance is off; lift it for this press only, so apps and
-    // training programs keep being ignored
+    // changeResistance() (on a treadmill changeSpeed() and changeInclination()) drops the request while Auto
+    // Resistance is off; lift it for this press only, so apps and training programs keep being ignored
     const bool autoResistanceWas = dev->autoResistance();
     dev->setAutoResistance(true);
     if (kind == QStringLiteral("plus")) {
