@@ -7530,7 +7530,7 @@ void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     target_incline->setWritable(treadmillControls);
     this->innerTemplateManager->start(b);
     this->userTemplateManager->start(b);
-    if (m_resumeHeld) {
+    if (b->isContinuedWorkout()) {
         this->innerTemplateManager->continueSession(Session);
         this->userTemplateManager->continueSession(Session);
     }

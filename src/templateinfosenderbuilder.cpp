@@ -2179,11 +2179,13 @@ void TemplateInfoSenderBuilder::continueSession(const QList<SessionLine> &sessio
         set(QStringLiteral("strokescount"), line.totalStrokes);
         set(QStringLiteral("strokeslength"), line.avgStrokesLength);
         set(QStringLiteral("req_power"), line.target_watt);
-        set(QStringLiteral("target_power"), line.target_watt);
         set(QStringLiteral("req_cadence"), line.target_cadence);
         set(QStringLiteral("req_resistance"), line.target_resistance);
-        set(QStringLiteral("target_speed"), line.target_speed);
         set(QStringLiteral("target_inclination"), line.target_inclination);
+        // The charts under the tiles draw the plan of the training program from the first point with one of these:
+        // the program is not continued, a new one starts after these points
+        set(QStringLiteral("target_power"), 0);
+        set(QStringLiteral("target_speed"), -1);
         // not kept in a line of the session
         set(QStringLiteral("peloton_req_resistance"), 0);
         sessionArray.append(point);

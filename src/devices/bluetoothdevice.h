@@ -334,6 +334,11 @@ class bluetoothdevice : public QObject {
     void dropResumedWorkout();
 
     /**
+     * @brief isContinuedWorkout resumeWorkout() was called for the workout under way.
+     */
+    bool isContinuedWorkout() const { return continuesWorkout; }
+
+    /**
      * @brief holdResumedWorkout Keeps the totals at those of the interrupted workout: called until it is started,
      * the console may send its own totals meanwhile.
      */
@@ -670,7 +675,6 @@ class bluetoothdevice : public QObject {
      */
     virtual void workoutResumed(const QMap<QString, metric::State> &state) { Q_UNUSED(state); }
 
-    // resumeWorkout() was called for the workout under way
     bool continuesWorkout = false;
     // the average heart rate of the interrupted workout, 0 without one: for the part of hrKCal that is its own
     double interruptedHeartRate = 0;
