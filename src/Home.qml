@@ -529,6 +529,92 @@ HomeForm {
                  && !locationQuestions
     }
 
+    // The last workout was cut off (a crash, Android closed QZ): continue it? Asked after the questions above.
+    // No "delete" here: a workout is deleted from the workout history
+    readonly property bool unfinishedWorkoutQuestion: typeof rootItem !== "undefined"
+                                                      && rootItem.unfinishedWorkoutRequested
+                                                      && !rootItem.modernOfferRequested && !locationQuestions
+
+    // Modern look. Back answers nothing: asked again at the next start
+    UiMessageDialog {
+        text: qsTr("Unfinished workout")
+        informativeText: typeof rootItem !== "undefined"
+                         ? rootItem.unfinishedWorkoutText + "\n" + unfinishedWorkoutHint.text : ""
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        yesText: qsTr("Continue")
+        noText: qsTr("Save to history")
+        onYesClicked: rootItem.answerUnfinishedWorkout(true)
+        onNoClicked: rootItem.answerUnfinishedWorkout(false)
+        onClosed: if (!answered && unfinishedWorkoutQuestion) rootItem.dismissUnfinishedWorkout()
+        visible: window.ui.modern && unfinishedWorkoutQuestion
+    }
+
+    // Classic look: the native dialog can't name its buttons
+    Popup {
+        id: unfinishedWorkoutPopup
+        parent: Overlay.overlay
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 460)
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        padding: 16
+        visible: !window.ui.modern && unfinishedWorkoutQuestion
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+
+        background: Rectangle {
+            radius: 8
+            color: Material.background
+            border.color: Material.accent
+            border.width: 1
+        }
+
+        contentItem: Column {
+            spacing: 12
+
+            Label {
+                width: parent.width
+                text: qsTr("Unfinished workout")
+                font.bold: true
+                font.pixelSize: window.fontPx(20)
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                width: parent.width
+                text: typeof rootItem !== "undefined" ? rootItem.unfinishedWorkoutText : ""
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                id: unfinishedWorkoutHint
+                width: parent.width
+                text: qsTr("Continue it?")
+                wrapMode: Text.WordWrap
+            }
+
+            // Flow, not Row: the two buttons may not fit one row once translated
+            Flow {
+                width: parent.width
+                spacing: 12
+                layoutDirection: Qt.RightToLeft
+
+                Button {
+                    text: qsTr("Continue")
+                    onClicked: rootItem.answerUnfinishedWorkout(true)
+                }
+
+                Button {
+                    text: qsTr("Save to history")
+                    onClicked: rootItem.answerUnfinishedWorkout(false)
+                }
+            }
+        }
+    }
+
     Timer {
         interval: 200; running: true; repeat: false
         onTriggered: {
@@ -536,6 +622,7 @@ HomeForm {
                 stackView.push("Wizard.qml")
             } else {
                 rootItem.requestModernOffer()
+                rootItem.requestUnfinishedWorkout()
             }
         }
     }

@@ -39,6 +39,9 @@ class metric {
 
     double min();
     double max();
+    // value() without what a continued workout brought (resume()): for a driver that compares its own
+    // counter with it
+    double valueWithoutResumed();
     double lapValue();
     double lapAverage();
     double lapMin();
@@ -49,6 +52,32 @@ class metric {
     void operator+=(double);
     void setPaused(bool p);
     void setLap(bool accumulator);
+
+    // What a workout has put in the metric so far, to continue it after a restart of QZ (WorkoutSnapshot)
+    struct State {
+        double value = 0;
+        double total = 0;
+        double count = 0;
+        double min = 999999999;
+        double max = 0;
+        double lapValue = 0;
+        double lapTotal = 0;
+        double lapCount = 0;
+        double lapMin = 999999999;
+        double lapMax = 0;
+    };
+    enum ResumeKind {
+        RESUME_COUNTER, // a total that may come from the console: goes on from the counter as it is now
+        RESUME_SUM,     // a total only QZ adds to
+        RESUME_AVERAGE, // a momentary value: only its average, minimum and maximum
+    };
+    State state() const;
+    // Adds an interrupted workout to the one under way. baseline: the raw value (counter()) at the start of the
+    // one under way, for RESUME_COUNTER
+    void resume(const State &s, ResumeKind kind, double baseline);
+    // Until the continued workout is started: whatever the console counts meanwhile stays out of it
+    void holdResumed(const State &s);
+    double counter() const { return m_value; }
 
     static double calculateMaxSpeedFromPower(double power, double inclination);
     static double calculatePowerFromSpeed(double speed, double inclination);
@@ -71,6 +100,7 @@ class metric {
     double m_min = 999999999;
     double m_max = 0;
     double m_offset = 0;
+    double m_resumed = 0; // the total of the interrupted workout this one continues
     QList<double> m_last3;
     QList<double> m_last5;
     QList<double> m_last20;

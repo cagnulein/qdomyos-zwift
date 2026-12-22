@@ -80,7 +80,7 @@ void faketreadmill::update() {
     }
     
     if (!paused)
-        StepCount = StepCount.value() + 0.5;
+        StepCount += 0.5;
 
     _ergTable.collectTreadmillData(Speed.value(), _watts, Inclination.value());
 

@@ -17,6 +17,7 @@
 #include "smtpclient/src/SmtpMime"
 #include "trainprogram.h"
 #include "workoutmodel.h"
+#include "workoutsnapshot.h"
 #include "fitbackupwriter.h"
 #include <QChart>
 #include <QColor>
@@ -233,6 +234,8 @@ class homeform : public QObject {
     Q_PROPERTY(bool echelonEnablePromptRequested READ echelonEnablePromptRequested NOTIFY echelonEnablePromptRequestedChanged WRITE setEchelonEnablePromptRequested)
     Q_PROPERTY(bool androidNotificationPromptRequested READ androidNotificationPromptRequested NOTIFY androidNotificationPromptRequestedChanged)
     Q_PROPERTY(bool modernOfferRequested READ modernOfferRequested NOTIFY modernOfferRequestedChanged)
+    Q_PROPERTY(bool unfinishedWorkoutRequested READ unfinishedWorkoutRequested NOTIFY unfinishedWorkoutRequestedChanged)
+    Q_PROPERTY(QString unfinishedWorkoutText READ unfinishedWorkoutText NOTIFY unfinishedWorkoutRequestedChanged)
     // heart rate sensors nearby to offer, the strongest first: {name, address, rssi}
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
@@ -639,6 +642,14 @@ class homeform : public QObject {
         return settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool();
     }
 
+    // The home page asks once, at its start: raises unfinishedWorkoutRequested if the last workout was cut off
+    // (a crash, Android closed QZ) and there is something to continue
+    Q_INVOKABLE void requestUnfinishedWorkout();
+    // resume: goes on with it, paused, now or as soon as the equipment connects; otherwise it goes to the history
+    Q_INVOKABLE void answerUnfinishedWorkout(bool resume);
+    // The question closed without an answer: asked again at the next start
+    Q_INVOKABLE void dismissUnfinishedWorkout();
+
     // Called from QML once the post-workout RPE/feel popup is dismissed (Save or Skip, rpe/feel -1 if skipped).
     // Stop() defers fit_save_clicked() until this is called when the popup is enabled.
     Q_INVOKABLE void finalizeFitSave(int rpe, int feel) {
@@ -869,6 +880,8 @@ class homeform : public QObject {
         emit echelonEnablePromptRequestedChanged(value);
     }
     bool modernOfferRequested() const { return m_modernOfferRequested; }
+    bool unfinishedWorkoutRequested() const { return m_unfinishedWorkoutRequested; }
+    QString unfinishedWorkoutText() const;
     bool androidNotificationPromptRequested() const { return m_androidNotificationPromptRequested; }
     void setAndroidNotificationPromptRequested(bool value) {
         if (m_androidNotificationPromptRequested == value) {
@@ -1330,6 +1343,31 @@ public:
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
     QList<QObject *> dataList;
     QList<SessionLine> Session;
+
+    // The workout under way is written every minute (workout-current.dat). Found at the next start, it was cut off:
+    // it becomes workout-unfinished.dat until the user answers
+    static QString currentWorkoutFile();
+    static QString unfinishedWorkoutFile();
+    void storeWorkoutSnapshot(Qt::ConnectionType connection);
+    void discardWorkoutSnapshot(Qt::ConnectionType connection);
+    void checkUnfinishedWorkout();
+    bool saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *filename = nullptr);
+    void saveUnfinishedWorkout();
+    void resumeUnfinishedWorkout();
+    void setUnfinishedWorkoutRequested(bool value);
+    WorkoutSnapshot m_unfinishedWorkout;
+    bool m_unfinishedWorkoutRequested = false;
+    // "Continue" answered, the equipment is not connected yet
+    bool m_resumeWhenConnected = false;
+    // continued and not started yet: the totals stay as they were (bluetoothdevice::holdResumedWorkout)
+    bool m_resumeHeld = false;
+    // the workout recorded while the question is still open: the totals at its first second with data
+    QMap<QString, double> m_sessionBaseline;
+    bool m_sessionHasData = false;
+    // the Peloton class of the continued workout: the handler of this run knows nothing of it
+    QString m_resumedPelotonRideId;
+    QString m_resumedPelotonUrl;
+
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
     // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
@@ -1776,6 +1814,7 @@ public:
     void echelonEnablePromptRequestedChanged(bool value);
     void androidNotificationPromptRequestedChanged(bool value);
     void modernOfferRequestedChanged(bool value);
+    void unfinishedWorkoutRequestedChanged();
     void heartRateSensorSuggestionsChanged();
     void consoleTypeHintChanged();
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own

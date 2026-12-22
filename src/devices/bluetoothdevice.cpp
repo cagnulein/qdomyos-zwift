@@ -497,6 +497,71 @@ void bluetoothdevice::clearStats() {
     }    
 }
 
+QMap<QString, bluetoothdevice::WorkoutMetric> bluetoothdevice::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r;
+    r.insert(QStringLiteral("elapsed"), {&elapsed, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("moving"), {&moving, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("kcal"), {&KCal, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("distance"), {&Distance, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("distance1s"), {&Distance1s, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("steps"), {&StepCount, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("jouls"), {&m_jouls, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("ascent"), {&elevationAcc, metric::RESUME_SUM});
+    r.insert(QStringLiteral("descent"), {&negativeElevationAcc, metric::RESUME_SUM});
+    for (int i = 0; i < maxHeartZone(); i++) {
+        r.insert(QStringLiteral("heartzone%1").arg(i), {&hrZonesSeconds[i], metric::RESUME_SUM});
+    }
+    for (int i = 0; i < maxHeatZone(); i++) {
+        r.insert(QStringLiteral("heatzone%1").arg(i), {&heatZonesSeconds[i], metric::RESUME_SUM});
+    }
+    r.insert(QStringLiteral("speed"), {&Speed, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("heart"), {&Heart, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("watt"), {&m_watt, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("rawwatt"), {&m_rawWatt, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("wattkg"), {&WattKg, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("cadence"), {&Cadence, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("resistance"), {&Resistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("inclination"), {&Inclination, metric::RESUME_AVERAGE});
+    return r;
+}
+
+QMap<QString, metric::State> bluetoothdevice::workoutState() {
+    QMap<QString, metric::State> r;
+    const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
+    for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
+        r.insert(it.key(), it.value().m->state());
+    }
+    return r;
+}
+
+QMap<QString, double> bluetoothdevice::workoutCounters() {
+    QMap<QString, double> r;
+    const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
+    for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
+        r.insert(it.key(), it.value().m->counter());
+    }
+    return r;
+}
+
+void bluetoothdevice::resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline) {
+    const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
+    for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
+        if (state.contains(it.key())) {
+            it.value().m->resume(state.value(it.key()), it.value().kind,
+                                 baseline.value(it.key(), it.value().m->counter()));
+        }
+    }
+}
+
+void bluetoothdevice::holdResumedWorkout(const QMap<QString, metric::State> &state) {
+    const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
+    for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
+        if (it.value().kind == metric::RESUME_COUNTER && state.contains(it.key())) {
+            it.value().m->holdResumed(state.value(it.key()));
+        }
+    }
+}
+
 void bluetoothdevice::setPaused(bool p) {
 
     paused = p;

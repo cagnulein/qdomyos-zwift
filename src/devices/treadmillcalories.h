@@ -73,6 +73,13 @@ class TreadmillCalories {
         m_lastRunning = false;
     }
 
+    // An interrupted workout is continued: legacyKcal, the power-based total, has just grown by the calories of
+    // that workout, which are no increase to add.
+    void resume(bool modelUsed, double legacyKcal) {
+        m_modelUsed = m_modelUsed || modelUsed;
+        m_lastLegacy = legacyKcal;
+    }
+
     // Returns the kcal added to the total by this tick.
     double tick(const Tick &t) {
         double legacyDelta = t.legacyKcal - m_lastLegacy;

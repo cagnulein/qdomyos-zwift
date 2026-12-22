@@ -11,6 +11,7 @@
 #include <QBluetoothDeviceInfo>
 #include <QDateTime>
 #include <QGeoCoordinate>
+#include <QMap>
 #include <QObject>
 #include <QTimer>
 
@@ -308,6 +309,29 @@ class bluetoothdevice : public QObject {
      * @brief clearStats Clear the statistics.
      */
     virtual void clearStats();
+
+    /**
+     * @brief workoutState The totals and averages of the workout, by name, to continue it after a restart of QZ.
+     */
+    virtual QMap<QString, metric::State> workoutState();
+
+    /**
+     * @brief workoutCounters The raw values of the totals now: the baseline for resumeWorkout().
+     */
+    QMap<QString, double> workoutCounters();
+
+    /**
+     * @brief resumeWorkout Adds the totals and averages of an interrupted workout to the one under way.
+     * @param state workoutState() of the interrupted workout.
+     * @param baseline workoutCounters() at the start of the one under way.
+     */
+    virtual void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline);
+
+    /**
+     * @brief holdResumedWorkout Keeps the totals at those of the interrupted workout: called until it is started,
+     * the console may send its own totals meanwhile.
+     */
+    void holdResumedWorkout(const QMap<QString, metric::State> &state);
 
     /**
      * @brief bluetoothDevice The bluetooth device information.
@@ -624,6 +648,16 @@ class bluetoothdevice : public QObject {
      * QtBluetoothLE.connect). Retrying every second also reconnects once Bluetooth is back on.
      */
     void connectBackLater();
+
+    struct WorkoutMetric {
+        metric *m;
+        metric::ResumeKind kind;
+    };
+    /**
+     * @brief workoutMetrics The metrics a workout is continued with, by the name they have in the snapshot file.
+     * Not here: the values calculated from these (calories from the heart rate, active calories, weight loss).
+     */
+    virtual QMap<QString, WorkoutMetric> workoutMetrics();
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds

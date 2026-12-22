@@ -357,7 +357,7 @@ void trxappgateusbrower::characteristicChanged(const QLowEnergyCharacteristic &c
 
         // Speed calculation based on distance/time (approximate)
         if (elapsedSeconds > 0) {
-            Speed = (Distance.value() / elapsedSeconds) * 3.6; // convert m/s to km/h
+            Speed = (Distance.valueWithoutResumed() / elapsedSeconds) * 3.6; // convert m/s to km/h
         }
     } else {
         // Original I-CONSOLE+ data format

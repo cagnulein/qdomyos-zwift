@@ -150,6 +150,7 @@ void metric::clear(bool accumulator) {
     if (accumulator) {
         m_offset = m_value;
     }
+    m_resumed = 0;
     m_max = 0;
     m_totValue = 0;
     m_countValue = 0;
@@ -198,8 +199,10 @@ double metric::value() {
     }
 
 #endif
-    return m_value - m_offset;
+    return m_value - m_offset + m_resumed;
 }
+
+double metric::valueWithoutResumed() { return value() - m_resumed; }
 
 double metric::lapValue() { return m_value - m_lapOffset; }
 
@@ -339,6 +342,45 @@ void metric::clearLap(bool accumulator) {
 }
 
 void metric::setLap(bool accumulator) { clearLap(accumulator); }
+
+metric::State metric::state() const {
+    State s;
+    s.value = m_value - m_offset + m_resumed;
+    s.total = m_totValue;
+    s.count = m_countValue;
+    s.min = m_min;
+    s.max = m_max;
+    s.lapValue = m_value - m_lapOffset;
+    s.lapTotal = m_lapTotValue;
+    s.lapCount = m_lapCountValue;
+    s.lapMin = m_lapMin;
+    s.lapMax = m_lapMax;
+    return s;
+}
+
+void metric::resume(const State &s, ResumeKind kind, double baseline) {
+    if (kind == RESUME_COUNTER) {
+        m_offset = baseline;
+        m_resumed = s.value;
+        m_lapOffset = baseline - s.lapValue;
+    } else if (kind == RESUME_SUM) {
+        m_value += s.value;
+        m_lapOffset += s.value - s.lapValue;
+    }
+    m_totValue += s.total;
+    m_countValue += s.count;
+    m_min = qMin(m_min, s.min);
+    m_max = qMax(m_max, s.max);
+    m_lapTotValue += s.lapTotal;
+    m_lapCountValue += s.lapCount;
+    m_lapMin = qMin(m_lapMin, s.lapMin);
+    m_lapMax = qMax(m_lapMax, s.lapMax);
+}
+
+void metric::holdResumed(const State &s) {
+    m_offset = m_value;
+    m_lapOffset = m_value - s.lapValue;
+}
 
 double metric::calculateMaxSpeedFromPower(double power, double inclination) {
     QSettings settings;
