@@ -57,7 +57,16 @@ TEST(EslinkerHandshakeTest, PairReplySeedIsTheByteBeforeTheChecksum) {
     EXPECT_EQ(first, second);
 }
 
+// From a QZ log in issue 2628 (Oct 4, 2024): the pairing request came glued to the first data frame. QZ had sent
+// this reply 0.1 s earlier and the data followed, so the treadmill accepted it: the seed is byte 6 of the request.
+TEST(EslinkerHandshakeTest, PairReplyIgnoresAGluedDataFrame) {
+    const QByteArray request = QByteArray::fromHex("a908048d1257bbd6a9020d000000000000000000");
+    ASSERT_EQ(request.length(), 20);
+    EXPECT_EQ(eslinkertreadmill::pairReply(request, 12, 6), QByteArray::fromHex("a908040c064812f5"));
+}
+
 TEST(EslinkerHandshakeTest, PairReplyRejectsShortFrames) {
     EXPECT_TRUE(eslinkertreadmill::pairReply(QByteArray::fromHex("a90804"), 1, 1).isEmpty());
     EXPECT_TRUE(eslinkertreadmill::pairReply(QByteArray::fromHex("a9080401"), 1, 1).isEmpty());
+    EXPECT_TRUE(eslinkertreadmill::pairReply(QByteArray::fromHex("a90804f93d5536"), 1, 1).isEmpty());
 }

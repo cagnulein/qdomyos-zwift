@@ -295,7 +295,8 @@ void eslinkertreadmill::characteristicChanged(const QLowEnergyCharacteristic &ch
 
     emit packetReceived();
 
-    if(treadmill_type == TYPE::ESANGLINKER) {
+    // length: a split data frame can leave a tail of 1 to 4 bytes
+    if(treadmill_type == TYPE::ESANGLINKER && newValue.length() >= 5) {
         if((uint8_t)newValue.at(0) == 0xa9 && (uint8_t)newValue.at(1) == 0x08 && (uint8_t)newValue.at(2) == 0x04) { // pair request
             lastPairFrame = newValue;
             qDebug() << "lastPairFrame" << lastPairFrame;
@@ -441,7 +442,10 @@ void eslinkertreadmill::characteristicChanged(const QLowEnergyCharacteristic &ch
             lastSpeed = speed;
             lastInclination = incline;
         }
-    } else if (treadmill_type == COSTAWAY || (treadmill_type == TYPE::ESANGLINKER && (uint8_t)newValue.at(1) == 0xe0)) {
+    } else if (treadmill_type == COSTAWAY ||
+               // at(0): the 5-byte tail of a split a9 02 0d data frame can have 0xe0 (seconds) in at(1)
+               (treadmill_type == TYPE::ESANGLINKER && (uint8_t)newValue.at(0) == 0xa9 &&
+                (uint8_t)newValue.at(1) == 0xe0)) {
         const double miles = 1.60934;
         if(((uint8_t)newValue.at(3)) == 0xFF && treadmill_type == COSTAWAY)
             Speed = 0;
@@ -804,15 +808,16 @@ QByteArray eslinkertreadmill::handshakeReply(quint8 random) {
 }
 
 QByteArray eslinkertreadmill::pairReply(const QByteArray &pairFrame, int nextInt, int nextInt2) {
-    // a9 08 04 b0 b1 b2 b3 checksum: the seed is the byte before the checksum
-    if (pairFrame.length() < 5) {
+    // a9 08 04 b0 b1 b2 b3 checksum: the seed is b3, the byte before the checksum. Not length() - 2: the
+    // treadmill sometimes glues the next frame to this one in the same notification
+    if (pairFrame.length() < 8) {
         return QByteArray();
     }
     QByteArray reply;
     reply.append(static_cast<char>(0xa9));
     reply.append(static_cast<char>(0x08));
     reply.append(static_cast<char>(0x04));
-    reply.append(cryptographicArray(pairFrame.at(pairFrame.length() - 2), nextInt, nextInt2));
+    reply.append(cryptographicArray(pairFrame.at(6), nextInt, nextInt2));
     reply.append(static_cast<char>(xorChecksum(reply)));
     return reply;
 }
