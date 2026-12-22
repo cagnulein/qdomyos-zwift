@@ -1403,9 +1403,10 @@ HomeForm {
         // Modern look before connection: the grid is still empty and the "searching" state
         // (HomeForm modernEmpty) is in its header: the grid does not scroll then, the state does
         interactive: !window.lockTiles && !(window.ui.modern && rootItem.labelHelp)
-        // Modern look, edit mode: loc scrolls the grid, which is not interactive; main.cpp (Android)
-        // scrolls it to the item TalkBack moves to, as an interactive one
-        readonly property bool scrolledByPage: editMode
+        // While the tiles are being moved (both looks) loc scrolls the grid, which is not interactive;
+        // the grid is still scrolled to the item a screen reader moves to, as an interactive one
+        // (main.cpp for TalkBack, ios_app_delegate.mm for VoiceOver)
+        readonly property bool scrolledByPage: window.lockTiles
         id: gridView
         objectName: "gridview"
 
