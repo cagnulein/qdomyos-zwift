@@ -68,7 +68,7 @@ def read_workout(ocr):
             if math.isfinite(value) and value >= 0:
                 return str(value) + ';None'
         if tokens[0] == 'incline':
-            value = float(tokens[1].removesuffix('%'))
+            value = float(tokens[1][:-1] if tokens[1].endswith('%') else tokens[1])
             if math.isfinite(value):
                 return 'None;' + str(value)
     except ValueError:
