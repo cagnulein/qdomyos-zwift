@@ -17826,6 +17826,15 @@
           "inclination",
           "resistance",
           "peloton_resistance"
+        ],
+        "labels": [
+          "Watt",
+          "Heart",
+          "Cadence",
+          "Speed",
+          "Inclination",
+          "Resistance",
+          "Peloton Resistance"
         ]
       },
       "restartRequired": false
@@ -17846,6 +17855,10 @@
         "values": [
           "curve",
           "full"
+        ],
+        "labels": [
+          "Value and curve",
+          "Full tile chart"
         ]
       },
       "restartRequired": false
@@ -17902,6 +17915,15 @@
           "inclination",
           "resistance",
           "peloton_resistance"
+        ],
+        "labels": [
+          "Watt",
+          "Heart",
+          "Cadence",
+          "Speed",
+          "Inclination",
+          "Resistance",
+          "Peloton Resistance"
         ]
       },
       "restartRequired": false
@@ -17922,6 +17944,10 @@
         "values": [
           "curve",
           "full"
+        ],
+        "labels": [
+          "Value and curve",
+          "Full tile chart"
         ]
       },
       "restartRequired": false
@@ -17978,6 +18004,15 @@
           "inclination",
           "resistance",
           "peloton_resistance"
+        ],
+        "labels": [
+          "Watt",
+          "Heart",
+          "Cadence",
+          "Speed",
+          "Inclination",
+          "Resistance",
+          "Peloton Resistance"
         ]
       },
       "restartRequired": false
@@ -17998,6 +18033,10 @@
         "values": [
           "curve",
           "full"
+        ],
+        "labels": [
+          "Value and curve",
+          "Full tile chart"
         ]
       },
       "restartRequired": false
@@ -18054,6 +18093,15 @@
           "inclination",
           "resistance",
           "peloton_resistance"
+        ],
+        "labels": [
+          "Watt",
+          "Heart",
+          "Cadence",
+          "Speed",
+          "Inclination",
+          "Resistance",
+          "Peloton Resistance"
         ]
       },
       "restartRequired": false
@@ -18074,6 +18122,10 @@
         "values": [
           "curve",
           "full"
+        ],
+        "labels": [
+          "Value and curve",
+          "Full tile chart"
         ]
       },
       "restartRequired": false
