@@ -155,9 +155,28 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
+        // Only a confirmed modern Stop needs a synchronous dismissal. Exclude
+        // both the card and its dimmer from the window grab, without postponing
+        // the normal Stop flow: saving the workout can open Health Connect on
+        // Android before an asynchronous post-stop capture would run.
+        property bool closeForCapture: false
+        dim: modern && !closeForCapture
         onYesClicked: {
-            close();
-            inner_stop();
+            if (modern) {
+                var previousExit = exit;
+                closeForCapture = true;
+                try {
+                    exit = null;
+                    close();
+                    inner_stop();
+                } finally {
+                    exit = previousExit;
+                    closeForCapture = false;
+                }
+            } else {
+                close();
+                inner_stop();
+            }
         }
         onNoClicked: close()
     }
@@ -327,6 +346,25 @@ HomeForm {
         palette.text: "white"
         closePolicy: Popup.NoAutoClose
 
+        // Unlike the classic Stop confirmation, this is a QML popup in
+        // both looks. Remove its card and scrim synchronously before the
+        // existing FIT/save-screenshot sequence (no deferred window grab).
+        property bool closeForCapture: false
+        dim: !closeForCapture
+        function completeWorkout(rpe, feel) {
+            var previousExit = exit;
+            closeForCapture = true;
+            try {
+                exit = null;
+                close();
+                rootItem.finalizeFitSave(rpe, feel);
+                finish_stop();
+            } finally {
+                exit = previousExit;
+                closeForCapture = false;
+            }
+        }
+
         property int selectedRpe: 5
         property int selectedFeel: 50
         readonly property var rpeLabels: [
@@ -392,21 +430,13 @@ HomeForm {
                 UiButton {
                     text: qsTr("Skip")
                     cardSurface: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(-1, -1);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(-1, -1)
                 }
 
                 UiButton {
                     text: qsTr("Save")
                     highlighted: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel)
                 }
             }
         }
