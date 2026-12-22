@@ -1633,6 +1633,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python
 
+      - name: Test empty OCR detections
+        run: python -m unittest discover -s tst/WindowsOcr -v
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v3
         with:

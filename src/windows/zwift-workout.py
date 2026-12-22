@@ -11,6 +11,7 @@ import re
 import win32gui
 from datetime import datetime
 from paddleocr import PaddleOCR
+from zwift_ocr_text import detected_words
 from PIL import Image, ImageGrab
 
 # Enable DPI aware on Windows
@@ -50,13 +51,10 @@ ocr = PaddleOCR(lang='en', use_gpu=False, show_log=False, det_db_unclip_ratio=2.
 result = ocr.ocr(cropped_np, cls=False, det=True, rec=True)
 
 # Extract OCR text
-ocr_text = ''
-for line in result:
-    for word in line:
-        ocr_text += f"{word[1][0]} "
+ocr_text = ' '.join(detected_words(result))
 
 # Find the incline number
-if "incline" in ocr_text.lower():
+if "incline" in ocr_text.lower() and re.findall(r'-?\d+(?:\.\d+)?', ocr_text):
     pattern = r'-?\d+(?:\.\d+)?'
     numbers = re.findall(pattern, ocr_text)
     incline = str(float(numbers[0]))
@@ -66,7 +64,7 @@ else:
     speedindex = 0
 
 # Find the speed number
-if "kph" in ocr_text.lower():
+if "kph" in ocr_text.lower() and len(re.findall(r'-?\d+(?:\.\d+)?', ocr_text)) > speedindex:
     pattern = r'-?\d+(?:\.\d+)?'
     numbers = re.findall(pattern, ocr_text)
     speed = str(float(numbers[speedindex]))
