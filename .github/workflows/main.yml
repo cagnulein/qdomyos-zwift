@@ -1825,6 +1825,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./ocr-test-bin/windows_ocr_process_test.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /EHsc /std:c++14 tst/WindowsOcr/test_priority.cpp /Fe:ocr-priority-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./ocr-priority-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2019-binary-no-python.zip

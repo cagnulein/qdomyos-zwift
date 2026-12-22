@@ -28,6 +28,7 @@ class windows_zwift_workout_paddleocr_thread : public QThread {
     void run();
 
   signals:
+    void ocrReading(bool speedValid, double speed, bool inclineValid, double incline);
     void onInclination(double inclination, double grade);
     void onSpeed(double speed);
     void debug(QString string);

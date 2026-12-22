@@ -50,10 +50,10 @@ class WorkoutWorkerTest(unittest.TestCase):
             return value
         ocr_class.ocr = read
         out, err = io.StringIO(), io.StringIO()
-        with patch.object(sys, 'argv', ['zwift-workout.py', '--loop']), patch.object(worker.time, 'sleep', side_effect=[None, StopIteration]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with patch.object(sys, 'argv', ['zwift-workout.py', '--loop']), patch.object(worker.time, 'sleep', side_effect=[None, None, StopIteration]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             with self.assertRaises(StopIteration): worker.main()
         self.assertEqual(ocr_class.created, 1)
-        self.assertEqual(out.getvalue().splitlines(), ['QZ_OCR:None;None', 'QZ_OCR:8.2;None'])
+        self.assertEqual(out.getvalue().splitlines(), ['QZ_OCR_ERROR', 'QZ_OCR:8.2;None'])
         self.assertIn('no reading', err.getvalue())
 
     def test_worker_missing_window_does_not_initialize_model(self):

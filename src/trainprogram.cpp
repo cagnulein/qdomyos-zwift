@@ -14,6 +14,7 @@
 #elif defined(Q_OS_WINDOWS)
 #include "windows_zwift_incline_paddleocr_thread.h"
 #include "windows_zwift_workout_paddleocr_thread.h"
+#include "windows_ocr_priority.h"
 #endif
 #ifdef Q_CC_MSVC
 #include "zwift-api/zwift_messages.pb.h"
@@ -83,6 +84,81 @@ trainprogram::trainprogram(const QList<trainrow> &rows, bluetooth *b, QString *d
     timer.setInterval(1s);
     timer.start();
 }
+
+trainprogram::~trainprogram() {
+#ifdef Q_OS_WINDOWS
+    for (QThread *thread : {static_cast<QThread *>(windowsWorkoutOcr), static_cast<QThread *>(windowsInclineOcr)}) {
+        if (thread) {
+            thread->requestInterruption();
+            thread->wait();
+            delete thread;
+        }
+    }
+#endif
+}
+
+#ifdef Q_OS_WINDOWS
+void trainprogram::ensureWindowsZwiftOcr() {
+    if (!bluetoothManager || !bluetoothManager->device() ||
+        (bluetoothManager->device()->deviceType() != TREADMILL && bluetoothManager->device()->deviceType() != ELLIPTICAL))
+        return;
+    QSettings settings;
+    const bool terrain = settings.value(QZSettings::zwift_ocr, QZSettings::default_zwift_ocr).toBool() ||
+        settings.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool();
+    const bool workout = settings.value(QZSettings::zwift_workout_ocr, QZSettings::default_zwift_workout_ocr).toBool();
+    if (terrain && !windowsInclineOcr) {
+        windowsInclineOcr = new windows_zwift_incline_paddleocr_thread(bluetoothManager->device());
+        connect(windowsInclineOcr, &windows_zwift_incline_paddleocr_thread::debug, bluetoothManager, &bluetooth::debug);
+        connect(windowsInclineOcr, &windows_zwift_incline_paddleocr_thread::onInclination, this,
+                [this](double incline, double grade) {
+            QSettings s;
+            const bool enabledOcr = s.value(QZSettings::zwift_ocr, QZSettings::default_zwift_ocr).toBool() ||
+                s.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool();
+            const bool active = enabled && started && currentStep < rows.length();
+            const bool qzIncline = active && rows.at(currentStep).inclination != -200;
+            const bool workoutEnabled = s.value(QZSettings::zwift_workout_ocr, QZSettings::default_zwift_workout_ocr).toBool();
+            const bool workoutRecent = workoutEnabled && zwiftWorkoutInclinePresence.active;
+            if (qzIncline) lastWindowsOcrInclineSource = 0;
+            if (windows_ocr_priority::terrainIncline(enabledOcr, qzIncline, workoutRecent)) {
+                if (lastWindowsOcrInclineSource != 1 || lastWindowsOcrIncline != incline) {
+                    emit changeInclination(incline, grade);
+                    lastWindowsOcrInclineSource = 1;
+                    lastWindowsOcrIncline = incline;
+                }
+            }
+        });
+        windowsInclineOcr->start();
+    }
+    if (workout && !windowsWorkoutOcr) {
+        windowsWorkoutOcr = new windows_zwift_workout_paddleocr_thread(bluetoothManager->device());
+        connect(windowsWorkoutOcr, &windows_zwift_workout_paddleocr_thread::debug, bluetoothManager, &bluetooth::debug);
+        connect(windowsWorkoutOcr, &windows_zwift_workout_paddleocr_thread::ocrReading, this,
+                [this](bool speedValid, double speed, bool inclineValid, double incline) {
+            QSettings s;
+            const bool workoutEnabled = s.value(QZSettings::zwift_workout_ocr, QZSettings::default_zwift_workout_ocr).toBool();
+            const bool active = enabled && started && currentStep < rows.length();
+            const bool qzIncline = active && rows.at(currentStep).inclination != -200;
+            if (!workoutEnabled) { lastZwiftWorkoutSpeed = -1; zwiftWorkoutInclinePresence.reset(); return; }
+            zwiftWorkoutInclinePresence.update(inclineValid);
+            if (active) lastZwiftWorkoutSpeed = -1;
+            if (qzIncline) lastWindowsOcrInclineSource = 0;
+            if (speedValid && windows_ocr_priority::workoutSpeed(workoutEnabled, active) && speed != lastZwiftWorkoutSpeed) {
+                emit changeSpeed(speed);
+                lastZwiftWorkoutSpeed = speed;
+            }
+            if (inclineValid) {
+                if (windows_ocr_priority::workoutIncline(workoutEnabled, qzIncline) &&
+                    (lastWindowsOcrInclineSource != 2 || lastWindowsOcrIncline != incline)) {
+                    emit changeInclination(incline, incline);
+                    lastWindowsOcrInclineSource = 2;
+                    lastWindowsOcrIncline = incline;
+                }
+            }
+        });
+        windowsWorkoutOcr->start();
+    }
+}
+#endif
 
 QString trainrow::toString() const {
     QString rv;
@@ -703,6 +779,9 @@ void trainprogram::scheduler() {
 
     if (!fitWorkoutMatchesDevice())
         return;
+#ifdef Q_OS_WINDOWS
+    ensureWindowsZwiftOcr();
+#endif
 
     if (rows.count() == 0 || started == false || enabled == false || bluetoothManager->device() == nullptr ||
         (bluetoothManager->device()->currentSpeed().value() <= 0 &&
@@ -892,34 +971,6 @@ void trainprogram::scheduler() {
                 } else {
                     qDebug() << QStringLiteral("ZWIFT OCR IGNORING") << packageName << t;
                 }
-            }
-#elif defined(Q_OS_WINDOWS)
-            static windows_zwift_incline_paddleocr_thread *windows_zwift_ocr_thread = nullptr;
-            if (!windows_zwift_ocr_thread) {
-                windows_zwift_ocr_thread = new windows_zwift_incline_paddleocr_thread(bluetoothManager->device());
-                connect(windows_zwift_ocr_thread, &windows_zwift_incline_paddleocr_thread::debug, bluetoothManager,
-                        &bluetooth::debug);
-                connect(windows_zwift_ocr_thread, &windows_zwift_incline_paddleocr_thread::onInclination, this,
-                        &trainprogram::changeInclination);
-                windows_zwift_ocr_thread->start();
-            }
-#endif
-        } else if (settings.value(QZSettings::zwift_workout_ocr, QZSettings::default_zwift_workout_ocr).toBool() &&
-                   bluetoothManager && bluetoothManager->device() &&
-                   (bluetoothManager->device()->deviceType() == TREADMILL ||
-                    bluetoothManager->device()->deviceType() == ELLIPTICAL)) {
-#ifdef Q_OS_WINDOWS
-            static windows_zwift_workout_paddleocr_thread *windows_zwift_workout_ocr_thread = nullptr;
-            if (!windows_zwift_workout_ocr_thread) {
-                windows_zwift_workout_ocr_thread =
-                    new windows_zwift_workout_paddleocr_thread(bluetoothManager->device());
-                connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::debug,
-                        bluetoothManager, &bluetooth::debug);
-                connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::onInclination, this,
-                        &trainprogram::changeInclination);
-                connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::onSpeed, this,
-                        &trainprogram::changeSpeed);
-                windows_zwift_workout_ocr_thread->start();
             }
 #endif
         }

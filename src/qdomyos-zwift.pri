@@ -514,6 +514,7 @@ devices/eliteariafan/eliteariafan.h \
 devices/proformtelnetbike/proformtelnetbike.h \
 windows_zwift_workout_paddleocr_thread.h \
 windows_ocr_process.h \
+windows_ocr_priority.h \
 devices/fakerower/fakerower.h \
 zwift-api/PlayerStateWrapper.h \
 zwift-api/zwift_client_auth.h \

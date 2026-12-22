@@ -96,7 +96,8 @@ def main():
             traceback.print_exc(file=sys.stderr)
             if not loop:
                 raise
-            print("QZ_OCR:None;None", flush=True)
+            print("QZ_OCR_ERROR", flush=True)
+            time.sleep(5)
         if not loop:
             return
         time.sleep(0.5)

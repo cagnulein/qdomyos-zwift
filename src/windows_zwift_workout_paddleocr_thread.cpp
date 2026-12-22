@@ -6,6 +6,7 @@
 #include "aiserver.h"
 #endif
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QDebug>
 #include <QFile>
 #include <QMetaEnum>
@@ -14,6 +15,7 @@
 #include <QSettings>
 #include <QThread>
 #include <chrono>
+#include <cmath>
 #include <math.h>
 
 using namespace std::chrono_literals;
@@ -33,7 +35,7 @@ void windows_zwift_workout_paddleocr_thread::run() {
     process.setProcessEnvironment(env);
     process.setWorkingDirectory(QCoreApplication::applicationDirPath());
 #endif
-    while (1) {
+    while (!isInterruptionRequested()) {
 #if defined(Q_OS_WINDOWS) && !defined(AISERVER)
         WindowsOcrResult result;
         if (process.state() == QProcess::NotRunning) {
@@ -45,17 +47,25 @@ void windows_zwift_workout_paddleocr_thread::run() {
                 continue;
             }
         }
-        while (!process.canReadLine() && process.state() != QProcess::NotRunning) {
-            if (!process.waitForReadyRead(60000)) {
-                emit debug("OCR worker timed out: " + process.errorString());
-                process.kill();
-                process.waitForFinished(5000);
-                break;
-            }
+        QElapsedTimer timeout;
+        timeout.start();
+        while (!process.canReadLine() && process.state() != QProcess::NotRunning &&
+               !isInterruptionRequested() && timeout.elapsed() < 60000) {
+            process.waitForReadyRead(500);
             const QString error = QString::fromLocal8Bit(process.readAllStandardError());
             if (!error.isEmpty()) emit debug("python << ERR " + error);
         }
+        if (isInterruptionRequested()) {
+            process.kill();
+            process.waitForFinished(5000);
+            break;
+        }
         if (!process.canReadLine()) {
+            if (process.state() != QProcess::NotRunning) {
+                emit debug("OCR worker timed out");
+                process.kill();
+                process.waitForFinished(5000);
+            }
             QThread::msleep(5000);
             continue;
         }
@@ -75,6 +85,12 @@ void windows_zwift_workout_paddleocr_thread::run() {
         if (ret.length() > 0) {
             QStringList list = ret.split(";");
             if (list.length() >= 2) {
+                bool speedValid = false, inclineValid = false;
+                const double speed = list.at(0).trimmed().toDouble(&speedValid);
+                const double incline = list.at(1).trimmed().toDouble(&inclineValid);
+                speedValid = speedValid && std::isfinite(speed) && speed >= 0;
+                inclineValid = inclineValid && std::isfinite(incline);
+                emit ocrReading(speedValid, speed, inclineValid, incline);
                 emit debug("windows_zwift_workout_paddleocr_thread onInclination " + list.at(1) + " onSpeed " +
                            list.at(0).toFloat());
                 if (!list.at(1).toUpper().contains("NONE")) {
@@ -108,7 +124,19 @@ WindowsOcrResult windows_zwift_workout_paddleocr_thread::runPython(QString comma
 #else
     const QString python = "C:\\Program Files\\CodeProject\\AI\\modules\\OCR\\bin\\windows\\python37\\venv\\Scripts\\python.exe";
 #endif
-    WindowsOcrResult result = runWindowsOcrProcess(python, command.split(' '), env);
+    QProcess process;
+    process.setProcessEnvironment(env);
+    process.start(python, command.split(' '));
+    while (process.state() != QProcess::NotRunning && !isInterruptionRequested())
+        process.waitForFinished(500);
+    if (isInterruptionRequested() && process.state() != QProcess::NotRunning) {
+        process.kill();
+        process.waitForFinished(5000);
+    }
+    WindowsOcrResult result;
+    result.output = QString::fromLocal8Bit(process.readAllStandardOutput());
+    result.error = QString::fromLocal8Bit(process.readAllStandardError());
+    result.success = process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0 && !isInterruptionRequested();
     emit debug("python << OUT " + result.output);
     emit debug("python << ERR " + result.error);
 #else
