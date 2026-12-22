@@ -160,6 +160,9 @@ Item {
 
             var stroke = 2 * chart.zoom
             var w = width, h = height
+            // no room yet: the dashes below would have no length
+            if (w <= stroke)
+                return
             function px(index) { return w - stroke / 2 - (count - 1 - index) * (w - stroke) / (chart.seconds - 1) }
             function py(value) { return h - stroke / 2 - (Math.max(bottom, value) - bottom) * (h - stroke) / (top - bottom) }
             function zoneOf(value) {
@@ -210,16 +213,35 @@ Item {
                 ctx.lineTo(px(i), py(values[i]))
             ctx.stroke()
 
-            // the target: dashes of 4 seconds at least, where there is one. No setLineDash(): the
-            // Canvas of Qt 5.15 has it, but a dash would start again at every step of the target
+            // the target, where there is one: dashes as long as 2 seconds at least, measured along the line with its
+            // steps. A piece for every second left dots across a steep curve. From the newest value: while the
+            // target is steady, the dashes stand still and the curve moves on
             ctx.lineCap = "butt"
             ctx.beginPath()
-            var dash = Math.max(2, Math.round(chart.seconds / 50))
-            for (i = 0; i + 1 < targets.length; i++) {
-                // counted from the newest value: the dashes stand still while the curve moves on
-                if (targets[i] !== null && Math.floor((targets.length - 1 - i) / dash) % 2 === 0) {
-                    ctx.moveTo(px(i), py(targets[i]))
-                    ctx.lineTo(px(i + 1), py(targets[i]))
+            var dash = Math.max(2, Math.round(chart.seconds / 50)) * (w - stroke) / (chart.seconds - 1)
+            var left = dash, on = true, drawing = false
+            for (i = targets.length - 1; i > 0; i--) {
+                var there = targets[i] !== null && targets[i - 1] !== null
+                var x = px(i), y = py(targets[i])
+                var dx = px(i - 1) - x, dy = there ? py(targets[i - 1]) - y : 0
+                var length = Math.sqrt(dx * dx + dy * dy), rest = length
+                if (!there)
+                    drawing = false
+                while (rest > 0) {
+                    if (on && there && !drawing) {
+                        ctx.moveTo(x + dx * (1 - rest / length), y + dy * (1 - rest / length))
+                        drawing = true
+                    }
+                    var part = Math.min(left, rest)
+                    rest -= part
+                    left -= part
+                    if (on && there)
+                        ctx.lineTo(x + dx * (1 - rest / length), y + dy * (1 - rest / length))
+                    if (left <= 0) {
+                        left = dash
+                        on = !on
+                        drawing = false
+                    }
                 }
             }
             // over a line of the colour of the card (the default one of the classic look): seen on the curve and on
