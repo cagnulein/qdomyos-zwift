@@ -146,6 +146,7 @@
 - In a reproduced comparison, the physical treadmill link was stable without virtual advertising and also stayed connected when its accessory connections were already occupied. This is useful evidence of an advertising/connection interaction, **not proof** that the treadmill connected to QZ's virtual heart-rate service.
 - Some compatibility settings alter the **advertised virtual services**, not merely the physical link. A test that stabilizes the physical treadmill but removes virtual FTMS may prevent the receiving app from controlling it; evaluate those outcomes separately.
 - Paired A/B logs and a single changed option distinguish a repeatable interaction from unrelated backgrounding, startup timing, or app pairing differences.
+- A further Domyos RUN 500 iOS report described discovery of the expected treadmill but zero dashboard data despite trying automatic and manual device selection and a console start. The owner confirmed that disabling **Enable Virtual Device** restored the QZ connection on the next attempt. This isolates a useful single-option comparison; it does not establish which virtual service caused the failure or that a receiving app will still discover QZ with virtual advertising disabled.
 
 ## Garmin watch sees QZ's virtual running sensor but pairing times out
 

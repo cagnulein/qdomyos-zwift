@@ -229,3 +229,19 @@
 ### Why it matters
 
 - Retained metrics and a new activity timer do not prove the machine is connected or moving. In a reviewed Vision T600 case an extra workout was recorded after power-off; a connection-state guard for automatic start was prepared and still needed hardware validation. Distinguish the false recording from ordinary short pauses during a connected workout.
+
+## Bike console distance differs from QZ distance even during the same ride
+
+### Provide first
+
+- Exact bike/model, QZ build, active driver and whether speed is machine-reported, computed from cadence or calculated from power. Record Speed Gain, Speed Offset and the speed-calculation mode.
+- Establish which distance is the reference: physical console, QZ live odometer/local history, or a receiving app's virtual route. Compare the **change** in both odometers over the same timed interval rather than final totals of possibly different sessions.
+
+### If still unclear
+
+- Collect two short, comparable steady-cadence intervals with the same configuration. Record the console and QZ speed, cadence, start/end odometer, elapsed time and gain. Check that the calculated distance is consistent with the relevant speed integration before changing gain.
+- If support confirms that the driver's recorded distance is integrated from scaled speed, compare the ratios between the reference and QZ distance across repeated intervals. A proportional correction is meaningful only if the ratios are reproducible and offset, speed mode and timing are accounted for. If the machine supplies a separate distance field, compare that raw field with the console separately before proposing direct-distance use.
+
+### Why it matters
+
+- In an Echelon EX-7s report, QZ integrated its calculated speed rather than using the distance field received from the bike. The owner found substantially different implied speed gains across two sessions. No single calibration was established, and the raw distance field's agreement with the console remained unverified. Zwift's own simulated distance is a separate quantity; changing QZ gain to force agreement without a controlled comparison can conceal the real difference.

@@ -17,6 +17,7 @@
 - Close the manufacturer's app and any other app that may be connected to the machine, restart QZ, and report whether discovery changes.
 - Reproduce once with a controlled startup order: completely close QZ, power on or wake the machine first, wait until its Bluetooth name is visible in a scan, then open QZ. Report whether the machine's Bluetooth name appears in QZ.
 - Enable QZ Debug Log, reproduce the connection attempt, stop the session, and provide the generated log.
+- For a legacy BH/Pafers DualKit bike on Android, record the BH SPADA Compatibility and BH SPADA wattage selections (under Toorx/iConsole options in some builds). Distinguish elapsed time to device discovery, service discovery/connection and first changing metric. Compare a QZ-only restart with optional virtual advertising disabled if the physical connection is intermittent; do not assume all detected modules use the same Bluetooth transport.
 
 ### Why it matters
 
@@ -25,6 +26,7 @@
 - Many fitness machines allow only one active Bluetooth client. Knowing which apps are open distinguishes QZ discovery problems from a connection already occupied by another app.
 - Platform and OS information helps separate device/protocol problems from platform-specific Bluetooth behavior.
 - A debug log is most useful after the basic topology and advertised device identity are known, so it should not be the first request in a simple discovery case.
+- A BH Artic Dual owner confirmed working speed, cadence and watts after enabling the two BH SPADA settings, but reported some very slow connections and some connected sessions without metrics. Support's analysis reported quick discovery followed by approximately two and a half minutes of service discovery in one successful session. The virtual-advertising comparison remained pending; finding the device quickly did not establish that the service was ready.
 
 
 ## The machine is not visible in QZ on iPhone or iPad
@@ -112,11 +114,13 @@
 
 - With other bike apps closed, provide an nRF Connect screenshot showing the bike's Bluetooth services and characteristics, including any FTMS control point.
 - Provide a QZ debug log covering one manual resistance request and the bike's response.
+- If FTMS control acquisition succeeds but resistance writes are rejected, record the configured **Use Resistance instead of Inclination** and **Resistance Compatibility** options when available in that build. Compare one short QZ-only test of modest increases and decreases with the supported compatibility option changed, keeping the pairing and other scaling settings unchanged. Check reported levels and actual effort rather than request acknowledgments alone.
 
 ### Why it matters
 
 - Working telemetry does not prove remote resistance control is available.
 - Electronic buttons and FTMS service discovery do not by themselves establish which remote commands are accepted.
+- In an S29 Aura test, the rider initially reported no response despite successful FTMS control acquisition. With Resistance Compatibility enabled in a test build, the rider confirmed physical resistance changes and support reported accepted requests with changing returned levels. External Zwift hill control was not yet tested. This distinguishes control acquisition, resistance encoding and downstream simulation.
 
 ## Trainer detected but workout metrics remain unavailable
 
