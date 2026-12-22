@@ -179,13 +179,24 @@ def rpe_words(ui):
     return ocr_words(screen(), region(ui, 0.02, 0.15, 0.96, 0.70), 11)
 
 
-def rpe_action_point(ui, action):
-    words = rpe_words(ui)
-    if not rpe_title(words):
+def rpe_action_point(ui, modern, action):
+    # The full-card sparse OCR reliably finds the title/description but
+    # drops text inside the small colored buttons. Use one native frame,
+    # preserve the title guard, and recognize each label in a tight crop
+    # based on the observed 720x1280 modern/classic RPE screens.
+    png = screen()
+    if not rpe_title(ocr_words(png, region(ui, 0.02, 0.15, 0.96, 0.70), 11)):
         return None
-    # Both buttons must be visible. Avoid any "save" label elsewhere in the UI.
-    buttons = {word: (x, y) for word, x, y in words if word in ("save", "skip")}
-    if set(buttons) == {"save", "skip"} and abs(buttons["save"][1] - buttons["skip"][1]) < 30:
+    boxes = ((0.33, 0.653, 0.12, 0.038), (0.54, 0.653, 0.13, 0.038)) if modern else (
+        (0.43, 0.64, 0.105, 0.04), (0.64, 0.64, 0.10, 0.04))
+    buttons = {}
+    for label, box in zip(("skip", "save"), boxes):
+        points = [(x, y) for word, x, y in ocr_words(png, region(ui, *box), 7)
+                  if word == label]
+        if len(points) != 1:
+            return None
+        buttons[label] = points[0]
+    if abs(buttons["save"][1] - buttons["skip"][1]) < 30:
         return buttons[action]
 
 
@@ -273,7 +284,7 @@ def run(ui, case):
     wait_for(lambda: log().count("Stop pressed - paused") == stop_count + 1,
              "immediate production Stop signal", 5)
     if rpe_action:
-        point = wait_for(lambda: rpe_action_point(ui, rpe_action),
+        point = wait_for(lambda: rpe_action_point(ui, modern, rpe_action),
                          "visible RPE title and Save/Skip buttons", 35)
         ui.shot("rpe-dialog")
         assert dashboard_jpegs() == initial, "captured JPEG before RPE answer"
