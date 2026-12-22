@@ -81,10 +81,11 @@ Item {
             return out
         }
 
-        // The zone of each value for the fill: the last one that was twice as frequent as the zone before it in the
-        // seconds around. A power at the limit of two zones changes its zone every few seconds: a row of thin stripes
+        // The zone of each second for the fill. It changes only when another zone has more than 1.5 times as many of
+        // the seconds around: a power at the limit of two zones made a row of thin stripes. 9 seconds each way at
+        // most, a wider look had no colours for the short intervals of a long chart
         function steadyZones(list, zoneCount) {
-            var reach = Math.max(1, Math.round(chart.seconds / 25))
+            var reach = Math.min(9, Math.round(chart.seconds / 25))
             var out = [], seen = [], from = 0, to = 0, zone = -1, z
             for (z = 0; z < zoneCount; z++)
                 seen.push(0)
@@ -98,7 +99,7 @@ Item {
                     if (seen[z] > seen[most])
                         most = z
                 }
-                if (zone < 0 || seen[most] > 2 * seen[zone])
+                if (zone < 0 || seen[most] > 1.5 * seen[zone])
                     zone = most
                 out.push(zone)
             }
@@ -122,9 +123,9 @@ Item {
             ctx.reset()
             if (chart.metric === "" || chart.seconds < 2)
                 return
-            // As much again before the chart: the zone at its left edge comes from there, and the fill does not change
-            // its colours while the curve moves on
-            var history = rootItem.metricHistory(chart.metric, 2 * chart.seconds)
+            // 2 minutes more than the chart shows: the zone at its left edge comes from there. Without them the colours
+            // changed while the curve moved on
+            var history = rootItem.metricHistory(chart.metric, chart.seconds + 120)
             var before = Math.max(0, history.length - chart.seconds)
             var means = smoothed(history)
             var values = means.slice(before)
@@ -141,6 +142,11 @@ Item {
                 if (chart.metric !== "heart" || history[before + i] > 0) {
                     low = Math.min(low, history[before + i])
                     high = Math.max(high, history[before + i])
+                }
+                // the means at the left edge have seconds before the chart in them
+                if (chart.metric !== "heart" || values[i] > 0) {
+                    low = Math.min(low, values[i])
+                    high = Math.max(high, values[i])
                 }
                 if (i < targets.length && targets[i] !== null) {
                     low = Math.min(low, targets[i])
@@ -164,13 +170,20 @@ Item {
                     z++
                 return z
             }
+            // of the recorded seconds: the means of a long chart are in the zones between those of short intervals
+            function zonesOf(list) {
+                var out = []
+                for (var k = 0; k < list.length; k++)
+                    out.push(zoneOf(list[k]))
+                return out
+            }
 
-            // one colour for the whole curve: in those of the zones it was lost on their fill
+            // one colour for the whole curve, one of its own for the target: both cross the fill of every zone
             var line = chart.modern && zones.length === 0 ? accent : main
             var targetLine = chart.modern && zones.length === 0 ? main : accent
 
             // the area under the curve, a new one where the zone changes
-            var fills = zones.length > 0 ? steadyZones(means.map(zoneOf), zones.length).slice(before) : []
+            var fills = zones.length > 0 ? steadyZones(zonesOf(history), zones.length).slice(before) : []
             ctx.globalAlpha = zones.length > 0 ? 0.6 : 0.18
             for (var start = 0; start < count; start = i) {
                 ctx.beginPath()
@@ -201,8 +214,6 @@ Item {
 
             // the target: dashes of 4 seconds at least, where there is one. No setLineDash(): the
             // Canvas of Qt 5.15 has it, but a dash would start again at every step of the target
-            ctx.strokeStyle = targetLine
-            ctx.lineWidth = 1.5 * chart.zoom
             ctx.lineCap = "butt"
             ctx.beginPath()
             var dash = Math.max(2, Math.round(chart.seconds / 50))
@@ -213,6 +224,12 @@ Item {
                     ctx.lineTo(px(i + 1), py(targets[i]))
                 }
             }
+            // over a line of the colour of the card: seen on the curve and on the fill of every zone
+            ctx.strokeStyle = chart.modern ? window.ui.surface : "#303030"
+            ctx.lineWidth = 3.5 * chart.zoom
+            ctx.stroke()
+            ctx.strokeStyle = targetLine
+            ctx.lineWidth = 1.5 * chart.zoom
             ctx.stroke()
         }
 

@@ -1728,7 +1728,7 @@ HomeForm {
                 // Edit mode: the remove circle and the drag handle get smaller with a tile below 100 %, to
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
-                // (a chart tile has its zones in the curve)
+                // (a chart tile has its zones under the curve)
                 readonly property bool zoned: !largeButton && valueFontColor !== "white" && chartMetric === ""
                 // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
                 // functions after it, shared with the cards of the tiles to add)

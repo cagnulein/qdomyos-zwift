@@ -3916,7 +3916,7 @@ void homeform::updateChartTiles() {
         chartTiles[i]->setChart(
             metric, settings.value(keys[i].style, keys[i].defaultStyle).toString() == QLatin1String("full"), minutes);
         chartTiles[i]->mirror(chartMetricTile(metric));
-        // the zone colour also with the colours of the Watt tile turned off: the curve is drawn in them
+        // the zone colour also with the colours of the Watt tile turned off: the chart is drawn in them
         if (metric == QLatin1String("watt"))
             chartTiles[i]->setValueFontColor(ftp->valueFontColor());
     }
