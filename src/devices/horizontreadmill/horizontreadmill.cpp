@@ -2936,6 +2936,13 @@ void horizontreadmill::serviceScanDone(void) {
                 qDebug() << s << "skipping (DOMYOS-TC will use only FTMS)";
                 continue;
             }
+            // Some iConsole treadmills expose proprietary services alongside FTMS.
+            // Avoid discovering their characteristics when using the FTMS driver.
+            if (bluetoothDevice.name().startsWith(QStringLiteral("iConsole+"), Qt::CaseInsensitive) &&
+                s != _FTMSServiceId) {
+                qDebug() << s << "skipping (iConsole treadmill will use only FTMS 0x1826)";
+                continue;
+            }
             if (TM55_TREADMILL && s != _FTMSServiceId) {
                 qDebug() << s << "skipping (TM55 treadmill will use only FTMS 0x1826)";
                 continue;
