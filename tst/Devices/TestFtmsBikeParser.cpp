@@ -1132,3 +1132,13 @@ TEST_F(FtmsSimulationGearReplayTest, TrainingProgramPowerResistanceAndInclinatio
     EXPECT_DOUBLE_EQ(4.0, grade);
     EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
 }
+
+TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
+    EXPECT_TRUE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C-7332")));
+    EXPECT_TRUE(ftmsbike::isMerachS29C(QStringLiteral("mrk-s29c-1234")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29A-7332")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S28-7332")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C")));
+    EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
+    EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
+}
