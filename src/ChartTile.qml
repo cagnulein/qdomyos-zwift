@@ -82,10 +82,10 @@ Item {
         }
 
         // The zone of each second for the fill. It changes only when another zone has more than 1.5 times as many of
-        // the seconds around: a power at the limit of two zones made a row of thin stripes. 9 seconds each way at
+        // the seconds around: a power at the limit of two zones made a row of thin stripes. 7 seconds each way at
         // most, a wider look had no colours for the short intervals of a long chart
         function steadyZones(list, zoneCount) {
-            var reach = Math.min(9, Math.round(chart.seconds / 25))
+            var reach = Math.min(7, Math.round(chart.seconds / 25))
             var out = [], seen = [], from = 0, to = 0, zone = -1, z
             for (z = 0; z < zoneCount; z++)
                 seen.push(0)
@@ -143,11 +143,8 @@ Item {
                     low = Math.min(low, history[before + i])
                     high = Math.max(high, history[before + i])
                 }
-                // the means at the left edge have seconds before the chart in them
-                if (chart.metric !== "heart" || values[i] > 0) {
-                    low = Math.min(low, values[i])
-                    high = Math.max(high, values[i])
-                }
+                // only up: the means at the left edge have seconds before the chart in them, a sprint too
+                high = Math.max(high, values[i])
                 if (i < targets.length && targets[i] !== null) {
                     low = Math.min(low, targets[i])
                     high = Math.max(high, targets[i])
@@ -224,7 +221,7 @@ Item {
                     ctx.lineTo(px(i + 1), py(targets[i]))
                 }
             }
-            // over a line of the colour of the card: seen on the curve and on the fill of every zone
+            // over a line of the colour of the card (the default one of the classic look): seen on the curve and on the fill of every zone
             ctx.strokeStyle = chart.modern ? window.ui.surface : "#303030"
             ctx.lineWidth = 3.5 * chart.zoom
             ctx.stroke()
