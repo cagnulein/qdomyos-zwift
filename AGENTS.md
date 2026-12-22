@@ -8,6 +8,7 @@ QDomyos-Zwift is a Qt-based application that bridges fitness equipment (treadmil
 3. Dont touch unrelated code and if a file isnt part of the current task, leave it.
 4. Flag uncertainty explicitly or if you're not confident, say so before proceeding as confidence without certainty causes more damage than admitting a gap.
 5. Avoid regular expressions, they are hard for a human to read. Use plain string operations (split, startswith, find, a short loop) instead.
+6. Whenever adding files to the build that are also needed on iOS, update the checked-in [iOS Xcode project](build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/qdomyoszwift.xcodeproj/project.pbxproj) in the same change. Add the file references and include compilable sources, generated Qt MOC sources, and bundled resources in the appropriate build phases of the iOS app target.
 
 ## Architecture Overview
 
@@ -46,7 +47,7 @@ The application follows a hierarchical device architecture:
 ### Adding New Device Support
 1. Create device folder in `src/devices/[devicename]/`
 2. Implement device class inheriting from appropriate base type
-3. Add device detection logic to `bluetooth.cpp`
+3. Add device detection logic to `bluetooth.cpp`, and its entry at the same place to `src/devices/deviceregistry.cpp`
 4. Update `qdomyos-zwift.pri` with new source files
 5. Add tests in `tst/Devices/` following existing patterns
 
@@ -79,6 +80,13 @@ When adding a new device pattern to `src/devices/bluetooth.cpp`, you **MUST** fo
    - Will your pattern match the intended device? (e.g., "KS-NG-X218")
    - Will it incorrectly match other devices? (e.g., "KS-NGCH-X21C")
    - Are there existing patterns that would match your device first?
+
+6. **Add Its DeviceRegistry Entry**: the lists of devices show the machines QZ recognizes first, from
+   `DeviceRegistry` (`src/devices/deviceregistry.cpp`), a table that mirrors this chain without connecting
+   anything. Add the device's entry (driver class name, device type, the branch's condition minus the
+   connection checks) at the same place in the order as its branch, and its test data in `tst/Devices/`.
+   `BluetoothDeviceTestSuite` fails when the registry and the chain disagree. Machines chosen in the settings
+   whatever their name (fake, serial/USB, Wi-Fi, ANT+) have no entry.
 
 **Example Verification Process:**
 
@@ -217,6 +225,18 @@ tst/Devices/
 ├── Test[DeviceName].h   # Device-specific test cases
 └── TestBluetooth.cpp    # Main device detection test suite
 ```
+
+### Required visual validation for UI changes
+
+For every pull request that changes user-visible UI or interaction (including QML, native views, HTML/JS charts, styling, layout, navigation, accessibility, translations, or C++ code that changes displayed values), follow [Visual PR validation](docs/android-testing/visual-pr-validation.md). This is an acceptance requirement for human and AI contributors, not an optional suggestion.
+
+- Test the real application built from the PR's target-branch baseline and candidate revision, on the same Android emulator/device with the same settings, fixture and interactions. For iOS-only UI changes, use the iOS simulator/device instead. Exercise both looks, units, locales or accessibility modes when affected.
+- Record genuine before/after videos, preferably side by side, plus screenshots of the changed state. Add meaningful assertions and regression checks; a green build or a browser-only mock is not sufficient proof of native UI behavior.
+- Put the exact tested revisions, device/API, scenario, results and CI/artifact links in the PR Testing section. Inspect the recordings before claiming visual validation passed. Do not expose private user data, ship test-only instrumentation or weaken assertions to pass.
+- **Inline visual evidence is mandatory, in the PR description itself (not just comments or links).** Upload genuine before/after screenshots (including relevant exported images) and video recordings or a labeled side-by-side video using GitHub PR attachments. Render screenshots with Markdown images and place each native video attachment URL on its own line so the GitHub player is embedded. Verify the saved description displays the images and playable videos. CI/artifact links are supplemental provenance, never substitutes. If attachment upload or rendered review is unavailable, state the blocker and keep visual validation pending; do not claim completion or use invented attachment URLs.
+- If native visual validation cannot be completed, mark it blocked or pending and state the reason. Only an explicit maintainer-approved exception can waive the requirement. Do not mark the PR ready to merge on the basis of missing evidence.
+
+Prefer reusing exact APK artifacts from existing CI runs and a separate temporary test branch for scenario-specific automation; do not trigger extra builds for unrelated PRs. Do not merge a PR on the agent's own initiative.
 
 ## Testing Framework
 
