@@ -50,6 +50,8 @@ class trainrow {
     int8_t average_requested_peloton_resistance = -1; // used for peloton
     int8_t upper_requested_peloton_resistance = -1;
     int8_t pace_intensity = -1; // used for peloton
+    int8_t peloton_rower_intensity = -1; // source intensity for recalculating the pace range
+    int8_t peloton_rower_difficulty = 0; // -1 lower, 0 average, 1 upper
     int16_t cadence = -1;
     int16_t lower_cadence = -1;
     int16_t average_cadence = -1; // used for peloton

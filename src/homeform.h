@@ -1246,6 +1246,7 @@ public:
     DataObject *target_cadence;
     DataObject *target_power;
     DataObject *target_zone;
+    DataObject *rower_pace_level;
     DataObject *target_speed;
     DataObject *target_pace;
     DataObject *target_incline;
@@ -1613,6 +1614,7 @@ public:
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }
+    void changeRowerPaceLevel(int delta);
     void Minus(const QString &);
     void Plus(const QString &);
     void trainprogram_open_clicked(const QUrl &fileName);
