@@ -5,6 +5,8 @@ ColumnLayout {
     id: rootElement
     property bool isOpen: false
     property string title: ""
+    // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
+    property string iconName: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -47,6 +49,7 @@ ColumnLayout {
             isOpen: rootElement.isOpen
             nested: rootElement.nested
             depth: rootElement.depth
+            iconName: rootElement.iconName
             chevron: "expand_more"
             onClicked: rootElement.isOpen = !rootElement.isOpen
 
@@ -69,10 +72,12 @@ ColumnLayout {
         Layout.preferredHeight: height
 
         Accessible.role: Accessible.Button         
-        Accessible.name: title 
-        // The state follows isOpen; the press action of a screen reader opens or closes the section
-        // like a tap on the header
-        Accessible.description: rootElement.isOpen ? "Expanded" : "Collapsed"
+        // The state follows isOpen and is part of the name: on Android Qt reads the description only
+        // when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", "), so
+        // TalkBack never said it. The words are the ones of the modern header, already translated
+        Accessible.name: title + ", " + (rootElement.isOpen ? qsTranslate("UiSectionHeader", "Expanded")
+                                                            : qsTranslate("UiSectionHeader", "Collapsed"))
+        // The press action of a screen reader opens or closes the section like a tap on the header
         Accessible.onPressAction: rootElement.isOpen = !rootElement.isOpen
 
         Rectangle {

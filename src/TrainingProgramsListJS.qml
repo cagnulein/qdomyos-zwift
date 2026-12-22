@@ -82,7 +82,7 @@ ColumnLayout {
         isSearching = true
 
         // Call C++ FileSearcher for fast recursive search
-        var results = fileSearcher.searchRecursively(folderUrl, filter, ["*.xml", "*.zwo", "*.mrc", "*.erg", "*.json", "*.xsr"])
+        var results = fileSearcher.searchRecursively(folderUrl, filter, ["*.xml", "*.zwo", "*.mrc", "*.erg", "*.json", "*.xsr", "*.fit", "*.FIT"])
 
         // Populate search results model
         for (var i = 0; i < results.length; i++) {
@@ -98,7 +98,7 @@ ColumnLayout {
                 id: fileDialog
                 title: qsTr("Please choose a file")
                 folder: shortcuts.home
-                nameFilters: [qsTr("Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)"), qsTr("All files (*)")]
+                nameFilters: [qsTr("Training programs") + " (*.xml *.zwo *.mrc *.erg *.json *.xsr *.fit *.FIT)", qsTr("All files (*)")]
                 visible: true
                 onAccepted: {
                     var chosenFile = fileDialog.fileUrl || fileDialog.file || (fileDialog.fileUrls && fileDialog.fileUrls.length > 0 ? fileDialog.fileUrls[0] : "")
@@ -211,7 +211,7 @@ ColumnLayout {
                         }
 
                         function updateFilter() {
-                            var text = filterField.text.trim()
+                            var text = filterField.displayText.trim()
 
                             if (text === "") {
                                 // No filter - use normal folder browsing
@@ -223,7 +223,15 @@ ColumnLayout {
                             }
                         }
 
-                        onTextChanged: {
+                        // The text the search below was last started for
+                        property string searchedText: ""
+                        // displayText, not text: also the word still being composed (underlined).
+                        // Its signal comes for every input method event, also with the text
+                        // unchanged: the same text is not searched again
+                        onDisplayTextChanged: {
+                            if (displayText === searchedText)
+                                return
+                            searchedText = displayText
                             searchTimer.restart()
                         }
 
@@ -250,7 +258,9 @@ ColumnLayout {
                             anchors.centerIn: parent
                             width: 22
                             height: 22
-                            name: "arrow_back"
+                            // As the parent folder button of the GPX list: arrow_back is the Back of
+                            // the page header right above it
+                            name: "drive_folder_upload"
                             color: window.ui.textMain
                         }
                     }
@@ -298,7 +308,7 @@ ColumnLayout {
 
                         FolderListModel {
                             id: folderModel
-                            nameFilters: ["*.xml", "*.zwo", "*.mrc", "*.erg", "*.json", "*.xsr"]
+                            nameFilters: ["*.xml", "*.zwo", "*.mrc", "*.erg", "*.json", "*.xsr", "*.fit", "*.FIT"]
                             folder: rootItem.localFileUrl(rootItem.getWritableAppDir() + 'training')
                             showDotAndDotDot: false
                             showDirs: true
@@ -842,6 +852,11 @@ ColumnLayout {
                             WebView {
                                 id: previewWebView
                                 anchors.fill: parent
+                                // Off the screen while a QML popup is open over it (main.qml,
+                                // popupsOverNativeViews). Moved, not hidden: a hidden native view
+                                // loses its surface (see ChartJsTest.qml)
+                                anchors.leftMargin: -window.nativeViewOffset
+                                anchors.rightMargin: window.nativeViewOffset
                                 visible: !window.ui.modern || (pageLoaded && !deleteDialog.visible)
                                 // modern look: the page in the app theme (qz-theme-bridge.js), so the frame
                                 // merges with the page; the classic look keeps the dark frame of the page.

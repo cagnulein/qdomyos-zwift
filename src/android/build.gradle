@@ -101,7 +101,7 @@ dependencies {
     implementation 'com.jakewharton.timber:timber:5.0.1'
     implementation 'org.bouncycastle:bcpkix-jdk15on:1.60'
     implementation 'org.bouncycastle:bcprov-jdk15on:1.60'
-    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.3.0@aar")
+    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar")
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation "org.jetbrains.kotlin:kotlin-test-junit:${legacyGradle ? '2.1.20' : '2.2.10'}"
@@ -212,6 +212,11 @@ android {
     // filesystem, not from inside the APK, so we must force extraction.
     packaging {
         resources {
+            // androiddeployqt also copies the patched Qt Bluetooth JAR into libs;
+            // keep the single identical QtBluetoothLE.java resource during merge.
+            pickFirsts += [
+                'org/qtproject/qt5/android/bluetooth/QtBluetoothLE.java'
+            ]
             excludes += [
                 'META-INF/io.netty.versions.properties',
                 'META-INF/INDEX.LIST',

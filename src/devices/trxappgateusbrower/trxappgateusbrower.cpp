@@ -17,7 +17,8 @@
 using namespace std::chrono_literals;
 
 trxappgateusbrower::trxappgateusbrower(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
-                                                 double bikeResistanceGain) {
+                                                 double bikeResistanceGain, bool dknTc174)
+    : dknTc174(dknTc174) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
@@ -28,6 +29,21 @@ trxappgateusbrower::trxappgateusbrower(bool noWriteResistance, bool noHeartServi
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &trxappgateusbrower::update);
     refresh->start(200ms);
+}
+
+void trxappgateusbrower::clearStats() {
+    rower::clearStats();
+    if (dknTc174) {
+        dknStrokeTotals.reset();
+        StrokesCount = 0;
+        StrokesLength = 0;
+    }
+}
+
+void trxappgateusbrower::setPaused(bool p) {
+    if (dknTc174 && p != paused)
+        dknStrokeTotals.interrupt();
+    rower::setPaused(p);
 }
 
 void trxappgateusbrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
@@ -61,15 +77,51 @@ resistance_t trxappgateusbrower::maxResistance() {
 }
 
 void trxappgateusbrower::forceResistance(resistance_t requestResistance) {
+    if (dknTc174)
+        return;
     uint8_t noOpData1[] = {0xf0, 0xa6, 0x35, 0x01, 0x02, 0xce};
     noOpData1[4] = requestResistance + 1;
     noOpData1[5] = noOpData1[4] + 0xcc;
     writeCharacteristic(noOpData1, sizeof(noOpData1), QStringLiteral("writingResistance"));
 }
 
+void trxappgateusbrower::sendDknCommand(DknTc174Protocol::Command command) {
+    if (command == DknTc174Protocol::Command::None || !gattCommunicationChannelService ||
+        !gattWriteCharacteristic.isValid())
+        return;
+    const QByteArray packet = DknTc174Protocol::encode(command);
+    emit debug(QStringLiteral("DKN TC174 >> ") + packet.toHex(' '));
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, packet,
+                                                         QLowEnergyService::WriteWithResponse);
+}
+
 void trxappgateusbrower::update() {
+    if (dknTc174 && !m_control)
+        return;
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
+        return;
+    }
+
+    if (dknTc174) {
+        if (m_control->state() == QLowEnergyController::DiscoveredState &&
+            gattCommunicationChannelService && gattWriteCharacteristic.isValid() &&
+            gattNotify1Characteristic.isValid() && dknClock.isValid()) {
+            const auto now = dknClock.elapsed();
+            sendDknCommand(dknProtocol.tick(now));
+            if (dknLastTelemetry >= 0 && now - dknLastTelemetry > 2000) {
+                dknStrokeTotals.interrupt();
+                Speed = 0;
+                Cadence = 0;
+                m_watt = 0;
+            }
+            if (dknProtocol.streaming())
+                update_metrics(true, watts());
+        }
+        // Read-only DKN path: no generic polling or resistance writes.
+        requestResistance = -1;
+        requestStart = -1;
+        requestStop = -1;
         return;
     }
 
@@ -182,6 +234,57 @@ trxappgateusbrower::iConsoleRowerMetricsFromPacket(const QByteArray &packet) {
 
 void trxappgateusbrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                               const QByteArray &newValue) {
+    if (dknTc174) {
+        if (!dknClock.isValid() || characteristic.uuid() != gattNotify1Characteristic.uuid())
+            return;
+        emit debug(QStringLiteral("DKN TC174 << ") + newValue.toHex(' '));
+        const auto now = dknClock.elapsed();
+        sendDknCommand(dknProtocol.receive(newValue, now));
+        const auto metrics = DknTc174Protocol::decode(newValue);
+        if (!dknProtocol.streaming() || !metrics.valid)
+            return;
+
+        dknLastTelemetry = now;
+        QSettings settings;
+        const double cadenceGain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+        const double cadenceOffset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+        Cadence = metrics.cadence > 0 ? metrics.cadence * cadenceGain + cadenceOffset : 0;
+        Speed = metrics.speed;
+        Distance = metrics.distanceMeters / 1000.0;
+        if (paused) {
+            dknStrokeTotals.interrupt();
+        } else {
+            dknStrokeTotals.update(now, Cadence.value(), metrics.distanceMeters);
+            StrokesCount = dknStrokeTotals.count();
+            StrokesLength = dknStrokeTotals.averageMetres();
+        }
+        // The trace does not contain measured watts. Reuse QZ's rowing
+        // pace-to-power estimate, not the unrelated iConsole watt fields.
+        m_watt = metrics.speed > 0 ? rower::calculateWattsFromPace(metrics.paceSeconds) : 0;
+        const bool ignoreHeart = settings.value(QZSettings::heart_ignore_builtin,
+                                                QZSettings::default_heart_ignore_builtin).toBool();
+#ifdef Q_OS_ANDROID
+        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+            Heart = (uint8_t)KeepAwakeHelper::heart();
+        else
+#endif
+        {
+            if (!ignoreHeart && metrics.heart > 0)
+                Heart = metrics.heart;
+            else if (settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                         .toString().startsWith(QStringLiteral("Disabled"))) {
+                if (!ignoreHeart)
+                    Heart = 0;
+                update_hr_from_external();
+            }
+        }
+        lastPacket = newValue;
+        lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+        emit debug(QStringLiteral("DKN TC174 decoded pace=%1 cadence=%2 distanceMeters=%3 heart=%4 estimatedWatts=%5 estimatedStrokes=%6 averageMetresPerStroke=%7")
+                       .arg(metrics.paceSeconds).arg(metrics.cadence).arg(metrics.distanceMeters)
+                       .arg(metrics.heart).arg(watts()).arg(StrokesCount.value()).arg(StrokesLength.value()));
+        return;
+    }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
     QSettings settings;
@@ -379,6 +482,18 @@ void trxappgateusbrower::stateChanged(QLowEnergyService::ServiceState state) {
         }
 
 
+        if (dknTc174 && (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid() ||
+            gattWriteCharacteristic.uuid() != QBluetoothUuid(QStringLiteral("49535343-8841-43f4-a8d4-ecbe34729bb3")) ||
+            gattNotify1Characteristic.uuid() != QBluetoothUuid(QStringLiteral("49535343-1E4D-4BD9-BA61-23C647249616")) ||
+            !(gattWriteCharacteristic.properties() & QLowEnergyCharacteristic::Write) ||
+            !(gattNotify1Characteristic.properties() & QLowEnergyCharacteristic::Notify) ||
+            !gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid())) {
+            emit debug(QStringLiteral("DKN TC174: unexpected GATT characteristics; no writes"));
+            gattWriteCharacteristic = QLowEnergyCharacteristic();
+            gattNotify1Characteristic = QLowEnergyCharacteristic();
+            return;
+        }
+
                // establish hook into notifications
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, this,
                 &trxappgateusbrower::characteristicChanged);
@@ -432,6 +547,12 @@ void trxappgateusbrower::stateChanged(QLowEnergyService::ServiceState state) {
 void trxappgateusbrower::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
+    if (dknTc174) {
+        if (descriptor != gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration))
+            return;
+        emit connectedAndDiscovered();
+        return;
+    }
     initRequest = true;
     emit connectedAndDiscovered();
 }
@@ -448,6 +569,28 @@ void trxappgateusbrower::serviceScanDone(void) {
     QString uuid = QStringLiteral("0000fff0-0000-1000-8000-00805f9b34fb");
     QString uuid2 = QStringLiteral("49535343-FE7D-4AE5-8FA9-9FAFD205E455");
     QString uuid3 = QStringLiteral("0000fff0-0000-1000-8000-00805f9b34fb");
+
+    if (dknTc174) {
+        dknProtocol.reset();
+        dknClock.invalidate();
+        dknStrokeTotals.interrupt();
+        dknLastTelemetry = -1;
+        gattWriteCharacteristic = QLowEnergyCharacteristic();
+        gattNotify1Characteristic = QLowEnergyCharacteristic();
+        if (m_control->services().contains(QBluetoothUuid((quint16)0x1826))) {
+            emit debug(QStringLiteral("DKN TC174: FTMS service present; no proprietary writes"));
+            return;
+        }
+        gattCommunicationChannelService = m_control->createServiceObject(QBluetoothUuid(uuid2));
+        if (!gattCommunicationChannelService) {
+            emit debug(QStringLiteral("DKN TC174: expected proprietary service not found"));
+            return;
+        }
+        dknClock.start();
+        connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &trxappgateusbrower::stateChanged);
+        gattCommunicationChannelService->discoverDetails();
+        return;
+    }
 
     QBluetoothUuid _gattCommunicationChannelServiceId(uuid);
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
@@ -530,6 +673,17 @@ void trxappgateusbrower::controllerStateChanged(QLowEnergyController::Controller
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        if (dknTc174) {
+            dknProtocol.reset();
+            dknClock.invalidate();
+            dknStrokeTotals.interrupt();
+            dknLastTelemetry = -1;
+            Speed = 0;
+            Cadence = 0;
+            m_watt = 0;
+            gattWriteCharacteristic = QLowEnergyCharacteristic();
+            gattNotify1Characteristic = QLowEnergyCharacteristic();
+        }
         connectBackLater();
     }
 }
@@ -538,4 +692,5 @@ uint16_t trxappgateusbrower::watts() { return m_watt.value(); }
 
 
 void trxappgateusbrower::searchingStop() { searchStopped = true; }
+
 
