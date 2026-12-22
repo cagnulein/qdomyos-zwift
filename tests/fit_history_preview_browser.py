@@ -167,7 +167,7 @@ def check_live(browser, url, kind, fragment, suffix, imperial=False, ascent=42):
         row = dict(elapsed_s=i, elapsed_m=0, elapsed_h=0, deviceType=1 if treadmill else 2,
                    workoutName="Run" if treadmill else "Ride", workoutStartDate="2026-12-04",
                    instructorName="", watts=187, watts_avg=187, watts_max=209, jouls=2300,
-                   calories=0, distance=0.03, heart=130, heart_avg=130, heart_max=130,
+                   calories=0, distance=i * 0.0005, heart=130, heart_avg=130, heart_max=130,
                    cadence=0 if treadmill else 86, cadence_avg=0 if treadmill else 86,
                    speed=9.1, inclination=1.4 + i * 0.1 if treadmill else 0,
                    req_power=0, req_cadence=0, req_resistance=0, peloton_req_resistance=0)
@@ -227,6 +227,21 @@ def check_live(browser, url, kind, fragment, suffix, imperial=False, ascent=42):
                    actual.fontWeight === expected.fontWeight;
         }""")
         assert "NaN" not in page.locator("table[background]").inner_text()
+        gap = page.locator(".summary_run_gap")
+        pace = page.locator(".summary_run_pace")
+        if treadmill:
+            assert gap.is_visible() and pace.is_visible()
+            gap_text, pace_text = gap.inner_text(), pace.inner_text()
+            unit = "min/mi" if imperial else "min/km"
+            assert gap_text.endswith(unit) and pace_text.endswith(unit), (gap_text, pace_text)
+            def seconds(text):
+                minutes, seconds_part = text.split(" ")[0].split(":")
+                return int(minutes) * 60 + int(seconds_part)
+            assert 0 < seconds(gap_text) < seconds(pace_text), (gap_text, pace_text)
+            assert not page.locator(".summary_watts_avg").is_visible()
+        else:
+            assert not gap.is_visible() and not pace.is_visible()
+            assert page.locator(".summary_watts_avg").is_visible()
         assert not errors, errors
         page.locator("table[background]").screenshot(path=str(OUT / (name + "-summary.png")))
         page.screenshot(path=str(OUT / (name + "-screen.png")))
