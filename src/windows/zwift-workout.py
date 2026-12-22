@@ -63,6 +63,10 @@ def read_workout(ocr):
     if 'incline' in ocr_text.lower() and 'kph' in ocr_text.lower():
         return 'None;None'
 
+    # Multiple numbers without a proven association are unsafe.
+    if len(re.findall(r'-?\d+(?:\.\d+)?', ocr_text)) > 1:
+        return 'None;None'
+
     # Find the incline number
     if "incline" in ocr_text.lower() and re.findall(r'-?\d+(?:\.\d+)?', ocr_text):
         pattern = r'-?\d+(?:\.\d+)?'
