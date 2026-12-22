@@ -179,6 +179,15 @@ For QZ's **local virtual gearing**, try reducing **Gears Gain** under **QZ Setti
 
 The current code uses Gears Gain to control the step applied to local gear changes. **Custom Gear Table** and **Zwift Gear Ratio** modes instead use whole-gear steps, so the same adjustment does not apply to those modes. Gears Gain does not directly change your physical chainring/cog settings. A support user explicitly confirmed that **0.2** helped with an overly hard low-gear experience.
 
+## How do I adjust the feel of a virtual gear change on an older Wahoo KICKR?
+
+In QZ builds that include these experimental controls, open **Gear Settings > Wahoo Options** and enable **Without Wheel Diameter Protocol**, **Experimental KICKR Fast Grade Updates**, and **Experimental KICKR Shift Feedback**. This mode is intended for compatible older KICKR trainers such as the KICKR V1.
+
+- **Shift feedback intensity** sets the size of the brief load change in simulated grade percentage points. The range is **0.10–1.00** and the default is **0.35**. Higher values make the impulse stronger.
+- **Shift feedback duration** sets how long QZ holds the impulse after the trainer acknowledges it, in seconds. The range is **0.10–2.00 s** and the default is **0.35 s**. If the trainer does not acknowledge the impulse within one second, QZ schedules a return to the steady load. A new shift takes priority.
+
+Enter each value in its field, tap **OK**, then fully restart QZ. Start with the defaults and try single shifts on a flat stretch at a steady cadence. Adjust one value at a time so you can tell what changed. The feedback affects the brief shift sensation. The steady load still follows the selected gear and the route gradient. To turn the impulse off, disable **Experimental KICKR Shift Feedback** and restart QZ. Fast Grade Updates can stay enabled.
+
 ## Should Zwift Click pair to Zwift or QZ when using "Get Gears from Zwift"?
 
 **Pair Zwift Click directly to Zwift** when Zwift is responsible for virtual shifting and QZ is bridging the trainer. In this configuration, QZ receives gear changes from Zwift; QZ should not also try to take ownership of the same Click/Play controllers.

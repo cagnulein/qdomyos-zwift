@@ -470,48 +470,40 @@ ScrollView {
                           key: "shiftFeedbackDurationCentiseconds", maximum: 200 }
                     ]
 
-                    delegate: ColumnLayout {
+                    delegate: RowLayout {
                         Layout.fillWidth: true
                         visible: kickrExperimentalSettings.shiftFeedback
                         enabled: kickrExperimentalSettings.fastGrade && settings.wahoo_without_wheel_diameter
 
                         Label {
                             text: modelData.label
-                            wrapMode: Text.WordWrap
+                            wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
 
-                        SpinBox {
-                            from: 10
-                            to: modelData.maximum
-                            stepSize: 5
-                            editable: true
-                            value: kickrExperimentalSettings[modelData.key]
-                            Accessible.name: modelData.label
-                            Accessible.onIncreaseAction: {
-                                increase()
-                                valueModified()
+                        SettingsNumberField {
+                            id: feedbackValue
+                            savedText: (kickrExperimentalSettings[modelData.key] / 100).toFixed(2)
+                            minimum: 0.10
+                            maximum: modelData.maximum / 100
+                            Accessible.name: modelData.label + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: saveValue()
+
+                            function saveValue() {
+                                if (valid && dirty) {
+                                    kickrExperimentalSettings[modelData.key] = Math.round(value * 100)
+                                    kickrExperimentalSettings.sync()
+                                }
                             }
-                            Accessible.onDecreaseAction: {
-                                decrease()
-                                valueModified()
-                            }
-                            validator: DoubleValidator {
-                                bottom: 0.10
-                                top: modelData.maximum / 100
-                                decimals: 2
-                                notation: DoubleValidator.StandardNotation
-                            }
-                            textFromValue: function(value, locale) {
-                                return Number(value / 100).toLocaleString(locale, "f", 2)
-                            }
-                            valueFromText: function(text, locale) {
-                                return Math.round(Number.fromLocaleString(locale, text) * 100)
-                            }
-                            onValueModified: {
-                                kickrExperimentalSettings[modelData.key] = value
-                                kickrExperimentalSettings.sync()
-                            }
+                        }
+
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: feedbackValue.valid && feedbackValue.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: feedbackValue.saveValue()
                         }
                     }
                 }
