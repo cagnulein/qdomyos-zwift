@@ -1,8 +1,8 @@
 import QtQuick 2.12
 
 // The value and the chart of a chart tile, over the card of the tile: the last minutes of its metric
-// (homeform::metricHistory), the newest value at the right edge. In the colours of the zones for a
-// metric with zones, the target of the workout as a dashed line. The icon and the name are those of
+// (homeform::metricHistory), the newest value at the right edge. The area under the curve is in the colours of
+// the zones for a metric with zones, the target of the workout is a dashed line. The icon and the name are those of
 // the tile (Home.qml). Drawn by Canvas, not a WebView: lighter, and never over the menus and popups
 Item {
     id: chart
@@ -48,10 +48,10 @@ Item {
         width: parent.width - 20 * chart.zoom
         height: (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 39 : 28)) * chart.zoom
 
-        readonly property color line: chart.modern ? window.ui.accent : "white"
-        readonly property color targetLine: chart.modern ? window.ui.textMain : "white"
-        onLineChanged: requestPaint()
-        onTargetLineChanged: requestPaint()
+        readonly property color accent: chart.modern ? window.ui.accent : "aqua"
+        readonly property color main: chart.modern ? window.ui.textMain : "white"
+        onAccentChanged: requestPaint()
+        onMainChanged: requestPaint()
         onVisibleChanged: if (visible) requestPaint()
 
         // The smallest range of the axis: a steady effort is a flat line, not its noise over the whole height
@@ -81,6 +81,30 @@ Item {
             return out
         }
 
+        // The zone of each value for the fill: the last one that was twice as frequent as the zone before it in the
+        // seconds around. A power at the limit of two zones changes its zone every few seconds: a row of thin stripes
+        function steadyZones(list, zoneCount) {
+            var reach = Math.max(1, Math.round(chart.seconds / 25))
+            var out = [], seen = [], from = 0, to = 0, zone = -1, z
+            for (z = 0; z < zoneCount; z++)
+                seen.push(0)
+            for (var i = 0; i < list.length; i++) {
+                while (to < list.length && to <= i + reach)
+                    seen[list[to++]]++
+                while (from < i - reach)
+                    seen[list[from++]]--
+                var most = 0
+                for (z = 1; z < zoneCount; z++) {
+                    if (seen[z] > seen[most])
+                        most = z
+                }
+                if (zone < 0 || seen[most] > 2 * seen[zone])
+                    zone = most
+                out.push(zone)
+            }
+            return out
+        }
+
         // The targets of the workout, null where there is none. An inclination of 0 or below is a target too, but
         // on a machine that never gets one it is 0 all the time
         function targetLines() {
@@ -98,8 +122,12 @@ Item {
             ctx.reset()
             if (chart.metric === "" || chart.seconds < 2)
                 return
-            var recorded = rootItem.metricHistory(chart.metric, chart.seconds)
-            var values = smoothed(recorded)
+            // As much again before the chart: the zone at its left edge comes from there, and the fill does not change
+            // its colours while the curve moves on
+            var history = rootItem.metricHistory(chart.metric, 2 * chart.seconds)
+            var before = Math.max(0, history.length - chart.seconds)
+            var means = smoothed(history)
+            var values = means.slice(before)
             var count = values.length
             if (count < 1)
                 return
@@ -110,9 +138,9 @@ Item {
             // is a sensor without a value: the axis from 0 pressed the curve against the top
             var low = Infinity, high = -Infinity, i
             for (i = 0; i < count; i++) {
-                if (chart.metric !== "heart" || recorded[i] > 0) {
-                    low = Math.min(low, recorded[i])
-                    high = Math.max(high, recorded[i])
+                if (chart.metric !== "heart" || history[before + i] > 0) {
+                    low = Math.min(low, history[before + i])
+                    high = Math.max(high, history[before + i])
                 }
                 if (i < targets.length && targets[i] !== null) {
                     low = Math.min(low, targets[i])
@@ -137,57 +165,44 @@ Item {
                 return z
             }
 
-            if (chart.full) {
-                ctx.globalAlpha = 0.18
-                for (i = 0; i < zones.length; i++) {
-                    var from = Math.max(bottom, zones[i].from)
-                    var to = i + 1 < zones.length ? Math.min(top, zones[i + 1].from) : top
-                    if (to <= from)
-                        continue
-                    var y1 = to >= top ? 0 : py(to), y2 = from <= bottom ? h : py(from)
-                    ctx.fillStyle = chart.modern && zones[i].color === "white" ? window.ui.textMuted : zones[i].color
-                    ctx.fillRect(0, y1, w, y2 - y1)
-                }
-                ctx.globalAlpha = 1
-            }
+            // one colour for the whole curve: in those of the zones it was lost on their fill
+            var line = chart.modern && zones.length === 0 ? accent : main
+            var targetLine = chart.modern && zones.length === 0 ? main : accent
 
-            if (zones.length === 0) {
-                ctx.globalAlpha = 0.18
-                ctx.fillStyle = line
+            // the area under the curve, a new one where the zone changes
+            var fills = zones.length > 0 ? steadyZones(means.map(zoneOf), zones.length).slice(before) : []
+            ctx.globalAlpha = zones.length > 0 ? 0.6 : 0.18
+            for (var start = 0; start < count; start = i) {
                 ctx.beginPath()
-                ctx.moveTo(px(0), h)
-                for (i = 0; i < count; i++)
+                ctx.moveTo(px(start), h)
+                ctx.lineTo(px(start), py(values[start]))
+                for (i = start + 1; i < count; i++) {
                     ctx.lineTo(px(i), py(values[i]))
-                ctx.lineTo(px(count - 1), h)
+                    if (fills[i] !== fills[start])
+                        break
+                }
+                ctx.lineTo(px(Math.min(i, count - 1)), h)
                 ctx.closePath()
+                ctx.fillStyle = zones.length === 0 ? line : chart.modern && zones[fills[start]].color === "white"
+                                                     ? window.ui.textMuted : zones[fills[start]].color
                 ctx.fill()
-                ctx.globalAlpha = 1
             }
+            ctx.globalAlpha = 1
 
-            // the curve, a new path where the zone changes
+            ctx.strokeStyle = line
             ctx.lineWidth = stroke
             ctx.lineJoin = "round"
             ctx.lineCap = "round"
-            var zone = -1
-            for (i = 0; i < count; i++) {
-                var next = zones.length > 0 ? zoneOf(values[i]) : 0
-                if (next !== zone) {
-                    if (zone >= 0)
-                        ctx.stroke()
-                    zone = next
-                    ctx.strokeStyle = zones.length > 0 ? chart.ink(zones[zone].color) : line
-                    ctx.beginPath()
-                    ctx.moveTo(px(Math.max(0, i - 1)), py(values[Math.max(0, i - 1)]))
-                }
+            ctx.beginPath()
+            ctx.moveTo(px(0), py(values[0]))
+            for (i = 0; i < count; i++)
                 ctx.lineTo(px(i), py(values[i]))
-            }
             ctx.stroke()
 
             // the target: dashes of 4 seconds at least, where there is one. No setLineDash(): the
             // Canvas of Qt 5.15 has it, but a dash would start again at every step of the target
             ctx.strokeStyle = targetLine
-            ctx.globalAlpha = 0.75
-            ctx.lineWidth = Math.max(1, chart.zoom)
+            ctx.lineWidth = 1.5 * chart.zoom
             ctx.lineCap = "butt"
             ctx.beginPath()
             var dash = Math.max(2, Math.round(chart.seconds / 50))

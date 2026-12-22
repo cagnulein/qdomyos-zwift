@@ -1234,6 +1234,9 @@ HomeForm {
                                 color: hiddenTile.cardInk
                                 font.pixelSize: 13 * hiddenTile.zoom
                                 font.weight: Font.Medium
+                                fontSizeMode: hiddenTile.tile && hiddenTile.tile.chartFull ? Text.HorizontalFit : Text.FixedSize
+                                minimumPixelSize: 10 * hiddenTile.zoom
+                                verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                                 Accessible.ignored: true
                             }
@@ -1788,6 +1791,10 @@ HomeForm {
                     color: window.ui.textMuted
                     font.pixelSize: 13 * modernTile.zoom
                     font.weight: Font.Medium
+                    // the full chart leaves less room: a long name shrinks before it is cut
+                    fontSizeMode: chartFull ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: 10 * modernTile.zoom
+                    verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                     visible: !largeButton
                     Accessible.ignored: true
