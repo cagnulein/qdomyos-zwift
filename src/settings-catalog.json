@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1127,
+  "settingCount": 1144,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17773,6 +17773,332 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": true
+    },
+    {
+      "key": "tile_chart_1_enabled",
+      "name": "Chart 1",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_1_order",
+      "name": "order index",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_1_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 86,
+      "defaultExpression": "86",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_1_metric",
+      "name": "Metric",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_1_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "watt",
+      "defaultExpression": "\"watt\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "watt",
+          "heart",
+          "cadence",
+          "speed",
+          "inclination",
+          "resistance",
+          "peloton_resistance"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_1_style",
+      "name": "Chart style",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_1_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "curve",
+      "defaultExpression": "\"curve\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "curve",
+          "full"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_2_enabled",
+      "name": "Chart 2",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_2_order",
+      "name": "order index",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_2_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 87,
+      "defaultExpression": "87",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_2_metric",
+      "name": "Metric",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_2_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "heart",
+      "defaultExpression": "\"heart\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "watt",
+          "heart",
+          "cadence",
+          "speed",
+          "inclination",
+          "resistance",
+          "peloton_resistance"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_2_style",
+      "name": "Chart style",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_2_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "curve",
+      "defaultExpression": "\"curve\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "curve",
+          "full"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_3_enabled",
+      "name": "Chart 3",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_3_order",
+      "name": "order index",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_3_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 88,
+      "defaultExpression": "88",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_3_metric",
+      "name": "Metric",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_3_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "cadence",
+      "defaultExpression": "\"cadence\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "watt",
+          "heart",
+          "cadence",
+          "speed",
+          "inclination",
+          "resistance",
+          "peloton_resistance"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_3_style",
+      "name": "Chart style",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_3_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "curve",
+      "defaultExpression": "\"curve\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "curve",
+          "full"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_4_enabled",
+      "name": "Chart 4",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_4_order",
+      "name": "order index",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_4_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 89,
+      "defaultExpression": "89",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_4_metric",
+      "name": "Metric",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_4_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "speed",
+      "defaultExpression": "\"speed\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "watt",
+          "heart",
+          "cadence",
+          "speed",
+          "inclination",
+          "resistance",
+          "peloton_resistance"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_4_style",
+      "name": "Chart style",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "tile_chart_4_enabled",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "curve",
+      "defaultExpression": "\"curve\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "curve",
+          "full"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_minutes",
+      "name": "Minutes shown (all chart tiles)",
+      "description": "A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.",
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 5,
+      "defaultExpression": "5",
+      "options": {
+        "source": "inline",
+        "values": [
+          "3",
+          "5",
+          "10",
+          "20"
+        ]
+      },
+      "restartRequired": false
     }
   ],
   "legacyHierarchy": {

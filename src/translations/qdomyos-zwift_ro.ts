@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>acum</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -476,6 +487,10 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Elimină panoul: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>Grafic: %1</translation>
     </message>
 </context>
 <context>
@@ -10507,6 +10522,46 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Presetare viteză 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>Grafic 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>Grafic 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>Grafic 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>Grafic 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>Un grafic al ultimelor minute ale unui indicator. Puterea și pulsul sunt desenate în culorile zonelor lor, ținta antrenamentului cu o linie întreruptă.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>Indicator:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Stilul graficului:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minute afișate (toate graficele):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valoare și curbă</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Grafic pe toată dala</translation>
     </message>
 </context>
 <context>

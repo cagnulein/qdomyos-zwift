@@ -533,6 +533,24 @@ void DataObject::setLargeButtonColor(const QString &color) {
     m_largeButtonColor = color;
     emit largeButtonColorChanged(m_largeButtonColor);
 }
+void DataObject::setChart(const QString &metric, bool full, int minutes) {
+    if (m_chartMetric == metric && m_chartFull == full && m_chartMinutes == minutes)
+        return;
+    m_chartMetric = metric;
+    m_chartFull = full;
+    m_chartMinutes = minutes;
+    emit chartChanged();
+}
+void DataObject::mirror(DataObject *source) {
+    setName(source->name());
+    if (m_icon != source->icon()) {
+        m_icon = source->icon();
+        emit iconChanged(m_icon);
+    }
+    setValue(source->value());
+    setSecondLine(source->secondLine());
+    setValueFontColor(source->valueFontColor());
+}
 void DataObject::setLargeButtonLabel(const QString &label) {
     m_largeButtonLabel = label;
     emit largeButtonLabelChanged(m_largeButtonLabel);
@@ -745,6 +763,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     blackScreen = new DataObject(
         "", "", "", false, QStringLiteral("black_screen"), 48, labelFontSize, QStringLiteral("white"),
         QLatin1String(""), 0, true, QStringLiteral("BLACK SCREEN"), "#696969");
+    for (int i = 0; i < chartTilesCount; i++)
+        chartTiles[i] = new DataObject(QString(), QString(), QStringLiteral("0"), false,
+                                       QStringLiteral("chart_%1").arg(i + 1), 48, labelFontSize);
     pidHR = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                            QStringLiteral("0"), true, QStringLiteral("pid_hr"), 48, labelFontSize);
     extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
@@ -3854,6 +3875,89 @@ void homeform::setTileNames() {
         powerZonePresets[i].first->setLargeButtonLabel(
             zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
     }
+
+    updateChartTiles();
+}
+
+// The tile a metric of the chart tiles takes its name and value from
+DataObject *homeform::chartMetricTile(const QString &metric) {
+    if (metric == QLatin1String("heart"))
+        return heart;
+    if (metric == QLatin1String("cadence"))
+        return cadence;
+    if (metric == QLatin1String("speed"))
+        return speed;
+    if (metric == QLatin1String("inclination"))
+        return inclination;
+    if (metric == QLatin1String("resistance"))
+        return resistance;
+    if (metric == QLatin1String("peloton_resistance"))
+        return peloton_resistance;
+    return watt;
+}
+
+void homeform::updateChartTiles() {
+    const struct {
+        QString metric, defaultMetric, style, defaultStyle;
+    } keys[chartTilesCount] = {
+        {QZSettings::tile_chart_1_metric, QZSettings::default_tile_chart_1_metric, QZSettings::tile_chart_1_style,
+         QZSettings::default_tile_chart_1_style},
+        {QZSettings::tile_chart_2_metric, QZSettings::default_tile_chart_2_metric, QZSettings::tile_chart_2_style,
+         QZSettings::default_tile_chart_2_style},
+        {QZSettings::tile_chart_3_metric, QZSettings::default_tile_chart_3_metric, QZSettings::tile_chart_3_style,
+         QZSettings::default_tile_chart_3_style},
+        {QZSettings::tile_chart_4_metric, QZSettings::default_tile_chart_4_metric, QZSettings::tile_chart_4_style,
+         QZSettings::default_tile_chart_4_style},
+    };
+    QSettings settings;
+    const int minutes = settings.value(QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes).toInt();
+    for (int i = 0; i < chartTilesCount; i++) {
+        const QString metric = settings.value(keys[i].metric, keys[i].defaultMetric).toString();
+        chartTiles[i]->setChart(
+            metric, settings.value(keys[i].style, keys[i].defaultStyle).toString() == QLatin1String("full"), minutes);
+        chartTiles[i]->mirror(chartMetricTile(metric));
+        // the zone colour also with the colours of the Watt tile turned off: the curve is drawn in them
+        if (metric == QLatin1String("watt"))
+            chartTiles[i]->setValueFontColor(ftp->valueFontColor());
+    }
+}
+
+QVariantList homeform::chartZones(const QList<double> &limits, const QStringList &colors) {
+    QVariantList zones;
+    for (int i = 0; i < colors.size() && i <= limits.size(); i++)
+        zones.append(QVariantMap{{QStringLiteral("from"), i == 0 ? 0.0 : limits.at(i - 1)},
+                                 {QStringLiteral("color"), colors.at(i)}});
+    return zones;
+}
+
+// The limits and the colours of update(): the FTP Zone tile and the Heart tile
+QVariantList homeform::chartZones(const QString &metric) {
+    QSettings settings;
+    if (metric == QLatin1String("watt")) {
+        const double ftpSetting = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
+        if (ftpSetting <= 0)
+            return QVariantList();
+        QList<double> limits;
+        for (double percent : {56.0, 76.0, 91.0, 106.0, 121.0, 151.0})
+            limits.append(percent * ftpSetting / 100.0);
+        return chartZones(limits, {QStringLiteral("white"), QStringLiteral("limegreen"), QStringLiteral("gold"),
+                                   QStringLiteral("orange"), QStringLiteral("darkorange"), QStringLiteral("orangered"),
+                                   QStringLiteral("red")});
+    }
+    if (metric == QLatin1String("heart")) {
+        const double maxHeartRate = heartRateMax();
+        const double percents[] = {
+            settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble(),
+            settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble(),
+            settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble(),
+            settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble()};
+        QList<double> limits;
+        for (double percent : percents)
+            limits.append(percent * maxHeartRate / 100.0);
+        return chartZones(limits, {QStringLiteral("lightsteelblue"), QStringLiteral("green"), QStringLiteral("yellow"),
+                                   QStringLiteral("orange"), QStringLiteral("red")});
+    }
+    return QVariantList();
 }
 
 QString homeform::resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance) {
@@ -3921,7 +4025,8 @@ void homeform::updateFloatingMetrics() {
     QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
+        // not the chart tiles: only their value would be here, next to the one of the metric's own tile
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty() && tile->chartMetric().isEmpty())
             metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
@@ -3941,6 +4046,8 @@ void homeform::sortTiles() {
     QList<QObject *> list;
     if (!fillTiles(list, false))
         return;
+    // after the names a device gave its tiles (Stroke Rate of a rower)
+    updateChartTiles();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -3950,6 +4057,31 @@ void homeform::sortTiles() {
 void homeform::addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey) {
     list.append(tile);
     m_tileKeys.insert(tile, qMakePair(enabledKey, orderKey));
+}
+
+// The chart tiles of the place i: the same for every device type
+void homeform::addChartTiles(QList<QObject *> &list, int i, bool all) {
+    QSettings settings;
+    if ((all || settings.value(QZSettings::tile_chart_1_enabled, QZSettings::default_tile_chart_1_enabled).toBool()) &&
+        settings.value(QZSettings::tile_chart_1_order, QZSettings::default_tile_chart_1_order).toInt() == i) {
+        chartTiles[0]->setGridId(i);
+        addTile(list, chartTiles[0], QZSettings::tile_chart_1_enabled, QZSettings::tile_chart_1_order);
+    }
+    if ((all || settings.value(QZSettings::tile_chart_2_enabled, QZSettings::default_tile_chart_2_enabled).toBool()) &&
+        settings.value(QZSettings::tile_chart_2_order, QZSettings::default_tile_chart_2_order).toInt() == i) {
+        chartTiles[1]->setGridId(i);
+        addTile(list, chartTiles[1], QZSettings::tile_chart_2_enabled, QZSettings::tile_chart_2_order);
+    }
+    if ((all || settings.value(QZSettings::tile_chart_3_enabled, QZSettings::default_tile_chart_3_enabled).toBool()) &&
+        settings.value(QZSettings::tile_chart_3_order, QZSettings::default_tile_chart_3_order).toInt() == i) {
+        chartTiles[2]->setGridId(i);
+        addTile(list, chartTiles[2], QZSettings::tile_chart_3_enabled, QZSettings::tile_chart_3_order);
+    }
+    if ((all || settings.value(QZSettings::tile_chart_4_enabled, QZSettings::default_tile_chart_4_enabled).toBool()) &&
+        settings.value(QZSettings::tile_chart_4_order, QZSettings::default_tile_chart_4_order).toInt() == i) {
+        chartTiles[3]->setGridId(i);
+        addTile(list, chartTiles[3], QZSettings::tile_chart_4_enabled, QZSettings::tile_chart_4_order);
+    }
 }
 
 // Edit mode of the home page (modern look): the tiles of this device type that are off.
@@ -4019,6 +4151,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -4464,6 +4598,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -4905,6 +5041,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -5389,6 +5527,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -5761,6 +5901,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -6137,6 +6279,8 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
         for (int i = 0; i < 100; i++) {
+            addChartTiles(list, i, all);
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -10157,6 +10301,8 @@ void homeform::update() {
                         trainProgramTotalDistance->setText("N/A");
                 }
         */
+
+        updateChartTiles();
 
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
         if (iosFloatingMetrics::running())

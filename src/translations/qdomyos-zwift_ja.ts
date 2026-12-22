@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -492,6 +503,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>タイルを削除: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>グラフ: %1</translation>
     </message>
 </context>
 <context>
@@ -10675,6 +10690,46 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Preset Speed 10</source>
         <translation>プリセット速度 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>グラフ 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>グラフ 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>グラフ 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>グラフ 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>1 つの指標の直近数分間のグラフです。パワーと心拍数はゾーンの色で、ワークアウトの目標は破線で表示されます。</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>指標:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>グラフの形式:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>表示する分数 (すべてのグラフ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>値と曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>タイル全体のグラフ</translation>
     </message>
 </context>
 <context>

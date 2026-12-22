@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分鐘</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -476,6 +487,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>移除資訊磚：%1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>圖表：%1</translation>
     </message>
 </context>
 <context>
@@ -10507,6 +10522,46 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Preset Speed 10</source>
         <translation>預設速度 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>圖表 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>圖表 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>圖表 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>圖表 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>顯示一項指標最近幾分鐘的圖表。功率和心率以各自區間的顏色繪製，訓練目標以虛線表示。</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>指標：</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>圖表樣式：</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>顯示的分鐘數（所有圖表）：</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>數值和曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>整個磚塊的圖表</translation>
     </message>
 </context>
 <context>

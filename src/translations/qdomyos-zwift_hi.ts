@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 मिनट</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>अभी</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -473,6 +484,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>टाइल हटाएँ: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>चार्ट: %1</translation>
     </message>
 </context>
 <context>
@@ -10433,6 +10448,46 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>चार्ट 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>चार्ट 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>चार्ट 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>चार्ट 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>एक मीट्रिक के पिछले कुछ मिनटों का चार्ट। पावर और हृदय गति अपने ज़ोन के रंगों में, वर्कआउट का लक्ष्य धराशायी रेखा से दिखता है।</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>मीट्रिक:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>चार्ट की शैली:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>दिखाए गए मिनट (सभी चार्ट):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>मान और वक्र</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>पूरी टाइल का चार्ट</translation>
     </message>
 </context>
 <context>

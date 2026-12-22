@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 דק׳</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>עכשיו</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -473,6 +484,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>הסר אריח: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>תרשים: %1</translation>
     </message>
 </context>
 <context>
@@ -10433,6 +10448,46 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>תרשים 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>תרשים 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>תרשים 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>תרשים 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>תרשים של הדקות האחרונות של מדד אחד. ההספק והדופק מצוירים בצבעי האזורים שלהם, יעד האימון בקו מקווקו.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>מדד:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>סגנון התרשים:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>דקות מוצגות (כל התרשימים):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>ערך ועקומה</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>תרשים על כל האריח</translation>
     </message>
 </context>
 <context>

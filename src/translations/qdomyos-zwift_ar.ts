@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 دقيقة</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>الآن</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -473,6 +484,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>إزالة مربع: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>مخطط: %1</translation>
     </message>
 </context>
 <context>
@@ -10433,6 +10448,46 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>مخطط 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>مخطط 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>مخطط 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>مخطط 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>مخطط لآخر الدقائق لمقياس واحد. تُرسم القدرة ونبض القلب بألوان مناطقهما، وهدف التمرين بخط متقطع.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>المقياس:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>نمط المخطط:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>الدقائق المعروضة (كل المخططات):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>القيمة والمنحنى</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>مخطط بحجم المربع</translation>
     </message>
 </context>
 <context>

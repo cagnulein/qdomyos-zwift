@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 phút</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>hiện tại</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -476,6 +487,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Xóa ô: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>Biểu đồ: %1</translation>
     </message>
 </context>
 <context>
@@ -10507,6 +10522,46 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Tốc độ thiết lập sẵn 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>Biểu đồ 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>Biểu đồ 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>Biểu đồ 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>Biểu đồ 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>Biểu đồ những phút gần nhất của một chỉ số. Công suất và nhịp tim được vẽ bằng màu của các vùng, mục tiêu buổi tập bằng đường nét đứt.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>Chỉ số:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kiểu biểu đồ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Số phút hiển thị (mọi biểu đồ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Giá trị và đường cong</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Biểu đồ toàn ô</translation>
     </message>
 </context>
 <context>

@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 хв</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>зараз</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -492,6 +503,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Прибрати плитку: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>Графік: %1</translation>
     </message>
 </context>
 <context>
@@ -10607,6 +10622,46 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>Пресет швидкості 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>Графік 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>Графік 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>Графік 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>Графік 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>Графік одного показника за останні хвилини. Потужність і пульс малюються кольорами своїх зон, ціль тренування – пунктиром.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>Показник:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Вигляд графіка:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Показувати хвилин (усі графіки):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Число і крива</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Графік на всю плитку</translation>
     </message>
 </context>
 <context>

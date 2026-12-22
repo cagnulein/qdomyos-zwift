@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nyt</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -476,6 +487,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Poista ruutu: %1</translation>
+    </message>
+    <message>
+        <source>Chart: %1</source>
+        <translation>Kaavio: %1</translation>
     </message>
 </context>
 <context>
@@ -10507,6 +10522,46 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Esiasetettu nopeus 10</translation>
+    </message>
+    <message>
+        <source>Chart 1</source>
+        <translation>Kaavio 1</translation>
+    </message>
+    <message>
+        <source>Chart 2</source>
+        <translation>Kaavio 2</translation>
+    </message>
+    <message>
+        <source>Chart 3</source>
+        <translation>Kaavio 3</translation>
+    </message>
+    <message>
+        <source>Chart 4</source>
+        <translation>Kaavio 4</translation>
+    </message>
+    <message>
+        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
+        <translation>Yhden mittarin viimeiset minuutit kaaviona. Teho ja syke piirretään alueidensa väreillä, harjoituksen tavoite katkoviivalla.</translation>
+    </message>
+    <message>
+        <source>Metric:</source>
+        <translation>Mittari:</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kaavion tyyli:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Näytettävät minuutit (kaikki kaaviot):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Arvo ja käyrä</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Koko ruudun kaavio</translation>
     </message>
 </context>
 <context>

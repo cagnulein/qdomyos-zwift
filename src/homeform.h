@@ -72,6 +72,11 @@ class DataObject : public QObject {
     Q_PROPERTY(QString plusName READ plusName NOTIFY plusNameChanged)
     Q_PROPERTY(QString minusName READ minusName NOTIFY minusNameChanged)
     Q_PROPERTY(QString identificator READ identificator NOTIFY identificatorChanged)
+    // A chart tile: the metric of its curve for homeform::metricHistory(), empty on every other tile
+    Q_PROPERTY(QString chartMetric READ chartMetric NOTIFY chartChanged)
+    // the chart over the whole tile, not a curve under the value
+    Q_PROPERTY(bool chartFull READ chartFull NOTIFY chartChanged)
+    Q_PROPERTY(int chartMinutes READ chartMinutes NOTIFY chartChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -90,6 +95,9 @@ class DataObject : public QObject {
     void setGridId(int id);
     void setLargeButtonColor(const QString &color);
     void setLargeButtonLabel(const QString &label);
+    void setChart(const QString &metric, bool full, int minutes);
+    // A chart tile shows the name, the icon and the value of the tile of its metric
+    void mirror(DataObject *source);
     QString name() { return m_name; }
     QString icon() { return m_icon; }
     QString value() { return m_value; }
@@ -106,6 +114,9 @@ class DataObject : public QObject {
     bool largeButton() { return m_largeButton; }
     QString largeButtonLabel() { return m_largeButtonLabel; }
     QString largeButtonColor() { return m_largeButtonColor; }
+    QString chartMetric() { return m_chartMetric; }
+    bool chartFull() { return m_chartFull; }
+    int chartMinutes() { return m_chartMinutes; }
 
     QString m_id;
     QString m_name;
@@ -121,6 +132,9 @@ class DataObject : public QObject {
     bool m_largeButton = false;
     QString m_largeButtonLabel = QLatin1String("");
     QString m_largeButtonColor = QZSettings::default_tile_preset_resistance_1_color;
+    QString m_chartMetric;
+    bool m_chartFull = false;
+    int m_chartMinutes = QZSettings::default_tile_chart_minutes;
 
   signals:
     void valueChanged(QString value);
@@ -139,6 +153,7 @@ class DataObject : public QObject {
     void largeButtonChanged(bool value);
     void largeButtonLabelChanged(QString value);
     void largeButtonColorChanged(QString value);
+    void chartChanged();
 };
 
 class homeform : public QObject {
@@ -960,6 +975,10 @@ public:
     // The last `seconds` values of a metric of the current workout for a chart, one per second, oldest first,
     // speed in the unit shown (names: SessionLine::history). workoutHistoryChanged() says when to ask again
     Q_INVOKABLE QList<double> metricHistory(const QString &metric, int seconds) const;
+    // The zones of a metric for its chart, the lowest first: {from, color} with the lower limit of the zone and
+    // the colour of its tile. Empty for a metric without zones
+    Q_INVOKABLE QVariantList chartZones(const QString &metric);
+    static QVariantList chartZones(const QList<double> &limits, const QStringList &colors);
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
@@ -1335,12 +1354,17 @@ public:
     DataObject *powerAvg;
     DataObject *hrv;
     DataObject *blackScreen;
+    static const int chartTilesCount = 4;
+    DataObject *chartTiles[chartTilesCount];
 
   private:
     static homeform *m_singleton;
     // the wheel circumference question was shown in this session (it stays pending until answered)
     bool m_wahooWheelQuestionShown = false;
     void setTileNames();
+    DataObject *chartMetricTile(const QString &metric);
+    void updateChartTiles();
+    void addChartTiles(QList<QObject *> &list, int i, bool all);
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
