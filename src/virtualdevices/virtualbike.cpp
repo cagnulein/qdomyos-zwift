@@ -817,7 +817,7 @@ void virtualbike::attachDirconManager(DirconManager *manager) {
             SLOT(dirconFtmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)));
     connect(dirconManager, SIGNAL(ftmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)), this,
             SIGNAL(ftmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)));
-    connect(dirconManager, &DirconManager::clientDisconnected, this, &virtualbike::appClientDisconnected);
+    connect(dirconManager, &DirconManager::clientDisconnected, this, &virtualbike::dirconClientDisconnected);
 }
 
 DirconManager *virtualbike::detachDirconManager() {
@@ -1098,6 +1098,35 @@ void virtualbike::handleTacxCustomWrite(const QByteArray &newValue) {
     qDebug() << "Unhandled Tacx ANT custom opcode" << Qt::hex << messageId << page << newValue.toHex(' ');
 }
 
+int virtualbike::receiveBleFtmsFrame(const QLowEnergyCharacteristic &characteristic, const QByteArray &frame,
+                                    QByteArray &reply, bool forward) {
+    if (forward) {
+        lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
+        emit ftmsCharacteristicChanged(characteristic, frame);
+    }
+    return writeP2AD9->writeProcess(0x2AD9, frame, reply);
+}
+
+QByteArray virtualbike::decodeBleZwiftLoad(const QByteArray &receivedData) {
+    if (receivedData.startsWith(QByteArray::fromHex("0422"))) {
+        qint32 slopeValue = 0;
+        if (!CharacteristicWriteProcessor0003::decodeSInt(receivedData.mid(1), slopeValue))
+            return {};
+        QByteArray slope(2, 0);
+        slope[0] = quint8(qint16(slopeValue) & 0xFF);
+        slope[1] = quint8((qint16(slopeValue) >> 8) & 0xFF);
+        return QByteArray::fromHex("116901") + slope + QByteArray::fromHex("3228");
+    }
+    if (receivedData.startsWith(QByteArray::fromHex("0418"))) {
+        const auto powerValue = decodeVarint(receivedData, 2).value;
+        QByteArray power(2, 0);
+        power[0] = quint8(qint16(powerValue) & 0xFF);
+        power[1] = quint8((qint16(powerValue) >> 8) & 0xFF);
+        return QByteArray::fromHex("05") + power;
+    }
+    return {};
+}
+
 void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QByteArray reply;
     QSettings settings;
@@ -1120,11 +1149,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
     switch (characteristic.uuid().toUInt16()) {
 
     case 0x2AD9: // Fitness Machine Control Point
-        if (!echelon && !ifit) {
-            lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
-            emit ftmsCharacteristicChanged(characteristic, newValue);
-        }
-        if (writeP2AD9->writeProcess(0x2AD9, newValue, reply) == CP_OK) {
+        if (receiveBleFtmsFrame(characteristic, newValue, reply, !echelon && !ifit) == CP_OK) {
 
             QLowEnergyCharacteristic characteristic =
                 serviceFIT->characteristic((QBluetoothUuid::CharacteristicType)0x2AD9);
@@ -1504,13 +1529,9 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         else if (receivedData.startsWith(expectedHexArray5)) {
             qDebug() << "Zwift Play Ask 5";
 
-            qint32 slopeValue = 0;
-            if (!CharacteristicWriteProcessor0003::decodeSInt(receivedData.mid(1), slopeValue))
-                return; // Ignore invalid slope; do not apply a bogus zero grade.
-            double slopefloat = slopeValue;
-            QByteArray slope(2, 0);
-            slope[0] = quint8(qint16(slopefloat) & 0xFF);
-            slope[1] = quint8((qint16(slopefloat) >> 8) & 0x00FF);
+            const QByteArray frame = decodeBleZwiftLoad(receivedData);
+            if (frame.isEmpty())
+                return;
 
             QBluetoothUuid targetUuid = QBluetoothUuid(quint16(0x2ad9));
             QLowEnergyCharacteristic targetCharacteristic;
@@ -1523,7 +1544,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             }
 
             if (targetCharacteristic.isValid()) {
-                characteristicChanged(targetCharacteristic, QByteArray::fromHex("116901") + slope + QByteArray::fromHex("3228"));
+                characteristicChanged(targetCharacteristic, frame);
 
                 QByteArray response = CharacteristicWriteProcessor0003::encodeHubRidingData(Bike->wattsMetricforUI(), Bike->currentCadence().value(), 0,
                                                                       Bike->wattsMetricforUI(),
@@ -1562,10 +1583,9 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         else if (receivedData.startsWith(expectedHexArray8)) {
             qDebug() << "Zwift Play Ask 8";
 
-            QByteArray power(2, 0);
-            VarintResult Power = decodeVarint(receivedData, 2);
-            power[0] = quint8(qint16(Power.value) & 0xFF);
-            power[1] = quint8((qint16(Power.value) >> 8) & 0x00FF);
+            const QByteArray frame = decodeBleZwiftLoad(receivedData);
+            if (frame.isEmpty())
+                return;
 
             QBluetoothUuid targetUuid = QBluetoothUuid(quint16(0x2ad9));
             QLowEnergyCharacteristic targetCharacteristic;
@@ -1578,7 +1598,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             }
 
             if (targetCharacteristic.isValid()) {
-                characteristicChanged(targetCharacteristic, QByteArray::fromHex("05") + power);
+                characteristicChanged(targetCharacteristic, frame);
 
                 QByteArray response = CharacteristicWriteProcessor0003::encodeHubRidingData(Bike->wattsMetricforUI(), Bike->currentCadence().value(), 0,
                                                                       Bike->wattsMetricforUI(),
@@ -1817,9 +1837,15 @@ void virtualbike::writeCharacteristic(QLowEnergyService *service, const QLowEner
 }
 
 void virtualbike::appClientDisconnected() {
-    if (Bike->deviceType() == BIKE) {
+    if (!lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
-    }
+    lastFTMSFrameReceived = 0;
+}
+
+void virtualbike::dirconClientDisconnected() {
+    if (!lastFTMSFrameReceived && Bike->deviceType() == BIKE)
+        ((bike *)Bike)->forgetAppCommand();
+    lastDirconFTMSFrameReceived = 0;
 }
 
 void virtualbike::reconnect() {
@@ -1968,6 +1994,24 @@ bool virtualbike::garminPowerMeter() const {
 #endif
 }
 
+void virtualbike::receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode) {
+    if (frame.isEmpty())
+        return;
+    QSettings settings;
+    const auto opcode = static_cast<quint8>(frame.at(0));
+    if (opcode == FTMS_SET_TARGET_POWER) {
+        ergMode = true;
+        settings.setValue(QZSettings::zwift_erg, true);
+    } else if (opcode == FTMS_SET_TARGET_INCLINATION || opcode == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+               opcode == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
+        ergMode = false;
+        settings.setValue(QZSettings::zwift_erg, false);
+    }
+    lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
+    qDebug() << "FTMS rcv << " << frame.toHex(' ');
+    emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), frame);
+}
+
 void virtualbike::bikeProvider() {
 
     QSettings settings;
@@ -2011,22 +2055,8 @@ void virtualbike::bikeProvider() {
 
             uint8_t ftms_message[255];
             int ret = h->virtualbike_getLastFTMSMessage(ftms_message);
-            if (ret > 0) {
-                QSettings settings;
-                if (ftms_message[0] == FTMS_SET_TARGET_POWER) {
-                    settings.setValue(QZSettings::zwift_erg, true);
-                    erg_mode = true;
-                } else if (ftms_message[0] == FTMS_SET_TARGET_INCLINATION ||
-                           ftms_message[0] == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
-                           ftms_message[0] == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
-                    settings.setValue(QZSettings::zwift_erg, false);
-                    erg_mode = false;
-                }
-                lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
-                qDebug() << "FTMS rcv << " << QByteArray::fromRawData((char *)ftms_message, ret).toHex(' ');
-                emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(),
-                                               QByteArray::fromRawData((char *)ftms_message, ret));
-            }
+            if (ret > 0)
+                receiveIosFtmsFrame(QByteArray::fromRawData(reinterpret_cast<const char *>(ftms_message), ret), erg_mode);
             qDebug() << "last FTMS rcv" << lastFTMSFrameReceived;
             if (lastFTMSFrameReceived > 0 && Bike->deviceType() == BIKE &&
                 ((bike *)Bike)->targetPowerReleaseSupported()) {

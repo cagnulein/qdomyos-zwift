@@ -1374,6 +1374,7 @@ void trainprogram::end() {
         restart();
     } else {
         started = false;
+        emit programFinished();
         if (settings
                 .value(QZSettings::trainprogram_stop_at_end, QZSettings::default_trainprogram_stop_at_end)
                 .toBool())

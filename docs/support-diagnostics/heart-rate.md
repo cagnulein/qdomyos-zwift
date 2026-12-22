@@ -16,6 +16,7 @@
 - If QZ is expected to connect directly to the sensor, confirm that the sensor is advertising and is not already occupied by another device or app.
 - Provide screenshots of the relevant QZ Heart Rate Options.
 - Enable QZ Debug Log, reproduce a short session while wearing/using the intended HR source, then provide the generated log and say what HR value/source you expected QZ to use.
+- If machine grip HR is visible in decoded telemetry but a user reports zero HR, establish whether the zero is in the QZ Heart Rate tile or only in the receiving app. Inspect the complete log across grip acquisition and release, and compare the other metrics rather than interpreting an unrelated relay message as a telemetry freeze. A decoded HR value alone does not establish which source won selection or what was transmitted.
 
 ### Why it matters
 
@@ -30,11 +31,11 @@
 
 - Phone model, Android version, watch model, Wear OS version, and QZ versions on both devices.
 - Confirm the phone and watch are paired and connected, and whether the QZ watch app displays a changing heart-rate value during a started session.
-- State whether the phone QZ app receives any heart-rate value while the watch session is running, and whether other machine metrics continue updating.
+- State whether the phone QZ app receives any heart-rate value while the watch session is running, and whether other machine metrics continue updating. If the watch never starts measuring, report whether the QZ watch app was already running (including in the background) and whether **Wear OS Watch Heart Rate Sleeps Between Workouts** is enabled. Distinguish opening QZ on the phone from explicitly starting a workout.
 
 ### If still unclear
 
-- Restart both devices and repeat a short test, noting whether the watch session starts and remains active.
+- Restart both devices and repeat a short test, noting whether the watch session starts and remains active. With sleep-between-workouts enabled, compare phone app launch, workout Start, and Stop while the QZ watch app is already running. If HR does not start, open the watch app manually and repeat with the same phone settings; record whether the phone sends wake/sleep requests and whether the watch responds.
 - Provide a short QZ debug log from the phone, the approximate test time, and screenshots showing the watch reading and phone's missing value.
 - State whether the behavior began after an Android, Wear OS, or QZ update; test a newer build only if support requests it.
 
@@ -42,7 +43,7 @@
 
 - A live reading on the watch proves local measurement, not delivery to the phone.
 - Distinguishing watch-session startup, watch-to-phone connectivity, and phone-side reception helps isolate the failed stage without confusing it with the bike connection.
-- Exact OS and QZ versions are important when the watch and phone communication path changes between platform releases.
+- Exact OS and QZ versions are important when the watch and phone communication path changes between platform releases. In a reviewed Wear OS test, automatic heart-rate monitoring did not start when the watch app was no longer running, whereas an active watch app supplied HR during workouts. A phone-side wake request alone does not establish that the watch app was launched or that measurement started.
 
 ## Apple Watch shows heart rate but the iPhone app does not
 
@@ -139,9 +140,52 @@
 - If using direct Bluetooth broadcasting, verify that the specific watch model supports **Bluetooth** HR broadcast (not only ANT+) and check for its advertised name with a Bluetooth scanner before requesting QZ logs.
 - If using QZ Garmin Companion, confirm the companion app is open on the watch, QZ's companion option is enabled, and **Heart Rate Belt Name** is disabled; note whether opening the watch app alone changes the phone's HR tile. Report whether Garmin Connect on the phone recognizes the watch.
 - If HR still stays at zero, send screenshots of the relevant QZ settings and a short QZ debug log covering watch-app startup and a live HR reading. Include the build source if a beta was recently installed.
+- If the same Garmin Companion watch sends HR to one phone but not another, confirm the watch is currently connected in Garmin Connect on the intended phone, not merely listed. Temporarily disconnect the competing phone's Bluetooth without deleting saved pairings, then compare the affected QZ profile's Companion and HR-source settings. Capture the phone log while opening the watch app only if the problem persists; a working strap-to-watch path does not prove delivery to both phones.
+- On Android, if Garmin Companion is connected and the log shows incoming Garmin messages for the registered watch but no QZ application-message callback, record the SDK version, phone/OS and actual callback count. For support-provided diagnostic builds, compare the native watch object registration and the legacy device-ID compatibility path with the same watch and profile. Preserve a previously working phone as a comparison if available; do not infer a delivery fix from SDK version alone.
 
 ### Why it matters
 
 - **ANT+ broadcasting is not Bluetooth advertising.** A Garmin watch can show HR locally while remaining absent from QZ's Bluetooth belt list. A confirmed vívoactive 4 case used the companion path rather than direct Bluetooth HR broadcasting.
 - The watch app, QZ's selected input path, and machine-provided HR can conflict independently. One confirmed test began showing HR when the companion was opened, but a concurrent QZ beta update means the precise cause was not isolated.
 - See the [heart-rate FAQ](../faq/heart-rate.md) for setup guidance; this entry is about selecting the evidence needed to identify the correct input path.
+- A reviewed Forerunner 935/Android test received Garmin messages but delivered no callbacks to QZ. The diagnostic log showed successful callbacks after using the native watch object rather than the older device-ID conversion; the user confirmed live HR again in a subsequent cleaned-up test build. Compatibility of the retained legacy path on the other phone was not retested in that report.
+
+## The HR sensor is discovered, but there is no active fitness machine
+
+### Provide first
+
+- Ask whether the intended activity is on a supported indoor machine or an outdoor/standalone session with only a heart-rate strap or watch. Identify the equipment, if any.
+- Report whether QZ shows a workout dashboard and whether any machine metrics update, or whether QZ only lists the HR sensor in its settings.
+- Identify the HR source and selected **Heart Rate Belt Name**. If available, compare whether the same sensor supplies live HR in QZ when an indoor machine is connected.
+
+### If still unclear
+
+- For a session without a physical trainer, report whether **Fake Bike** is enabled. If support requests a comparison, close other fitness apps, enable that mode, restart QZ and check whether the dashboard starts and the Heart tile updates; restore the original setting before returning to the physical trainer. Do not interpret simulated bike metrics as actual outdoor measurements.
+- If a dashboard is active but HR is still missing, follow the selected-strap discovery checks above before collecting a debug log.
+
+### Why it matters
+
+- A discovered HR accessory is not itself proof that QZ has created a workout device. In a reviewed case the same strap worked with an indoor bike but not when used alone outdoors. Clarifying the intended activity would have avoided repeated sensor discovery tests.
+- QZ has a simulated bike mode for use without a physical machine. The outdoor comparison was suggested but not confirmed; it distinguishes missing session initialization from an HR data problem.
+
+## Heart rate intermittently drops to zero during an otherwise working workout
+
+### Provide first
+
+- Report the intended HR source and the actual **Heart Rate Belt Name** and **Disable HRM from the machinery** settings, including whether the machine also displays HR.
+- Identify where the zeros appear (QZ, machine console, or receiving app), their approximate frequency and duration, and whether speed, cadence or power keep updating.
+- State whether the drops coincide with a particular action, such as treadmill speed changes, or occur during steady exercise too.
+
+### If still unclear
+
+- With the same equipment and workout conditions, compare a short session with the intended external belt explicitly selected against the previous configuration. Record whether the zeros recur; change only the source selection.
+- If the issue persists, provide a short debug log or workout chart with approximate dropout and control-action timestamps. For a watch broadcasting HR, note whether its own activity or broadcast mode changes near the last notification. Compare a few minutes of manually enabled HR broadcasting before beginning the machine workout, then during the workout. Distinguish loss of HR notifications without a disconnect event from an explicit BLE link loss.
+- If iPhone HR freezes only while locked, distinguish stale nonzero readings from zero readings and compare QZ's HR tile/log, receiving-app HR, and other live machine metrics. For supported AirPods and iOS builds, verify **Native iOS Workout Session (Experimental)** is actually enabled (off by default), separately from iOS Background Keep Alive. Follow the [iOS FAQ](../faq/ios.md) for permissions and activation. Compare short foreground and locked-screen intervals without a second HR relay app, then restore audio playback if relevant; record whether changing HR continues in the receiver.
+
+### Why it matters
+
+- In a confirmed intermittent-dropout case, explicitly selecting the external belt stopped the zeros. That observation does not establish that speed commands caused the dropouts.
+- In a reviewed rower session, the watch initially supplied HR notifications and then stopped sending them without an explicit disconnect, while rower telemetry continued. A follow-up short test in which the user kept the watch in its HR broadcast mode and let its display turn off automatically recorded valid HR throughout. Previously the user had returned to the watch face manually. This is a useful controlled comparison, not proof of long-session reliability or a general display-related defect. A watch display or a remembered connection alone does not establish continued BLE delivery.
+- Continuous non-HR telemetry helps separate an HR-source issue from a loss of the primary machine connection. See the [heart-rate FAQ](../faq/heart-rate.md) for the confirmed setting guidance.
+- A reviewed AirPods cycling test held the same HR samples during two screen locks while bike data continued. The experimental native session was not active. After enabling it and restarting, the user confirmed changing HR reached MyWhoosh in a longer ride, including with Spotify playing and the screen locked. This confirms the tested configuration, not every HR source or sport.
+
