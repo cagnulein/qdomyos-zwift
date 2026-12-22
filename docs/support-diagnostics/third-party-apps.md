@@ -273,7 +273,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - For Click v2, identify whether the initial pairing/unlock was performed in the **full Zwift app** or only in Zwift Companion, and whether the problem occurs immediately or after about a minute. Refer to the [Zwift/Click FAQ](../faq/zwift.md) for the known handshake procedure; do not repeat the full procedure in intake requests.
 - Repeat a short controlled test with only the intended controller owner connected. Note the LED state and QZ tile values before and after two deliberate presses.
 - If button input still does not reach QZ, provide a debug log from startup through those presses, with approximate timestamps. If QZ changes the gear number but trainer resistance does not follow, continue with the existing **Virtual gear numbers update but trainer resistance does not follow** guide above.
-- If deliberate on-screen shifts work but physical presses are present in the debug log without local gear changes, check **OpenBikeControl** and **Override Local Gear Changes** (translated labels vary), then whether a client is connected. For an intended QZ-only test, disable both OpenBikeControl and its local override, leave Click enabled and Get Gears from Zwift disabled, restart and compare deliberate up/down presses. Do not use this as the configuration for MyWhoosh-owned virtual gearing.
+- If deliberate on-screen shifts work but physical presses are present in the debug log without local gear changes, check **OpenBikeControl** and **Override Local Gear Changes** (translated labels vary), then whether a client is connected. For an intended QZ-only test, use the local-gear configuration in the [MyWhoosh/Click FAQ](../faq/mywhoosh.md#zwift-click--click-v2-is-connected-to-qz-but-it-does-not-change-gears-in-mywhoosh-what-should-i-check), then compare deliberate up/down presses with the client disconnected. Do not use that configuration for MyWhoosh-owned virtual gearing.
 
 ### Why it matters
 
@@ -334,7 +334,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - QZ implements automatic virtual shifting using cadence thresholds and delays. Cadence persistently below the downshift threshold can cause repeated automatic downshift attempts even when manual controls work.
 - In a confirmed case, cadence around **30–37 RPM** was below the configured **65 RPM / 2-second** downshift rule, explaining repeated returns to gear 1 and controller vibration. The diagnostic distinction is automatic shifting versus lost controller input; the [bike troubleshooting FAQ](../faq/bike-troubleshooting.md) covers the corresponding configuration.
-- A Domyos EB 520 B/MyWhoosh owner initially attributed lack of remote resistance response to locked firmware, then explicitly confirmed smooth resistance changes after disabling Automatic Virtual Shifting. This is a useful configuration check even when a rider describes the symptom as no resistance control; it does not establish the underlying firmware or internal gear behavior without the log.
+- The [bike troubleshooting FAQ](../faq/bike-troubleshooting.md) documents a Domyos EB 520 B report of restored physical resistance after disabling automatic shifting. The subsequent same-phone MyWhoosh pairing was unsuccessful. In intake, distinguish restored local physical control from actual remote terrain control and from a firmware restriction; the initial report alone did not establish the latter.
 
 ## Runna reports a treadmill incompatibility warning despite speed control working
 
