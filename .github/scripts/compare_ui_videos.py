@@ -65,24 +65,40 @@ def match_checkpoints(checkpoints, frames, shots):
     validate_checkpoints(checkpoints)
     if not frames or len(checkpoints) != len(shots):
         raise ValueError("Missing native frames or screenshots")
+    # A dialog can appear twice (Cancel then Confirm). A slightly better
+    # pixel match at the second occurrence must not hide an intervening
+    # dashboard checkpoint. Find the latest feasible frame for each
+    # checkpoint backwards, retaining the original absolute error bound.
+    # This guarantees a chronological continuation before applying the
+    # original visual-score/host-time preference within that window.
+    score_maps = []
+    for shot in shots:
+        scores = {frame: mean_pixel_error(frame, shot) for frame in dict.fromkeys(frames)}
+        score_maps.append(scores)
+    latest = [0] * len(checkpoints)
+    bound = len(frames) - 1
+    for i in range(len(checkpoints) - 1, -1, -1):
+        scores = score_maps[i]
+        index = next((j for j in range(bound, -1, -1)
+                      if scores[frames[j]] <= MAX_MATCH_ERROR), None)
+        if index is None:
+            best = min(scores[frame] for frame in frames[:bound + 1])
+            raise ValueError(f"Checkpoint {checkpoints[i]['name']} not found in chronological recording (pixel error {best:.2f})")
+        latest[i] = bound = index
+
     matches = []
     previous = 0
-    for point, shot in zip(checkpoints, shots):
-        scores = {}
-        for frame in frames[previous:]:
-            if frame not in scores:
-                scores[frame] = mean_pixel_error(frame, shot)
-        best = min(scores.values())
-        if best > MAX_MATCH_ERROR:
-            raise ValueError(f"Checkpoint {point['name']} not found in recording (pixel error {best:.2f})")
+    for point, scores, last in zip(checkpoints, score_maps, latest):
+        best = min(scores[frame] for frame in frames[previous:last + 1])
         # Prefer an actual matching frame near the approximate host time.
         target = point["seconds"] * FPS
         limit = min(MAX_MATCH_ERROR, best + 0.25)
-        index = min((i for i in range(previous, len(frames)) if scores[frames[i]] <= limit),
+        index = min((i for i in range(previous, last + 1) if scores[frames[i]] <= limit),
                     key=lambda i: (abs(i - target), i))
         # Diagnostics only: exclude the contiguous matching moment around
         # the selected frame, so adjacent duplicate frames are not reported
-        # as competing moments. Never change selection or acceptance.
+        # as competing moments. The alternate may lie beyond the feasible
+        # window; it is a visual diagnostic only, never a selection candidate.
         span_start = span_end = index
         while span_start > previous and scores[frames[span_start-1]] <= limit:
             span_start -= 1
@@ -100,6 +116,7 @@ def match_checkpoints(checkpoints, frames, shots):
                            "within_match_tolerance": error <= limit}
         matches.append({"name": point["name"], "frame": index,
                         "host_seconds": point["seconds"], "video_seconds": index / FPS,
+                        "latest_feasible_frame": last,
                         "pixel_error": round(scores[frames[index]], 4),
                         "matching_span": {"first_frame": span_start, "last_frame": span_end},
                         "alternate_match": alternative})
