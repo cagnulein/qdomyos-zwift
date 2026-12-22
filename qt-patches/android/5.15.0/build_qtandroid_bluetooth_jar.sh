@@ -2,12 +2,23 @@
 # Build the QZ Bluetooth JAR from the Qt bundle and the ordered source patches.
 set -euo pipefail
 
+patch_dir=$(cd "$(dirname "$0")" && pwd)
+
+# The variant workflows install the checked-in JAR before calling this script
+# with the same input and output path. Verify that installed copy in place.
+if [ "$#" -eq 3 ] && [ "$1" = "$3" ]; then
+    test -r "$2"
+    (cd "$patch_dir/jar" && sha256sum --check ../QtAndroidBluetooth.sha256)
+    cmp "$patch_dir/jar/QtAndroidBluetooth.jar" "$1"
+    echo "Installed Qt Bluetooth JAR matches the committed JAR"
+    exit 0
+fi
+
 if [ "$#" -lt 4 ] || [ "$#" -gt 5 ] || { [ "$#" -eq 5 ] && [ "$5" != "--verify" ]; }; then
     echo "Usage: $0 <base QtAndroidBluetooth.jar> <android.jar> <Qt Connectivity source tar.gz> <output.jar> [--verify]" >&2
     exit 1
 fi
 
-patch_dir=$(cd "$(dirname "$0")" && pwd)
 base_jar=$1
 android_jar=$2
 source_archive=$3
