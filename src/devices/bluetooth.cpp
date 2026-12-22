@@ -1,5 +1,6 @@
 #include "bluetooth.h"
 #include "deviceregistry.h"
+#include "devices/dyacomodels.h"
 #include "homeform.h"
 #include <QOperatingSystemVersion>
 #include "mywhooshlink.h"
@@ -1910,6 +1911,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().startsWith(QStringLiteral("JFEPANDES7.1 "), Qt::CaseInsensitive) || // Horizon Andes 7.1
                         (b.name().toUpper().startsWith(QStringLiteral("E35")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("E25")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
+                        isDyacoModelName(b.name(), dyacoFtmsEllipticals()) || // Dyaco (Sole/Spirit/Xterra) FTMS ellipticals
                         (b.name().startsWith(QStringLiteral("FS-")) && !fitshow_rower &&
                          (iconsole_elliptical || settings.value(QZSettings::gymstick_gx6_0_elliptical,
                                                                QZSettings::default_gymstick_gx6_0_elliptical).toBool())) ||
@@ -2533,6 +2535,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("S77")) && !sole_inclination) ||       // FMTS
                         (b.name().toUpper().startsWith(QStringLiteral("F89")) && !sole_inclination) ||       // FMTS
                         (b.name().toUpper().startsWith(QStringLiteral("F80")) && !sole_inclination) ||       // FMTS
+                        isDyacoModelName(b.name(), dyacoFtmsTreadmills()) || // Dyaco (Sole/Spirit/Xterra) FTMS treadmills
                         (b.name().toUpper().startsWith(QStringLiteral("ANPLUS-"))) ||                        // FTMS
 						(b.name().toUpper().startsWith(QStringLiteral("RUN BT-"))) ||                        // FTMS
                         (b.name().toUpper().startsWith(QStringLiteral("X-T"))) ||                            // FTMS (X-T421)
@@ -2891,6 +2894,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                           !ftms_bike.contains(QZSettings::default_ftms_bike))) ||
                         (b.name().toUpper().startsWith("ZUMO")) || (b.name().toUpper().startsWith("XS08-")) ||
                         (b.name().toUpper().startsWith("B94")) || (b.name().toUpper().startsWith("STAGES BIKE")) ||
+                        isDyacoModelName(b.name(), dyacoFtmsBikes()) || // Dyaco (Sole/Spirit/Xterra) FTMS bikes
                         (b.name().toUpper().startsWith("NERO")) || (b.name().toUpper().startsWith("SUITO")) || (b.name().toUpper().startsWith("D2RIDE")) ||
                         (b.name().toUpper().startsWith("DIRETO X")) || (b.name().toUpper().startsWith("MERACH-667-")) ||
                         (b.name().toUpper().startsWith("USDC-D700-")) ||
@@ -3164,6 +3168,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("ROGUE CONSOLE ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("DFIT-L-R")) ||
                         b.name().toUpper().startsWith(QStringLiteral("AIRBORNE-")) || // Oxygen Fitness Airborne FTMS rower
+                        isDyacoModelName(b.name(), dyacoFtmsRowers()) || // Dyaco (Sole/Spirit/Xterra) FTMS rowers
                         !b.name().compare(ftms_rower, Qt::CaseInsensitive) ||
                         (b.name().toUpper().startsWith(QStringLiteral("PM5")) &&
                          b.name().toUpper().endsWith(QStringLiteral("ROW")))) &&

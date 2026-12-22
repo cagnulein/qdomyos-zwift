@@ -856,6 +856,7 @@
 		5358E0030000000000000003 /* echelonunlock.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = echelonunlock.h; path = ../src/devices/echelonconnectsport/echelonunlock.h; sourceTree = "<group>"; };
 		DE5ECE020000000000000002 /* deviceregistry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = deviceregistry.cpp; path = ../src/devices/deviceregistry.cpp; sourceTree = "<group>"; };
 		DE5ECE030000000000000003 /* deviceregistry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deviceregistry.h; path = ../src/devices/deviceregistry.h; sourceTree = "<group>"; };
+		D1AC09070000000000000001 /* dyacomodels.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = dyacomodels.h; path = ../src/devices/dyacomodels.h; sourceTree = "<group>"; };
 		065DDC58C9522E1543A947AA /* moc_homeform.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = moc_homeform.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/moc_homeform.cpp"; sourceTree = "<absolute>"; };
 		069A8AD683D05D500F8DEC03 /* Qt5QuickControls2 */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Qt5QuickControls2; path = "$(QZ_QT_ROOT)/lib/libQt5QuickControls2$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		06BE5EDC8785D846B747D8E0 /* fit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit.hpp"; sourceTree = "<absolute>"; };
@@ -3137,6 +3138,7 @@
 				F87046DE0CFAC61EB6CFC66B /* bluetooth.h */,
 				A606E3B1B35A677B552BC3CA /* bluetoothdevice.h */,
 				DE5ECE030000000000000003 /* deviceregistry.h */,
+				D1AC09070000000000000001 /* dyacomodels.h */,
 				2F875FD21B3CE91076B48D2D /* domyostreadmill.h */,
 				D95B4E8B3F1AEB4D59A86FDE /* echelonconnectsport.h */,
 				5358E0030000000000000003 /* echelonunlock.h */,

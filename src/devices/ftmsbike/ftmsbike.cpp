@@ -1,5 +1,6 @@
 #include "ftmsbike.h"
 #include "devices/cscbike/cscbike.h"
+#include "devices/dyacomodels.h"
 #include "horizon5r_defaults.h"
 #include "speedracex_defaults.h"
 #include "homeform.h"
@@ -287,6 +288,18 @@ QByteArray ftmsbike::ftmsResistanceTargetPacket(resistance_t targetLevel, resist
     packet.append(static_cast<char>(target & 0xff));
     packet.append(static_cast<char>((target >> 8) & 0xff));
     return packet;
+}
+
+QList<QByteArray> ftmsbike::dyacoResistancePackets(resistance_t requestResistance) {
+    const int level = qMax<int>(requestResistance, 0) * 10;
+    QByteArray oneByte;
+    oneByte.append(static_cast<char>(FTMS_SET_TARGET_RESISTANCE_LEVEL));
+    oneByte.append(static_cast<char>(qMin(level, 255)));
+    QByteArray twoBytes;
+    twoBytes.append(static_cast<char>(FTMS_SET_TARGET_RESISTANCE_LEVEL));
+    twoBytes.append(static_cast<char>(level & 0xff));
+    twoBytes.append(static_cast<char>((level >> 8) & 0xff));
+    return {oneByte, twoBytes};
 }
 
 resistance_t ftmsbike::effectiveRequestedResistance(resistance_t request, resistance_t additionalGearResistance,
@@ -943,6 +956,11 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             write[2] = encodedResistance >> 8;
             writeCharacteristic(write, sizeof(write),
                                 QStringLiteral("forceResistance ") + QString::number(requestResistance));
+        } else if (DYACO_BIKE) {
+            const QList<QByteArray> packets = dyacoResistancePackets(requestResistance);
+            for (QByteArray packet : packets)
+                writeCharacteristic((uint8_t *)packet.data(), packet.size(),
+                                    QStringLiteral("forceResistance ") + QString::number(requestResistance));
         } else {
             uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, 0x00};
             if(_3G_Cardio_RB || SL010 || MRK_S36C || WLT_BK || SOLE_B94)
@@ -955,6 +973,10 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
 }
 
 void ftmsbike::forceInclination(double requestInclination) {
+    // These bikes are driven by resistance level only: the vendor app never sends simulation parameters
+    if (DYACO_BIKE)
+        return;
+
     if (FS_IB50) {
         lastFsIb50InclinationCommand = QDateTime::currentDateTime();
     }
@@ -3470,6 +3492,12 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             resistance_lvl_mode = true;
             ergModeSupported = false;
             max_resistance = 20;
+        } else if (isDyacoModelName(device.name(), dyacoFtmsBikes())) {
+            // The vendor app sends Set Target Resistance Level as level x 10 (0.1 units, as in the FTMS spec)
+            qDebug() << QStringLiteral("Dyaco FTMS bike found - sending resistance level in 0.1 units");
+            DYACO_BIKE = true;
+            resistance_lvl_mode = true;
+            ergModeSupported = false; // the app never sends target power or simulation parameters
         } else if (device.name().toUpper().startsWith(QStringLiteral("VIFHTR"))) {
             qDebug() << QStringLiteral("VIFHTR found - using 32-level resistance control in 0.1 units");
             VIFHTR = true;
