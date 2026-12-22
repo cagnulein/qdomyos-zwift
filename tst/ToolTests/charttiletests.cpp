@@ -35,6 +35,12 @@ TEST(ChartTileTest, ShowsTheTileOfItsMetric) {
     EXPECT_EQ(QStringLiteral("chart_2"), tile.identificator());
 }
 
+TEST(ChartTileTest, NoRequestedInclineIsNotATargetOfZero) {
+    EXPECT_EQ(-100, homeform::recordedTargetIncline(QStringLiteral("N/A")));
+    EXPECT_EQ(0, homeform::recordedTargetIncline(QStringLiteral("0.0")));
+    EXPECT_EQ(-2.5, homeform::recordedTargetIncline(QStringLiteral("-2.5")));
+}
+
 TEST(ChartTileTest, ZonesStartAtTheirLowerLimit) {
     const QVariantList zones = homeform::chartZones(
         {100, 150}, {QStringLiteral("white"), QStringLiteral("limegreen"), QStringLiteral("gold")});

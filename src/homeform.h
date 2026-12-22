@@ -979,6 +979,9 @@ public:
     // the colour of its tile. Empty for a metric without zones
     Q_INVOKABLE QVariantList chartZones(const QString &metric);
     static QVariantList chartZones(const QList<double> &limits, const QStringList &colors);
+    // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
+    // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
+    static double recordedTargetIncline(const QString &tileValue);
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
