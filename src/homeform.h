@@ -932,6 +932,9 @@ public:
     void setGeneralPopupVisible(bool value);
     void setPelotonPopupVisible(bool value);
     int workout_sample_points() { return Session.count(); }
+    // The last `seconds` values of a metric of the current workout for a chart, one per second, oldest first,
+    // speed in the unit shown (names: SessionLine::history). workoutHistoryChanged() says when to ask again
+    Q_INVOKABLE QList<double> metricHistory(const QString &metric, int seconds) const;
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
@@ -1705,6 +1708,8 @@ public:
     // sortTiles() set a new list of tiles (appModel)
     void tilesSorted();
     void changeOflap();
+    // a second was recorded, or a new workout cleared the record: metricHistory() has new values
+    void workoutHistoryChanged();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
