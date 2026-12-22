@@ -7,7 +7,7 @@
 # imports
 import cv2
 import numpy as np
-import re
+import math
 import win32gui
 from datetime import datetime
 from paddleocr import PaddleOCR
@@ -58,34 +58,22 @@ def read_workout(ocr):
     # Extract OCR text
     ocr_text = ' '.join(detected_words(result))
 
-    # Mixed targets cannot safely be assigned from number order alone.
-    # Hold both values until label-aware parsing is validated against real screens.
-    if 'incline' in ocr_text.lower() and 'kph' in ocr_text.lower():
+    # Accept only an isolated value with an adjacent label. Unknown text is ignored.
+    tokens = ocr_text.lower().split()
+    if len(tokens) != 2:
         return 'None;None'
-
-    # Multiple numbers without a proven association are unsafe.
-    if len(re.findall(r'-?\d+(?:\.\d+)?', ocr_text)) > 1:
-        return 'None;None'
-
-    # Find the incline number
-    if "incline" in ocr_text.lower() and re.findall(r'-?\d+(?:\.\d+)?', ocr_text):
-        pattern = r'-?\d+(?:\.\d+)?'
-        numbers = re.findall(pattern, ocr_text)
-        incline = str(float(numbers[0]))
-        speedindex = 1
-    else:
-        incline = 'None'
-        speedindex = 0
-
-    # Find the speed number
-    if "kph" in ocr_text.lower() and len(re.findall(r'-?\d+(?:\.\d+)?', ocr_text)) > speedindex:
-        pattern = r'-?\d+(?:\.\d+)?'
-        numbers = re.findall(pattern, ocr_text)
-        speed = str(float(numbers[speedindex]))
-    else:
-        speed = 'None'
-
-    return speed + ";" + incline
+    try:
+        if tokens[1] == 'kph':
+            value = float(tokens[0])
+            if math.isfinite(value) and value >= 0:
+                return str(value) + ';None'
+        if tokens[0] == 'incline':
+            value = float(tokens[1].removesuffix('%'))
+            if math.isfinite(value):
+                return 'None;' + str(value)
+    except ValueError:
+        pass
+    return 'None;None'
 
 
 
