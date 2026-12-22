@@ -4747,6 +4747,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Program byl úspěšně načten. Začněte stisknutím tlačítka „Start“!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Trasa zahájena</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton: změna přihlašování</translation>
     </message>

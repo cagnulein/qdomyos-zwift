@@ -4697,6 +4697,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>โหลดโปรแกรม​เรียบร้อยแล้ว กด “เริ่ม” เพื่อเริ่ม​ออกกำลังกาย!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>เริ่มเส้นทางแล้ว</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton เปลี่ยนวิธี​เข้าสู่ระบบ</translation>
     </message>

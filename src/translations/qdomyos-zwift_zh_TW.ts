@@ -4697,6 +4697,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>訓練計畫已成功載入。請按「開始」開始訓練！</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>路線已開始</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton 驗證方式變更</translation>
     </message>

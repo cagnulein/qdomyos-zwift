@@ -4697,6 +4697,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Programul a fost încărcat. Apasă Pornește pentru a începe!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Traseul a început</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Schimbarea autentificării Peloton</translation>
     </message>

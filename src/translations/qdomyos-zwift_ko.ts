@@ -4747,6 +4747,10 @@ This may take a few moments on first startup.</source>
         <translation>프로그램을 불러왔습니다. [시작]을 눌러 시작하세요!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>경로가 시작되었습니다</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton 인증 방식 변경</translation>
     </message>

@@ -4697,6 +4697,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Ohjelma on ladattu. Paina Aloita, niin harjoitus alkaa!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Reitti alkoi</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Pelotonin kirjautumistapa muuttui</translation>
     </message>

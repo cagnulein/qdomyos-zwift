@@ -4747,6 +4747,10 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Program został poprawnie wczytany. Naciśnij przycisk Start, aby rozpocząć!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Rozpoczęto trasę</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Zmiana uwierzytelnienia Peloton</translation>
     </message>

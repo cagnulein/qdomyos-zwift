@@ -4763,6 +4763,10 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Le programme a été chargé correctement. Appuyez sur Démarrer pour commencer !</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Parcours commencé</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Changement d&apos;authentification Peloton</translation>
     </message>

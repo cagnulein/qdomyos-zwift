@@ -4731,6 +4731,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Programmet er lastet inn. Trykk på Start for å begynne!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Ruten er startet</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Endret pålogging for Peloton</translation>
     </message>

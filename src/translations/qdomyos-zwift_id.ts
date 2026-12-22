@@ -4697,6 +4697,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Program berhasil dimuat. Tekan Mulai untuk memulai!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Rute dimulai</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Perubahan autentikasi Peloton</translation>
     </message>

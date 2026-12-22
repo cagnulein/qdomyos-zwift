@@ -4697,6 +4697,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>El programa s’ha carregat correctament. Prem Inicia per començar!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>S’ha iniciat la ruta</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Canvi d’autenticació de Peloton</translation>
     </message>
