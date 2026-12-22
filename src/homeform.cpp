@@ -3073,9 +3073,11 @@ static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString
     if (dynamic_cast<wahoodircontreadmill *>(dev)) {
         return false;
     }
-    // these never write a speed or an inclination, with Auto Resistance on or off
-    if (dynamic_cast<heartratebelt *>(dev) || dynamic_cast<moxy5sensor *>(dev) ||
-        dynamic_cast<kettlerrun7treadmill *>(dev) || dynamic_cast<lifespantreadmill *>(dev)) {
+    // these never send a speed or an inclination to the treadmill, with Auto Resistance on or off
+    if (dynamic_cast<bowflext216treadmill *>(dev) || dynamic_cast<bowflextreadmill *>(dev) ||
+        dynamic_cast<kettlerrun7treadmill *>(dev) || dynamic_cast<lifefitnesstreadmill *>(dev) ||
+        dynamic_cast<lifespantreadmill *>(dev) || dynamic_cast<nautilustreadmill *>(dev) ||
+        dynamic_cast<octanetreadmill *>(dev) || dynamic_cast<truetreadmill *>(dev)) {
         return false;
     }
     // treadmill::simulateInclinationWithSpeed turns the inclination into a speed based on the last recorded
@@ -3087,8 +3089,13 @@ static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString
                             .toBool()) {
         return false;
     }
-    // a Stryd has no belt to drive, only its inclination can be set
-    if (speedButton && dynamic_cast<strydrunpowersensor *>(dev)) {
+    // a Stryd has no belt to drive and trxappgateusbtreadmill has no speed command, only the inclination can be set
+    if (speedButton && (dynamic_cast<strydrunpowersensor *>(dev) || dynamic_cast<trxappgateusbtreadmill *>(dev))) {
+        return false;
+    }
+    // the drivers of these have no inclination command
+    if (!speedButton && (dynamic_cast<kingsmithr1protreadmill *>(dev) || dynamic_cast<kingsmithr2treadmill *>(dev) ||
+                         dynamic_cast<speraxtreadmill *>(dev))) {
         return false;
     }
     if (auto *proform = dynamic_cast<proformtreadmill *>(dev)) {
@@ -3097,9 +3104,9 @@ static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString
         if (proform->isGenericMode()) {
             return false;
         }
-        // the inclination of the 105 CST is entered by the runner, + and - already work (see Plus)
-        if ((name == QStringLiteral("inclination_plus") || name == QStringLiteral("inclination_minus")) &&
-            proform->hasManualInclination()) {
+        // the deck of the 105 CST is moved by hand: + and - already enter its inclination (see Plus), a preset
+        // cannot move it
+        if (!speedButton && proform->hasManualInclination()) {
             return false;
         }
     }
