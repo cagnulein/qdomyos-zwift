@@ -52,14 +52,13 @@ TEST(SessionHistoryTest, TakesTheLastSecondsOldestFirst) {
     EXPECT_EQ(history(session(5), "watt", 3), (QList<double>{102, 103, 104}));
 }
 
-TEST(SessionHistoryTest, MilesConvertSpeedAlone) {
+TEST(SessionHistoryTest, MilesConvertTheSpeedsAlone) {
     const QList<SessionLine> lines = session(1);
     const auto miles = [&lines](const char *metric) {
         return SessionLine::history(lines, QString::fromLatin1(metric), 1, true);
     };
     EXPECT_DOUBLE_EQ(miles("speed").value(0), 25.5 * 0.621371);
-    // stored in mph already
-    EXPECT_EQ(miles("target_speed"), (QList<double>{12.5}));
+    EXPECT_DOUBLE_EQ(miles("target_speed").value(0), 12.5 * 0.621371);
     EXPECT_EQ(miles("watt"), (QList<double>{100}));
 }
 

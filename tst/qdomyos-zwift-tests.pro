@@ -32,6 +32,7 @@ SOURCES += \
         TrainingProgram/trainingprogrampathtests.cpp \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
+        ToolTests/sessiontargetspeedtests.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
         ToolTests/strydbatterytoasttests.cpp \
@@ -101,6 +102,7 @@ SOURCES += \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
+        Devices/TestTargetZoneStep.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

@@ -24,6 +24,8 @@ class bike : public bluetoothdevice {
     static bool trainingProgramRuns(bool programStarted, bool programHasRows);
     static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
                                     bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
+    static double targetZoneTileValue(double watts, double ftp);
+    static int targetZoneStepWatts(int base, double ftp, int direction);
 
     virtualbike *VirtualBike();
 

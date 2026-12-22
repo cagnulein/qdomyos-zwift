@@ -68,6 +68,7 @@
 - Peloton class/account integration and the console's live bike-data path are different layers. Establishing live metrics in QZ first prevents a downstream watch-pairing investigation from hiding an upstream acquisition problem; it does not establish that a particular watch accepts those metrics.
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
+- For a previously working original Bike that loses live power and resistance after a console software update, record the last working console/QZ versions and first failing versions. A candidate embedded alternative sensor provider was supplied for that scenario, including sensor sharing with compatible apps; successful acquisition, manual knob readback and coexistence on actual hardware remained to be confirmed. Verify QZ-only power, cadence and resistance readback during pedaling and normal manual knob changes, then check zero/rest and resume before testing the receiving app or additional providers; do not assume the update caused the failure merely from its timing.
 
 ## A trial/test build works briefly, but longer workouts may be interrupted
 

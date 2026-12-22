@@ -362,6 +362,10 @@ class homeform : public QObject {
     // of the app. Any other label is shown as it is.
     static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
 
+    // The target speed for the session record: always km/h, as the speed of the record and of a training program.
+    // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
+    static double targetSpeedKmh(bluetoothdevice *device);
+
     Q_INVOKABLE void save_screenshot() {
 
         QString path = getWritableAppDir();
