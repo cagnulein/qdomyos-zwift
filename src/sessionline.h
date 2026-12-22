@@ -69,7 +69,7 @@ class SessionLine {
     // The values of one metric in the last `seconds` lines of the session (a line per second), oldest first.
     // Metrics: watt, heart, cadence, speed, inclination (whole percent), resistance, peloton_resistance and
     // target_watt, target_cadence, target_speed, target_inclination, target_resistance. Empty for any other
-    // name. miles: speed comes in mph (it is stored in km/h; target_speed is already stored in the unit shown).
+    // name. miles: speed and target_speed come in mph (they are stored in km/h).
     static QList<double> history(const QList<SessionLine> &session, const QString &metric, int seconds,
                                  bool miles = false);
 };

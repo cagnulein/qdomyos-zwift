@@ -3463,6 +3463,19 @@ QString homeform::resistancePresetTileLabel(const QString &label, const QString 
     return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
+double homeform::targetSpeedKmh(bluetoothdevice *device) {
+    switch (device->deviceType()) {
+    case TREADMILL:
+        return ((treadmill *)device)->lastRequestedSpeed().value();
+    case ROWING:
+        return ((rower *)device)->lastRequestedSpeed().value();
+    case ELLIPTICAL:
+        return ((elliptical *)device)->lastRequestedSpeed().value();
+    default:
+        return 0;
+    }
+}
+
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
 void homeform::setHrZoneTileNames(bool individualMode) {
     DataObject *tiles[] = {tile_hr_time_in_zone_1, tile_hr_time_in_zone_2, tile_hr_time_in_zone_3,
@@ -6831,8 +6844,8 @@ bool homeform::handleKeyboardShortcut(const QString &sequence) {
 
  
 
-// T.Zone +/-: the watts the 1% FTP step starts from (bike::targetZoneStartPower), 0 when there is nothing to
-// start from. The program row sets the power with the same check as
+// T.Zone +/-: the watts the step (bike::targetZoneStepWatts) starts from (bike::targetZoneStartPower), 0 when
+// there is nothing to start from. The program row sets the power with the same check as
 // trainprogram::adjustPowerOffsetForTrainingProgram. With an app in ERG the last requested power is what QZ keeps
 // on the bike: the app sends its target only when it changes, and virtualbike::bikeProvider re-sends the last
 // requested power with the same check (virtualbike::resendLastTargetPower), also after Pause/Start or a power
@@ -7136,8 +7149,6 @@ void homeform::Plus(const QString &name) {
         double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
         if (currentFtp > 0 && bluetoothManager->device() && 
             bluetoothManager->device()->deviceType() == BIKE) {
-            // 1% of FTP in whole watts, as the training program offset below is in whole watts
-            const int32_t powerIncrement = qMax(1, qRound(currentFtp * 0.01));
             const int32_t currentTargetPower =
                 targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
                                     appErgMode);
@@ -7146,7 +7157,9 @@ void homeform::Plus(const QString &name) {
                 qDebug() << "Target zone plus ignored: no target and under 10% of FTP ridden";
                 return;
             }
-            const int32_t newTargetPower = currentTargetPower + powerIncrement;
+            // 0.1 of the zone the tile shows, in whole watts, as the training program offset below is in whole watts
+            const int32_t newTargetPower = bike::targetZoneStepWatts(currentTargetPower, currentFtp, 1);
+            const int32_t powerIncrement = newTargetPower - currentTargetPower;
             // as T.Power(W): the tile loop in update() keeps the target over the app's commands, and a running
             // training program keeps the change, which it would otherwise replace at its next tick
             settings.setValue(QZSettings::zwift_erg, true);
@@ -7156,7 +7169,8 @@ void homeform::Plus(const QString &name) {
                 trainProgram->adjustPowerOffsetForTrainingProgram(powerIncrement);
             }
             updateTargetPowerOverride((bike *)bluetoothManager->device());
-            qDebug() << "Target power increased by" << powerIncrement << "W (1% of FTP) from" << currentTargetPower << "to" << newTargetPower;
+            qDebug() << "Target power increased by" << powerIncrement << "W (0.1 zone) from" << currentTargetPower
+                     << "to" << newTargetPower;
         }
     } else {
         qDebug() << name << QStringLiteral("not handled");
@@ -7481,14 +7495,16 @@ void homeform::Minus(const QString &name) {
         double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
         if (currentFtp > 0 && bluetoothManager->device() && 
             bluetoothManager->device()->deviceType() == BIKE) {
-            // 1% of FTP in whole watts, as the training program offset below is in whole watts
-            const int32_t powerDecrement = qMax(1, qRound(currentFtp * 0.01));
             const int32_t currentTargetPower =
                 targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
                                     appErgMode);
-            // as T.Power(W): not below 1 W, so the tile loop in update() (target > 0) keeps running
-            const int32_t newTargetPower = currentTargetPower > 0 ? qMax(1, currentTargetPower - powerDecrement) : 0;
+            // 0.1 of the zone the tile shows, in whole watts; as T.Power(W): not below 1 W, so the tile loop in
+            // update() (target > 0) keeps running
+            const int32_t newTargetPower =
+                currentTargetPower > 0 ? bike::targetZoneStepWatts(currentTargetPower, currentFtp, -1) : 0;
             if (newTargetPower == currentTargetPower) return;
+            // the step actually taken, also near 1 W, so the training program offset matches the target
+            const int32_t powerDecrement = currentTargetPower - newTargetPower;
             settings.setValue(QZSettings::zwift_erg, true);
             m_overridePower = true;
             ((bike *)bluetoothManager->device())->changePower(newTargetPower);
@@ -7496,7 +7512,8 @@ void homeform::Minus(const QString &name) {
                 trainProgram->adjustPowerOffsetForTrainingProgram(-powerDecrement);
             }
             updateTargetPowerOverride((bike *)bluetoothManager->device());
-            qDebug() << "Target power decreased by" << powerDecrement << "W (1% of FTP) from" << currentTargetPower << "to" << newTargetPower;
+            qDebug() << "Target power decreased by" << powerDecrement << "W (0.1 zone) from" << currentTargetPower
+                     << "to" << newTargetPower;
         }
     } else {
         qDebug() << name << QStringLiteral("not handled");
@@ -10639,7 +10656,7 @@ void homeform::update() {
                             lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
                             bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
                             target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                            target_incline->value().toDouble(), target_speed->value().toDouble(),
+                            target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
                             bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                             0.0, QList<double>());
                         
@@ -10676,7 +10693,7 @@ void homeform::update() {
                 lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
                 bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
                 target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                target_incline->value().toDouble(), target_speed->value().toDouble(),
+                target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
                 bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                 bluetoothManager->device()->currentHRV().value(),
                 bluetoothManager->device()->getRRIntervalsAndClear());

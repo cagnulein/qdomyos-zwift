@@ -26,6 +26,8 @@ class treadmill : public bluetoothdevice {
     virtual double minStepSpeed();
     VirtualTreadmillControl virtualTreadmillControl() const override;
     virtual bool canStartStop() { return true; }
+    // Queue an external Stop/Pause through the driver's normal stop path.
+    bool requestFtmsStop(bool pause);
     // Called when the UI ignores Stop because recording is already stopped or idle.
     virtual void stopWhenIdle() {}
     metric currentStrideLength() { return InstantaneousStrideLengthCM; }
