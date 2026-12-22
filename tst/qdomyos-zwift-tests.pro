@@ -25,12 +25,14 @@ SOURCES += \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
+        Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
         TrainingProgram/trainprogramtestsuite.cpp \
         TrainingProgram/trainingprogrampathtests.cpp \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
+        ToolTests/sessiontargetspeedtests.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
         ToolTests/strydbatterytoasttests.cpp \
@@ -40,6 +42,7 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
+        ToolTests/sessionhistorytests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -98,6 +101,7 @@ SOURCES += \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
+        Devices/TestTargetZoneStep.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

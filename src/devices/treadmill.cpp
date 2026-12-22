@@ -151,6 +151,17 @@ void treadmill::changeSpeedAndInclination(double speed, double inclination) {
     changeInclination(inclination, inclination);
 }
 
+bool treadmill::requestFtmsStop(bool pause) {
+    if (!canStartStop() || !virtualTreadmillControl().enabled)
+        return false;
+
+    // Cancel a queued Start, and let a later Finish supersede a pending Pause.
+    requestStart = -1;
+    requestPause = -1;
+    stop(pause);
+    return true;
+}
+
 void treadmill::stop(bool pause) {
     m_runnController.reset();
     bluetoothdevice::stop(pause);

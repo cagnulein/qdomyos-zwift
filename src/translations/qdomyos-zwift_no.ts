@@ -4905,6 +4905,10 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
         <translation>Du er allerede koblet til Intervals.icu. Vil du logge av?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Koble til treningsapparatet og åpne en GPX-rute for å se kartet.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Tilbake</translation>
     </message>

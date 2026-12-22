@@ -4859,6 +4859,10 @@ Không: QZ giữ thiết bị là máy chạy bộ và sẽ không hỏi lại (
         <translation>Bạn đã kết nối với Intervals.icu. Bạn có muốn đăng xuất không?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Để xem bản đồ, hãy kết nối thiết bị của bạn và mở một lộ trình GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Bạn có thể di chuyển các ô!</translation>
     </message>

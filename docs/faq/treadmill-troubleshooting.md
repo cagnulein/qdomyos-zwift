@@ -8,6 +8,12 @@ For reliable recording, **press Play/Start in QZ as well** whenever you start or
 
 Short Android tests on this setup also confirmed live speed and incline controls and recording with the phone screen locked; longer background sessions were not established by those tests.
 
+## Domyos Run 500 is detected on iPhone, but QZ stays at zero and the controls do not respond. What should I try?
+
+Seeing the treadmill's Bluetooth name (such as `Domyos-TC-1600`) in QZ does not mean that initialization has completed. If the console is awake and competing apps are closed but the dashboard still shows zero, try disabling **Enable Virtual Device** in **Settings > Experimental Features**, then fully close and reopen QZ. Leave the belt stationary and do not load an automatic workout while checking the connection.
+
+A Run 500 owner using QZ 2.21.6 on iOS explicitly confirmed that disabling this setting restored the connection on the first attempt, after manual device selection and restarting the treadmill had not helped. This workaround is suitable for using QZ locally; disabling the virtual device prevents other training apps from pairing with QZ's virtual machine. If you need such a bridge, re-enabling it is a separate test, not a confirmed part of this workaround.
+
 ## QZ is connected to my treadmill, but the session or distance is not updating. What should I check?
 
 First check whether the QZ workout session itself is paused. If the **Play** button at the top of QZ is flashing, press it to resume/start the QZ session.
@@ -43,7 +49,7 @@ This setting is especially relevant when the treadmill advertises a usable FTMS 
 
 Note that some treadmill consoles disable their physical controls while an app has an active Bluetooth control connection. That behavior can be firmware-specific and is separate from QZ's protocol selection.
 
-**Horizon T202-04:** QZ has a dedicated command path for this older T202 variant; it does not use all of the same commands as later Horizon models. Support was tested on a physical T202-04 by the contributor and merged in [#6385](https://github.com/cagnulein/qdomyos-zwift/pull/6385). Use a build that includes this change before assuming a communication failure is a settings issue. This establishes support for the tested model, not every T202 revision or a particular App Store release.
+**Horizon T202-04:** QZ has a dedicated command path for this older T202 variant; it does not use all of the same commands as later Horizon models. Support was tested on a physical T202-04 by the contributor and merged in [#6385](https://github.com/cagnulein/qdomyos-zwift/pull/6385). Use a build that includes this change before assuming a communication failure is a settings issue. The same contributor subsequently confirmed that the iOS build sent for testing worked as well. The exact iOS build number and individual control modes were not reported. This establishes support for the tested model, not every T202 revision or a particular App Store release.
 
 **Horizon Paragon X: Zwift incline does not move the treadmill.** If QZ is already connected and the treadmill supports physical incline control, check that **Simulate Inclination with Speed** is disabled. A Paragon X rider explicitly confirmed that physical incline started following Zwift's hills after disabling this option. Test at a low speed with the emergency stop accessible. This fixed incline control only; the rider's separate stop and stale-speed reporting issues were still under investigation.
 
@@ -253,6 +259,8 @@ Yes, on a Reebok FR30Z that advertises the standard **Fitness Machine Service (F
 
 **Confirmed result:** A Reebok FR30Z owner reported that both QZ speed buttons and a short programmed-workout test controlled the belt after forcing the FTMS treadmill profile. This does **not** establish that every FR30Z firmware accepts FTMS commands, nor that a full workout or automatic incline was tested. Do not force FTMS on a machine that does not expose that service.
 
+**Another confirmed FR30Z setup:** An Android user on QZ 2.22.0 reported that training started working after selecting their treadmill under **FTMS Treadmill** and enabling **Treadmill Speed Forcing** in **Treadmill Options**. Previously, the console indicated Bluetooth connection but launching the workout did not start the treadmill. Select your own advertised Bluetooth name rather than copying another unit's identifier. The user had also enabled **Force Running Activity**; that affects the exported FIT activity type, not belt control, and is not required to correct a speed-control issue. The successful setup was reported as a whole; the effect of each control setting was not tested in isolation. Test at low speed with nobody on the belt and the physical stop accessible.
+
 ## My ProForm 600i connects but stops shortly after starting. Which NordicTrack profile can I try?
 
 If a ProForm 600i is discovered by QZ but the treadmill stops a few seconds after starting, try the available profiles under **QZ Settings > Treadmill Options > ProForm/NordicTrack Options > Specific Model**, restarting QZ after each change.
@@ -380,7 +388,7 @@ An owner of this model confirmed on iOS TestFlight build **1812** that the displ
 
 ## My ProForm Power 545i shows data, but QZ or Kinomap cannot control it after connecting. What should I check?
 
-For the ProForm Power 545i (PETL79817.0, Bluetooth name `I_TL`), an owner confirmed Android control with the **ProForm/NordicTrack Generic (Experimental)** profile in the test build from [PR #6334](https://github.com/cagnulein/qdomyos-zwift/pull/6334). That change is still under review; do not assume that the stable store build or iOS already includes the tested fixes.
+For the ProForm Power 545i (PETL79817.0, Bluetooth name `I_TL`), an owner confirmed Android control with the **ProForm/NordicTrack Generic (Experimental)** profile in the test build from [PR #6334](https://github.com/cagnulein/qdomyos-zwift/pull/6334). That change has now been merged into master; use a build containing it. The hardware result is for the Android experimental profile, not a confirmation that an older store build or iOS has the same behavior.
 
 1. Close the other training apps, select the experimental profile under **Treadmill Options > Proform/Nordictrack Options > Specific Model**, and restart QZ.
 2. With the treadmill stationary, allow initialization to finish before pressing Start in QZ. In this setup, waiting about 30 seconds after connection was a useful troubleshooting step; this is not a universal startup delay.
@@ -388,4 +396,4 @@ For the ProForm Power 545i (PETL79817.0, Bluetooth name `I_TL`), an owner confir
 
 After a successful QZ Start, the owner confirmed physical speed and incline changes from QZ and automatic Kinomap incline changes; logs confirmed Kinomap requests from 0% to 3%. The console also reported zero speed setpoint following QZ Stop. Automatic speed control, remote Stop from Kinomap and iOS compatibility have not been established for this setup. Use the treadmill's physical STOP or QZ's local Stop to end the session; do not rely on Kinomap to stop the belt.
 
-If QZ opens as though a workout is already running while the treadmill is stationary, check **Pause on Start (Treadmill)** using the settings search. Enabling it is a suggested test for the initial workout state, not yet a confirmed remedy on this model. See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.
+If QZ opens as though a workout is already running while the treadmill is stationary, enable **Pause on Start (Treadmill)** (labelled **Pause when App Starts** under **Treadmill Options** in the current settings catalog). Restart QZ. The same owner explicitly confirmed that QZ then opened paused and the treadmill could be started without first stopping the QZ workout. This fixes the initial QZ workout state, not remote Stop from Kinomap. See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.

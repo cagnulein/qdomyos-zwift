@@ -5023,6 +5023,10 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
         <translation>Você já está conectado ao Intervals.icu. Deseja sair?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Para ver o mapa, conecte seu equipamento e abra um percurso GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Voltar</translation>
     </message>

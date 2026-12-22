@@ -24,6 +24,8 @@ class bike : public bluetoothdevice {
     static bool trainingProgramRuns(bool programStarted, bool programHasRows);
     static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
                                     bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
+    static double targetZoneTileValue(double watts, double ftp);
+    static int targetZoneStepWatts(int base, double ftp, int direction);
 
     virtualbike *VirtualBike();
 
@@ -37,8 +39,8 @@ class bike : public bluetoothdevice {
     uint16_t lastCrankEventTime() override;
     bool connected() override;
     double defaultMaxGears() { return 9999.0; }
-    virtual double maxGears() { return defaultMaxGears(); }
-    virtual double minGears() { return -9999.0; }
+    virtual double maxGears();
+    virtual double minGears();
     virtual uint16_t watts();
     virtual resistance_t pelotonToBikeResistance(int pelotonResistance);
     virtual resistance_t resistanceFromPowerRequest(uint16_t power);
@@ -56,6 +58,7 @@ class bike : public bluetoothdevice {
     double gears();
     double gearsModifier();
     double gearsModifier(double gear);
+    double lastRequestedInclination() const { return lastRawRequestedInclinationValue; }
     // Virtual-shifting bikes add the gear modifier to resistance/power. A
     // device with a physical gearbox can opt out of that software offset.
     virtual bool applyGearModifier() const { return true; }

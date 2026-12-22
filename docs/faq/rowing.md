@@ -125,7 +125,7 @@ This is verified driver support, not a new successful hardware test of the custo
 
 ## Can I display stroke rate, total strokes and stroke length while rowing?
 
-Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
+Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Stroke Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
 
 These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
 
@@ -150,3 +150,13 @@ A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that
 Use a QZ build containing the Sportstech FTMS rower discovery fixes ([#5584](https://github.com/cagnulein/qdomyos-zwift/pull/5584) and [#6081](https://github.com/cagnulein/qdomyos-zwift/pull/6081)). The rower advertises a Bluetooth name beginning with `FIT-RW-`. Older builds could match this as a Horizon treadmill instead of an FTMS rower.
 
 Close other apps connected to the rower, restart the updated QZ, and check that the rowing dashboard displays live data. A PROwer OAK owner confirmed rowing data worked with an updated iOS TestFlight build. The exact build number and the accuracy or availability of every rowing metric were not confirmed. For larger metric tiles, see [tile sizing](settings.md#can-i-change-qzs-text-size-independently-of-my-phones-text-size).
+
+## Can QZ read the DKN H2O AR TC174 rower, including distance and stroke metrics?
+
+Use a build containing the opt-in DKN support from [#6128](https://github.com/cagnulein/qdomyos-zwift/pull/6128), now merged into master. This model uses a proprietary connection rather than generic FTMS.
+
+1. In **Settings > Rower Options**, enable **DKN H2O AR (TC174, experimental)** and set **FTMS Rower** and **FTMS Bike** to Disabled. Fully close and restart QZ with the rower awake.
+2. If the distance exported to Strava is lower than the distance shown on QZ's dashboard, enable **Direct Distance from Treadmill** under **Treadmill Options**. Despite its name, this setting also makes QZ record the device odometer rather than integrating speed for this rower. Compare a new workout, not an already exported activity.
+3. Enable **Cadence**, **Strokes Count** and **Stroke Length** in **Settings > Tiles Options** as desired. If using a Bluetooth heart-rate strap, select it separately under **Heart Rate Options > Heart Rate Belt Name**.
+
+The DKN owner confirmed closer agreement between dashboard and Strava distance after enabling direct distance, working heart rate after selecting the strap, and visible stroke metrics in iOS TestFlight build **2.22 (1823)**. The user also confirmed the exported readings looked correct. The driver reads cadence, pace and distance, estimates watts from pace, estimates total strokes from cadence over time, and derives average metres per stroke from workout distance and stroke count. These estimates are not direct console counters or the physical handle travel; independent console accuracy and pause/reset behavior were not confirmed on hardware. The driver is experimental and read-only; it does not offer remote resistance control. The confirmed iOS test does not establish Android or store-release availability.

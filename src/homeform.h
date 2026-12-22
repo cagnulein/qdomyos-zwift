@@ -256,6 +256,7 @@ class homeform : public QObject {
     Q_PROPERTY(bool iPadMultiWindowMode READ iPadMultiWindowMode)
 
     Q_PROPERTY(bool currentCoordinateValid READ currentCoordinateValid)
+    Q_PROPERTY(bool mapPositionValid READ mapPositionValid)
     Q_PROPERTY(bool trainProgramLoadedWithVideo READ trainProgramLoadedWithVideo)
 
     Q_PROPERTY(QString getStravaAuthUrl READ getStravaAuthUrl NOTIFY stravaAuthUrlChanged)
@@ -361,6 +362,10 @@ class homeform : public QObject {
     // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
     // of the app. Any other label is shown as it is.
     static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
+
+    // The target speed for the session record: always km/h, as the speed of the record and of a training program.
+    // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
+    static double targetSpeedKmh(bluetoothdevice *device);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -932,6 +937,9 @@ public:
     void setGeneralPopupVisible(bool value);
     void setPelotonPopupVisible(bool value);
     int workout_sample_points() { return Session.count(); }
+    // The last `seconds` values of a metric of the current workout for a chart, one per second, oldest first,
+    // speed in the unit shown (names: SessionLine::history). workoutHistoryChanged() says when to ask again
+    Q_INVOKABLE QList<double> metricHistory(const QString &metric, int seconds) const;
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
@@ -1197,6 +1205,12 @@ public:
         return false;
     }
 
+    // the map opens on the start of the route too, before the equipment moves
+    bool mapPositionValid() {
+        return bluetoothManager && bluetoothManager->device() &&
+               bluetoothManager->device()->mapCoordinate().isValid();
+    }
+
     bool trainProgramLoadedWithVideo() { return (trainProgram && trainProgram->videoAvailable); }
 
     QString getStravaAuthUrl() { return stravaAuthUrl; }
@@ -1318,6 +1332,8 @@ public:
     QList<SessionLine> Session;
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
+    QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
     QString backupFitFileName =
         QStringLiteral("QZ-backup-") +
@@ -1705,6 +1721,8 @@ public:
     // sortTiles() set a new list of tiles (appModel)
     void tilesSorted();
     void changeOflap();
+    // a second was recorded, or a new workout cleared the record: metricHistory() has new values
+    void workoutHistoryChanged();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();

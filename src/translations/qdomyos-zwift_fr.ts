@@ -5023,6 +5023,10 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
         <translation>Vous êtes déjà connecté à Intervals.icu. Voulez-vous vous déconnecter ?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Pour voir la carte, connectez votre appareil et ouvrez un parcours GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Retour</translation>
     </message>

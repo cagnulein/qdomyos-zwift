@@ -4859,6 +4859,10 @@ Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (soutulaitteen voi yh
         <translation>Intervals.icu-tilisi on jo yhdistetty. Haluatko kirjautua ulos?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Jos haluat nähdä kartan, yhdistä laitteesi ja avaa GPX-reitti.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Voit siirtää ruutuja!</translation>
     </message>

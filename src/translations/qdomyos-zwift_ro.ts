@@ -4859,6 +4859,10 @@ Nu: QZ îl păstrează ca bandă de alergare și nu va mai întreba (aparatul de
         <translation>Contul Intervals.icu este deja conectat. Vrei să ieși din cont?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Pentru a vedea harta, conectează echipamentul și deschide un traseu GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Poți muta panourile!</translation>
     </message>

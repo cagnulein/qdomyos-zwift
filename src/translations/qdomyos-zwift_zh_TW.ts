@@ -4859,6 +4859,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>您已連線到 Intervals.icu。是否要登出？</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>若要查看地圖，請連接您的器材並開啟 GPX 路線。</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>您可以移動資訊磚了！</translation>
     </message>

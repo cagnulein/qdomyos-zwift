@@ -1704,6 +1704,18 @@ void trainprogram::applyCurrentStepSettings() {
     }
 }
 
+void trainprogram::sendMapStart(bluetoothdevice *device) {
+    if (!device || (ticks > 0 && device->currentCordinate().isValid()))
+        return;
+    if (currentStep >= rows.length()) {
+        device->setMapStart(QGeoCoordinate(), 0, 0);
+        return;
+    }
+    const trainrow &row = rows.at(currentStep);
+    device->setMapStart(QGeoCoordinate(row.latitude, row.longitude, row.altitude), row.azimuth,
+                        avgAzimuthNext300Meters());
+}
+
 void trainprogram::goToPreviousRow() {
     if (currentStep == 0)
         return;

@@ -90,6 +90,55 @@ int bike::targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool prog
     return ridden >= qMax(1, qRound(ftp * 0.10)) ? ridden : 0;
 }
 
+// The T.Zone tile scale, as homeform::update() shows a target (requestedZone): zone N starts at
+// targetZoneStartPerc[N-1] % of FTP and runs to the next start, 151% and above is a flat Z7.
+// Not powerZoneValueToFtpPercentage(): that one places preset targets inside a zone (Z1.0 is 50% of FTP).
+static const double targetZoneStartPerc[] = {0, 56, 76, 91, 106, 121, 151};
+
+static double targetZonePercOfValue(double zone) {
+    if (zone >= 7) {
+        return targetZoneStartPerc[6];
+    }
+    const int i = qBound(0, int(zone) - 1, 5);
+    return targetZoneStartPerc[i] + (zone - (i + 1)) * (targetZoneStartPerc[i + 1] - targetZoneStartPerc[i]);
+}
+
+double bike::targetZoneTileValue(double watts, double ftp) {
+    // the zone homeform::update() shows on the T.Zone tile for this target, before its one-decimal rounding
+    const double perc = (watts / ftp) * 100.0;
+    if (perc >= targetZoneStartPerc[6]) {
+        return 7;
+    }
+    int i = 5;
+    while (i > 0 && perc < targetZoneStartPerc[i]) {
+        i--;
+    }
+    const double zone =
+        (i + 1) + (perc - targetZoneStartPerc[i]) / (targetZoneStartPerc[i + 1] - targetZoneStartPerc[i]);
+    // as update(): the value stays below the next zone (double precision)
+    return qMin(zone, i + 1.9999);
+}
+
+int bike::targetZoneStepWatts(int base, double ftp, int direction) {
+    // T.Zone +/-: the new target for one press, 0.1 of a zone up (direction 1) or down (-1) from the value the
+    // tile shows for base, so every press moves the shown zone by 0.1 (with whole watts: from an FTP of about
+    // 65 W). The tile shows Z7.0 at any power from 151% of FTP: there a press is 1% of FTP both ways, so "-" from
+    // a sprint does not drop to Z6.9 at once. Not below 1 W, as T.Power(W).
+    const double value = targetZoneTileValue(base, ftp);
+    // the same rounding as the tile text: QString::number(zone, 'f', 1)
+    const double shown = QString::number(value, 'f', 1).toDouble();
+    int watts;
+    if ((direction > 0 && shown >= 7) || (direction < 0 && value >= 7)) {
+        watts = base + direction * qMax(1, qRound(ftp * 0.01));
+    } else {
+        const double zone = qMax(1.0, shown + 0.1 * direction);
+        watts = qRound(ftp * targetZonePercOfValue(zone) / 100.0);
+        // a press always moves the target, even when rounding lands on the same watts
+        watts = direction > 0 ? qMax(watts, base + 1) : qMin(watts, base - 1);
+    }
+    return qMax(1, watts);
+}
+
 bool bike::targetPowerReleaseAvailable() {
     return targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable &&
            m_lastAppCommand != AppCommand::None;
@@ -488,6 +537,16 @@ void bike::setGears(double gears) {
     if (replayResistanceOnGearChange() && lastRawRequestedResistanceValue != -1) {
         changeResistance(lastRawRequestedResistanceValue);
     }
+}
+
+double bike::maxGears() {
+    QSettings settings;
+    return settings.value(QZSettings::gears_max, QZSettings::default_gears_max).toDouble();
+}
+
+double bike::minGears() {
+    QSettings settings;
+    return settings.value(QZSettings::gears_min, QZSettings::default_gears_min).toDouble();
 }
 
 double bike::currentCrankRevolutions() { return CrankRevs; }

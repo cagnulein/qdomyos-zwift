@@ -343,8 +343,7 @@ void ypootreadmill::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &ch
         return;
     if (uint8_t(value.at(0)) == FTMS_START_RESUME)
         start();
-    else if (uint8_t(value.at(0)) == FTMS_STOP_PAUSE && value.size() >= 2)
-        stop(false);
+    // Stop/Pause is queued once by the shared FTMS control point processor.
 }
 
 void ypootreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
