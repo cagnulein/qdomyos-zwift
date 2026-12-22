@@ -131,7 +131,7 @@ class ftmsbike : public bike {
     bool connected() override;
 
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
-    resistance_t maxResistance() override { return max_resistance; }
+    resistance_t maxResistance() override { return isS15ManualPowerMode() ? 16 : max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
     void changeResistance(resistance_t resistance) override;
@@ -202,6 +202,7 @@ class ftmsbike : public bike {
     void stopBodytoneSlopePower();
     void sendZwiftPlayInclination(double inclination);
     uint16_t wattsFromResistance(double resistance);
+    bool isS15ManualPowerMode() const;
     bool isManualResistanceBike() const;
 
     QTimer *refresh;
