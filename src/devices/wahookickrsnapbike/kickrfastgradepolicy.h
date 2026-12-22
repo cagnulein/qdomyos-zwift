@@ -22,6 +22,11 @@ public:
         return enabled && kickr && !kickrBike && !kickrSnap && withoutWheelDiameter;
     }
 
+    void configureShiftFeedback(int intensityHundredths, int durationCentiseconds) {
+        pulseIntensity = std::max(10, std::min(intensityHundredths, 100)) / 100.0;
+        pulseHoldMs = 10 * std::max(10, std::min(durationCentiseconds, 200));
+    }
+
     Decision decide(Time now, double terrain, double gear, bool feedback) {
         expireReplies(now);
         const bool shift = targetValid && gear != lastGear;
@@ -43,7 +48,7 @@ public:
 
         const double delta = shift ? gear - lastGear : 0.0;
         const double pulse = feedback && shift
-                                 ? std::copysign(std::min(0.35, std::abs(delta) * 0.35), delta)
+                                 ? std::copysign(std::min(pulseIntensity, std::abs(delta) * pulseIntensity), delta)
                                  : 0.0;
         return {Send, 0, terrain + gear + pulse, pulse != 0.0};
     }
@@ -67,10 +72,11 @@ public:
         expireReplies(now);
         for (auto it = pending.begin(); it != pending.end(); ++it) {
             if (it->grade == encodedGrade) {
-                if (pulsePending && it->sentAt == lastSend) {
-                    // Give the acknowledged pulse time to be felt, bounded by
-                    // the original deadline if the trainer replies slowly.
-                    pulseEnd = std::min(pulseEnd, now + pulseHoldMs);
+                if (pulsePending && it->sentAt == lastSend && now < pulseEnd) {
+                    // A timely reply starts the configured hold. Keep the existing
+                    // 650 ms allowance for reply latency, including at the default duration.
+                    const Time hardDeadline = lastSend + std::max<Time>(Time(pulseTimeoutMs), pulseHoldMs + 650);
+                    pulseEnd = std::min(hardDeadline, now + pulseHoldMs);
                 }
                 pending.erase(it);
                 return true;
@@ -96,7 +102,6 @@ public:
     }
 
 private:
-    static constexpr Time pulseHoldMs = 350;
     static constexpr Time pulseTimeoutMs = 1000;
 
     struct PendingReply {
@@ -116,5 +121,7 @@ private:
     double lastGear = 0.0;
     Time lastSend = 0;
     Time pulseEnd = 0;
+    double pulseIntensity = 0.35;
+    Time pulseHoldMs = 350;
     std::deque<PendingReply> pending;
 };

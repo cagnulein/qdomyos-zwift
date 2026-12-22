@@ -32,6 +32,8 @@ ScrollView {
         category: "KickrExperimental"
         property bool fastGrade: false
         property bool shiftFeedback: false
+        property int shiftFeedbackIntensityHundredths: 35
+        property int shiftFeedbackDurationCentiseconds: 35
     }
 
     property int selectedCranksetSize: settings.gear_crankset_size
@@ -458,6 +460,60 @@ ScrollView {
                     font.pixelSize: window.fontHint
                     bottomPadding: window.hintGap
                     color: Material.accent
+                }
+
+                Repeater {
+                    model: [
+                        { label: qsTr("Shift feedback intensity (grade percentage points)"),
+                          key: "shiftFeedbackIntensityHundredths", maximum: 100 },
+                        { label: qsTr("Shift feedback duration (seconds)"),
+                          key: "shiftFeedbackDurationCentiseconds", maximum: 200 }
+                    ]
+
+                    delegate: ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: kickrExperimentalSettings.shiftFeedback
+                        enabled: kickrExperimentalSettings.fastGrade && settings.wahoo_without_wheel_diameter
+
+                        Label {
+                            text: modelData.label
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+
+                        SpinBox {
+                            from: 10
+                            to: modelData.maximum
+                            stepSize: 5
+                            editable: true
+                            value: kickrExperimentalSettings[modelData.key]
+                            Accessible.name: modelData.label
+                            Accessible.onIncreaseAction: {
+                                increase()
+                                valueModified()
+                            }
+                            Accessible.onDecreaseAction: {
+                                decrease()
+                                valueModified()
+                            }
+                            validator: DoubleValidator {
+                                bottom: 0.10
+                                top: modelData.maximum / 100
+                                decimals: 2
+                                notation: DoubleValidator.StandardNotation
+                            }
+                            textFromValue: function(value, locale) {
+                                return Number(value / 100).toLocaleString(locale, "f", 2)
+                            }
+                            valueFromText: function(text, locale) {
+                                return Math.round(Number.fromLocaleString(locale, text) * 100)
+                            }
+                            onValueModified: {
+                                kickrExperimentalSettings[modelData.key] = value
+                                kickrExperimentalSettings.sync()
+                            }
+                        }
+                    }
                 }
             }
         }

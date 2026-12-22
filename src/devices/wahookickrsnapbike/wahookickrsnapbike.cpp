@@ -41,6 +41,9 @@ wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartServi
 
     experimentalFastGradeEnabled = settings.value(QStringLiteral("KickrExperimental/fastGrade"), false).toBool();
     experimentalShiftFeedbackEnabled = settings.value(QStringLiteral("KickrExperimental/shiftFeedback"), false).toBool();
+    fastGradePolicy.configureShiftFeedback(
+        settings.value(QStringLiteral("KickrExperimental/shiftFeedbackIntensityHundredths"), 35).toInt(),
+        settings.value(QStringLiteral("KickrExperimental/shiftFeedbackDurationCentiseconds"), 35).toInt());
     fastGradeClock.start();
     // bike::setGears emits these before assigning m_gears. Queue the slot so
     // the final internal gear (and Zwift gear mapping) is available.

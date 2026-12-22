@@ -170,3 +170,32 @@ TEST(KickrFastGradePolicy, ModeChangeCancelsFeedbackAndReconnectResetsPacing) {
     policy.reset();
     EXPECT_EQ(Policy::Send, policy.decide(501, 0, 1, true).action);
 }
+
+TEST(KickrFastGradePolicy, ConfiguredFeedbackIsSignedAndHeldAfterAck) {
+    Policy policy;
+    policy.configureShiftFeedback(60, 125);
+    send(policy, 0, 0, 0, true, 1);
+    const auto down = policy.decide(250, 1, -1, true);
+    ASSERT_EQ(Policy::Send, down.action);
+    EXPECT_NEAR(-0.60, down.grade, 1e-9);
+    EXPECT_TRUE(down.pulse);
+    policy.sent(250, 1, -1, true, 2);
+    ASSERT_TRUE(policy.acknowledged(450, 2));
+    EXPECT_EQ(1, policy.decide(1699, 1.1, -1, true).delayMs);
+    const auto restore = policy.decide(1700, 1.1, -1, true);
+    EXPECT_EQ(Policy::Send, restore.action);
+    EXPECT_NEAR(0.1, restore.grade, 1e-9);
+    EXPECT_FALSE(restore.pulse);
+}
+
+TEST(KickrFastGradePolicy, LongFeedbackSettingsCannotExtendMissingAckTimeout) {
+    Policy policy;
+    policy.configureShiftFeedback(1000, 2000);
+    send(policy, 0, 0, 0, true, 1);
+    const auto up = policy.decide(250, 0, 1, true);
+    ASSERT_EQ(Policy::Send, up.action);
+    EXPECT_NEAR(2.0, up.grade, 1e-9);
+    policy.sent(250, 0, 1, true, 2);
+    ASSERT_TRUE(policy.acknowledged(1250, 2));
+    EXPECT_EQ(Policy::Send, policy.decide(1250, 0, 1, true).action);
+}
