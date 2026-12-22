@@ -2144,6 +2144,52 @@ void TemplateInfoSenderBuilder::workoutEventStateChanged(bluetoothdevice::WORKOU
     }
 }
 
+void TemplateInfoSenderBuilder::continueSession(const QList<SessionLine> &session) {
+    if (!device) {
+        return;
+    }
+    buildContext();
+    // The names, the averages and the fields this type of equipment has: as in the points of the live session
+    const QJsonObject now =
+        QJsonObject::fromVariantMap(engine->globalObject().property(QStringLiteral("workout")).toVariant().toMap());
+    sessionArray = QJsonArray();
+    for (const SessionLine &line : session) {
+        QJsonObject point = now;
+        const auto set = [&point](const QString &name, double value) {
+            const auto it = point.find(name);
+            if (it != point.end()) {
+                it.value() = value;
+            }
+        };
+        const int seconds = line.elapsedTime;
+        set(QStringLiteral("elapsed_s"), seconds % 60);
+        set(QStringLiteral("elapsed_m"), (seconds % 3600) / 60);
+        set(QStringLiteral("elapsed_h"), seconds / 3600);
+        set(QStringLiteral("speed"), line.speed);
+        set(QStringLiteral("calories"), line.calories);
+        set(QStringLiteral("distance"), line.distance);
+        set(QStringLiteral("heart"), line.heart);
+        set(QStringLiteral("elevation"), line.elevationGain);
+        set(QStringLiteral("watts"), line.watt);
+        set(QStringLiteral("cadence"), line.cadence);
+        set(QStringLiteral("resistance"), line.resistance);
+        set(QStringLiteral("peloton_resistance"), line.peloton_resistance);
+        set(QStringLiteral("inclination"), line.inclination);
+        set(QStringLiteral("stepCount"), line.stepCount);
+        set(QStringLiteral("strokescount"), line.totalStrokes);
+        set(QStringLiteral("strokeslength"), line.avgStrokesLength);
+        set(QStringLiteral("req_power"), line.target_watt);
+        set(QStringLiteral("target_power"), line.target_watt);
+        set(QStringLiteral("req_cadence"), line.target_cadence);
+        set(QStringLiteral("req_resistance"), line.target_resistance);
+        set(QStringLiteral("target_speed"), line.target_speed);
+        set(QStringLiteral("target_inclination"), line.target_inclination);
+        // not kept in a line of the session
+        set(QStringLiteral("peloton_req_resistance"), 0);
+        sessionArray.append(point);
+    }
+}
+
 void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *session, FIT_SPORT sport) {
     previewSessionOnChart(session, sport, "");
 }

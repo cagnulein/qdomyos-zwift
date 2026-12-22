@@ -2293,6 +2293,7 @@ bool homeform::saveUnfinishedWorkout() {
 }
 
 void homeform::resumeUnfinishedWorkout() {
+    const bool connecting = m_resumeWhenConnected;
     m_resumeWhenConnected = false;
     bluetoothdevice *dev = bluetoothManager->device();
     if (dev->deviceType() != m_unfinishedWorkout.deviceType) {
@@ -2358,6 +2359,12 @@ void homeform::resumeUnfinishedWorkout() {
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
     }
     emit workoutHistoryChanged();
+    emit workoutStartDateChanged(workoutStartDate());
+    // connecting right now: the charts still hold the last equipment, maybe deleted. bluetoothDeviceConnected() does it
+    if (!connecting) {
+        innerTemplateManager->continueSession(Session);
+        userTemplateManager->continueSession(Session);
+    }
 
     // the file of the interrupted workout goes only once the joined one is written
     storeWorkoutSnapshot(Qt::QueuedConnection, unfinishedWorkoutFile());
@@ -7523,6 +7530,10 @@ void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     target_incline->setWritable(treadmillControls);
     this->innerTemplateManager->start(b);
     this->userTemplateManager->start(b);
+    if (m_resumeHeld) {
+        this->innerTemplateManager->continueSession(Session);
+        this->userTemplateManager->continueSession(Session);
+    }
 #ifndef Q_OS_IOS
     // heart rate received from apple watch while QZ is running on a different device via TCP socket (iphone_socket)
     connect(this, SIGNAL(heartRate(uint8_t)), b, SLOT(heartRate(uint8_t)));
