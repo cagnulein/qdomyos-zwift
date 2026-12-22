@@ -1374,8 +1374,37 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     .match(deviceName)
                     .hasMatch();
             bool isRI009R = upperDeviceName.contains(QStringLiteral("RI009R"));
+            const bool dknTc174Selected = DknTc174Protocol::matches(
+                deviceName, settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool());
+            const bool dknTc174Rower = dknTc174Selected &&
+                ftms_bike.contains(QZSettings::default_ftms_bike) &&
+                ftms_rower.contains(QZSettings::default_ftms_rower) &&
+                !deviceHasService(b, QBluetoothUuid((quint16)0x1826));
+
+            // TC174 is also used by legacy bikes. Only an explicit DKN selection
+            // may intercept it, and an existing device must never be replaced.
+            if (dknTc174Rower) {
+                if (!filter || trxappgateusbRower || this->device())
+                    continue;
+                this->setLastBluetoothDevice(b);
+                trxappgateusbRower = new trxappgateusbrower(true, noHeartService,
+                    bikeResistanceOffset, bikeResistanceGain, true);
+                connect(trxappgateusbRower, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                connect(trxappgateusbRower, &trxappgateusbrower::debug, this, &bluetooth::debug);
+                connect(this, &bluetooth::searchingStop, trxappgateusbRower, &trxappgateusbrower::searchingStop);
+                // Assign the driver before stopping discovery: iOS can deliver queued callbacks.
+                this->stopDiscovery();
+                emit deviceConnected(b);
+                trxappgateusbRower->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive())
+                    emit searchingStop();
+                this->signalBluetoothDeviceConnected(trxappgateusbRower);
+                continue;
+            }
+
             bool isTrxAppGateUsbBikeTC = false;
-            if (upperDeviceName.startsWith(QStringLiteral("TC")) && deviceName.length() == 5) {
+            if (!dknTc174Selected && upperDeviceName.startsWith(QStringLiteral("TC")) && deviceName.length() == 5) {
                 isTrxAppGateUsbBikeTC = true;
                 for (int idx = 2; idx < deviceName.length(); ++idx) {
                     if (!deviceName.at(idx).isDigit()) {
@@ -2676,6 +2705,18 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // SLOT(inclinationChanged(double)));
                 npeCableBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(npeCableBike);
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("RACER S")) ||
+                         b.name().compare(QStringLiteral("RacerS"), Qt::CaseInsensitive) == 0) &&
+                        deviceHasService(b, QBluetoothUuid(QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a"))) &&
+                        !kettlerRacerSBike && filter) {
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                kettlerRacerSBike = new kettlerracersbike(noWriteResistance, noHeartService);
+                emit deviceConnected(b);
+                connect(kettlerRacerSBike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+                connect(kettlerRacerSBike, &kettlerracersbike::debug, this, &bluetooth::debug);
+                kettlerRacerSBike->deviceDiscovered(b);
+                this->signalBluetoothDeviceConnected(kettlerRacerSBike);
             } else if (((b.name().startsWith("FS-") && hammerRacerS && !fitshow_rower) ||
                         b.name().toUpper().startsWith("HS-5000L") ||
                         (b.name().toUpper().startsWith(QStringLiteral("ICONSOLE+")) && toorx_ftms ) ||
@@ -6192,6 +6233,8 @@ bluetoothdevice *bluetooth::device() {
         return horizonGr7Bike;
     } else if (kineticInroadBike) {
         return kineticInroadBike;
+    } else if (kettlerRacerSBike) {
+        return kettlerRacerSBike;
     } else if (renphoBike) {
         return renphoBike;
     } else if (pafersBike) {
@@ -6358,3 +6401,4 @@ void bluetooth::deviceUpdated(const QBluetoothDeviceInfo &device, QBluetoothDevi
     debug("deviceUpdated " + device.name() + " " + updateFields);
 }
 #endif
+
