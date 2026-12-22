@@ -2357,7 +2357,7 @@ void proformtreadmill::update() {
 //              Request start does not seem to get initiated automatically.
 //              Instead, trigger it when the treadmill is stopped and a new speed is set via the application.
 //              Note: Setting a speed directly on the treadmill will not work until the initiate commands are sent.
-                if (Distance.value() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
+                if (Distance.valueWithoutResumed() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
                     requestStart = 1;
                     emit debug(QStringLiteral("Request start = ") + QString::number(requestSpeed) + QStringLiteral("kph"));
                 }

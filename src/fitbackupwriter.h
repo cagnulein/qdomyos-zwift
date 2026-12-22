@@ -25,7 +25,8 @@ public slots:
                        const QString &workoutName,
                        const QString &deviceName);
     // One thread for writing and removing: a removal can't be overtaken by a write asked for before it
-    void writeWorkoutSnapshot(const QString &filename, const WorkoutSnapshot &snapshot);
+    // replaces: a file to remove once the snapshot is written, may be empty
+    void writeWorkoutSnapshot(const QString &filename, const WorkoutSnapshot &snapshot, const QString &replaces);
     void removeFile(const QString &filename);
 };
 

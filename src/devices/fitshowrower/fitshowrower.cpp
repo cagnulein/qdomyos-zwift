@@ -111,7 +111,7 @@ void fitshowrower::applyPacket(const Packet &packet) {
                        .arg(m_watt.value())
                        .arg(Heart.value()));
     } else if (packet.command == 0x43) {
-        if (packet.strokeCount > StrokesCount.valueWithoutResumed()) {
+        if (packet.strokeCount > StrokesCount.counter()) {
             lastStroke = QDateTime::currentDateTime();
         }
         elapsed = packet.elapsedSeconds;

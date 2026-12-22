@@ -350,8 +350,8 @@ void kingsmithr1protreadmill::characteristicChanged(const QLowEnergyCharacterist
     else {
         double sc = GetStepsFromPacket(value);
         StepCount = sc;
-        if(lastStepCount < StepCount.valueWithoutResumed()) {
-            double c = (StepCount.valueWithoutResumed() - lastStepCount) / (lastTimeStepCountChanged.msecsTo(QDateTime::currentDateTime()) / 60000.0);
+        if(lastStepCount < StepCount.counter()) {
+            double c = (StepCount.counter() - lastStepCount) / (lastTimeStepCountChanged.msecsTo(QDateTime::currentDateTime()) / 60000.0);
             if(c < 255)
                 cadenceRaw = c;
             Cadence = cadenceRaw.average5s();

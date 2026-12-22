@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 
+#include "devices/bike.h"
 #include "devices/rower.h"
 #include "devices/treadmill.h"
 #include "workoutsnapshot.h"
@@ -19,6 +20,14 @@ class TestTreadmill : public treadmill {
     using treadmill::hrZonesSeconds;
     using treadmill::KCal;
     using treadmill::Speed;
+};
+
+class TestBike : public bike {
+  public:
+    using bike::Distance;
+    using bike::Inclination;
+    using bike::negativeElevationAcc;
+    using bike::StepCount;
 };
 
 class TestRower : public rower {
@@ -224,6 +233,7 @@ TEST(WorkoutSnapshotTest, TheNextWorkoutStartsFromZero) {
     TestTreadmill b;
     b.resumeWorkout(a.workoutState(), b.workoutCounters());
     b.Distance += 0.5;
+    b.dropResumedWorkout();
     b.clearStats();
     EXPECT_DOUBLE_EQ(0, b.odometer());
     EXPECT_DOUBLE_EQ(0, b.elapsed.value());
@@ -238,15 +248,101 @@ TEST(WorkoutSnapshotTest, TheNextWorkoutStartsFromZero) {
     d.resumeWorkout(c.workoutState(), d.workoutCounters());
     d.StrokesCount = 5;
     EXPECT_DOUBLE_EQ(705, d.currentStrokesCount().value());
+    d.dropResumedWorkout();
     d.clearStats();
     EXPECT_DOUBLE_EQ(5, d.currentStrokesCount().value());
+
+    // bike::clearStats() keeps these three: only the interrupted workout goes
+    TestBike e;
+    e.StepCount = 900;
+    e.negativeElevationAcc += 40;
+    e.Inclination = 8;
+    TestBike f;
+    f.resumeWorkout(e.workoutState(), f.workoutCounters());
+    f.StepCount += 10;
+    f.negativeElevationAcc += 2;
+    EXPECT_DOUBLE_EQ(910, f.StepCount.value());
+    EXPECT_DOUBLE_EQ(42, f.negativeElevationAcc.value());
+    EXPECT_DOUBLE_EQ(8, f.Inclination.max());
+    f.dropResumedWorkout();
+    f.clearStats();
+    EXPECT_DOUBLE_EQ(10, f.StepCount.value());
+    EXPECT_DOUBLE_EQ(2, f.negativeElevationAcc.value());
+    EXPECT_DOUBLE_EQ(0, f.Inclination.max());
+}
+
+// Nothing was continued: dropResumedWorkout() leaves every total and average alone
+TEST(WorkoutSnapshotTest, AnOrdinaryWorkoutIsLeftAlone) {
+    TestTreadmill t;
+    ride(t);
+    t.dropResumedWorkout();
+    EXPECT_DOUBLE_EQ(3, t.odometer());
+    EXPECT_DOUBLE_EQ(1, t.lapOdometer());
+    EXPECT_DOUBLE_EQ(12, t.currentSpeed().average());
+    // a console that starts again from zero is shown as it is, as before
+    t.Distance = 0.1;
+    EXPECT_DOUBLE_EQ(0.1, t.odometer());
+}
+
+// The console kept 3.1 km while QZ was closed, and starts again from zero at Start
+TEST(WorkoutSnapshotTest, TheConsoleStartsAgainFromZero) {
+    TestTreadmill a;
+    ride(a);
+    const auto state = a.workoutState();
+
+    TestTreadmill b;
+    b.resumeWorkout(state, b.workoutCounters());
+    b.Distance = 3.1;
+    b.holdResumedWorkout(state);
+    b.Distance = 0;
+    EXPECT_NEAR(3, b.odometer(), 1e-9);
+    EXPECT_NEAR(1, b.lapOdometer(), 1e-9);
+    b.Distance = 0.2;
+    EXPECT_NEAR(3.2, b.odometer(), 1e-9);
+    EXPECT_NEAR(1.2, b.lapOdometer(), 1e-9);
+    EXPECT_NEAR(0.2, b.Distance.valueWithoutResumed(), 1e-9);
+    EXPECT_DOUBLE_EQ(0.2, b.Distance.counter());
+
+    // later in the workout: what was covered since Start stays
+    TestTreadmill c;
+    c.resumeWorkout(state, c.workoutCounters());
+    c.Distance = 3.1;
+    c.holdResumedWorkout(state);
+    c.Distance = 4.1;
+    c.Distance = 0.5;
+    EXPECT_NEAR(4.5, c.odometer(), 1e-9);
+    EXPECT_NEAR(1.5, c.Distance.valueWithoutResumed(), 1e-9);
+    // still held: the total goes back to that of the interrupted workout
+    c.holdResumedWorkout(state);
+    EXPECT_NEAR(3, c.odometer(), 1e-9);
+
+    // a total that only wavers around its offset has not started again
+    TestTreadmill d;
+    d.resumeWorkout(state, d.workoutCounters());
+    d.Distance = 3.1;
+    d.holdResumedWorkout(state);
+    d.Distance = 3.0;
+    d.Distance = 3.2;
+    EXPECT_NEAR(3.1, d.odometer(), 1e-9);
+}
+
+// The position on the map is reckoned from the distance since the last point of the route
+TEST(WorkoutSnapshotTest, TheMapDoesNotJump) {
+    TestTreadmill a;
+    ride(a);
+    TestTreadmill b;
+    b.changeGeoPosition(QGeoCoordinate(45, 7, 200), 90, 90);
+    b.resumeWorkout(a.workoutState(), b.workoutCounters());
+    EXPECT_NEAR(0, b.currentCordinate().distanceTo(QGeoCoordinate(45, 7, 200)), 0.01);
 }
 
 TEST(WorkoutSnapshotTest, TreadmillCaloriesModelDoesNotCountTheInterruptedWorkoutTwice) {
     TreadmillCalories calories;
-    calories.resume(true, 250);
+    calories.resume(true, 250, 280);
     EXPECT_TRUE(calories.modelUsed());
+    EXPECT_DOUBLE_EQ(280, calories.shown(250)); // the weight loss tile goes by it
     TreadmillCalories::Tick t;
     t.legacyKcal = 251;
     EXPECT_DOUBLE_EQ(1, calories.tick(t));
+    EXPECT_DOUBLE_EQ(281, calories.shown(251));
 }

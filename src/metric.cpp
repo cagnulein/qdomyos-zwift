@@ -103,6 +103,14 @@ void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats
     m_lastChanged = now;
     ++m_updateSequence;
 
+    // The console of a continued workout starts its total again from zero, usually at Start: go on from there.
+    // Half: a total that only wavers around the offset has not started again
+    if (m_interrupted > 0 && m_offset > 0 && v < m_offset / 2) {
+        m_resumed += m_value - m_offset;
+        m_lapOffset -= m_value;
+        m_offset = 0;
+    }
+
     m_value = v;
 
     if (paused) {
@@ -151,6 +159,7 @@ void metric::clear(bool accumulator) {
         m_offset = m_value;
     }
     m_resumed = 0;
+    m_interrupted = 0;
     m_max = 0;
     m_totValue = 0;
     m_countValue = 0;
@@ -202,7 +211,7 @@ double metric::value() {
     return m_value - m_offset + m_resumed;
 }
 
-double metric::valueWithoutResumed() { return value() - m_resumed; }
+double metric::valueWithoutResumed() { return value() - m_interrupted; }
 
 double metric::lapValue() { return m_value - m_lapOffset; }
 
@@ -361,10 +370,12 @@ metric::State metric::state() const {
 void metric::resume(const State &s, ResumeKind kind, double baseline) {
     if (kind == RESUME_COUNTER) {
         m_offset = baseline;
+        m_interrupted = s.value;
         m_resumed = s.value;
         m_lapOffset = baseline - s.lapValue;
     } else if (kind == RESUME_SUM) {
         m_value += s.value;
+        m_interrupted = s.value;
         m_lapOffset += s.value - s.lapValue;
     }
     m_totValue += s.total;
@@ -379,7 +390,16 @@ void metric::resume(const State &s, ResumeKind kind, double baseline) {
 
 void metric::holdResumed(const State &s) {
     m_offset = m_value;
+    m_resumed = s.value;
     m_lapOffset = m_value - s.lapValue;
+}
+
+void metric::dropResumed() {
+    if (m_resumed == 0) {
+        m_value -= m_interrupted; // RESUME_SUM
+    }
+    m_lapOffset = m_offset;
+    clear(false);
 }
 
 double metric::calculateMaxSpeedFromPower(double power, double inclination) {

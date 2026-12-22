@@ -422,9 +422,8 @@ QMap<QString, metric::State> treadmill::workoutState() {
     return r;
 }
 
-void treadmill::resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline) {
-    bluetoothdevice::resumeWorkout(state, baseline);
-    m_calories.resume(state.contains(QStringLiteral("caloriesmodel")), KCal.value());
+void treadmill::workoutResumed(const QMap<QString, metric::State> &state) {
+    m_calories.resume(state.contains(QStringLiteral("caloriesmodel")), KCal.value(), modelKCal.value());
 }
 
 void treadmill::clearStats() {

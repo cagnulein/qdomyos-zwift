@@ -325,7 +325,13 @@ class bluetoothdevice : public QObject {
      * @param state workoutState() of the interrupted workout.
      * @param baseline workoutCounters() at the start of the one under way.
      */
-    virtual void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline);
+    void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline);
+
+    /**
+     * @brief dropResumedWorkout Takes the interrupted workout out of the totals and averages: called before
+     * clearStats() when the next workout starts, clearStats() of some equipment keeps a few of them.
+     */
+    void dropResumedWorkout();
 
     /**
      * @brief holdResumedWorkout Keeps the totals at those of the interrupted workout: called until it is started,
@@ -658,6 +664,18 @@ class bluetoothdevice : public QObject {
      * Not here: the values calculated from these (calories from the heart rate, active calories, weight loss).
      */
     virtual QMap<QString, WorkoutMetric> workoutMetrics();
+
+    /**
+     * @brief workoutResumed The metrics have just taken in the interrupted workout: for what is kept beside them.
+     */
+    virtual void workoutResumed(const QMap<QString, metric::State> &state) { Q_UNUSED(state); }
+
+    // resumeWorkout() was called for the workout under way
+    bool continuesWorkout = false;
+    // calories() and totalCalories() of the interrupted workout. Apple Health and the watch app record a workout
+    // of their own, from this run on, so they get only what was burned since
+    double interruptedCalories = 0;
+    double interruptedTotalCalories = 0;
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds

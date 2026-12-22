@@ -26,8 +26,11 @@ void FitBackupWriter::writeFitBackup(const QString &filename,
     qDebug() << QStringLiteral("FIT backup file written successfully: ") << filename;
 }
 
-void FitBackupWriter::writeWorkoutSnapshot(const QString &filename, const WorkoutSnapshot &snapshot) {
-    snapshot.save(filename);
+void FitBackupWriter::writeWorkoutSnapshot(const QString &filename, const WorkoutSnapshot &snapshot,
+                                           const QString &replaces) {
+    if (snapshot.save(filename) && !replaces.isEmpty()) {
+        QFile::remove(replaces);
+    }
 }
 
 void FitBackupWriter::removeFile(const QString &filename) { QFile::remove(filename); }

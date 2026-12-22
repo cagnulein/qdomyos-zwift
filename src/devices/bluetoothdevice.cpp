@@ -369,18 +369,18 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
             
             if (activeOnly) {
                 // When active calories setting is enabled, send both total and active calories
-                h.setKcal(calories().value()); // This will be active calories
-                h.setTotalKcal(totalCalories().value()); // This will be total calories
+                h.setKcal(qMax(0.0, calories().value() - interruptedCalories)); // This will be active calories
+                h.setTotalKcal(qMax(0.0, totalCalories().value() - interruptedTotalCalories)); // This will be total calories
             } else {
                 // When disabled, send total calories as before
-                h.setKcal(calories().value()); // This will be total calories
+                h.setKcal(qMax(0.0, calories().value() - interruptedCalories)); // This will be total calories
             }
-            h.setDistance(Distance.value());
+            h.setDistance(Distance.valueWithoutResumed());
             h.setSpeed(Speed.value());
             h.setPower(m_watt.value());
             h.setCadence(Cadence.value());
-            h.setSteps(StepCount.value());
-            h.setElevationGain(elevationGain().value());
+            h.setSteps(StepCount.valueWithoutResumed());
+            h.setElevationGain(elevationGain().valueWithoutResumed());
             if (updateHeart) {
                 Heart = appleWatchHeartRate;
                 heartRateFromHealthKit = appleWatchHeartRate > 0;
@@ -438,7 +438,7 @@ void bluetoothdevice::update_ios_live_activity() {
     if (!lastUpdate.isValid() || lastUpdate.msecsTo(current) >= 1000) {
         QSettings settings;
         lockscreen h;
-        double kcal = calories().value();
+        double kcal = calories().value() - interruptedCalories;
         if(kcal < 0)
             kcal = 0;
         bool useMiles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
@@ -454,13 +454,15 @@ void bluetoothdevice::update_ios_live_activity() {
         QByteArray compactTrailingMetricUtf8 = compactTrailingMetric.toUtf8();
         const uint8_t liveActivityHeartRate = (uint8_t)Heart.value();
         const uint8_t workoutHeartRate = heartRateIsFromHealthKit() ? 0 : liveActivityHeartRate;
-        const double currentElevationGain = elevationGain().value();
+        const double currentElevationGain = elevationGain().valueWithoutResumed();
         qDebug() << "Apple Health workout elevation gain:" << currentElevationGain;
-        h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal, StepCount.value(),
-                                deviceType(), odometer() * 1000.0, totalCalories().value(), currentElevationGain, useMiles,
+        h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal,
+                                StepCount.valueWithoutResumed(), deviceType(), Distance.valueWithoutResumed() * 1000.0,
+                                qMax(0.0, totalCalories().value() - interruptedTotalCalories), currentElevationGain, useMiles,
                                 workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
                                 metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
-                                metricValueForSetting(compactTrailingMetric));
+                                metricValueForSetting(compactTrailingMetric),
+                                (odometer() - Distance.valueWithoutResumed()) * 1000.0, interruptedCalories);
         lastUpdate = current;
     }
     #endif
@@ -544,6 +546,10 @@ QMap<QString, double> bluetoothdevice::workoutCounters() {
 }
 
 void bluetoothdevice::resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline) {
+    continuesWorkout = true;
+    const double odometerBefore = odometer();
+    const double caloriesBefore = calories().value();
+    const double totalCaloriesBefore = totalCalories().value();
     const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
     for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
         if (state.contains(it.key())) {
@@ -551,6 +557,24 @@ void bluetoothdevice::resumeWorkout(const QMap<QString, metric::State> &state, c
                                  baseline.value(it.key(), it.value().m->counter()));
         }
     }
+    workoutResumed(state);
+    // the position on the map is the distance since the last point of the route
+    coordinateOdometer += odometer() - odometerBefore;
+    interruptedCalories = calories().value() - caloriesBefore;
+    interruptedTotalCalories = totalCalories().value() - totalCaloriesBefore;
+}
+
+void bluetoothdevice::dropResumedWorkout() {
+    if (!continuesWorkout) {
+        return;
+    }
+    continuesWorkout = false;
+    const QMap<QString, WorkoutMetric> metrics = workoutMetrics();
+    for (auto it = metrics.constBegin(); it != metrics.constEnd(); ++it) {
+        it.value().m->dropResumed();
+    }
+    interruptedCalories = 0;
+    interruptedTotalCalories = 0;
 }
 
 void bluetoothdevice::holdResumedWorkout(const QMap<QString, metric::State> &state) {

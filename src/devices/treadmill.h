@@ -49,7 +49,6 @@ class treadmill : public bluetoothdevice {
     BLUETOOTH_TYPE deviceType() override;
     void clearStats() override;
     QMap<QString, metric::State> workoutState() override;
-    void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline) override;
     void setLap() override;
     void setPaused(bool p) override;
     double lastRawSpeedRequested() {
@@ -91,6 +90,7 @@ class treadmill : public bluetoothdevice {
 
   protected:
     QMap<QString, WorkoutMetric> workoutMetrics() override;
+    void workoutResumed(const QMap<QString, metric::State> &state) override;
 
     // Set by a driver when the console reports the calories: the energy model then leaves them
     // as they are

@@ -90,6 +90,13 @@ QMap<QString, bluetoothdevice::WorkoutMetric> rower::workoutMetrics() {
     return r;
 }
 
+void rower::workoutResumed(const QMap<QString, metric::State> &state) {
+    Q_UNUSED(state);
+    // the pace of the last 500 m goes by the odometer, which has just jumped
+    qDeleteAll(speedLast500mValues);
+    speedLast500mValues.clear();
+}
+
 void rower::clearStats() {
 
     moving.clear(true);

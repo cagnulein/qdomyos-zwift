@@ -29,6 +29,7 @@
 #include <QQuickItem>
 #include <QQuickItemGrabResult>
 #include <QSet>
+#include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
 
@@ -1348,7 +1349,8 @@ public:
     // it becomes workout-unfinished.dat until the user answers
     static QString currentWorkoutFile();
     static QString unfinishedWorkoutFile();
-    void storeWorkoutSnapshot(Qt::ConnectionType connection);
+    // replaces: a file to remove once the snapshot is written
+    void storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces = QString());
     void discardWorkoutSnapshot(Qt::ConnectionType connection);
     void checkUnfinishedWorkout();
     bool saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *filename = nullptr);
@@ -1361,6 +1363,7 @@ public:
     bool m_resumeWhenConnected = false;
     // continued and not started yet: the totals stay as they were (bluetoothdevice::holdResumedWorkout)
     bool m_resumeHeld = false;
+    QPointer<bluetoothdevice> m_resumedDevice;
     // the workout recorded while the question is still open: the totals at its first second with data
     QMap<QString, double> m_sessionBaseline;
     bool m_sessionHasData = false;

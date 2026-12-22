@@ -2115,7 +2115,7 @@ QString homeform::currentWorkoutFile() { return getWritableAppDir() + QStringLit
 
 QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-unfinished.dat"); }
 
-void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection) {
+void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces) {
     bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
     if (!dev || !fitBackupThread->isRunning() ||
         WorkoutSnapshot::secondsWithData(Session) < MIN_UNFINISHED_SECONDS) {
@@ -2140,7 +2140,8 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection) {
     s.metrics = dev->workoutState();
     s.session = Session;
     QMetaObject::invokeMethod(fitBackupWriter, "writeWorkoutSnapshot", connection,
-                              Q_ARG(QString, currentWorkoutFile()), Q_ARG(WorkoutSnapshot, s));
+                              Q_ARG(QString, currentWorkoutFile()), Q_ARG(WorkoutSnapshot, s),
+                              Q_ARG(QString, replaces));
 }
 
 void homeform::discardWorkoutSnapshot(Qt::ConnectionType connection) {
@@ -2155,10 +2156,9 @@ void homeform::checkUnfinishedWorkout() {
     if (QFile::exists(current)) {
         // the question about an earlier one was left without an answer, and the next workout was cut off too
         WorkoutSnapshot earlier;
-        if (earlier.load(unfinished)) {
-            saveWorkoutToHistory(earlier);
+        if (!earlier.load(unfinished) || saveWorkoutToHistory(earlier)) {
+            QFile::remove(unfinished);
         }
-        QFile::remove(unfinished);
         if (!QFile::rename(current, unfinished)) {
             qDebug() << "unfinished workout: cannot rename" << current;
         }
@@ -2293,8 +2293,12 @@ void homeform::resumeUnfinishedWorkout() {
     }
     const bool underWay = !Session.isEmpty();
     const LineTotals before = lineTotals(dev);
+    const double odometerBefore = dev->odometer();
     dev->resumeWorkout(m_unfinishedWorkout.metrics, underWay ? m_sessionBaseline : dev->workoutCounters());
     const LineTotals after = lineTotals(dev);
+    if (trainProgram) {
+        trainProgram->odometerJumped(dev->odometer() - odometerBefore);
+    }
     for (SessionLine &line : Session) {
         line.distance += after.distance - before.distance;
         line.calories += after.calories - before.calories;
@@ -2328,15 +2332,14 @@ void homeform::resumeUnfinishedWorkout() {
         paused = true;
         stopped = false;
         m_resumeHeld = true;
+        m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
     }
     emit workoutHistoryChanged();
 
-    // the file of the interrupted workout goes once the joined one is written: same thread, in this order
-    storeWorkoutSnapshot(Qt::QueuedConnection);
-    QMetaObject::invokeMethod(fitBackupWriter, "removeFile", Qt::QueuedConnection,
-                              Q_ARG(QString, unfinishedWorkoutFile()));
+    // the file of the interrupted workout goes only once the joined one is written
+    storeWorkoutSnapshot(Qt::QueuedConnection, unfinishedWorkoutFile());
     if (!m_resumeHeld) {
         m_unfinishedWorkout = WorkoutSnapshot();
     }
@@ -2969,7 +2972,10 @@ void homeform::aboutToQuit() {
     if (settings.value(QZSettings::fit_file_saved_on_quit, QZSettings::default_fit_file_saved_on_quit).toBool()) {
         qDebug() << "fit_file_saved_on_quit true";
         fit_save_clicked();
-        discardWorkoutSnapshot(Qt::BlockingQueuedConnection);
+        // without equipment nothing was saved: the workout is offered at the next start
+        if (bluetoothManager->device()) {
+            discardWorkoutSnapshot(Qt::BlockingQueuedConnection);
+        }
     } else if (!stopped) {
         // the minute since the last backup too; blocking: the process ends right after
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
@@ -6509,6 +6515,15 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     // if the device reconnects in the same session, the tiles shouldn't be created again
     static bool first = false;
     if (first) {
+        bluetoothdevice *dev = bluetoothManager->device();
+        if (m_resumeWhenConnected) {
+            resumeUnfinishedWorkout();
+        } else if (m_resumeHeld && dev != m_resumedDevice && dev->deviceType() == m_unfinishedWorkout.deviceType) {
+            // connected again before Start as a new object, with no totals
+            dev->resumeWorkout(m_unfinishedWorkout.metrics, dev->workoutCounters());
+            dev->setPaused(true);
+            m_resumedDevice = dev;
+        }
         return;
     }
     first = true;
@@ -7906,6 +7921,7 @@ void homeform::Start_inner(bool send_event_to_device) {
             if (bluetoothManager->device()) {
 
                 trainProgram->sendMapStart(bluetoothManager->device());
+                bluetoothManager->device()->dropResumedWorkout();
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
@@ -7980,6 +7996,8 @@ void homeform::StartFromDevice() {
 
 void homeform::PauseFromDevice() {
     qDebug() << QStringLiteral("Physical pause button pressed on device");
+    if (m_resumeHeld)
+        return; // paused already: Start_inner() would start the continued workout
     Start_inner(false);  // false = don't send command back to device
 }
 
@@ -7990,6 +8008,9 @@ void homeform::StopFromDevice() {
     // Keep the same no-workout guards used by Stop(), before entering the QML UI flow.
     auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
     if (stopped || !device)
+        return;
+    // continued and not started yet: the idle status of the console must not end it
+    if (m_resumeHeld && device->currentSpeed().value() == 0.0)
         return;
 
     if (device->deviceType() == TREADMILL && device->currentSpeed().value() == 0.0 &&
@@ -14397,10 +14418,12 @@ void homeform::saveProfile(QString profilename) {
 }
 
 void homeform::restart() {
-    qApp->quit();
 #if !defined(Q_OS_DARWIN) && !defined(Q_OS_IOS) && !defined(Q_OS_WINRT)
-    QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
+    // after homeform::aboutToQuit(), which writes the workout under way: the new process looks for it at its start
+    connect(qApp, &QCoreApplication::aboutToQuit, qApp,
+            [] { QProcess::startDetached(qApp->arguments()[0], qApp->arguments()); });
 #endif
+    qApp->quit();
 }
 
 bool homeform::adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,

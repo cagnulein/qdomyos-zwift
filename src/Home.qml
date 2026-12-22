@@ -533,7 +533,8 @@ HomeForm {
     // No "delete" here: a workout is deleted from the workout history
     readonly property bool unfinishedWorkoutQuestion: typeof rootItem !== "undefined"
                                                       && rootItem.unfinishedWorkoutRequested
-                                                      && !rootItem.modernOfferRequested && !locationQuestions
+                                                      && !rootItem.modernOfferRequested && !modernOfferDialog.visible
+                                                      && !locationQuestions
 
     // Modern look. Back answers nothing: asked again at the next start
     UiMessageDialog {

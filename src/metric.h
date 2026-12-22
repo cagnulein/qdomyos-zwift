@@ -39,8 +39,7 @@ class metric {
 
     double min();
     double max();
-    // value() without what a continued workout brought (resume()): for a driver that compares its own
-    // counter with it
+    // value() without the interrupted workout this one continues (resume())
     double valueWithoutResumed();
     double lapValue();
     double lapAverage();
@@ -77,6 +76,10 @@ class metric {
     void resume(const State &s, ResumeKind kind, double baseline);
     // Until the continued workout is started: whatever the console counts meanwhile stays out of it
     void holdResumed(const State &s);
+    // Before clear() for the next workout of the same run: takes the interrupted one out, also where that
+    // clear() keeps the total
+    void dropResumed();
+    // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
 
     static double calculateMaxSpeedFromPower(double power, double inclination);
@@ -100,7 +103,10 @@ class metric {
     double m_min = 999999999;
     double m_max = 0;
     double m_offset = 0;
-    double m_resumed = 0; // the total of the interrupted workout this one continues
+    // The total of the interrupted workout this one continues. m_resumed is what value() adds for it: the same,
+    // plus what a console had counted before it started again from zero; 0 for RESUME_SUM, already in m_value
+    double m_interrupted = 0;
+    double m_resumed = 0;
     QList<double> m_last3;
     QList<double> m_last5;
     QList<double> m_last20;
