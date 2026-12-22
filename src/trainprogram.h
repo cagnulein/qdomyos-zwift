@@ -4,6 +4,7 @@
 #include "workoutpreviewduration.h"
 #ifdef Q_OS_WINDOWS
 #include "windows_ocr_priority.h"
+#include <QPointer>
 #endif
 #include <QGeoCoordinate>
 
@@ -224,12 +225,10 @@ private slots:
   private:
 #ifdef Q_OS_WINDOWS
     void ensureWindowsZwiftOcr();
+    QPointer<bluetoothdevice> windowsOcrDevice;
     windows_zwift_incline_paddleocr_thread *windowsInclineOcr = nullptr;
     windows_zwift_workout_paddleocr_thread *windowsWorkoutOcr = nullptr;
-    windows_ocr_priority::WorkoutInclinePresence zwiftWorkoutInclinePresence;
-    double lastZwiftWorkoutSpeed = -1;
-    int lastWindowsOcrInclineSource = 0;
-    double lastWindowsOcrIncline = 0;
+    windows_ocr_priority::Coordinator windowsOcrCoordinator;
 #endif
     void end();
     bool advanceBlockingStep(const QString &toastMessage);

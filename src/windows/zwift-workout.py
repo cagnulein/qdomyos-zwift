@@ -7,11 +7,10 @@
 # imports
 import cv2
 import numpy as np
-import math
 import win32gui
 from datetime import datetime
 from paddleocr import PaddleOCR
-from zwift_ocr_text import detected_words
+from zwift_ocr_text import detected_words, parse_workout_targets
 from PIL import Image, ImageGrab
 
 # Enable DPI aware on Windows
@@ -58,22 +57,7 @@ def read_workout(ocr):
     # Extract OCR text
     ocr_text = ' '.join(detected_words(result))
 
-    # Accept only an isolated value with an adjacent label. Unknown text is ignored.
-    tokens = ocr_text.lower().split()
-    if len(tokens) != 2:
-        return 'None;None'
-    try:
-        if tokens[1] == 'kph':
-            value = float(tokens[0])
-            if math.isfinite(value) and value >= 0:
-                return str(value) + ';None'
-        if tokens[0] == 'incline':
-            value = float(tokens[1][:-1] if tokens[1].endswith('%') else tokens[1])
-            if math.isfinite(value):
-                return 'None;' + str(value)
-    except ValueError:
-        pass
-    return 'None;None'
+    return parse_workout_targets(ocr_text)
 
 
 

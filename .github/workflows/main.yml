@@ -1993,6 +1993,7 @@ jobs:
             cp ../../windows/zwift-incline-ai-server.py zwift-incline.py
             cp ../../windows/zwift-incline-climb-portal-ai-server.py zwift-incline-climb-portal.py
             cp ../../windows/zwift-workout-ai-server.py zwift-workout.py
+            cp ../../windows/zwift_ocr_text.py .
             cp ../../windows/*.bat .
             cp ../../../windows_openssl/*.* .
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
@@ -2007,6 +2008,20 @@ jobs:
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2019-ai-server-binary.zip
+
+      - name: Verify AI server package parser
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP 'qz-aiserver-zip-test'
+          Expand-Archive windows-msvc2019-ai-server-binary.zip -DestinationPath $testDir -Force
+          $output = Join-Path $testDir 'output'
+          if (-not (Test-Path (Join-Path $output 'zwift_ocr_text.py'))) { throw 'AI server parser helper missing' }
+          if (-not (Test-Path (Join-Path $output 'zwift-workout.py'))) { throw 'AI server workout script missing' }
+          Push-Location $output
+          try {
+            python -E -s -c "from zwift_ocr_text import parse_workout_targets as p; assert p('9.9 kph incline 3') == 'None;None'; assert p('9.9 kph') == '9.9;None'"
+            if ($LASTEXITCODE -ne 0) { throw 'AI server parser smoke test failed' }
+          } finally { Pop-Location }
 
       - name: Archive windows binary
         uses: actions/upload-artifact@v4

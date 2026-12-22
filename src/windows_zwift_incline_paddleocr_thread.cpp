@@ -27,7 +27,8 @@ void windows_zwift_incline_paddleocr_thread::run() {
     while (!isInterruptionRequested()) {
         QSettings settings;
         QString ret;
-        if (settings.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool())
+        const bool climbPortal = settings.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool();
+        if (climbPortal)
             ret = runPython("zwift-incline-climb-portal.py");
         else
             ret = runPython("zwift-incline.py");
@@ -35,7 +36,7 @@ void windows_zwift_incline_paddleocr_thread::run() {
         const double incline = ret.trimmed().toDouble(&valid);
         if (valid && std::isfinite(incline)) {
             emit debug("windows_zwift_incline_paddleocr_thread onInclination " + QString::number(incline));
-            emit onInclination(incline, incline);
+            emit onInclination(incline, incline, climbPortal);
         }
         msleep(100);
     }
