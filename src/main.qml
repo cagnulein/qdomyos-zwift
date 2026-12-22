@@ -9,6 +9,9 @@ import org.cagnulein.qdomyoszwift 1.0
 import QtQuick.Window 2.12
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
+// Menu and MenuItem of Qt Quick Controls: Qt.labs.platform above has its own (native) Menu and
+// MenuItem, and as the later import it wins for the plain names
+import QtQuick.Controls 2.5 as Controls2
 
 ApplicationWindow {
     id: window
@@ -22,7 +25,7 @@ ApplicationWindow {
     // getTopPadding()/getBottomPadding(), and the status bar stays
     // (AndroidStatusBar.setSystemBarsColor). Qt 6.9+ does this itself with
     // Qt::ExpandedClientAreaHint and QWindow::safeAreaMargins(), none of it in Qt 5.15
-    visibility: Qt.platform.os === "ios" && settings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
+    visibility: Qt.platform.os === "ios" && uiLookSettings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
     visible: true
 	 objectName: "stack"
     title: Qt.platform.os === "ios" ? "" : qsTr("qDomyos-Zwift")
@@ -102,14 +105,14 @@ ApplicationWindow {
         if (Qt.platform.os === "ios") return iosInsetLeft();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
     }
 
     function getRightPadding() {
         if (Qt.platform.os === "ios") return iosInsetRight();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
     }
 
     // Side margin for text, after the Material 3 window margins (16 on compact windows
@@ -192,6 +195,15 @@ ApplicationWindow {
     signal restoreSettings()
     signal saveProfile(string profilename)
     signal restart()
+
+    // The profile in use, for the drawer and the profiles page: from C++ (homeform.profileName), which
+    // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
+    // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
+    readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
+    // The same name for the drawer text: one line, with no spaces at the ends. A line break stored at the
+    // end of the name made the label two lines high, and the name sat half a line above the middle of the
+    // profile chip. The profiles page still compares with currentProfileName, the name as stored
+    readonly property string currentProfileLabel: currentProfileName.split("\r\n").join(" ").split("\r").join(" ").split("\n").join(" ").trim()
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -202,10 +214,31 @@ ApplicationWindow {
     signal keyMediaPrevious()
     signal keyMediaNext()
     signal floatingOpen()
+    // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
+    signal floatingRestyle()
     signal openFloatingWindowBrowser();
     signal strava_upload_file_prepare();
 
     property bool lockTiles: false
+    // The modal QML popups open now. On Android a WebView is a native view drawn over
+    // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
+    // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
+    // defect is seen there, on iOS the Strava question was reported to work
+    property var popupsOverNativeViews: []
+    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+                                             ? Screen.width + Screen.height : 0
+    // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
+    // destroyed while open would keep the web views away
+    function popupOverNativeViewsShown(popup) {
+        // movesNativeViews: false - a notice (UiNotice); plain Popups have no such property
+        if (popup.modal && popup.movesNativeViews !== false && popupsOverNativeViews.indexOf(popup) === -1)
+            popupsOverNativeViews = popupsOverNativeViews.concat([popup])
+    }
+    function popupOverNativeViewsHidden(popup) {
+        if (popupsOverNativeViews.indexOf(popup) !== -1)
+            popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
+    }
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -231,8 +264,6 @@ ApplicationWindow {
         property string profile_name: "default"        
         property string theme_status_bar_background_color: "#800080"
         property bool volume_change_gears: false
-        property string peloton_username: "username"
-        property string peloton_password: "password"
 
         property bool gym_mode: false
 
@@ -302,27 +333,47 @@ ApplicationWindow {
         property string shortcut_lap: ""
         property string shortcut_start_stop: ""
         property string shortcut_stop: ""
-        property bool android_landscape_cutout_margin: true
-        property bool android_landscape_cutout_prompt_shown: false
+        property string shortcut_preset_speed_6: ""
+        property string shortcut_preset_speed_7: ""
+        property string shortcut_preset_speed_8: ""
+        property string shortcut_preset_speed_9: ""
+        property string shortcut_preset_speed_10: ""
+    }
+
+    // The keys the window writes itself sit in copies of their own, like the one of profiles.qml.
+    // A change of any property makes Qt.labs.settings write every property of its copy, and the
+    // copy above holds what was read at start: with these keys in it, a write here put back the
+    // old values of the settings changed on the settings page since then (gym mode, shortcuts)
+    Settings {
+        id: textScaleSettings
+        Component.onCompleted: retakeSettingsSnapshot(textScaleSettings)
+        // the settings page writes both through setTextScaleOption too, so one is not stale when
+        // the other is written (a profile loaded from C++ asks for a restart anyway)
         property int ui_text_scale: 100
         property bool ui_text_scale_system: true
+    }
+    Settings {
+        id: uiLookSettings
+        Component.onCompleted: retakeSettingsSnapshot(uiLookSettings)
+        // written by ui.setOption(): the settings page (Appearance, Theme, Accent, the switch of
+        // the modern look) and Yes in the question about the modern look
         property bool ui_modern: false
         property string ui_theme: "graphite"
         property string ui_accent: "violet"
         property string ui_theme_mode: "auto"
     }
 
-    // Modern look (settings.ui_modern, off by default), switched in Settings > General UI
+    // Modern look (ui_modern, off by default), switched in Settings > General UI
     // Options. Pages and Ui* components read the palette
     // and the text sizes through window.ui; with ui.modern off every page keeps its classic look,
     // and nothing here asks the system for its theme
     readonly property QtObject ui: QtObject {
-        readonly property bool modern: settings.ui_modern
+        readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
         // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
         // is always dark.
-        readonly property string themeMode: settings.ui_theme_mode
+        readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
 
@@ -357,8 +408,8 @@ ApplicationWindow {
             "violet": "#6444BE", "blue": "#1B59B3", "teal": "#00675B",
             "green": "#26682A", "orange": "#984200", "pink": "#A32C62"
         })
-        readonly property var t: dark ? (themes[settings.ui_theme] || themes["graphite"])
-                                      : (lightThemes[settings.ui_theme] || lightThemes["graphite"])
+        readonly property var t: dark ? (themes[uiLookSettings.ui_theme] || themes["graphite"])
+                                      : (lightThemes[uiLookSettings.ui_theme] || lightThemes["graphite"])
         readonly property var a: dark ? accents : lightAccents
 
         // The system is asked only while the modern look is on
@@ -380,12 +431,14 @@ ApplicationWindow {
         // dark page and a dark one on a light page
         readonly property color inverseSurface: t.inverseSurface
         readonly property color inverseText: t.inverseText
-        readonly property color accent: a[settings.ui_accent] || a["violet"]
+        readonly property color accent: a[uiLookSettings.ui_accent] || a["violet"]
         // the name of the accent: UiButton.inverse takes the one of the opposite theme
-        readonly property string accentName: settings.ui_accent
+        readonly property string accentName: uiLookSettings.ui_accent
         readonly property color accentInk: dark ? "#12101A" : "#FFFFFF"
         readonly property color danger: dark ? "#FF8A80" : "#C62828"
         readonly property color ok: dark ? "#7EDC8A" : "#2E7D32"
+        // Mark drawn on a danger-coloured badge ("!")
+        readonly property color dangerInk: dark ? "#000000" : "#FFFFFF"
         // Notes that ask for attention but are not errors: the orange pair of the accents above
         readonly property color warning: dark ? "#FFB36B" : "#984200"
         // Mark drawn on a warning-coloured badge ("!")
@@ -435,7 +488,7 @@ ApplicationWindow {
         // The app font (12 on the emulator, not the Material 14): labels, fields, buttons, lists
         readonly property int fontBase: fontPx(window.appFontPx)
 
-        readonly property string themeName: settings.ui_theme
+        readonly property string themeName: uiLookSettings.ui_theme
 
         function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
         // A title without its emoji ("Maps 🗺️", "Video 🎥"): Qt 5 on Android draws no colour emoji
@@ -475,11 +528,11 @@ ApplicationWindow {
         // The settings page has its own Settings object, which the window's does not hear
         // about until a restart: it writes through here, so the look changes at once
         function setOption(key, value) {
-            settings[key] = value
+            uiLookSettings[key] = value
         }
         // ...and reads through here ("Changed" and the cards of the settings search): the copy of
         // the window is the one that applies the look
-        function option(key) { return settings[key] }
+        function option(key) { return uiLookSettings[key] }
         // Zone colours of the tiles are made for a dark page: darker ones on a light page
         function zoneInk(c) { return dark ? c : Qt.darker(c, 1.7) }
 
@@ -517,6 +570,37 @@ ApplicationWindow {
         function webThemeScript() {
             return "window.qzApplyTheme && window.qzApplyTheme(" + JSON.stringify(webTheme) + ")"
         }
+        // The theme of the Android floating window (floating.htm, hfloating.htm) as a URL fragment, read by
+        // homeform::floatingOpen(); "" in the classic look. Always the dark palette of the chosen theme and
+        // accent: the window lies over the video of another app, whatever the theme of QZ.
+        function floatingThemeFragment() {
+            if (!modern)
+                return ""
+            var d = themes[uiLookSettings.ui_theme] || themes["graphite"]
+            var theme = {
+                modern: "1",
+                dark: "1",
+                bg: d.bg,
+                surface: d.surface,
+                surfaceHigh: d.surfaceHigh,
+                surfaceHighest: d.surfaceHighest,
+                outline: d.outline,
+                text: d.textMain,
+                muted: d.textMuted,
+                accent: accents[uiLookSettings.ui_accent] || accents["violet"],
+                // the dark values of accentInk and danger above
+                accentInk: "#12101A",
+                danger: "#FF8A80"
+            }
+            var parts = []
+            for (var key in theme)
+                parts.push(key + "=" + encodeURIComponent(theme[key]))
+            return "#" + parts.join("&")
+        }
+        // The same, as a property: a change of theme, accent or look while the floating window is open
+        // reopens it with the new one (homeform::floatingRestyle()), as the page reads it only when it opens
+        readonly property string floatingTheme: floatingThemeFragment()
+        onFloatingThemeChanged: window.floatingRestyle()
     }
 
     // Classic look: undefined resets them to the style (qtquickcontrols2.conf), as without these lines
@@ -552,6 +636,23 @@ ApplicationWindow {
         function onDarkChanged() { window.applySystemBars() }
         function onModernChanged() { window.applySystemBars() }
     }
+    Settings {
+        id: pelotonLoginSettings
+        Component.onCompleted: retakeSettingsSnapshot(pelotonLoginSettings)
+        // written together, by the Peloton authentication question
+        property string peloton_username: "username"
+        property string peloton_password: "password"
+    }
+    // The two cutout keys apart: the flag is written while the margin may have been changed on
+    // the settings page, which this copy does not know of
+    Settings {
+        id: cutoutMarginSettings
+        property bool android_landscape_cutout_margin: true
+    }
+    Settings {
+        id: cutoutPromptSettings
+        property bool android_landscape_cutout_prompt_shown: false
+    }
 
     // Text size of the app (not the tiles, they follow ui_zoom). On Android and iOS it follows the
     // system text size by default, capped so the fixed-height rows still fit; otherwise ui_text_scale.
@@ -560,9 +661,9 @@ ApplicationWindow {
     readonly property bool systemTextScaleAvailable: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property real systemTextScaleCap: 1.5
     property real systemTextScale: AndroidStatusBar.systemFontScale()
-    readonly property real textScale: systemTextScaleAvailable && settings.ui_text_scale_system
+    readonly property real textScale: systemTextScaleAvailable && textScaleSettings.ui_text_scale_system
         ? Math.max(0.8, Math.min(systemTextScaleCap, systemTextScale))
-        : Math.max(0.8, Math.min(1.7, settings.ui_text_scale / 100))
+        : Math.max(0.8, Math.min(1.7, textScaleSettings.ui_text_scale / 100))
     // At 100 % every size stays exactly as before
     function fontPx(base) { return textScale === 1 ? base : Math.round(base * textScale) }
     // On iOS the app font is not the one of the controls: Qt gives it the size of the body text,
@@ -618,7 +719,7 @@ ApplicationWindow {
     // The settings page has its own Settings object, which this one does not hear about until a
     // restart: the text size options are written through here, so the size changes at once
     function setTextScaleOption(key, value) {
-        settings[key] = value
+        textScaleSettings[key] = value
     }
     // The system text size is changed in the phone settings, while QZ is in the background
     Connections {
@@ -751,6 +852,8 @@ ApplicationWindow {
                 window.lapPromptText = rootItem.toastRequested;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
+                // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
+                rootItem.announceForAccessibility(rootItem.toastRequested);
             } else {
                 toast.show(rootItem.toastRequested);
             }
@@ -812,7 +915,7 @@ ApplicationWindow {
                 stackView.currentItem &&
                 typeof stackView.currentItem.profileSaveReminderNeeded === "function" &&
                 stackView.currentItem.profileSaveReminderNeeded()
-        var activeProfileName = settings.profile_name
+        var activeProfileName = currentProfileName
 
         if(window.settings_restart_to_apply === true) {
             window.settings_restart_to_apply = false;
@@ -848,8 +951,24 @@ ApplicationWindow {
         if (OS_VERSION !== "Android") {
             return
         }
+        // The black layer of the Black screen tile is not modal, so Back comes here: it removes
+        // the layer only, the page under it stays
+        if (blackScreenLayer.opened) {
+            close.accepted = false
+            blackScreenLayer.close()
+            return
+        }
         if (navigateBack(true)) {
             close.accepted = false
+            return
+        }
+        // Home page with the tiles unlocked (the edit mode of the modern look): back leaves that
+        // mode as the lock button (Done) does, it does not offer to exit. The tile changes are
+        // already saved. Not in navigateBack: it is one page back and returns false when there is
+        // no page to go back to; the lock is a state of the home page, so it is checked here
+        if (window.lockTiles) {
+            close.accepted = false
+            toolButtonLockTiles.clicked()
             return
         }
         if (backToExitTimer.running) {
@@ -877,8 +996,8 @@ ApplicationWindow {
            informativeText: qsTr("Peloton has moved to a new authentication system. Username and password are no longer required.\n\nWould you like to switch to the new authentication method now?")
            buttons: (MessageDialog.Yes | MessageDialog.No)
            onYesClicked: {
-               settings.peloton_username = "username"
-               settings.peloton_password = "password"
+               pelotonLoginSettings.peloton_username = "username"
+               pelotonLoginSettings.peloton_password = "password"
                stackView.push("WebPelotonAuth.qml")
                peloton_connect_clicked()
            }
@@ -1045,6 +1164,7 @@ ApplicationWindow {
                 width: parent.width
                 // "Disabled" and "Wifi" of the settings list mean nothing here
                 hidden: ["Disabled", "Wifi"]
+                recognizedFirst: true
                 displayText: popupGymMode.pickedDevice !== "" ? popupGymMode.pickedDevice : qsTr("Select a device")
                 // The size of master; a text wider than the box (a long name, a bigger text, de at 170 %
                 // was cut to "Wählen Sie ein Ge") is made smaller to fit, down to the size of the
@@ -1216,16 +1336,27 @@ ApplicationWindow {
     // the content go under the cutout instead. The delay lets the rotation settle first.
     readonly property bool landscapeCutoutPromptDue: Qt.platform.os === "android" && AndroidStatusBar.apiLevel >= 31 &&
         (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) &&
-        settings.android_landscape_cutout_margin && !settings.android_landscape_cutout_prompt_shown &&
+        cutoutMarginSettings.android_landscape_cutout_margin && !cutoutPromptSettings.android_landscape_cutout_prompt_shown &&
         // the cutout safe inset also covers curved (waterfall) edges, which are not a camera
         (AndroidStatusBar.leftInset > Math.max(AndroidStatusBar.systemBarLeftInset, AndroidStatusBar.waterfallLeftInset) ||
          AndroidStatusBar.rightInset > Math.max(AndroidStatusBar.systemBarRightInset, AndroidStatusBar.waterfallRightInset))
+    // The settings page keeps both cutout keys in its own copy, read when it opened, and its next
+    // write would put back what it read: the question waits until that page is closed
+    readonly property bool settingsPageInStack: stackView.depth > 1 &&
+        stackView.find(function(item) { return typeof item.showSettingsSearch === "function" }) !== null
 
     Timer {
         interval: 5000
-        running: window.landscapeCutoutPromptDue
+        running: window.landscapeCutoutPromptDue && !window.settingsPageInStack
         onTriggered: {
-            settings.android_landscape_cutout_prompt_shown = true
+            // the margin may have been switched off on the settings page since this copy read it:
+            // then take that value and do not ask (read back as a bool, or "false" from the file)
+            var margin = cutoutMarginSettings.value("android_landscape_cutout_margin", true)
+            if (margin === false || margin === "false") {
+                cutoutMarginSettings.android_landscape_cutout_margin = false
+                return
+            }
+            cutoutPromptSettings.android_landscape_cutout_prompt_shown = true
             popupLandscapeCutout.visible = true
         }
     }
@@ -1235,7 +1366,7 @@ ApplicationWindow {
         text: qsTr("Camera Cutout")
         informativeText: qsTr("In landscape, QZ keeps a margin on the camera side so the camera hole does not cover the content.\nDo you want to use the full screen width instead?\n\nYou can change it later in Settings > General UI Options > Keep Content Clear of the Camera Cutout.")
         buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: settings.android_landscape_cutout_margin = false
+        onYesClicked: cutoutMarginSettings.android_landscape_cutout_margin = false
         onNoClicked: this.visible = false
         visible: false
     }
@@ -1265,6 +1396,78 @@ ApplicationWindow {
         }
     }
 
+    // The Black screen tile: a black layer over QZ during a workout, so an OLED screen stays dark
+    // while QZ stays in the foreground (the screen stays on as before). Its MouseArea covers the
+    // whole window and takes every touch; the WebViews (the chart) are moved away meanwhile: they
+    // are native views drawn over QML. Removed by a press and hold of 1.5 s (a tap or a drop of
+    // sweat does nothing), by Android Back (onClosing) or Esc, by Stop and at the end of a train
+    // program (homeform::blackScreenDismissRequested), and when a program asks for Lap (below).
+    // A popup QZ opens later is drawn over it; a toast is not a popup and stays under it.
+    // Not modal and without CloseOnEscape: either one blocks every Shortcut of this file while the
+    // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
+    // that acts as a keyboard must still stop the workout
+    readonly property bool blackScreenShown: blackScreenLayer.opened
+    // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
+    // last column and the first row stayed light), and that edge is cleared with the colour of the
+    // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
+    // 6.8). Black while the layer is shown, the same binding otherwise
+    color: blackScreenShown ? "black" : Material.backgroundColor
+    // "Press Lap to continue" (a step of a train program that waits for Lap) is drawn in the
+    // window, under the layer: the program would wait unseen, so the layer goes away
+    onLapPromptVisibleChanged: {
+        if (lapPromptVisible)
+            blackScreenLayer.close()
+    }
+    Popup {
+        id: blackScreenLayer
+        parent: Overlay.overlay
+        x: 0
+        y: 0
+        width: parent ? parent.width : 0
+        height: parent ? parent.height : 0
+        modal: false
+        dim: false
+        padding: 0
+        closePolicy: Popup.NoAutoClose
+        enter: Transition {}
+        exit: Transition {}
+        background: Rectangle { color: "black" }
+        contentItem: MouseArea {
+            pressAndHoldInterval: 1500
+            onPressAndHold: blackScreenLayer.close()
+            // a screen reader activates it with its own gesture (TalkBack: double tap) and reads it
+            // as a button, so no hint about the press and hold
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Black screen")
+            Accessible.onPressAction: blackScreenLayer.close()
+        }
+        // popupOverNativeViewsShown() takes modal popups only: the layer adds itself
+        onAboutToShow: {
+            if (window.popupsOverNativeViews.indexOf(blackScreenLayer) === -1)
+                window.popupsOverNativeViews = window.popupsOverNativeViews.concat([blackScreenLayer])
+        }
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+    }
+    // Esc on a desktop or a keyboard; an open modal popup or one with CloseOnEscape (a short notice
+    // too) blocks it and closes first
+    Shortcut {
+        sequence: "Esc"
+        enabled: blackScreenLayer.opened
+        onActivated: blackScreenLayer.close()
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onBlackScreenRequested() {
+            blackScreenLayer.open()
+        }
+        function onBlackScreenDismissRequested() {
+            blackScreenLayer.close()
+        }
+    }
+
     // a new workout history database was started (first start, reinstall, database removed):
     // the workouts of a previous install may still be in the QZ folder, hidden from the app
     UiMessageDialog {
@@ -1287,13 +1490,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
@@ -1319,6 +1523,28 @@ ApplicationWindow {
         visible: false
     }
 
+    // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
+    UiMessageDialog {
+        id: popupFitshowBikeQuestion
+        text: qsTr("This FitShow device looks like a bike. Is it a bike?")
+        informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+        visible: false
+    }
+
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    UiMessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+        visible: false
+    }
+
     Connections {
         target: rootItem
         ignoreUnknownSignals: true
@@ -1326,6 +1552,8 @@ ApplicationWindow {
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
+        function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
@@ -1417,6 +1645,9 @@ ApplicationWindow {
         y: Math.round((parent.height - height) / 2)
         // Modern look: the card below (echelonEnableDialog)
         visible: rootItem.echelonEnablePromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -1490,6 +1721,9 @@ ApplicationWindow {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         visible: rootItem.androidNotificationPromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -1629,9 +1863,110 @@ ApplicationWindow {
         // Opacity, not visible: some pages set headerToolbar.visible themselves
         opacity: window.rootReady ? 1 : 0
         property bool settingsPageActive: stackView.currentItem && typeof stackView.currentItem.showSettingsSearch === "function"
-        // The map, video and chart buttons: everywhere in the classic look, on the home page only
-        // in the modern one
-        readonly property bool workoutButtonsShown: !window.ui.modern || stackView.depth === 1
+        // The map, video and chart items: on the home page only, and not in the edit mode of the
+        // tiles of the modern look (Done only)
+        readonly property bool workoutButtonsShown: stackView.depth === 1 && !(window.ui.modern && window.lockTiles)
+        // The "⋮" menu at the right edge holds what were buttons of the bar: the floating window,
+        // the chart, the map, the video and the tile lock. The items are on the home page only, in
+        // both looks (the classic buttons were on most pages): a page with a WebView (charts, map, workout preview,
+        // editor) is a native Android view drawn over the QML scene, and a menu opened under the
+        // bar would be hidden behind it (ChartFooterInnerJS hides its WebView for the drawer for
+        // the same reason). Elsewhere chart, map, video and the lock toggled what is under the
+        // home page, out of sight
+        readonly property bool floatingShown: OS_VERSION === "Android" ? stackView.depth === 1
+            : OS_VERSION === "iOS" && window.rootReady && stackView.depth === 1 && rootItem.floatingMetricsSupported()
+        readonly property bool chartShown: rootItem.chartIconVisible && workoutButtonsShown && !toolButtonSaveSettings.visible
+        readonly property bool mapsShown: rootItem.mapsVisible && workoutButtonsShown && !toolButtonSaveSettings.visible
+        readonly property bool videoShown: rootItem.videoIconVisible && workoutButtonsShown && !toolButtonSaveSettings.visible
+        // Modern look: the tiles are on the home page only, so is their lock; while the equipment
+        // is being searched (rootItem.labelHelp) there are no tiles yet. In their edit mode Done
+        // (toolButtonLockTiles) is the only button of the bar, the menu goes with the rest
+        readonly property bool lockShown: window.ui.modern
+            ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp && !window.lockTiles
+            : stackView.depth === 1
+        readonly property bool moreShown: (floatingShown || chartShown || mapsShown || videoShown || lockShown)
+                                          && !(window.ui.modern && window.lockTiles)
+
+        function toggleFloating() {
+            if (OS_VERSION === "iOS") {
+                console.log("Floating metrics: toolbar activated")
+                rootItem.toggleFloatingMetrics();
+            }
+            else { console.log("floating!"); floatingOpen(); }
+        }
+        function loadMaps() {
+            if(rootItem.currentCoordinateValid) {
+                console.log("coordinate is valid for map");
+                if(googleMapUI.status === Loader.Ready)
+                    stackView.push(googleMapUI.item);
+                else
+                    googleMapUI.active = true;
+
+            } else {
+                console.log("coordinate is NOT valid for map");
+            }
+        }
+        function loadVideo() {
+            if(rootItem.currentCoordinateValid || rootItem.trainProgramLoadedWithVideo) {
+                console.log("coordinate is valid for map");
+                //stackView.push("videoPlayback.qml");
+                rootItem.videoVisible = !rootItem.videoVisible
+            } else {
+                console.log("coordinate is NOT valid for map");
+            }
+        }
+        function toggleLockTiles() {
+            window.lockTiles = !window.lockTiles
+            console.log("lock tiles toggled " + window.lockTiles)
+            // Modern look: the edit mode explains itself (the Done button, the size row)
+            if (!window.ui.modern) {
+                popuplockTiles.open()
+                popuplockTilesAutoClose.running = true
+            }
+        }
+        function moreAction(key) {
+            if (key === "floating") toggleFloating()
+            else if (key === "chart") rootItem.chartFooterVisible = !rootItem.chartFooterVisible
+            else if (key === "maps") loadMaps()
+            else if (key === "video") loadVideo()
+            else if (key === "lock") toggleLockTiles()
+        }
+        // Chart and Map create a native WebView, Video opens the same footer with a MediaPlayer.
+        // Creating the chart held the UI thread for a second or two on the emulator, and the menu
+        // stayed on the screen (half faded in the modern look) for that time. These three run
+        // when the menu is gone (moreMenuClosed() from onClosed of both menus); the
+        // floating window and the lock run at once. A menu already closed runs the action at once
+        property string morePending: ""
+        function moreChosen(key, menu) {
+            if ((key === "chart" || key === "maps" || key === "video") && menu.visible)
+                morePending = key
+            else
+                moreAction(key)
+        }
+        function moreMenuClosed() {
+            var key = morePending
+            morePending = ""
+            if (key !== "")
+                moreAction(key)
+        }
+        // The items of the menu as it opens, in this order. toggle: the item turns a view on or
+        // off; active: that view is on now (drawn in the accent, as the chosen item of a list);
+        // icon: the UiIcon of the item in the modern menu (as the old buttons of the bar; Edit
+        // tiles - edit_note, for its label, where the lock button had lock / lock_open)
+        function moreItems() {
+            var list = []
+            if (floatingShown)
+                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: false, active: false, icon: "picture_in_picture_alt" })
+            if (chartShown)
+                list.push({ key: "chart", label: qsTr("Chart"), toggle: true, active: rootItem.chartFooterVisible, icon: "show_chart" })
+            if (mapsShown)
+                list.push({ key: "maps", label: qsTr("Map"), toggle: false, active: false, icon: "map" })
+            if (videoShown)
+                list.push({ key: "video", label: qsTr("Video"), toggle: true, active: rootItem.videoVisible, icon: "videocam" })
+            if (lockShown)
+                list.push({ key: "lock", label: qsTr("Edit tiles"), toggle: true, active: window.lockTiles, icon: "edit_note" })
+            return list
+        }
         // Modern look: load and save belong to the settings page itself. The pages opened from
         // it (the settings files of the load button among them) kept both, and load could open
         // the list again and again. The profiles page has its own buttons and none of these.
@@ -1652,7 +1987,7 @@ ApplicationWindow {
         property real barShift: 0
         // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
         // is gone and the page takes its room as well. Bound to the current page, so a page left with
-        // a spread chart (or a title of it coming late) does not fold the toolbar of the next one
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
         readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
@@ -1712,30 +2047,6 @@ ApplicationWindow {
                     drawer.open()
                 }
             }
-        }
-
-        ToolButton {
-            id: toolButtonFloating
-            Accessible.name: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : (window.ui.modern ? qsTr("Floating window") : text)
-            icon.source: window.ui.modern ? "" : "icons/icons/mini-display.png"
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "picture_in_picture_alt"; color: window.ui.textMain; visible: window.ui.modern }
-            function toggleFloating() {
-                if (OS_VERSION === "iOS") {
-                    console.log("Floating metrics: toolbar activated")
-                    rootItem.toggleFloatingMetrics();
-                }
-                else { console.log("floating!"); floatingOpen(); }
-            }
-            onClicked: toggleFloating()
-            Accessible.onPressAction: toggleFloating()
-            anchors.left: toolButton.right
-            // The header is as tall as the back arrow, which grows with the text size (iOS):
-            // the icon buttons stay in its middle, in line with the arrow and the title
-            anchors.verticalCenter: parent.verticalCenter
-            // The iOS PiP displays workout metrics and is available on the home page.
-            // Keep the existing Android visibility in both looks.
-            visible: OS_VERSION === "Android" ? (!window.ui.modern || stackView.depth === 1)
-                     : OS_VERSION === "iOS" && window.rootReady && stackView.depth === 1 && rootItem.floatingMetricsSupported()
         }
 
         UiNotice {
@@ -1857,71 +2168,6 @@ ApplicationWindow {
             anchors.right: toolButtonAutoResistance.left
         }*/
 
-        ToolButton {
-            function loadMaps() {
-                if(rootItem.currentCoordinateValid) {
-                    console.log("coordinate is valid for map");
-                    if(googleMapUI.status === Loader.Ready)
-                        stackView.push(googleMapUI.item);
-                    else
-                        googleMapUI.active = true;
-
-                } else {
-                    console.log("coordinate is NOT valid for map");
-                }
-            }
-            id: toolButtonMaps
-            Accessible.name: window.ui.modern ? qsTr("Map") : text
-            icon.source: window.ui.modern ? "" : ( "icons/icons/maps-icon-16.png" )
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "map"; color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { loadMaps(); }
-            anchors.right: toolButtonChart.left
-            anchors.verticalCenter: parent.verticalCenter
-            // Hidden where load and save are shown (settings, profiles), as the tile lock: there the
-            // map, video and chart buttons lie over search, load and the title.
-            // Modern look: the map, video and chart buttons belong to the workout of the home page,
-            // as the lock and the auto resistance. Elsewhere video and chart toggled what is under
-            // the tiles, out of sight, and the map pushed itself again. Hidden, they leave
-            // no gap
-            visible: rootItem.mapsVisible && headerToolbar.workoutButtonsShown && !toolButtonSaveSettings.visible
-            width: window.ui.modern && !visible ? 0 : implicitWidth
-        }      
-
-        ToolButton {
-            function loadVideo() {
-                if(rootItem.currentCoordinateValid || rootItem.trainProgramLoadedWithVideo) {
-                    console.log("coordinate is valid for map");
-                    //stackView.push("videoPlayback.qml");
-                    rootItem.videoVisible = !rootItem.videoVisible
-                } else {
-                    console.log("coordinate is NOT valid for map");
-                }
-            }
-            id: toolButtonVideo
-            Accessible.name: window.ui.modern ? qsTr("Video") : text
-            icon.source: window.ui.modern ? "" : ( "icons/icons/video.png" )
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "videocam"; color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { loadVideo(); }
-            anchors.right: toolButtonMaps.left
-            anchors.verticalCenter: parent.verticalCenter
-            // Modern look: on the home page only, as the map (above)
-            visible: rootItem.videoIconVisible && headerToolbar.workoutButtonsShown && !toolButtonSaveSettings.visible
-            width: window.ui.modern && !visible ? 0 : implicitWidth
-        }
-
-        ToolButton {
-            id: toolButtonChart
-            Accessible.name: window.ui.modern ? qsTr("Chart") : text
-            icon.source: window.ui.modern ? "" : ( "icons/icons/chart.png" )
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "show_chart"; color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { rootItem.chartFooterVisible = !rootItem.chartFooterVisible }
-            anchors.right: toolButtonLockTiles.left
-            anchors.verticalCenter: parent.verticalCenter
-            // Modern look: on the home page only, as the map (above)
-            visible: rootItem.chartIconVisible && headerToolbar.workoutButtonsShown && !toolButtonSaveSettings.visible
-            width: window.ui.modern && !visible ? 0 : implicitWidth
-        }
-
         // Share the workout file of the page (PreviewChart.qml opened from the workout history)
         ToolButton {
             id: toolButtonShareFit
@@ -1958,10 +2204,8 @@ ApplicationWindow {
                 }
             }
             onClicked: rootItem.shareWorkoutFile(filePath)
-            // left of the leftmost shown button of the chain video - maps - chart - lock
-            anchors.right: toolButtonVideo.visible ? toolButtonVideo.left :
-                           toolButtonMaps.visible ? toolButtonMaps.left :
-                           toolButtonChart.visible ? toolButtonChart.left : toolButtonLockTiles.left
+            // left of the chain Done - auto resistance - "⋮" (each 0 wide when hidden)
+            anchors.right: toolButtonLockTiles.left
             anchors.verticalCenter: parent.verticalCenter
             visible: filePath !== ""
             ToolTip.visible: hovered
@@ -1970,20 +2214,51 @@ ApplicationWindow {
 
         ToolButton {
             id: toolButtonLockTiles
-            // the name says what a tap does, like auto resistance: lockTiles is the move mode
-            // ("You can move the tiles!"), so the fixed tiles of the default get "Unlock tiles"
-            Accessible.name: window.ui.modern ? (window.lockTiles ? qsTr("Lock tiles") : qsTr("Unlock tiles")) : text
-            icon.source: window.ui.modern ? "" : ( window.lockTiles ? "icons/icons/unlock.png" : "icons/icons/lock.png")
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.lockTiles ? "lock_open" : "lock"); color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { window.lockTiles = !window.lockTiles; console.log("lock tiles toggled " + window.lockTiles); popuplockTiles.open(); popuplockTilesAutoClose.running = true; }
+            // Modern look, edit mode of the home page: a small filled "Done" button (Material 3, 32
+            // high), the only one on the right, so the way out is in sight. The tiles are unlocked
+            // from the "⋮" menu ("Edit tiles"), in the classic look locked there again as well
+            readonly property bool editDone: window.ui.modern && window.lockTiles
+            Accessible.name: qsTr("Done")
+            // the ripple circle of the tool button does not fit the pill: the pill shows the press
+            Binding { target: toolButtonLockTiles.background; property: "visible"; value: !toolButtonLockTiles.editDone }
+            Rectangle {
+                id: lockDonePill
+                visible: toolButtonLockTiles.editDone
+                anchors.verticalCenter: parent.verticalCenter
+                // 12 + icon 18 + 8 + text + 16, as the small button of Material 3; it grows with
+                // the text size, the bar stays 48
+                width: 12 + 18 + 8 + lockDoneText.implicitWidth + 16
+                height: Math.max(32, lockDoneText.implicitHeight + 6)
+                radius: height / 2
+                color: toolButtonLockTiles.down ? Qt.tint(window.ui.accent, window.ui.alpha(window.ui.accentInk, 0.10)) : window.ui.accent
+                UiIcon {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    name: "check"
+                    color: window.ui.accentInk
+                }
+                Text {
+                    id: lockDoneText
+                    x: 12 + 18 + 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Done")
+                    color: window.ui.accentInk
+                    font: Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontLabelLarge, weight: Font.Medium,
+                                    hintingPreference: headerToolbar.font.hintingPreference })
+                    Accessible.ignored: true
+                }
+            }
+            // also Android back in the edit mode (onClosing)
+            onClicked: headerToolbar.toggleLockTiles()
             anchors.right: toolButtonAutoResistance.left
             anchors.verticalCenter: parent.verticalCenter
-            // Modern look: the tiles are on the home page only, so is their lock; while the
-            // equipment is being searched (rootItem.labelHelp) there are no tiles yet
-            visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp : !toolButtonSaveSettings.visible
-            // Modern look: hidden, it leaves no gap. The classic bar keeps the gap: the chart,
-            // maps and video buttons are anchored to it and stay where they always were
-            width: window.ui.modern && !visible ? 0 : implicitWidth
+            // As the edit mode began on the home page: on the home page only, not while the
+            // equipment is being searched
+            visible: editDone && stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp
+            // the pill and 12 to the screen edge; hidden, no gap
+            width: visible ? lockDonePill.width + 12 : 0
         }
 
         ToolButton {
@@ -1992,12 +2267,45 @@ ApplicationWindow {
             icon.source: window.ui.modern ? "" : ( rootItem.autoResistance ? "icons/icons/resistance.png" : "icons/icons/pause.png")
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.ui.modern && rootItem.autoResistance ? "motion_mode" : "pause_circle"); color: window.ui.textMain; visible: window.ui.modern }
             onClicked: { rootItem.autoResistance = !rootItem.autoResistance; console.log("auto resistance toggled " + rootItem.autoResistance); popupAutoResistance.open(); popupAutoResistanceAutoClose.running = true; }
-            anchors.right: parent.right
+            anchors.right: toolButtonMore.left
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: a workout control, on the home page only and while the equipment is
             // connected (before that there is no resistance to follow)
+            // Not in the edit mode of the home page: Done is the only button there
             visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp && window.equipmentConnected
+                                        && !window.lockTiles
                                       : !headerToolbar.settingsPageActive
+            width: visible ? implicitWidth : 0
+        }
+
+        // "⋮": the menu of the floating window, chart, map, video and tile lock (headerToolbar.moreItems)
+        ToolButton {
+            id: toolButtonMore
+            Accessible.name: qsTr("More options")
+            // Three dots of 4 every 6, as the Material "more_vert" icon: drawn, the icon font of the
+            // modern look has no such glyph and "⋮" is blank on devices without one
+            Column {
+                anchors.centerIn: parent
+                spacing: 2
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 4
+                        height: 4
+                        radius: 2
+                        color: window.ui.modern ? window.ui.textMain : toolButtonMore.Material.foreground
+                    }
+                }
+            }
+            onClicked: {
+                if (window.ui.modern)
+                    moreMenuModern.openUnder(toolButtonMore)
+                else
+                    moreMenuClassic.openUnder(toolButtonMore)
+            }
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            visible: headerToolbar.moreShown
             width: visible ? implicitWidth : 0
         }
 
@@ -2125,9 +2433,9 @@ ApplicationWindow {
             // nearest shown buttons on the left and on the right
             readonly property var titleSpan: {
                 var c = parent.width / 2, room = c
-                var left = [toolButton, toolButtonFloating]
-                var right = [toolButtonSettingsSearch, toolButtonLoadSettings, toolButtonSaveSettings, toolButtonMaps,
-                             toolButtonVideo, toolButtonChart, toolButtonShareFit, toolButtonLockTiles, toolButtonAutoResistance,
+                var left = [toolButton]
+                var right = [toolButtonSettingsSearch, toolButtonLoadSettings, toolButtonSaveSettings,
+                             toolButtonShareFit, toolButtonLockTiles, toolButtonAutoResistance, toolButtonMore,
                              mapsTypeSwitch]
                 for (var i = 0; i < left.length; i++)
                     if (left[i].visible && left[i].opacity > 0 && left[i].width > 0)
@@ -2151,6 +2459,240 @@ ApplicationWindow {
                 return { centred: Math.max(0, 2 * (room - 4)), from: from + 4, to: Math.max(from + 4, to - 4) }
             }
         }
+    }
+
+    // The "⋮" menu of the top bar (toolButtonMore), classic look: the Material menu, as the menus
+    // of the workout history. Under the button, its right edge on the button's. An item that
+    // turns a view on or off has its text in the accent while the view is on, as the chosen item
+    // of a list (UiComboBox). A screen reader hears "checked" from the item's own checkable and
+    // checked: Qt 5.15 writes them over Accessible.checkable/checked when the reader starts
+    // (QQuickAbstractButton::accessibilityActiveChanged, qquickabstractbutton.cpp v5.15.0:1155-1166;
+    // the same in 6.8). The Material check mark is removed (indicator: null), the accent shows it.
+    // A click toggles checked; when the action leaves active as it was (Video without a video to
+    // show), nothing re-evaluates the binding, so onTriggered sets it again
+    Controls2.Menu {
+        id: moreMenuClassic
+        parent: Overlay.overlay
+        // Modal without a dim, as the menus of the workout history: otherwise a screen reader
+        // touching an item got the tile under the menu
+        modal: true
+        dim: false
+        onClosed: headerToolbar.moreMenuClosed()
+        // Registered as a modal UiPopup (the modern menu) registers itself: on Android the chart
+        // footer hides its WebView while the menu is open, or it would be drawn over the menu
+        // (landscape) and take the taps meant to close it
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+
+        // The Material menu is 200 wide whatever its items (the implicitWidth of its background),
+        // and a longer text, as the iOS PiP item or a translation, ended in "…": as wide as the
+        // longest item instead, with the 16 of padding on each side of a MenuItem and its icon
+        // (24, and the spacing of 16 before the text)
+        TextMetrics {
+            id: moreMenuClassicMetrics
+            font: moreMenuClassic.font
+        }
+
+        function openUnder(item) {
+            var list = headerToolbar.moreItems()
+            var widest = 0
+            for (var i = 0; i < list.length; ++i) {
+                moreMenuClassicMetrics.text = list[i].label
+                widest = Math.max(widest, moreMenuClassicMetrics.advanceWidth)
+            }
+            width = Math.min(Math.max(Math.ceil(widest) + 32 + 40, 200), parent.width - 16)
+            // The menu keeps the row of the last item pressed highlighted at the next opening,
+            // which read as one more "on" item
+            currentIndex = -1
+            var p = item.mapToItem(parent, 0, item.height)
+            x = Math.max(8, Math.min(p.x + item.width - width, parent.width - width - 8))
+            y = p.y
+            open()
+        }
+
+        // A MenuItem has no press action for a screen reader in Qt 5 (its role is reset to
+        // MenuItem): it is read, but a double tap does nothing without the handler. The name is
+        // set as well: the one Qt takes from the text was empty for TalkBack on a phone. A hidden
+        // item has no height, or the list keeps an empty row for it. The icons are those of the
+        // buttons the bar had; the Material MenuItem tints them with its foreground (the accent
+        // of an item that is on)
+        Controls2.MenuItem {
+            text: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
+            icon.source: "icons/icons/mini-display.png"
+            Accessible.name: text
+            Accessible.onPressAction: triggered()
+            visible: headerToolbar.floatingShown
+            height: visible ? implicitHeight : 0
+            onTriggered: headerToolbar.moreAction("floating")
+        }
+        Controls2.MenuItem {
+            readonly property bool active: window.rootReady && rootItem.chartFooterVisible
+            text: qsTr("Chart")
+            icon.source: "icons/icons/chart.png"
+            checkable: true
+            checked: active
+            indicator: null
+            Accessible.name: text
+            Accessible.onPressAction: triggered()
+            Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
+            visible: headerToolbar.chartShown
+            height: visible ? implicitHeight : 0
+            onTriggered: {
+                headerToolbar.moreChosen("chart", moreMenuClassic)
+                checked = Qt.binding(function() { return active })
+            }
+        }
+        Controls2.MenuItem {
+            text: qsTr("Map")
+            icon.source: "icons/icons/maps-icon-16.png"
+            Accessible.name: text
+            Accessible.onPressAction: triggered()
+            visible: headerToolbar.mapsShown
+            height: visible ? implicitHeight : 0
+            onTriggered: headerToolbar.moreChosen("maps", moreMenuClassic)
+        }
+        Controls2.MenuItem {
+            readonly property bool active: window.rootReady && rootItem.videoVisible
+            text: qsTr("Video")
+            icon.source: "icons/icons/video.png"
+            checkable: true
+            checked: active
+            indicator: null
+            Accessible.name: text
+            Accessible.onPressAction: triggered()
+            Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
+            visible: headerToolbar.videoShown
+            height: visible ? implicitHeight : 0
+            onTriggered: {
+                headerToolbar.moreChosen("video", moreMenuClassic)
+                checked = Qt.binding(function() { return active })
+            }
+        }
+        Controls2.MenuItem {
+            readonly property bool active: window.lockTiles
+            text: qsTr("Edit tiles")
+            icon.source: active ? "icons/icons/unlock.png" : "icons/icons/lock.png"
+            checkable: true
+            checked: active
+            indicator: null
+            Accessible.name: text
+            Accessible.onPressAction: triggered()
+            Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
+            visible: headerToolbar.lockShown
+            height: visible ? implicitHeight : 0
+            onTriggered: {
+                headerToolbar.moreAction("lock")
+                checked = Qt.binding(function() { return active })
+            }
+        }
+    }
+
+    // The same menu in the modern look: a Material 3 menu under the button (UiMenuBackground), as
+    // the import menu of the workout history: as wide as the longest item, 112 to 280 with the
+    // padding of 8; each item has an icon before the text (moreItems()); the item of a
+    // view that is on is a block of the accent at 14 % with its text and icon in the accent, as
+    // the chosen item of a UiComboBox list
+    UiPopup {
+        id: moreMenuModern
+        parent: Overlay.overlay
+        padding: 8
+        modal: true
+        dim: false
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onClosed: headerToolbar.moreMenuClosed()
+
+        // headerToolbar.moreItems(), taken as the menu opens
+        property var items: []
+        // Measured when the menu opens, not in a binding (as the import menu)
+        property real itemWidth: 240
+        width: itemWidth + leftPadding + rightPadding
+        TextMetrics {
+            id: moreMenuMetrics
+            font.pixelSize: window.ui.fontBody
+        }
+
+        background: UiMenuBackground { }
+
+        function openUnder(item) {
+            items = headerToolbar.moreItems()
+            var widest = 0
+            for (var i = 0; i < items.length; ++i) {
+                moreMenuMetrics.text = items[i].label
+                widest = Math.max(widest, moreMenuMetrics.advanceWidth)
+            }
+            // the text from 48 (the icon at 12, 24 wide, 12 before the text) and 8 after it
+            itemWidth = Math.min(Math.max(Math.ceil(widest) + 56, 112 - 16), 280 - 16, parent.width - 32)
+            var p = item.mapToItem(parent, 0, item.height)
+            x = Math.max(8, Math.min(p.x + item.width - width, parent.width - width - 8))
+            y = p.y + 4
+            open()
+        }
+
+        contentItem: Column {
+            width: moreMenuModern.itemWidth
+            Repeater {
+                model: moreMenuModern.items
+                delegate: AbstractButton {
+                    id: moreModernItem
+                    width: moreMenuModern.itemWidth
+                    height: Math.max(48, moreModernText.implicitHeight + 16)
+                    // "Checked" for a screen reader comes from the button's own checkable and
+                    // checked (Qt 5.15 writes them, and the role, over Accessible.*: see the
+                    // classic menu above). A click toggles checked, and the next opening keeps
+                    // these items when moreItems() gives the same list (the Repeater compares
+                    // the values), so onClicked sets the binding again
+                    checkable: modelData.toggle
+                    checked: modelData.active
+                    Accessible.name: modelData.label
+                    Accessible.onPressAction: clicked()
+                    // On: the accent at 14 %; pressed: the state layer of the text colour (10 %)
+                    background: Rectangle {
+                        radius: 12
+                        color: modelData.active ? window.ui.alpha(window.ui.accent, 0.14)
+                             : moreModernItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
+                    }
+                    // A Material 3 menu item with a leading icon: the icon at 12, the text at 48,
+                    // both in the colour of the item
+                    contentItem: Text {
+                        id: moreModernText
+                        leftPadding: 48
+                        rightPadding: 8
+                        text: modelData.label
+                        font.pixelSize: window.ui.fontBody
+                        color: modelData.active ? window.ui.accent : window.ui.textMain
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        Accessible.ignored: true
+                        UiIcon {
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 24
+                            height: 24
+                            name: modelData.icon
+                            color: moreModernText.color
+                        }
+                    }
+                    onClicked: {
+                        checked = Qt.binding(function() { return modelData.active })
+                        headerToolbar.moreChosen(modelData.key, moreMenuModern)
+                        moreMenuModern.close()
+                    }
+                }
+            }
+        }
+    }
+
+    // The settings opened at one setting, by its key (settings-catalog.json), as a search result opens it
+    // (the settings page already on top: only the jump, not a second page)
+    function openSetting(key) {
+        if (!(stackView.currentItem && stackView.currentItem.openSetting)) {
+            toolButtonLoadSettings.visible = true;
+            toolButtonSaveSettings.visible = true;
+            stackView.push("settings.qml")
+        }
+        if (stackView.currentItem && stackView.currentItem.openSetting)
+            stackView.currentItem.openSetting(key)
     }
 
     // Drawer entries, shared by the classic and the modern drawer
@@ -2314,6 +2856,11 @@ ApplicationWindow {
         rightPadding: window.ui.modern ? 0 : getRightPadding()
         Accessible.ignored: !drawer.opened
 
+        readonly property string buildDetails: qzBuildUtc.length
+            ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
+                                    : qsTr("Build %1 UTC").arg(qzBuildUtc))
+            : qzBuildCommit
+
         // Classic look: the background of the style, untouched. Modern look: it is hidden (with
         // it its shadow) and the sheet below takes its place
         background.visible: !window.ui.modern
@@ -2351,7 +2898,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + settings.profile_name
+                    text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2496,6 +3043,17 @@ ApplicationWindow {
                     id: drawerVersion
                     text: "version 2.22.0"
                     width: parent.width
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: drawerVersion.leftPadding
+                    rightPadding: drawerVersion.rightPadding
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                 }
 
                 ItemDelegate {
@@ -2701,7 +3259,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + settings.profile_name
+                                text: qsTr("Profile: ") + currentProfileLabel
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2713,7 +3271,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + settings.profile_name
+                            Accessible.name: qsTr("Profile: ") + currentProfileLabel
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }
@@ -2806,6 +3364,19 @@ ApplicationWindow {
                     topPadding: 16
                     text: drawerVersion.text
                     font.pixelSize: window.ui.fontCaption
+                    color: window.ui.textMuted
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: 28
+                    rightPadding: 16
+                    topPadding: 3
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                     color: window.ui.textMuted
                 }
             }
@@ -2918,6 +3489,11 @@ ApplicationWindow {
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_3; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_3") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_4; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_4") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_5; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_5") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_6; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_6") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_7; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_7") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_8; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_8") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_9; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_9") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_10; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_10") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_1; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_1") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_2; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_2") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_3; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_3") }
@@ -2951,7 +3527,8 @@ ApplicationWindow {
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
-    HeartRateSuggestion {}
+    HeartRateSuggestion { id: heartRateSuggestion }
+    ConsoleTypeHint { above: heartRateSuggestion }
 }
 
 /*##^##

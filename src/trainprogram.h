@@ -1,6 +1,7 @@
 #ifndef TRAINPROGRAM_H
 #define TRAINPROGRAM_H
 #include "bluetooth.h"
+#include "workoutpreviewduration.h"
 #include <QGeoCoordinate>
 #include <QMutex>
 #include <QObject>
@@ -144,6 +145,10 @@ class trainprogram : public QObject {
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);
     static bool isBlockingTransitionRow(const trainrow &row);
+    static int previewRowDurationSeconds(const trainrow &row) {
+        return workoutpreview::rowSeconds(QTime(0, 0, 0).secsTo(row.duration), row.distance,
+                                          row.speed, isBlockingTransitionRow(row));
+    }
     static QString pidHrModeToString(treadmill_pid_hr_mode mode);
     static treadmill_pid_hr_mode pidHrModeFromString(const QString &value);
     static treadmill_pid_hr_mode effectivePidHrMode(const trainrow &row, treadmill_pid_hr_mode globalMode);
@@ -209,6 +214,8 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
+    void programFinished();
 
   private:
     const QString m_seekSessionId = QUuid::createUuid().toString(QUuid::WithoutBraces);

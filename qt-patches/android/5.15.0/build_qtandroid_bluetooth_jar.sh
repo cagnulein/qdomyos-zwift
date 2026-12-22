@@ -1,32 +1,69 @@
 #!/usr/bin/env bash
-# Adds the Qt Bluetooth manifest helper while preserving every existing class
-# in the custom QtAndroidBluetooth.jar.
-#
-# Usage: build_qtandroid_bluetooth_jar.sh <original QtAndroidBluetooth.jar> <android.jar> <output jar>
-# The Android platform jar can be API 21 or newer.
+# Build the QZ Bluetooth JAR from the Qt bundle and the ordered source patches.
 set -euo pipefail
 
-if [ $# -ne 3 ]; then
-    echo "Usage: $0 <original QtAndroidBluetooth.jar> <android.jar> <output jar>" >&2
+if [ "$#" -lt 4 ] || [ "$#" -gt 5 ] || { [ "$#" -eq 5 ] && [ "$5" != "--verify" ]; }; then
+    echo "Usage: $0 <base QtAndroidBluetooth.jar> <android.jar> <Qt Connectivity source tar.gz> <output.jar> [--verify]" >&2
     exit 1
 fi
 
-here=$(cd "$(dirname "$0")" && pwd)
-orig=$1
-androidjar=$2
-out=$3
-src="$here/qtconnectivity/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothUtility.java"
-cls=org/qtproject/qt5/android/bluetooth/QtBluetoothUtility.class
-
+patch_dir=$(cd "$(dirname "$0")" && pwd)
+base_jar=$1
+android_jar=$2
+source_archive=$3
+output_jar=$4
+package=org/qtproject/qt5/android/bluetooth
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+source_tree="$work/qtconnectivity"
+classes="$work/classes"
+mkdir -p "$source_tree" "$classes"
+tar -xzf "$source_archive" --strip-components=1 -C "$source_tree"
 
-javac -source 8 -target 8 -Xlint:-options -bootclasspath "$androidjar" -cp "$orig" \
-    -d "$work/classes" "$src"
+patches=(
+    0002-Applied-BLE-peripheral-patch.patch
+    0003-Enhanced-BLE-server-notifications.patch
+    0004-Remove-automatic-LEServer-write-notifications.patch
+    0006-Android-BluetoothScan-neverForLocation.patch
+    0009-Android-support-Racer-S-characteristic-read.patch
+)
+for patch in "${patches[@]}"; do
+    git -C "$source_tree" apply --whitespace=nowarn "$patch_dir/$patch"
+    while IFS=$'\t' read -r added deleted path; do
+        case "$path" in
+            src/android/bluetooth/src/*.java) printf '%s\n' "$source_tree/$path" ;;
+        esac
+    done < <(git apply --numstat "$patch_dir/$patch")
+done > "$work/java-sources"
+mapfile -t sources < <(LC_ALL=C sort -u "$work/java-sources")
+test "${#sources[@]}" -ne 0
+javac -source 8 -target 8 -Xlint:-options -bootclasspath "$android_jar" -cp "$base_jar" \
+    -d "$classes" "${sources[@]}"
 
-cp "$orig" "$work/QtAndroidBluetooth.jar"
-(cd "$work/classes" && jar uf "$work/QtAndroidBluetooth.jar" "$cls")
-jar tf "$work/QtAndroidBluetooth.jar" | grep -Fqx "$cls"
+# Preserve the Java resource shipped by the verified Racer S build.
+cp "$source_tree/src/android/bluetooth/src/$package/QtBluetoothLE.java" "$classes/$package/"
+jar tf "$base_jar" > "$work/base-entries"
+(cd "$classes" && find . -type f | cut -c3- | LC_ALL=C sort) > "$work/entries"
+for source in "${sources[@]}"; do
+    family="$package/$(basename "$source" .java)"
+    while IFS= read -r entry; do
+        case "$entry" in
+            "$family.class"|"$family"\$*.class)
+                if [ ! -f "$classes/$entry" ]; then
+                    echo "Obsolete class in the base JAR: $entry" >&2
+                    exit 1
+                fi
+                ;;
+        esac
+    done < "$work/base-entries"
+done
 
-cp "$work/QtAndroidBluetooth.jar" "$out"
-echo "Written $out"
+cp "$base_jar" "$work/QtAndroidBluetooth.jar"
+(cd "$classes" && jar --update --date=1980-01-01T00:00:02Z --file "$work/QtAndroidBluetooth.jar" @"$work/entries")
+
+if [ "${5:-}" = "--verify" ]; then
+    cmp "$work/QtAndroidBluetooth.jar" "$output_jar"
+    echo "Rebuilt Qt Bluetooth JAR matches the committed JAR"
+else
+    cp "$work/QtAndroidBluetooth.jar" "$output_jar"
+fi
