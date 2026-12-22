@@ -239,6 +239,18 @@ TEST(FtmsBikeParserTest, PhysicalResistanceTargetPacketUsesNativeFtmsTenths) {
     EXPECT_TRUE(ftmsbike::ftmsResistanceTargetPacket(8, 20, 1).isEmpty());
 }
 
+TEST(FtmsBikeParserTest, DyacoResistancePacketsSendTenthsAsOneByteThenTwo) {
+    const QList<QByteArray> level1 = {QByteArray::fromHex("040a"), QByteArray::fromHex("040a00")};
+    const QList<QByteArray> level25 = {QByteArray::fromHex("04fa"), QByteArray::fromHex("04fa00")};
+    // above 25 the one-byte form is capped instead of wrapping around
+    const QList<QByteArray> level26 = {QByteArray::fromHex("04ff"), QByteArray::fromHex("040401")};
+    const QList<QByteArray> level40 = {QByteArray::fromHex("04ff"), QByteArray::fromHex("049001")};
+    EXPECT_EQ(level1, ftmsbike::dyacoResistancePackets(1));
+    EXPECT_EQ(level25, ftmsbike::dyacoResistancePackets(25));
+    EXPECT_EQ(level26, ftmsbike::dyacoResistancePackets(26));
+    EXPECT_EQ(level40, ftmsbike::dyacoResistancePackets(40));
+}
+
 TEST(FtmsBikeParserTest, PhysicalResistanceCommandEchoTracksTargetInsteadOfBlockingAllShifts) {
     // While a 1 -> 6 FTMS command is being applied, intermediate values
     // must not become spurious virtual gears.

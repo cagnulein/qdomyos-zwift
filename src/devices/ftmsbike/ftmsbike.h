@@ -126,6 +126,8 @@ class ftmsbike : public bike {
                                            resistance_t nativeLevel);
     static QByteArray ftmsResistanceTargetPacket(resistance_t targetLevel, resistance_t minimumLevel,
                                                  resistance_t maximumLevel);
+    /** @brief Target resistance as the vendor app writes it: level x 10 as one byte (capped at 255), then as two. */
+    static QList<QByteArray> dyacoResistancePackets(resistance_t requestResistance);
     static resistance_t effectiveRequestedResistance(resistance_t request, resistance_t additionalGearResistance,
                                                      bool alreadyIncludesGear);
     bool connected() override;
@@ -352,6 +354,7 @@ class ftmsbike : public bike {
     bool TUNTURI_E50_168 = false;
     bool JOROTO_JH30PRO = false;
     bool SOLE_B94 = false;
+    bool DYACO_BIKE = false; // other Sole/Spirit/Xterra FTMS bikes: target resistance level in 0.1 units
     bool VIFHTR = false;
 
     uint8_t secondsToResetTimer = 5;

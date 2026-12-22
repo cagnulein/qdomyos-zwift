@@ -872,6 +872,7 @@ fit-sdk/fit_workout_step_mesg_listener.hpp \
 fit-sdk/fit_zones_target_mesg.hpp \
 fit-sdk/fit_zones_target_mesg_listener.hpp \
 devices/flywheelbike/flywheelbike.h \
+devices/dyacomodels.h \
 devices/ftmsbike/ftmsbike.h \
 devices/ftmsbike/horizon5r_defaults.h \
 devices/ftmsbike/speedracex_defaults.h \
