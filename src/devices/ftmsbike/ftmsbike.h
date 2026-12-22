@@ -162,7 +162,7 @@ class ftmsbike : public bike {
     friend class TreadmillHeartRateTestAccess;
     friend class FtmsBikeSimulationReplayTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
-    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
+    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool slopePowerActive,
                                                                bool replayAllowed, double &grade);
     QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
@@ -199,7 +199,8 @@ class ftmsbike : public bike {
     void observeDomyosPhysicalResistance(resistance_t nativeLevel, const QDateTime &now, bool enabled);
     void forcePower(int16_t requestPower);
     void forceInclination(double requestInclination);
-    void stopBodytoneSlopePower();
+    void stopSlopePower();
+    bool m_localSlopePower = false;
     void sendZwiftPlayInclination(double inclination);
     uint16_t wattsFromResistance(double resistance);
     bool isManualResistanceBike() const;
