@@ -89,7 +89,7 @@ void technogymbike::init() {
 
 void technogymbike::forcePower(int16_t requestPower) {
 
-    uint8_t write[] = {0xf8, 0x01, 0x55, 0x00, 0xe4, 0x02, 0x18, 0x01, 0x03, 0x19, 0x00};
+    uint8_t write[] = {0x00, 0x01, 0x55, 0x00, 0x89, 0x72};
 
     write[2] = ((uint16_t)requestPower) & 0xFF;
     write[3] = ((uint16_t)requestPower) >> 8;
@@ -109,7 +109,7 @@ resistance_t technogymbike::resistanceFromPowerRequest(uint16_t power) {
 
 void technogymbike::forceResistance(resistance_t requestResistance) {
 
-    uint8_t write[] = {0xf9, 0x01, 0x00, 0x00, 0xe4, 0x02, 0x18, 0x01, 0x03, 0x19, 0x00};
+    uint8_t write[] = {0x01, 0x01, 0x00, 0x00, 0x89, 0x72};
 
     double fr = (((double)requestResistance) * bikeResistanceGain) + ((double)bikeResistanceOffset);
     requestResistance = fr;
@@ -577,7 +577,7 @@ void technogymbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &ch
 
             qDebug() << "applying gears mod" << gears() << gearsModifier() << slope;
 
-            uint8_t write[] = {0xf9, 0x01, 0x00, 0x00, 0xe4, 0x02, 0x18, 0x01, 0x03, 0x19, 0x00};
+            uint8_t write[] = {0x01, 0x01, 0x00, 0x00, 0x89, 0x72};
 
             write[2] = ((uint16_t)slope) & 0xFF;
             write[3] = ((uint16_t)slope) >> 8;
@@ -596,7 +596,7 @@ void technogymbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &ch
 
             qDebug() << "applying gears mod" << gears() << gearsModifier() << gearsZwiftRatio() << power;
 
-            uint8_t write[] = {0xf8, 0x01, 0x55, 0x00, 0xe4, 0x02, 0x18, 0x01, 0x03, 0x19, 0x00};
+            uint8_t write[] = {0x00, 0x01, 0x55, 0x00, 0x89, 0x72};
 
             write[2] = ((uint16_t)power) & 0xFF;
             write[3] = ((uint16_t)power) >> 8;
