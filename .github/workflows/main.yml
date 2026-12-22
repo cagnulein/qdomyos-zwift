@@ -1812,7 +1812,7 @@ jobs:
           try {
             & $python -I -c "import paddle, paddleocr, cv2, numpy, win32gui; from PIL import Image, ImageGrab; from paddleocr import PaddleOCR; print(paddle.__version__, paddleocr.__version__)"
             if ($LASTEXITCODE -ne 0) { throw 'Packaged OCR imports failed' }
-            & $python -I zwift-workout.py
+            & $python -E -s zwift-workout.py
             if ($LASTEXITCODE -ne 0) { throw 'Packaged workout script failed its no-Zwift smoke test' }
           } finally { Pop-Location }
 
