@@ -1164,7 +1164,12 @@ public class GrpcTreadmillService {
     
     public static void setFanSpeed(int fanSpeed) {
         if (instance != null) {
-            instance.setFanSpeedInstance(fanSpeed);
+            int level = GrpcFanLevel.effective(fanSpeed);
+            // Fan state polling is disabled (see fetchAllMetricsFromServer), so getCurrentFanSpeed() must
+            // report the last level we sent; otherwise the fan tile snaps back to 0 every poll
+            // and +/- never goes past LOW.
+            instance.currentFanSpeed = level;
+            instance.setFanSpeedInstance(level);
         } else {
             QLog.e(TAG, "Service not initialized. Call initialize() first.");
         }
