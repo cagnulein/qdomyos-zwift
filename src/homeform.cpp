@@ -378,15 +378,17 @@ QByteArray gzipCompress(const QByteArray &data, bool *ok) {
 class MailSenderThread : public QThread {
   public:
     MailSenderThread(MimeMessage *message, const QString &filenameJPG, const QList<QString> &chartImagesFilenamesForMail,
-                     const QList<QString> &temporaryFilesForMail, QObject *toastTarget)
+                     const QList<QString> &temporaryFilesForMail, homeform *toastTarget)
         : message(message), filenameJPG(filenameJPG), chartImagesFilenamesForMail(chartImagesFilenamesForMail),
           temporaryFilesForMail(temporaryFilesForMail), toastTarget(toastTarget) {}
 
   protected:
     void run() override {
         auto showToast = [this](const QString &msg) {
-            QMetaObject::invokeMethod(toastTarget, "setToastRequested", Qt::QueuedConnection,
-                                     Q_ARG(QString, msg));
+            // setToastRequested() is neither a slot nor Q_INVOKABLE, a call by name does not find it.
+            // Queued to the thread of homeform.
+            QMetaObject::invokeMethod(
+                toastTarget, [target = toastTarget, msg]() { target->setToastRequested(msg); }, Qt::QueuedConnection);
         };
 
 #ifdef SMTP_SERVER
@@ -467,7 +469,7 @@ class MailSenderThread : public QThread {
     QString filenameJPG;
     QList<QString> chartImagesFilenamesForMail;
     QList<QString> temporaryFilesForMail;
-    QObject *toastTarget;
+    homeform *toastTarget;
 };
 } // namespace
 
