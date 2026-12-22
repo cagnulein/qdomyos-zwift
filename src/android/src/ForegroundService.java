@@ -24,6 +24,8 @@ public class ForegroundService extends Service {
          // Notification.EXTRA_REQUEST_PROMOTED_ONGOING: androidx.core 1.17 setRequestPromotedOngoing() puts
          // just this extra, so it works with the androidx.core in use and is ignored below Android 16
          private static final String EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing";
+         // Notification.Builder.setShortCriticalText stores this extra on Android 16.
+         private static final String EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText";
 
          /**
           * Builds the QZ notification; the service and the live updates share it, so both look the same.
@@ -58,20 +60,16 @@ public class ForegroundService extends Service {
                   } else if (chronometerBase < 0) {
                       builder.setShowWhen(false);
                   }
-                  boolean liveUpdate = chip != null && Build.VERSION.SDK_INT >= 36;
-                  if (liveUpdate) {
+                  if (chip != null && Build.VERSION.SDK_INT >= 36) {
                       // a Live Update must be ongoing; from Android 14 the user can still swipe it away
                       builder.setOngoing(true);
                       builder.getExtras().putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true);
+                      // Keep the system's default chip content when QZ has no metric text.
+                      if (!chip.isEmpty()) {
+                          builder.getExtras().putString(EXTRA_SHORT_CRITICAL_TEXT, chip);
+                      }
                   }
-                  Notification notification = builder.build();
-                  if (Build.VERSION.SDK_INT >= 36 && liveUpdate && !chip.isEmpty()) {
-                      // the chip text has no setter in androidx.core 1.12: set it on the platform builder (API 36)
-                      notification = Notification.Builder.recoverBuilder(context, notification)
-                              .setShortCriticalText(chip)
-                              .build();
-                  }
-                  return notification;
+                  return builder.build();
          }
 
 	 @Override
