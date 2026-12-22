@@ -58,6 +58,11 @@ def read_workout(ocr):
     # Extract OCR text
     ocr_text = ' '.join(detected_words(result))
 
+    # Mixed targets cannot safely be assigned from number order alone.
+    # Hold both values until label-aware parsing is validated against real screens.
+    if 'incline' in ocr_text.lower() and 'kph' in ocr_text.lower():
+        return 'None;None'
+
     # Find the incline number
     if "incline" in ocr_text.lower() and re.findall(r'-?\d+(?:\.\d+)?', ocr_text):
         pattern = r'-?\d+(?:\.\d+)?'
