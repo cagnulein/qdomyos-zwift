@@ -3,6 +3,7 @@ import QtQml 2.15
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
+import Qt.labs.settings 1.0 as LocalSettings
 
 ScrollView {
     // Modern look: the rows Body Large, the role of a settings row (window.ui.rowFont)
@@ -24,6 +25,16 @@ ScrollView {
     // for all the settings pages, so a page no longer writes back an old copy of what another
     // page changed
     property var settings
+
+    // Separate temporary A/B preference; no change to the shared settings property order.
+    LocalSettings.Settings {
+        id: kickrExperimentalSettings
+        category: "KickrExperimental"
+        property bool fastGrade: false
+        property bool shiftFeedback: false
+        property int shiftFeedbackIntensityHundredths: 35
+        property int shiftFeedbackDurationCentiseconds: 35
+    }
 
     property int selectedCranksetSize: settings.gear_crankset_size
     property int selectedCogSize: settings.gear_cog_size
@@ -392,6 +403,109 @@ ScrollView {
                     font.pixelSize: window.fontHint // modern look: Body Small, as the hints of the settings
                     bottomPadding: window.hintGap
                     color: window.ui.modern ? window.ui.textMuted : Material.accent
+                }
+
+                IndicatorOnlySwitch {
+                    text: qsTr("Experimental KICKR Fast Grade Updates")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: {
+                        checked = !checked
+                        clicked()
+                    }
+                    Layout.fillWidth: true
+                    checked: kickrExperimentalSettings.fastGrade
+                    onClicked: {
+                        kickrExperimentalSettings.fastGrade = checked
+                        kickrExperimentalSettings.sync()
+                    }
+                }
+
+                Label {
+                    Accessible.focusable: true
+                    text: qsTr("For older Wahoo KICKR trainers using Without Wheel Diameter Protocol. Gear changes are prioritized immediately; terrain updates briefly wait if the trainer is slow to acknowledge. Sends at most four times per second. Restart QZ after changing this option. Default is off.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: chainringColumn.width - 20
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    color: Material.accent
+                }
+
+                IndicatorOnlySwitch {
+                    text: qsTr("Experimental KICKR Shift Feedback")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: {
+                        checked = !checked
+                        clicked()
+                    }
+                    Layout.fillWidth: true
+                    enabled: kickrExperimentalSettings.fastGrade
+                    checked: kickrExperimentalSettings.shiftFeedback
+                    onClicked: {
+                        kickrExperimentalSettings.shiftFeedback = checked
+                        kickrExperimentalSettings.sync()
+                    }
+                }
+
+                Label {
+                    Accessible.focusable: true
+                    text: qsTr("Adds a small temporary resistance change during a virtual gear shift, then restores the normal gradient. Requires Experimental KICKR Fast Grade Updates. Restart QZ after changing this option. Default is off.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: chainringColumn.width - 20
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    color: Material.accent
+                }
+
+                Repeater {
+                    model: [
+                        { label: qsTr("Shift feedback intensity (grade percentage points)"),
+                          key: "shiftFeedbackIntensityHundredths", maximum: 100 },
+                        { label: qsTr("Shift feedback duration (seconds)"),
+                          key: "shiftFeedbackDurationCentiseconds", maximum: 200 }
+                    ]
+
+                    delegate: RowLayout {
+                        Layout.fillWidth: true
+                        visible: kickrExperimentalSettings.shiftFeedback
+                        enabled: kickrExperimentalSettings.fastGrade && settings.wahoo_without_wheel_diameter
+
+                        Label {
+                            text: modelData.label
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+
+                        SettingsNumberField {
+                            id: feedbackValue
+                            savedText: (kickrExperimentalSettings[modelData.key] / 100).toFixed(2)
+                            minimum: 0.10
+                            maximum: modelData.maximum / 100
+                            Accessible.name: modelData.label + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: saveValue()
+
+                            function saveValue() {
+                                if (valid && dirty) {
+                                    kickrExperimentalSettings[modelData.key] = Math.round(value * 100)
+                                    kickrExperimentalSettings.sync()
+                                }
+                            }
+                        }
+
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: feedbackValue.valid && feedbackValue.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: feedbackValue.saveValue()
+                        }
+                    }
                 }
             }
         }
