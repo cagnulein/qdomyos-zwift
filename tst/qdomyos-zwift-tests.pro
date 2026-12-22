@@ -38,6 +38,7 @@ SOURCES += \
         ToolTests/strydbatterytoasttests.cpp \
         ToolTests/corospod2protocoltests.cpp \
         ToolTests/ksespinclinationtests.cpp \
+        ToolTests/nordictrackgrpchellipticaltests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \

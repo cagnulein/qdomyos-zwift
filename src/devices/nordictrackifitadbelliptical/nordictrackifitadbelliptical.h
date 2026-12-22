@@ -66,10 +66,24 @@ class nordictrackifitadbelliptical : public elliptical {
   public:
     nordictrackifitadbelliptical(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                            double bikeResistanceGain);
+    ~nordictrackifitadbelliptical() override;
     bool connected() override;
     bool inclinationAvailableByHardware() override;
 
   private:
+    friend class NordictrackGrpcEllipticalTest;
+    void applyGrpcMetrics(double speed, double incline, double power, double cadence,
+                          double resistance, double heartRate);
+    void initializeGrpcService();
+    void startGrpcMetricsUpdates();
+    void stopGrpcMetricsUpdates();
+    double getGrpcSpeed();
+    double getGrpcIncline();
+    double getGrpcWatts();
+    double getGrpcCadence();
+    double getGrpcResistance();
+    double getGrpcHeartRate();
+    bool grpcInitialized = false;
     const resistance_t max_resistance = 17; // max inclination for s22i
     void forceResistance(double resistance);
     uint16_t watts() override;

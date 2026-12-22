@@ -2071,6 +2071,9 @@ jobs:
           - name: treadmill
             setting_key: nordictrack_2950_ip
             setting_value: localhost
+          - name: elliptical
+            setting_key: proform_elliptical_ip
+            setting_value: localhost
           - name: bike
             setting_key: tdf_10_ip
             setting_value: localhost
