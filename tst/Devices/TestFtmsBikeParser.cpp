@@ -597,6 +597,13 @@ class FtmsBikeSimulationReplayTestAccess {
         bike.R200_nativeGearObserved = observed;
     }
     static void setFsIb50(ftmsbike &bike, bool enabled) { bike.FS_IB50 = enabled; }
+    static void receiveIndoorBikeData(ftmsbike &bike, const QByteArray &packet) {
+        bike.processCharacteristic(QBluetoothUuid(quint16(0x2AD2)), packet);
+    }
+    static bool s15Mode(const ftmsbike &bike) { return bike.isS15ManualPowerMode(); }
+    static bool manualPowerActive(const ftmsbike &bike) { return bike.manualResistancePowerAdjustmentActive; }
+    static resistance_t manualLevel(const ftmsbike &bike) { return bike.manualResistanceTarget; }
+    static uint16_t power(ftmsbike &bike) { return bike.watts(); }
 
     static void tick(ftmsbike &bike) { bike.update(); }
     static void stopTimer(ftmsbike &bike) { bike.refresh->stop(); }
@@ -1119,4 +1126,44 @@ TEST_F(FtmsSimulationGearReplayTest, TrainingProgramPowerResistanceAndInclinatio
     EXPECT_FALSE(newRequest);
     EXPECT_DOUBLE_EQ(4.0, grade);
     EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, S15ManualTableUsesSelectedLevelWithAutoResistanceOff) {
+    settings.qsettings.setValue(QZSettings::cscbike_custom_resistance_power_table, true);
+    settings.qsettings.setValue(QZSettings::cscbike_custom_resistance_level_1, 7);
+    settings.qsettings.setValue(QZSettings::cscbike_custom_watt_1, 100);
+    settings.qsettings.setValue(QZSettings::cscbike_custom_resistance_level_2, 16);
+    settings.qsettings.setValue(QZSettings::cscbike_custom_watt_2, 300);
+    settings.qsettings.setValue(QZSettings::bike_resistance_start, 7);
+    settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S15-D066"), 0);
+    device.setAutoResistance(false);
+    const auto packet = QByteArray::fromHex("75 00 a0 00 fe 06 00 00 00 40 01");
+    Access::receiveIndoorBikeData(device, packet);
+    EXPECT_TRUE(Access::manualPowerActive(device));
+    EXPECT_EQ(7, Access::manualLevel(device));
+    EXPECT_EQ(100, Access::power(device));
+    device.changeResistance(16);
+    Access::receiveIndoorBikeData(device, packet);
+    EXPECT_EQ(16, Access::manualLevel(device));
+    EXPECT_EQ(300, Access::power(device));
+    EXPECT_TRUE(device.writes.isEmpty());
+    device.changeResistanceFromApp(3);
+    EXPECT_EQ(16, Access::manualLevel(device));
+    device.changeResistance(50);
+    EXPECT_EQ(16, Access::manualLevel(device));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, S15TableIsOptInAndDoesNotAffectOtherPrefixes) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S15-D066"), 0);
+    settings.qsettings.setValue(QZSettings::cscbike_custom_resistance_power_table, false);
+    EXPECT_FALSE(Access::s15Mode(device));
+    settings.qsettings.setValue(QZSettings::cscbike_custom_resistance_power_table, true);
+    EXPECT_TRUE(Access::s15Mode(device));
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S15C-D066"), 0);
+    EXPECT_FALSE(Access::s15Mode(device));
 }

@@ -580,8 +580,13 @@ void ftmsbike::forcePower(int16_t requestPower) {
     }
 }
 
+bool ftmsbike::isS15ManualPowerMode() const {
+    return bluetoothDevice.name().startsWith(QStringLiteral("MRK-S15-"), Qt::CaseInsensitive) &&
+           cscbike::useCustomResistancePowerTable();
+}
+
 bool ftmsbike::isManualResistanceBike() const {
-    return SMARTBIKE_3DIGIT || TX_500MB_IRON;
+    return SMARTBIKE_3DIGIT || TX_500MB_IRON || isS15ManualPowerMode();
 }
 
 void ftmsbike::enableManualResistancePowerAdjustment(resistance_t resistance) {
@@ -589,7 +594,9 @@ void ftmsbike::enableManualResistancePowerAdjustment(resistance_t resistance) {
         return;
     }
 
-    resistance_t clampedResistance = cscbike::clampedCustomResistance(resistance);
+    resistance_t clampedResistance = isS15ManualPowerMode()
+        ? qBound<resistance_t>(1, resistance, 16)
+        : cscbike::clampedCustomResistance(resistance);
     manualResistanceTarget = clampedResistance;
     manualResistancePowerAdjustmentActive = true;
     Resistance = clampedResistance;
@@ -691,6 +698,10 @@ bool ftmsbike::replayResistanceOnGearChange() const {
 }
 
 void ftmsbike::changeResistanceFromApp(resistance_t resistance) {
+    // The S15 knob is manual: external app requests cannot change it or the
+    // level entered by the rider.
+    if (isS15ManualPowerMode())
+        return;
     if (!domyosKnobEnabled()) {
         bike::changeResistanceFromApp(resistance);
         return;
@@ -709,6 +720,11 @@ void ftmsbike::changeResistanceFromApp(resistance_t resistance) {
 }
 
 void ftmsbike::changeResistance(resistance_t resistance) {
+    if (isS15ManualPowerMode()) {
+        enableManualResistancePowerAdjustment(resistance);
+        requestResistance = -1;
+        return;
+    }
     bike::changeResistance(resistance);
     if (!domyosKnobEnabled() || !autoResistance() || requestResistance == -1)
         return;
@@ -781,6 +797,8 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
 }
 
 void ftmsbike::forceResistance(resistance_t requestResistance) {
+    if (isS15ManualPowerMode())
+        return; // No motor: never send resistance commands to the S15.
     if (DOMYOS) {
         if (domyosRecoveringControl) {
             domyosRejectedTarget = qBound<resistance_t>(1, requestResistance, 32);
@@ -1769,6 +1787,10 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
     };
 
     if (uuid == QBluetoothUuid((quint16)0x2AD2)) {
+        if (isS15ManualPowerMode() && !manualResistancePowerAdjustmentActive) {
+            enableManualResistancePowerAdjustment(settings.value(
+                QZSettings::bike_resistance_start, QZSettings::default_bike_resistance_start).toInt());
+        }
         union flags {
             struct {
                 uint16_t moreData : 1;
@@ -1953,6 +1975,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
         if (Flags.instantPower) {
             // power table from an user
             if (isManualResistanceBike() && manualResistancePowerAdjustmentActive &&
+                (!isS15ManualPowerMode() || !externalPowerSensorEnabled) &&
                 (SMARTBIKE_3DIGIT || cscbike::useCustomResistancePowerTable())) {
                 m_watt = cscbike::customResistanceAdjustedWatts(currentCadence().value(), manualResistanceTarget);
                 emit debug(QStringLiteral("Current Watt (custom resistance table): ") + QString::number(m_watt.value()));
@@ -2518,6 +2541,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 // Use the same formula as the 0x2AD2 handler to avoid oscillation (#4828).
                 applyToputureTEB5Watt();
             } else if (isManualResistanceBike() && manualResistancePowerAdjustmentActive &&
+                       (!isS15ManualPowerMode() || !externalPowerSensorEnabled) &&
                        !SMARTBIKE_3DIGIT && cscbike::useCustomResistancePowerTable()) {
                 m_watt = cscbike::customResistanceAdjustedWatts(currentCadence().value(), manualResistanceTarget);
                 emit debug(QStringLiteral("Current Watt (custom resistance table): ") + QString::number(m_watt.value()));
@@ -3538,6 +3562,9 @@ uint16_t ftmsbike::watts() {
     if (currentCadence().value() == 0 && !VANRYSEL_HT) {
         return 0;
     }
+
+    if (isS15ManualPowerMode())
+        return m_watt.value(); // metric already applies the configured watt gain and offset
 
     if (isManualResistanceBike() && manualResistancePowerAdjustmentActive &&
         (SMARTBIKE_3DIGIT || cscbike::useCustomResistancePowerTable())) {
