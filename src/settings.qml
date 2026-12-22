@@ -3174,11 +3174,11 @@ import AndroidStatusBar 1.0
             property int tile_black_screen_order: 85
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
-            property bool trinfit_spin_s500i: false
 
             property bool dkn_h2o_ar_tc174: false
             property double gears_max: 999.0
             property double gears_min: -999.0
+            property bool trinfit_spin_s500i: false
 
         }
 
