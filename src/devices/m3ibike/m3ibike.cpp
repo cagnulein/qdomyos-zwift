@@ -733,10 +733,10 @@ void m3ibike::processAdvertising(const QByteArray &data) {
         if (h) {
             bool activeOnly = settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
             if (activeOnly) {
-                h->setKcal(qMax(0.0, calories().value() - interruptedCalories));
-                h->setTotalKcal(qMax(0.0, totalCalories().value() - interruptedTotalCalories));
+                h->setKcal(calories().valueWithoutResumed());
+                h->setTotalKcal(totalCalories().valueWithoutResumed());
             } else {
-                h->setKcal(qMax(0.0, calories().value() - interruptedCalories));
+                h->setKcal(calories().valueWithoutResumed());
             }
             h->setDistance(Distance.valueWithoutResumed());
             h->setSpeed(Speed.value());
@@ -761,13 +761,14 @@ void m3ibike::processAdvertising(const QByteArray &data) {
             const double currentElevationGain = elevationGain().valueWithoutResumed();
 
             h->workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(),
-                                     qMax(0.0, calories().value() - interruptedCalories),
+                                     calories().valueWithoutResumed(),
                                      StepCount.valueWithoutResumed(), deviceType(), Distance.valueWithoutResumed() * 1000.0,
-                                     qMax(0.0, totalCalories().value() - interruptedTotalCalories),
+                                     totalCalories().valueWithoutResumed(),
                                      currentElevationGain, useMiles, workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
                                      metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
                                      metricValueForSetting(compactTrailingMetric),
-                                     (odometer() - Distance.valueWithoutResumed()) * 1000.0, interruptedCalories);
+                                     (odometer() - Distance.valueWithoutResumed()) * 1000.0,
+                                     calories().value() - calories().valueWithoutResumed());
         }
 
         bool cadence = settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();

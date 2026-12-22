@@ -2106,7 +2106,9 @@ LineTotals lineTotals(bluetoothdevice *dev) {
     t.descent = dev->negativeElevationGain().value();
     t.elapsed = QTime(0, 0, 0, 0).secsTo(dev->elapsedTime());
     t.strokes = dev->deviceType() == ROWING ? static_cast<rower *>(dev)->currentStrokesCount().value() : 0;
-    t.steps = dev->workoutState().value(QStringLiteral("steps")).value;
+    t.steps = dev->workoutState()
+                  .value(dev->deviceType() == JUMPROPE ? QStringLiteral("jumps") : QStringLiteral("steps"))
+                  .value;
     return t;
 }
 } // namespace
@@ -2117,8 +2119,8 @@ QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QString
 
 void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces) {
     bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (!dev || !fitBackupThread->isRunning() ||
-        WorkoutSnapshot::secondsWithData(Session) < MIN_UNFINISHED_SECONDS) {
+    const int seconds = WorkoutSnapshot::secondsWithData(Session);
+    if (!dev || !fitBackupThread->isRunning() || seconds < MIN_UNFINISHED_SECONDS || seconds == m_savedSeconds) {
         return;
     }
     WorkoutSnapshot s;
@@ -2259,9 +2261,10 @@ void homeform::answerUnfinishedWorkout(bool resume) {
 }
 
 // To the workout history only: from there it can be uploaded, or deleted
-void homeform::saveUnfinishedWorkout() {
+bool homeform::saveUnfinishedWorkout() {
     QString filename;
-    if (saveWorkoutToHistory(m_unfinishedWorkout, &filename)) {
+    const bool saved = saveWorkoutToHistory(m_unfinishedWorkout, &filename);
+    if (saved) {
         QFile::remove(unfinishedWorkoutFile());
         if (fitProcessor && workoutModel) {
             fitProcessor->processFile(filename);
@@ -2270,6 +2273,7 @@ void homeform::saveUnfinishedWorkout() {
         setToastRequested(tr("The unfinished workout was saved to the history."));
     }
     m_unfinishedWorkout = WorkoutSnapshot();
+    return saved;
 }
 
 void homeform::resumeUnfinishedWorkout() {
@@ -2310,6 +2314,7 @@ void homeform::resumeUnfinishedWorkout() {
     }
     Session = m_unfinishedWorkout.session + Session;
     m_sessionHasData = true;
+    m_savedSeconds = 0;
     currentUpdateJitter = 0;
     qDebug() << "unfinished workout: continued, lines" << Session.count() << "under way" << underWay;
 
@@ -2972,12 +2977,12 @@ void homeform::aboutToQuit() {
     if (settings.value(QZSettings::fit_file_saved_on_quit, QZSettings::default_fit_file_saved_on_quit).toBool()) {
         qDebug() << "fit_file_saved_on_quit true";
         fit_save_clicked();
-        // without equipment nothing was saved: the workout is offered at the next start
-        if (bluetoothManager->device()) {
-            discardWorkoutSnapshot(Qt::BlockingQueuedConnection);
-        }
+    }
+    // Blocking: the process ends right after. Not saved (no equipment, no space): offered at the next start
+    if (m_savedSeconds > 0 && m_savedSeconds == WorkoutSnapshot::secondsWithData(Session)) {
+        discardWorkoutSnapshot(Qt::BlockingQueuedConnection);
     } else if (!stopped) {
-        // the minute since the last backup too; blocking: the process ends right after
+        // the minute since the last backup too
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
     }
 
@@ -6518,11 +6523,26 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
         bluetoothdevice *dev = bluetoothManager->device();
         if (m_resumeWhenConnected) {
             resumeUnfinishedWorkout();
-        } else if (m_resumeHeld && dev != m_resumedDevice && dev->deviceType() == m_unfinishedWorkout.deviceType) {
+        } else if (m_resumeHeld && dev != m_resumedDevice) {
             // connected again before Start as a new object, with no totals
-            dev->resumeWorkout(m_unfinishedWorkout.metrics, dev->workoutCounters());
-            dev->setPaused(true);
-            m_resumedDevice = dev;
+            if (dev->deviceType() == m_unfinishedWorkout.deviceType) {
+                dev->resumeWorkout(m_unfinishedWorkout.metrics, dev->workoutCounters());
+                dev->setPaused(true);
+                m_resumedDevice = dev;
+            } else {
+                m_resumeHeld = false;
+                if (saveUnfinishedWorkout()) {
+                    discardWorkoutSnapshot(Qt::QueuedConnection);
+                }
+                Session.clear();
+                m_sessionHasData = false;
+                m_resumedPelotonRideId.clear();
+                m_resumedPelotonUrl.clear();
+                paused = false;
+                stopped = true;
+                emit workoutHistoryChanged();
+                emit workoutEventStateChanged(bluetoothdevice::STOPPED);
+            }
         }
         return;
     }
@@ -7872,10 +7892,12 @@ void homeform::Start_inner(bool send_event_to_device) {
     clearTargetPowerOverride();
 
     if (m_resumeHeld) {
-        m_resumeHeld = false;
-        if (bluetoothManager->device()) {
-            bluetoothManager->device()->holdResumedWorkout(m_unfinishedWorkout.metrics);
+        if (!bluetoothManager->device()) {
+            setToastRequested(tr("The workout continues once the equipment is connected."));
+            return;
         }
+        m_resumeHeld = false;
+        bluetoothManager->device()->holdResumedWorkout(m_unfinishedWorkout.metrics);
         m_unfinishedWorkout = WorkoutSnapshot();
     }
 
@@ -7926,6 +7948,7 @@ void homeform::Start_inner(bool send_event_to_device) {
             }
             Session.clear();
             m_sessionHasData = false;
+            m_savedSeconds = 0;
             m_resumedPelotonRideId.clear();
             m_resumedPelotonUrl.clear();
             emit workoutHistoryChanged();
@@ -8126,7 +8149,7 @@ void homeform::Stop() {
     emit workoutEventStateChanged(bluetoothdevice::STOPPED);
 
     // Save session as training program only if it's not a Peloton workout
-    if (!(pelotonHandler && !pelotonHandler->current_ride_id.isEmpty())) {
+    if (!(pelotonHandler && !pelotonHandler->current_ride_id.isEmpty()) && m_resumedPelotonRideId.isEmpty()) {
         saveSessionAsTrainingProgram();
     }
 
@@ -12165,8 +12188,9 @@ void homeform::fit_save_clicked() {
                    workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
                    m_workoutRpe, m_workoutFeel);
         lastFitFileSaved = filename;
-        // saved from the menu, the workout goes on
-        if (stopped) {
+        // also when saved from the menu and the workout goes on: storeWorkoutSnapshot() waits for a new second
+        if (QFileInfo(filename).size() > 0) {
+            m_savedSeconds = WorkoutSnapshot::secondsWithData(Session);
             discardWorkoutSnapshot(Qt::QueuedConnection);
         }
 

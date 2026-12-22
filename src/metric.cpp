@@ -388,9 +388,16 @@ void metric::resume(const State &s, ResumeKind kind, double baseline) {
     m_lapMax = qMax(m_lapMax, s.lapMax);
 }
 
-void metric::holdResumed(const State &s) {
-    m_offset = m_value;
-    m_resumed = s.value;
+void metric::holdResumed(const State &s, ResumeKind kind) {
+    if (kind == RESUME_AVERAGE) {
+        return;
+    }
+    if (kind == RESUME_COUNTER) {
+        m_offset = m_value;
+        m_resumed = s.value;
+    } else {
+        m_value = s.value;
+    }
     m_lapOffset = m_value - s.lapValue;
 }
 
@@ -398,7 +405,8 @@ void metric::dropResumed() {
     if (m_resumed == 0) {
         m_value -= m_interrupted; // RESUME_SUM
     }
-    m_lapOffset = m_offset;
+    m_offset = 0;
+    m_lapOffset = 0;
     clear(false);
 }
 

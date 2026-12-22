@@ -672,10 +672,6 @@ class bluetoothdevice : public QObject {
 
     // resumeWorkout() was called for the workout under way
     bool continuesWorkout = false;
-    // calories() and totalCalories() of the interrupted workout. Apple Health and the watch app record a workout
-    // of their own, from this run on, so they get only what was burned since
-    double interruptedCalories = 0;
-    double interruptedTotalCalories = 0;
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds

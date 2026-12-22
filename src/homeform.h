@@ -648,7 +648,8 @@ class homeform : public QObject {
     Q_INVOKABLE void requestUnfinishedWorkout();
     // resume: goes on with it, paused, now or as soon as the equipment connects; otherwise it goes to the history
     Q_INVOKABLE void answerUnfinishedWorkout(bool resume);
-    // The question closed without an answer: asked again at the next start
+    // The question closed without an answer: asked again at the next start, unless the workout is too old by then or
+    // another one was cut off meanwhile - it goes to the history
     Q_INVOKABLE void dismissUnfinishedWorkout();
 
     // Called from QML once the post-workout RPE/feel popup is dismissed (Save or Skip, rpe/feel -1 if skipped).
@@ -1354,7 +1355,7 @@ public:
     void discardWorkoutSnapshot(Qt::ConnectionType connection);
     void checkUnfinishedWorkout();
     bool saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *filename = nullptr);
-    void saveUnfinishedWorkout();
+    bool saveUnfinishedWorkout();
     void resumeUnfinishedWorkout();
     void setUnfinishedWorkoutRequested(bool value);
     WorkoutSnapshot m_unfinishedWorkout;
@@ -1367,6 +1368,8 @@ public:
     // the workout recorded while the question is still open: the totals at its first second with data
     QMap<QString, double> m_sessionBaseline;
     bool m_sessionHasData = false;
+    // seconds with data of Session when it was last saved: nothing recorded since, nothing to continue
+    int m_savedSeconds = 0;
     // the Peloton class of the continued workout: the handler of this run knows nothing of it
     QString m_resumedPelotonRideId;
     QString m_resumedPelotonUrl;

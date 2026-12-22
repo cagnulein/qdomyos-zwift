@@ -75,10 +75,12 @@ class metric {
     // one under way, for RESUME_COUNTER
     void resume(const State &s, ResumeKind kind, double baseline);
     // Until the continued workout is started: whatever the console counts meanwhile stays out of it
-    void holdResumed(const State &s);
+    void holdResumed(const State &s, ResumeKind kind);
     // Before clear() for the next workout of the same run: takes the interrupted one out, also where that
-    // clear() keeps the total
+    // clear() keeps the total. A counter is as the driver set it again
     void dropResumed();
+    // For a total calculated anew from others (calories from the heart rate): the part of the interrupted workout
+    void setInterrupted(double v) { m_interrupted = v; }
     // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
 

@@ -202,7 +202,10 @@ TEST(WorkoutSnapshotTest, TheConsoleTotalIsNotCountedTwice) {
     TestTreadmill b;
     b.resumeWorkout(state, b.workoutCounters());
     b.Distance = 3.1; // the first packet of the console, before Start
+    b.elevationAcc += 7;
     b.holdResumedWorkout(state);
+    EXPECT_DOUBLE_EQ(40, b.elevationGain().value());
+    EXPECT_DOUBLE_EQ(0, b.elevationGain().valueWithoutResumed());
     EXPECT_DOUBLE_EQ(3, b.odometer());
     EXPECT_DOUBLE_EQ(1, b.lapOdometer());
     b.Distance = 3.6;
@@ -251,6 +254,20 @@ TEST(WorkoutSnapshotTest, TheNextWorkoutStartsFromZero) {
     d.dropResumedWorkout();
     d.clearStats();
     EXPECT_DOUBLE_EQ(5, d.currentStrokesCount().value());
+
+    // the same with strokes made before Start, and a console that starts the next workout from zero
+    TestRower g;
+    g.resumeWorkout(c.workoutState(), g.workoutCounters());
+    g.StrokesCount = 20;
+    g.holdResumedWorkout(c.workoutState());
+    g.StrokesCount = 50;
+    EXPECT_DOUBLE_EQ(730, g.currentStrokesCount().value());
+    g.dropResumedWorkout();
+    g.clearStats();
+    g.StrokesCount = 0;
+    EXPECT_DOUBLE_EQ(0, g.currentStrokesCount().value());
+    g.StrokesCount = 3;
+    EXPECT_DOUBLE_EQ(3, g.currentStrokesCount().value());
 
     // bike::clearStats() keeps these three: only the interrupted workout goes
     TestBike e;
