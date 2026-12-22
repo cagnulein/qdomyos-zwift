@@ -1,55 +1,125 @@
-"""Run the production btinit body with a recording transport (no BLE device).
-
-Expected generic writes transcribed from the stationary FitConsole PacketLogger
-capture, BH ZX20 Dual / DualKit Smart, 2026-12-21. No private capture is committed.
-Run: python3 tst/ToolTests/test_pafers_init.py
+"""Compile production methods with a recording BLE transport, then replay the
+complete sanitized stationary capture and the three session Start requests.
+No Qt/adapter is required. This does not replace native/hardware validation.
 """
 from pathlib import Path
+import json
 import subprocess
 import tempfile
+import sys
 
 root = Path(__file__).resolve().parents[2]
-source = (root / 'src/devices/paferstreadmill/paferstreadmill.cpp').read_text()
-body = source.split('void paferstreadmill::btinit(bool startTape) {', 1)[1]
-body = body.split('\nvoid paferstreadmill::stateChanged', 1)[0]
-body = body.rsplit('}', 1)[0]
-stub = r'''
-#include <cstdint>
-#include <cstdio>
-#define Q_UNUSED(x) (void)x;
-#define QStringLiteral(x) x
-bool ibox;
-struct QZSettings { static constexpr int pafers_treadmill_bh_iboxster_plus=0;
-static constexpr bool default_pafers_treadmill_bh_iboxster_plus=false; };
-struct Setting { bool toBool() { return ibox; } };
-struct QSettings { Setting value(int, bool) { return {}; } };
-struct paferstreadmill {
- bool initDone=false;
- void writeCharacteristic(uint8_t *p, uint8_t n, const char*, bool, bool) {
-  for(int i=0;i<n;++i) std::printf("%02x", p[i]); std::puts("");
- }
- void btinit(bool);
-};
+source_path = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'src/devices/paferstreadmill/paferstreadmill.cpp'
+source = source_path.read_text()
+fixture = json.loads((Path(__file__).with_name('pafers_zx20_connection.json')).read_text())
+
+def method(signature):
+    start = source.index(signature)
+    opening = source.index('{', start)
+    depth = 1
+    end = opening + 1
+    while depth:
+        if source[end] == '{':
+            depth += 1
+        elif source[end] == '}':
+            depth -= 1
+        end += 1
+    return source[start:end]
+
+signatures = [
+    'void paferstreadmill::subscribeToNotifications(',
+    'void paferstreadmill::btinit(', 'void paferstreadmill::update()',
+    'void paferstreadmill::updateDisplay(', 'void paferstreadmill::forceSpeed(',
+    'void paferstreadmill::forceIncline(', 'double paferstreadmill::GetSpeedFromPacket(',
+    'double paferstreadmill::GetInclinationFromPacket(',
+    'void paferstreadmill::characteristicChanged(', 'void paferstreadmill::descriptorWritten(',
+]
+program = Path(__file__).with_name('pafers_transport_stub.h').read_text()
+program += '\n' + '\n'.join(method(s) for s in signatures)
+base_source = (root / 'src/devices/bluetoothdevice.cpp').read_text()
+start_method = base_source.split('void bluetoothdevice::start()', 1)[1].split('}', 1)[0]
+program += '\nvoid bluetoothdevice::start()' + start_method + '}\n'
+
+program += '\nint main() {\n paferstreadmill d; d.bhZx20DualKit=true;\n'
+# Start with the same CCCD callback production uses, not just a direct btinit call.
+program += ''' d.subscribeToNotifications();
+ assert(d.service.writes==std::vector<QByteArray>{QByteArray::fromHex("0000")});
+ d.descriptorWritten({},QByteArray::fromHex("0000")); d.update(); assert(!d.initDone);
+ assert((d.service.writes==std::vector<QByteArray>{QByteArray::fromHex("0000"),QByteArray::fromHex("0100")}));
+ d.descriptorWritten({},QByteArray::fromHex("0100")); d.update(); assert(d.initDone);
 '''
-program = stub + '\nvoid paferstreadmill::btinit(bool startTape) {\n' + body + r'''
-}
-int main(int argc, char**) {
- ibox = argc > 1;
- for (bool resume : {false, true}) {
-  paferstreadmill device; device.btinit(resume);
-  if (!device.initDone) return 1;
+program += ' std::vector<std::vector<uint8_t>> expected = {\n'
+program += ',\n'.join('{' + ','.join(str(b) for b in bytes.fromhex(w)) + '}' for w in fixture['writes'])
+program += '\n}; assert(d.writes==expected);\n'
+# Replay every received ATT notification, including query replies/C0 responses,
+# in order; run timeouts/ticks through the entire captured connection window.
+for frame in fixture['notifications']:
+    data = bytes.fromhex(frame['payload'])
+    program += 'd.characteristicChanged({}, QByteArray{' + ','.join('char(%d)' % b for b in data) + '}); d.update();\n'
+program += r'''
+ assert(d.writes==expected);
+ for(int tick=0;tick<370;++tick) {
+  // Reproduce the three requests traced from Start_inner -> device.start().
+  if(tick==18 || tick==158 || tick==192) d.start();
+  d.update(); assert(d.writes==expected);
+ }
+ // Exercise all pending controls together and separately; never defer them
+ // into a later tick or replay them after reconnection.
+ for(int kind=0;kind<6;++kind) {
+  if(kind==0 || kind==5) d.requestSpeed=9.5;
+  if(kind==1 || kind==5) d.requestInclination=4;
+  if(kind==2 || kind==5) d.start();
+  if(kind==3 || kind==5) d.requestStop=1;
+  if(kind==4 || kind==5) d.requestPause=1;
+  d.update(); d.update(); assert(d.writes==expected);
+  assert(d.requestStart==-1 && d.requestStop==-1 && d.requestPause==-1);
+  assert(d.requestSpeed==-1 && d.requestInclination==-100);
+ }
+ // Adversarial physical-button notifications cannot enqueue a command echo.
+ for(char state : {char(0),char(1)}) {
+  d.characteristicChanged({}, QByteArray{char(0x55),9,1,state});
+  assert(d.requestStart==-1 && d.requestStop==-1);
+  d.update(); assert(d.writes==expected);
+ }
+ // Duplicate descriptor completion must not repeat initialization.
+ d.descriptorWritten({}, QByteArray::fromHex("0100")); d.update(); assert(d.writes==expected);
+ // Reconnection replays exactly the captured initialization, once.
+ d.control.current=QLowEnergyController::UnconnectedState; d.update();
+ d.initDone=false; d.control.current=QLowEnergyController::DiscoveredState;
+ d.subscribeToNotifications(); d.descriptorWritten({},QByteArray::fromHex("0000"));
+ d.descriptorWritten({}, QByteArray::fromHex("0100")); d.update();
+ auto initialWrites=expected;
+ expected.insert(expected.end(), initialWrites.begin(), initialWrites.end());
+ assert(d.writes==expected); d.update(); assert(d.writes==expected);
+ // Preserve genuine 1.00 km/h on this model, and legacy behavior elsewhere.
+ QByteArray telemetry{char(0x55),char(0x1d),10,0,0,0,0,0,0,1,0,0,0};
+ assert(d.GetSpeedFromPacket(telemetry)==1.0);
+ d.characteristicChanged({},telemetry); assert(d.Speed.value()==1.0);
+ QByteArray capability{char(0x55),char(0xb6),10,0,0,0,0,0,0,0,0,0,0};
+ d.characteristicChanged({},capability); assert(d.Speed.value()==1.0);
+ d.update(); assert(d.writes==expected);
+ for(bool legacyIbox : {false,true}) {
+  ibox=legacyIbox;
+  paferstreadmill legacy; legacy.btinit(false);
+  assert(legacy.initDone && legacy.GetSpeedFromPacket(telemetry)==0);
+  auto initial=legacy.writes.size(); legacy.requestStart=1; legacy.update();
+  assert(legacy.writes.size()==initial+1);
+  assert((legacy.writes.back()==std::vector<uint8_t>{0x55,0x0a,1,1}));
  }
 }
 '''
-program = '#include <initializer_list>\n' + program
-fitconsole = '55bb01ff 550c01ff 552501ff 551f01ff 55b501ff 55b601ff 55b701ff 55b801ff 552801ff 550b01ff 55080100 550a0102'.split()
-legacy = '55bb01ff 550c01ff 551f01ff 550d0affffffffffffffffffff 550a0102 55010639013219a532 55150100 550f02000a 55110100 55080101'.split()
+# Check the complete legacy init sequences independently, both resume states.
+legacy_generic = '55bb01ff 550c01ff 551f01ff 550a0102 55010639013219a532 55150100 550f020100 55110100 55080101'.split()
+legacy_ibox = '55bb01ff 550c01ff 551f01ff 550d0affffffffffffffffffff 550a0102 55010639013219a532 55150100 550f02000a 55110100 55080101'.split()
+checks = ''
+for model, writes in [(False,legacy_generic),(True,legacy_ibox)]:
+    expected = '{' + ','.join('{' + ','.join(str(b) for b in bytes.fromhex(w)) + '}' for w in writes) + '}'
+    checks += '{ ibox=' + str(model).lower() + '; for(bool resume:{false,true}) { paferstreadmill l; l.btinit(resume); assert((l.writes==std::vector<std::vector<uint8_t>>' + expected + ')); } }\n'
+program = program.rsplit('}',1)[0] + checks + '}\n'
 with tempfile.TemporaryDirectory() as directory:
     cpp = Path(directory) / 'test.cpp'
     executable = Path(directory) / 'test'
     cpp.write_text(program)
-    subprocess.run(['c++', '-std=c++11', str(cpp), '-o', str(executable)], check=True)
-    for args, expected in [([], fitconsole), (['ibox'], legacy)]:
-        actual = subprocess.check_output([str(executable)] + args, text=True).splitlines()
-        assert actual == expected * 2, (actual, expected)
-print('PASS: generic initialization matches capture; legacy IBoxster unchanged; both resume states')
+    subprocess.run(['c++','-std=c++11','-Wall','-Wextra',str(cpp),'-o',str(executable)],check=True)
+    subprocess.run([str(executable)],check=True)
+print('PASS: full capture, 185s idle, 3 Start requests, controls, notifications, reconnect, speed and legacy profiles')

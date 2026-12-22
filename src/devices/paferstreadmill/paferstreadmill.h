@@ -45,6 +45,7 @@ class paferstreadmill : public treadmill {
     void forceIncline(double requestIncline);
     void updateDisplay(uint16_t elapsed);
     void btinit(bool startTape);
+    void subscribeToNotifications();
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -63,6 +64,7 @@ class paferstreadmill : public treadmill {
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotify1Characteristic;
 
+    bool bhZx20DualKit = false;
     bool initDone = false;
     bool initRequest = false;
 

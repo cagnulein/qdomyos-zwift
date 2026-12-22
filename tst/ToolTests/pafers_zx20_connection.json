@@ -1,0 +1,185 @@
+{
+  "description": "Complete stationary FitConsole ATT application traffic, BH ZX20 Dual / DualKit Smart. No Start; safety key removed. Transport addresses/timestamps removed.",
+  "record_count": 69,
+  "duration_seconds": 29.191,
+  "writes": [
+    "55 bb 01 ff",
+    "55 0c 01 ff",
+    "55 25 01 ff",
+    "55 1f 01 ff",
+    "55 b5 01 ff",
+    "55 b6 01 ff",
+    "55 b7 01 ff",
+    "55 b8 01 ff",
+    "55 28 01 ff",
+    "55 0b 01 ff",
+    "55 08 01 00",
+    "55 0a 01 02"
+  ],
+  "notifications": [
+    {
+      "at_seconds": 0.12,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 0.209,
+      "payload": "55 bb 01 02"
+    },
+    {
+      "at_seconds": 0.269,
+      "payload": "55 0c 01 00"
+    },
+    {
+      "at_seconds": 0.599,
+      "payload": "55 c0 02 25 e1"
+    },
+    {
+      "at_seconds": 0.989,
+      "payload": "55 1f 04 16 00 01 00"
+    },
+    {
+      "at_seconds": 1.139,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 1.409,
+      "payload": "55 b5 08 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 1.799,
+      "payload": "55 b6 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 2.13,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 2.219,
+      "payload": "55 b7 08 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 2.609,
+      "payload": "55 b8 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 3.119,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 3.481,
+      "payload": "55 0b 01 00"
+    },
+    {
+      "at_seconds": 3.541,
+      "payload": "55 c0 02 08 c1"
+    },
+    {
+      "at_seconds": 3.599,
+      "payload": "55 c0 02 0a c1"
+    },
+    {
+      "at_seconds": 4.139,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 5.251,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 6.15,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 7.229,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 8.129,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 9.209,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 10.29,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 11.189,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 12.269,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 13.169,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 14.249,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 15.15,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 16.229,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 17.13,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 18.21,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 19.289,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 20.19,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 21.271,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 22.17,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 23.25,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 24.15,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 25.23,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 26.13,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 27.211,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 28.29,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "at_seconds": 29.191,
+      "payload": "55 1d 0a 00 00 00 00 00 00 00 00 00 00"
+    }
+  ]
+}

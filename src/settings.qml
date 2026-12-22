@@ -3176,6 +3176,7 @@ import AndroidStatusBar 1.0
             property bool speed_sensor_as_bike: false
 
             property bool dkn_h2o_ar_tc174: false
+            property bool pafers_treadmill_bh_zx20_dualkit: false
 
         }
 
@@ -14828,6 +14829,27 @@ import AndroidStatusBar 1.0
                                 onClicked: { settings.pafers_treadmill = checked; if (checked) settings.pafers_rower = false; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
+                                id: bhZx20DualKitDelegate
+                                text: qsTr("BH ZX20 Dual / DualKit Smart (connection only)")
+                                checked: settings.pafers_treadmill_bh_zx20_dualkit
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.pafers_treadmill_bh_zx20_dualkit = checked
+                                    if (checked) {
+                                        settings.pafers_treadmill = true
+                                        settings.pafers_treadmill_bh_iboxster_plus = false
+                                        settings.pafers_rower = false
+                                    }
+                                    window.settings_restart_to_apply = true
+                                }
+                            }
+                            Label {
+                                text: qsTr("Receives speed and incline. QZ Start, Stop, speed and incline controls are disabled. Use the treadmill controls.")
+                                visible: settings.pafers_treadmill_bh_zx20_dualkit
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            IndicatorOnlySwitch {
                                 id: bhIboxsterPlusDelegate
                                 text: "BH IBoxster Plus"
                                 spacing: 0
@@ -14839,7 +14861,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.pafers_treadmill_bh_iboxster_plus
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.pafers_treadmill_bh_iboxster_plus = checked; if (checked) settings.pafers_rower = false; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.pafers_treadmill_bh_iboxster_plus = checked; if (checked) { settings.pafers_rower = false; settings.pafers_treadmill_bh_zx20_dualkit = false; } window.settings_restart_to_apply = true; }
                             }
                         }
                     }
@@ -16497,7 +16519,7 @@ import AndroidStatusBar 1.0
                         checked: settings.pafers_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; } window.settings_restart_to_apply = true; }
+                        onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; settings.pafers_treadmill_bh_zx20_dualkit = false; } window.settings_restart_to_apply = true; }
                     }
 
                     AccordionElement {

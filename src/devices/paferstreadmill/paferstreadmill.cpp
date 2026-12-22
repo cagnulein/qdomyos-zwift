@@ -24,6 +24,10 @@ paferstreadmill::paferstreadmill(uint32_t pollDeviceTime, bool noConsole, bool n
     QZ_EnableDiscoveryCharsAndDescripttors = true;
 #endif
 
+    QSettings settings;
+    bhZx20DualKit = settings.value(QZSettings::pafers_treadmill_bh_zx20_dualkit,
+                                  QZSettings::default_pafers_treadmill_bh_zx20_dualkit).toBool();
+
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     this->noConsole = noConsole;
@@ -136,6 +140,16 @@ void paferstreadmill::update() {
 
         update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
 
+        if (bhZx20DualKit) {
+            // The complete stationary FitConsole capture has no writes after
+            // initialization. Do not turn QZ session resume, virtual-device or
+            // workout requests into unverified physical commands on this adapter.
+            requestStart = requestStop = requestPause = -1;
+            requestSpeed = -1;
+            requestInclination = -100;
+            return;
+        }
+
         if (requestSpeed != -1) {
             if (requestSpeed != currentSpeed().value() && requestSpeed >= 0 && requestSpeed <= 22) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
@@ -200,16 +214,24 @@ void paferstreadmill::characteristicChanged(const QLowEnergyCharacteristic &char
         value.at(3) == 0x01) {
         qDebug() << "Paferstreadmill: pressing start button";
         emit tapeStarted();
-        requestStart = 1;
+        if (!bhZx20DualKit)
+            requestStart = 1;
         return;
     } else if (newValue.length() == 4 && value.at(0) == 0x55 && value.at(1) == 0x09 && value.at(2) == 0x01 &&
         value.at(3) == 0x00) {
         qDebug() << "Paferstreadmill: pressing stop button";
-        requestStop = 1;
+        if (!bhZx20DualKit)
+            requestStop = 1;
         return;
     }
 
     if ((newValue.length() != 13))
+        return;
+
+    // Capability replies can also be 13 bytes (for example 55 b6 0a).
+    // Only the captured 55 1d telemetry layout contains speed/inclination.
+    if (bhZx20DualKit && (uint8_t(value.at(0)) != 0x55 || uint8_t(value.at(1)) != 0x1d ||
+                         uint8_t(value.at(2)) != 0x0a))
         return;
 
     double speed = GetSpeedFromPacket(value);
@@ -285,7 +307,7 @@ double paferstreadmill::GetSpeedFromPacket(const QByteArray &packet) {
     double data = (double)convertedData + dataDecimal;
 
     // this treadmill always sends speed 1 even if the tape is stopped
-    if (data == 1)
+    if (!bhZx20DualKit && data == 1)
         data = 0;
 
     return data;
@@ -305,10 +327,10 @@ void paferstreadmill::btinit(bool startTape) {
         settings
             .value(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus)
             .toBool();
-    if (!pafers_treadmill_bh_iboxster_plus) {
+    if (bhZx20DualKit) {
         // FitConsole connection capture on BH ZX20 Dual / DualKit Smart:
-        // query capabilities, select console mode, then stop. Connecting must
-        // not preset speed/inclination or select the legacy remote-control mode.
+        // Reproduce the observed bytes only; the capture does not establish
+        // command success or the meaning of the C0 response status bytes.
         uint8_t queries[] = {0xbb, 0x0c, 0x25, 0x1f, 0xb5, 0xb6, 0xb7, 0xb8, 0x28, 0x0b};
         for (uint8_t command : queries) {
             uint8_t query[] = {0x55, command, 0x01, 0xff};
@@ -376,17 +398,32 @@ void paferstreadmill::stateChanged(QLowEnergyService::ServiceState state) {
         connect(gattCommunicationChannelService, &QLowEnergyService::descriptorWritten, this,
                 &paferstreadmill::descriptorWritten);
 
-        QByteArray descriptor;
-        descriptor.append((char)0x01);
-        descriptor.append((char)0x00);
-        gattCommunicationChannelService->writeDescriptor(
-            gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+        subscribeToNotifications();
     }
+}
+
+void paferstreadmill::subscribeToNotifications() {
+    // FitConsole resets the CCCD before enabling notifications on DualKit.
+    QByteArray value;
+    value.append(char(bhZx20DualKit ? 0x00 : 0x01));
+    value.append(char(0x00));
+    gattCommunicationChannelService->writeDescriptor(
+        gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), value);
 }
 
 void paferstreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 
+    if (bhZx20DualKit) {
+        if (descriptor.uuid() != QBluetoothUuid::ClientCharacteristicConfiguration || initRequest || initDone)
+            return;
+        if (newValue == QByteArray::fromHex("0000")) {
+            gattCommunicationChannelService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
+            return;
+        }
+        if (newValue != QByteArray::fromHex("0100"))
+            return;
+    }
     initRequest = true;
     emit connectedAndDiscovered();
 }
