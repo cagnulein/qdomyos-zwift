@@ -56,6 +56,13 @@ class WorkoutWorkerTest(unittest.TestCase):
         self.assertEqual(out.getvalue().splitlines(), ['QZ_OCR_ERROR', 'QZ_OCR:8.2;None'])
         self.assertIn('no reading', err.getvalue())
 
+    def test_ambiguous_values_do_not_produce_targets(self):
+        worker, ocr_class = self.load_worker()
+        for text in ('9.9 kph incline 3', 'incline 3 9.9 kph', 'interval 5 9.9 kph', 'interval 5 incline 3'):
+            with self.subTest(text=text):
+                ocr_class.ocr = lambda self, *args, **kwargs: [[[None, (text, .99)]]]
+                self.assertEqual(worker.read_workout(ocr_class()), 'None;None')
+
     def test_worker_missing_window_does_not_initialize_model(self):
         worker, ocr_class = self.load_worker()
         worker.win32gui.FindWindow = lambda *args: 0
