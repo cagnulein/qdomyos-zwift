@@ -572,6 +572,8 @@ class V1Session(
 
     fun usesS22iSoftwareErg(): Boolean = usesS22iGearResistance() && softwareErgMaxResistance() > 0
 
+    fun usesS22i2117PowerCurve(): Boolean = model == 2117 && usesS22iSoftwareErg()
+
     private fun gearMaxResistance(): Int =
         capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
 
