@@ -6,6 +6,8 @@ on:
       - 'src/inner_templates/chartjs/dochart.js'
       - 'tests/test_chart_smoothing.py'
       - 'tests/test_chart_thinning.py'
+      - 'tests/test_treadmill_email_summary.py'
+      - 'src/homeform.cpp'
       - 'tests/chart_smoothing_harness.js'
       - 'tests/fixtures/chart_smoothing_master.json'
       - 'src/inner_templates/chartjs/livesmooth.js'
@@ -53,3 +55,6 @@ jobs:
       # the time axis of the live charts: a round step of time, m:ss in the first hour
       - name: Test the time axis of the live charts
         run: python3 -m unittest -v tests/test_live_chart_time_axis.py
+
+      - name: Test treadmill email and summary
+        run: python3 -m unittest -v tests/test_treadmill_email_summary.py

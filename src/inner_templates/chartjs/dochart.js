@@ -329,6 +329,21 @@ function treadmillSummaryMetrics(arr, seconds, distanceKm, unitFactor) {
         return 155.4 * i ** 5 - 30.4 * i ** 4 - 43.3 * i ** 3 + 46.3 * i ** 2 + 19.5 * i + 3.6;
     };
     let covered = 0, weightedGrade = 0, equivalentKm = 0, validGapKm = 0, travelled = 0;
+    // The first recorded point may already contain distance: use its grade for
+    // that initial segment, rather than silently discarding it from coverage.
+    if (arr.length && Number.isFinite(arr[0].distance) && arr[0].distance > 0) {
+        const first = arr[0];
+        travelled = first.distance;
+        if (Number.isFinite(first.inclination)) {
+            const gradeCost = cost(first.inclination);
+            covered = first.distance;
+            weightedGrade = first.inclination * first.distance;
+            if (Number.isFinite(gradeCost) && gradeCost > 0) {
+                equivalentKm = first.distance * gradeCost / cost(0);
+                validGapKm = first.distance;
+            }
+        }
+    }
     for (let i = 1; i < arr.length; ++i) {
         const a = arr[i - 1], b = arr[i];
         if (!Number.isFinite(a.distance) || !Number.isFinite(b.distance)) continue;
