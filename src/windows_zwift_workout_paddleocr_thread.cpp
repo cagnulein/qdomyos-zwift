@@ -26,8 +26,46 @@ windows_zwift_workout_paddleocr_thread::windows_zwift_workout_paddleocr_thread(b
 void windows_zwift_workout_paddleocr_thread::run() {
     float lastInclination = -100;
     float lastSpeed = -100;
+#if defined(Q_OS_WINDOWS) && !defined(AISERVER)
+    QProcess process;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("PATH", env.value("PATH") + ";" + QCoreApplication::applicationDirPath() + "\\python\\x64");
+    process.setProcessEnvironment(env);
+    process.setWorkingDirectory(QCoreApplication::applicationDirPath());
+#endif
     while (1) {
+#if defined(Q_OS_WINDOWS) && !defined(AISERVER)
+        WindowsOcrResult result;
+        if (process.state() == QProcess::NotRunning) {
+            process.start(QCoreApplication::applicationDirPath() + "\\python\\x64\\python.exe",
+                          QStringList() << "-u" << "zwift-workout.py" << "--loop");
+            if (!process.waitForStarted(10000)) {
+                emit debug("OCR worker failed to start: " + process.errorString());
+                QThread::msleep(5000);
+                continue;
+            }
+        }
+        while (!process.canReadLine() && process.state() != QProcess::NotRunning) {
+            if (!process.waitForReadyRead(60000)) {
+                emit debug("OCR worker timed out: " + process.errorString());
+                process.kill();
+                process.waitForFinished(5000);
+                break;
+            }
+            const QString error = QString::fromLocal8Bit(process.readAllStandardError());
+            if (!error.isEmpty()) emit debug("python << ERR " + error);
+        }
+        if (!process.canReadLine()) {
+            QThread::msleep(5000);
+            continue;
+        }
+        const QString line = QString::fromLocal8Bit(process.readLine()).trimmed();
+        if (!line.startsWith("QZ_OCR:")) continue;
+        result.success = true;
+        result.output = line.mid(7);
+#else
         WindowsOcrResult result = runPython("zwift-workout.py");
+#endif
         const unsigned long delayMs = windowsOcrRetryDelayMs(result);
         if (delayMs) {
             QThread::msleep(delayMs);
