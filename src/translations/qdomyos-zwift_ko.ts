@@ -4921,6 +4921,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>이미 Intervals.icu에 연결되어 있습니다. 로그아웃하시겠습니까?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>지도를 보려면 운동 기구를 연결하고 GPX 경로를 여세요.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>뒤로</translation>
     </message>

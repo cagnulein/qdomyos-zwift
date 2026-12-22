@@ -4921,6 +4921,10 @@ Nie: QZ pozostawi je jako bieżnię i nie zapyta ponownie (ergometr wioślarski 
         <translation>Jesteś już połączony z serwisem Intervals.icu. Wylogować się?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Aby zobaczyć mapę, połącz sprzęt i otwórz trasę GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Wstecz</translation>
     </message>

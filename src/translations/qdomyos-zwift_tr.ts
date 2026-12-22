@@ -4921,6 +4921,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
         <translation>Intervals.icu&apos;ya zaten bağlısınız. Çıkış yapılsın mı?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Haritayı görmek için cihazınızı bağlayın ve bir GPX rotası açın.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Geri</translation>
     </message>

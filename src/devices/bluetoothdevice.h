@@ -212,6 +212,33 @@ class bluetoothdevice : public QObject {
     virtual double averageAzimuthNext300m() { return azimuthAvgNext300m; }
 
     /**
+     * @brief setMapStart Sets the position shown on the map until the training program sends the first one, which it
+     * does only when the equipment moves, unless continuous_moving is on. The map only: the video, the FIT file,
+     * MQTT, OSC and the workout message of the templates keep reading currentCordinate(). An invalid position
+     * removes it.
+     * @param p The coordinates.
+     * @param azimuth The azimuth. Units: degrees (? = North)
+     * @param avgAzimuthNext300Meters The average azimuth for the next 300m. Units: degrees (? = North)
+     */
+    void setMapStart(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters);
+
+    /**
+     * @brief mapCoordinate Gets the position for the map: the one of setMapStart(), or currentCordinate() without it.
+     */
+    QGeoCoordinate mapCoordinate();
+
+    /**
+     * @brief mapAzimuth Gets the azimuth that goes with mapCoordinate(). Units: degrees (? = North)
+     */
+    double mapAzimuth();
+
+    /**
+     * @brief mapAverageAzimuthNext300m Gets the average azimuth for the next 300m that goes with mapCoordinate().
+     * Units: degrees (? = North)
+     */
+    double mapAverageAzimuthNext300m();
+
+    /**
      * @brief setAverageAzimuthNext300m Sets the average azimuth for the next 300m.
      * @param azimuth The azimuth. Units: degrees (? = North)
      */
@@ -763,6 +790,13 @@ class bluetoothdevice : public QObject {
      * @brief coordinateTS ???. Unit: ???
      */
     quint64 coordinateTS = 0;
+
+    /**
+     * @brief mapStart, mapStartAzimuth, mapStartAzimuthAvgNext300m See setMapStart(). Invalid when not in use.
+     */
+    QGeoCoordinate mapStart;
+    double mapStartAzimuth = 0;
+    double mapStartAzimuthAvgNext300m = 0;
 
     /**
      * @brief coordinateOdometer ???. Unit: ???

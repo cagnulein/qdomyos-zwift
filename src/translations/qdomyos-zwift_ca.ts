@@ -4859,6 +4859,10 @@ No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (el rem enc
         <translation>Ja has connectat Intervals.icu. Vols tancar la sessió?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Per veure el mapa, connecta l’aparell i obre una ruta GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Pots moure les rajoles!</translation>
     </message>

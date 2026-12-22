@@ -119,6 +119,9 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     void applyCurrentStepSettings();
+    // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
+    // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
+    void sendMapStart(bluetoothdevice *device);
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;

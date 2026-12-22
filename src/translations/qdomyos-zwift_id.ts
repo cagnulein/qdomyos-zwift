@@ -4859,6 +4859,10 @@ Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi 
         <translation>Anda sudah terhubung ke Intervals.icu. Keluar dari akun?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Untuk melihat peta, hubungkan perangkat Anda dan buka rute GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Ubin dapat dipindahkan!</translation>
     </message>

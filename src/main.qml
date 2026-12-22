@@ -1907,7 +1907,7 @@ ApplicationWindow {
             else { console.log("floating!"); floatingOpen(); }
         }
         function loadMaps() {
-            if(rootItem.currentCoordinateValid) {
+            if(rootItem.mapPositionValid) {
                 console.log("coordinate is valid for map");
                 if(googleMapUI.status === Loader.Ready)
                     stackView.push(googleMapUI.item);
@@ -1916,6 +1916,7 @@ ApplicationWindow {
 
             } else {
                 console.log("coordinate is NOT valid for map");
+                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
             }
         }
         function loadVideo() {

@@ -4829,6 +4829,10 @@ Não: o QZ o mantém como esteira e não pergunta de novo (o remo ergométrico a
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Para ver o mapa, conecte seu equipamento e abra um percurso GPX.</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation type="unfinished"></translation>
     </message>

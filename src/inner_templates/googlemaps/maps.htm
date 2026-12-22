@@ -145,7 +145,7 @@ viewer.trackedEntity = bike;
 				var elevation = 0;
 				var altitude = 0;
 				for (let key of keys_arr) {
-				    if (msg.content[key] === undefined)
+				    if (msg.content[key] == null) // the altitude is null until the training program sends a position
                                              continue;
 						if (key === 'speed') {
                                                   currentSpeed = speed = msg.content[key];
@@ -204,6 +204,11 @@ viewer.trackedEntity = bike;
     cameraComplete = false;
     let lat = parseFloat(msg.split(",")[0]);
     let lon = parseFloat(msg.split(",")[1]);
+    // no position now (a workout without coordinates loaded after the GPX): keep the last one and ask again
+    if (isNaN(lat) || isNaN(lon)) {
+        setTimeout(a,2000);
+        return;
+    }
 	 let alt = parseFloat(msg.split(",")[2]) + altOffset;
 	 let realAzimuth = parseFloat(msg.split(",")[3]);
 	 let azimuth = parseFloat(msg.split(",")[4]);
