@@ -8,6 +8,7 @@
 #include <QSet>
 #include <QTime>
 #include <QTimer>
+#include <QUuid>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -106,6 +107,7 @@ class trainprogram : public QObject {
     static BLUETOOTH_TYPE deviceTypeFromXmlKey(const QString &key);
     static BLUETOOTH_TYPE xmlDeviceType(const QString &filename, BLUETOOTH_TYPE fallback = UNKNOWN);
     QTime totalElapsedTime();
+    int elapsedSeconds() const { return ticks; }
     int currentRowElapsedSeconds() const;
     QTime currentRowElapsedTime();
     QTime currentRowRemainingTime();
@@ -117,6 +119,10 @@ class trainprogram : public QObject {
     trainrow getRowFromCurrent(uint32_t offset);
     void increaseElapsedTime(int32_t i);
     void decreaseElapsedTime(int32_t i);
+    // Seek only within a purely time-based workout; never skip distance/lap/HR steps.
+    bool seekToElapsedSeconds(int seconds);
+    bool canSeekElapsedSeconds() const;
+    QString seekSessionId() const { return m_seekSessionId; }
     void goToPreviousRow();
     void applyCurrentStepSettings();
     int currentRowIndex() const { return currentStep; }
@@ -212,6 +218,7 @@ private slots:
     void programFinished();
 
   private:
+    const QString m_seekSessionId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     void end();
     bool advanceBlockingStep(const QString &toastMessage);
     bool currentHeartRateEndConditionSatisfied() const;

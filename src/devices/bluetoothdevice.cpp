@@ -24,9 +24,13 @@ bluetoothdevice::~bluetoothdevice() {
 BLUETOOTH_TYPE bluetoothdevice::deviceType() { return UNKNOWN; }
 void bluetoothdevice::start() { requestStart = 1; lastStart = QDateTime::currentMSecsSinceEpoch(); }
 void bluetoothdevice::stop(bool pause) {
-    requestStop = 1;
-    if (pause)
+    if (pause) {
+        // Solo pause, NON stop
         requestPause = 1;
+    } else {
+        // Stop completo
+        requestStop = 1;
+    }
 }
 metric bluetoothdevice::currentHeart() { return Heart; }
 metric bluetoothdevice::currentSpeed() { return Speed; }
@@ -273,7 +277,8 @@ void bluetoothdevice::setVirtualDevice(virtualdevice *virtualDevice, VIRTUAL_DEV
 }
 
 // keiser m3i has a separate management of this, so please check it
-void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
+void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const bool from_accessory,
+                                     const bool collect_erg) {
 
     QDateTime current = QDateTime::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
@@ -291,7 +296,7 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
         !power_as_bike && !power_as_treadmill)
         watt_calc = false;
 
-    if(deviceType() == BIKE && !from_accessory)  // append only if it's coming from the bike, not from the power sensor
+    if (deviceType() == BIKE && !from_accessory && collect_erg)
         _ergTable.collectData(Cadence.value(), m_watt.value(), Resistance.value());
 
     if (!_firstUpdate && !paused) {
