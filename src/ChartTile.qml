@@ -83,7 +83,7 @@ Item {
 
         // The zone of each second for the fill. It changes only when another zone has more than 1.5 times as many of
         // the seconds around: a power at the limit of two zones made a row of thin stripes. 7 seconds each way at
-        // most, a wider look had no colours for the short intervals of a long chart
+        // most, a wider look gave intervals of 20 and 10 seconds one colour
         function steadyZones(list, zoneCount) {
             var reach = Math.min(7, Math.round(chart.seconds / 25))
             var out = [], seen = [], from = 0, to = 0, zone = -1, z
@@ -135,7 +135,7 @@ Item {
             var targets = targetLines()
             var zones = rootItem.chartZones(chart.metric)
 
-            // The range from the recorded values, not the means: those of zeros are not exactly 0. A heart rate of 0
+            // The bottom from the recorded values, not the means: those of zeros are not exactly 0. A heart rate of 0
             // is a sensor without a value: the axis from 0 pressed the curve against the top
             var low = Infinity, high = -Infinity, i
             for (i = 0; i < count; i++) {
@@ -143,15 +143,16 @@ Item {
                     low = Math.min(low, history[before + i])
                     high = Math.max(high, history[before + i])
                 }
-                // only up: the means at the left edge have seconds before the chart in them, a sprint too
+                // the top from the means too: at the left edge they have seconds before the chart in them
                 high = Math.max(high, values[i])
                 if (i < targets.length && targets[i] !== null) {
                     low = Math.min(low, targets[i])
                     high = Math.max(high, targets[i])
                 }
             }
-            if (low > high)
-                low = high = 0
+            // no heart rate in the whole chart: the means may still have one from before it
+            if (low === Infinity)
+                low = 0
             var space = Math.max((high - low) * 0.1, (smallestRange() - (high - low)) / 2)
             // nothing but the inclination goes below zero
             var bottom = low < 0 ? low - space : Math.max(0, low - space)
@@ -221,7 +222,8 @@ Item {
                     ctx.lineTo(px(i + 1), py(targets[i]))
                 }
             }
-            // over a line of the colour of the card (the default one of the classic look): seen on the curve and on the fill of every zone
+            // over a line of the colour of the card (the default one of the classic look): seen on the curve and on
+            // the fill of every zone
             ctx.strokeStyle = chart.modern ? window.ui.surface : "#303030"
             ctx.lineWidth = 3.5 * chart.zoom
             ctx.stroke()
