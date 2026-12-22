@@ -343,6 +343,22 @@ TEST(WorkoutSnapshotTest, TheConsoleStartsAgainFromZero) {
     EXPECT_NEAR(3.1, d.odometer(), 1e-9);
 }
 
+// A stepper sends the ascent as a total too, as the console of a treadmill the distance
+TEST(WorkoutSnapshotTest, TheAscentOfTheConsoleGoesOn) {
+    TestTreadmill a;
+    a.elevationAcc = 40;
+    const auto state = a.workoutState();
+    TestTreadmill b;
+    b.resumeWorkout(state, b.workoutCounters());
+    b.elevationAcc = 41;
+    b.holdResumedWorkout(state);
+    b.elevationAcc = 43;
+    EXPECT_DOUBLE_EQ(42, b.elevationGain().value());
+    EXPECT_DOUBLE_EQ(2, b.elevationGain().valueWithoutResumed());
+    b.elevationAcc = 1;
+    EXPECT_DOUBLE_EQ(43, b.elevationGain().value());
+}
+
 // The position on the map is reckoned from the distance since the last point of the route
 TEST(WorkoutSnapshotTest, TheMapDoesNotJump) {
     TestTreadmill a;

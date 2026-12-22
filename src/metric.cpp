@@ -211,7 +211,10 @@ double metric::value() {
     return m_value - m_offset + m_resumed;
 }
 
-double metric::valueWithoutResumed() { return value() - m_interrupted; }
+double metric::valueWithoutResumed() {
+    // not below zero: calories calculated anew from the average heart rate may go down a little
+    return m_interrupted > 0 ? qMax(0.0, value() - m_interrupted) : value();
+}
 
 double metric::lapValue() { return m_value - m_lapOffset; }
 

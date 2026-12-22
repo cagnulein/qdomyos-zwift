@@ -672,6 +672,11 @@ class bluetoothdevice : public QObject {
 
     // resumeWorkout() was called for the workout under way
     bool continuesWorkout = false;
+    // the average heart rate of the interrupted workout, 0 without one: for the part of hrKCal that is its own
+    double interruptedHeartRate = 0;
+
+    // activeKCal, and its part of the interrupted workout, from the total calories shown
+    void setActiveCalories(metric &total);
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds

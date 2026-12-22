@@ -767,8 +767,8 @@ void m3ibike::processAdvertising(const QByteArray &data) {
                                      currentElevationGain, useMiles, workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
                                      metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
                                      metricValueForSetting(compactTrailingMetric),
-                                     (odometer() - Distance.valueWithoutResumed()) * 1000.0,
-                                     calories().value() - calories().valueWithoutResumed());
+                                     Distance.interrupted() * 1000.0,
+                                     calories().interrupted());
         }
 
         bool cadence = settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();

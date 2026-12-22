@@ -382,7 +382,7 @@ metric treadmill::calories() {
         Heart.value() > 0)
         return bluetoothdevice::calories();
     if (settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool()) {
-        activeKCal.setValue(metric::calculateActiveKCal(modelKCal.value(), elapsed.value()));
+        setActiveCalories(modelKCal);
         return activeKCal;
     }
     return modelKCal;

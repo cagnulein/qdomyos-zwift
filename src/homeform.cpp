@@ -58,6 +58,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QtEndian>
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>
 #endif
@@ -2090,6 +2091,21 @@ QString fitFileNameFor(const QDateTime &time) {
            time.toString().replace(QStringLiteral(":"), QStringLiteral("_")) + QStringLiteral(".fit");
 }
 
+// Written to the end: a full disk leaves a FIT file shorter than its header says
+bool fitFileIsWhole(const QString &filename) {
+    QFile file(filename);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QByteArray header = file.read(8);
+    if (header.size() < 8) {
+        return false;
+    }
+    const qint64 headerSize = quint8(header.at(0));
+    const qint64 dataSize = qFromLittleEndian<quint32>(header.constData() + 4);
+    return dataSize > 0 && file.size() >= headerSize + dataSize + 2; // 2: the CRC
+}
+
 // The totals a line of the session holds
 struct LineTotals {
     double distance, calories, ascent, descent, elapsed, strokes, steps;
@@ -2197,7 +2213,7 @@ bool homeform::saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *fil
     if (filename) {
         *filename = file;
     }
-    const bool saved = QFileInfo(file).size() > 0;
+    const bool saved = fitFileIsWhole(file);
     qDebug() << "unfinished workout: saved to the history" << saved << file;
     return saved;
 }
@@ -6536,6 +6552,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 }
                 Session.clear();
                 m_sessionHasData = false;
+                m_savedSeconds = 0;
                 m_resumedPelotonRideId.clear();
                 m_resumedPelotonUrl.clear();
                 paused = false;
@@ -12189,7 +12206,7 @@ void homeform::fit_save_clicked() {
                    m_workoutRpe, m_workoutFeel);
         lastFitFileSaved = filename;
         // also when saved from the menu and the workout goes on: storeWorkoutSnapshot() waits for a new second
-        if (QFileInfo(filename).size() > 0) {
+        if (fitFileIsWhole(filename)) {
             m_savedSeconds = WorkoutSnapshot::secondsWithData(Session);
             discardWorkoutSnapshot(Qt::QueuedConnection);
         }

@@ -81,6 +81,7 @@ class metric {
     void dropResumed();
     // For a total calculated anew from others (calories from the heart rate): the part of the interrupted workout
     void setInterrupted(double v) { m_interrupted = v; }
+    double interrupted() const { return m_interrupted; }
     // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
 
