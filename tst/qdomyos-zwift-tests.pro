@@ -101,6 +101,7 @@ SOURCES += \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
+        Devices/TestTargetZoneStep.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 
