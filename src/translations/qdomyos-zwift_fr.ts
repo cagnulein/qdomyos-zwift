@@ -398,6 +398,22 @@ Voulez-vous le faire maintenant ?</translation>
         <translation>QZ a un nouvel aspect pour l&apos;écran principal, le menu latéral, les paramètres et l&apos;assistant. Vous pouvez revenir à l&apos;ancien à tout moment dans Paramètres &gt; Options générales de l&apos;interface.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Entraînement inachevé</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Enregistrer dans l'historique</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Le continuer ?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Ajustable. Valeur actuelle : </translation>
     </message>
@@ -4365,6 +4381,19 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Sans données d&apos;entraînement : %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>L'entraînement inachevé a été enregistré dans l'historique.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>L'entraînement du %1 a été interrompu : %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>L'entraînement continuera dès que l'équipement sera connecté.</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>

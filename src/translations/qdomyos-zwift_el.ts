@@ -426,6 +426,22 @@ Would you like to enable the required services?</source>
         <translation>Το QZ έχει νέα εμφάνιση για την κύρια οθόνη, το πλευρικό μενού, τις ρυθμίσεις και τον οδηγό. Μπορείτε να επιστρέψετε ανά πάσα στιγμή στις Ρυθμίσεις &gt; Γενικές επιλογές διεπαφής.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Ημιτελής προπόνηση</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Συνέχεια</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Αποθήκευση στο ιστορικό</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Να συνεχιστεί;</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>Μέγεθος πλακιδίων</translation>
     </message>
@@ -4193,6 +4209,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Χωρίς δεδομένα προπόνησης: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Η ημιτελής προπόνηση αποθηκεύτηκε στο ιστορικό.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Η προπόνηση της %1 διακόπηκε: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Η προπόνηση θα συνεχιστεί μόλις συνδεθεί ο εξοπλισμός.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

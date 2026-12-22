@@ -290,6 +290,22 @@ Szeretné most újraindítani?</translation>
         <translation>A QZ főképernyője, oldalsó menüje, beállításai és varázslója új megjelenést kapott. Bármikor visszaválthat a Beállítások &gt; A felület általános beállításai menüpontban.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Befejezetlen edzés</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Folytatás</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Mentés az előzményekbe</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Folytatja?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Állítható. Aktuális érték: </translation>
     </message>
@@ -4219,6 +4235,19 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Edzésadatok nélkül: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>A befejezetlen edzés mentve az előzményekbe.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Az edzés (%1) megszakadt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Az edzés az eszköz csatlakozása után folytatódik.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

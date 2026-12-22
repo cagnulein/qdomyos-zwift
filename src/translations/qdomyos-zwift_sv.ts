@@ -290,6 +290,22 @@ Vill du göra det nu?</translation>
         <translation>QZ har fått ett nytt utseende på huvudskärmen, sidomenyn, inställningarna och guiden. Du kan när som helst byta tillbaka under Inställningar &gt; Allmänna gränssnittsalternativ.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Oavslutat träningspass</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsätt</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Spara i historiken</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vill du fortsätta det?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Justerbart. Aktuellt värde: </translation>
     </message>
@@ -4219,6 +4235,19 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Utan träningsdata: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Det oavslutade träningspasset har sparats i historiken.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Träningspasset från %1 avbröts: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Träningspasset fortsätter när utrustningen är ansluten.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

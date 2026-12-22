@@ -306,6 +306,22 @@ Uruchomić ją ponownie teraz?</translation>
         <translation>QZ ma nowy wygląd ekranu głównego, menu bocznego, ustawień i kreatora. W każdej chwili możesz wrócić do poprzedniego w Ustawienia &gt; Ogólne opcje interfejsu użytkownika.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Niedokończony trening</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Kontynuuj</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Zapisz w historii</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Kontynuować go?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Można regulować. Bieżąca wartość: </translation>
     </message>
@@ -4235,6 +4251,19 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Bez danych treningu: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Niedokończony trening zapisano w historii.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Trening z %1 został przerwany: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Trening będzie kontynuowany po połączeniu sprzętu.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

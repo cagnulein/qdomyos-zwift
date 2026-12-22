@@ -426,6 +426,22 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>QZ memiliki tampilan baru untuk layar utama, menu samping, pengaturan, dan panduan. Anda dapat kembali kapan saja di Pengaturan &gt; Opsi UI Umum.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Latihan belum selesai</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Lanjutkan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Simpan ke riwayat</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Lanjutkan latihan ini?</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>Ukuran ubin</translation>
     </message>
@@ -4193,6 +4209,19 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Without workout data: %1.</source>
         <translation>Tanpa data latihan: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Latihan yang belum selesai telah disimpan ke riwayat.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Latihan %1 terputus: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Latihan akan dilanjutkan setelah alat terhubung.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

@@ -426,6 +426,22 @@ Would you like to enable the required services?</source>
         <translation>QZ มีรูปลักษณ์ใหม่​สำหรับหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า คุณสามารถกลับไป​ใช้แบบเดิมได้​ทุกเมื่อใน “การตั้งค่า &gt; ตัวเลือก UI ทั่วไป”</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>การออกกำลังกาย​ที่ยังไม่เสร็จ</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>ทำต่อ</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>บันทึก​ลงประวัติ</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>ทำต่อ​หรือไม่?</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>ขนาดไทล์</translation>
     </message>
@@ -4193,6 +4209,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>ไม่มีข้อมูล​การออกกำลังกาย: %1</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>บันทึก​การออกกำลังกาย​ที่ยังไม่เสร็จ​ลงประวัติ​แล้ว</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>การออกกำลังกาย​เมื่อ %1 ถูกขัดจังหวะ: %2</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>การออกกำลังกาย​จะดำเนินต่อ​เมื่อเชื่อมต่อ​อุปกรณ์​แล้ว</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

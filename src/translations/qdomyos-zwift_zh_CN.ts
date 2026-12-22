@@ -398,6 +398,22 @@ Would you like to do that now?</source>
         <translation>QZ 的主屏幕、侧边菜单、设置和向导采用了全新外观。您可以随时在 设置 &gt; 通用 UI 选项 中切换回来。</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>未完成的训练</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>保存到历史</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>是否继续？</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>可调。当前值： </translation>
     </message>
@@ -4369,6 +4385,19 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>无训练数据：%1。</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>未完成的训练已保存到历史。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 的训练已中断：%2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>设备连接后将继续训练。</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>
