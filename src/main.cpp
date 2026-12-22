@@ -628,6 +628,9 @@ static qreal coveredTop(QQuickItem *flickable) {
                 bottom = qMax(bottom, child->y() + part->y() + part->height());
         covered = qMax(covered, bottom);
     }
+    // and what the page says is laid over the top of the view from outside it (coveredTop: the app
+    // toolbar over the tile grid of the home page, Home.qml)
+    covered = qMax(covered, flickable->property("coveredTop").toReal());
     // under half of the view, so a page scrolled past it still moves forward
     return qMax(qreal(0), qMin(covered, half - 1));
 }
@@ -894,6 +897,16 @@ static bool isReachable(QAccessibleInterface *iface) {
     if (!top || !parent || !parent->isValid() || parent->role() != QAccessible::Window)
         return true;
     return reachableChildren(parent).contains(top);
+}
+
+// A text for TalkBack: a StaticText (Text, Label) or a Heading (a title over a part of the page: "Available
+// tiles" of the edit mode of the home page). Qt counts a Heading as no text (isTextRole() of
+// qaccessiblequickitem.cpp v6.8.2:415-418, StaticText and EditableText), so it is no stop on Android and a
+// touch on it gives the whole window (QTBUG-93290, closed as Invalid with Accessible.focusable: true on
+// each heading); Android's own heading is a TextView marked with setHeading() (nodeData(), populateNode()).
+// Outside the namespace androidAccessibility: findPopupFocus() reads it too
+static bool textRole(QAccessible::Role role) {
+    return role == QAccessible::StaticText || role == QAccessible::Heading;
 }
 
 // How TalkBack's double tap presses an accessible object (Qt thread). A Qt Quick Controls button
@@ -1195,6 +1208,7 @@ struct NodeData {
     bool increase = false;
     bool decrease = false;
     bool editableText = false;
+    bool heading = false;
     // a page (pageFlickable()) that can be scrolled forward (down) or backward (up)
     bool pageForward = false;
     bool pageBackward = false;
@@ -1298,30 +1312,54 @@ static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const Q
     return page;
 }
 
+// Whether a point is in the top band of a page that something declared before the page covers: the
+// band its "coveredTop" property names (the home tile grid under the toolbar, Home.qml), for the page
+// itself and anything in it. Only the property, not coveredTop(): a sticky header copy is a child of
+// its Flickable and is touched there
+static bool underCoveredTop(QAccessibleInterface *iface, const QPoint &pos) {
+    for (QAccessibleInterface *a = iface; a && a->isValid(); a = a->parent()) {
+        const QAccessible::Role role = a->role();
+        if (role == QAccessible::Window || role == QAccessible::Application)
+            return false;
+        QQuickItem *item = qobject_cast<QQuickItem *>(a->object());
+        if (!item)
+            continue;
+        const QVariant cover = item->property("coveredTop");
+        if (cover.isValid())
+            return pos.y() < a->rect().top() + cover.toReal();
+    }
+    return false;
+}
+
 // The deepest accessible object under a point of the screen (logical pixels), as a touch finds it.
 // QAccessibleQuickWindow::childAt (qaccessiblequickview.cpp:128-140 of v5.15.0) over the children a
 // screen reader may reach (reachableChildren): with a modal popup open, a touch beside it finds
-// nothing rather than the page under it; past the scroll bar of a page (touchedChildAt())
+// nothing rather than the page under it; past the scroll bar of a page (touchedChildAt()). A find in
+// the band of a page under the toolbar (underCoveredTop()) does not count, and the touch goes on to
+// the children declared before, the toolbar: the home grid reaches up under it, and its own rect
+// (QAccessibleQuickItem::childAt returns the child whose rect holds the point) or a tile scrolled up
+// there took the touches of the toolbar buttons
 static QAccessibleInterface *accessibleAt(const QPoint &pos) {
     QAccessibleInterface *root = interfaceFromId(-1);
     if (!root || !root->isValid())
         return nullptr;
     const QVector<QAccessibleInterface *> children = reachableChildren(root);
-    QAccessibleInterface *child = nullptr;
-    for (int i = children.size() - 1; i >= 0 && !child; --i) {
+    for (int i = children.size() - 1; i >= 0; --i) {
         QAccessibleInterface *candidate = children.at(i);
         if (candidate->state().invisible)
             continue;
-        child = touchedChildAt(candidate, pos);
+        QAccessibleInterface *child = touchedChildAt(candidate, pos);
         if (!child && candidate->rect().contains(pos))
             child = candidate;
+        QAccessibleInterface *lastChild = nullptr;
+        while (child && child != lastChild) {
+            lastChild = child;
+            child = touchedChildAt(child, pos);
+        }
+        if (lastChild && !underCoveredTop(lastChild, pos))
+            return lastChild;
     }
-    QAccessibleInterface *lastChild = nullptr;
-    while (child && child != lastChild) {
-        lastChild = child;
-        child = touchedChildAt(child, pos);
-    }
-    return lastChild;
+    return nullptr;
 }
 
 // Whether a touch on the middle of this text finds another object, focusable or pressable (or inside
@@ -1377,8 +1415,10 @@ static NodeData nodeData(jint objectId) {
     // (QAccessibleQuickItem::state() of Qt 6 sets focusable for a text role over it); a text that is to
     // be passed over takes Accessible.ignored: true. An empty text (a value before the first data) is no stop,
     // nor a text a touch would not find, under a pressable object of its own (coveredByActionable()).
-    data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
+    // A heading is such a text too (textRole()).
+    data.focusable = state.focusable || (textRole(iface->role()) && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
+    data.heading = iface->role() == QAccessible::Heading;
     data.focused = state.focused;
     // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
     // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
@@ -1456,6 +1496,7 @@ static jmethodID setTextSelectionMethod = nullptr;
 static jmethodID setVisibleToUserMethod = nullptr;
 static jmethodID setClassNameMethod = nullptr;
 static jmethodID setEditableMethod = nullptr;
+static jmethodID setHeadingMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1643,6 +1684,10 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         if (setEditableMethod)
             env->CallVoidMethod(node, setEditableMethod, jboolean(true));
     }
+    // A heading (textRole()) is marked so, as Qt 6 does (populateNode() of androidjniaccessibility.cpp,
+    // v6.8.2:531-532): TalkBack says "heading" and stops there when it moves by headings
+    if (setHeadingMethod)
+        env->CallVoidMethod(node, setHeadingMethod, jboolean(data.heading));
     jstring description =
         env->NewString(reinterpret_cast<const jchar *>(data.description.constData()), jsize(data.description.size()));
     env->CallVoidMethod(node, setContentDescriptionMethod, description);
@@ -1696,6 +1741,8 @@ static void registerOverQt() {
     // not required: without them a text field only stays the plain node of Qt 5.15.0
     setClassNameMethod = findMethod(nodeClass, "setClassName", "(Ljava/lang/CharSequence;)V");
     setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
+    // Android 9 (API 28) and later: before it a heading is only the text it is
+    setHeadingMethod = findMethod(nodeClass, "setHeading", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1805,7 +1852,7 @@ static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int d
                 found.first = jint(QAccessible::uniqueId(child));
             if (state.selected)
                 found.selected = jint(QAccessible::uniqueId(child));
-        } else if (child->role() == QAccessible::StaticText) {
+        } else if (textRole(child->role())) {
             if (found.first == -1 && !child->text(QAccessible::Name).isEmpty())
                 found.first = jint(QAccessible::uniqueId(child));
         } else {

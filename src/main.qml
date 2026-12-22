@@ -2482,7 +2482,7 @@ ApplicationWindow {
             text: homeTitle && !fitsCentred && !fitsFree ? shortTitleMetrics.text : stackView.currentItem.title
             visible: !homeTitle || fitsCentred || fitsFree || fitsShort
             // The page title is a heading: the VoiceOver rotor "Headings" jumps to it (trait Header on
-            // iOS); TalkBack on Qt 5.15 gets no role and reads it as before
+            // iOS); TalkBack says "heading" too (main.cpp, populateNode())
             Accessible.role: Accessible.Heading
             // A page without a title gives undefined: as "", or the empty title would take the focus
             Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
@@ -3328,10 +3328,11 @@ ApplicationWindow {
         // children outside its rect (QAccessibleQuickItem::childAt). This item clips, so touches
         // above it go to the toolbar, and it is accessible for that, without a name or actions.
         // It reaches the bottom of the window, so the pages still scroll under the bottom system
-        // bar. Not on the home page: its tiles reach up under the toolbar there and slide it away,
-        // so there a touch on the toolbar shown again over the scrolled tiles still reaches a tile.
-        // On the other pages the toolbar is always fully shown (barHidden). iOS finds the item
-        // under a finger by itself (UIKit), so the wrapper stays ignored there; on the desktop
+        // bar. Not on the home page: its tiles reach up under the toolbar there and slide it away;
+        // there the grid names the band the toolbar covers (coveredTop, Home.qml), and a touch in it
+        // goes on to the toolbar (main.cpp, underCoveredTop()). On the other pages the toolbar is
+        // always fully shown (barHidden). iOS finds the item under a finger by itself (UIKit), so
+        // the wrapper stays ignored there; on the desktop
         // too, not checked with a screen reader there
         clip: stackView.depth > 1
         Accessible.role: Accessible.Pane

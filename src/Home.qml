@@ -1488,7 +1488,17 @@ HomeForm {
             // Nothing to recompute: cellWidth and the grid width follow the page width
         }
 
-        Accessible.ignored: true
+        // Android: a node of its own, so TalkBack can scroll the grid (main.cpp, pageFlickable()) and a
+        // swipe past the last tile on the screen goes on to the next row, the tiles to add in the edit
+        // mode included; without it the rows below the screen were reached by touch only
+        // (QTBUG-103499). Other platforms keep the grid out of the tree: VoiceOver scrolls the nearest
+        // Flickable itself (ios_app_delegate.mm)
+        Accessible.role: Accessible.Pane
+        Accessible.ignored: Qt.platform.os !== "android"
+        // How much of the top of the grid the toolbar covers (main.cpp, coveredTop(); a touch there goes
+        // to the toolbar, underCoveredTop()): it hangs over the grid except in the edit mode (0 there),
+        // and slides away with the scroll (barHidden)
+        readonly property real coveredTop: window.lockTiles ? 0 : headerToolbar.contentHeight - headerToolbar.barHidden
 
         delegate: Item {
             id: id1
