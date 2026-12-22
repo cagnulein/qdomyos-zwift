@@ -8,14 +8,18 @@ permissions:
   actions: read
 jobs:
   compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [stop_workout_screenshot, rpe_workout_screenshot, rpe_workout_screenshot_direct]
     uses: ./.github/workflows/ui-comparison.yml
     with:
-      scenario: stop_workout_screenshot
+      scenario: ${{ matrix.scenario }}
       before_run: '50681980393'
       before_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
       before_source_sha: '8e12ce824436b0fa1b7c81214054a924e288cd5f'
-      after_run: '50777834446'
-      after_sha: '746f751d5bb482b9911dbbd36d389110631e12a7'
-      after_source_sha: 'e2e4713b58626c3689cacb959eb0e44d17a982aa'
+      after_run: '51051408506'
+      after_sha: '17e1e988666031d02f43ee09c0b3012ed0c3471b'
+      after_source_sha: '3b174ee056abd106833f05d53b5c3f9bcb74d9f6'
       api_level: 36
       font_scale: 1.0

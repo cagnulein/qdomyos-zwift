@@ -131,8 +131,11 @@ jobs:
           sudo apt-get install -y ffmpeg
           python -m pip install websocket-client==1.8.0
       - name: Install native screenshot OCR for workout screenshot test
-        if: inputs.scenario == 'stop_workout_screenshot'
+        if: contains(fromJSON('["stop_workout_screenshot","rpe_workout_screenshot","rpe_workout_screenshot_direct"]'), inputs.scenario)
         run: sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - name: Install FIT decoder for RPE save/skip verification
+        if: startsWith(inputs.scenario, 'rpe_workout_screenshot')
+        run: python -m pip install fitdecode==0.10.0
       - name: Run real Android comparison
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
