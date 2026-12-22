@@ -63,6 +63,22 @@ class WorkoutWorkerTest(unittest.TestCase):
                 ocr_class.ocr = lambda self, *args, **kwargs: [[[None, (text, .99)]]]
                 self.assertEqual(worker.read_workout(ocr_class()), 'None;None')
 
+    def test_single_targets_must_be_adjacent_to_the_label(self):
+        worker, ocr_class = self.load_worker()
+        examples = {
+            '9.9 kph': '9.9;None',
+            'incline 3%': 'None;3.0',
+            'lap 5 speed kph': 'None;None',
+            '9.9 kph incline 3': 'None;None',
+            'target 3 incline': 'None;None',
+            'nan kph': 'None;None',
+            '-1 kph': 'None;None',
+        }
+        for text, expected in examples.items():
+            with self.subTest(text=text):
+                ocr_class.ocr = lambda self, *args, **kwargs: [[[None, (text, .99)]]]
+                self.assertEqual(worker.read_workout(ocr_class()), expected)
+
     def test_worker_missing_window_does_not_initialize_model(self):
         worker, ocr_class = self.load_worker()
         worker.win32gui.FindWindow = lambda *args: 0
