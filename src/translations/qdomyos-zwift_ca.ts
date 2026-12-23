@@ -4694,6 +4694,12 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>QZ s’està executant</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permet &quot;Dispositius propers&quot;
+i reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>El Bluetooth està desactivat</translation>
     </message>

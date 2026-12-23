@@ -4756,6 +4756,12 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Impossibile aprire un’applicazione email</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Consenti &quot;Dispositivi nelle vicinanze&quot;
+e riavvia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth disattivato</translation>
     </message>

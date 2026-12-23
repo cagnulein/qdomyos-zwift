@@ -4732,6 +4732,12 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>A QZ fut</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Engedélyezze: „Közeli eszközök”,
+majd indítsa újra a QZ-t</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>A Bluetooth ki van kapcsolva</translation>
     </message>

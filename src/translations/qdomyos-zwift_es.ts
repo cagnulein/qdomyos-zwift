@@ -4756,6 +4756,12 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>No se pudo abrir una aplicación de correo electrónico</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permite &quot;Dispositivos cercanos&quot;
+y reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth desactivado</translation>
     </message>

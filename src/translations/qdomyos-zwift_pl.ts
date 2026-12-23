@@ -4748,6 +4748,12 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Nie można otworzyć aplikacji pocztowej</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Zezwól na „Urządzenia w pobliżu”
+i uruchom ponownie QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth jest wyłączony</translation>
     </message>

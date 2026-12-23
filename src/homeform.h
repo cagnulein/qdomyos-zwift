@@ -289,7 +289,8 @@ class homeform : public QObject {
     Q_INVOKABLE QString bluetoothSearchStatus();
     // The search has given up and waits for a tap on the Bluetooth icon; false once connected
     Q_INVOKABLE bool bluetoothSearchStopped();
-    // Android: Bluetooth is off, the status line says so; false once connected
+    // Android: Bluetooth is off or Nearby devices was denied at the start, the status line says so;
+    // false once connected
     Q_INVOKABLE bool bluetoothSearchOff();
     // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
     Q_INVOKABLE void announceForAccessibility(const QString &text);
@@ -298,8 +299,8 @@ class homeform : public QObject {
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();
     // Seconds to the next automatic search, the countdown of the status line; 0 while a search runs
-    // or is about to start, -1 with none running or due (stopped, Bluetooth off, a scan that failed)
-    // and once connected
+    // or is about to start, -1 with none running or due (stopped, Bluetooth off, Nearby devices denied,
+    // a scan that failed) and once connected
     Q_INVOKABLE int bluetoothNextSearchSeconds();
     // Gym mode window opened or closed: see bluetooth::setGymModeWindowOpen()
     Q_INVOKABLE void setGymModeWindowOpen(bool open) {

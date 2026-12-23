@@ -1164,19 +1164,29 @@ ApplicationWindow {
                 }
 
                 Label {
-                    width: Math.min(implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
+                    width: Math.min(gymModeStatusUnwrapped.implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
                     // Bluetooth is off: the one thing to do here, so larger and bold (modern: Title
                     // Small, under the Title of the window, and Body of the type scale). appFontPx: the
                     // size of the controls this label had before (on iOS the app font is bigger)
                     font.pixelSize: popupGymMode.modern ? (popupGymMode.bluetoothOff ? window.ui.fontTitleSmall : window.ui.fontBody)
                                     : window.fontPx(popupGymMode.bluetoothOff ? window.appFontPx + 6 : window.appFontPx)
                     font.bold: popupGymMode.bluetoothOff
-                    text: popupGymMode.bluetoothOff ? qsTranslate("homeform", "Bluetooth is off")
+                    // or Nearby devices is not allowed (Android 12 and newer)
+                    text: popupGymMode.bluetoothOff ? rootItem.bluetoothSearchStatus()
                           : popupGymMode.devices.length === 0 ? qsTranslate("homeform", "Searching for the device...")
                           : qsTr("QZ found the nearby Bluetooth trainers. Choose the machine you want to use for this session.")
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     color: window.ui.ink(Material.foreground)
+                    // the width of the longest line: a wrapped Text of Qt 5 adds up the widths of its
+                    // lines in implicitWidth, and two short ones would stand apart from the mark
+                    Text {
+                        id: gymModeStatusUnwrapped
+                        visible: false
+                        text: parent.text
+                        font: parent.font
+                        Accessible.ignored: true
+                    }
                 }
             }
 

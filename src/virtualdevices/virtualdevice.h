@@ -11,7 +11,8 @@ public:
     ~virtualdevice() override;
     virtual bool connected()=0;
 
-protected:
+    // Android 12 and newer: the user denied "Nearby devices" (BLUETOOTH_CONNECT)
+    static bool bluetoothPermissionDenied();
     static bool noBluetoothAdapter();
 
 signals:
