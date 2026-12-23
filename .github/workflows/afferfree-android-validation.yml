@@ -138,21 +138,22 @@ jobs:
         # src/qdomyos-zwift_metatypes.json, qdomyos-zwift.qmltypes and
         # qdomyos-zwift_qmltyperegistrations.cpp, and with a plain make -j4 two ABIs can
         # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
-        qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
-        make qmake_all
-        # Use qmake's standard build target. ABI-named targets are not part of
-        # the generated Makefile on this clean unsigned runner. Serial make also
-        # prevents concurrent ABIs from overwriting the shared QML metadata.
-        head -n 50 src/Makefile.qdomyos-zwift
+        # Configure the leaf application directly. The root SUBDIRS project can
+        # overwrite the child's multi-ABI wrapper with one ABI build-pass Makefile.
+        (cd src && qmake -o Makefile.qdomyos-zwift qdomyos-zwift.pro -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS')
+        head -n 25 src/Makefile.qdomyos-zwift
+        # Standard target, serialized across ABIs to protect shared QML metadata.
+        make -j1 -C src -f Makefile.qdomyos-zwift
+        make -C src -f Makefile.qdomyos-zwift INSTALL_ROOT=${{ github.workspace }}/output/android/ install
         python3 - <<'PYARCH'
         import json
         from pathlib import Path
-        path = Path('src/android-qdomyos-zwift-deployment-settings.json')
-        data = json.loads(path.read_text())
-        assert set(data['architectures']) == {'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'}, data
+        architectures = {'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'}
+        data = json.loads(Path('src/android-qdomyos-zwift-deployment-settings.json').read_text())
+        assert set(data['architectures']) == architectures, data
+        for abi in architectures:
+            assert Path('src/libqdomyos-zwift_' + abi + '.so').is_file(), abi
         PYARCH
-        make -j1
-        make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
         cat src/android-qdomyos-zwift-deployment-settings.json
         python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
     - name: Archive generated unsigned native build configuration
