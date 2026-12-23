@@ -114,7 +114,7 @@ rather than treating `ServiceInfo.enabled`'s manifest default as the effective s
 
 ## Review follow-up, December 23
 
-The imported client now tracks AfferFree 66b0abb. MetricsService frames for Original
+The imported client now tracks AfferFree ee55822. MetricsService frames for Original
 Bike are accepted on an existing subscription and use upstream source-specific
 freshness (2500 ms) at intake and on cached reads. QZ adds no MetricsService reader.
 

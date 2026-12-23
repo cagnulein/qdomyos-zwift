@@ -2,7 +2,7 @@
   "format": 1,
   "repository": "https://github.com/doudar/AfferFree",
   "branch": "main",
-  "commit": "66b0abb7d085b314b5cc0fd7ebd0e280eb37c746",
+  "commit": "ee5582242c33463835965548d3de5088675b8a60",
   "files": [
     {
       "upstream_path": "protocol/src/main/java/org/afferfree/protocol/V1.java",
@@ -10,7 +10,7 @@
       "patch": "tools/afferfree/patches/V1.java.patch",
       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "upstream_sha256": "06e35d751a4842cd19ed9316e205723cabfd5d0b3ad80f560a91039c374965dc",
-      "sha256": "02950ed8e395ea40447e09c048829e0056642101d9553c9f897f11b568048858"
+      "sha256": "ed247daf614a90b5702d58ef11b85bc658bd1dad7126e7cda668f5881632c686"
     },
     {
       "upstream_path": "protocol/src/main/java/org/afferfree/protocol/V1Status.java",
@@ -18,7 +18,7 @@
       "patch": "tools/afferfree/patches/V1Status.java.patch",
       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "upstream_sha256": "3e8f3b199e23a991916ab8794d33fd0d9385efc83b24d87b1975a98868f7d053",
-      "sha256": "feec8f847413393f0167982fc421c3b737718568ec40980349571fc547c33974"
+      "sha256": "74f793eae3f1b43eb1997ba81c65ea7002142ffe7b0de2918b20e422c32f1698"
     },
     {
       "upstream_path": "protocol/src/main/java/org/afferfree/protocol/V1Session.java",
@@ -26,7 +26,7 @@
       "patch": "tools/afferfree/patches/V1Session.java.patch",
       "patch_sha256": "dd98acbc98e58cf97111e116a98669108d98bd9b6d658bf354fcb8f9ddb29fa3",
       "upstream_sha256": "3148fc808c8b0cd295234f309e9453ce3d57bd2ff490ba76029f8eafd0aeae64",
-      "sha256": "513853b040e5891ee5888cf863f9b05706f8bf13b1de16359de652e5c8a08a3b"
+      "sha256": "7fc194e3e33de0d133dc51e540309aab418c71d63aafb85367ae03dc6c20d814"
     },
     {
       "upstream_path": "app/src/main/java/org/afferfree/SensorDataLink.java",
@@ -34,23 +34,23 @@
       "patch": "tools/afferfree/patches/SensorDataLink.java.patch",
       "patch_sha256": "5922cf6f651979be9d16d31aba83f0bed47cca0c1451554d5b9157a49652707c",
       "upstream_sha256": "79d29996a76f9f43f609fd3bbb1973744cc014e6214fda9e8ca8691562f86a4a",
-      "sha256": "af5c53ad13990f846959e753250cf82def2b252b902e23228288f58dba71212b"
+      "sha256": "f26d57adf1eefe7a8729dfea9e7e4846067f35d94dd9995ea5f321a6789e93ec"
     },
     {
       "upstream_path": "app/src/main/java/org/afferfree/PassiveBikeBinding.java",
       "path": "src/android/src/org/afferfree/PassiveBikeBinding.java",
       "patch": "tools/afferfree/patches/PassiveBikeBinding.java.patch",
       "patch_sha256": "a17b262461805201523c4ffd4d8147e899fd889ea464079a6040cc5ef711696f",
-      "upstream_sha256": "68e11d111678d26f1f522177bebdd29eb735af9dc03f69dc7e0d52defc14086b",
-      "sha256": "1ee797f33904537a19d06dcd909940b15202eb27a18e3bfbccb3c598ee20ce44"
+      "upstream_sha256": "bdbd0b80dc13bb6c9d4ce38763a9c39466e0b085bb30cbbe979592cae82e49b9",
+      "sha256": "2461c2bf08cc19b7e6edf88c7435e711c050d2e9437582abff401f99eabfc217"
     },
     {
       "upstream_path": "client/src/main/java/org/afferfree/client/AfferFree.java",
       "path": "src/android/src/org/afferfree/client/AfferFree.java",
       "patch": "tools/afferfree/patches/AfferFree.java.patch",
       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "upstream_sha256": "fbda9bbfac3c76b2c1e29aaff54cc329b86d31444381944e7a5b54a3b984934a",
-      "sha256": "0ae93f450db8105dd8ea2894271e3367b0525d3fcca547e42e32a032a2f6bf98"
+      "upstream_sha256": "74d32a3ee3fc0f268b97d353950dd56fab7f736ffdbec777048d6a7ca317522d",
+      "sha256": "21d975b1cb4f0f9ffdf1c71bea5518e1f501fbb5fdea185c9021870ce6c7c0ea"
     },
     {
       "upstream_path": "client/src/main/java/org/afferfree/client/GrupettoFallback.java",
@@ -58,15 +58,15 @@
       "patch": "tools/afferfree/patches/AfferFreeProviders.java.patch",
       "patch_sha256": "212fbb3fa3dc1c2822ebc5ee742dcda257f0832950cd76713d68790b5beff081",
       "upstream_sha256": "069082d1097ea180b6cdd6f3af4da34cde482d85348f3faf18cf923a2e5486a1",
-      "sha256": "6bdca65ba9b05400a252a94bfe2e10702ca40bd69ee71a8db878a43aa1c00856"
+      "sha256": "07fea2b0e49381b8ff0f6dc81fc87e010378cf1e852f445c45ee18a2ca3fb65e"
     },
     {
       "upstream_path": "client/src/main/aidl/org/afferfree/client/IAfferFree.aidl",
       "path": "src/android/aidl/org/afferfree/client/IAfferFree.aidl",
       "patch": "tools/afferfree/patches/IAfferFree.aidl.patch",
       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "upstream_sha256": "eb4a681f90ab9b3d29fc3ebb700de5ceea7193ce43212a68fe9eeeb6bad9058c",
-      "sha256": "30d549329c6936d3841fcc90e5af4a57c0b5ebdd30109f39bb60288ac2c535a4"
+      "upstream_sha256": "bf5e079161d2fd2d654f21651cd5c9cdcf5fd97520578dc15897ec3199c215cc",
+      "sha256": "bb241ea297df45eddb22fe8a087cd7065db0873728e30c45d003ce1fd0de5a43"
     },
     {
       "upstream_path": "client/src/main/aidl/org/afferfree/client/IMetricsListener.aidl",
@@ -74,7 +74,7 @@
       "patch": "tools/afferfree/patches/IMetricsListener.aidl.patch",
       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "upstream_sha256": "58e98f5ed4ede34db873b15af725d418f07162489534898d5ccce6b8c9ef7cbc",
-      "sha256": "8f42f52131685bdee24681bd73721f1403d3cf7356e793fc6066b77a08c01e17"
+      "sha256": "138cd5b2174dca526206456b979f6930b5df5c855d6b41f0b2b2b90d0a4090e3"
     }
   ],
   "license_sha256": "d30ff84e984c0475ef46677163bc972ef858f137778e927429c225c540ff6102"

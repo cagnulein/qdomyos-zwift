@@ -32,6 +32,18 @@ public class PelotonClassicSampleTest {
         value.putDouble(AfferFree.WATTS, 0); value.putInt(AfferFree.RPM, 0);
         assertEquals(0, PelotonClassicSample.from(value).metrics()[0], 0);
     }
+    @Test public void newUpstreamMachineDiagnosticsDoNotWidenClassicIntake() {
+        Bundle value = reading();
+        value.putString(AfferFree.SOURCE, AfferFree.AURORA_STOCK);
+        assertTrue(AfferFree.isFresh(value));
+        assertNull("Aurora telemetry is not a Classic bike source", PelotonClassicSample.from(value));
+        for (String machine : new String[]{AfferFree.TREAD_PLUS, AfferFree.FLATIRON, AfferFree.BIKE_PLUS, AfferFree.TREAD}) {
+            value = reading(); value.putString(AfferFree.MACHINE, machine);
+            assertNull(machine, PelotonClassicSample.from(value));
+        }
+        value = reading(); value.putInt(AfferFree.MOTOR_DRIVER_ID, 4); value.putInt(AfferFree.LOAD_CELL_ID, 2);
+        assertArrayEquals(new float[]{219.5f, 86, 31}, firstThree(PelotonClassicSample.from(value).metrics()), 0);
+    }
     @Test public void allFieldsComeFromOneSnapshotAndZeroIsValid() {
         assertArrayEquals(new float[]{219.5f, 86, 31}, firstThree(PelotonClassicSample.from(reading()).metrics()), 0);
         Bundle zero = reading();

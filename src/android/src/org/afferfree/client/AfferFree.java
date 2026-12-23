@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Anthony Doud
-// Adapted from AfferFree 66b0abb7d085b314b5cc0fd7ebd0e280eb37c746; see assets/licenses/AfferFree.txt.
+// Adapted from AfferFree ee5582242c33463835965548d3de5088675b8a60; see assets/licenses/AfferFree.txt.
 package org.afferfree.client;
 
 import android.content.Intent;
@@ -28,8 +28,20 @@ public final class AfferFree {
     public static final long MAX_AGE_MS = 500L;
     public static final long SENSOR_DATA_MAX_AGE_MS = 1000L;
     public static final long METRICS_MAX_AGE_MS = 2500L;
+    public static final long AURORA_MAX_AGE_MS = 2500L;
+    public static final String TREAD_PLUS = "tread_plus";
+    public static final String AURORA_STOCK = "aurora_stock";
+    public static final String STOCK_VERSION = "stockVersion"; // int
+    public static final String CONTROLLER_TIME = "controllerTime"; // long, source clock, never wall time
+    public static final String SPEED_UNIT_RAW = "speedUnitRaw"; // int, zero may be unset
+    public static final String SPEED_UNIT_CONFIRMED = "speedUnitConfirmed"; // boolean
+    public static final String SPEED_RAW = "speedRaw"; // int
+    public static final String GRADE_RAW = "gradeRaw"; // int
+    public static final String TARGET_SPEED_RAW = "targetSpeedRaw"; // int
+    public static final String TARGET_GRADE_RAW = "targetGradeRaw"; // int
     public static final String MACHINE = "machine"; // String
     public static final String BIKE = "bike", BIKE_PLUS = "bike_plus", TREAD = "tread";
+    public static final String FLATIRON = "flatiron";
     public static final String SOURCE = "source"; // String
     public static final String USB = "usb";
     public static final String SENSOR_DATA = "sensor_data";
@@ -41,7 +53,13 @@ public final class AfferFree {
     public static final String RESISTANCE = "resistance"; // int, percent
     public static final String TARGET_RESISTANCE = "targetResistance"; // int, Bike+
     public static final String TARGET_WATTS = "targetWatts"; // int, Bike+ when active
+    public static final String POWER_MODE = "powerMode"; // int, Titan 5.11
+    public static final String POWER_TARGET_RESISTANCE = "powerTargetResistance"; // float, active follow
+    public static final String MOTOR_DRIVER_ID = "motorDriverId"; // int, raw ID
+    public static final String LOAD_CELL_ID = "loadCellId"; // int, raw supplier ID
     public static final String MOTOR_POSITION = "motorPosition"; // int, Bike+
+    public static final String BRAKE_POSITION = "brakePosition"; // int, FlatIron
+    public static final String SYSTEM_STATE = "systemState"; // int, FlatIron
     public static final String ADC = "adc"; // int, original Bike when available
     public static final String SPEED_MPH = "speedMph"; // double
     public static final String GRADE_PERCENT = "gradePercent"; // double
@@ -50,11 +68,20 @@ public final class AfferFree {
     public static final String MAX_SPEED_MPH = "maxSpeedMph"; // double
     public static final String MAX_GRADE_PERCENT = "maxGradePercent"; // double
     public static final String SAFETY_KEY = "safetyKey"; // int, 0 removed, 1 present
+    // Optional, read-only controller diagnostics. Missing fields have no confirmed layout.
+    public static final String TREAD_HEALTH = "treadHealth"; // int bit mask
+    public static final String TREAD_EVENT_COUNT = "treadEventCount"; // int
+    public static final String TREAD_LOG_FLAGS = "treadLogFlags"; // int bit mask
+    public static final String TREAD_LOG_AVAILABLE = "treadLogAvailable"; // boolean
+    public static final String TREAD_STOP_EVENT = "treadStopEvent"; // boolean
+    public static final String WATCHDOG_MAX_IDLE = "watchdogMaxIdle"; // int, controller units
+    public static final String WATCHDOG_RESETS = "watchdogResets"; // int
     public static final String TREAD_LOCKED = "treadLocked"; // boolean, absent when unknown
     public static final String PERSON_PRESENT = "personPresent"; // int, controller value
     public static final String MOTOR_RPM = "motorRpm"; // int, Tread
 
     public static long maxAgeMs(String source) {
+        if (AURORA_STOCK.equals(source)) return AURORA_MAX_AGE_MS;
         if (METRICS_SERVICE.equals(source)) return METRICS_MAX_AGE_MS;
         return SENSOR_DATA.equals(source) ? SENSOR_DATA_MAX_AGE_MS : MAX_AGE_MS;
     }
