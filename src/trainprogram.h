@@ -1,6 +1,7 @@
 #ifndef TRAINPROGRAM_H
 #define TRAINPROGRAM_H
 #include "bluetooth.h"
+#include "workoutpreviewduration.h"
 #include <QGeoCoordinate>
 #include <QMutex>
 #include <QObject>
@@ -118,6 +119,9 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     void applyCurrentStepSettings();
+    // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
+    // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
+    void sendMapStart(bluetoothdevice *device);
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;
@@ -138,6 +142,10 @@ class trainprogram : public QObject {
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);
     static bool isBlockingTransitionRow(const trainrow &row);
+    static int previewRowDurationSeconds(const trainrow &row) {
+        return workoutpreview::rowSeconds(QTime(0, 0, 0).secsTo(row.duration), row.distance,
+                                          row.speed, isBlockingTransitionRow(row));
+    }
     static QString pidHrModeToString(treadmill_pid_hr_mode mode);
     static treadmill_pid_hr_mode pidHrModeFromString(const QString &value);
     static treadmill_pid_hr_mode effectivePidHrMode(const trainrow &row, treadmill_pid_hr_mode globalMode);
@@ -164,6 +172,8 @@ class trainprogram : public QObject {
     QList<trainrow> rows;
     QList<trainrow> loadedRows; // rows as loaded
     BLUETOOTH_TYPE loadedDeviceType = UNKNOWN;
+    bool isFitWorkout = false;
+    bool fitWorkoutMatchesDevice() const;
     QString description = "";
     QString tags = "";
     bool enabled = true;
@@ -201,6 +211,8 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
+    void programFinished();
 
   private:
     void end();

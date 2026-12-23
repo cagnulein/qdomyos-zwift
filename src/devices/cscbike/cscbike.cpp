@@ -8,6 +8,7 @@
 #include <QSettings>
 #include <QThread>
 #include <math.h>
+#include <cmath>
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <QLowEnergyConnectionParameters>
@@ -17,7 +18,9 @@
 
 using namespace std::chrono_literals;
 
-cscbike::cscbike(bool noWriteResistance, bool noHeartService, bool noVirtualDevice) {
+cscbike::cscbike(bool noWriteResistance, bool noHeartService, bool noVirtualDevice, SensorMode sensorMode) {
+    this->sensorMode = sensorMode;
+    wheelClock.start();
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
@@ -27,6 +30,59 @@ cscbike::cscbike(bool noWriteResistance, bool noHeartService, bool noVirtualDevi
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &cscbike::update);
     refresh->start(200ms);
+}
+
+double cscbike::speedFromWheelRevolutions(uint32_t previousRevolutions, uint32_t currentRevolutions,
+                                            uint16_t previousEventTime, uint16_t currentEventTime,
+                                            double circumferenceMillimetres) {
+    const uint32_t revolutionDelta = currentRevolutions - previousRevolutions;
+    const uint16_t eventTimeDelta = currentEventTime - previousEventTime;
+    if (!eventTimeDelta || !std::isfinite(circumferenceMillimetres) || circumferenceMillimetres <= 0.0)
+        return 0.0;
+    return double(revolutionDelta) * circumferenceMillimetres * 3.6864 / eventTimeDelta;
+}
+
+double cscbike::speedSensorPowerFromSpeed(double speed) {
+    // A flat-road estimate: the game's gradient must never feed back into wheel-derived watts.
+    if (!std::isfinite(speed) || speed <= 0.0)
+        return 0.0;
+    const double power = metric::calculatePowerFromSpeed(speed, 0.0);
+    return std::isfinite(power) ? qBound(0.0, power, 65535.0) : 0.0;
+}
+
+double cscbike::WheelSpeedTracker::speedAt(qint64 nowMs) const {
+    return initialized && nowMs >= lastMotionMs && nowMs - lastMotionMs <= 3000 ? speed : 0.0;
+}
+
+double cscbike::WheelSpeedTracker::observe(uint32_t revs, uint16_t ticks, double circumference, qint64 nowMs) {
+    if (!initialized || nowMs < lastSampleMs || nowMs - lastSampleMs >= 60000 ||
+        nowMs - lastMotionMs >= 60000) {
+        initialized = true;
+        revolutions = revs;
+        eventTime = ticks;
+        lastMotionMs = lastSampleMs = nowMs;
+        speed = 0;
+        return 0;
+    }
+    lastSampleMs = nowMs;
+    if (revs == revolutions && ticks == eventTime)
+        return speedAt(nowMs);
+    const double next = cscbike::speedFromWheelRevolutions(revolutions, revs, eventTime, ticks, circumference);
+    const bool validMotion = revs != revolutions && ticks != eventTime && next > 0.0 && next <= 200.0;
+    revolutions = revs;
+    eventTime = ticks;
+    // A counter reset or corrupt frame must not create an enormous power spike.
+    speed = validMotion ? next : 0.0;
+    if (validMotion)
+        lastMotionMs = nowMs;
+    return speedAt(nowMs);
+}
+
+bool cscbike::speedModeUsesExternalCadence() const {
+    QSettings settings;
+    const QString name = settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString();
+    return !name.isEmpty() && !name.startsWith(QStringLiteral("Disabled")) &&
+           !bluetoothDevice.name().startsWith(name);
 }
 
 void cscbike::enableManualResistancePowerAdjustment(resistance_t resistance) {
@@ -167,6 +223,8 @@ data_len));
 }*/
 
 void cscbike::update() {
+    if (!m_control)
+        return;
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
@@ -185,7 +243,13 @@ void cscbike::update() {
 
     bool rogue_echo_bike = settings.value(QZSettings::rogue_echo_bike, QZSettings::default_rogue_echo_bike).toBool();
     
-    if (manualResistancePowerAdjustmentActive && jorotoBike) {
+    if (isSpeedSensorBike()) {
+        // Also expire speed/power when the peripheral stops notifying altogether.
+        Speed = wheelSpeed.speedAt(wheelClock.elapsed());
+        if (!speedModeUsesExternalCadence() && lastGoodCadence.msecsTo(QDateTime::currentDateTime()) > 3000)
+            Cadence = 0;
+        m_watt = speedSensorPowerFromSpeed(Speed.value());
+    } else if (manualResistancePowerAdjustmentActive && jorotoBike) {
         m_watt = manualResistanceAdjustedWatts();
     } else if (manualResistancePowerAdjustmentActive && useCustomResistancePowerTable()) {
         m_watt = customResistanceAdjustedWatts(currentCadence().value(), manualResistanceTarget);
@@ -215,9 +279,11 @@ void cscbike::update() {
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
                /*initDone*/) {
-        bool cadence_sensor_as_bike =
-            settings.value(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike).toBool();
-        update_metrics(false, watts(), !cadence_sensor_as_bike);
+        // Accessory CSC sensors must not update the main workout. Primary CSC bikes,
+        // including JOROTO-BK-* and BGYM*, must do so even if the user hasn't
+        // enabled "Cadence Sensor as a Bike". The constructor already identifies
+        // this role via noVirtualDevice (true only for accessory instances).
+        update_metrics(false, watts(), noVirtualDevice);
 
         if(lastGoodCadence.secsTo(QDateTime::currentDateTime()) > 5 && !charNotified) {
             readMethod = true;
@@ -268,9 +334,12 @@ void cscbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    processMeasurement(characteristic.uuid(), newValue);
+}
+
+void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
-    qDebug() << "characteristicChanged << " << characteristic.uuid() << newValue.toHex(' ') << newValue.length();
-    Q_UNUSED(characteristic);
+    qDebug() << "characteristicChanged << " << uuid << newValue.toHex(' ') << newValue.length();
     QSettings settings;
     // QString heartRateBeltName = //unused QString
     // settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
@@ -278,12 +347,14 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
     uint16_t _LastCrankEventTime = 0;
     double _CrankRevs = 0;
     uint16_t _LastWheelEventTime = 0;
-    double _WheelRevs = 0;
+    uint32_t _WheelRevs = 0;
     uint8_t battery = 0;
 
     charNotified = true;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A19)) {
+    if (uuid == QBluetoothUuid((quint16)0x2A19)) {
+        if (newValue.isEmpty())
+            return;
         battery = newValue.at(0);
         if(battery != battery_level)
             if(homeform::singleton())
@@ -293,8 +364,8 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         return;
     }
 
-    bool cyclingPowerMeasurement = characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement;
-    if (characteristic.uuid() != QBluetoothUuid((quint16)0x2A5B) && !cyclingPowerMeasurement) {
+    bool cyclingPowerMeasurement = uuid == QBluetoothUuid::CyclingPowerMeasurement;
+    if (uuid != QBluetoothUuid((quint16)0x2A5B) && !cyclingPowerMeasurement) {
         return;
     }
 
@@ -331,8 +402,12 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         _LastCrankEventTime =
             (((uint16_t)((uint8_t)newValue.at(index + 3)) << 8) | (uint16_t)((uint8_t)newValue.at(index + 2)));
     } else {
+        if (newValue.isEmpty())
+            return;
         CrankPresent = (newValue.at(0) & 0x02) == 0x02;
         WheelPresent = (newValue.at(0) & 0x01) == 0x01;
+        if (newValue.size() < 1 + (WheelPresent ? 6 : 0) + (CrankPresent ? 4 : 0))
+            return;
     }
     qDebug() << QStringLiteral("CrankPresent: ") << CrankPresent;
     qDebug() << QStringLiteral("WheelPresent: ") << WheelPresent;
@@ -364,78 +439,113 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         emit debug(QStringLiteral("Current Crank Event Time: ") + QString::number(_LastCrankEventTime));
     }
 
-    // CSC Combo Sensor Fallback Logic
-    //
-    // Some combo sensors (e.g., Giant Combo) advertise both speed and cadence capabilities
-    // by setting CrankPresent=true in the CSC flags byte, but only transmit valid wheel data
-    // while sending crank data as zeros. This happens when:
-    // 1. The sensor supports dual mode (speed+cadence) but only speed sensor is mounted
-    // 2. The cadence sensor is not activated/calibrated
-    // 3. Firmware always sets CrankPresent flag regardless of actual crank sensor status
-    //
-    // In these cases, we use wheel revolutions as a fallback to calculate cadence.
-    // This works when the wheel circumference is set to a small value (e.g., 20cm for
-    // indoor trainers), which effectively converts wheel RPM to a cadence-like metric.
-    //
-    // Note: When using wheel revs as cadence, the calculated RPM can exceed 256 (the
-    // typical limit for real crank cadence). For example, with 20cm wheel circumference
-    // at 12.5 km/h, wheel RPM ≈ 1000. The validation logic below accounts for this.
-    if ((!CrankPresent || _CrankRevs == 0) && WheelPresent) {
-        CrankRevs = _WheelRevs;
-        LastCrankEventTime = _LastWheelEventTime;
+    if (isSpeedSensorBike()) {
+        // Only CSC (1/1024 s) supplies wheel speed here; Cycling Power uses
+        // a different wheel timestamp scale and must not corrupt this baseline.
+        if (WheelPresent) {
+            const double circumference =
+                settings.value(QZSettings::gear_circumference, QZSettings::default_gear_circumference).toDouble();
+            Speed = wheelSpeed.observe(_WheelRevs, _LastWheelEventTime, circumference, wheelClock.elapsed());
+        } else {
+            Speed = wheelSpeed.speedAt(wheelClock.elapsed());
+        }
+        m_watt = speedSensorPowerFromSpeed(Speed.value());
+
+        // A separate cadence accessory writes Cadence through bike::cadenceSensor.
+        // Never overwrite that value with the wheel sensor's missing crank data.
+        if (!speedModeUsesExternalCadence() && CrankPresent && !cyclingPowerMeasurement) {
+            const uint16_t revs = static_cast<uint16_t>(_CrankRevs);
+            const uint16_t deltaRevs = revs - oldCrankRevs;
+            const uint16_t deltaTime = _LastCrankEventTime - oldLastCrankEventTime;
+            if (speedModeCrankInitialized && deltaRevs && deltaTime) {
+                const double rpm = double(deltaRevs) * 1024.0 * 60.0 / deltaTime;
+                if (rpm < 256.0) {
+                    Cadence = rpm;
+                    lastGoodCadence = now;
+                }
+            }
+            speedModeCrankInitialized = true;
+            oldCrankRevs = revs;
+            oldLastCrankEventTime = _LastCrankEventTime;
+            emit cadenceChanged(Cadence.value());
+        }
     } else {
-        CrankRevs = _CrankRevs;
-        LastCrankEventTime = _LastCrankEventTime;
-    }
-
-    int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
-    if (deltaT < 0) {
-        deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
-    }
-
-    if (CrankRevs != oldCrankRevs && deltaT) {
-        double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
-
-        // Cadence Validation Logic
+        // CSC Combo Sensor Fallback Logic
         //
-        // Normal cadence validation applies a 256 RPM limit for real crank sensors (no human
-        // can pedal faster than 256 RPM). However, when using wheel revs as fallback
-        // (_CrankRevs == 0), we bypass this limit because:
-        // - Wheel RPM with small circumferences (e.g., 20cm) can legitimately exceed 256
-        // - Example: 12.5 km/h with 20cm circumference = ~1042 wheel RPM
-        // - This high RPM represents wheel rotation rate, not actual pedaling cadence
+        // Some combo sensors (e.g., Giant Combo) advertise both speed and cadence capabilities
+        // by setting CrankPresent=true in the CSC flags byte, but only transmit valid wheel data
+        // while sending crank data as zeros. This happens when:
+        // 1. The sensor supports dual mode (speed+cadence) but only speed sensor is mounted
+        // 2. The cadence sensor is not activated/calibrated
+        // 3. Firmware always sets CrankPresent flag regardless of actual crank sensor status
         //
-        // The condition breakdown:
-        // Part 1: (cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent)
-        //         - For real crank data: applies 256 RPM limit
-        //         - For wheel fallback: no limit when _CrankRevs == 0
-        // Part 2: (!CrankPresent && WheelPresent)
-        //         - Pure speed sensors with no crank capability
-        if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) || (!CrankPresent && WheelPresent))
-            Cadence = cadence;
-        lastGoodCadence = now;
-    } else if (lastGoodCadence.msecsTo(now) > 2000) {
-        Cadence = 0;
-    }
-    emit cadenceChanged(Cadence.value());
-    emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
+        // In these cases, we use wheel revolutions as a fallback to calculate cadence.
+        // This works when the wheel circumference is set to a small value (e.g., 20cm for
+        // indoor trainers), which effectively converts wheel RPM to a cadence-like metric.
+        //
+        // Note: When using wheel revs as cadence, the calculated RPM can exceed 256 (the
+        // typical limit for real crank cadence). For example, with 20cm wheel circumference
+        // at 12.5 km/h, wheel RPM ≈ 1000. The validation logic below accounts for this.
+        if ((!CrankPresent || _CrankRevs == 0) && WheelPresent) {
+            CrankRevs = _WheelRevs;
+            LastCrankEventTime = _LastWheelEventTime;
+        } else {
+            CrankRevs = _CrankRevs;
+            LastCrankEventTime = _LastCrankEventTime;
+        }
 
-    oldLastCrankEventTime = LastCrankEventTime;
-    oldCrankRevs = CrankRevs;
+        int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
+        if (deltaT < 0) {
+            deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
+        }
 
-    if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
-        Speed = Cadence.value() *
-                settings.value(QZSettings::cadence_sensor_speed_ratio, QZSettings::default_cadence_sensor_speed_ratio)
-                    .toDouble();
-    } else {
-        Speed = metric::calculateSpeedFromPower(
-            watts(), Inclination.value(), Speed.value(),
-            fabs(now.msecsTo(Speed.lastChanged()) / 1000.0), this->speedLimit());
+        if (CrankRevs != oldCrankRevs && deltaT) {
+            double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
+
+            // Cadence Validation Logic
+            //
+            // Normal cadence validation applies a 256 RPM limit for real crank sensors (no human
+            // can pedal faster than 256 RPM). However, when using wheel revs as fallback
+            // (_CrankRevs == 0), we bypass this limit because:
+            // - Wheel RPM with small circumferences (e.g., 20cm) can legitimately exceed 256
+            // - Example: 12.5 km/h with 20cm circumference = ~1042 wheel RPM
+            // - This high RPM represents wheel rotation rate, not actual pedaling cadence
+            //
+            // The condition breakdown:
+            // Part 1: (cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent)
+            //         - For real crank data: applies 256 RPM limit
+            //         - For wheel fallback: no limit when _CrankRevs == 0
+            // Part 2: (!CrankPresent && WheelPresent)
+            //         - Pure speed sensors with no crank capability
+            if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) || (!CrankPresent && WheelPresent))
+                Cadence = cadence;
+            lastGoodCadence = now;
+        } else if (lastGoodCadence.msecsTo(now) > 2000) {
+            Cadence = 0;
+        }
+        emit cadenceChanged(Cadence.value());
+        emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
+
+        oldLastCrankEventTime = LastCrankEventTime;
+        oldCrankRevs = CrankRevs;
+
+        if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
+            Speed = Cadence.value() *
+                    settings.value(QZSettings::cadence_sensor_speed_ratio, QZSettings::default_cadence_sensor_speed_ratio)
+                        .toDouble();
+        } else {
+            Speed = metric::calculateSpeedFromPower(
+                watts(), Inclination.value(), Speed.value(),
+                fabs(now.msecsTo(Speed.lastChanged()) / 1000.0), this->speedLimit());
+        }
     }
     emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
 
-    Distance += ((Speed.value() / 3600000.0) *
-                 ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
+    const qint64 packetIntervalMs = lastRefreshCharacteristicChanged.msecsTo(now);
+    // Do not integrate a long disconnected/idle period into the new session.
+    const qint64 distanceIntervalMs = isSpeedSensorBike() ? qBound<qint64>(0, packetIntervalMs, 3000)
+                                                        : packetIntervalMs;
+    Distance += Speed.value() / 3600000.0 * double(distanceIntervalMs);
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
     double ac = 0.01243107769;
@@ -468,12 +578,9 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
     if (Cadence.value() > 0) {
@@ -501,7 +608,7 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }
@@ -762,7 +869,7 @@ bool cscbike::connected() {
 }
 
 uint16_t cscbike::watts() {
-    if (currentCadence().value() == 0) {
+    if (!isSpeedSensorBike() && currentCadence().value() == 0) {
         return 0;
     }
 
@@ -774,6 +881,13 @@ void cscbike::controllerStateChanged(QLowEnergyController::ControllerState state
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << "trying to connect back again...";
         initDone = false;
+        if (isSpeedSensorBike()) {
+            wheelSpeed = WheelSpeedTracker{};
+            speedModeCrankInitialized = false;
+            Speed = 0;
+            m_watt = 0;
+            lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+        }
         connectBackLater();
     }
 }

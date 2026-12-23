@@ -16,6 +16,7 @@
 - If QZ control fails but another app controls the treadmill, record **which action** that app actually performs (start, speed, or incline), not just whether it connects. When requested by support, an isolated nRF Connect control-point test can help identify missing responses; use a stationary, unoccupied treadmill with its safety stop available. Do not assume a write acknowledgment means the command was accepted.
 - For a proprietary treadmill model whose control commands remain unknown, support may request a separate Bluetooth capture from the manufacturer's app. Keep QZ closed during that capture and perform distinct start, stop, speed, and incline actions.
 - On iOS, a Bluetooth logging profile and a sysdiagnose may be required for the manufacturer-app capture. Collect this only when requested; diagnostic archives can contain sensitive device data.
+- For a model-specific initialization delay, measure time from connection to completed initialization and first safe Start request. If controls fail only immediately after connection, compare one test after initialization completes, keeping the same profile/build. Check the physical console controls while QZ is connected as well as QZ's own controls.
 
 ### Why it matters
 
@@ -23,6 +24,10 @@
 - A physical start or stop button is not equivalent to a remote command from QZ or the manufacturer's app.
 - Separating individual actions and comparing QZ logs with native-app captures helps identify missing model-specific commands without confusing the data path with the control path.
 - A working manufacturer-app incline command alongside an ignored standard FTMS control-point write points to a possible protocol or initialization difference. Device revision and the actual response indications are needed before changing a model-specific workaround or guessing proprietary command bytes.
+- A ProForm Power 545i (PETL79817.0, `I_TL`) owner confirmed QZ Start/Stop, physical speed and incline changes, live readings and automatic Kinomap incline on Android using the experimental build from [PR #6334](https://github.com/cagnulein/qdomyos-zwift/pull/6334). Failed tests had Start before initialization completed or no QZ Start at all; the successful comparison had initialization complete before a QZ-owned Start, followed by confirmed console readback for Kinomap incline requests (0–3%). Waiting about 30 seconds after connection is a diagnostic step for this setup, not a universal delay. Confirm the exact build, profile and initialization-to-Start interval before changing the protocol.
+- If the QZ dashboard appears active at zero speed on this model, record the **Pause on Start (Treadmill)** value. A subsequent hardware test confirmed that enabling it opened QZ paused and allowed the owner to start normally without first stopping the app's workout. Distinguish QZ's workout state from the console's physical state. A Kinomap Stop (`08 01`) received a success reply while the console still reported a 1 km/h setpoint until local QZ Stop; do not infer physical Stop support from the virtual acknowledgment. Automatic speed control and iOS are unverified. See the [Power 545i FAQ](../faq/treadmill-troubleshooting.md#my-proform-power-545i-shows-data-but-qz-or-kinomap-cannot-control-it-after-connecting-what-should-i-check).
+- The Power 545i initialization/control correction is now merged; identify the installed build rather than assuming a store release contains it. A separate remote Stop forwarding correction still requires physical validation. Similar license-verification messages appeared in successful and unsuccessful tests, so those messages alone did not explain control availability in this comparison.
+
 
 ## Zwift automatic incline stops while local treadmill control still works
 
@@ -101,3 +106,150 @@
 - The same treadmill can expose standard FTMS telemetry while QZ's automatic name-based detection chooses a manufacturer-specific driver with different control support. Bluetooth discovery and readable speed do not establish that the chosen driver implements speed commands.
 - A confirmed test on an FTMS-advertising treadmill restored QZ speed control by selecting its exact name under **FTMS Treadmill** instead of the automatically chosen manufacturer driver. A separate model-specific treadmill case required clearing the forced FTMS selection and choosing a matching profile. These outcomes show why the **advertised services and active QZ profile must be collected together**, not why FTMS should be forced universally.
 - Comparing one safe command across explicitly recorded profiles separates **driver selection** from a missing control-point response or an underlying treadmill fault. For protocol-level failures, continue with the [general treadmill control intake](#qz-reads-treadmill-metrics-but-some-commands-do-not-work).
+
+## FTMS treadmill advertises incline control but rejects remote commands
+
+### Provide first
+
+- Exact treadmill and console model, firmware version if available, and the Bluetooth name shown in nRF Connect.
+- Confirm whether speed and incline values **read correctly** in QZ or the receiving app, separately from whether either app can **change** the treadmill's incline.
+- State whether any manufacturer-supported app can actually change incline remotely, or only read it. Include the exact app name and the action tested.
+- If already captured, share the nRF Connect **Fitness Machine Service (0x1826)** characteristics, especially **Fitness Machine Control Point (0x2AD9)**, **Supported Inclination Range (0x2AD5)**, and the complete response to a **Request Control** attempt. Do not infer control support from the presence of these characteristics alone.
+
+### If still unclear
+
+- If the manufacturer app genuinely controls incline, capture its app version and a short, isolated comparison of one small incline adjustment with QZ closed; only then consider a manufacturer-app Bluetooth trace with support guidance.
+- If an FTMS Request Control response was captured, report the exact response bytes and decoded status. For example, **0x80 0x00 0x05** indicates a Request Control response with **Control Not Permitted**; distinguish this from a transport/write failure or a missing response.
+- Capture a short QZ debug log with one safe, low-incline control attempt only when the command response or active driver remains unclear. Keep the safety key available; do not repeatedly force incline changes after an explicit rejection.
+
+### Why it matters
+
+- Advertising the FTMS control point and an inclination range does **not** guarantee that firmware grants external control. Successful telemetry can coexist with rejected commands.
+- An explicit **Control Not Permitted** response narrows the issue to device-side permission or initialization rather than a missing incline range or an unrelated receiving-app pairing problem.
+- A demonstrated manufacturer-app control path is stronger evidence for investigating a proprietary initialization sequence than a manufacturer's general claim of app connectivity. Without such evidence, do not assume a hidden unlock exists.
+
+## FTMS command succeeds but only speed or incline responds physically
+
+### Provide first
+
+- Exact treadmill model, **advertised Bluetooth name**, QZ version, and whether other nearby FTMS machines are powered on.
+- Confirm that speed, incline, and distance **read correctly in QZ** before testing controls. Report **start, speed, and incline separately**: for each, did QZ issue a command, did the treadmill beep or acknowledge it, and did the belt or deck actually move?
+- Screenshot the selected **FTMS Treadmill** value and **Advanced Settings > Manual Device**. Record whether the intended treadmill or a different nearby fitness device connects at startup.
+- Provide one safe, low-speed test of speed and one small incline adjustment from QZ alone, noting which works in the **same connection**, before involving Runna, Zwift, or Kinomap.
+
+### If still unclear
+
+- With other fitness devices powered off, compare **separate QZ restarts** using the explicitly selected FTMS treadmill profile and the supported model-specific profile (if available). Record which profile handles speed versus incline; do not assume they provide identical control capabilities.
+- If nRF Connect data is already available, include the advertised **Fitness Machine Service (0x1826)**, **Control Point (0x2AD9)** and supported speed/incline ranges. A control-point success indication such as **80 02 01** or **80 03 01** should be recorded alongside the **actual physical response**, not treated as proof of movement.
+- If the difference persists, provide **two short, separately labeled QZ debug logs** with the active profile, connection target, and approximate time of each safe command. Request a manufacturer-app Bluetooth trace only if these comparisons cannot identify the command path.
+- If live telemetry and incline work through iConsole but the belt stops unexpectedly, establish whether the machine actually stopped, whether the console displayed Stop or an error, and whether QZ issued Stop or still received replies afterward. Compare a separate QZ-only FTMS connection with the matching Manual Device and FTMS selectors, if supported. Keep the belt unoccupied, preserve physical Stop and safety-key operation, and discontinue tests if stopping is unpredictable.
+
+### Why it matters
+
+- Some treadmills advertise standard FTMS alongside a manufacturer-specific control path. Reading metrics and receiving a successful FTMS response do not establish that **both** physical actuators can be controlled through the same selected protocol.
+- Recording speed and incline independently, along with the selected profile, distinguishes **driver/protocol selection** from command rejection, an unexpected physical response, and a third-party app pairing issue.
+- Nearby fitness machines can be discovered instead of the intended treadmill; the actual connected Bluetooth name must be confirmed before interpreting control results. See [connection and discovery](connection-and-discovery.md) for device selection intake.
+- In a JTX Sprint-9 Pro report, choosing the matching iConsole advertisement in Manual Device restored live tiles and physically working incline. The belt then stopped without user intervention; according to the support log analysis, the treadmill continued replying and QZ had not sent Stop. The current iConsole path does not implement speed control. A command/keep-alive issue is a hypothesis; speed control via the separate FTMS path and stable operation remained unverified.
+- A follow-up JTX Sprint-9 Pro test selecting the FTMS profile produced a QZ connection and tiles but zero telemetry during physical belt movement. The owner then confirmed that Zwift on iPhone, connected directly to the treadmill, displayed correct live speed. This establishes that at least one app could read speed, not that FTMS speed commands or automatic incline work. Compare the connected services, subscriptions and incoming speed notifications on the reference path against QZ before changing control scaling.
+
+## Physical treadmill Pause/Resume works, but the first Start does not begin QZ recording
+
+### Provide first
+
+- Exact treadmill and console model, advertised Bluetooth name, QZ platform and installed build. Say whether **Pause on Start (Treadmill)** is enabled, and whether QZ begins recording immediately on app launch.
+- Describe the physical controls available (one combined Start/Pause button versus separate Start, Pause, and Stop), preferably with a console photo. Explain whether Stop ends the workout or merely pauses the belt.
+- With QZ open and initially paused, report the **QZ timer/state and treadmill speed** at each step of one short sequence: first physical Start, physical Pause, physical Resume, then physical Stop. State whether the first Start fails while Resume works, and whether the belt moves even though QZ remains paused.
+
+### If still unclear
+
+- Enable QZ Debug Log and repeat the same sequence at a safe walking speed. Note approximate timestamps and **which physical button** was pressed at each step; stop QZ to finalize the log. Request the `debug-*.log` file, not the exported `.fit` workout.
+- Compare the FTMS Fitness Machine Status (`0x2ADA`) notifications with speed telemetry and QZ's session state. In particular, distinguish an initial belt-speed transition without an explicit Start/Resume event from a later FTMS Start/Resume (`0x04`), Pause (`0x02 0x02`), or Stop (`0x02 0x01`). Do not infer a Start event solely from a speed change.
+- If the failure is intermittent, repeat after a full QZ restart with the same **Pause on Start** value, and record whether QZ is foregrounded or backgrounded. If a test build is involved, provide its exact build number and a fresh log.
+- Check whether physical Stop **saves the workout and displays the completion screen** separately. A saved workout with no completion screen is a different failure from a missing Stop notification.
+
+### Why it matters
+
+- The first physical Start can produce different notifications from a subsequent Resume, even when the same console button is used. A verified treadmill case showed successful Pause/Resume while the initial Start was absent from the status stream; the button sequence and matching log identified that distinction.
+- QZ's current Run BT treadmill handler interprets FTMS status notifications and has a limited initial-speed fallback. Evidence of the first speed transition and the exact QZ state is needed before treating missing recording as a Bluetooth connection or generic session-reset issue.
+- **Pause on Start** affects the initial QZ recording state; it must be recorded before interpreting whether automatic Start failed. See also [workout session versus step-count reset](workout-recording.md#step-count-continues-after-stop-and-an-apparent-new-workout).
+
+## QZ pauses or ends a session, but the treadmill belt keeps moving
+
+### Provide first
+
+- Exact treadmill model/revision, advertised Bluetooth name, QZ build/platform and selected driver if known.
+- Report whether QZ Start works and whether the **physical** Stop/safety key works. Do not rely on QZ to stop the treadmill.
+- Identify which actions fail separately: QZ Stop, QZ Pause, Resume after Pause, and automatic completion of a short structured workout. For each, distinguish QZ's timer/session state, the treadmill's own display, audible feedback and actual belt motion.
+
+- For automatic program completion specifically, record the value of the **stop the treadmill at the end of the program** option in Training Program Options separately from the final row's speed target. See the [training-program FAQ](../faq/training-programs.md#why-does-my-treadmill-not-stop-automatically-when-a-qz-interval-program-finishes).
+
+### If still unclear
+
+- Only if the physical stop and safety key are available, perform short controlled tests with **nobody on the belt**, at the lowest available speed, staying beside the physical stop. Stop physically immediately if the belt does not respond as expected; do not continue testing if it is unsafe.
+- Record separate observations for Start → Stop, Start → Pause, Resume → Stop, and the end of a short workout. Note whether session totals (distance, calories, elapsed time) are preserved across Pause/Resume as intended.
+- When support requests protocol evidence, supply a complete QZ debug log and a separate capture of the working manufacturer app covering connection, start, pause/resume and stop, with approximate action times. See [reference-app capture intake](third-party-apps.md#another-app-controls-the-machine-correctly-but-qz-cannot-reproduce-the-same-behavior). Do not test guessed control bytes; send captures privately.
+- When local QZ Stop works but an external app's Stop or Pause → Finish does not, distinguish the receiving app's action from the virtual acknowledgment, QZ session state and physical Stop. Inspect whether a physical driver Stop/Pause request was forwarded at all. A candidate forwarding fix should be tested separately for direct Stop and Pause → Finish, preserving the existing initialization and using an unoccupied belt with physical Stop available.
+
+### Why it matters
+
+- QZ session state, device feedback, motor response and accumulated workout data are distinct. A successful command write or periodic status request is not proof of a physical stop.
+- A reviewed FitShow case was diagnosed by comparing complete native-app and QZ traces rather than isolated command bytes; all four scenarios were subsequently confirmed with a test build. Recording the actual belt response and preserved totals was essential to checking the fix.
+- A follow-up XML workout test explicitly confirmed physical stopping after enabling the program-end stop option. This is distinct from merely setting a zero-speed row, and does not establish that manual Pause/Stop works on every machine.
+- In a Vitalwalk Apollo 11 Max (TM11GY) report, FTMS Pause was acknowledged and the QZ timer paused, but nonzero speed persisted for about 17 seconds and the owner confirmed the belt really kept moving. The original remote paused the belt, and QZ Start restarted it. A follow-up test of the model-specific alternative confirmed that the belt decelerated to zero after Pause while QZ used the alternate Stop request, and Start restarted the belt. The same test revealed that a structured workout resumed at the machine's initial speed rather than the active row's target. The candidate speed-replay correction still required hardware validation; also verify preserved session totals independently.
+- In a Recoil/Runna case, support supplied a candidate forwarding correction for remote Stop and Pause (including Pause → Finish). Regression tests were reported passing; actual stopping on that model remained unverified. Do not equate an accepted virtual command with a completed physical stop.
+
+
+## Speed updates only when a treadmill console button is pressed, then returns to zero
+
+### Provide first
+
+- Exact machine and console model, QZ build/platform and active driver; report whether virtual device options are enabled.
+- Compare the physical belt movement, console speed, QZ speed and recording timer immediately after a small console speed change, after holding the same speed, and after physical Stop.
+- If the console display blanks or changes when QZ connects, state whether that happens at connection or only at workout Start, whether physical controls remain functional, and whether closing QZ restores the display. Compare with the official app alone if it is already available, without connecting both apps simultaneously. Stop using the machine if its physical safety controls do not respond normally.
+
+### If still unclear
+
+- Capture a short QZ-only log with the treadmill unoccupied, using normal console controls at the lowest safe speed, with physical Stop and safety key accessible. Record the times of two small speed changes, the steady period and Stop; stop physically if behavior is unexpected.
+- Compare event-triggered speed notifications with subsequent periodic status notifications and the session state. Determine whether the later zero is received from the machine or introduced in QZ before altering speed gains.
+- For a model-specific parsing correction, repeat the same test and confirm that steady nonzero speed is retained during belt movement and that a real Stop still produces zero.
+- For a Pafers adapter with a possible minimum-speed ambiguity, check existing captures of genuinely stopped and low-speed moving states for a separate state indicator. Never use a zero in QZ alone as proof that the belt is stationary; do not start a programmed workout until the display ambiguity and availability of physical controls are resolved.
+
+### Why it matters
+
+- Correct speed immediately after a console adjustment does not establish correct handling of later status packets. A frozen display, a zero-speed overwrite and a real belt stop are different observations.
+- A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A follow-up hardware test confirmed that the corrected build retained speed during movement and reported zero at physical Stop. The entire console display also blanked when the official Echelon app connected, while the physical buttons remained functional. For that model and setup, the display behavior was not specific to QZ; do not assume the same behavior is normal on other consoles.
+- On a BH ZX20 Dual with a Pafers DualKit Smart, the owner confirmed that FitConsole showed 1.0 km/h while the belt was actually moving and physical controls remained usable in that app. The current QZ Pafers driver maps decoded 1.0 km/h to zero, so that value alone cannot distinguish the states if the adapter reports it for both. The owner had not validated QZ-connected physical controls or remote speed/incline response. The ability of the driver to send commands is not hardware confirmation.
+
+## Incline increases with distance on a manually inclined treadmill
+
+### Provide first
+
+- Exact model and profile, QZ build, whether the deck has a motorized incline or only a manual adjustment, and whether the physical deck moves when the QZ incline value changes.
+- Compare the QZ incline and distance at the beginning and end of a short steady walk with the same physical deck position; report whether speed remains plausible.
+
+### If still unclear
+
+- Provide a short debug log from startup through steady motion. Compare the model's actual reported fields with the decoded incline and distance; do not recalibrate a gain to compensate for a counter mistaken for incline.
+- For a supported manual-incline test build, record the entered incline before and after a short session and the unchanged physical deck position. Verify recorded elevation separately. Adjust the physical deck only while the treadmill is safely stopped, following its manual.
+
+### Why it matters
+
+- A reviewed ProForm 105 CST case identified a distance-like value decoded as incline. The owner confirmed the deck is manually adjusted and a TestFlight build held the manually entered incline while still displaying speed. That confirms the tested recording input, not motorized control or automatic measurement of the actual deck angle.
+
+## The treadmill moves when QZ connects before Start is pressed
+
+### Provide first
+
+- If the belt or incline moves unexpectedly, stop the machine using its physical safety controls, remove the safety key where supported, and discontinue moving-belt tests. Do not run a programmed workout until the startup behavior has been investigated and safe operation verified.
+- Report the exact treadmill and adapter model, QZ build and all enabled model-specific/FTMS options. State whether QZ offered to resume a prior workout and whether that was accepted, whether the Start tile was flashing, and whether the physical movement began before any Start action.
+- Supply any existing complete debug log of the incident, with approximate observation times. Distinguish an app session-start event from an actual motor start, and a displayed zero speed from a physically stationary belt.
+
+### If still unclear
+
+- With the safety key removed and the treadmill unable to run according to its normal manufacturer safety procedure, compare connection-only logs with one supported profile change at a time. Do not press Start or resume a workout. If the machine cannot be secured in this state, do not perform the comparison. Record all active handlers, initialization, subscriptions, outgoing requests and normal app shutdown.
+- Where support needs a reference, request a separate stationary connection-only trace from the manufacturer's app with QZ closed and the same safety precautions. Preserve the order of relevant initialization traffic and share privately. Do not guess or replay individual control packets; a comparison can expose differences without proving which request causes movement.
+
+### Why it matters
+
+- In a BH ZX20 Dual/Pafers report, the owner observed belt movement before pressing Start and stopped it with the safety key. A subsequent stationary capture showed two handlers with the adapter selected under FTMS Treadmill; clearing the conflicting selectors isolated the dedicated Pafers handler. This did not establish safe startup. Changing the BH IBoxster Plus profile altered multiple initialization requests, and an existing incident log included an app-start event but no synchronized observation identifying the actual belt-start moment.
+- The owner supplied a stationary reference-app trace. Neither the safety-key-removed QZ comparisons nor absence of an explicit Start request establishes that initialization cannot cause motion. The responsible request and any correction remained unverified. The separate minimum-speed display ambiguity described above also remained unresolved.

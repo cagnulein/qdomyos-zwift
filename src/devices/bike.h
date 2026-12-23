@@ -14,8 +14,18 @@ class bike : public bluetoothdevice {
     bike();
     static double powerZoneValueToFtpPercentage(double zoneValue);
     static int powerZoneValueToWatts(double zoneValue, double ftp);
+    // Shared ERG adjustment. FTMS uses the requested power as the reference (legacy behavior);
+    // trainers with a separate watt meter can use their measured power as the reference.
+    static int32_t powerTargetWithExternalSensorDelta(int32_t target, double referencePower,
+                                                       double externalPower, double maxDifference);
     static bool targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
                                                 bool autoResistance);
+    static bool targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive);
+    static bool trainingProgramRuns(bool programStarted, bool programHasRows);
+    static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                                    bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
+    static double targetZoneTileValue(double watts, double ftp);
+    static int targetZoneStepWatts(int base, double ftp, int direction);
 
     virtualbike *VirtualBike();
 
@@ -29,8 +39,8 @@ class bike : public bluetoothdevice {
     uint16_t lastCrankEventTime() override;
     bool connected() override;
     double defaultMaxGears() { return 9999.0; }
-    virtual double maxGears() { return defaultMaxGears(); }
-    virtual double minGears() { return -9999.0; }
+    virtual double maxGears();
+    virtual double minGears();
     virtual uint16_t watts();
     virtual resistance_t pelotonToBikeResistance(int pelotonResistance);
     virtual resistance_t resistanceFromPowerRequest(uint16_t power);
@@ -48,9 +58,11 @@ class bike : public bluetoothdevice {
     double gears();
     double gearsModifier();
     double gearsModifier(double gear);
+    double lastRequestedInclination() const { return lastRawRequestedInclinationValue; }
     // Virtual-shifting bikes add the gear modifier to resistance/power. A
     // device with a physical gearbox can opt out of that software offset.
     virtual bool applyGearModifier() const { return true; }
+    virtual bool replayResistanceOnGearChange() const { return true; }
     double gearsZwiftRatio();
     void setSpeedLimit(double speed) { m_speedLimit = speed; }
     double speedLimit() { return m_speedLimit; }
@@ -66,6 +78,21 @@ class bike : public bluetoothdevice {
     virtual bool inclinationAvailableBySoftware();
     bool ergModeSupportedAvailableByHardware() { return ergModeSupported; }
     virtual bool ergModeSupportedAvailableBySoftware() { return ergModeSupported; }
+
+    // Issue 5316: while the T.Power(W) tile re-sends its target (homeform::update()), a bike that opts in
+    // doesn't apply the app's resistance but keeps the app's last command, so "Return to app" can restore it.
+    virtual bool targetPowerReleaseSupported() { return false; }
+    void setTargetPowerOverrideActive(bool active) { m_targetPowerOverrideActive = active; }
+    bool targetPowerReleaseAvailable();
+    // resistance from the app's grade or resistance level (FTMS, Wahoo, Zwift Hub, iOS bridge)
+    virtual void changeResistanceFromApp(resistance_t resistance);
+    // target power sent by the app (ERG); the tile's own target doesn't come through here
+    void rememberAppPower(int32_t power);
+    // stops the override and re-applies the app's last command; false if the app sent none
+    bool releaseTargetPowerToApp();
+    // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
+    // connects next can't get it back with Return to app; the app that comes back is followed from its next command
+    virtual void forgetAppCommand();
 
   public Q_SLOTS:
     void changeResistance(resistance_t res) override;
@@ -145,6 +172,13 @@ class bike : public bluetoothdevice {
     double getCurrentSpeedForSlope();
 
     uint16_t wattFromHR(bool useSpeedAndCadence);
+
+  private:
+    enum class AppCommand { None, Resistance, Power };
+    AppCommand m_lastAppCommand = AppCommand::None;
+    resistance_t m_lastAppResistance = 0;
+    int32_t m_lastAppPower = 0;
+    bool m_targetPowerOverrideActive = false;
 };
 
 #endif // BIKE_H

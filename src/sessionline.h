@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QMetaType>
 #include <QList>
+#include <limits>
 
 #include "definitions.h"
 
@@ -40,12 +41,18 @@ class SessionLine {
     double target_resistance;
     double target_inclination;
     double target_speed;
-    double stepCount;
+    double stepCount = 0;
     double coreTemp;
     double bodyTemp;
     double heatStrainIndex;
     double hrv;
     QList<double> rrIntervals;  // RR-intervals in milliseconds for HRV
+
+    // Read-only FIT history metadata; never used by FIT export or live recording.
+    double fitPreviewAltitude = std::numeric_limits<double>::quiet_NaN(); // metres
+    double fitPreviewDistance = std::numeric_limits<double>::quiet_NaN(); // metres
+    double fitPreviewGrade = std::numeric_limits<double>::quiet_NaN(); // percent
+    double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN(); // metres, final record only
 
     SessionLine();
     SessionLine(double speed, int8_t inclination, double distance, uint16_t watt, resistance_t resistance,
@@ -58,6 +65,13 @@ class SessionLine {
                 double coreTemp, double bodyTemp, double heatStrainIndex, double hrv,
                 const QList<double> &rrIntervals,
                 const QDateTime &time = QDateTime::currentDateTime());
+
+    // The values of one metric in the last `seconds` lines of the session (a line per second), oldest first.
+    // Metrics: watt, heart, cadence, speed, inclination (whole percent), resistance, peloton_resistance and
+    // target_watt, target_cadence, target_speed, target_inclination, target_resistance. Empty for any other
+    // name. miles: speed and target_speed come in mph (they are stored in km/h).
+    static QList<double> history(const QList<SessionLine> &session, const QString &metric, int seconds,
+                                 bool miles = false);
 };
 
 // Make SessionLine known to Qt's meta-type system (required for queued connections/Q_ARG usage)

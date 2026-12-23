@@ -27,6 +27,8 @@
 #include <QString>
 
 #include "treadmill.h"
+#include "fitproprotocol.h"
+#include <QElapsedTimer>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -38,6 +40,13 @@ class proformtreadmill : public treadmill {
     proformtreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     double minStepSpeed() override { return 0.1; }
+    // The 105 CST has a manually adjusted deck; this is user-entered, not telemetry.
+    bool setManual105CstInclination(double value) {
+        if (!proform_treadmill_105_cst || genericMode)
+            return false;
+        Inclination = qBound(0.0, value, 15.0);
+        return true;
+    }
 
   private:
     double GetDistanceFromPacket(QByteArray packet);
@@ -50,6 +59,42 @@ class proformtreadmill : public treadmill {
     void forceIncline(double incline);
     void forceSpeed(double speed);
 
+    enum class GenericStep { None, DeviceInfo, SupportedDevices, SupportedCommands,
+        SystemInfo, VersionInfo, Limits, RequiredLimits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
+        ToIdle, Start, Change, Stop, Pause, Release };
+    bool genericMode=false, genericFailed=false, genericReady=false, genericArmed=false;
+    bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
+    bool genericPausing=false, genericAwaitRunning=false;
+    bool genericReducedTelemetry=false, genericReducedPulse=false, genericReducedControl=false;
+    bool genericAwaitChange=false, genericLegacyArm=false;
+    double genericTargetSpeed=0;
+    FitProProtocol::Fields genericExpectedSetpoints;
+    int genericWorkoutMode=0;
+    double genericMinSpeed=0, genericMaxSpeed=0, genericMinGrade=0, genericMaxGrade=0, genericActualSpeed=0;
+    GenericStep genericPending=GenericStep::None, genericNext=GenericStep::None;
+    FitProProtocol::Bytes genericDeviceInfo, genericSystemInfo, genericVersionInfo, genericUnlock, genericReply;
+    FitProProtocol::Chunks genericWrites;
+    FitProProtocol::ReplyAssembler genericAssembler;
+    std::size_t genericWriteIndex=0;
+    uint8_t genericExpectedOpcode=0;
+    QElapsedTimer genericDeadline, genericMotionDeadline;
+    void genericReset();
+    void genericFail(const QString &reason);
+    void genericUpdate();
+    void genericSend(GenericStep step, uint8_t device, uint8_t opcode, const FitProProtocol::Bytes &content = {});
+    void genericSendNextChunk();
+    void genericWritten(const QByteArray &value);
+    void genericNotification(const QByteArray &value);
+    void genericHandleReply(GenericStep step, const FitProProtocol::Bytes &frame);
+    void genericClearRequests();
+    void genericWriteFields(GenericStep step, const FitProProtocol::Fields &fields);
+    bool genericSpeedAllowed(double speed) const;
+    bool genericGradeAllowed(double grade) const;
+    void genericStartBelt();
+    FitProProtocol::FieldIds genericPollFields() const;
+    bool genericRetryWithoutPulse(GenericStep step);
+    bool genericControlIdle() const;
+
     QTimer *refresh;
     uint8_t counterPoll = 0;
 
@@ -61,6 +106,8 @@ class proformtreadmill : public treadmill {
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
+    bool initialStateReported = false;
+    bool tseries8WorkoutStarted = false;
     uint16_t m_watts = 0;
 
     bool initDone = false;
@@ -110,11 +157,13 @@ class proformtreadmill : public treadmill {
     bool proform_treadmill_sport_70 = false;
     bool proform_treadmill_575i = false;
     bool proform_treadmill_sport_55 = false;
+    bool proform_treadmill_sport_6_0 = false;
     bool proform_performance_300i = false;
     bool proform_performance_400i = false;
     bool proform_treadmill_c700 = false;
     bool proform_treadmill_c960i = false;
     bool nordictrack_tseries5_treadmill = false;
+    bool nordictrack_tseries8_treadmill = false;
     bool proform_carbon_tl_PFTL59722c = false;
     bool proform_treadmill_1500_pro = false;
     bool proform_505_cst_80_44 = false;
@@ -131,6 +180,7 @@ class proformtreadmill : public treadmill {
     bool proform_carbon_tlx_v84_314_treadmill = false;
     bool proform_carbon_tl_PFTL59723_6 = false;
     bool proform_treadmill_cst_505_pftl59420_0 = false;
+    bool proform_treadmill_cst_505_pftl59420_2026 = false;
     bool proform_treadmill_105_cst = false;
     bool proform_treadmill_305_cst = false;
 
