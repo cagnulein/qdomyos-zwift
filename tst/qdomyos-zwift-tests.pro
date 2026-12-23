@@ -58,6 +58,7 @@ SOURCES += \
         Devices/TestZwiftRideController.cpp \
         Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
+        Devices/TestPelotonPowerModel.cpp \
         Devices/TestEchelonUnlock.cpp \
         Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \

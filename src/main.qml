@@ -1020,18 +1020,6 @@ ApplicationWindow {
            visible: false
        }
 
-    Timer {
-       id: pelotonAuthCheck
-       interval: 1000  // 1 second delay after startup
-       running: true
-       repeat: false
-       onTriggered: {
-           if (pelotonLoginSettings.peloton_password !== "password") {
-               popupPelotonAuth.visible = true
-           }
-       }
-    }
-
     UiInfoPopup {
         id: popupClassificaHelper
         onClosed: stackView.push("Classifica.qml");
@@ -3050,7 +3038,6 @@ ApplicationWindow {
                 ItemDelegate {
                     text: qsTr("Quit")
                     width: parent.width
-                    visible: OS_VERSION === "Other" ? true : false
                     onClicked: drawerAction("quit")
                 }
 
@@ -3543,6 +3530,11 @@ ApplicationWindow {
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
     HeartRateSuggestion { id: heartRateSuggestion }
     ConsoleTypeHint { above: heartRateSuggestion }
+
+    // Grupetto Legal Disclaimer
+    GrupettoDisclaimer {
+        id: grupettoDisclaimer
+    }
 }
 
 /*##^##

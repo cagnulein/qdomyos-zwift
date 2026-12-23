@@ -515,8 +515,11 @@ function process_arr(arr) {
         $('.summary_elevation').text(totalAscent === null ? '—' :
             Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
     } else {
-        // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
-        $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+        // Use the native resistance when this bike does not provide a converted Peloton percentage.
+        // In particular, the Bike+ reports its motor resistance in resistance_avg only.
+        const summaryResistanceAvg = (deviceType === 4 || !Number.isFinite(peloton_resistance_avg) || peloton_resistance_avg <= 0)
+            ? resistance_avg : peloton_resistance_avg;
+        $('.summary_resistance_avg').text(Math.floor(summaryResistanceAvg) + ' ' + t('unit.level', 'lvl'));
     }
 
     const backgroundFill = {
