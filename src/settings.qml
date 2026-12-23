@@ -20803,8 +20803,8 @@ import AndroidStatusBar 1.0
 
                                     Label {
                                         text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
+                                        font.bold: true
+                                        font.italic: true
                                         font.pixelSize: window.fontHint
                                         bottomPadding: window.hintGap
                                         textFormat: Text.PlainText
@@ -20813,7 +20813,7 @@ import AndroidStatusBar 1.0
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                                     }
 
                                     AccordionElement {
@@ -21758,8 +21758,8 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
+                        font.bold: true
+                        font.italic: true
                         font.pixelSize: window.fontHint
                         bottomPadding: window.hintGap
                         textFormat: Text.PlainText
@@ -21768,7 +21768,7 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21832,8 +21832,8 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
+                        font.bold: true
+                        font.italic: true
                         font.pixelSize: window.fontHint
                         bottomPadding: window.hintGap
                         textFormat: Text.PlainText
@@ -21842,7 +21842,7 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         visible: settings.applewatch_fakedevice
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21876,8 +21876,8 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
+                        font.bold: true
+                        font.italic: true
                         font.pixelSize: window.fontHint
                         bottomPadding: window.hintGap
                         textFormat: Text.PlainText
@@ -21886,13 +21886,13 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     Label {
                         text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
+                        font.bold: true
+                        font.italic: true
                         font.pixelSize: window.fontHint
                         bottomPadding: window.hintGap
                         textFormat: Text.PlainText
@@ -21903,7 +21903,7 @@ import AndroidStatusBar 1.0
                         // only while QZ does show other apps a bike, over Bluetooth or Wahoo direct connect (fakerower.cpp, virtualbike.cpp)
                         visible: settings.fakedevice_rower && !settings.virtual_device_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
                                  settings.virtual_device_enabled && (settings.dircon_yes || (settings.virtual_device_bluetooth && !settings.virtual_device_onlyheart))
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
