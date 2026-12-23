@@ -139,20 +139,31 @@ void pelotonbike::update() {
         QAndroidJniObject snapshot = QAndroidJniObject::callStaticObjectMethod(
             "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "getCurrentSnapshot", "()[D");
         QAndroidJniEnvironment env;
-        jdouble values[5];
+        jdouble values[6];
         const double *sample = nullptr;
-        if (snapshot.isValid() && env->GetArrayLength(snapshot.object<jdoubleArray>()) == 5) {
-            env->GetDoubleArrayRegion(snapshot.object<jdoubleArray>(), 0, 5, values);
+        if (snapshot.isValid() && env->GetArrayLength(snapshot.object<jdoubleArray>()) == 6) {
+            env->GetDoubleArrayRegion(snapshot.object<jdoubleArray>(), 0, 6, values);
             sample = values;
         }
         const bool useSensor = sample || classicMetrics.active();
         const jlong now = QAndroidJniObject::callStaticMethod<jlong>("android/os/SystemClock", "elapsedRealtime", "()J");
+        const bool wasActive = classicMetrics.active();
+        if (classicMetrics.isNew(sample)) {
+            m_watt = values[0];
+            Cadence = values[1];
+            Resistance = values[2];
+            Speed = values[3] * 1.609344;
+        }
+        if (sample) {
+            // Accounting uses the same gain/offset/cap-adjusted values as the display.
+            values[0] = m_watt.value();
+            values[3] = Speed.value() / 1.609344;
+        }
         classicMetrics.update(sample, now);
+        if (wasActive && !classicMetrics.active()) {
+            m_watt = 0; Cadence = 0; Resistance = 0; Speed = 0;
+        }
         if (useSensor) {
-            m_watt = classicMetrics.watts;
-            Cadence = classicMetrics.cadence;
-            Resistance = classicMetrics.resistance;
-            Speed = classicMetrics.speedKmh;
             CrankRevs += classicMetrics.crankDelta;
             if (classicMetrics.crankDelta) LastCrankEventTime = classicMetrics.crankEventTime;
             sensorAccounting = true;

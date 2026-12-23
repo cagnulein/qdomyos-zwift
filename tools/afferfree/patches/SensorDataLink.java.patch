@@ -1,10 +1,48 @@
 --- a/src/android/src/org/afferfree/SensorDataLink.java
 +++ b/src/android/src/org/afferfree/SensorDataLink.java
-@@ -50,7 +50,19 @@
+@@ -20,7 +20,6 @@
+ import org.afferfree.protocol.V1Status;
  
-     // The same service package can ship on equipment that does not use the original Bike protocol.
-     static boolean supports(String model) {
--        return model != null && model.toUpperCase(Locale.ROOT).matches("(?:PLTN-)?RB1V[OQ](?:-[0-9]+)?");
+ import java.io.IOException;
+-import java.net.ProtocolException;
+ import java.net.SocketTimeoutException;
+ import java.util.Locale;
+ import java.util.Map;
+@@ -30,7 +29,6 @@
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.TimeoutException;
+-import java.util.function.Supplier;
+ 
+ /** One original Bike sensor session. Only the service I/O thread binds, polls and unbinds. */
+ final class SensorDataLink implements ServiceConnection, AutoCloseable {
+@@ -43,26 +41,28 @@
+     private final Messenger replies = new Messenger(new Handler(Looper.getMainLooper(), this::receive));
+     private final String sessionId = UUID.randomUUID().toString();
+     private final Map<String, CompletableFuture<String>> pending = new ConcurrentHashMap<>();
+-    private long round, lastCompleteRound, deadline;
++    private long round, deadline;
+     private boolean bound, separateFields;
+     private Messenger remote;
+     private volatile IOException failure;
+ 
+     SensorDataLink(Context context) { this.context = context; }
+ 
+-    enum Support { NONE, ORIGINAL, PROBE }
+-
+-    // A selected controller (including Titan before the USB grant) owns the connection.
+-    // NONE records an empty scan. A missing USB manager cannot authorize a G700 probe.
+-    static Support select(String model, Machine usb, Supplier<String> readPlatform) {
+-        if (usb != null && usb != Machine.NONE) return Support.NONE;
+-        if (model == null) return Support.NONE;
+-        String tablet = model.toUpperCase(Locale.ROOT);
+-        if (tablet.matches("(?:PLTN-)?RB1V[OQ](?:-[0-9]+)?")) return Support.ORIGINAL;
+-        if (!tablet.contains("G700") && !tablet.startsWith("PLTN-ATR")) return Support.NONE;
+-        String platform = readPlatform.get();
+-        if (platform == null || platform.trim().isEmpty()) return usb == Machine.NONE ? Support.PROBE : Support.NONE;
+-        return "v1".equalsIgnoreCase(platform.trim()) ? Support.ORIGINAL : Support.NONE;
++    // The same service package can ship on equipment that does not use the original Bike protocol.
++    static boolean supports(String model) {
 +        if (model == null) return false;
 +        String value = model.toUpperCase(Locale.ROOT);
 +        if (value.startsWith("PLTN-")) value = value.substring(5);
@@ -21,12 +59,35 @@
      }
  
      static Intent intent() {
-@@ -114,14 +126,18 @@
+@@ -70,14 +70,9 @@
+                 .addCategory("com.peloton.sensor.category.BIKE").setComponent(SERVICE);
+     }
+ 
+-    static boolean available(Context context, Support support) {
+-        // Explicit intents skip filter matching. For a probe, require the stock component to
+-        // advertise the BIKE action/category as well. The actual bind stays explicit.
+-        Intent request = intent();
+-        if (support == Support.PROBE) request.setComponent(null).setPackage(PACKAGE);
+-        ResolveInfo resolved = context.getPackageManager().resolveService(request, 0);
+-        return resolved != null && resolved.serviceInfo != null && resolved.serviceInfo.exported
+-                && PACKAGE.equals(resolved.serviceInfo.packageName) && SERVICE.getClassName().equals(resolved.serviceInfo.name);
++    static boolean available(Context context) {
++        ResolveInfo resolved = context.getPackageManager().resolveService(intent(), 0);
++        return resolved != null && resolved.serviceInfo != null && resolved.serviceInfo.exported;
+     }
+ 
+     void connect() throws IOException {
+@@ -131,22 +126,18 @@
          return true;
      }
  
+-    /** Only the first failed round after a valid sample can reuse a live binding. */
+-    boolean canRetry(Exception error) {
+-        return failure == null && lastCompleteRound > 0 && round == lastCompleteRound + 1
+-                && (error instanceof SocketTimeoutException || error instanceof ProtocolException);
+-    }
 +    boolean canRetry() { return failure == null && remote != null && !Thread.currentThread().isInterrupted(); }
-+
+ 
      V1Status poll() throws IOException {
          round++;
          deadline = SystemClock.elapsedRealtime() + AfferFree.SENSOR_DATA_MAX_AGE_MS;
@@ -37,11 +98,21 @@
              // For a known four-frame sensor, queue one round so the serial reader needn't
              // wait for an extra Messenger round trip between each measurement.
 -            if (separateFields) {
+-                // After a lost or invalid reply, read sequentially until a complete round succeeds.
+-                separateFields = false;
 +            if (batch) {
                  request(V1.Query.RPM);
                  request(V1.Query.POWER);
                  request(V1.Query.ADC);
-@@ -153,7 +169,8 @@
+@@ -155,7 +146,6 @@
+             V1Status result = V1Session.readRound(this::query);
+             if (failure != null) throw failure;
+             if (SystemClock.elapsedRealtime() >= deadline) throw new SocketTimeoutException("Stale SensorData round");
+-            lastCompleteRound = round;
+             separateFields = result.adc >= 0;
+             return result;
+         } finally {
+@@ -179,7 +169,8 @@
          try {
              remote.send(message);
          } catch (RemoteException e) {
@@ -51,17 +122,17 @@
          }
          return reply;
      }
-@@ -172,16 +189,17 @@
+@@ -198,16 +189,17 @@
  
      static byte[] frame(String hex) throws IOException {
          if (hex == null || "TIME_OUT".equals(hex)) throw new SocketTimeoutException("No SensorData reply. Bike serial port may be busy");
--        if (hex.length() > 96) throw new IOException("Oversized SensorData reply");
+-        if (hex.length() > 96) throw new ProtocolException("Oversized SensorData reply");
 -        String[] fields = hex.trim().split("[,\\s]+");
--        if (fields.length < 8 || fields.length > 11) throw new IOException("Invalid SensorData frame size");
+-        if (fields.length < 8 || fields.length > 11) throw new ProtocolException("Invalid SensorData frame size");
 -        byte[] bytes = new byte[fields.length];
 -        for (int i = 0; i < fields.length; i++) {
 -            String field = fields[i];
--            if (field.length() != 2) throw new IOException("Invalid SensorData byte");
+-            if (field.length() != 2) throw new ProtocolException("Invalid SensorData byte");
 +        if (hex.length() > 96) throw new V1Session.RejectedFrameException("Oversized SensorData reply", null);
 +        java.util.StringTokenizer fields = new java.util.StringTokenizer(hex, ", \t\r\n");
 +        int count = fields.countTokens();
@@ -72,7 +143,7 @@
 +            if (field.length() != 2) throw new V1Session.RejectedFrameException("Invalid SensorData byte", null);
              int hi = Character.digit(field.charAt(0), 16);
              int lo = Character.digit(field.charAt(1), 16);
--            if (hi < 0 || lo < 0) throw new IOException("Invalid SensorData hex");
+-            if (hi < 0 || lo < 0) throw new ProtocolException("Invalid SensorData hex");
 +            if (hi < 0 || lo < 0) throw new V1Session.RejectedFrameException("Invalid SensorData hex", null);
              bytes[i] = (byte) (hi * 16 + lo);
          }

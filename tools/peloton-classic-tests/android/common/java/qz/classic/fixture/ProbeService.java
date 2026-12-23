@@ -10,7 +10,7 @@ public final class ProbeService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile Bundle sample;
     private volatile int updates, disconnects;
-    private boolean running, bound;
+    private boolean running, bound, packageScoped;
     private volatile String selected = "";
     private IAfferFree api;
     private final IMetricsListener listener = new IMetricsListener.Stub() {
@@ -38,14 +38,18 @@ public final class ProbeService extends Service {
             String key = target == null ? "" : target.getComponent().flattenToString();
             if (!key.equals(selected)) {
                 release(); selected = key;
-                if (target != null) bound = bindService(target, connection, BIND_AUTO_CREATE);
+                if (target != null) {
+                    Intent binding = packageScoped && AfferFreeProviders.QZ_PACKAGE.equals(target.getPackage())
+                        ? AfferFree.intent().setPackage(AfferFreeProviders.QZ_PACKAGE) : target;
+                    bound = bindService(binding, connection, BIND_AUTO_CREATE);
+                }
             }
             main.postDelayed(this, 100);
         }
     };
     private final IProbe.Stub control = new IProbe.Stub() {
         public Bundle command(int operation) {
-            if (operation == 1) main.post(() -> { if (!running) { running = true; discover.run(); } });
+            if (operation == 1 || operation == 3) main.post(() -> { packageScoped = operation == 3; if (!running) { running = true; discover.run(); } });
             if (operation == 2) main.post(() -> { running = false; main.removeCallbacks(discover); release(); });
             Bundle result = sample == null ? new Bundle() : new Bundle(sample);
             result.putInt("pid", Process.myPid()); result.putInt("uid", Process.myUid());

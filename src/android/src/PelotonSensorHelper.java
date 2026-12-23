@@ -48,7 +48,7 @@ public final class PelotonSensorHelper {
 
     public static synchronized void setContext(Context value) { context = value.getApplicationContext(); }
     public static synchronized void initialize() {
-        if (instance == null && context != null) instance = new PelotonSensorHelper(context);
+        if (android.os.Build.VERSION.SDK_INT >= 24 && instance == null && context != null) instance = new PelotonSensorHelper(context);
     }
     public static synchronized void startSensorUpdates() {
         initialize();
@@ -67,6 +67,7 @@ public final class PelotonSensorHelper {
     public static synchronized SharedReader acquireSharedReader(Context app) {
         if (context == null) setContext(app);
         initialize();
+        if (instance == null) throw new UnsupportedOperationException("Classic sensor reader requires Android 7 or later");
         instance.sharedClients++;
         instance.startWorker();
         return new SharedReader(instance);
@@ -209,8 +210,8 @@ public final class PelotonSensorHelper {
         Connection next = new Connection(kind, generation);
         connection = next;
         try {
-            next.bound = app.bindService(intent, next, Context.BIND_AUTO_CREATE);
-            if (!next.bound) throw new IllegalStateException("Service binding rejected");
+            next.bound = true; // Android requires unbind even if the attempt returns false.
+            if (!app.bindService(intent, next, Context.BIND_AUTO_CREATE)) throw new IllegalStateException("Service binding rejected");
             IBinder binder = next.ready.get(3, TimeUnit.SECONDS);
             if (!running) throw new InterruptedException();
             if (kind == Kind.EXTERNAL) {

@@ -111,3 +111,30 @@ cleanup. Private worker instances share a serial executor, so a replacement wait
 for the destroyed worker to release its raw binding. Discovery trusts the enabled
 state selected by `resolveService(0)`, including explicit component overrides,
 rather than treating `ServiceInfo.enabled`'s manifest default as the effective state.
+
+## Review follow-up, December 23
+
+The imported client now tracks AfferFree 66b0abb. MetricsService frames for Original
+Bike are accepted on an existing subscription and use upstream source-specific
+freshness (2500 ms) at intake and on cached reads. QZ adds no MetricsService reader.
+
+Global provider cleanup belongs to onDestroy, not an individual onUnbind intent
+group. Failed bind attempts also require release. Android API21–23 skips embedded
+reader startup because its async implementation requires API24; QZ's overall
+minimum Android version is unchanged.
+
+Held metrics are not new statistical samples. Snapshot identity includes the
+original time and sequence; distance/energy integration consumes the metric
+values after QZ's gain, offset and watt cap have been applied.
+
+A real Qt Quit terminates the host process. Clients must handle Binder death,
+repeat discovery and subscribe again; this is different from releasing QZ's lease
+while the process lives. Actual Qt activity/process exit and client reconnection
+verification remains an acceptance task, not covered by helper.shutdown alone.
+
+Automatic upstream proposals dispatch only reader and unsigned Android validation
+with read-only permissions and no application/signing secrets. Signed delivery is
+a separate maintainer-reviewed step. The V1Session patch conflict at the upstream
+update was manually reviewed: QZ retains its restricted read-round-only adapter
+and rejected-frame distinction; full vendor patches were rerecorded and the
+importer update round-trip and MIT checks passed against the new revision.

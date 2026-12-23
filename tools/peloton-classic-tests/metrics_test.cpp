@@ -3,8 +3,10 @@
 #include <iostream>
 int main() {
     PelotonClassicMetrics m;
-    double s[] = {210, 90, 31, 15, 0};
+    double s[] = {210, 90, 31, 15, 0, 0};
     m.update(s, 0);
+    assert(!m.isNew(s));
+    s[5] = 1; assert(m.isNew(s)); m.update(s, 0); assert(!m.isNew(s));
     unsigned turns = 0;
     for (int tick = 200; tick <= 900000; tick += 200) {
         s[4] = tick;
@@ -20,7 +22,7 @@ int main() {
     }
     assert(heldTurns == 3 && distance > 0);
     // Real zero is a reading and takes effect immediately, even during the hold window.
-    double zero[] = {0, 0, 31, 0, 902000};
+    double zero[] = {0, 0, 31, 0, 902000, 1};
     m.update(zero, 902000); assert(m.active() && m.watts == 0 && m.cadence == 0);
     m.update(nullptr, 902200); assert(m.crankDelta == 0 && m.distanceKm == 0);
     s[4] = 903000; m.update(s, 903000);

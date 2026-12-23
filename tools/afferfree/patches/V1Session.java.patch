@@ -1,9 +1,10 @@
 --- a/src/android/src/org/afferfree/protocol/V1Session.java
 +++ b/src/android/src/org/afferfree/protocol/V1Session.java
-@@ -1,21 +1,20 @@
+@@ -1,22 +1,20 @@
  package org.afferfree.protocol;
  
  import java.io.IOException;
+-import java.net.ProtocolException;
 -import java.net.SocketTimeoutException;
 -import java.util.Arrays;
 -import java.util.concurrent.TimeUnit;
@@ -29,11 +30,14 @@
      }
  
      public static V1Status readRound(Reader reader) throws IOException {
-@@ -29,64 +28,8 @@
+@@ -30,67 +28,8 @@
              V1.Query.ADC.decode(adc);
              return V1.sample(rpm, power, adc, reader.query(V1.Query.RESISTANCE));
          } catch (IllegalArgumentException e) {
--            throw new IOException(e.getMessage(), e);
+-            // A rejected frame does not imply the SensorData service disconnected.
+-            ProtocolException invalid = new ProtocolException(e.getMessage());
+-            invalid.initCause(e);
+-            throw invalid;
 +            throw new RejectedFrameException(e.getMessage(), e);
          }
      }

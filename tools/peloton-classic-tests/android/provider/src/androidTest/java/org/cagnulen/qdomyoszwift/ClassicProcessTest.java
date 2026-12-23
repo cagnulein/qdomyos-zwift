@@ -89,7 +89,7 @@ public class ClassicProcessTest {
     private void launch(boolean qzFirst) throws Exception {
         int initialStarts = sensor.command(0).getInt("starts");
         if (qzFirst) { PelotonSensorHelper.startSensorUpdates(); waitFor(PelotonSensorHelper::isConnected); }
-        a.command(1); waitFor(() -> reading(a)); b.command(1); waitFor(() -> reading(b));
+        a.command(1); waitFor(() -> reading(a)); b.command(3); waitFor(() -> reading(b));
         if (!qzFirst) { PelotonSensorHelper.startSensorUpdates(); waitFor(PelotonSensorHelper::isConnected); }
         assertEquals(initialStarts + 1, sensor.command(0).getInt("starts"));
         assertEquals(1, sensor.command(0).getInt("sessions"));
@@ -97,11 +97,12 @@ public class ClassicProcessTest {
         PelotonSensorHelper.shutdown();
         final int before = b.command(0).getInt("updates");
         waitFor(() -> b.command(0).getInt("updates") > before + 2);
-        a.command(2);
-        final int remainingBefore = b.command(0).getInt("updates");
-        waitFor(() -> b.command(0).getInt("updates") > remainingBefore + 2);
+        IProbe leaving = qzFirst ? a : b, remaining = qzFirst ? b : a;
+        leaving.command(2);
+        final int remainingBefore = remaining.command(0).getInt("updates");
+        waitFor(() -> remaining.command(0).getInt("updates") > remainingBefore + 2);
         assertEquals(initialStarts + 1, sensor.command(0).getInt("starts"));
-        b.command(2); waitFor(() -> sensor.command(0).getInt("sessions") == 0);
+        remaining.command(2); waitFor(() -> sensor.command(0).getInt("sessions") == 0);
     }
     @Test public void qzFirstAndTwoExternalProcessesKeepOneRealReaderUntilLastClientLeaves() throws Exception { launch(true); }
     @Test public void externalProcessesFirstCanStartReaderWithoutQzAndSurviveUiShutdown() throws Exception { launch(false); }

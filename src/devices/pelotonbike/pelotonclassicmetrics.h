@@ -13,6 +13,9 @@ class PelotonClassicMetrics {
     double distanceKm = 0, calorieFactor = 0;
     unsigned crankDelta = 0;
     uint16_t crankEventTime = 0;
+    bool isNew(const double *sample) const {
+        return sample && (sample[4] != received || sample[5] != sequence);
+    }
     bool active() const { return valid; }
 
     void update(const double *sample, int64_t now) {
@@ -25,6 +28,7 @@ class PelotonClassicMetrics {
         if (incoming) {
             watts = sample[0]; cadence = sample[1]; resistance = sample[2]; speedKmh = sample[3] * 1.609344;
             received = static_cast<int64_t>(sample[4]);
+            sequence = sample[5];
             valid = true;
             integrate(boundary, now);
         }
@@ -39,6 +43,7 @@ class PelotonClassicMetrics {
 
   private:
     int64_t lastTick = -1, received = -1;
+    double sequence = -1;
     bool valid = false;
     double fractionalCranks = 0;
 

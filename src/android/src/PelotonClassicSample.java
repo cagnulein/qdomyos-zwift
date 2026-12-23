@@ -37,13 +37,13 @@ public final class PelotonClassicSample {
                 || !data.containsKey(AfferFree.WATTS) || !data.containsKey(AfferFree.RPM)
                 || !data.containsKey(AfferFree.RESISTANCE) || !AfferFree.isFresh(data)) return null;
         String source = data.getString(AfferFree.SOURCE);
-        if (!AfferFree.SENSOR_DATA.equals(source) && !AfferFree.USB.equals(source)
+        if (!AfferFree.METRICS_SERVICE.equals(source) && !AfferFree.SENSOR_DATA.equals(source) && !AfferFree.USB.equals(source)
                 && !"grupetto_native".equals(source) && !"qz_native".equals(source)) return null;
         if (!(data.get(AfferFree.WATTS) instanceof Double) || !(data.get(AfferFree.RPM) instanceof Integer)
                 || !(data.get(AfferFree.RESISTANCE) instanceof Integer)) return null;
         PelotonClassicSample result = new PelotonClassicSample(data.getDouble(AfferFree.WATTS), data.getInt(AfferFree.RPM),
                 data.getInt(AfferFree.RESISTANCE), data.getLong(AfferFree.RECEIVED_MS),
-                AfferFree.SENSOR_DATA.equals(data.getString(AfferFree.SOURCE)) ? 1000 : 500);
+                AfferFree.maxAgeMs(source));
         result.telemetry = new Bundle(data);
         return result;
     }
@@ -73,7 +73,7 @@ public final class PelotonClassicSample {
     /** Caller has already made its single freshness decision for this immutable reading. */
     public double[] snapshot() {
         float[] value = values();
-        return new double[]{value[0], value[1], value[2], value[3], received};
+        return new double[]{value[0], value[1], value[2], value[3], received, telemetry.getLong(AfferFree.SEQUENCE)};
     }
 
     private float[] values() {

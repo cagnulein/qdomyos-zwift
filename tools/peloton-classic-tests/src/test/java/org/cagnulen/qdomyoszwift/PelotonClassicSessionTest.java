@@ -115,8 +115,8 @@ public class PelotonClassicSessionTest {
             ComponentName name = intent.getComponent();
             String target = name.getPackageName().equals(STOCK) ? STOCK : name.getClassName();
             events.add("bind:" + target);
-            if (target.equals(STOCK) && !nativeAvailable) return false;
             bindings.put(client, target);
+            if (target.equals(STOCK) && !nativeAvailable) return false;
             IBinder binder;
             if (target.equals(STOCK)) { stock = new Stock(nativeLive); binder = stock; }
             else if (target.equals(PRIVATE)) binder = new QzClassicSensorService().new Local();

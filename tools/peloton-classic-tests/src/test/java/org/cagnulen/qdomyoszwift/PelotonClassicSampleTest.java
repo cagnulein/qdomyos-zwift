@@ -22,6 +22,16 @@ public class PelotonClassicSampleTest {
         value.putInt(AfferFree.RESISTANCE, 31);
         return value;
     }
+    @Test public void metricsServiceKeepsItsOwnFreshnessAndRealZero() {
+        Bundle value = reading(); value.putString(AfferFree.SOURCE, AfferFree.METRICS_SERVICE);
+        value.putLong(AfferFree.RECEIVED_MS, SystemClock.elapsedRealtime() - 2500);
+        PelotonClassicSample sample = PelotonClassicSample.from(value); assertNotNull(sample); assertTrue(sample.fresh());
+        value.putLong(AfferFree.RECEIVED_MS, SystemClock.elapsedRealtime() - 2501);
+        assertNull(PelotonClassicSample.from(value));
+        value.putLong(AfferFree.RECEIVED_MS, SystemClock.elapsedRealtime());
+        value.putDouble(AfferFree.WATTS, 0); value.putInt(AfferFree.RPM, 0);
+        assertEquals(0, PelotonClassicSample.from(value).metrics()[0], 0);
+    }
     @Test public void allFieldsComeFromOneSnapshotAndZeroIsValid() {
         assertArrayEquals(new float[]{219.5f, 86, 31}, firstThree(PelotonClassicSample.from(reading()).metrics()), 0);
         Bundle zero = reading();

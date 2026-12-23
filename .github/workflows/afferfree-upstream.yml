@@ -68,4 +68,4 @@ jobs:
         run: |
           # GITHUB_TOKEN PR events do not recursively start workflows. Dispatch explicitly.
           gh workflow run peloton-classic-reader-tests.yml --ref "$UPDATE_BRANCH"
-          gh workflow run main.yml --ref "$UPDATE_BRANCH"
+          gh workflow run afferfree-android-validation.yml --ref "$UPDATE_BRANCH"

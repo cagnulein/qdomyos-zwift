@@ -106,6 +106,7 @@ public class PelotonClassicSharedProviderTest {
         second.unsubscribe(remaining);
         assertNotNull(latest()); // Snapshot-only bound clients also keep the session alive.
         service.onUnbind(AfferFree.intent());
+        controller.destroy(); // Android destroys a bind-only service after its final binding.
         waitFor(() -> context.bindings.isEmpty());
     }
     @Test public void staleReadingsAreClearedAndSubscribersGetDisconnect() throws Exception {

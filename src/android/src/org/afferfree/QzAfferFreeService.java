@@ -85,7 +85,7 @@ public final class QzAfferFreeService extends Service {
     }
 
     @Override public synchronized IBinder onBind(Intent intent) {
-        if (closed || !AfferFree.ACTION_EQUIPMENT.equals(intent.getAction())
+        if (android.os.Build.VERSION.SDK_INT < 24 || closed || !AfferFree.ACTION_EQUIPMENT.equals(intent.getAction())
                 || PelotonClassicProviders.find(this) != null) return null;
         hasConsumers = true;
         yielded = false;
@@ -164,7 +164,8 @@ public final class QzAfferFreeService extends Service {
     }
 
     @Override public boolean onUnbind(Intent intent) {
-        close();
+        // One intent group can unbind while another group still has clients.
+        // Android destroys this bind-only service after its final binding leaves.
         return false;
     }
 
