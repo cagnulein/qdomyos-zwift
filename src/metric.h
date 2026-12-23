@@ -121,10 +121,18 @@ class metric {
     double m_lastTotal = 0;        // the last total above zero
     double m_restartedFrom = 0;    // the total before the console started again from zero
     double m_consoleCounter = -1;  // setConsoleCounter()
+    // The total of the console before it fell towards zero in a continued workout, and the counters at that moment,
+    // until the next totals show whether it has started again; 0: nothing to decide
+    double m_droppedFrom = 0;
+    double m_totalAfterDrop = 0; // the first total above zero since, 0: none yet
+    double m_counterBeforeDrop = 0;
+    double m_valueBeforeDrop = 0;
+    double m_lapBeforeDrop = 0;
     // continued before the first total came: State::counter of the interrupted workout decides what it is
     bool m_awaitsTotal = false;
     double m_interruptedCounter = 0;
     void firstTotal(double v);
+    void checkDrop(double v);
     void store(double v, bool applyGainAndOffset, bool includeZeroInStats);
     QList<double> m_last3;
     QList<double> m_last5;

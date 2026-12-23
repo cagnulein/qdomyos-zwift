@@ -428,6 +428,113 @@ TEST(WorkoutSnapshotTest, TheFirstConsoleTotalAfterStartIsAddedWhenReset) {
     EXPECT_NEAR(4250, b.StepCount.value(), 1e-9);
 }
 
+// One packet with zero, or with a wrong small total, from a console that kept its totals: 3.1, 0, 3.2
+TEST(WorkoutSnapshotTest, ASingleWrongTotalIsNotARestart) {
+    TestTreadmill a;
+    consoleRide(a);
+    for (const double wrong : {0.0, 0.003}) {
+        TestTreadmill b;
+        continueAndStart(b, a.workoutState());
+        b.Distance = 3.1;
+        b.KCal = 256;
+        b.StepCount = 4100;
+        b.Distance = wrong;
+        b.KCal = wrong;
+        b.StepCount = wrong;
+        // nothing is lost meanwhile
+        EXPECT_NEAR(3 + wrong, b.odometer(), 1e-9);
+        EXPECT_NEAR(250 + wrong, b.KCal.value(), 1e-9);
+        b.Distance = 3.2;
+        b.KCal = 263;
+        b.StepCount = 4230;
+        EXPECT_NEAR(3.1, b.odometer(), 1e-9) << wrong;
+        EXPECT_NEAR(0.1, b.Distance.valueWithoutResumed(), 1e-9) << wrong;
+        EXPECT_NEAR(257, b.KCal.value(), 1e-9) << wrong;
+        EXPECT_NEAR(4130, b.StepCount.value(), 1e-9) << wrong;
+        // again: zeros in a row, and the same total after them
+        b.Distance = 0;
+        b.Distance = 0;
+        b.Distance = 3.2;
+        EXPECT_NEAR(3.1, b.odometer(), 1e-9) << wrong;
+        b.Distance = 3.5;
+        EXPECT_NEAR(3.4, b.odometer(), 1e-9) << wrong;
+        // a real restart is still seen after that
+        b.Distance = 0;
+        b.Distance = 0.1;
+        b.Distance = 0.2;
+        EXPECT_NEAR(3.6, b.odometer(), 1e-9) << wrong;
+    }
+}
+
+// 3.1, 0, 0.1: the console has started again, and may go past its old total later, also after a gap
+TEST(WorkoutSnapshotTest, ARestartAfterTheFirstTotalIsCounted) {
+    TestTreadmill a;
+    consoleRide(a);
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.Distance = 3.1;
+    b.KCal = 256;
+    b.StepCount = 4100;
+    b.Distance = 0;
+    b.KCal = 0;
+    b.StepCount = 0;
+    EXPECT_NEAR(3, b.odometer(), 1e-9);
+    b.Distance = 0.1;
+    b.KCal = 7;
+    b.StepCount = 130;
+    EXPECT_NEAR(3.1, b.odometer(), 1e-9);
+    EXPECT_NEAR(257, b.KCal.value(), 1e-9);
+    EXPECT_NEAR(4130, b.StepCount.value(), 1e-9);
+    b.Distance = 0.2;
+    EXPECT_NEAR(3.2, b.odometer(), 1e-9);
+    b.Distance = 3.2; // no packets for a while
+    EXPECT_NEAR(6.2, b.odometer(), 1e-9);
+}
+
+// The zero comes while the continued workout still waits for Start, the total after it
+TEST(WorkoutSnapshotTest, ASingleZeroBeforeStartIsNotARestart) {
+    metric::State s;
+    s.value = 3;
+    s.lapValue = 1;
+    s.counter = 3;
+    for (const double next : {3.2, 0.1}) {
+        metric b;
+        b.resume(s, metric::RESUME_COUNTER, 0);
+        for (const double before : {3.1, 0.0}) {
+            b = before;
+            b.holdResumed(s, metric::RESUME_COUNTER);
+            EXPECT_NEAR(3, b.value(), 1e-9);
+        }
+        b = next; // Start
+        EXPECT_NEAR(3.1, b.value(), 1e-9) << next;
+        EXPECT_NEAR(1.1, b.lapValue(), 1e-9) << next;
+    }
+}
+
+// What the driver adds between the packets, and a lap taken between the zero and the next total
+TEST(WorkoutSnapshotTest, ASingleZeroKeepsTheLapAndWhatTheDriverAdded) {
+    metric::State s;
+    s.value = 3;
+    s.lapValue = 1;
+    s.counter = 3;
+    for (const bool lap : {false, true}) {
+        metric b;
+        b.resume(s, metric::RESUME_COUNTER, 0);
+        b = 3.1;
+        b += 0.02;
+        b = 0;
+        if (lap) {
+            b.setLap(true);
+        }
+        b += 0.005;
+        b = 3.11; // below the counter of the driver
+        EXPECT_NEAR(3.01, b.value(), 1e-9);
+        b = 3.22;
+        EXPECT_NEAR(3.12, b.value(), 1e-9);
+        EXPECT_NEAR(lap ? 0.1 : 1.12, b.lapValue(), 1e-9);
+    }
+}
+
 // The console was reset during the interrupted workout: its counter was below the total QZ showed
 TEST(WorkoutSnapshotTest, TheConsoleCounterDecidesNotTheTotalShown) {
     TestTreadmill a;

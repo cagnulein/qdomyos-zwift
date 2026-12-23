@@ -83,6 +83,7 @@ void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats
     if (m_firstTotal == 0 && v > 0 && std::isfinite(v)) {
         firstTotal(v);
     }
+    checkDrop(v);
     if (v > 0 && std::isfinite(v)) {
         if (v < m_lastTotal / 2) {
             m_restartedFrom = m_lastTotal;
@@ -106,6 +107,34 @@ void metric::firstTotal(double v) {
         m_lapOffset += v - m_value;
     }
     m_awaitsTotal = false;
+}
+
+// The console of a continued workout starts its total again from zero, usually at Start: go on from there. Or it was a
+// single wrong packet, and the next total is back where it was: count on from the old one, as if it had not come
+void metric::checkDrop(double v) {
+    if (m_droppedFrom > 0 && v > 0 && std::isfinite(v)) {
+        if (v >= m_droppedFrom) {
+            m_offset = m_counterBeforeDrop;
+            m_resumed = m_valueBeforeDrop;
+            m_lapOffset = m_counterBeforeDrop - m_lapBeforeDrop;
+            m_droppedFrom = 0;
+        } else if (m_totalAfterDrop > 0 && v > m_totalAfterDrop) {
+            m_droppedFrom = 0; // it counts up from there: it has really started again
+        } else {
+            m_totalAfterDrop = v;
+        }
+    }
+    // Half: a total that only wavers around the offset has not started again
+    if (m_interrupted > 0 && m_offset > 0 && v < m_offset / 2) {
+        m_droppedFrom = m_lastTotal;
+        m_totalAfterDrop = v;
+        m_counterBeforeDrop = m_value;
+        m_valueBeforeDrop = m_value - m_offset + m_resumed;
+        m_lapBeforeDrop = m_value - m_lapOffset;
+        m_resumed += m_value - m_offset;
+        m_lapOffset -= m_value;
+        m_offset = 0;
+    }
 }
 
 void metric::store(double v, bool applyGainAndOffset, bool includeZeroInStats) {
@@ -132,14 +161,6 @@ void metric::store(double v, bool applyGainAndOffset, bool includeZeroInStats) {
     // it has to be here, even if the value is the same, due to https://github.com/cagnulein/qdomyos-zwift/issues/1325
     m_lastChanged = now;
     ++m_updateSequence;
-
-    // The console of a continued workout starts its total again from zero, usually at Start: go on from there.
-    // Half: a total that only wavers around the offset has not started again
-    if (m_interrupted > 0 && m_offset > 0 && v < m_offset / 2) {
-        m_resumed += m_value - m_offset;
-        m_lapOffset -= m_value;
-        m_offset = 0;
-    }
 
     m_value = v;
 
@@ -192,6 +213,7 @@ void metric::clear(bool accumulator) {
     m_interrupted = 0;
     m_awaitsTotal = false;
     m_restartedFrom = 0;
+    m_droppedFrom = 0;
     m_max = 0;
     m_totValue = 0;
     m_countValue = 0;
@@ -378,6 +400,7 @@ void metric::setPaused(bool p) { paused = p; }
 void metric::clearLap(bool accumulator) {
     if (accumulator) {
         m_lapOffset = m_value;
+        m_lapBeforeDrop = 0; // a lap taken before the next total shows what the drop was
     }
     m_lapMax = 0;
     m_lapTotValue = 0;
@@ -421,6 +444,7 @@ void metric::resume(const State &s, ResumeKind kind, double baseline) {
             baseline += kept;
         }
         m_awaitsTotal = m_firstTotal == 0;
+        m_droppedFrom = 0;
         m_interruptedCounter = s.counter;
         m_offset = baseline;
         m_interrupted = s.value;
@@ -448,6 +472,9 @@ void metric::holdResumed(const State &s, ResumeKind kind) {
     if (kind == RESUME_COUNTER) {
         m_offset = m_value;
         m_resumed = s.value;
+        // the console may be back at its old total after Start
+        m_valueBeforeDrop = s.value;
+        m_lapBeforeDrop = s.lapValue;
     } else {
         m_value = s.value;
     }
