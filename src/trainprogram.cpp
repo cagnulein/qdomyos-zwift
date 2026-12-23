@@ -968,6 +968,19 @@ void trainprogram::scheduler() {
         return;
     }
     
+    if (heldSince.isValid()) {
+        // the time QZ was closed and the wait for Start are not a part of the step
+        const QDateTime current = QDateTime::currentDateTime();
+        rows[currentStep].started =
+            qMin(rows.at(currentStep).started.addMSecs(heldSince.msecsTo(current)), current);
+        heldSince = QDateTime();
+        lastOdometer = odometerFromTheDevice;
+        qDebug() << "training program: goes on from row" << currentStep << "of" << rows.length() << "ticks" << ticks;
+        if (ticks > 1 || currentStep > 0) { // otherwise the entry point below sends the first row
+            applyCurrentStepSettings();
+        }
+    }
+
     // entry point
     if (ticks == 1 && currentStep == 0) {
         rows[currentStep].started = QDateTime::currentDateTime();
@@ -1748,22 +1761,74 @@ void trainprogram::goToPreviousRow() {
     applyCurrentStepSettings();
 }
 
-int trainprogram::currentLogicalStep() const {
-    int step = 0;
-    for (int i = 0; i <= (int)currentStep && i < rows.count(); i++) {
+int trainprogram::logicalSteps(const QList<trainrow> &rows, int count) {
+    int steps = 0;
+    for (int i = 0; i < count && i < rows.count(); i++) {
         if (rows.at(i).rampElapsed == QTime(0, 0, 0))
-            step++;
+            steps++;
     }
-    return step;
+    return steps;
 }
 
-int trainprogram::totalLogicalSteps() const {
-    int total = 0;
-    for (const auto &r : rows) {
-        if (r.rampElapsed == QTime(0, 0, 0))
-            total++;
+int trainprogram::currentLogicalStep() const { return logicalSteps(rows, currentStep + 1); }
+
+int trainprogram::totalLogicalSteps() const { return logicalSteps(rows, rows.count()); }
+
+trainprogram::State trainprogram::state() {
+    QMutexLocker locker(&this->schedulerMutex);
+    State s;
+    if (!started || currentStep >= rows.length()) {
+        return s;
     }
-    return total;
+    s.rows = rows;
+    s.loadedRows = loadedRows;
+    s.loadedDeviceType = loadedDeviceType;
+    s.isFitWorkout = isFitWorkout;
+    s.description = description;
+    s.tags = tags;
+    s.ticks = ticks;
+    s.offset = offset;
+    s.currentStep = currentStep;
+    s.currentStepDistance = currentStepDistance;
+    const QDateTime stepStarted = rows.at(currentStep).started;
+    if (stepStarted.isValid()) {
+        s.stepElapsed =
+            qMax<qint64>(0, stepStarted.secsTo(heldSince.isValid() ? heldSince : QDateTime::currentDateTime()));
+    }
+    s.powerOffset = trainingProgramPowerOffset;
+    s.resistanceOffset = trainingProgramResistanceOffset;
+    return s;
+}
+
+void trainprogram::resume(const State &state) {
+    QMutexLocker locker(&this->schedulerMutex);
+    if (state.currentStep >= state.rows.length()) {
+        return;
+    }
+    rows = state.rows;
+    loadedRows = state.loadedRows;
+    loadedDeviceType = state.loadedDeviceType;
+    isFitWorkout = state.isFitWorkout;
+    description = state.description;
+    tags = state.tags;
+    ticks = state.ticks;
+    offset = state.offset;
+    currentStep = state.currentStep;
+    currentStepDistance = state.currentStepDistance;
+    trainingProgramPowerOffset = state.powerOffset;
+    trainingProgramResistanceOffset = state.resistanceOffset;
+    currentTimerJitter = 0;
+
+    heldSince = QDateTime::currentDateTime();
+    rows[currentStep].started = heldSince.addSecs(-state.stepElapsed);
+    // the texts of the step the user has seen already
+    shownTextEvents.clear();
+    for (const trainrow::TextEvent &event : rows.at(currentStep).textEvents) {
+        if (event.timeoffset <= static_cast<uint32_t>(state.stepElapsed)) {
+            shownTextEvents.insert(QStringLiteral("%1:%2").arg(currentStep).arg(event.timeoffset));
+        }
+    }
+    started = true;
 }
 
 void trainprogram::onTapeStarted() { started = true; }
@@ -1787,6 +1852,7 @@ void trainprogram::restart() {
     offset = 0;
     currentStep = 0;
     currentTimerJitter = 0;
+    heldSince = QDateTime();
     shownTextEvents.clear();  // Reset shown text events when restarting
     started = true;
 }

@@ -64,6 +64,67 @@ WorkoutSnapshot snapshot() {
     return s;
 }
 
+// every field of a row with a value of its own
+trainrow fullRow() {
+    trainrow r;
+    r.duration = QTime(0, 1, 1);
+    r.started = QDateTime(QDate(2026, 12, 22), QTime(18, 0, 2));
+    r.ended = QDateTime(QDate(2026, 12, 22), QTime(18, 0, 3));
+    r.distance = 4.5;
+    r.speed = 5.5;
+    r.lower_speed = 6.5;
+    r.average_speed = 7.5;
+    r.upper_speed = 8.5;
+    r.fanspeed = 9.5;
+    r.inclination = 10.5;
+    r.lower_inclination = 11.5;
+    r.average_inclination = 12.5;
+    r.upper_inclination = 13.5;
+    r.resistance = 14;
+    r.lower_resistance = 15;
+    r.average_resistance = 16;
+    r.upper_resistance = 17;
+    r.requested_peloton_resistance = 18;
+    r.lower_requested_peloton_resistance = 19;
+    r.average_requested_peloton_resistance = 20;
+    r.upper_requested_peloton_resistance = 21;
+    r.pace_intensity = 22;
+    r.cadence = 23;
+    r.lower_cadence = 24;
+    r.average_cadence = 25;
+    r.upper_cadence = 26;
+    r.forcespeed = true;
+    r.loopTimeHR = 28;
+    r.zoneHR = 29;
+    r.HRmin = 30;
+    r.HRmax = 31;
+    r.pidHrMode = treadmill_pid_hr_mode::Inclination;
+    r.HRabove = 33;
+    r.HRbelow = 34;
+    r.maxSpeed = 35.5;
+    r.minSpeed = 36.5;
+    r.maxInclination = 37.5;
+    r.maxResistance = 38;
+    r.power = 39;
+    r.rampIsFtpFraction = true;
+    r.rampPowerFromOriginal = 41.5;
+    r.rampPowerToOriginal = 42.5;
+    r.mets = 43;
+    r.waitForLap = true;
+    r.rampDuration = QTime(0, 1, 45);
+    r.rampElapsed = QTime(0, 1, 46);
+    r.gpxElapsed = QTime(0, 1, 47);
+    r.latitude = 48.5;
+    r.longitude = 49.5;
+    r.altitude = 50.5;
+    r.azimuth = 51.5;
+    trainrow::TextEvent event;
+    event.timeoffset = 7;
+    event.message = QStringLiteral("Быстрее");
+    r.textEvents = {event};
+    return r;
+}
+
 // a workout that started at the given minute
 WorkoutSnapshot workoutAt(int minute, int lines) {
     WorkoutSnapshot s = snapshot();
@@ -173,10 +234,153 @@ TEST(WorkoutSnapshotTest, EveryFieldSurvivesTheFile) {
     EXPECT_EQ(x.rrIntervals, y.rrIntervals);
 }
 
+TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("workout-current.dat"));
+    WorkoutSnapshot a = snapshot();
+    a.program.rows = {trainrow(), fullRow()};
+    a.program.loadedRows = {fullRow(), trainrow()};
+    a.program.loadedDeviceType = TREADMILL;
+    a.program.isFitWorkout = true;
+    a.program.description = QStringLiteral("Intervals");
+    a.program.tags = QStringLiteral("run");
+    a.program.ticks = 754;
+    a.program.offset = -3;
+    a.program.currentStep = 1;
+    a.program.currentStepDistance = 0.75;
+    a.program.stepElapsed = 42;
+    a.program.powerOffset = 15;
+    a.program.resistanceOffset = -2;
+    a.routeFile = QStringLiteral("/sdcard/маршрут.gpx");
+    ASSERT_TRUE(a.save(file));
+    WorkoutSnapshot b;
+    ASSERT_TRUE(b.load(file));
+
+    ASSERT_EQ(2, b.program.rows.size());
+    ASSERT_EQ(2, b.program.loadedRows.size());
+    EXPECT_EQ(TREADMILL, b.program.loadedDeviceType);
+    EXPECT_TRUE(b.program.isFitWorkout);
+    EXPECT_EQ(a.program.description, b.program.description);
+    EXPECT_EQ(a.program.tags, b.program.tags);
+    EXPECT_EQ(754, b.program.ticks);
+    EXPECT_EQ(-3, b.program.offset);
+    EXPECT_EQ(1, b.program.currentStep);
+    EXPECT_DOUBLE_EQ(0.75, b.program.currentStepDistance);
+    EXPECT_EQ(42, b.program.stepElapsed);
+    EXPECT_EQ(15, b.program.powerOffset);
+    EXPECT_EQ(-2, b.program.resistanceOffset);
+    EXPECT_EQ(a.routeFile, b.routeFile);
+    EXPECT_TRUE(b.program.isRoute());
+    EXPECT_TRUE(std::isnan(b.program.rows.at(0).latitude));
+    EXPECT_FALSE(b.program.rows.at(0).waitForLap);
+
+    const trainrow x = fullRow(), y = b.program.rows.at(1);
+    EXPECT_EQ(x.duration, y.duration);
+    EXPECT_EQ(x.started, y.started);
+    EXPECT_EQ(x.ended, y.ended);
+    EXPECT_EQ(x.distance, y.distance);
+    EXPECT_EQ(x.speed, y.speed);
+    EXPECT_EQ(x.lower_speed, y.lower_speed);
+    EXPECT_EQ(x.average_speed, y.average_speed);
+    EXPECT_EQ(x.upper_speed, y.upper_speed);
+    EXPECT_EQ(x.fanspeed, y.fanspeed);
+    EXPECT_EQ(x.inclination, y.inclination);
+    EXPECT_EQ(x.lower_inclination, y.lower_inclination);
+    EXPECT_EQ(x.average_inclination, y.average_inclination);
+    EXPECT_EQ(x.upper_inclination, y.upper_inclination);
+    EXPECT_EQ(x.resistance, y.resistance);
+    EXPECT_EQ(x.lower_resistance, y.lower_resistance);
+    EXPECT_EQ(x.average_resistance, y.average_resistance);
+    EXPECT_EQ(x.upper_resistance, y.upper_resistance);
+    EXPECT_EQ(x.requested_peloton_resistance, y.requested_peloton_resistance);
+    EXPECT_EQ(x.lower_requested_peloton_resistance, y.lower_requested_peloton_resistance);
+    EXPECT_EQ(x.average_requested_peloton_resistance, y.average_requested_peloton_resistance);
+    EXPECT_EQ(x.upper_requested_peloton_resistance, y.upper_requested_peloton_resistance);
+    EXPECT_EQ(x.pace_intensity, y.pace_intensity);
+    EXPECT_EQ(x.cadence, y.cadence);
+    EXPECT_EQ(x.lower_cadence, y.lower_cadence);
+    EXPECT_EQ(x.average_cadence, y.average_cadence);
+    EXPECT_EQ(x.upper_cadence, y.upper_cadence);
+    EXPECT_EQ(x.forcespeed, y.forcespeed);
+    EXPECT_EQ(x.loopTimeHR, y.loopTimeHR);
+    EXPECT_EQ(x.zoneHR, y.zoneHR);
+    EXPECT_EQ(x.HRmin, y.HRmin);
+    EXPECT_EQ(x.HRmax, y.HRmax);
+    EXPECT_EQ(x.pidHrMode, y.pidHrMode);
+    EXPECT_EQ(x.HRabove, y.HRabove);
+    EXPECT_EQ(x.HRbelow, y.HRbelow);
+    EXPECT_EQ(x.maxSpeed, y.maxSpeed);
+    EXPECT_EQ(x.minSpeed, y.minSpeed);
+    EXPECT_EQ(x.maxInclination, y.maxInclination);
+    EXPECT_EQ(x.maxResistance, y.maxResistance);
+    EXPECT_EQ(x.power, y.power);
+    EXPECT_EQ(x.rampIsFtpFraction, y.rampIsFtpFraction);
+    EXPECT_EQ(x.rampPowerFromOriginal, y.rampPowerFromOriginal);
+    EXPECT_EQ(x.rampPowerToOriginal, y.rampPowerToOriginal);
+    EXPECT_EQ(x.mets, y.mets);
+    EXPECT_EQ(x.waitForLap, y.waitForLap);
+    EXPECT_EQ(x.rampDuration, y.rampDuration);
+    EXPECT_EQ(x.rampElapsed, y.rampElapsed);
+    EXPECT_EQ(x.gpxElapsed, y.gpxElapsed);
+    EXPECT_EQ(x.latitude, y.latitude);
+    EXPECT_EQ(x.longitude, y.longitude);
+    EXPECT_EQ(x.altitude, y.altitude);
+    EXPECT_EQ(x.azimuth, y.azimuth);
+    ASSERT_EQ(1, y.textEvents.size());
+    EXPECT_EQ(x.textEvents.at(0).timeoffset, y.textEvents.at(0).timeoffset);
+    EXPECT_EQ(x.textEvents.at(0).message, y.textEvents.at(0).message);
+    EXPECT_EQ(x.power, b.program.loadedRows.at(0).power);
+}
+
+// The file of the version before the training program: QZ was updated in the middle of a workout
+TEST(WorkoutSnapshotTest, TheFileOfTheVersionBeforeIsRead) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("workout-current.dat"));
+    ASSERT_TRUE(snapshot().save(file)); // no program: an empty byte array, 4 bytes, ends the file
+    QFile f(file);
+    ASSERT_TRUE(f.open(QIODevice::ReadOnly));
+    QByteArray bytes = f.readAll();
+    f.close();
+    ASSERT_EQ(3, bytes.at(7));
+
+    const auto loadsAs = [&](char version, const QByteArray &data) {
+        QByteArray other = data;
+        other[7] = version;
+        QFile out(file);
+        EXPECT_TRUE(out.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        out.write(other);
+        out.close();
+        WorkoutSnapshot s;
+        const bool loaded = s.load(file);
+        EXPECT_EQ(loaded ? 2 : 0, s.session.size());
+        EXPECT_TRUE(s.program.isEmpty());
+        return loaded;
+    };
+    EXPECT_TRUE(loadsAs(2, bytes.left(bytes.size() - 4)));
+    EXPECT_FALSE(loadsAs(1, bytes.left(bytes.size() - 4)));
+    EXPECT_FALSE(loadsAs(4, bytes));
+}
+
+// The workout is worth more than its program
+TEST(WorkoutSnapshotTest, AProgramWithoutItsPlaceIsLeftOut) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("workout-current.dat"));
+    WorkoutSnapshot a = snapshot();
+    a.program.rows = {trainrow()};
+    a.program.currentStep = 1;
+    ASSERT_TRUE(a.save(file));
+    WorkoutSnapshot b;
+    ASSERT_TRUE(b.load(file));
+    EXPECT_EQ(2, b.session.size());
+    EXPECT_TRUE(b.program.isEmpty());
+}
+
 TEST(WorkoutSnapshotTest, FileCutShortAnywhereIsRefused) {
     QTemporaryDir dir;
     const QString file = dir.filePath(QStringLiteral("whole.dat"));
-    ASSERT_TRUE(snapshot().save(file));
+    WorkoutSnapshot withProgram = snapshot();
+    withProgram.program.rows = {trainrow()};
+    ASSERT_TRUE(withProgram.save(file));
     QFile whole(file);
     ASSERT_TRUE(whole.open(QIODevice::ReadOnly));
     const QByteArray bytes = whole.readAll();

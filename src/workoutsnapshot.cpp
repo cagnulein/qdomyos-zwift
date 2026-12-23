@@ -6,8 +6,11 @@
 
 namespace {
 const quint32 SNAPSHOT_MAGIC = 0x515a5753; // "QZWS"
-// Raise it when a field is added: a file of another version is not read
-const quint32 SNAPSHOT_VERSION = 2;
+// Raise it when a field is added
+const quint32 SNAPSHOT_VERSION = 3;
+// The oldest one that is read: a workout cut off by the update of QZ itself can be continued too.
+// 3 added the training program
+const quint32 SNAPSHOT_OLDEST_VERSION = 2;
 
 QDataStream &operator<<(QDataStream &out, const metric::State &s) {
     return out << s.value << s.total << s.count << s.min << s.max << s.lapValue << s.lapTotal << s.lapCount
@@ -52,6 +55,93 @@ void readLine(QDataStream &in, SessionLine &l) {
     l.elapsedTime = elapsed;
     l.totalStrokes = strokes;
 }
+
+void writeRows(QDataStream &out, const QList<trainrow> &rows) {
+    out << quint32(rows.size());
+    for (const trainrow &r : rows) {
+        out << r.duration << r.started << r.ended << r.distance << r.speed << r.lower_speed << r.average_speed
+            << r.upper_speed << r.fanspeed << r.inclination << r.lower_inclination << r.average_inclination
+            << r.upper_inclination << r.resistance << r.lower_resistance << r.average_resistance
+            << r.upper_resistance << r.requested_peloton_resistance << r.lower_requested_peloton_resistance
+            << r.average_requested_peloton_resistance << r.upper_requested_peloton_resistance << r.pace_intensity
+            << r.cadence << r.lower_cadence << r.average_cadence << r.upper_cadence << r.forcespeed << r.loopTimeHR
+            << r.zoneHR << r.HRmin << r.HRmax << qint8(r.pidHrMode) << r.HRabove << r.HRbelow << r.maxSpeed
+            << r.minSpeed << r.maxInclination << r.maxResistance << r.power << r.rampIsFtpFraction
+            << r.rampPowerFromOriginal << r.rampPowerToOriginal << r.mets << r.waitForLap << r.rampDuration
+            << r.rampElapsed << r.gpxElapsed << r.latitude << r.longitude << r.altitude << r.azimuth;
+        out << quint32(r.textEvents.size());
+        for (const trainrow::TextEvent &event : r.textEvents) {
+            out << event.timeoffset << event.message;
+        }
+    }
+}
+
+void readRows(QDataStream &in, QList<trainrow> &rows) {
+    quint32 count = 0;
+    in >> count;
+    for (quint32 i = 0; i < count && in.status() == QDataStream::Ok; i++) {
+        trainrow r;
+        qint8 pidHrMode = 0;
+        in >> r.duration >> r.started >> r.ended >> r.distance >> r.speed >> r.lower_speed >> r.average_speed >>
+            r.upper_speed >> r.fanspeed >> r.inclination >> r.lower_inclination >> r.average_inclination >>
+            r.upper_inclination >> r.resistance >> r.lower_resistance >> r.average_resistance >>
+            r.upper_resistance >> r.requested_peloton_resistance >> r.lower_requested_peloton_resistance >>
+            r.average_requested_peloton_resistance >> r.upper_requested_peloton_resistance >> r.pace_intensity >>
+            r.cadence >> r.lower_cadence >> r.average_cadence >> r.upper_cadence >> r.forcespeed >> r.loopTimeHR >>
+            r.zoneHR >> r.HRmin >> r.HRmax >> pidHrMode >> r.HRabove >> r.HRbelow >> r.maxSpeed >> r.minSpeed >>
+            r.maxInclination >> r.maxResistance >> r.power >> r.rampIsFtpFraction >> r.rampPowerFromOriginal >>
+            r.rampPowerToOriginal >> r.mets >> r.waitForLap >> r.rampDuration >> r.rampElapsed >> r.gpxElapsed >>
+            r.latitude >> r.longitude >> r.altitude >> r.azimuth;
+        r.pidHrMode = static_cast<treadmill_pid_hr_mode>(pidHrMode);
+        quint32 events = 0;
+        in >> events;
+        for (quint32 e = 0; e < events && in.status() == QDataStream::Ok; e++) {
+            trainrow::TextEvent event;
+            in >> event.timeoffset >> event.message;
+            r.textEvents.append(event);
+        }
+        rows.append(r);
+    }
+}
+
+// Compressed: a GPX route is thousands of rows of mostly the same values, and the file is written every minute
+QByteArray packProgram(const WorkoutSnapshot &s) {
+    if (s.program.isEmpty()) {
+        return QByteArray();
+    }
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+    out.setVersion(QDataStream::Qt_5_12);
+    const trainprogram::State &p = s.program;
+    writeRows(out, p.rows);
+    writeRows(out, p.loadedRows);
+    out << qint32(p.loadedDeviceType) << p.isFitWorkout << p.description << p.tags << p.ticks << p.offset
+        << p.currentStep << p.currentStepDistance << p.stepElapsed << p.powerOffset << p.resistanceOffset
+        << s.routeFile;
+    return qCompress(bytes, 1);
+}
+
+void unpackProgram(const QByteArray &packed, WorkoutSnapshot &s) {
+    if (packed.isEmpty()) {
+        return;
+    }
+    QDataStream in(qUncompress(packed));
+    in.setVersion(QDataStream::Qt_5_12);
+    trainprogram::State p;
+    qint32 type = 0;
+    QString routeFile;
+    readRows(in, p.rows);
+    readRows(in, p.loadedRows);
+    in >> type >> p.isFitWorkout >> p.description >> p.tags >> p.ticks >> p.offset >> p.currentStep >>
+        p.currentStepDistance >> p.stepElapsed >> p.powerOffset >> p.resistanceOffset >> routeFile;
+    p.loadedDeviceType = static_cast<BLUETOOTH_TYPE>(type);
+    if (in.status() != QDataStream::Ok || p.currentStep >= p.rows.size()) {
+        qDebug() << "workout snapshot: the training program is damaged, the workout goes on without it";
+        return;
+    }
+    s.program = p;
+    s.routeFile = routeFile;
+}
 } // namespace
 
 bool WorkoutSnapshot::save(const QString &filename) const {
@@ -72,6 +162,7 @@ bool WorkoutSnapshot::save(const QString &filename) const {
     for (const SessionLine &line : session) {
         writeLine(out, line);
     }
+    out << packProgram(*this);
     if (out.status() != QDataStream::Ok || !file.commit()) {
         qDebug() << "workout snapshot: not written" << filename << file.errorString();
         return false;
@@ -88,7 +179,7 @@ bool WorkoutSnapshot::load(const QString &filename) {
     in.setVersion(QDataStream::Qt_5_12);
     quint32 magic = 0, version = 0;
     in >> magic >> version;
-    if (magic != SNAPSHOT_MAGIC || version != SNAPSHOT_VERSION) {
+    if (magic != SNAPSHOT_MAGIC || version < SNAPSHOT_OLDEST_VERSION || version > SNAPSHOT_VERSION) {
         qDebug() << "workout snapshot: unknown format" << filename << magic << version;
         return false;
     }
@@ -112,6 +203,11 @@ bool WorkoutSnapshot::load(const QString &filename) {
         SessionLine line;
         readLine(in, line);
         s.session.append(line);
+    }
+    if (version >= 3) {
+        QByteArray packed;
+        in >> packed;
+        unpackProgram(packed, s);
     }
     if (in.status() != QDataStream::Ok || !s.savedAt.isValid() || s.session.isEmpty()) {
         qDebug() << "workout snapshot: damaged" << filename;

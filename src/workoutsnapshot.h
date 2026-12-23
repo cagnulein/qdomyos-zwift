@@ -4,6 +4,7 @@
 #include "bluetoothdevicetype.h"
 #include "metric.h"
 #include "sessionline.h"
+#include "trainprogram.h"
 #include <QDateTime>
 #include <QList>
 #include <QMap>
@@ -11,7 +12,8 @@
 #include <QString>
 #include <functional>
 
-// A workout as it is under way: the lines recorded so far and the totals and averages of the equipment.
+// A workout as it is under way: the lines recorded so far, the totals and averages of the equipment, and the training
+// program with the place in it. The program itself is kept, not its file: a Peloton class or a Zwift workout has none.
 // homeform writes it every minute, so a workout cut off by a crash, or by Android closing QZ, can be continued
 // at the next start. The FIT backup can't do that: reading a FIT file back loses laps, targets, inclination...
 class WorkoutSnapshot {
@@ -29,6 +31,8 @@ class WorkoutSnapshot {
     QString pelotonUrl;
     QMap<QString, metric::State> metrics;
     QList<SessionLine> session;
+    trainprogram::State program; // empty when there was none
+    QString routeFile;           // the GPX file of the program, for the route on the map
 
     bool isEmpty() const { return session.isEmpty(); }
 
