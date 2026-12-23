@@ -5186,8 +5186,11 @@ void homeform::updateFloatingMetrics() {
     QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
-            metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty()) {
+            // The window has no second line, and without it the value of Next Rows does not say what it is
+            const QString value = tile == nextRows ? nextStepText : tile->value();
+            metrics.append(iosFloatingMetrics::Metric{tile->name(), value, tile->valueFontColor()});
+        }
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
 #endif
