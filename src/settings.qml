@@ -3137,6 +3137,50 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
             property bool proform_rower_sport_rl_pfrw48120: false
+            // Additional treadmill speed presets (append-only to preserve persisted settings order)
+            property bool tile_preset_speed_6_enabled: false
+            property int tile_preset_speed_6_order: 80
+            property real tile_preset_speed_6_value: 13.0
+            property string tile_preset_speed_6_label: "13 km/h"
+            property string tile_preset_speed_6_color: "grey"
+            property bool tile_preset_speed_7_enabled: false
+            property int tile_preset_speed_7_order: 81
+            property real tile_preset_speed_7_value: 14.0
+            property string tile_preset_speed_7_label: "14 km/h"
+            property string tile_preset_speed_7_color: "grey"
+            property bool tile_preset_speed_8_enabled: false
+            property int tile_preset_speed_8_order: 82
+            property real tile_preset_speed_8_value: 15.0
+            property string tile_preset_speed_8_label: "15 km/h"
+            property string tile_preset_speed_8_color: "grey"
+            property bool tile_preset_speed_9_enabled: false
+            property int tile_preset_speed_9_order: 83
+            property real tile_preset_speed_9_value: 16.0
+            property string tile_preset_speed_9_label: "16 km/h"
+            property string tile_preset_speed_9_color: "grey"
+            property bool tile_preset_speed_10_enabled: false
+            property int tile_preset_speed_10_order: 84
+            property real tile_preset_speed_10_value: 17.0
+            property string tile_preset_speed_10_label: "17 km/h"
+            property string tile_preset_speed_10_color: "grey"
+            property string shortcut_preset_speed_6: ""
+            property string shortcut_preset_speed_7: ""
+            property string shortcut_preset_speed_8: ""
+            property string shortcut_preset_speed_9: ""
+            property string shortcut_preset_speed_10: ""
+            property bool nordictrack_vx450: false
+            property bool nordictrack_tseries8_treadmill: false
+            property bool bike_calories_model: false
+            property bool external_erg_bias_compensation: false
+            property bool ios_native_workout_session: false
+            property bool tile_black_screen_enabled: false
+            property int tile_black_screen_order: 85
+            property string speed_sensor_name: "Disabled"
+            property bool speed_sensor_as_bike: false
+
+            property bool dkn_h2o_ar_tc174: false
+            property double gears_max: 999.0
+            property double gears_min: -999.0
             property bool nordictrackadbbike_gear_resistance_mode: false
             property int nordictrackadbbike_gear_debounce_ms: 100
             property bool grupetto_disclaimer_shown: false
@@ -4771,6 +4815,36 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    IndicatorOnlySwitch {
+                        id: switchBikeCaloriesModelDelegate
+                        text: qsTr("Bike Calories from Cycling Model")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.bike_calories_model
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.bike_calories_model = checked
+                        Accessible.onPressAction: { toggle(); settings.bike_calories_model = checked }
+                    }
+
+                    Label {
+                        text: qsTr("Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     Label {
                         id: labelHeartRateBelt
                         text: qsTr("Heart Belt Name:")
@@ -4799,7 +4873,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: heartBeltNameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.heart_rate_belt_name = stripRssi(heartBeltNameTextField.value); heartBeltNameTextField.showSaved(); rootItem.reconnectHeartRateBelt(settings.heart_rate_belt_name); if (settings.heart_rate_belt_name === "Disabled") window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.heart_rate_belt_name = stripRssi(heartBeltNameTextField.value); heartBeltNameTextField.showSaved(); rootItem.reconnectHeartRateBelt(settings.heart_rate_belt_name); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -5949,6 +6023,35 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    IndicatorOnlySwitch {
+                        id: externalErgBiasCompensationDelegate
+                        text: qsTr("External Power Meter ERG Bias Compensation")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.external_erg_bias_compensation
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.external_erg_bias_compensation = checked
+                    }
+
+                    Label {
+                        text: qsTr("For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     RowLayout {
                         spacing: 10
                         Label {
@@ -6240,6 +6343,85 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Applies an offset to the gears. Default is 0.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Max:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMaxTextField
+                            Accessible.name: qsTr("Gears Max:") + " " + text
+                            minimum: 0
+                            savedText: settings.gears_max
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_max = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMaxTextField.valid && gearsMaxTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_max = gearsMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Maximum gear value allowed. Default is 999.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Min:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMinTextField
+                            Accessible.name: qsTr("Gears Min:") + " " + text
+                            signed: true
+                            maximum: settings.gears_max
+                            savedText: settings.gears_min
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_min = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMinTextField.valid && gearsMinTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_min = gearsMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Minimum gear value allowed. Default is -999.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -7163,7 +7345,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             RowLayout {
                                 id: trixterXDreambikeConnection
@@ -7205,7 +7387,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             SwitchDelegate {
                                 id: trixterXDreamSteering
@@ -7223,7 +7405,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_steering_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             ColumnLayout {
                                 id: trixterXDreamCalibration
@@ -7774,7 +7956,8 @@ import AndroidStatusBar 1.0
                                     "Nordictrack GX 4.5 Pro",
                                     "Proform 325 CSX PFEX439210 INT.0",
                                     "NordicTrack VR21",
-                                    "NordicTrack GX LE"
+                                    "NordicTrack GX LE",
+                                    "NordicTrack VX450"
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -7814,7 +7997,8 @@ import AndroidStatusBar 1.0
                                                     settings.nordictrack_gx_4_5_pro ? 20 :
                                                     settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
                                                     settings.nordictrack_vr21 ? 22 :
-                                                    settings.nordictrack_gx_le ? 23 : 0;
+                                                    settings.nordictrack_gx_le ? 23 :
+                                                    settings.nordictrack_vx450 ? 24 : 0;
 
                                     console.log("bikeModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -7852,6 +8036,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_bike_325_csx_PFEX439210INT_0 = false;
                                     settings.nordictrack_gx_4_5_pro = false;
                                     settings.nordictrack_gx_le = false;
+                                    settings.nordictrack_vx450 = false;
 
                                     // Set corresponding setting for selected model
                                     switch (currentIndex) {
@@ -7878,6 +8063,7 @@ import AndroidStatusBar 1.0
                                         case 21: settings.proform_bike_325_csx_PFEX439210INT_0 = true; break;
                                         case 22: settings.nordictrack_vr21 = true; break;
                                         case 23: settings.nordictrack_gx_le = true; break;
+                                        case 24: settings.nordictrack_vx450 = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
@@ -14441,6 +14627,7 @@ import AndroidStatusBar 1.0
                                     "Proform Sport 6.0",
                                      "ProForm 505 CST PFTL59420 (iFIT 2026)",
                                     qsTr("ProForm/NordicTrack Generic (Experimental)"),
+                                    qsTr("Nordictrack T Series 8"),
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -14528,7 +14715,8 @@ import AndroidStatusBar 1.0
                                                     settings.proform_treadmill_sport_55 ? 68 :
                                                     settings.proform_treadmill_sport_6_0 ? 69 :
                                                      settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 :
-                                                    settings.proform_treadmill_generic ? 71 : 0;
+                                                    settings.proform_treadmill_generic ? 71 :
+                                                    settings.nordictrack_tseries8_treadmill ? 72 : 0;
 
                                     console.log("treadmillModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -14614,6 +14802,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_treadmill_sport_6_0 = false;
                                      settings.proform_treadmill_cst_505_pftl59420_2026 = false;
                                     settings.proform_treadmill_generic = false;
+                                    settings.nordictrack_tseries8_treadmill = false;
 
                                     // Set new setting based on selection
                                     switch (currentIndex) {
@@ -14688,6 +14877,7 @@ import AndroidStatusBar 1.0
                                         case 69: settings.proform_treadmill_sport_6_0 = true; break;
                                          case 70: settings.proform_treadmill_cst_505_pftl59420_2026 = true; break;
                                         case 71: settings.proform_treadmill_generic = true; break;
+                                        case 72: settings.nordictrack_tseries8_treadmill = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
@@ -16314,6 +16504,24 @@ import AndroidStatusBar 1.0
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    IndicatorOnlySwitch {
+                        text: qsTr("DKN H2O AR (TC174, experimental)")
+                        checked: settings.dkn_h2o_ar_tc174
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                    }
+                    Label {
+                        text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -16927,6 +17135,7 @@ import AndroidStatusBar 1.0
                             id: filterDeviceTextField
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.filter_device
+                            recognizedFirst: true
                             Layout.fillHeight: false
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -18091,8 +18300,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_bike = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_treadmill = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -18111,8 +18322,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_treadmill = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_bike = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -18400,6 +18613,104 @@ import AndroidStatusBar 1.0
                     }
 
                     AccordionElement {
+                        id: speedSensorOptionsAccordion
+                        title: qsTr("Speed Sensor Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+
+                            IndicatorOnlySwitch {
+                                id: speedSensorAsBikeDelegate
+                                text: qsTr("Speed Sensor as a Bike")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.speed_sensor_as_bike
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.speed_sensor_as_bike = checked;
+                                    if (checked) {
+                                        settings.cadence_sensor_as_bike = false;
+                                        settings.cadence_sensor_as_treadmill = false;
+                                        settings.power_sensor_as_bike = false;
+                                        settings.power_sensor_as_treadmill = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            Label {
+                                text: qsTr("Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                            Label {
+                                id: labelSpeedSensorName
+                                text: qsTr("Speed Sensor:")
+                                topPadding: window.ui.modern ? 16 : 0
+                                Layout.fillWidth: true
+                                wrapMode: window.labelWrap
+                            }
+                            RowLayout {
+                                spacing: 10
+                                DeviceComboBox {
+                                    id: speedSensorNameTextField
+                                    Accessible.name: labelSpeedSensorName.text + " " + displayText
+                                    labels: ({ "Disabled": qsTr("Disabled") })
+                                    savedText: settings.speed_sensor_name
+                                    Layout.fillHeight: false
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                }
+                                UiButton {
+                                    applyOnSelect: false
+                                    id: okSpeedSensorNameButton
+                                    text: qsTr("OK")
+                                    enabled: speedSensorNameTextField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: {
+                                        settings.speed_sensor_name = stripRssi(speedSensorNameTextField.value);
+                                        speedSensorNameTextField.showSaved();
+                                        window.settings_restart_to_apply = true;
+                                        toast.show(qsTr("Setting saved!"));
+                                    }
+                                }
+                            }
+                            UiButton {
+                                id: refreshSpeedSensorNameButton
+                                wrapsText: true
+                                text: qsTr("Refresh Devices List")
+                                Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: refresh_bluetooth_devices_clicked();
+                            }
+                            Label {
+                                text: qsTr("Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                        }
+                    }
+
+                    AccordionElement {
                         id: powerSensorOptionsAccordion
                         title: qsTr("Power Sensor Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -18420,7 +18731,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_bike
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_bike = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_bike = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {
@@ -18449,7 +18760,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_treadmill
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_treadmill = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_treadmill = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {
@@ -21429,6 +21740,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("iOS only. Keeps QZ running when the screen is off or QZ is in background, so that the Bluetooth connections and the session timers don't freeze. It uses a silent audio track mixed with your music, so nothing you're listening to is interrupted. Enable it if you need to train with the screen locked or with QZ in background. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("Native iOS Workout Session (Experimental)")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ios_native_workout_session
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.ios_native_workout_session = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

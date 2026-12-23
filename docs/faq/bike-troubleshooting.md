@@ -213,6 +213,8 @@ Yes. **Automatic Virtual Shifting** can change QZ's virtual gear when cadence cr
 
 **Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code. In a separate SUPERUN S1 + MyWhoosh case, a rider reported a more realistic relationship between cadence and power after disabling Automatic Virtual Shifting, without installing the separate ERG test patch. This confirms the improvement from the setting change, not the accuracy of the bike's ERG calibration at every cadence.
 
+An Android **Domyos EB 520 B** owner troubleshooting unresponsive resistance reported that physical resistance changed smoothly again after disabling **Enable Automatic Virtual Shifting** under **Bike Options > Automatic Virtual Shifting**. The report confirms the setting change and physical response, but not remote terrain control in MyWhoosh: pairing QZ to MyWhoosh on the same Android phone was not successful in the subsequent test. Do not treat this as proof of a firmware lock or a same-phone bridge fix.
+
 ## QZ reads my Domyos X12 bike's data, but changing Target Resistance does not move the bike. What can I try?
 
 First confirm QZ receives cadence and power and that the bike has **electronically controlled resistance**. Test the **Resistance** tile's + / − controls while pedalling: if **Target Resistance** changes in QZ but the physical resistance stays unchanged, try **QZ Settings > Bike Options > Domyos Options > Ignore FTMS**. Enable it, fully restart QZ, reconnect, and repeat the manual resistance test.
@@ -281,3 +283,27 @@ An iPhone user with a Schwinn IC3.5 confirmed that explicitly selecting the FTMS
 If the power reading works normally after starting the QZ session, check **Settings > Advanced Settings > Instant Power on Pause**. Enable it if you want watts to be calculated while the session is paused as well. The setting is off by default, as documented in the current settings UI.
 
 This does not start workout recording or fix missing power packets from a trainer. If watts also remain zero during an active session, troubleshoot the physical device connection separately.
+
+## My Echelon bike connects, but live metrics and resistance control no longer work. What should I check?
+
+If you manually selected the Echelon under **Settings > Bike Options > FTMS Bike**, set that selector to **Disabled**, press **OK**, and fully restart QZ. Let QZ discover the bike automatically, then verify that the metrics update and the **Resistance** tile changes the physical resistance before reconnecting another training app.
+
+An Echelon rider confirmed that clearing this selection restored both resistance control and live metrics. QZ has a dedicated Echelon driver; forcing the generic FTMS selection is not necessary for this proprietary Bluetooth connection. Do not clear a required FTMS selection on an unrelated trainer.
+
+For an Echelon Connect EX-3 using the proprietary Echelon protocol, QZ can display cadence, resistance, estimated watts, speed and distance. Its Echelon driver calculates speed and distance and estimates power from cadence and resistance; these are not necessarily measurements sent directly by the console. Completed activities can be uploaded to Garmin Connect or Strava. If the bike's firmware requires unlocking before telemetry is available, see the [Echelon direct-unlock guidance above](#can-a-newer-qz-build-unlock-an-echelon-ex-3-or-ex-7s-without-opening-the-echelon-app-on-a-second-device).
+
+## QZ changes virtual gear numbers with Zwift Click, but my Wahoo KICKR does not change effort. What should I check?
+
+If both the on-screen gear buttons and Click change the gear number in QZ but physical effort stays the same, try the alternative Wahoo gear-control mode.
+
+1. Close the other training app and connect the KICKR and Click to QZ.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Pedal steadily with QZ alone, shifting up and down to check whether the physical resistance changes before reconnecting the training app.
+
+A KICKR v5 owner using QZ 2.22.0 and two-piece Zwift Click V2 confirmed that this restored the effort response. In the previous mode, the trainer acknowledged wheel-circumference commands but effort did not change. The alternative uses grade-based control rather than wheel-circumference writes. This is a confirmed workaround for that symptom, not a requirement on all KICKR trainers. See [Wahoo physical gearing configuration](zwift.md).
+
+## My Merach S29 Aura reports cadence and power, but QZ cannot change resistance. What should I try?
+
+In **Settings > Advanced Settings**, enable both **Use Resistance instead of Inclination** and **Resistance Compatibility**. Restart QZ, reconnect the bike and test a few small resistance changes directly from QZ before opening a training app.
+
+The current FTMS bike driver uses the two settings together to encode resistance in tenths of a level instead of the legacy single-byte value. A Merach S29 Aura owner confirmed actual resistance changes using a QZ test build with this configuration. The exact build number and automatic terrain control in Zwift were not confirmed. Use these options for the applicable resistance-command problem, not as defaults for every trainer. See [issue #6404](https://github.com/cagnulein/qdomyos-zwift/issues/6404).

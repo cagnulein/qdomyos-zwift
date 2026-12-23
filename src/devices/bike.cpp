@@ -56,12 +56,97 @@ bool bike::targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool
     return autoResistance && externalControllerActive && !appErgMode;
 }
 
+bool bike::targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive) {
+    // T.Zone +/-: whether the last requested power is the target the tile set. Without its own ERG the
+    // T.Power(W) loop in homeform::update() re-sends it over the app's commands. A bike with its own ERG keeps
+    // the last power it was asked for, as T.Power(W) steps from it there, until the app sends a command: within
+    // 2 s of the app's frame the bike may be following the app's grade instead.
+    return overridePower && (!bikeHasOwnErg || !appActive);
+}
+
+bool bike::trainingProgramRuns(bool programStarted, bool programHasRows) {
+    // Whether a training program with rows is running, so it, not T.Power(W) or T.Zone, drives the bike: the T.Power(W)
+    // loop (homeform::updateTargetPowerOverride) and the T.Zone start (homeform.cpp, targetZoneBasePower). A
+    // program without rows is no program: Start after Pause or Stop marks even the empty one as started
+    // (trainprogram::restart()), and the loop would stay off until QZ is restarted.
+    return programStarted && programHasRows;
+}
+
+int bike::targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                               bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp) {
+    // T.Zone +/-: the watts the step starts from, 0 when there is nothing to start from (the press is ignored).
+    // The last requested power, when it is a real target: the tile holds it and no program runs
+    // (trainingProgramRuns), the program row sets the power, or the app is in ERG and QZ keeps that power
+    // on the bike. Otherwise the power ridden now: in free ride the app may send only a grade, the last requested
+    // power is then 0 or an old value, and the tile would hold that.
+    // Below 10% of FTP (coasting) there is no start: the tile would hold almost no load.
+    const int requested = qRound(lastRequestedPower);
+    // a held target is above 0, as the loop needs (homeform::updateTargetPowerOverride)
+    if ((tileHoldsTarget && !programRuns && requested > 0) || programRowHasPower ||
+        (appSendsPower && requested > 0)) {
+        return requested;
+    }
+    const int ridden = qRound(ridden5s);
+    return ridden >= qMax(1, qRound(ftp * 0.10)) ? ridden : 0;
+}
+
+// The T.Zone tile scale, as homeform::update() shows a target (requestedZone): zone N starts at
+// targetZoneStartPerc[N-1] % of FTP and runs to the next start, 151% and above is a flat Z7.
+// Not powerZoneValueToFtpPercentage(): that one places preset targets inside a zone (Z1.0 is 50% of FTP).
+static const double targetZoneStartPerc[] = {0, 56, 76, 91, 106, 121, 151};
+
+static double targetZonePercOfValue(double zone) {
+    if (zone >= 7) {
+        return targetZoneStartPerc[6];
+    }
+    const int i = qBound(0, int(zone) - 1, 5);
+    return targetZoneStartPerc[i] + (zone - (i + 1)) * (targetZoneStartPerc[i + 1] - targetZoneStartPerc[i]);
+}
+
+double bike::targetZoneTileValue(double watts, double ftp) {
+    // the zone homeform::update() shows on the T.Zone tile for this target, before its one-decimal rounding
+    const double perc = (watts / ftp) * 100.0;
+    if (perc >= targetZoneStartPerc[6]) {
+        return 7;
+    }
+    int i = 5;
+    while (i > 0 && perc < targetZoneStartPerc[i]) {
+        i--;
+    }
+    const double zone =
+        (i + 1) + (perc - targetZoneStartPerc[i]) / (targetZoneStartPerc[i + 1] - targetZoneStartPerc[i]);
+    // as update(): the value stays below the next zone (double precision)
+    return qMin(zone, i + 1.9999);
+}
+
+int bike::targetZoneStepWatts(int base, double ftp, int direction) {
+    // T.Zone +/-: the new target for one press, 0.1 of a zone up (direction 1) or down (-1) from the value the
+    // tile shows for base, so every press moves the shown zone by 0.1 (with whole watts: from an FTP of about
+    // 65 W). The tile shows Z7.0 at any power from 151% of FTP: there a press is 1% of FTP both ways, so "-" from
+    // a sprint does not drop to Z6.9 at once. Not below 1 W, as T.Power(W).
+    const double value = targetZoneTileValue(base, ftp);
+    // the same rounding as the tile text: QString::number(zone, 'f', 1)
+    const double shown = QString::number(value, 'f', 1).toDouble();
+    int watts;
+    if ((direction > 0 && shown >= 7) || (direction < 0 && value >= 7)) {
+        watts = base + direction * qMax(1, qRound(ftp * 0.01));
+    } else {
+        const double zone = qMax(1.0, shown + 0.1 * direction);
+        watts = qRound(ftp * targetZonePercOfValue(zone) / 100.0);
+        // a press always moves the target, even when rounding lands on the same watts
+        watts = direction > 0 ? qMax(watts, base + 1) : qMin(watts, base - 1);
+    }
+    return qMax(1, watts);
+}
+
 bool bike::targetPowerReleaseAvailable() {
     return targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable &&
            m_lastAppCommand != AppCommand::None;
 }
 
 void bike::changeResistanceFromApp(resistance_t resistance) {
+    const bool appErgActive = m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 &&
+                              RequestedPower.value() == m_lastAppPower;
     m_lastAppCommand = AppCommand::Resistance;
     m_lastAppResistance = resistance;
     // with auto resistance off changeResistance() only records the request, as before
@@ -70,10 +155,18 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
                  << resistance;
         return;
     }
+    // A slope-based driver can already have queued power for the new grade.
+    const bool slopePowerActive = m_slopeControlEnabled && m_lastSlopeTargetPower == RequestedPower.value();
+    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive && !slopePowerActive) {
+        // Release the outgoing ERG target before applying the app's new load.
+        RequestedPower = 0;
+        requestPower = -1;
+    }
     changeResistance(resistance);
 }
 
 void bike::rememberAppPower(int32_t power) {
+    m_lastSlopeTargetPower = -1;
     m_lastAppCommand = AppCommand::Power;
     m_lastAppPower = power;
 }
@@ -190,17 +283,55 @@ void bike::changePower(int32_t power) {
 
     requestPower = power; // used by some bikes that have ERG mode builtin
     
+    // With native ERG plus an external power meter, compensate the systematic
+    // difference between the external meter and the trainer's own power reading.
+    // Using external-vs-raw bias avoids chasing rider/transient power directly.
+    // The existing ERG filters limit the correction in each direction and the
+    // settling period prevents averages from the previous interval being used.
+    const bool biasCompensation = settings.value(QZSettings::external_erg_bias_compensation,
+                                                 QZSettings::default_external_erg_bias_compensation).toBool();
     if (power_sensor && ergModeSupported && m_rawWatt.value() > 0 && m_watt.value() > 0) {
-        // Preserve the existing FTMS delta/threshold calculation, now shared with Tacx-style trainers.
-        const int32_t corrected = powerTargetWithExternalSensorDelta(
-            requestPower, requestPower, m_watt.average5s(), qMax(erg_filter_upper, erg_filter_lower));
-        if (corrected != requestPower) {
-            qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s()
-                     << "watt" << m_watt.average5s() << "req" << requestPower;
-            requestPower = corrected;
+        if (!biasCompensation) {
+            // Preserve the original native ERG compensation exactly when disabled.
+            const int32_t corrected = powerTargetWithExternalSensorDelta(
+                requestPower, requestPower, m_watt.average5s(), qMax(erg_filter_upper, erg_filter_lower));
+            if (corrected != requestPower) {
+                qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s()
+                         << "watt" << m_watt.average5s() << "req" << requestPower;
+                requestPower = corrected;
+            }
+        } else {
+            const qint64 targetAgeMs = RequestedPower.valueChanged().msecsTo(QDateTime::currentDateTime());
+            const bool settling = targetAgeMs >= 0 && targetAgeMs < 3000;
+            const double rawPower = m_rawWatt.average5s();
+            const double externalPower = m_watt.average5s();
+
+            if (!settling && rawPower > 0 && externalPower > 0) {
+                const double sensorBias = externalPower - rawPower;
+                const double maxCorrectionUp = qMax(0.0, erg_filter_upper);
+                const double maxCorrectionDown = qMax(0.0, erg_filter_lower);
+                const double correction = qBound(-maxCorrectionDown, -sensorBias, maxCorrectionUp);
+                const double compensatedPower = qMax(0.0, requestPower + correction);
+
+                qDebug() << "external ERG bias compensation"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "bias" << sensorBias
+                         << "correction" << correction
+                         << "final" << compensatedPower;
+
+                requestPower = compensatedPower;
+            } else {
+                qDebug() << "external ERG bias settling"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "targetAgeMs" << targetAgeMs;
+            }
         }
     }
-        
+
     bool force_resistance =
         settings.value(QZSettings::virtualbike_forceresistance, QZSettings::default_virtualbike_forceresistance)
             .toBool();
@@ -406,6 +537,16 @@ void bike::setGears(double gears) {
     if (replayResistanceOnGearChange() && lastRawRequestedResistanceValue != -1) {
         changeResistance(lastRawRequestedResistanceValue);
     }
+}
+
+double bike::maxGears() {
+    QSettings settings;
+    return settings.value(QZSettings::gears_max, QZSettings::default_gears_max).toDouble();
+}
+
+double bike::minGears() {
+    QSettings settings;
+    return settings.value(QZSettings::gears_min, QZSettings::default_gears_min).toDouble();
 }
 
 double bike::currentCrankRevolutions() { return CrankRevs; }

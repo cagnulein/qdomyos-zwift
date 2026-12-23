@@ -4,6 +4,10 @@
 #include "devices/daumbike/daumbike.h"
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
+#include "characteristics/characteristicwriteprocessor0003.h"
+#include "characteristics/characteristicnotifier0002.h"
+#include "characteristics/characteristicnotifier0004.h"
+#include "virtualdevices/virtualbike.h"
 #include <QBluetoothAddress>
 #include <QMetaObject>
 
@@ -233,6 +237,18 @@ TEST(FtmsBikeParserTest, PhysicalResistanceTargetPacketUsesNativeFtmsTenths) {
     EXPECT_EQ(QByteArray::fromHex("044001"),
               ftmsbike::ftmsResistanceTargetPacket(55, 1, 32));
     EXPECT_TRUE(ftmsbike::ftmsResistanceTargetPacket(8, 20, 1).isEmpty());
+}
+
+TEST(FtmsBikeParserTest, DyacoResistancePacketsSendTenthsAsOneByteThenTwo) {
+    const QList<QByteArray> level1 = {QByteArray::fromHex("040a"), QByteArray::fromHex("040a00")};
+    const QList<QByteArray> level25 = {QByteArray::fromHex("04fa"), QByteArray::fromHex("04fa00")};
+    // above 25 the one-byte form is capped instead of wrapping around
+    const QList<QByteArray> level26 = {QByteArray::fromHex("04ff"), QByteArray::fromHex("040401")};
+    const QList<QByteArray> level40 = {QByteArray::fromHex("04ff"), QByteArray::fromHex("049001")};
+    EXPECT_EQ(level1, ftmsbike::dyacoResistancePackets(1));
+    EXPECT_EQ(level25, ftmsbike::dyacoResistancePackets(25));
+    EXPECT_EQ(level26, ftmsbike::dyacoResistancePackets(26));
+    EXPECT_EQ(level40, ftmsbike::dyacoResistancePackets(40));
 }
 
 TEST(FtmsBikeParserTest, PhysicalResistanceCommandEchoTracksTargetInsteadOfBlockingAllShifts) {
@@ -503,6 +519,26 @@ TEST_F(BodytoneSlopePowerTest, NativeErgReplacesSimAndCanReturnToSim) {
     EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
 }
 
+TEST_F(BodytoneSlopePowerTest, KeepsSimPowerWhenItMatchesThePreviousErgTarget) {
+    const char *grade = "110000f4012833";
+    write(grade);
+    const int simPower = device.pendingPower();
+    ASSERT_GT(simPower, 0);
+
+    QByteArray ergFrame = QByteArray::fromHex("050000");
+    ergFrame[1] = static_cast<char>(simPower & 0xff);
+    ergFrame[2] = static_cast<char>((simPower >> 8) & 0xff);
+    write(ergFrame.toHex().constData(), "800501");
+    ASSERT_FALSE(device.slopeActive());
+    ASSERT_EQ(device.pendingPower(), simPower);
+
+    write(grade);
+    EXPECT_TRUE(device.slopeActive());
+    EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    EXPECT_EQ(device.pendingPower(), simPower);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), simPower);
+}
+
 TEST_F(BodytoneSlopePowerTest, StopOrResetDiscardsPendingSimTarget) {
     write("110000f4012833");
     ASSERT_TRUE(device.slopeActive());
@@ -543,4 +579,566 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("Bodytone XS08")));
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("MX-RB 123")));
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("SUITO")));
+}
+
+
+// Replay the decoded control-plane events, not complete logs or device IDs.
+// The production routing decision and frame transformation are shared with
+// update()/ftmsCharacteristicChanged(); Bluetooth hardware is not required.
+class FtmsBikeSimulationReplayTestAccess {
+  public:
+    static QByteArray acceptedSimulation(ftmsbike &bike, const QByteArray &frame) {
+        return bike.simulationFrameWithGears(frame);
+    }
+    static QByteArray pendingReplay(ftmsbike &bike, bool connected = true, bool allowed = true,
+                                    bool nativeGears = false) {
+        return bike.pendingSimulationGearReplay(connected, allowed, nativeGears);
+    }
+    static void processedGear(ftmsbike &bike) { bike.lastGearValue = bike.gears(); }
+    static bool standaloneInclination(ftmsbike &bike, bool connected, bool bodytone,
+                                      bool allowed, double &grade, bool &newRequest) {
+        const auto action = bike.standaloneInclinationForUpdate(connected, bodytone, allowed, grade);
+        newRequest = action == ftmsbike::StandaloneInclinationAction::NewRequest;
+        return action != ftmsbike::StandaloneInclinationAction::None;
+    }
+    static void consumeStandaloneRequest(ftmsbike &bike) { bike.requestInclination = -100; }
+    static void receiveControl(ftmsbike &bike, const QByteArray &command) {
+        bike.ftmsCharacteristicChanged(QLowEnergyCharacteristic(), command);
+    }
+    static void setNativeGearObserved(ftmsbike &bike, bool observed) {
+        bike.R200_nativeGearObserved = observed;
+    }
+    static void setFsIb50(ftmsbike &bike, bool enabled) { bike.FS_IB50 = enabled; }
+
+    static void tick(ftmsbike &bike) { bike.update(); }
+    static void stopTimer(ftmsbike &bike) { bike.refresh->stop(); }
+    static virtualbike *attachVirtualBike(ftmsbike &bike, bool dircon) {
+        auto *manager = dircon ? new DirconManager(&bike, 0, 1.0) : nullptr;
+        auto *v = new virtualbike(&bike, false, false, 0, 1.0, false, manager);
+        // No physical BLE adapter: instantiate only the same app-side processors
+        // normally constructed before advertising.
+        v->notif2AD9 = new CharacteristicNotifier2AD9(&bike, v);
+        v->notif0002 = new CharacteristicNotifier0002(&bike, v);
+        v->notif0004 = new CharacteristicNotifier0004(&bike, v);
+        v->writeP2AD9 = new CharacteristicWriteProcessor2AD9(1.0, 0, &bike, v->notif2AD9, v);
+        v->writeP0003 = new CharacteristicWriteProcessor0003(1.0, 0, &bike, v->notif0002, v->notif0004, v);
+        QObject::connect(v->writeP2AD9, &CharacteristicWriteProcessor2AD9::changeInclination,
+                         v, &virtualbike::changeInclination);
+        QObject::connect(v, &virtualbike::ftmsCharacteristicChanged, &bike, &ftmsbike::ftmsCharacteristicChanged);
+        QObject::connect(v, &virtualbike::changeInclination, &bike, &ftmsbike::changeInclination);
+        bike.setVirtualDevice(v, bluetoothdevice::VIRTUAL_DEVICE_MODE::PRIMARY);
+        return v;
+    }
+    static int receiveBleLoad(virtualbike &v, const QByteArray &protobuf, const QByteArray &expectedRaw) {
+        const QByteArray raw = v.decodeBleZwiftLoad(protobuf);
+        EXPECT_EQ(expectedRaw, raw);
+        if (raw.isEmpty())
+            return -1;
+        QByteArray reply;
+        // Exact FTMS callback shared by the BLE 2AD9 and 0003 handlers.
+        return v.receiveBleFtmsFrame(QLowEnergyCharacteristic(), raw, reply, true);
+    }
+    static void receiveBleGear(virtualbike &v, const QByteArray &protobuf) {
+        // The BLE handler dispatches the same ratio bytes after its 4-byte prefix.
+        v.writeP0003->handleZwiftGear(protobuf.mid(4));
+    }
+    static int receiveDircon(virtualbike &v, const QByteArray &protobuf) {
+        // Use the live manager's processor and signal hookups, not a mock of the
+        // virtual-bike connection flag. Only the socket read is substituted.
+        auto *p = v.dirconManager->findChild<CharacteristicWriteProcessor0003 *>();
+        if (!p)
+            return -1;
+        QByteArray reply;
+        return p->writeProcess(0x0003, protobuf, reply);
+    }
+    static void receiveIos(virtualbike &v, const QByteArray &raw, qint16 slope, bool &erg) {
+        // The Swift bridge already performs the protobuf conversion; reproduce
+        // the actual borrowed-buffer callback and slope/power state from it.
+        v.receiveIosFtmsFrame(raw, erg);
+        if (!erg)
+            v.writeP2AD9->changeSlope(slope, 0, 0);
+        else
+            v.writeP2AD9->changePower(static_cast<quint8>(raw.at(1)) |
+                                      (static_cast<quint8>(raw.at(2)) << 8));
+    }
+    static void disconnectBleOrIos(virtualbike &v) { v.appClientDisconnected(); }
+    static void disconnectDircon(virtualbike &v) { v.dirconManager->clientDisconnected(); }
+};
+
+namespace {
+class SimulationReplayTestBike : public ftmsbike {
+  public:
+    SimulationReplayTestBike() : ftmsbike(false, false, 0, 1.0) {}
+    QList<QByteArray> writes;
+    bool hardwareReady = false;
+    QLowEnergyController::ControllerState trainerControllerState() const override {
+        return QLowEnergyController::DiscoveredState;
+    }
+    bool trainerControlPointAvailable() const override { return hardwareReady; }
+    bool writeCharacteristic(uint8_t *data, uint8_t size, const QString &, bool, bool) override {
+        writes.append(QByteArray(reinterpret_cast<const char *>(data), size));
+        return true;
+    }
+    double pendingInclination() const { return requestInclination; }
+    int pendingPower() const { return requestPower; }
+    resistance_t pendingResistance() const { return requestResistance; }
+};
+
+class FtmsSimulationGearReplayTest : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsSimulationGearReplay")};
+    SimulationReplayTestBike device;
+    using Access = FtmsBikeSimulationReplayTestAccess;
+
+    void SetUp() override {
+        settings.activate();
+        settings.qsettings.clear();
+        Access::stopTimer(device);
+        settings.qsettings.setValue(QZSettings::gears_zwift_ratio, false);
+        settings.qsettings.setValue(QZSettings::gears_custom_table_enabled, false);
+        settings.qsettings.setValue(QZSettings::gears_offset, 0.0);
+        settings.qsettings.setValue(QZSettings::gears_gain, 1.0);
+        settings.qsettings.setValue(QZSettings::zwift_inclination_gain, 1.0);
+        settings.qsettings.setValue(QZSettings::zwift_inclination_offset, 0.0);
+        settings.qsettings.setValue(QZSettings::min_inclination, -999.0);
+        settings.qsettings.setValue(QZSettings::zwift_erg, false);
+        device.setAutoResistance(true);
+        device.setGears(0);
+        Access::processedGear(device);
+    }
+
+    virtualbike *setupTransport(bool dircon = false, bool ratio = false) {
+        settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+        settings.qsettings.setValue(QZSettings::dircon_yes, false);
+        settings.qsettings.setValue(QZSettings::dircon_server_base_port, 46200);
+        settings.qsettings.setValue(QZSettings::zwift_play_emulator, true);
+        settings.qsettings.setValue(QZSettings::rouvy_compatibility, false);
+        settings.qsettings.setValue(QZSettings::virtualbike_forceresistance, false);
+        settings.qsettings.setValue(QZSettings::gears_zwift_ratio, ratio);
+        settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+        settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+        settings.qsettings.setValue(QZSettings::watt_offset, 0.0);
+        settings.qsettings.setValue(QZSettings::bike_power_offset, 0.0);
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                    QStringLiteral("SUITO"), 0);
+        device.hardwareReady = true;
+        device.setGears(ratio ? 8 : 0);
+        Access::processedGear(device); // initial connection baseline, not a replay tick
+        auto *v = Access::attachVirtualBike(device, dircon);
+        EXPECT_FALSE(v->ftmsDeviceConnected());
+        return v;
+    }
+
+    void expectWrite(const char *hex) {
+        ASSERT_EQ(1, device.writes.size());
+        EXPECT_EQ(QByteArray::fromHex(hex), device.writes.constFirst());
+        device.writes.clear();
+    }
+    void tickExpect(const char *hex) {
+        Access::tick(device);
+        expectWrite(hex);
+        Access::tick(device);
+        EXPECT_TRUE(device.writes.isEmpty()) << "An unchanged gear must not replay";
+    }
+
+    QByteArray accept(const char *hex, double grade) {
+        QByteArray result = Access::acceptedSimulation(device, QByteArray::fromHex(hex));
+        // CharacteristicWriteProcessor::changeSlope() emits this after routing
+        // the original FTMS frame. The standalone request remains pending.
+        device.changeInclination(grade, grade);
+        return result;
+    }
+
+    QByteArray shift(double gear, const char *rawHex) {
+        device.setGears(gear);
+        const QByteArray replay = Access::pendingReplay(device);
+        EXPECT_EQ(QByteArray::fromHex(rawHex), replay);
+        if (replay.isEmpty())
+            return {};
+        const QByteArray result = Access::acceptedSimulation(device, replay);
+        Access::processedGear(device);
+        EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+        return result;
+    }
+
+    void control(const char *hex) {
+        Access::receiveControl(device, QByteArray::fromHex(hex));
+    }
+};
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KinomapSuitoChangesGearsBetweenSparseGradeFrames) {
+    // Dec 18 SUITO + Kinomap trace: 0% at 14:49:11, gear 1/2/3 at
+    // +6.7/+16.5/+32.4s; no further SIM packet for ~77s.
+    // The test does not sleep: each call represents a subsequent update tick.
+    settings.qsettings.setValue(QZSettings::zwift_inclination_gain, 0.3);
+    const char *flat = "11000000002122";
+    EXPECT_EQ(QByteArray::fromHex(flat), accept(flat, 0));
+    EXPECT_DOUBLE_EQ(0, device.pendingInclination()); // not the -100 sentinel
+    EXPECT_EQ(QByteArray::fromHex("1100000f002122"), shift(1, flat));
+    EXPECT_EQ(QByteArray::fromHex("1100001e002122"), shift(2, flat));
+    EXPECT_EQ(QByteArray::fromHex("1100002d002122"), shift(3, flat));
+    EXPECT_EQ(QByteArray::fromHex(flat), shift(0, flat));
+
+    // Recorded -1.57% incoming grade, with gear 0 then -2:
+    // the recorded trainer writes were -0.47% and -0.77% only on new grades.
+    const char *downhill = "11000063ff2122";
+    EXPECT_EQ(QByteArray::fromHex("110000d1ff2122"), accept(downhill, -0.471));
+    EXPECT_EQ(QByteArray::fromHex("110000b3ff2122"), shift(-2, downhill));
+    EXPECT_EQ(QByteArray::fromHex("110000e2ff2122"), accept(flat, 0));
+    EXPECT_EQ(QByteArray::fromHex(flat), shift(0, flat));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, HistoricalSuitoFramesKeepTheSameOutputAtEachGear) {
+    // Public issue #4343, Feb 20 (build 1120). The grade -0.03% arrived
+    // at 18:00:26 in gear 1, then gear 2 at 18:00:29. The very same
+    // grade was received again at 18:00:37. Replay must match that output.
+    device.setGears(1);
+    Access::processedGear(device);
+    const char *downhill = "110000fdff2820";
+    EXPECT_EQ(QByteArray::fromHex("1100002f002820"), accept(downhill, -0.03));
+    EXPECT_EQ(QByteArray::fromHex("11000061002820"), shift(2, downhill));
+    EXPECT_EQ(QByteArray::fromHex("11000061002820"), accept(downhill, -0.03));
+
+    // Second session from #4343: fractional gear 0.2 with frequent
+    // grade changes must preserve the recorded bytes and not compound gain.
+    settings.qsettings.setValue(QZSettings::gears_gain, 0.2);
+    device.setGears(0.2);
+    Access::processedGear(device);
+    EXPECT_EQ(QByteArray::fromHex("11000084002821"), accept("1100007a002821", 1.22));
+    EXPECT_EQ(QByteArray::fromHex("1100007e002821"), accept("11000074002821", 1.16));
+    EXPECT_EQ(QByteArray::fromHex("11000076002821"), accept("1100006c002821", 1.08));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, HistoricalZwiftBodytoneFramesAndErgTransition) {
+    // Public issue #4779, Jul 3: Zwift on generic FTMS Bodytone SMB1 V3.
+    // The initial flat SIM was followed by a zero-watt target (0x05).
+    const char *flat = "11000000002833";
+    EXPECT_EQ(QByteArray::fromHex(flat), accept(flat, 0));
+    control("050000");
+    device.setGears(1);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    Access::processedGear(device);
+    device.setGears(0);
+    Access::processedGear(device);
+
+    // These are actual subsequent grade packets from the same trace.
+    EXPECT_EQ(QByteArray::fromHex("11000053002833"), accept("11000053002833", 0.83));
+    EXPECT_EQ(QByteArray::fromHex("11000068002833"), accept("11000068002833", 1.04));
+    EXPECT_EQ(QByteArray::fromHex("110000ffff2833"), accept("110000ffff2833", -0.01));
+    EXPECT_EQ(QByteArray::fromHex("11000031002833"), shift(1, "110000ffff2833"));
+
+    // Synthetic nonzero target and new SIM exercise a complete mode transition.
+    // A cached grade must not replace an ERG target even if the write is filtered.
+    control("05c800");
+    device.setGears(2);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    Access::processedGear(device);
+    EXPECT_EQ(QByteArray::fromHex("11000064002833"), accept(flat, 0));
+    EXPECT_EQ(QByteArray::fromHex("11000096002833"), shift(3, flat));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, OtherModeCommandsAndDisconnectDiscardCachedSimulation) {
+    const char *flat = "11000000002833";
+    const char *commands[] = {"00", "01", "020000", "030000", "0432", "050000", "0801", "1301", "1100"};
+    for (const char *command : commands) {
+        device.setGears(0);
+        Access::processedGear(device);
+        accept(flat, 0);
+        control(command);
+        device.setGears(1);
+        EXPECT_TRUE(Access::pendingReplay(device).isEmpty()) << command;
+    }
+
+    Access::processedGear(device);
+    accept(flat, 0);
+    static_cast<bike *>(&device)->forgetAppCommand();
+    device.setGears(2);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, ExistingNativePhysicalAndErgGuardsArePreserved) {
+    const char *flat = "11000000002833";
+    accept(flat, 0);
+    device.setGears(1);
+    EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+    EXPECT_TRUE(Access::pendingReplay(device, true, false).isEmpty());
+    EXPECT_TRUE(Access::pendingReplay(device, true, true, true).isEmpty()); // native Zwift Hub gear mode
+    device.setAutoResistance(false);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    device.setAutoResistance(true);
+    settings.qsettings.setValue(QZSettings::zwift_erg, true);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    settings.qsettings.setValue(QZSettings::zwift_erg, false);
+    Access::setFsIb50(device, true);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    Access::setFsIb50(device, false);
+    Access::setNativeGearObserved(device, true);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    Access::setNativeGearObserved(device, false);
+    EXPECT_EQ(QByteArray::fromHex(flat), Access::pendingReplay(device));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, CachedFrameOwnsBytesFromIosRawData) {
+    // iOS passes fromRawData() backed by a temporary receive buffer.
+    QByteArray bytes = QByteArray::fromHex("11000000002833");
+    QByteArray borrowed = QByteArray::fromRawData(bytes.constData(), bytes.size());
+    Access::acceptedSimulation(device, borrowed);
+    bytes[3] = static_cast<char>(0x7f);
+    device.setGears(1);
+    EXPECT_EQ(QByteArray::fromHex("11000000002833"), Access::pendingReplay(device));
+}
+
+
+TEST_F(FtmsSimulationGearReplayTest, NativeZwiftProtobufRatioChangesReplayConvertedSimulation) {
+    auto *v = setupTransport(false, true);
+    // Public issue #3674, Sep 7, 15:33:22: captured 0003 with extra fields,
+    // +0.07% (the log also records its exact converted 0x11).
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("042208100e18ec27209003"),
+                                            QByteArray::fromHex("11690107003228")));
+    ASSERT_TRUE(v->ftmsDeviceConnected());
+    const qint64 loadTimestamp = v->whenLastFTMSFrameReceived();
+    EXPECT_DOUBLE_EQ(0.07, device.pendingInclination());
+    expectWrite("11690197013228"); // 7 + 8*50
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+
+    // Ratios 9 and 10 also occur in the public Tacx Flux S trace (#4884).
+    // This particular sequence (including a downshift) combines the captured frames.
+    Access::receiveBleGear(*v, QByteArray::fromHex("042a0410a89101"));
+    ASSERT_DOUBLE_EQ(9, device.gears());
+    tickExpect("116901c9013228");
+    Access::receiveBleGear(*v, QByteArray::fromHex("042a0410b09f01"));
+    ASSERT_DOUBLE_EQ(10, device.gears());
+    tickExpect("116901fb013228");
+    Access::receiveBleGear(*v, QByteArray::fromHex("042a0410a89101"));
+    tickExpect("116901c9013228");
+    EXPECT_EQ(loadTimestamp, v->whenLastFTMSFrameReceived());
+
+    // ERG -> SIM: a gear change in ERG must not resurrect the previous SIM.
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("0418c801"), QByteArray::fromHex("05c800")));
+    expectWrite("05c800");
+    ASSERT_TRUE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    device.gearUp();
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("0422021000"),
+                                            QByteArray::fromHex("11690100003228")));
+    ASSERT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    expectWrite("116901f4013228"); // 0 + 10*50
+    device.gearDown();
+    tickExpect("116901c2013228");
+
+    Access::disconnectBleOrIos(*v);
+    EXPECT_FALSE(v->ftmsDeviceConnected());
+    EXPECT_EQ(0, v->whenLastFTMSFrameReceived());
+    EXPECT_TRUE(Access::pendingReplay(device, true).isEmpty());
+    EXPECT_DOUBLE_EQ(-100, device.pendingInclination());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, CapturedTacxFluxSConsecutiveZwiftRatiosWithoutGrade) {
+    auto *v = setupTransport(false, true);
+    // #4884, Aug 3, 2026: 23:44:18 gear 3, 23:44:19 grade +1.98%;
+    // 10 shifts (4 to 13) through 23:44:23 with NO new 0003 grade.
+    device.setGears(3);
+    Access::processedGear(device);
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("042203108c03"),
+                                            QByteArray::fromHex("116901c6003228")));
+    ASSERT_TRUE(v->ftmsDeviceConnected());
+    expectWrite("1169015c013228");
+    const qint64 loadTimestamp = v->whenLastFTMSFrameReceived();
+    const struct { const char *packet; const char *expected; int gear; } shifts[] = {
+        {"042a0310dc56", "1169018e013228", 4},
+        {"042a03108c60", "116901c0013228", 5},
+        {"042a0310e86b", "116901f2013228", 6},
+        {"042a0310c477", "11690124023228", 7},
+        {"042a0410a08301", "11690156023228", 8},
+        {"042a0410a89101", "11690188023228", 9},
+        {"042a0410b09f01", "116901ba023228", 10},
+        {"042a0410b8ad01", "116901ec023228", 11},
+        {"042a0410c0bb01", "1169011e033228", 12},
+        {"042a0410f3cb01", "11690150033228", 13}
+    };
+    for (const auto &shift : shifts) {
+        SCOPED_TRACE(shift.gear);
+        Access::receiveBleGear(*v, QByteArray::fromHex(shift.packet));
+        ASSERT_DOUBLE_EQ(shift.gear, device.gears());
+        tickExpect(shift.expected);
+    }
+    EXPECT_EQ(loadTimestamp, v->whenLastFTMSFrameReceived());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, DirconProtobufLocalAndRemoteGearsUseConnectedUpdate) {
+    auto *v = setupTransport(true);
+    settings.qsettings.setValue(QZSettings::zwift_inclination_gain, 0.5);
+    settings.qsettings.setValue(QZSettings::zwift_inclination_offset, 0.25);
+    // Public #3674, 15:35:13: -0.49% and exact raw FTMS frame cf ff.
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("0422021061")));
+    ASSERT_TRUE(v->ftmsDeviceConnected());
+    expectWrite("11690101003228"); // trunc(-49*.5)+25
+    device.gearDown();
+    tickExpect("116901e8ff3228");
+    device.gearDown();
+    tickExpect("116901cfff3228");
+    device.gearUp();
+    tickExpect("116901e8ff3228");
+    device.gearUp();
+    tickExpect("11690101003228");
+
+    // Real +0.57% frame (#3674, 15:34:08); relative Zwift ratio 8 -> 9 -> 10
+    // with QZ's local gear setting (not native trainer gears).
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("0422021072")));
+    expectWrite("11690135003228");
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("042a0410a89101")));
+    ASSERT_DOUBLE_EQ(1, device.gears());
+    tickExpect("1169014e003228");
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("042a0410b09f01")));
+    ASSERT_DOUBLE_EQ(2, device.gears());
+    tickExpect("11690167003228");
+    device.gearDown();
+    tickExpect("1169014e003228");
+
+    // #5142, Sep 23 19:55:15: real DIRCON 0003 target of 100 W.
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("041864")));
+    expectWrite("056400");
+    ASSERT_TRUE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    device.gearUp();
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("0422021000")));
+    expectWrite("1169014b003228");
+    device.gearDown();
+    tickExpect("11690132003228");
+    Access::disconnectDircon(*v);
+    EXPECT_FALSE(v->ftmsDeviceConnected());
+    EXPECT_DOUBLE_EQ(-100, device.pendingInclination());
+    EXPECT_TRUE(Access::pendingReplay(device, true).isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, IosBridgeCapturedSimulationAndGearCallbacks) {
+    auto *v = setupTransport();
+    settings.qsettings.setValue(QZSettings::zwift_inclination_gain, 0.5);
+    settings.qsettings.setValue(QZSettings::zwift_inclination_offset, 0.25);
+    bool erg = false;
+    // Exactly the converted bytes logged by bikeProvider() in #3674 for
+    // the native protobuf 0422021061. App-side Swift itself requires iOS.
+    char storage[] = {char(0x11), char(0x69), char(0x01), char(0xcf), char(0xff), char(0x32), char(0x28)};
+    Access::receiveIos(*v, QByteArray::fromRawData(storage, sizeof(storage)), -49, erg);
+    ASSERT_TRUE(v->ftmsDeviceConnected());
+    expectWrite("11690101003228");
+    storage[3] = 0; // the bridge buffer no longer belongs to the cached frame
+    // These are also the callbacks invoked by SwiftDebug.gearUp/gearDown
+    // on receipt of a native Zwift ratio. No new bridge frame arrives.
+    device.gearDown();
+    tickExpect("116901e8ff3228");
+    device.gearDown();
+    tickExpect("116901cfff3228");
+    device.gearUp();
+    tickExpect("116901e8ff3228");
+    device.gearUp();
+    tickExpect("11690101003228");
+
+    Access::receiveIos(*v, QByteArray::fromHex("05c800"), 0, erg);
+    ASSERT_TRUE(erg);
+    expectWrite("05c800");
+    device.gearUp();
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    Access::receiveIos(*v, QByteArray::fromHex("11690100003228"), 0, erg);
+    ASSERT_FALSE(erg);
+    expectWrite("11690132003228");
+    device.gearDown();
+    tickExpect("11690119003228");
+
+    Access::disconnectBleOrIos(*v);
+    EXPECT_FALSE(v->ftmsDeviceConnected());
+    EXPECT_TRUE(Access::pendingReplay(device, true).isEmpty());
+    EXPECT_DOUBLE_EQ(-100, device.pendingInclination());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, NativePhysicalGearTrainerDoesNotReplayProtobufSimulation) {
+    auto *v = setupTransport();
+    Access::setNativeGearObserved(device, true);
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("0422021072"),
+                                            QByteArray::fromHex("11690139003228")));
+    ASSERT_TRUE(v->ftmsDeviceConnected());
+    expectWrite("11690139003228");
+    device.gearUp();
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    // Subsequent app grades are forwarded without software gear correction.
+    ASSERT_EQ(CP_OK, Access::receiveBleLoad(*v, QByteArray::fromHex("0422021061"),
+                                            QByteArray::fromHex("116901cfff3228")));
+    expectWrite("116901cfff3228");
+}
+
+TEST_F(FtmsSimulationGearReplayTest, StandaloneGpxUsesNewAndLastRawInclinationWithoutExternalReplay) {
+    // GPX supplies grade directly via trainprogram::changeInclination.
+    double grade = 0.0;
+    bool newRequest = false;
+    device.changeInclination(4.0, 4.0);
+    ASSERT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    EXPECT_TRUE(newRequest);
+    EXPECT_DOUBLE_EQ(4.0, grade);
+    Access::consumeStandaloneRequest(device); // update() consumes the pending request after writing.
+
+    device.setGears(1);
+    ASSERT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    EXPECT_FALSE(newRequest);
+    // Standalone uses grade + gears (legacy), not the external FTMS 50-step formula.
+    EXPECT_DOUBLE_EQ(5.0, grade);
+    EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+    Access::processedGear(device);
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+
+    // The next GPX slope supersedes the last raw grade.
+    device.changeInclination(-2.0, -2.0);
+    ASSERT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    EXPECT_TRUE(newRequest);
+    EXPECT_DOUBLE_EQ(-1.0, grade);
+    EXPECT_FALSE(Access::standaloneInclination(device, true, false, true, grade, newRequest));
+    EXPECT_FALSE(Access::standaloneInclination(device, false, true, true, grade, newRequest));
+    Access::consumeStandaloneRequest(device);
+    device.setGears(2);
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, false, grade, newRequest));
+    Access::setFsIb50(device, true);
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, TrainingProgramPowerResistanceAndInclinationStayOnTheirLocalPaths) {
+    // Training XML/ZWO uses the same direct device callbacks as homeform's
+    // trainprogram connections, not an incoming 2AD9 SIM command.
+    settings.qsettings.setValue(QZSettings::bike_power_offset, 0);
+    settings.qsettings.setValue(QZSettings::zwift_erg, true);
+    device.changePower(200);
+    EXPECT_EQ(200, device.pendingPower());
+    EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+
+    settings.qsettings.setValue(QZSettings::zwift_erg, false);
+    device.changeResistance(12);
+    EXPECT_EQ(12, device.pendingResistance());
+    EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+
+    device.changeInclination(3.0, 3.0);
+    double grade = 0.0;
+    bool newRequest = false;
+    ASSERT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    EXPECT_TRUE(newRequest);
+    EXPECT_DOUBLE_EQ(3.0, grade);
+    Access::consumeStandaloneRequest(device);
+    device.setGears(1);
+    ASSERT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    EXPECT_FALSE(newRequest);
+    EXPECT_DOUBLE_EQ(4.0, grade);
+    EXPECT_TRUE(Access::pendingReplay(device, false).isEmpty());
+}
+
+TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
+    EXPECT_TRUE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C-7332")));
+    EXPECT_TRUE(ftmsbike::isMerachS29C(QStringLiteral("mrk-s29c-1234")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29A-7332")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S28-7332")));
+    EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C")));
+    EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
+    EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
 }

@@ -13,14 +13,21 @@
 ### If still unclear
 
 - Run a short session, starting and stopping the workout inside QZ. If a supported treadmill driver can integrate speed instead of using the console distance field, compare a short session with only Direct Distance from Treadmill disabled and QZ restarted. Check QZ's local distance before investigating Apple Health, Garmin or Strava.
-- Check QZ history before testing external uploads. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
+- Check QZ history before testing external uploads. If the summary shows a local browser/localhost error, identify whether the error is in the image/summary rendering or the FIT generation. Check the original FIT attachment and whether it opens before requesting a new workout. In a reviewed Android case the user initially reported a FIT-production error but confirmed that the FIT was attached and only image generation had failed. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
 - If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
+- If the activity reached Strava or local history but the workout-report email is missing, record the workout date/time and which artifacts are missing (report, FIT, charts or debug log). Check the recipient mailbox and spam folder for the matching workout subject; where available, support can compare the delivery status for that report before asking for configuration changes. Distinguish a missing send from a delivered message not found by the user. An open-tracking event alone does not establish that the recipient personally read the message.
+- For consecutive workouts, establish whether the user intentionally stopped and restarted the machine or whether the app created a second session unexpectedly. Check the FIT and on-screen summary for **each** session before requesting a repeat. If only the second email is missing, request the debug log spanning the second Stop, and record whether Charts was opened during that session. A log ending at the first Stop cannot diagnose the later email; opening Charts is a reproduction detail, not a proven cause.
+- For a frozen live Odometer tile, compare the final local QZ history and external activity distance for that exact session, then ask whether elapsed time and live speed continued when the tile froze. Preserve the existing distance-source and upload settings when both saved distances are correct; capture a timed debug log and screenshot of the stuck tile before changing them.
 
 ### Why it matters
 
 - Live telemetry is not proof that a workout was recorded and finalized.
 - Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
+- A reviewed case reported a successful Strava upload but a missing report; the delivery service recorded delivery of the matching workout message, which was subsequently forwarded. The missing report was therefore not evidence of failed recording or upload.
+- In a reviewed treadmill report, both intentionally split sessions had separate readable FIT files and on-screen summaries; only the second email was missing. The owner also confirmed that unintended recording after shutdown was no longer occurring. These were separate symptoms; the second session's stop-time log was still missing.
+- A NordicTrack T Series 8 report confirmed a stuck live Odometer during two activities, but the local workout history and Garmin Connect showed the correct saved distance. This narrows the symptom to live distance presentation or its source rather than a demonstrated loss of recorded distance; the cause remained unverified.
+
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
 
@@ -151,6 +158,7 @@
 - In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
 - QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
 - FIT cadence conversion and total-strides are separate export paths. A reviewed follow-up reported correct cadence but doubled activity steps. A subsequent test build containing the walking/running stride conversion was reported to correct the activity step count. Verify the specific build and export fields before proposing another cadence adjustment or assuming a sensor fault; the receiving platform's daily step counter remains a separate question.
+- In a reviewed Apple Health walk, disabling Direct Distance from Treadmill restored plausible QZ and Health distances relative to the console, and Health listed a separate QZ step record. That confirms recording of steps, not their measurement source. QZ's summary label said Run; the actual Apple Fitness activity type and the matching debug log were still needed to establish whether the watch saved an Indoor Walk or Indoor Run.
 
 ## A physical rower workout is saved or uploaded as cycling
 
@@ -188,3 +196,52 @@
 
 - Live heart-rate measurement and cumulative time in each zone are independent. Resetting elapsed time or other counters does not establish that zone accumulators reset.
 - A reviewed back-to-back cycling class report showed HR-zone durations continuing from the preceding activity while other tiles reset. The build in which it was noticed does not establish when the defect was introduced. A subsequent test of the correction confirmed that the HR-zone tiles reset as intended; the exact introduction date of the defect remains unestablished.
+
+## The upload confirmation disappears behind the workout summary
+
+### Provide first
+
+- QZ build/platform, classic or modern UI, and the configured upload mode (for Strava, Request versus Always or Disabled).
+- Describe the sequence from Stop through the upload prompt and summary. State whether the dialog disappears, navigation becomes blocked, or an activity is actually uploaded. Report whether the original FIT appears in local history.
+
+### If still unclear
+
+- With the same settings, use one short disposable test workout and a screen recording showing the Stop action and screen transitions. Avoid approving an unintended upload; check local history and the receiving service independently.
+- If a test build changes dialog ordering, repeat the same sequence and verify that the prompt is visible and both choices work before the summary is presented.
+
+### Why it matters
+
+- A hidden modal dialog can block navigation even when the workout has already been saved. That is different from failed recording or authentication.
+- A reviewed Android modern-UI report described the Strava Request dialog becoming invisible when the summary opened. A development correction changed the presentation order; the reported device still needed confirmation. See the [upload-mode FAQ](../faq/integrations.md) for normal settings.
+
+## A new workout starts after the treadmill has been switched off
+
+### Provide first
+
+- Treadmill model, QZ platform/build and whether automatic start/pause is enabled. Identify which controls ended the preceding activity, and when the machine was powered off.
+- State whether the belt was actually stationary, whether QZ still showed old speed/incline/power, and whether elapsed time reset or a new activity appeared in local history.
+
+### If still unclear
+
+- Preserve a debug log covering the end of the first activity, disconnect, any automatic Start and the next recorded activity. Compare the connection state, last valid telemetry and session state when the new recording starts.
+- With the treadmill stopped, repeat the normal end-of-workout and power-off sequence. For a test build, also verify normal Start/Pause/Resume while connected using safe low-speed, unoccupied operation with physical Stop and safety key accessible. Do not induce a disconnect while the belt is moving.
+
+### Why it matters
+
+- Retained metrics and a new activity timer do not prove the machine is connected or moving. In a reviewed Vision T600 case an extra workout was recorded after power-off; a connection-state guard for automatic start was prepared and still needed hardware validation. Distinguish the false recording from ordinary short pauses during a connected workout.
+
+## Bike console distance differs from QZ distance even during the same ride
+
+### Provide first
+
+- Exact bike/model, QZ build, active driver and whether speed is machine-reported, computed from cadence or calculated from power. Record Speed Gain, Speed Offset and the speed-calculation mode.
+- Establish which distance is the reference: physical console, QZ live odometer/local history, or a receiving app's virtual route. Compare the **change** in both odometers over the same timed interval rather than final totals of possibly different sessions.
+
+### If still unclear
+
+- Collect two short, comparable steady-cadence intervals with the same configuration. Record the console and QZ speed, cadence, start/end odometer, elapsed time and gain. Check that the calculated distance is consistent with the relevant speed integration before changing gain.
+- If support confirms that the driver's recorded distance is integrated from scaled speed, compare the ratios between the reference and QZ distance across repeated intervals. A proportional correction is meaningful only if the ratios are reproducible and offset, speed mode and timing are accounted for. If the machine supplies a separate distance field, compare that raw field with the console separately before proposing direct-distance use.
+
+### Why it matters
+
+- In an Echelon EX-7s report, QZ integrated its calculated speed rather than using the distance field received from the bike. The owner found substantially different implied speed gains across two sessions. No single calibration was established, and the raw distance field's agreement with the console remained unverified. Zwift's own simulated distance is a separate quantity; changing QZ gain to force agreement without a controlled comparison can conceal the real difference.

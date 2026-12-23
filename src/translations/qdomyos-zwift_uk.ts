@@ -49,6 +49,10 @@
         <translation>%1 повідомляє, що це велотренажер, а не бігова доріжка.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передає дані велотренажера, а не бігової доріжки. Якщо це велотренажер, виберіть його в «Велотренажер FTMS».</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Немає даних із «Велотренажер»? Тоді спробуйте «Велотренажер Toorx FTMS».</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Величезна подяка&lt;br&gt;усім розробникам&lt;br&gt;(за абеткою):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>розпізнано як велотренажер</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>розпізнано як бігову доріжку</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>розпізнано як орбітрек</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>розпізнано як гребний тренажер</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>розпізнано як степер</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>розпізнано як скакалку</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Усі інші знайдені пристрої Bluetooth</translation>
     </message>
 </context>
 <context>
@@ -4691,6 +4726,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорту цього тренування не відповідає підключеному пристрою.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ЧОРНИЙ ЕКРАН</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4929,6 +4969,10 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
         <translation>Ви вже під’єднані до Intervals.icu. Вийти з облікового запису?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Щоб побачити карту, підключіть тренажер і відкрийте маршрут GPX.</translation>
+    </message>
+    <message>
         <source>Remember to save profile &quot;%1&quot; if you want to keep these changes in this profile.</source>
         <translation>Не забудьте зберегти профіль «%1», якщо хочете залишити в ньому ці зміни.</translation>
     </message>
@@ -5031,8 +5075,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Поділитися файлом FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Відкріпити плитки</translation>
+        <source>Edit tiles</source>
+        <translation>Змінити плитки</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5045,6 +5089,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>Увімкнути автоопір</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Інші параметри</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5267,6 +5315,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Збірка %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Збірка %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9175,7 +9235,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Фіктивний пристрій</translation>
+        <translation type="vanished">Фіктивний пристрій</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9592,6 +9652,66 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Експериментальний протокол BLE. Перезапустіть QZ. Під час першого тестування стійте збоку від бігового полотна, закріпіть ключ безпеки та скористайтеся фізичною кнопкою STOP у разі збою зв’язку.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Калорії на велосипеді за моделлю велоспорту</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Використовуйте модель ACSM для оцінки калорій за потужністю та масою тіла. Вимкніть, щоб використовувати попередню формулу. Калорії, які повідомляє велосипед, і розрахунок за пульсом, якщо його ввімкнено, надалі мають пріоритет.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Нативне тренування iOS (експериментальне)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Отримуйте дані про пульс із сумісних AirPods або інших джерел HealthKit, навіть коли екран iPhone вимкнений або заблокований. Потрібна iOS 26 або новіша. Якщо з’явиться запит, дозвольте доступ до даних тренування на заблокованому пристрої. Типово вимкнено. Перезапустіть QZ після зміни налаштування.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Налаштування датчика швидкості</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Датчик швидкості як велосипед</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Використовує швидкість колеса як основну швидкість велосипеда та оцінює за нею потужність у ватах. Окремий датчик каденсу може залишатися підключеним як аксесуар. Типово вимкнено.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Датчик швидкості:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Виберіть датчик швидкості Bluetooth CSC, встановлений на колесі. Довжина кола колеса береться з налаштувань передач. Потужність у ватах є оцінкою, яку слід перевірити на велотренажері.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Компенсація відхилення ERG за зовнішнім вимірювачем потужності</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Для велотренажерів із вбудованим режимом ERG та зовнішнім вимірювачем потужності компенсує різницю між показниками тренажера й вимірювача потужності. Фільтри збільшення та зменшення потужності у ватах обмежують корекцію в кожному напрямку. Типово вимкнено (попередній спосіб компенсації).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Параметри велотренажера Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>АЦП за мінімального опору:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>АЦП за максимального опору:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10408,6 +10528,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Показує варіабельність серцевого ритму (HRV) із сумісного нагрудного пульсометра. Значення RMSSD у мілісекундах.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Плитка-кнопка: під час тренування закриває QZ чорним шаром, для екранів OLED. Щоб прибрати шар, натисніть будь-де й утримуйте 1.5 секунди; він зникає і кнопкою «Стоп», і наприкінці програми тренування.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Пресет швидкості 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Пресет швидкості 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Пресет швидкості 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Пресет швидкості 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Пресет швидкості 10</translation>
     </message>
 </context>
 <context>

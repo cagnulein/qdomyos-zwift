@@ -133,6 +133,7 @@ void pelotonbike::update() {
 
     QSettings settings;
     bool sensorAccounting = false;
+    double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     
 #ifdef Q_OS_ANDROID
     if (pelotonSensorInitialized) {
@@ -159,6 +160,7 @@ void pelotonbike::update() {
             values[0] = m_watt.value();
             values[3] = Speed.value() / 1.609344;
         }
+        classicMetrics.caloriesPerMinute = [weight](double watts) { return metric::cyclingCaloriesPerMinute(watts, weight); };
         classicMetrics.update(sample, now);
         if (wasActive && !classicMetrics.active()) {
             m_watt = 0; Cadence = 0; Resistance = 0; Speed = 0;
@@ -182,11 +184,10 @@ void pelotonbike::update() {
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool iosHeartCompanion =
         settings.value(QZSettings::ios_heart_companion, QZSettings::default_ios_heart_companion).toBool();
-    double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
 
 #ifdef Q_OS_ANDROID
     if (sensorAccounting) {
-        KCal += classicMetrics.calorieFactor * weight;
+        KCal += classicMetrics.calories;
         Distance += classicMetrics.distanceKm;
     } else
 #endif

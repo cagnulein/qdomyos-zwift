@@ -151,6 +151,17 @@ void treadmill::changeSpeedAndInclination(double speed, double inclination) {
     changeInclination(inclination, inclination);
 }
 
+bool treadmill::requestFtmsStop(bool pause) {
+    if (!canStartStop() || !virtualTreadmillControl().enabled)
+        return false;
+
+    // Cancel a queued Start, and let a later Finish supersede a pending Pause.
+    requestStart = -1;
+    requestPause = -1;
+    stop(pause);
+    return true;
+}
+
 void treadmill::stop(bool pause) {
     m_runnController.reset();
     bluetoothdevice::stop(pause);
@@ -775,24 +786,22 @@ double treadmill::treadmillInclinationOverride(double Inclination) {
     return Inclination;
 }
 
-void treadmill::evaluateStepCount() {
-    // Auto-detect cadence format: if per-leg, needs doubling for step count
-    // Running (>6 km/h): double if cadence < 120
-    // Walking (<6 km/h): double if cadence < 60
-    double effectiveCadence = Cadence.value();
-
-    if (Speed.value() > 6.0 && Cadence.value() < 120 && Cadence.value() > 0) {
-        // Running: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
-    } else if (Speed.value() > 0 && Speed.value() <= 6.0 && Cadence.value() < 60 && Cadence.value() > 0) {
-        // Walking: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
+double treadmill::stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute) {
+    double effectiveCadence = cadence;
+    if (!cadenceAlreadyInStepsPerMinute && cadence > 0 &&
+        ((speed > 6.0 && cadence < 120) || (speed > 0 && speed <= 6.0 && cadence < 60))) {
+        effectiveCadence *= 2;
     }
+    return elapsedMs * (effectiveCadence / 60000.0) * stepGain;
+}
 
+void treadmill::evaluateStepCount(bool cadenceAlreadyInStepsPerMinute) {
     QSettings settings;
-    double step_gain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
-
-    StepCount += (Cadence.lastChanged().msecsTo(QDateTime::currentDateTime())) * (effectiveCadence / 60000) * step_gain;
+    const double stepGain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
+    StepCount += stepCountIncrement(Speed.value(), Cadence.value(),
+                                   Cadence.lastChanged().msecsTo(QDateTime::currentDateTime()),
+                                   stepGain, cadenceAlreadyInStepsPerMinute);
 }
 
 bool treadmill::cadenceFromAppleWatch() {

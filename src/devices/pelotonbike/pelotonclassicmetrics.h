@@ -4,13 +4,15 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 
 // Android Classic only. Internal hold never changes the original public sample timestamp.
 // Time arguments use Android elapsedRealtime, including the timestamp from the JNI snapshot.
 class PelotonClassicMetrics {
   public:
     double watts = 0, cadence = 0, resistance = 0, speedKmh = 0;
-    double distanceKm = 0, calorieFactor = 0;
+    double distanceKm = 0, calories = 0;
+    std::function<double(double)> caloriesPerMinute;
     unsigned crankDelta = 0;
     uint16_t crankEventTime = 0;
     bool isNew(const double *sample) const {
@@ -19,7 +21,7 @@ class PelotonClassicMetrics {
     bool active() const { return valid; }
 
     void update(const double *sample, int64_t now) {
-        distanceKm = calorieFactor = 0;
+        distanceKm = calories = 0;
         crankDelta = 0;
         int64_t start = lastTick < 0 ? now : lastTick;
         bool incoming = sample && sample[4] >= 0 && sample[4] <= now && sample[4] >= received;
@@ -53,7 +55,7 @@ class PelotonClassicMetrics {
         if (end <= start) return;
         double seconds = (end - start) / 1000.0;
         distanceKm += speedKmh * seconds / 3600.0;
-        if (watts > 0) calorieFactor += (0.048 * watts + 1.19) * 3.5 / 200.0 * seconds / 60.0;
+        if (watts > 0 && caloriesPerMinute) calories += caloriesPerMinute(watts) * seconds / 60.0;
         if (cadence > 0) {
             fractionalCranks += cadence * seconds / 60.0;
             unsigned turns = static_cast<unsigned>(std::floor(fractionalCranks + 1e-9));

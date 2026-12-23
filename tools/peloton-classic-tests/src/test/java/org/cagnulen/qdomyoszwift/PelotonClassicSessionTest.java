@@ -231,6 +231,22 @@ public class PelotonClassicSessionTest {
         Thread.sleep(300);
         assertEquals(1, context.equipment.subscriptions);
     }
+    @Test public void sensorDataToMetricsServiceSwitchKeepsOneSubscription() throws Exception {
+        context = new Fake(); context.installExternal(); start();
+        waitFor(() -> context.equipment.subscriptions == 1);
+        Bundle frame = PelotonClassicSampleTest.reading(); frame.putLong(AfferFree.SEQUENCE, 1);
+        context.equipment.listener.onMetrics(frame);
+        frame.putString(AfferFree.SOURCE, AfferFree.METRICS_SERVICE); frame.putLong(AfferFree.SEQUENCE, 2);
+        frame.putDouble(AfferFree.WATTS, 210); context.equipment.listener.onMetrics(frame);
+        assertEquals(210, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
+        assertEquals(1, context.equipment.subscriptions);
+    }
+    @Test @Config(manifest = Config.NONE, sdk = 23)
+    public void olderAndroidSkipsReaderBeforeLoadingAsyncConnection() {
+        context = new Fake(); start();
+        assertFalse(PelotonSensorHelper.isInitialized());
+        assertFalse(PelotonSensorHelper.isConnected()); assertTrue(context.events.isEmpty());
+    }
     @Test public void deadBindingsAreRecreatedAndLateCallbacksCannotRestoreOldData() throws Exception {
         context = new Fake(); context.installExternal(); context.equipment.online = true; start();
         waitFor(PelotonSensorHelper::isConnected);

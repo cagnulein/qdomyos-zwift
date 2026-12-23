@@ -49,6 +49,10 @@
         <translation>%1 报告它是单车，而不是跑步机。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 发送的是单车数据，而不是跑步机数据。如果它是单车，请在 FTMS 自行车 中选择它。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>选择“单车”后没有数据？那就试试 Toorx FTMS 自行车。</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>衷心感谢&lt;br&gt;所有开发者&lt;br&gt;（按字母顺序）：</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>识别为自行车</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>识别为跑步机</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>识别为椭圆机</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>识别为划船机</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>识别为登山机</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>识别为跳绳</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>找到的所有其他蓝牙设备</translation>
     </message>
 </context>
 <context>
@@ -4703,6 +4738,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>此训练的运动类型与已连接的设备不匹配。</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>黑屏</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4987,6 +5027,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>您已连接到 Intervals.icu。是否要登出？</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>要查看地图，请连接您的设备并打开 GPX 路线。</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>返回</translation>
     </message>
@@ -5043,8 +5087,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>分享 FIT 文件</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>解锁卡片</translation>
+        <source>Edit tiles</source>
+        <translation>编辑卡片</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5057,6 +5101,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>启用自动阻力</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>更多选项</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5279,6 +5327,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>完成</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黑屏</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>构建版本 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>构建版本 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9155,7 +9215,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>模拟设备</translation>
+        <translation type="vanished">模拟设备</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9644,6 +9704,66 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>实验性 BLE 协议。请重启 QZ。首次测试时请站在跑带旁边，装好安全钥匙，并在通信失败时使用跑步机上的实体 STOP 按钮。</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>使用骑行模型计算自行车热量</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>使用 ACSM 骑行模型根据功率和体重估算热量。关闭后使用旧公式。自行车报告的热量以及启用时基于心率计算的热量仍然优先。</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS 原生体能训练会话（实验性）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>即使 iPhone 屏幕关闭或锁定，也可接收兼容 AirPods 或其他 HealthKit 来源的心率数据。需要 iOS 26 或更高版本。如有提示，请允许在设备锁定时访问训练数据。默认关闭。更改此设置后请重启 QZ。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度传感器选项</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>将速度传感器用作自行车</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>将车轮速度作为自行车的主要速度，并据此估算功率（瓦）。独立的踏频传感器可以继续作为配件连接。默认关闭。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度传感器：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>选择安装在车轮上的 Bluetooth CSC 速度传感器。车轮周长取自齿轮设置。功率（瓦）为估算值，应在骑行台上验证。</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>外部功率计 ERG 偏差补偿</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>对于支持原生 ERG 模式并配有外部功率计的自行车，补偿骑行台与功率计读数之间的差异。功率上调和下调瓦数滤波器分别限制各方向的修正量。默认关闭（旧版补偿方式）。</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 自行车选项</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>最小阻力时的 ADC：</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>最大阻力时的 ADC：</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10472,6 +10592,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>显示来自兼容心率带的心率变异性 (HRV)。显示 RMSSD 值（毫秒）。</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黑屏</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>按钮卡片：训练时用黑色图层覆盖 QZ，适用于 OLED 屏幕。在任意位置长按 1.5 秒即可移除；按“停止”或训练计划结束时也会消失。</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>预设速度 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>预设速度 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>预设速度 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>预设速度 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>预设速度 10</translation>
     </message>
 </context>
 <context>
