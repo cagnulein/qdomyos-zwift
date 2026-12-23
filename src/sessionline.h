@@ -14,7 +14,7 @@ class SessionLine {
 
   public:
     double speed;
-    int8_t inclination;
+    double inclination;
     double distance;
     uint16_t watt;
     resistance_t resistance;
@@ -55,7 +55,7 @@ class SessionLine {
     double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN(); // metres, final record only
 
     SessionLine();
-    SessionLine(double speed, int8_t inclination, double distance, uint16_t watt, resistance_t resistance,
+    SessionLine(double speed, double inclination, double distance, uint16_t watt, resistance_t resistance,
                 int8_t peloton_resistance, uint8_t heart, double pace, uint8_t cadence, double calories,
                 double elevationGain, double negativeElevationGain, uint32_t elapsed, bool lap, uint32_t totalStrokes, double avgStrokesRate,
                 double maxStrokesRate, double avgStrokesLength, const QGeoCoordinate coordinate,
@@ -67,7 +67,7 @@ class SessionLine {
                 const QDateTime &time = QDateTime::currentDateTime());
 
     // The values of one metric in the last `seconds` lines of the session (a line per second), oldest first.
-    // Metrics: watt, heart, cadence, speed, inclination (whole percent), resistance, peloton_resistance and
+    // Metrics: watt, heart, cadence, speed, inclination (percent), resistance, peloton_resistance and
     // target_watt, target_cadence, target_speed, target_inclination, target_resistance. Empty for any other
     // name. miles: speed and target_speed come in mph (they are stored in km/h).
     static QList<double> history(const QList<SessionLine> &session, const QString &metric, int seconds,
