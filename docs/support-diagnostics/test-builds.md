@@ -62,6 +62,7 @@
 - Compare the installed build with the current machine-specific nightly artifact for that hardware variant. For the original Bike, the workflow publishes `android-debug-peloton-bike.apk`; Bike+ uses a separate build. Do not substitute the generic Android APK.
 - After installing the correct current build, reproduce the initial startup once and provide a **fresh** QZ log only if the failure persists.
 - Record whether the console runs OpenPelo and which startup step remains incomplete.
+- If QZ launches but every live tile remains at zero, compare the console's native Just Ride mode with QZ and record whether the console refuses the live-data request in the QZ log. Ask for the exact console software version and whether the failure began after an update; do not repeatedly reinstall a known-matching APK or infer a hardware failure when native readings work.
 
 ### Why it matters
 
@@ -69,6 +70,7 @@
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
 - For a previously working original Bike that loses live power and resistance after a console software update, record the last working console/QZ versions and first failing versions. A candidate embedded alternative sensor provider was supplied for that scenario, including sensor sharing with compatible apps; successful acquisition, manual knob readback and coexistence on actual hardware remained to be confirmed. Verify QZ-only power, cadence and resistance readback during pedaling and normal manual knob changes, then check zero/rest and resume before testing the receiving app or additional providers; do not assume the update caused the failure merely from its timing.
+- Another embedded Bike report confirmed that native Just Ride still worked while QZ displayed zero metrics; the exact hardware variant was requested but not yet confirmed. The support log analysis attributed the QZ symptom to the console refusing live sensor data. That is consistent with the separate acquisition-path investigation, but the timing of a console update and the alternative provider's result for that specific case remain unverified.
 
 ## A trial/test build works briefly, but longer workouts may be interrupted
 
