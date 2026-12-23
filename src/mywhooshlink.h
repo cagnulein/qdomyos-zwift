@@ -140,6 +140,8 @@ private:
         int resetStepsRemaining = 24;
     };
     QHash<QHostAddress, GearSyncState> gearSyncByPeer;
+    QHash<QTcpSocket *, QByteArray> incomingByClient;
+    QHash<QTcpSocket *, bool> gearSetByClient;
 
     QMdnsEngine::Server *mdnsServer;
     QMdnsEngine::Hostname *mdnsHostname;

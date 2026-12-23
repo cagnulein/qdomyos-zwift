@@ -17,6 +17,7 @@ constexpr quint8 MessageTypeHapticFeedback = 0x03;
 constexpr quint8 MessageTypeAppInfo = 0x04;
 constexpr quint8 ButtonShiftUp = 0x01;
 constexpr quint8 ButtonShiftDown = 0x02;
+constexpr quint8 ButtonGearSet = 0x03;
 constexpr quint8 ButtonNavUp = 0x10;
 constexpr quint8 ButtonNavDown = 0x11;
 constexpr quint8 ButtonNavLeft = 0x12;
@@ -185,6 +186,8 @@ void MyWhooshLink::stop() {
         gearSyncTimer->stop();
     }
     gearSyncByPeer.clear();
+    incomingByClient.clear();
+    gearSetByClient.clear();
     for (QTcpSocket *client : clients) {
         disconnect(client, nullptr, this, nullptr);
         client->disconnectFromHost();
@@ -284,6 +287,8 @@ void MyWhooshLink::onClientDisconnected() {
         qDebug() << "MyWhooshLink(OpenBikeControl): TCP client disconnected" << peer.toString()
                  << "port" << client->peerPort();
         clients.removeAll(client);
+        incomingByClient.remove(client);
+        gearSetByClient.remove(client);
         client->deleteLater();
         bool peerStillConnected = false;
         for (QTcpSocket *remaining : clients) {
@@ -309,9 +314,40 @@ void MyWhooshLink::onReadyRead() {
         return;
     }
 
-    const QByteArray data = client->readAll();
-    if (!data.isEmpty()) {
-        processIncomingData(data, QStringLiteral("tcp"));
+    QByteArray &buffer = incomingByClient[client];
+    buffer.append(client->readAll());
+    // TCP is a stream: app-info can arrive fragmented or alongside other frames.
+    while (!buffer.isEmpty()) {
+        const quint8 type = static_cast<quint8>(buffer.at(0));
+        int size = 1;
+        if (type == MessageTypeAppInfo) {
+            if (buffer.size() < 3) break;
+            const int nameLength = static_cast<quint8>(buffer.at(2));
+            if (nameLength > 32) { buffer.clear(); break; }
+            const int versionLengthOffset = 3 + nameLength;
+            if (buffer.size() <= versionLengthOffset) break;
+            const int versionLength = static_cast<quint8>(buffer.at(versionLengthOffset));
+            if (versionLength > 32) { buffer.clear(); break; }
+            const int countOffset = versionLengthOffset + 1 + versionLength;
+            if (buffer.size() <= countOffset) break;
+            const int count = static_cast<quint8>(buffer.at(countOffset));
+            size = countOffset + 1 + count;
+            if (buffer.size() < size) break;
+            bool supportsGearSet = false;
+            if (static_cast<quint8>(buffer.at(1)) == 1) {
+                for (int i = 0; i < count; ++i)
+                    supportsGearSet |= static_cast<quint8>(buffer.at(countOffset + 1 + i)) == ButtonGearSet;
+            }
+            // Explicit advertisement only. An absent/unspecified capability retains legacy behavior.
+            gearSetByClient[client] = supportsGearSet;
+            qDebug() << "MyWhooshLink(OpenBikeControl): explicit Gear Set support" << supportsGearSet;
+        } else if (type == MessageTypeHapticFeedback) {
+            size = 4;
+            if (buffer.size() < size) break;
+        }
+        const QByteArray frame = buffer.left(size);
+        buffer.remove(0, size);
+        processIncomingData(frame, QStringLiteral("tcp"));
     }
 }
 
@@ -536,6 +572,21 @@ void MyWhooshLink::processQueuedGearAction() {
         const QHostAddress peer = client->peerAddress();
         auto it = gearSyncByPeer.find(peer);
         if (it == gearSyncByPeer.end() || it->targetGear < 1) {
+            continue;
+        }
+
+        if (gearSetByClient.value(client, false) && it->targetGear <= 254) {
+            const int target = it->targetGear;
+            if (sendButtonStateMessage({qMakePair(ButtonGearSet, static_cast<quint8>(target + 1))}, client)) {
+                it = gearSyncByPeer.find(peer);
+                if (it != gearSyncByPeer.end()) {
+                    it->estimatedRemoteGear = target;
+                    it->resetStepsRemaining = 0;
+                }
+            } else {
+                it->estimatedRemoteGear = -1;
+                it->resetStepsRemaining = 24;
+            }
             continue;
         }
 

@@ -27,6 +27,8 @@ public:
     int gear = 15;
     int up = 0;
     int down = 0;
+    int direct = 0;
+    QByteArray frames;
     bool connectToLink() {
         socket.connectToHost(QHostAddress::LocalHost, 36867);
         if (!waitFor([&] { return socket.bytesAvailable() >= 3; })) return false;
@@ -38,7 +40,13 @@ public:
         while (received.size() >= 3) {
             const QByteArray frame = received.left(3);
             received.remove(0, 3);
+            frames += frame;
             EXPECT_EQ(quint8(frame[0]), 1);
+            if (quint8(frame[1]) == 3 && quint8(frame[2]) >= 2) {
+                gear = quint8(frame[2]) - 1;
+                ++direct;
+                continue;
+            }
             if (quint8(frame[2]) != 1) continue;
             if (quint8(frame[1]) == 1) {
                 ++gear;
@@ -62,6 +70,55 @@ protected:
         settings.qsettings.sync();
     }
 };
+}
+
+TEST_F(MyWhooshLinkTest, AdvertisedGearSetSynchronizesWithoutRelativeReset) {
+    MyWhooshLink link;
+    Remote peer;
+    ASSERT_TRUE(peer.connectToLink());
+    // MyWhoosh 5.7 app-info, fragmented as it can be on a TCP stream.
+    QByteArray info = QByteArray::fromHex("0401086d7977686f6f736805352e372e300e0102031011121314151617181940");
+    peer.socket.write(info.left(8));
+    peer.socket.flush();
+    QCoreApplication::processEvents();
+    peer.socket.write(info.mid(8));
+    peer.socket.flush();
+    ASSERT_TRUE(waitFor([&] { return peer.socket.bytesToWrite() == 0; }));
+    // Let the server receive the fragmented TCP message before changing gear.
+    QElapsedTimer settle;
+    settle.start();
+    while (settle.elapsed() < 100) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        QThread::msleep(1);
+    }
+    link.syncGearValue(16);
+    ASSERT_TRUE(waitFor([&] { peer.read(); return peer.direct == 1; }));
+    EXPECT_EQ(peer.frames, QByteArray::fromHex("010311"));
+    EXPECT_EQ(peer.gear, 16);
+    EXPECT_EQ(peer.up + peer.down, 0);
+    link.syncGearValue(15);
+    ASSERT_TRUE(waitFor([&] { peer.read(); return peer.direct == 2; }));
+    EXPECT_EQ(peer.frames.right(3), QByteArray::fromHex("010310"));
+    EXPECT_EQ(peer.gear, 15);
+}
+
+TEST_F(MyWhooshLinkTest, ClientWithoutGearSetKeepsRelativeSynchronization) {
+    MyWhooshLink link;
+    Remote peer;
+    ASSERT_TRUE(peer.connectToLink());
+    // App-info explicitly advertises only shift-up and shift-down.
+    peer.socket.write(QByteArray::fromHex("040104746573740131020102"));
+    peer.socket.flush();
+    QElapsedTimer settle;
+    settle.start();
+    while (settle.elapsed() < 100) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        QThread::msleep(1);
+    }
+    link.syncGearValue(3);
+    ASSERT_TRUE(waitFor([&] { peer.read(); return peer.gear == 3 && peer.up == 2; }));
+    EXPECT_EQ(peer.down, 24);
+    EXPECT_EQ(peer.direct, 0);
 }
 
 TEST_F(MyWhooshLinkTest, DuplicateConnectionsDoNotResetOrDuplicateGearCommands) {
