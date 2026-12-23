@@ -8,6 +8,7 @@
 #include <QSettings>
 #include <QThread>
 #include <math.h>
+#include <cmath>
 #ifdef Q_OS_ANDROID
 #include <QLowEnergyConnectionParameters>
 #endif
@@ -552,6 +553,8 @@ void technogymbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &ch
     }
 
     QByteArray b = newValue;
+    if (b.isEmpty())
+        return;
 
     {
         QSettings settings;
@@ -564,16 +567,35 @@ void technogymbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &ch
             for(int i=0; i<b.length(); i++)
                 lastPacketFromFTMS.append(b.at(i));
             qDebug() << "lastPacketFromFTMS" << lastPacketFromFTMS.toHex(' ');
-            int16_t slope = (((uint8_t)b.at(3)) + (b.at(4) << 8));
-            slope /= 100;
-            if (gearsModifier() != 0) {
-                slope += (gearsModifier());
-            }
+            if (b.length() < 7)
+                return;
+            const int16_t rawGrade = static_cast<int16_t>(
+                static_cast<uint16_t>(static_cast<uint8_t>(b.at(3))) |
+                (static_cast<uint16_t>(static_cast<uint8_t>(b.at(4))) << 8));
+            int16_t slope = rawGrade;
+            const bool myCycling = bluetoothDevice.name().startsWith(QStringLiteral("MYCYCLING"), Qt::CaseInsensitive);
+            if (myCycling) {
+                // Experimental MyCycling grade-unit correction: keep FTMS grade
+                // in percent until gear/minimum adjustments are applied, then encode tenths.
+                const double gradePercent = qMax(min_inclination, rawGrade / 100.0 + gearsModifier());
+                const double encodedGrade = std::round(gradePercent * 10.0);
+                if (!std::isfinite(encodedGrade) || encodedGrade < -32768.0 || encodedGrade > 32767.0) {
+                    qWarning() << "Ignoring out-of-range MyCycling grade";
+                    return;
+                }
+                slope = static_cast<int16_t>(encodedGrade);
+                qDebug() << "MyCycling grade percent / experimental tenths" << gradePercent << slope;
+            } else {
+                slope /= 100;
+                if (gearsModifier() != 0) {
+                    slope += (gearsModifier());
+                }
 
-            if(min_inclination > (((double)slope))) {
-                slope = min_inclination;
-                qDebug() << "grade override due to min_inclination " << min_inclination;
-            }         
+                if(min_inclination > (((double)slope))) {
+                    slope = min_inclination;
+                    qDebug() << "grade override due to min_inclination " << min_inclination;
+                }
+            }
 
             qDebug() << "applying gears mod" << gears() << gearsModifier() << slope;
 
