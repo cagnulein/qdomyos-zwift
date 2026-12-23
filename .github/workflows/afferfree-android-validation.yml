@@ -60,7 +60,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: /usr/local/lib/android/sdk/ndk/21.1.6352462
-        key: android-ndk-21.1.6352462-${{ runner.os }}
+        key: unsigned-validation-android-ndk-21.1.6352462-${{ runner.os }}
     - name: Install Android SDK packages
       run: |
         SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
