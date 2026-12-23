@@ -39,6 +39,8 @@ class echelonstride : public treadmill {
     echelonstride(uint32_t poolDeviceTime = 200, bool noConsole = false, bool noHeartService = false,
                   double forceInitSpeed = 0.0, double forceInitInclination = 0.0);
     bool connected() override;
+    static bool usesStride4Protocol(const QString &name);
+    static bool decodeSpeedReport(const QString &name, const QByteArray &packet, double &speed);
     double minStepInclination() override;
     void proxyVirtualTreadmillCommand(const QByteArray &value);
 
