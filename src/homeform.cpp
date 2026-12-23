@@ -11531,6 +11531,10 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
 
 void homeform::trainprogram_autostart_requested() {
     qDebug() << QStringLiteral("trainprogram_autostart_requested");
+    if (paused || stopped) {
+        setToastRequested(tr("Press Start to begin"));
+        return;
+    }
     // Do not autostart a rejected FIT or one for a different sport.
     // Preserve the existing behavior for all other workout formats.
     if (trainProgram && trainProgram->isFitWorkout &&
