@@ -155,9 +155,28 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
+        // Only a confirmed modern Stop needs a synchronous dismissal. Exclude
+        // both the card and its dimmer from the window grab, without postponing
+        // the normal Stop flow: saving the workout can open Health Connect on
+        // Android before an asynchronous post-stop capture would run.
+        property bool closeForCapture: false
+        dim: modern && !closeForCapture
         onYesClicked: {
-            close();
-            inner_stop();
+            if (modern) {
+                var previousExit = exit;
+                closeForCapture = true;
+                try {
+                    exit = null;
+                    close();
+                    inner_stop();
+                } finally {
+                    exit = previousExit;
+                    closeForCapture = false;
+                }
+            } else {
+                close();
+                inner_stop();
+            }
         }
         onNoClicked: close()
     }
@@ -327,6 +346,25 @@ HomeForm {
         palette.text: "white"
         closePolicy: Popup.NoAutoClose
 
+        // Unlike the classic Stop confirmation, this is a QML popup in
+        // both looks. Remove its card and scrim synchronously before the
+        // existing FIT/save-screenshot sequence (no deferred window grab).
+        property bool closeForCapture: false
+        dim: !closeForCapture
+        function completeWorkout(rpe, feel) {
+            var previousExit = exit;
+            closeForCapture = true;
+            try {
+                exit = null;
+                close();
+                rootItem.finalizeFitSave(rpe, feel);
+                finish_stop();
+            } finally {
+                exit = previousExit;
+                closeForCapture = false;
+            }
+        }
+
         property int selectedRpe: 5
         property int selectedFeel: 50
         readonly property var rpeLabels: [
@@ -392,21 +430,13 @@ HomeForm {
                 UiButton {
                     text: qsTr("Skip")
                     cardSurface: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(-1, -1);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(-1, -1)
                 }
 
                 UiButton {
                     text: qsTr("Save")
                     highlighted: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel)
                 }
             }
         }
@@ -1030,9 +1060,13 @@ HomeForm {
                         // icon and name of its own, so its card said only "Zone 1" or "3%")
                         readonly property string presetType: tile ? tilePresetType(tile.identificator, tile.largeButton) : ""
                         readonly property bool tonal: tile ? tilePresetTonal(presetType, tile.largeButtonColor) : false
-                        readonly property color cardFill: tile && presetType !== "" ? tilePresetFill(tonal, tile.largeButtonColor)
-                                                                            : window.ui.surfaceHigh
-                        readonly property color cardInk: presetType !== "" ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
+                        // Black screen too: a dark grey button with only a label on the home page; as a
+                        // white card with a grey label it did not look like the tile it adds
+                        readonly property bool asButton: presetType !== "" || (tile !== null && tile !== undefined
+                                                                               && tile.identificator === "black_screen")
+                        readonly property color cardFill: tile && asButton ? tilePresetFill(tonal, tile.largeButtonColor)
+                                                                           : window.ui.surfaceHigh
+                        readonly property color cardInk: asButton ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
 
                         // The tile as it will look once added: its icon, name and the value of this ride.
                         // An outlined card of Material 3 (the surface of the section, a 1 dp
@@ -1048,8 +1082,8 @@ HomeForm {
                                 height: 123 * hiddenTile.zoom
                                 radius: 16 * hiddenTile.zoom
                                 fill: hiddenTile.cardFill
-                                // a preset as its button: filled, no outline
-                                stroke: hiddenTile.presetType !== "" ? "transparent" : window.ui.outline
+                                // a preset (and Black screen) as its button: filled, no outline
+                                stroke: hiddenTile.asButton ? "transparent" : window.ui.outline
                                 strokeWidth: 1
                                 Accessible.ignored: true
                             }
@@ -1643,17 +1677,19 @@ HomeForm {
                     font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
-                    visible: !largeButton
+                    // T.Zone: "Return to app" takes the place of its "min-max W %" line
+                    visible: !largeButton && !modernRelease.visible
                     Accessible.ignored: true
                 }
 
-                // "Return to app" in the empty second line of T.Power(W), as on the classic tile
+                // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
                 RoundButton {
                     id: modernRelease
                     objectName: "target_power_release"
                     text: qsTr("Return to app")
                     onClicked: rootItem.releaseTargetPower()
-                    visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                    visible: (identificator === "target_power" || identificator === "target_zone") &&
+                             rootItem.targetPowerReleaseVisible && !largeButton
                     anchors.top: modernValue.bottom
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     // over the touch areas of -/+ below (64 x 80 around their circles, down to
@@ -2100,17 +2136,20 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 7
                 font.bold: false
-                visible: !largeButton
+                // T.Zone: "Return to app" takes the place of its "min-max W %" line
+                visible: !largeButton && !targetPowerRelease.visible
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
             }
-            // shown in the empty second line of T.Power(W) while the tile overrides the app's resistance
+            // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
             RoundButton {
+                id: targetPowerRelease
                 objectName: "target_power_release"
                 text: qsTr("Return to app")
                 onClicked: rootItem.releaseTargetPower()
-                visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                visible: (identificator === "target_power" || identificator === "target_zone") &&
+                         rootItem.targetPowerReleaseVisible && !largeButton
                 anchors.verticalCenter: secondLineText.verticalCenter
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: 42 * settings.ui_zoom / 100

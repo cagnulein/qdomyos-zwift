@@ -26,6 +26,8 @@ class treadmill : public bluetoothdevice {
     virtual double minStepSpeed();
     VirtualTreadmillControl virtualTreadmillControl() const override;
     virtual bool canStartStop() { return true; }
+    // Queue an external Stop/Pause through the driver's normal stop path.
+    bool requestFtmsStop(bool pause);
     // Called when the UI ignores Stop because recording is already stopped or idle.
     virtual void stopWhenIdle() {}
     metric currentStrideLength() { return InstantaneousStrideLengthCM; }
@@ -62,6 +64,8 @@ class treadmill : public bluetoothdevice {
     static double treadmillInclinationOverrideReverse(double Inclination, double maxInclination = 15.0);
     bool cadenceFromAppleWatch();
     double calculateCadenceFromSpeed(double speed);
+    static double stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute = false);
     virtual bool canHandleSpeedChange() { return true; }
     virtual bool canHandleInclineChange() { return true; }
     double runningStressScore();
@@ -141,7 +145,7 @@ class treadmill : public bluetoothdevice {
     void parseInclination(double speed);
     void parseCadence(double cadence);
     bool areInclinationSettingsDefault();
-    void evaluateStepCount();
+    void evaluateStepCount(bool cadenceAlreadyInStepsPerMinute = false);
 
   private:
     bool simulateInclinationWithSpeed();

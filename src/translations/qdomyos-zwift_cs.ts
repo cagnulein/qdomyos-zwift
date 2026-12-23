@@ -49,6 +49,10 @@
         <translation>%1 hlásí, že jde o kolo, ne o běžecký pás.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 posílá data kola, ne běžeckého pásu. Pokud jde o kolo, vyberte ho v Kolo FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Žádná data s volbou Kolo? Zkuste Kolo Toorx FTMS.</translation>
     </message>
@@ -90,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Velké díky&lt;br&gt;všem vývojářům&lt;br&gt;(v abecedním pořadí):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>rozpoznáno jako kolo</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>rozpoznáno jako běžecký pás</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>rozpoznáno jako eliptický trenažér</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>rozpoznáno jako veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>rozpoznáno jako schodový trenažér</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>rozpoznáno jako švihadlo</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Všechna ostatní nalezená zařízení Bluetooth</translation>
     </message>
 </context>
 <context>
@@ -4691,6 +4726,11 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Sport tohoto tréninku neodpovídá připojenému zařízení.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ČERNÁ OBRAZOVKA</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4881,6 +4921,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
         <translation>K Intervals.icu jste již připojeni. Odhlásit se?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Chcete-li zobrazit mapu, připojte trenažér a otevřete trasu GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Zpět</translation>
     </message>
@@ -4929,8 +4973,8 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
         <translation>Sdílet soubor FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Odemknout dlaždice</translation>
+        <source>Edit tiles</source>
+        <translation>Upravit dlaždice</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4943,6 +4987,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
     <message>
         <source>Enable auto resistance</source>
         <translation>Zapnout automatický odpor</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Další možnosti</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5267,6 +5315,18 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Done</source>
         <translation>Hotovo</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Černá obrazovka</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Sestavení %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Sestavení %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8614,7 +8674,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simulované zařízení</translation>
+        <translation type="vanished">Simulované zařízení</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9589,6 +9649,66 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimentální protokol BLE. Restartujte QZ. Při prvním testování stůjte vedle běžeckého pásu, připojte bezpečnostní klíč a při selhání komunikace použijte fyzické tlačítko STOP.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Kalorie na kole podle cyklistického modelu</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Použijte model ACSM k odhadu kalorií z výkonu a tělesné hmotnosti. Vypnutím použijete původní vzorec. Kalorie hlášené kolem a kalorie podle tepové frekvence, jsou-li povoleny, mají přednost.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Nativní tréninková relace iOS (experimentální)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Přijímejte tepovou frekvenci z podporovaných AirPods nebo jiných zdrojů HealthKit, i když je obrazovka iPhonu vypnutá nebo zamčená. Vyžaduje iOS 26 nebo novější. Pokud budete vyzváni, povolte přístup k údajům o tréninku při zamčeném zařízení. Ve výchozím nastavení vypnuto. Po změně restartujte QZ.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Nastavení snímače rychlosti</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Snímač rychlosti jako kolo</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Použije rychlost kola jako hlavní rychlost jízdního kola a odhadne z ní výkon ve wattech. Samostatný snímač kadence může zůstat připojený jako příslušenství. Ve výchozím nastavení vypnuto.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Snímač rychlosti:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Vyberte snímač rychlosti Bluetooth CSC namontovaný na kole. Obvod kola se přebírá z nastavení převodů. Výkon ve wattech je odhad a měl by být ověřen na trenažéru.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Kompenzace odchylky ERG externího wattmetru</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>U kol s nativním režimem ERG a externím wattmetrem kompenzuje rozdíl mezi hodnotami trenažéru a wattmetru. Filtry zvýšení a snížení výkonu omezují korekci v obou směrech. Ve výchozím nastavení vypnuto (původní kompenzace).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Možnosti kola Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC při minimálním odporu:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC při maximálním odporu:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10404,6 +10524,34 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Černá obrazovka</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Dlaždice-tlačítko, která během tréninku zakryje QZ černou vrstvou, pro displeje OLED. Vrstvu odstraníte dlouhým stisknutím kdekoli po dobu 1.5 sekundy; zmizí také po stisknutí Stop a na konci tréninkového programu.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Předvolba rychlosti 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Předvolba rychlosti 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Předvolba rychlosti 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Předvolba rychlosti 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Předvolba rychlosti 10</translation>
     </message>
 </context>
 <context>

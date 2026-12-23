@@ -5,6 +5,7 @@
 #include "devices/ypootreadmill/ypootreadmill.h"
 #include "qzsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
+#include "characteristics/characteristicwriteprocessor2ad9.h"
 
 class YpooTreadmillTestPeer {
   public:
@@ -34,6 +35,9 @@ class YpooTreadmillTestPeer {
     }
     static bool requestIncline(ypootreadmill &device, double target) {
         return device.ypooM5Control.requestIncline(target);
+    }
+    static void forward(ypootreadmill &device, const QByteArray &data) {
+        device.ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
     }
     static void startFromApp(ypootreadmill &device) {
         device.initDone = true;
@@ -179,6 +183,26 @@ TEST_F(YpooTreadmillTest, IdleStopHookCancelsPhysicalCountdownWithTargetsQueued)
               YpooM5Control::Action::Stop);
     EXPECT_TRUE(device.isPaused());
     EXPECT_DOUBLE_EQ(device.odometer(), 0);
+}
+
+TEST_F(YpooTreadmillTest, VirtualFtmsFinishCancelsCountdownForBothModels) {
+    for (bool ypM1552 : {false, true}) {
+        ypootreadmill modelDevice{false, false};
+        YpooTreadmillTestPeer::model(modelDevice, ypM1552);
+        ASSERT_EQ(YpooTreadmillTestPeer::beginCountdown(modelDevice), YpooM5Control::Action::Start);
+        CharacteristicWriteProcessor2AD9 processor(1, 0, &modelDevice, nullptr);
+        QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                         [&modelDevice](const QLowEnergyCharacteristic &, const QByteArray &data) {
+                             YpooTreadmillTestPeer::forward(modelDevice, data);
+                         });
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        ASSERT_TRUE(YpooTreadmillTestPeer::stopPending(modelDevice));
+        YpooTreadmillTestPeer::processRequests(modelDevice);
+        EXPECT_EQ(YpooTreadmillTestPeer::next(modelDevice, YpooTreadmillTestPeer::now(modelDevice) + 1100).action,
+                  YpooM5Control::Action::Stop);
+    }
 }
 
 TEST_F(YpooTreadmillTest, AdvertisesModelRangesThroughGenericDeviceInterface) {
@@ -349,4 +373,21 @@ TEST_F(YpooTreadmillTest, MissingCounterPacketsDoNotMixSpeedDistanceIntoCounterM
     EXPECT_DOUBLE_EQ(device.odometer(), 0);
     YpooTreadmillTestPeer::telemetry(device, distancePacket(1000, 110), 2000);
     EXPECT_NEAR(device.odometer(), 0.01, 1e-12);
+}
+
+
+TEST(TreadmillStepCountTest, SpeedDerivedWalkingCadenceIsAlreadyStepsPerMinute) {
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0, true), 46.665, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0), 93.33, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 180000, 1.48, true), 203.796, 1e-9);
+}
+
+TEST(TreadmillStepCountTest, SpeedDerivedRunningAndExternalSensorThresholds) {
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1, true), 110);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1), 220);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 120, 60000, 1), 120);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 59, 60000, 1), 118);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 60, 60000, 1), 60);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(0, 45, 60000, 1), 45);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(2, 0, 60000, 1, true), 0);
 }

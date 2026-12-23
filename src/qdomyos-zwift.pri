@@ -240,6 +240,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.cpp \
 devices/bike.cpp \
 devices/bluetooth.cpp \
 devices/bluetoothdevice.cpp \
+devices/deviceregistry.cpp \
 characteristics/characteristicnotifier2a37.cpp \
 characteristics/characteristicnotifier2a63.cpp \
 characteristics/characteristicnotifier2ad2.cpp \
@@ -376,6 +377,8 @@ templateinfosender.cpp \
 templateinfosenderbuilder.cpp \
 webtranslation.cpp \
 devices/stagesbike/stagesbike.cpp \
+devices/kettlerracersbike/kettlerracersbike.cpp \
+devices/kettlerracersbike/kettlerhandshake.cpp \
 devices/kettlerc12bike/kettlerc12bike.cpp \
 devices/toorxtreadmill/toorxtreadmill.cpp \
 devices/iconsolebike/iconsolebike.cpp \
@@ -603,6 +606,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.h \
 devices/bike.h \
 devices/bluetooth.h \
 devices/bluetoothdevice.h \
+devices/deviceregistry.h \
 characteristics/characteristicnotifier.h \
 characteristics/characteristicnotifier2a37.h \
 characteristics/characteristicnotifier2a63.h \
@@ -868,6 +872,7 @@ fit-sdk/fit_workout_step_mesg_listener.hpp \
 fit-sdk/fit_zones_target_mesg.hpp \
 fit-sdk/fit_zones_target_mesg_listener.hpp \
 devices/flywheelbike/flywheelbike.h \
+devices/dyacomodels.h \
 devices/ftmsbike/ftmsbike.h \
 devices/ftmsbike/horizon5r_defaults.h \
 devices/ftmsbike/speedracex_defaults.h \
@@ -945,6 +950,10 @@ templateinfosender.h \
 templateinfosenderbuilder.h \
 webtranslation.h \
 devices/stagesbike/stagesbike.h \
+devices/kettlerracersbike/kettlerracersbike.h \
+devices/kettlerracersbike/kettlerhandshake.h \
+devices/kettlerracersbike/kettlercsctelemetry.h \
+devices/kettlerracersbike/kettlersimcontrol.h \
 devices/kettlerc12bike/kettlerc12bike.h \
 devices/toorxtreadmill/toorxtreadmill.h \
 devices/iconsolebike/iconsolebike.h \

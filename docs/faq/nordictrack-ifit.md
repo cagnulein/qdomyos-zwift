@@ -98,6 +98,8 @@ Replace the APK filename with the gRPC or FitPro build appropriate for your mach
 
 If your console does not have the newer iFIT 3D interface, the gRPC build will not work. Use the FitPro USB build instead.
 
+**NordicTrack S10i:** An S10i owner explicitly confirmed that the gRPC bike build worked when installed on their console, including physical elevation control while following a GPX route. This is a confirmed result for that console and build path, not a guarantee for every S10i console generation, FitPro USB, or ERG/resistance control.
+
 ### NordicTrack X24 Gen 7: QZ receives metrics but cannot change resistance
 
 On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistance commands were rejected while the native workout was idle. Start a **Manual / Quick Start workout directly in iFIT**, then open QZ and keep that native workout active. With Zwift disconnected and ERG disabled, pedal gently and test a small resistance increase and decrease from QZ before connecting another training app.
@@ -111,6 +113,10 @@ The X24 owner confirmed that physical resistance responded in both directions wi
 3. QZ will access the machine hardware directly over USB-HID, without iFIT or QZ Companion in the middle.
 
 If iFIT is running at the same time, it may keep control of the USB hardware and prevent QZ from communicating correctly.
+
+### Older NordicTrack Commercial S22i (NTEX02117)
+
+An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. The same owner later confirmed importing a personal GPX route and following it using the 2D map. The 3D map did not work on that older console; use the 2D view as a fallback. Automatic simultaneous resistance and incline changes from GPX routes were not confirmed on this model.
 
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 

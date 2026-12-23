@@ -237,8 +237,9 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
-    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical:
-    // {hint: trxappgateusbtreadmill::ConsoleTypeHint, name, ftms: Toorx FTMS Bike is worth a try}; empty: no hint
+    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
+    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
@@ -255,6 +256,7 @@ class homeform : public QObject {
     Q_PROPERTY(bool iPadMultiWindowMode READ iPadMultiWindowMode)
 
     Q_PROPERTY(bool currentCoordinateValid READ currentCoordinateValid)
+    Q_PROPERTY(bool mapPositionValid READ mapPositionValid)
     Q_PROPERTY(bool trainProgramLoadedWithVideo READ trainProgramLoadedWithVideo)
 
     Q_PROPERTY(QString getStravaAuthUrl READ getStravaAuthUrl NOTIFY stravaAuthUrlChanged)
@@ -303,8 +305,30 @@ class homeform : public QObject {
         if (bluetoothManager)
             bluetoothManager->searchForDeviceList();
     }
+    // The kind of fitness machine QZ recognizes from a Bluetooth name of the list of devices (without the signal):
+    // "bike", "treadmill", "elliptical", "rower", "stairclimber", "jumprope", or "" for any other device (see
+    // bluetooth::recognizedMachine())
+    Q_INVOKABLE QString recognizedMachine(const QString &deviceName) const {
+        switch (bluetoothManager ? bluetoothManager->recognizedMachine(deviceName) : UNKNOWN) {
+        case BIKE:
+            return QStringLiteral("bike");
+        case TREADMILL:
+            return QStringLiteral("treadmill");
+        case ELLIPTICAL:
+            return QStringLiteral("elliptical");
+        case ROWING:
+            return QStringLiteral("rower");
+        case STAIRCLIMBER:
+            return QStringLiteral("stairclimber");
+        case JUMPROPE:
+            return QStringLiteral("jumprope");
+        default:
+            return QString();
+        }
+    }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
-    // name, the saved one): connect it without a restart. With none chosen and the machine connected, the tap
+    // name, the saved one): connect it without a restart; Disabled chosen drops it and turns to the Wear OS watch
+    // (startWearHeart()), also without a restart. With none chosen and the machine connected, the tap
     // searches for one to offer, also with heart_rate_belt_suggest off, and offers again the sensors hidden with Not
     // now (the user asks for it); with no machine the icon searches for the machine only, and Not now stays.
     Q_INVOKABLE void reconnectHeartRateBelt(const QString &name = QString()) {
@@ -312,6 +336,7 @@ class homeform : public QObject {
             heartRateSensorsDismissed.clear();
         if (bluetoothManager)
             bluetoothManager->reconnectHeartRateBelt(name);
+        startWearHeart(name);
     }
     QVariantList heartRateSensorSuggestions() const { return m_heartRateSensorSuggestions; }
     // The bar shows a sensor found by the search a tap started: the user asked, so no "Don't ask again"
@@ -337,6 +362,10 @@ class homeform : public QObject {
     // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
     // of the app. Any other label is shown as it is.
     static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
+
+    // The target speed for the session record: always km/h, as the speed of the record and of a training program.
+    // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
+    static double targetSpeedKmh(bluetoothdevice *device);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -908,6 +937,9 @@ public:
     void setGeneralPopupVisible(bool value);
     void setPelotonPopupVisible(bool value);
     int workout_sample_points() { return Session.count(); }
+    // The last `seconds` values of a metric of the current workout for a chart, one per second, oldest first,
+    // speed in the unit shown (names: SessionLine::history). workoutHistoryChanged() says when to ask again
+    Q_INVOKABLE QList<double> metricHistory(const QString &metric, int seconds) const;
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
@@ -1173,6 +1205,12 @@ public:
         return false;
     }
 
+    // the map opens on the start of the route too, before the equipment moves
+    bool mapPositionValid() {
+        return bluetoothManager && bluetoothManager->device() &&
+               bluetoothManager->device()->mapCoordinate().isValid();
+    }
+
     bool trainProgramLoadedWithVideo() { return (trainProgram && trainProgram->videoAvailable); }
 
     QString getStravaAuthUrl() { return stravaAuthUrl; }
@@ -1240,6 +1278,11 @@ public:
     DataObject *preset_speed_3;
     DataObject *preset_speed_4;
     DataObject *preset_speed_5;
+    DataObject *preset_speed_6;
+    DataObject *preset_speed_7;
+    DataObject *preset_speed_8;
+    DataObject *preset_speed_9;
+    DataObject *preset_speed_10;
     DataObject *preset_inclination_1;
     DataObject *preset_inclination_2;
     DataObject *preset_inclination_3;
@@ -1271,6 +1314,7 @@ public:
     DataObject *autoVirtualShiftingSprint;
     DataObject *powerAvg;
     DataObject *hrv;
+    DataObject *blackScreen;
 
   private:
     static homeform *m_singleton;
@@ -1288,6 +1332,8 @@ public:
     QList<SessionLine> Session;
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
+    QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
     QString backupFitFileName =
         QStringLiteral("QZ-backup-") +
@@ -1354,6 +1400,7 @@ public:
     QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
     void setWatchAwake(bool awake, bool start = false);
     bool watchAutoSleep() const;
+    void startWearHeart(const QString &beltName);
     bool watchLongBreak(const QDateTime &now) const;
     void watchHeartTick();
     qint64 currentUpdateJitter = 0;
@@ -1562,6 +1609,7 @@ public:
     static void loadSettings(const QUrl &filename);
     void deleteSettings(const QUrl &filename);
     void restoreSettings();
+    void syncTreadmillStateFromDevice(bool running);
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }
@@ -1673,6 +1721,8 @@ public:
     // sortTiles() set a new list of tiles (appModel)
     void tilesSorted();
     void changeOflap();
+    // a second was recorded, or a new workout cleared the record: metricHistory() has new values
+    void workoutHistoryChanged();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
@@ -1749,6 +1799,10 @@ public:
     void chartFooterVisibleChanged(bool value);
     void chartTreadmillModeChanged(bool value);
     void manualCscBikeResistanceAdjusted(resistance_t resistance);
+    // the Black screen tile was pressed: main.qml shows the black layer over QZ
+    void blackScreenRequested();
+    // the workout was stopped or the train program reached its end: main.qml removes the black layer
+    void blackScreenDismissRequested();
     void currentSpeedChanged(double value);
     void mapsVisibleChanged(bool value);
     void autoResistanceChanged(bool value);
