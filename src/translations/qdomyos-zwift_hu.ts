@@ -256,6 +256,10 @@
         <translation>A QZ most nem változtatja az ellenállást. „Alkalmazás”: az Ellenállás, a Célell. és az előbeállítás-csempék szintjei érvényesek, amíg az automatikus ellenállás ki van kapcsolva. Az alkalmazások (pl. Zwift) parancsait továbbra is figyelmen kívül hagyja.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>A QZ most nem változtatja a sebességet és az emelkedést. „Alkalmazás”: a sebesség és az emelkedés csempéi, az előbeállítások is, működnek, amíg az automatikus ellenállás ki van kapcsolva. Az alkalmazások (pl. Zwift) parancsait továbbra is figyelmen kívül hagyja.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Alkalmazás</translation>
     </message>
@@ -288,6 +292,22 @@ Szeretné most újraindítani?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>A QZ főképernyője, oldalsó menüje, beállításai és varázslója új megjelenést kapott. Bármikor visszaválthat a Beállítások &gt; A felület általános beállításai menüpontban.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Befejezetlen edzés</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Folytatás</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Mentés az előzményekbe</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Folytatja?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4221,6 +4241,19 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Edzésadatok nélkül: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>A befejezetlen edzés mentve az előzményekbe.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Az edzés (%1) megszakadt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Az edzés az eszköz csatlakozása után folytatódik.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Nem sikerült megnyitni az edzésfájlt.</translation>
     </message>
@@ -4729,6 +4762,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>A program sikeresen betöltődött. A kezdéshez koppintson az Indítás gombra.</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Az útvonal elindult</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

@@ -256,6 +256,10 @@
         <translation>QZ teď nemění odpor. „Použít“: úrovně z dlaždic Odpor, Cíl odp. a předvoleb platí, dokud zůstane automatický odpor vypnutý. Příkazy aplikací (např. Zwift) se dál ignorují.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ teď nemění rychlost ani sklon. „Použít“: dlaždice rychlosti a sklonu včetně předvoleb fungují, dokud zůstane automatický odpor vypnutý. Příkazy aplikací (např. Zwift) se dál ignorují.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Použít</translation>
     </message>
@@ -304,6 +308,22 @@ Restartovat nyní?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ má nový vzhled hlavní obrazovky, bočního menu, nastavení a průvodce. Kdykoli se můžete vrátit v Nastavení &gt; Obecné možnosti rozhraní.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Nedokončený trénink</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Pokračovat</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Uložit do historie</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Pokračovat v něm?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4237,6 +4257,19 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Bez dat tréninku: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Nedokončený trénink byl uložen do historie.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Trénink z %1 byl přerušen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Trénink bude pokračovat, jakmile se připojí zařízení.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Soubor tréninku nelze otevřít.</translation>
     </message>
@@ -4745,6 +4778,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Program byl úspěšně načten. Začněte stisknutím tlačítka „Start“!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Trasa zahájena</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

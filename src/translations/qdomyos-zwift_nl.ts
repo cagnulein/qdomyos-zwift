@@ -256,6 +256,10 @@
         <translation>QZ verandert de weerstand nu niet. ‘Toepassen’: niveaus van de tegels Weerstand, Doelweerst. en de voorinstellingen gelden zolang automatische weerstand uit blijft. Opdrachten van apps (bijvoorbeeld Zwift) worden nog steeds genegeerd.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ verandert de snelheid en de hellingsgraad nu niet. ‘Toepassen’: de tegels voor snelheid en hellingsgraad, ook de voorinstellingen, werken zolang automatische weerstand uit blijft. Opdrachten van apps (bijvoorbeeld Zwift) worden nog steeds genegeerd.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Toepassen</translation>
     </message>
@@ -304,6 +308,22 @@ Wil je dat nu doen?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ heeft een nieuw uiterlijk voor het hoofdscherm, het zijmenu, de instellingen en de wizard. Je kunt altijd terugschakelen via Instellingen &gt; Algemene interface-opties.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Onvoltooide training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Doorgaan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Opslaan in geschiedenis</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Ermee doorgaan?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4237,6 +4257,19 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Zonder trainingsgegevens: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>De onvoltooide training is in de geschiedenis opgeslagen.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>De training van %1 is onderbroken: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>De training gaat verder zodra het apparaat verbonden is.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Kan het trainingsbestand niet openen.</translation>
     </message>
@@ -4745,6 +4778,10 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Het programma is geladen. Druk op Start om te beginnen!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Route gestart</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

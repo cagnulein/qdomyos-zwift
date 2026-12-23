@@ -260,6 +260,10 @@
         <translation>QZ no está cambiando la resistencia ahora. «Aplicar»: los niveles de los mosaicos Resistencia, Objetivo R. y de los preajustes se aplican mientras la resistencia automática siga desactivada. Los comandos de las apps (por ejemplo, Zwift) se siguen ignorando.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no está cambiando la velocidad ni la inclinación ahora. «Aplicar»: los mosaicos de velocidad e inclinación, incluidos los preajustes, funcionan mientras la resistencia automática siga desactivada. Los comandos de las apps (por ejemplo, Zwift) se siguen ignorando.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplicar</translation>
     </message>
@@ -396,6 +400,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ tiene un nuevo aspecto para la pantalla principal, el menú lateral, los ajustes y el asistente. Puedes volver al anterior cuando quieras en Ajustes &gt; Opciones generales de la interfaz.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Entrenamiento sin terminar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Guardar en el historial</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>¿Continuarlo?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4367,6 +4387,19 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Sin datos de entrenamiento: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>El entrenamiento sin terminar se ha guardado en el historial.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>El entrenamiento del %1 se interrumpió: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>El entrenamiento continuará cuando se conecte el equipo.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>No se pudo abrir la base de datos del historial de entrenamientos.</translation>
     </message>
@@ -4761,6 +4794,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>El programa se ha cargado correctamente. ¡Pulsa empezar para comenzar!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Ruta iniciada</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

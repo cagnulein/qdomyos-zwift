@@ -407,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>لا يغيّر QZ المقاومة الآن. تطبيق: تسري المستويات من مربعات المقاومة والمقاومة المستهدفة والإعدادات المسبقة مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>لا يغيّر QZ السرعة والميل الآن. تطبيق: تسري مربعات السرعة والميل، بما فيها الإعدادات المسبقة، مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>تطبيق</translation>
     </message>
@@ -421,6 +425,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>لدى QZ مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. يمكنك العودة في أي وقت من الإعدادات &gt; خيارات الواجهة العامة.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>تمرين غير مكتمل</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>متابعة</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>حفظ في السجل</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>هل تريد متابعته؟</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4180,6 +4200,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>تم حفظ التمرين غير المكتمل في السجل.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>توقف تمرين %1 قبل اكتماله: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>سيستمر التمرين عند اتصال الجهاز.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4680,6 +4713,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>بدأ المسار</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

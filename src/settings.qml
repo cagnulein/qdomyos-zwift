@@ -14925,7 +14925,7 @@ import AndroidStatusBar 1.0
                                 }
                             }
                             Label {
-                                text: qsTr("Reads speed and incline. The QZ Start button sends an experimental start sequence; keep the safety key within reach. Automatic speed and incline control is not verified.")
+                                text: qsTr("Experimental Start, speed and incline control. Keep the safety key within reach. Speed and incline commands are unverified on this model and accept whole-number targets only.")
                                 visible: settings.pafers_treadmill_bh_zx20_dualkit
                                 wrapMode: Text.WordWrap
                                 Layout.fillWidth: true

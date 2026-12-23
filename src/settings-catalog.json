@@ -17777,7 +17777,7 @@
     {
       "key": "pafers_treadmill_bh_zx20_dualkit",
       "name": "BH ZX20 Dual / DualKit Smart (experimental)",
-      "description": "Reads speed and incline. The QZ Start button sends an experimental start sequence; keep the safety key within reach. Automatic speed and incline control is not verified.",
+      "description": "Experimental Start, speed and incline control. Keep the safety key within reach. Speed and incline commands are unverified on this model and accept whole-number targets only.",
       "parent": "Pafers Options",
       "type": "boolean",
       "qmlType": "bool",

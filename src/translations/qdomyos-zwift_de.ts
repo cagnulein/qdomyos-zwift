@@ -260,6 +260,10 @@
         <translation>QZ ändert den Widerstand gerade nicht. „Anwenden“: Stufen aus den Kacheln Widerstand, Ziel R. und den Voreinstellungen gelten, solange der Auto-Widerstand ausgeschaltet bleibt. Befehle von Apps (z. B. Zwift) werden weiterhin ignoriert.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ändert Geschwindigkeit und Neigung gerade nicht. „Anwenden“: Die Kacheln für Geschwindigkeit und Neigung, auch die Voreinstellungen, wirken, solange der Auto-Widerstand ausgeschaltet bleibt. Befehle von Apps (z. B. Zwift) werden weiterhin ignoriert.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Anwenden</translation>
     </message>
@@ -396,6 +400,22 @@ Möchten Sie das jetzt tun?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ hat ein neues Aussehen für den Hauptbildschirm, das Seitenmenü, die Einstellungen und den Assistenten. Zurückwechseln können Sie jederzeit unter Einstellungen &gt; Allgemeine UI-Optionen.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Unvollendetes Training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Im Verlauf speichern</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Fortsetzen?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4367,6 +4387,19 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Ohne Trainingsdaten: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Das unvollendete Training wurde im Verlauf gespeichert.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Das Training vom %1 wurde unterbrochen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Das Training wird fortgesetzt, sobald das Gerät verbunden ist.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Die Datenbank des Trainingsverlaufs konnte nicht geöffnet werden.</translation>
     </message>
@@ -4761,6 +4794,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programm wurde erfolgreich geladen. Drücken Sie Start, um zu beginnen!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Route gestartet</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

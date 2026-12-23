@@ -214,6 +214,10 @@ private slots:
     // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
     void programFinished();
 
+  public:
+    // The odometer of the equipment jumped without a metre covered (homeform::resumeUnfinishedWorkout())
+    void odometerJumped(double km) { lastOdometer += km; }
+
   private:
     void end();
     bool advanceBlockingStep(const QString &toastMessage);

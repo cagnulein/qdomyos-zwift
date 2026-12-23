@@ -407,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>QZ अभी प्रतिरोध नहीं बदल रहा है। लागू करें: प्रतिरोध, लक्ष्य प्रतिरोध और प्रीसेट टाइलों के स्तर लागू होंगे जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ अभी गति और झुकाव नहीं बदल रहा है। लागू करें: गति और झुकाव की टाइलें, प्रीसेट सहित, काम करेंगी जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>लागू करें</translation>
     </message>
@@ -421,6 +425,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ की मुख्य स्क्रीन, साइड मेनू, सेटिंग्स और विज़ार्ड का नया रूप है। आप सेटिंग्स &gt; सामान्य UI विकल्प में कभी भी पुराने रूप पर लौट सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>अधूरा वर्कआउट</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>इतिहास में सहेजें</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>इसे जारी रखें?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4180,6 +4200,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>अधूरा वर्कआउट इतिहास में सहेजा गया।</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 का वर्कआउट बीच में रुक गया: %2।</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>उपकरण कनेक्ट होते ही वर्कआउट जारी रहेगा।</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4680,6 +4713,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>रूट शुरू हो गया</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

@@ -44,7 +44,7 @@ If QZ detects the Kettler but all metrics stay at zero, discovery alone is not e
 
 Distinguish a BLE Racer S from an older Bluetooth Classic/SPP Racer S. The Classic and USB instructions above do not establish BLE compatibility.
 
-A Kettler Racer S BLE owner confirmed that incorrect cadence on the iPhone App Store build was corrected by iOS TestFlight build **1763**.
+A Kettler Racer S BLE owner confirmed that incorrect cadence on the iPhone App Store build was corrected by iOS TestFlight build **1763**. The same owner subsequently confirmed that the **Target Watt** tile (enable it under **Tiles Options**) changes the power target displayed by the Racer S console when QZ is connected on its own with Zwift closed. Target Watt is a power-target control, not the ordinary Resistance tile. This confirms standalone target selection on iOS; it does not establish Zwift terrain/ERG control or physical resistance response for every target.
 
 On Android, a **2018 Racer S** owner previously confirmed correct cadence, power and automatic ERG power control in ROUVY with the dedicated BLE support build. The same owner subsequently retested the release-candidate Android build with the rebuilt Bluetooth library and confirmed connection, metrics, gear changes and a short ROUVY ERG workout worked as before. The rebuilt implementation is now merged in [#6258](https://github.com/cagnulein/qdomyos-zwift/pull/6258); use an Android build containing that change. QZ's current discovery supports the `RACER S` name prefix and exact `RacerS` name when the corresponding proprietary BLE service is present. Do not select the legacy Bluetooth Classic or USB path solely because of the model name.
 

@@ -260,6 +260,10 @@
         <translation>QZ は現在負荷を変更していません。「適用」：負荷レベル、目標負荷、プリセットのタイルで選んだレベルは、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ は現在速度と傾斜度を変更していません。「適用」：速度と傾斜度のタイル（プリセットを含む）の操作は、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>適用</translation>
     </message>
@@ -396,6 +400,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ のメイン画面、サイドメニュー、設定、ウィザードが新しいデザインになりました。設定 &gt; UI・画面表示設定 からいつでも元に戻せます。</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>中断されたワークアウト</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>続ける</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>履歴に保存</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>続けますか?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4367,6 +4387,19 @@ This may take a few moments on first startup.</source>
         <translation>ワークアウトデータなし: %1。</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>中断されたワークアウトを履歴に保存しました。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 のワークアウトが中断されました: %2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>機器が接続されるとワークアウトを再開します。</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>ワークアウト履歴のデータベースを開けませんでした。</translation>
     </message>
@@ -4761,6 +4794,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>プログラムは正常に読み込まれました。開始をタップして始めましょう！</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>ルートを開始しました</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

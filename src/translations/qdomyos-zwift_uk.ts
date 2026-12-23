@@ -260,6 +260,10 @@
         <translation>Зараз QZ не змінює опір тренажера. «Застосувати» – рівні з плиток «Опір», «Ціль оп.» і пресетів діятимуть, поки автоопір вимкнено. Команди застосунків (наприклад, Zwift) і далі ігноруються.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>Зараз QZ не змінює швидкість і нахил доріжки. «Застосувати» – плитки швидкості й нахилу, зокрема пресети, діятимуть, поки автоопір вимкнено. Команди застосунків (наприклад, Zwift) і далі ігноруються.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Застосувати</translation>
     </message>
@@ -396,6 +400,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>У QZ новий вигляд головного екрана, бічного меню, налаштувань і майстра. Повернути попередній можна будь-коли: Налаштування &gt; Загальні параметри інтерфейсу.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Незакінчене тренування</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Продовжити</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Зберегти в історію</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Продовжити його?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4359,6 +4379,19 @@ This may take a few moments on first startup.</source>
         <translation>Без даних тренування: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Незакінчене тренування збережено в історію.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Тренування від %1 перервалося: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Тренування продовжиться, коли підключиться тренажер.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Не вдалося відкрити базу історії тренувань.</translation>
     </message>
@@ -4749,6 +4782,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Програму успішно завантажено. Натисніть «Старт», щоб почати!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Маршрут запущено</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

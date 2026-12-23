@@ -410,6 +410,10 @@ Activezi serviciile necesare?</translation>
         <translation>QZ nu modifică acum rezistența. Aplică: nivelurile din panourile Rezistență, R. țintă și presetări intră în vigoare, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ nu modifică acum viteza și înclinarea. Aplică: panourile de viteză și înclinare, inclusiv presetările, funcționează, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplică</translation>
     </message>
@@ -424,6 +428,22 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ are un aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Poți reveni oricând din Setări &gt; Opțiuni generale ale interfeței.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Antrenament neterminat</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuă</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvează în istoric</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Îl continui?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Fără date de antrenament: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Antrenamentul neterminat a fost salvat în istoric.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Antrenamentul din %1 a fost întrerupt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Antrenamentul va continua după conectarea echipamentului.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Nu s-a putut deschide fișierul antrenamentului.</translation>
     </message>
@@ -4695,6 +4728,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programul a fost încărcat. Apasă Pornește pentru a începe!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Traseul a început</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

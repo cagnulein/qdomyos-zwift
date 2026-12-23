@@ -256,6 +256,10 @@
         <translation>QZ şu anda direnci değiştirmiyor. “Uygula”: Direnç, Hedef dir. ve ön ayar kutucuklarındaki seviyeler otomatik direnç kapalı kaldığı sürece geçerli olur. Uygulamalardan gelen komutlar (örneğin Zwift) yine yok sayılır.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ şu anda hızı ve eğimi değiştirmiyor. “Uygula”: Ön ayarlar dahil hız ve eğim kutucukları, otomatik direnç kapalı kaldığı sürece çalışır. Uygulamalardan gelen komutlar (örneğin Zwift) yine yok sayılır.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Uygula</translation>
     </message>
@@ -304,6 +308,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ&apos;nin ana ekranı, yan menüsü, ayarları ve sihirbazı yeni bir görünüme kavuştu. İstediğiniz zaman Ayarlar &gt; Genel arayüz seçenekleri bölümünden eskisine dönebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Yarım kalan antrenman</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Devam et</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Geçmişe kaydet</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Devam edilsin mi?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4237,6 +4257,19 @@ This may take a few moments on first startup.</source>
         <translation>Antrenman verisi olmayan: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Yarım kalan antrenman geçmişe kaydedildi.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 tarihli antrenman yarıda kesildi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Ekipman bağlanınca antrenman devam edecek.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Antrenman dosyası açılamadı.</translation>
     </message>
@@ -4745,6 +4778,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Program yüklendi. Başlamak için &quot;Başlat&quot; düğmesine basın.</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Rota başladı</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

@@ -410,6 +410,10 @@ Would you like to enable the required services?</source>
         <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​แรงต้าน ใช้: ระดับจากไทล์ “แรงต้าน” “แรงต้านเป้า” และไทล์ค่าที่ตั้งไว้​จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​ความเร็ว​และความชัน ใช้: ไทล์ความเร็ว​และความชัน​รวมถึงไทล์ค่าที่ตั้งไว้​จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>ใช้</translation>
     </message>
@@ -424,6 +428,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ มีรูปลักษณ์ใหม่​สำหรับหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า คุณสามารถกลับไป​ใช้แบบเดิมได้​ทุกเมื่อใน “การตั้งค่า &gt; ตัวเลือก UI ทั่วไป”</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>การออกกำลังกาย​ที่ยังไม่เสร็จ</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>ทำต่อ</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>บันทึก​ลงประวัติ</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>ทำต่อ​หรือไม่?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>ไม่มีข้อมูล​การออกกำลังกาย: %1</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>บันทึก​การออกกำลังกาย​ที่ยังไม่เสร็จ​ลงประวัติ​แล้ว</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>การออกกำลังกาย​เมื่อ %1 ถูกขัดจังหวะ: %2</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>การออกกำลังกาย​จะดำเนินต่อ​เมื่อเชื่อมต่อ​อุปกรณ์​แล้ว</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>เปิดไฟล์​การออกกำลังกาย​ไม่ได้</translation>
     </message>
@@ -4695,6 +4728,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>โหลดโปรแกรม​เรียบร้อยแล้ว กด “เริ่ม” เพื่อเริ่ม​ออกกำลังกาย!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>เริ่มเส้นทางแล้ว</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

@@ -210,12 +210,34 @@ void paferstreadmill::update() {
                     sec1Update = 0;
                     break;
                 }
+            } else if (zx20Polling && zx20TelemetryFresh() && Speed.value() > 0.0) {
+                // Experimental legacy PAFERS encodings, sent independently.
+                // Their effect on ZX20 hardware is not yet verified.
+                if (requestSpeed != -1) {
+                    const double target = requestSpeed;
+                    requestSpeed = -1;
+                    if (target >= 1 && target <= 22 && target == static_cast<int>(target) &&
+                        target != Speed.value())
+                        forceSpeed(target);
+                } else if (requestInclination != -100) {
+                    const double target = requestInclination;
+                    requestInclination = -100;
+                    if (target >= 0 && target <= 15 && target == static_cast<int>(target) &&
+                        target != Inclination.value())
+                        forceIncline(target);
+                } else if (++sec1Update >= 2) {
+                    updateDisplay(elapsed.value());
+                    sec1Update = 0;
+                }
             } else if (zx20Polling && ++sec1Update >= 2) {
+                // Continue polling while waiting for movement or telemetry.
                 updateDisplay(elapsed.value());
                 sec1Update = 0;
             }
-            requestSpeed = -1;
-            requestInclination = -100;
+            if (!zx20Polling || !zx20TelemetryFresh() || Speed.value() <= 0.0) {
+                requestSpeed = -1;
+                requestInclination = -100;
+            }
             return;
         }
 

@@ -1456,6 +1456,57 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"F85","F89","F80"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::sole_treadmill_inclination);
 
+    // Sole/Spirit/Xterra FTMS treadmills: "<model>" or "<model> - XXXX"
+    RegisterNewDeviceTestData(DeviceIndex::SoleFTMSTreadmillModels)
+        ->expectDevice<horizontreadmill>()
+        ->acceptDeviceNames({"TRX1000","TRX2500","TRX5500","XT7.8","XT78","XTERRA 3000","XT96","XT98","CT850",
+                             "CT850ENT","XT185","F60","TD80","TT9","IPOWER","TR75","F60 - 1A2B","TT9-0F3C"},
+                            DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("F60 - 1A2", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("TT9X", DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
+    // Sole/Spirit/Xterra FTMS ellipticals: "<model>" or "<model> - XXXX"
+    RegisterNewDeviceTestData(DeviceIndex::SoleFTMSEllipticalModels)
+        ->expectDevice<ypooelliptical>()
+        ->acceptDeviceNames({"CE800","CE800ENT","CE850","XS895","XE195","XE295","CS800","E20","XE395ENT","XE795",
+                             "FSX3500","E20 - 1A2B"},
+                            DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("E200", DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
+    // Sole/Spirit/Xterra FTMS bikes: "<model>" or "<model> - XXXX"
+    RegisterNewDeviceTestData(DeviceIndex::SoleFTMSBikeModels)
+        ->expectDevice<ftmsbike>()
+        ->acceptDeviceNames({"XBU55ENT","XBR25","CR800","CR800ENT","CU800","CU800ENT","CRS800S","SB4500","R52",
+                             "B54","B74","SB900","SB1200","CIC850","XBR95","XBU75","XIC600","R52 - 1A2B"},
+                            DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("R520", DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
+    // Sole/Spirit/Xterra FTMS rowers: "<model>" or "<model> - XXXX"
+    RegisterNewDeviceTestData(DeviceIndex::SoleFTMSRower)
+        ->expectDevice<ftmsrower>()
+        ->acceptDeviceNames({"SR550","SR500","CSC980","CSC880","CSC900","CVC800","SR550 - 1A2B"},
+                            DeviceNameComparison::IgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
     // Spirit Treadmill
     RegisterNewDeviceTestData(DeviceIndex::SpiritTreadmill)
         ->expectDevice<spirittreadmill>()

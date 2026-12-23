@@ -59,8 +59,8 @@ HomeForm {
     signal largeButton_clicked(string name)
 
     // Tile buttons. With Auto Resistance off the Resistance and Target R. tiles and the resistance presets
-    // would do nothing on a bike or a rower: the rider is asked until Apply, then not again until Auto Resistance
-    // is toggled (homeform::resistanceTilePressed)
+    // would do nothing on a bike or a rower, the speed and inclination tiles on a treadmill: the rider is asked
+    // until Apply, then not again until Auto Resistance is toggled (homeform::resistanceTilePressed)
     function tileButtonPressed(kind, name) {
         // Modern look, edit mode: the buttons of the tiles are dimmed and do nothing. A finger never
         // reaches them (loc takes the presses), but a screen reader calls Accessible.onPressAction,
@@ -155,9 +155,28 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
+        // Only a confirmed modern Stop needs a synchronous dismissal. Exclude
+        // both the card and its dimmer from the window grab, without postponing
+        // the normal Stop flow: saving the workout can open Health Connect on
+        // Android before an asynchronous post-stop capture would run.
+        property bool closeForCapture: false
+        dim: modern && !closeForCapture
         onYesClicked: {
-            close();
-            inner_stop();
+            if (modern) {
+                var previousExit = exit;
+                closeForCapture = true;
+                try {
+                    exit = null;
+                    close();
+                    inner_stop();
+                } finally {
+                    exit = previousExit;
+                    closeForCapture = false;
+                }
+            } else {
+                close();
+                inner_stop();
+            }
         }
         onNoClicked: close()
     }
@@ -166,7 +185,7 @@ HomeForm {
     UiMessageDialog {
         id: autoResistanceOffCard
         title: qsTr("Auto Resistance is off")
-        text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+        text: autoResistanceOffDialog.explanation
         buttons: (MessageDialog.Yes | MessageDialog.No | MessageDialog.Cancel)
         yesText: qsTr("Apply")
         noText: qsTr("Enable Auto Resistance")
@@ -176,12 +195,17 @@ HomeForm {
         onCancelClicked: autoResistanceOffDialog.answer("cancel")
     }
 
-    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off.
+    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off (on a
+    // treadmill: speed, inclination and their presets).
     // The platform MessageDialog only has standard button texts, so this is a Popup that looks like it.
     Popup {
         id: autoResistanceOffDialog
         property string kind: ""
         property string name: ""
+        // a bike and a rower are asked about the resistance tiles only, a treadmill about speed and inclination
+        readonly property string explanation: name.indexOf("resistance") !== -1
+            ? qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+            : qsTr("QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
         parent: Overlay.overlay
         // the overlay also covers the system bars (edge to edge): keep the dialog clear of them
         readonly property real roomLeft: window.getLeftPadding()
@@ -256,7 +280,7 @@ HomeForm {
                     rightPadding: 6
                     topPadding: 10
                     bottomPadding: 10
-                    text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+                    text: autoResistanceOffDialog.explanation
                     color: "black"
                     font.pixelSize: window.fontPx(18)
                     wrapMode: Text.Wrap
@@ -327,6 +351,25 @@ HomeForm {
         palette.text: "white"
         closePolicy: Popup.NoAutoClose
 
+        // Unlike the classic Stop confirmation, this is a QML popup in
+        // both looks. Remove its card and scrim synchronously before the
+        // existing FIT/save-screenshot sequence (no deferred window grab).
+        property bool closeForCapture: false
+        dim: !closeForCapture
+        function completeWorkout(rpe, feel) {
+            var previousExit = exit;
+            closeForCapture = true;
+            try {
+                exit = null;
+                close();
+                rootItem.finalizeFitSave(rpe, feel);
+                finish_stop();
+            } finally {
+                exit = previousExit;
+                closeForCapture = false;
+            }
+        }
+
         property int selectedRpe: 5
         property int selectedFeel: 50
         readonly property var rpeLabels: [
@@ -392,21 +435,13 @@ HomeForm {
                 UiButton {
                     text: qsTr("Skip")
                     cardSurface: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(-1, -1);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(-1, -1)
                 }
 
                 UiButton {
                     text: qsTr("Save")
                     highlighted: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel)
                 }
             }
         }
@@ -529,6 +564,93 @@ HomeForm {
                  && !locationQuestions
     }
 
+    // The last workout was cut off (a crash, Android closed QZ): continue it? Asked after the questions above.
+    // No "delete" here: a workout is deleted from the workout history
+    readonly property bool unfinishedWorkoutQuestion: typeof rootItem !== "undefined"
+                                                      && rootItem.unfinishedWorkoutRequested
+                                                      && !rootItem.modernOfferRequested && !modernOfferDialog.visible
+                                                      && !locationQuestions
+
+    // Modern look. Back answers nothing: asked again at the next start
+    UiMessageDialog {
+        text: qsTr("Unfinished workout")
+        informativeText: typeof rootItem !== "undefined"
+                         ? rootItem.unfinishedWorkoutText + "\n" + unfinishedWorkoutHint.text : ""
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        yesText: qsTr("Continue")
+        noText: qsTr("Save to history")
+        onYesClicked: rootItem.answerUnfinishedWorkout(true)
+        onNoClicked: rootItem.answerUnfinishedWorkout(false)
+        onClosed: if (!answered && unfinishedWorkoutQuestion) rootItem.dismissUnfinishedWorkout()
+        visible: window.ui.modern && unfinishedWorkoutQuestion
+    }
+
+    // Classic look: the native dialog can't name its buttons
+    Popup {
+        id: unfinishedWorkoutPopup
+        parent: Overlay.overlay
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 460)
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        padding: 16
+        visible: !window.ui.modern && unfinishedWorkoutQuestion
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+
+        background: Rectangle {
+            radius: 8
+            color: Material.background
+            border.color: Material.accent
+            border.width: 1
+        }
+
+        contentItem: Column {
+            spacing: 12
+
+            Label {
+                width: parent.width
+                text: qsTr("Unfinished workout")
+                font.bold: true
+                font.pixelSize: window.fontPx(20)
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                width: parent.width
+                text: typeof rootItem !== "undefined" ? rootItem.unfinishedWorkoutText : ""
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                id: unfinishedWorkoutHint
+                width: parent.width
+                text: qsTr("Continue it?")
+                wrapMode: Text.WordWrap
+            }
+
+            // Flow, not Row: the two buttons may not fit one row once translated
+            Flow {
+                width: parent.width
+                spacing: 12
+                layoutDirection: Qt.RightToLeft
+
+                Button {
+                    text: qsTr("Continue")
+                    onClicked: rootItem.answerUnfinishedWorkout(true)
+                }
+
+                Button {
+                    text: qsTr("Save to history")
+                    onClicked: rootItem.answerUnfinishedWorkout(false)
+                }
+            }
+        }
+    }
+
     Timer {
         interval: 200; running: true; repeat: false
         onTriggered: {
@@ -536,6 +658,7 @@ HomeForm {
                 stackView.push("Wizard.qml")
             } else {
                 rootItem.requestModernOffer()
+                rootItem.requestUnfinishedWorkout()
             }
         }
     }

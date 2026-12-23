@@ -410,6 +410,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <translation>QZ ei nyt muuta vastusta. Käytä: Vastus-, tavoitevastus- ja esiasetusruutujen tasot tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ei nyt muuta nopeutta eikä kaltevuutta. Käytä: nopeus- ja kaltevuusruudut, myös esiasetukset, tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Käytä</translation>
     </message>
@@ -424,6 +428,22 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ:n päänäytöllä, sivuvalikolla, asetuksilla ja ohjatulla toiminnolla on uusi ulkoasu. Voit vaihtaa takaisin milloin tahansa kohdassa Asetukset &gt; Käyttöliittymän yleiset asetukset.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Keskeneräinen harjoitus</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Jatka</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Tallenna historiaan</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Jatketaanko sitä?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Ilman harjoitustietoja: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Keskeneräinen harjoitus tallennettiin historiaan.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Harjoitus (%1) keskeytyi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Harjoitus jatkuu, kun laite on yhdistetty.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Harjoitustiedostoa ei voitu avata.</translation>
     </message>
@@ -4695,6 +4728,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Ohjelma on ladattu. Paina Aloita, niin harjoitus alkaa!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Reitti alkoi</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

@@ -410,6 +410,10 @@ Would you like to enable the required services?</source>
         <translation>QZ 目前不會調整阻力。套用：阻力、目標阻力及預設方塊的等級將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ 目前不會調整速度和坡度。套用：速度與坡度方塊（包括預設方塊）將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>套用</translation>
     </message>
@@ -424,6 +428,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ 的主畫面、側邊選單、設定與精靈有全新外觀。您可隨時在設定 &gt; 一般介面選項中切換回去。</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>未完成的訓練</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>儲存到歷史</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>是否繼續？</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>無訓練資料：%1。</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>未完成的訓練已儲存到歷史。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 的訓練已中斷：%2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>設備連線後將繼續訓練。</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>無法開啟訓練檔案。</translation>
     </message>
@@ -4695,6 +4728,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>訓練計畫已成功載入。請按「開始」開始訓練！</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>路線已開始</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

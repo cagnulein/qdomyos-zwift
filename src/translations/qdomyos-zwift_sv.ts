@@ -256,6 +256,10 @@
         <translation>QZ ändrar inte motståndet just nu. ”Använd”: nivåer från rutorna Motstånd, Målmotst. och förinställningar gäller så länge automatiskt motstånd är av. Kommandon från appar (till exempel Zwift) ignoreras fortfarande.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ändrar inte hastighet och lutning just nu. ”Använd”: rutorna för hastighet och lutning, även förinställningar, fungerar så länge automatiskt motstånd är av. Kommandon från appar (till exempel Zwift) ignoreras fortfarande.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Använd</translation>
     </message>
@@ -288,6 +292,22 @@ Vill du göra det nu?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ har fått ett nytt utseende på huvudskärmen, sidomenyn, inställningarna och guiden. Du kan när som helst byta tillbaka under Inställningar &gt; Allmänna gränssnittsalternativ.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Oavslutat träningspass</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsätt</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Spara i historiken</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vill du fortsätta det?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4221,6 +4241,19 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Utan träningsdata: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Det oavslutade träningspasset har sparats i historiken.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Träningspasset från %1 avbröts: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Träningspasset fortsätter när utrustningen är ansluten.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Det gick inte att öppna träningsfilen.</translation>
     </message>
@@ -4729,6 +4762,10 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programmet har lästs in. Tryck på Starta när du vill börja!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Rutten har startat</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

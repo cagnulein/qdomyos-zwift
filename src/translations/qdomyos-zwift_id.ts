@@ -410,6 +410,10 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>QZ saat ini tidak mengubah resistansi. Terapkan: level dari ubin Resistansi, R. Target, dan prasetel berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ saat ini tidak mengubah kecepatan dan kemiringan. Terapkan: ubin kecepatan dan kemiringan, termasuk prasetel, berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Terapkan</translation>
     </message>
@@ -424,6 +428,22 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ memiliki tampilan baru untuk layar utama, menu samping, pengaturan, dan panduan. Anda dapat kembali kapan saja di Pengaturan &gt; Opsi UI Umum.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Latihan belum selesai</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Lanjutkan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Simpan ke riwayat</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Lanjutkan latihan ini?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Tanpa data latihan: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Latihan yang belum selesai telah disimpan ke riwayat.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Latihan %1 terputus: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Latihan akan dilanjutkan setelah alat terhubung.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Tidak dapat membuka file latihan.</translation>
     </message>
@@ -4695,6 +4728,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Program berhasil dimuat. Tekan Mulai untuk memulai!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Rute dimulai</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

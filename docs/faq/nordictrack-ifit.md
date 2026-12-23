@@ -139,6 +139,8 @@ If QZ Companion was previously installed, **removing it is recommended but not s
 
 You may still use another device for Zwift, Rouvy, or another training application, depending on your setup.
 
+**Intervals.icu on older consoles:** An owner of a 2018 NordicTrack 2950 with an Android 5.1.1 console confirmed that Intervals.icu workouts ran as expected with the FitPro treadmill build installed directly on the console. No second QZ instance is required for this local workout use. The exact APK build and individual control modes were not reported; this does not establish Bluetooth accessory support or third-party login/upload compatibility on the older console.
+
 ## Can QZ FitPro USB control speed and incline on a NordicTrack T9 without running iFIT?
 
 **Yes, manual speed and incline control on a NordicTrack T9 has been explicitly confirmed** using QZ FitPro USB running directly on the treadmill's Android console.

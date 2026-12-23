@@ -144,6 +144,51 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokesAcrossConsecutivePelotonClasses) {
     EXPECT_EQ(QByteArray::fromHex("03 00"), readStrokes());
 }
 
+// QZ was closed during a workout and it is continued: Start comes before the first packet of the PM5
+TEST(RowerWorkoutCounters, ContinuedWorkoutTellsAKeptStrokeCountFromAResetOne) {
+    ReplayRower interrupted;
+    interrupted.ftmsStroke(500);
+    const auto state = interrupted.workoutState();
+
+    ReplayRower kept;
+    kept.resumeWorkout(state, kept.workoutCounters());
+    kept.holdResumedWorkout(state);
+    kept.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, kept.currentStrokesCount().value());
+    kept.ftmsStroke(512);
+    EXPECT_DOUBLE_EQ(502, kept.currentStrokesCount().value());
+
+    ReplayRower reset;
+    reset.resumeWorkout(state, reset.workoutCounters());
+    reset.holdResumedWorkout(state);
+    reset.ftmsStroke(1);
+    EXPECT_DOUBLE_EQ(501, reset.currentStrokesCount().value());
+    reset.ftmsStroke(3);
+    EXPECT_DOUBLE_EQ(503, reset.currentStrokesCount().value());
+
+    // a zero before the count it kept
+    ReplayRower zeroFirst;
+    zeroFirst.resumeWorkout(state, zeroFirst.workoutCounters());
+    zeroFirst.holdResumedWorkout(state);
+    zeroFirst.ftmsStroke(0);
+    zeroFirst.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, zeroFirst.currentStrokesCount().value());
+
+    // Two pieces before the interruption: the PM5 counted 100 in the second one, QZ 400 in both
+    ReplayRower pieces;
+    pieces.ftmsStroke(300);
+    pieces.ftmsStroke(0);
+    pieces.ftmsStroke(100);
+    const auto stateOfPieces = pieces.workoutState();
+    ReplayRower secondPiece;
+    secondPiece.resumeWorkout(stateOfPieces, secondPiece.workoutCounters());
+    secondPiece.holdResumedWorkout(stateOfPieces);
+    secondPiece.ftmsStroke(105);
+    EXPECT_DOUBLE_EQ(400, secondPiece.currentStrokesCount().value());
+    secondPiece.ftmsStroke(107);
+    EXPECT_DOUBLE_EQ(402, secondPiece.currentStrokesCount().value());
+}
+
 TEST(RowerWorkoutCounters, RetainsEstimatedStrokesWithoutHardwareCounter) {
     virtualrower::FtmsStrokeCount strokes;
     metric unavailable;

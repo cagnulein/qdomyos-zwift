@@ -96,3 +96,13 @@ On QZ iOS beta builds that include **Native iOS Workout Session (Experimental)**
 3. Check that the **Heart Rate** tile updates before locking the screen, then confirm that the receiving training app continues to get changing values. If the machine or virtual trainer connection also stops in the background, see the **iOS Background Keep Alive** guidance above; the two settings solve different problems.
 
 This was confirmed during an indoor cycling test with AirPods Pro 3: heart-rate updates continued approximately every five seconds during multiple screen locks, and the workout finished successfully. The experimental setting also supports walking, running, rowing and elliptical workouts in builds with the expanded native-session support; those sports still need physical-device validation. The existing QZ Apple Watch companion workout flow remains separate. If the option is unavailable, check your QZ build and iOS version; if it causes trouble, turn it off and restart QZ to return to the previous implementation.
+
+## Template Settings does not expand on iOS 2.21. How can I show QZ metrics on another screen?
+
+An iPhone/iPad user who could not open **Template Settings** on QZ 2.21 from the App Store confirmed success after moving to the **2.22 TestFlight beta**. If the section is inaccessible on 2.21, use a newer build containing the template settings improvements.
+
+1. In QZ, open **Settings > Experimental Features > Template Settings** and enable **QZWS (WebServer)**.
+2. Open **Settings > General UI Options > Open Floating on a Browser**.
+3. Use the address opened by QZ in the browser of your TV, tablet or computer on the same trusted local network. Keep QZ running during the session.
+
+The browser dashboard improvement is merged in [PR #6188](https://github.com/cagnulein/qdomyos-zwift/pull/6188). The confirmed workaround was on a beta; the exact TestFlight build number was not reported. This is a local-network dashboard, not a cloud service. Do not expose the QZ web server to the public internet.

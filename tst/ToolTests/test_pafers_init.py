@@ -95,6 +95,31 @@ program += r'''
  }
  // Manual start produces the captured preparation and a single start.
  // Every cancellation point suppresses the final start and stale replays.
+ // Once running, send the legacy PAFERS speed and incline commands in
+ // separate updates. An incline request must never write a speed packet.
+ {
+  paferstreadmill z; z.bhZx20DualKit=true; z.initDone=true;
+  z.firstCharacteristicChanged=false; z.zx20Polling=true; z.Speed=1.0;
+  z.requestSpeed=2; z.requestInclination=3; z.update();
+  assert((z.writes==std::vector<std::vector<uint8_t>>{{0x55,0x0f,2,2,0}}));
+  z.update();
+  assert((z.writes==std::vector<std::vector<uint8_t>>{{0x55,0x0f,2,2,0},{0x55,0x11,1,3}}));
+  // Fractional targets cannot be encoded by the legacy commands and are
+  // rejected rather than silently rounded; out-of-range values are rejected.
+  for(double speed : {1.2,0.0,23.0}) {
+   auto count=z.writes.size(); z.requestSpeed=speed; z.update();
+   assert(z.writes.size()==count);
+  }
+  for(double incline : {1.5,-1.0,16.0}) {
+   auto count=z.writes.size(); z.requestInclination=incline; z.update();
+   assert(z.writes.size()==count);
+  }
+  // Without a running confirmed telemetry stream, discard queued requests.
+  z.sec1Update=0; z.Speed=0; z.requestSpeed=2; z.requestInclination=1; z.update();
+  assert(z.requestSpeed==-1 && z.requestInclination==-100 && z.writes.size()==2);
+  z.sec1Update=0; z.Speed=1; QDateTime::ageMs=3001; z.requestSpeed=2; z.update();
+  assert(z.requestSpeed==-1 && z.writes.size()==2); QDateTime::ageMs=500;
+ }
  for(int cancel=-1;cancel<8;++cancel) {
   paferstreadmill z; z.bhZx20DualKit=true; z.initDone=true;
   z.firstCharacteristicChanged=false;

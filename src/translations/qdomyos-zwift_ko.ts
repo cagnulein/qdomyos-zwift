@@ -256,6 +256,10 @@
         <translation>지금은 QZ가 저항을 바꾸지 않습니다. &apos;적용&apos;: 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>지금은 QZ가 속도와 경사도를 바꾸지 않습니다. &apos;적용&apos;: 속도 및 경사도 타일(프리셋 포함)이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>적용</translation>
     </message>
@@ -304,6 +308,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ의 메인 화면, 사이드 메뉴, 설정, 마법사가 새로운 모습으로 바뀌었습니다. 설정 &gt; 일반 UI 옵션에서 언제든지 되돌릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>끝나지 않은 운동</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>계속하기</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>기록에 저장</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>계속할까요?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4237,6 +4257,19 @@ This may take a few moments on first startup.</source>
         <translation>운동 데이터 없음: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>끝나지 않은 운동을 기록에 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1에 시작한 운동이 중단되었습니다: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>기기가 연결되면 운동이 계속됩니다.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>운동 파일을 열 수 없습니다.</translation>
     </message>
@@ -4745,6 +4778,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>프로그램을 불러왔습니다. [시작]을 눌러 시작하세요!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>경로가 시작되었습니다</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>

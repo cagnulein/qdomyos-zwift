@@ -990,6 +990,21 @@ ApplicationWindow {
         text: qsTr("Program has been loaded correctly. Press start to begin!")
     }
 
+    UiNotice {
+        id: popupGpxRoute
+        property bool started: false
+        text: started ? qsTr("Route started") : popup.text
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onGpxRouteOpened(started) {
+            popupGpxRoute.started = started
+            popupGpxRoute.open()
+        }
+    }
+
     UiMessageDialog {
            id: popupPelotonAuth
            text: qsTr("Peloton Authentication Change")
@@ -1969,7 +1984,7 @@ ApplicationWindow {
         function moreItems() {
             var list = []
             if (floatingShown)
-                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: false, active: false, icon: "picture_in_picture_alt" })
+                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: OS_VERSION === "Android", active: window.rootReady && rootItem.floatingWindowOpen, icon: "picture_in_picture_alt" })
             if (chartShown)
                 list.push({ key: "chart", label: qsTr("Chart"), toggle: true, active: rootItem.chartFooterVisible, icon: "show_chart" })
             if (mapsShown)
@@ -2531,13 +2546,22 @@ ApplicationWindow {
         // buttons the bar had; the Material MenuItem tints them with its foreground (the accent
         // of an item that is on)
         Controls2.MenuItem {
+            // Android only: iOS can close its Picture in Picture without QZ
+            readonly property bool active: window.rootReady && rootItem.floatingWindowOpen
             text: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
             icon.source: "icons/icons/mini-display.png"
+            checkable: OS_VERSION === "Android"
+            checked: active
+            indicator: null
             Accessible.name: text
             Accessible.onPressAction: triggered()
+            Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
             visible: headerToolbar.floatingShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("floating")
+            onTriggered: {
+                headerToolbar.moreAction("floating")
+                checked = Qt.binding(function() { return active })
+            }
         }
         Controls2.MenuItem {
             readonly property bool active: window.rootReady && rootItem.chartFooterVisible
@@ -2744,7 +2768,6 @@ ApplicationWindow {
             stackView.currentItem.trainprogram_preview.connect(gpxpreview_open_clicked)
             stackView.currentItem.trainprogram_open_clicked.connect(function(url) {
                 stackView.pop();
-                popup.open();
              });
             break
         case "trainprogram":
@@ -3119,7 +3142,6 @@ ApplicationWindow {
                              console.log("You chose: " + fileDialogGPX.fileUrl)
                               gpx_open_clicked(fileDialogGPX.fileUrl)
                               fileDialogGPX.close()
-                              popup.open()
                             }
                          onRejected: {
                              console.log("Canceled")

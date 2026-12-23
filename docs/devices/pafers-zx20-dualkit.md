@@ -1,6 +1,6 @@
 # BH ZX20 Dual / PAFERS DualKit Smart (experimental)
 
-Enable Pafers Treadmill and the ZX20 Dual / DualKit profile, then restart QZ. Speed and incline are read from `55 1d` telemetry. Remote speed and incline control is not validated on this device and remains disabled. The QZ home Start button can request an experimental start sequence; keep the safety key within reach. This implementation has not yet been validated on the physical treadmill.
+Enable Pafers Treadmill and the ZX20 Dual / DualKit profile, then restart QZ. Speed and incline are read from `55 1d` telemetry. Remote speed and incline control uses legacy PAFERS commands and is experimental and unverified on this device. The QZ home Start button can request an experimental start sequence; keep the safety key within reach. This implementation has not yet been validated on the physical treadmill.
 
 ## Evidence from FitConsole
 
@@ -20,8 +20,8 @@ Only 13-byte `55 1d 0a` notifications are interpreted as ZX20 telemetry; capabil
 
 The home screen's Start button arms this model only after initialization and a recent (at most three seconds old) zero-speed telemetry notification in the current connection. The normal `requestStart` then advances the recorded writes one per update, finishing with one Start packet and periodic polling. A Stop, pause, disconnect, stale telemetry, or nonzero speed during preparation cancels the pending sequence. Requests from workout autostart, Peloton and other paths cannot arm the driver. This protection is local to this device profile; it does not change automatic behavior for other devices.
 
-Speed and incline requests remain discarded pending protocol evidence. Start preparation includes writes that may change device mode, speed or incline; even the zero-speed notification is not proof of key state or safety. The exact prerequisites, effect of each command, acknowledgement semantics and timing are not known. This is an experimental candidate, not confirmation of interoperability or safety on hardware. Do not distribute or test a build without reviewing these limitations.
+Speed and incline requests use independent legacy PAFERS commands after a manual Start, while recent telemetry reports a moving belt. The known legacy encoding accepts whole-number targets only; fractional and out-of-range values are discarded rather than rounded. The commands have not been verified on this hardware. Start preparation includes writes that may change device mode, speed or incline; even the zero-speed notification is not proof of key state or safety. The exact prerequisites, effect of each command, acknowledgement semantics and timing are not known. This is an experimental candidate, not confirmation of interoperability or safety on hardware. Do not distribute or test a build without reviewing these limitations.
 
 ## Regression and validation
 
-Run `python3 tst/ToolTests/test_pafers_init.py`. The recording transport exercises connection setup, replayed telemetry, the home button path and unarmed automatic Start, cancellation at every start phase, disconnection, unexpected movement and other device profiles. This mock is not native Qt, Bluetooth or treadmill hardware validation. Native builds and real-device validation are still required.
+Run `python3 tst/ToolTests/test_pafers_init.py`. The recording transport exercises connection setup, replayed telemetry, the home button path and unarmed automatic Start, cancellation at every start phase, disconnection, unexpected movement, separate speed and incline commands, rejected fractional requests and other device profiles. This mock is not native Qt, Bluetooth or treadmill hardware validation. Native builds and real-device validation are still required.

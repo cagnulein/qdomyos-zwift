@@ -410,6 +410,10 @@ Would you like to enable the required services?</source>
         <translation>Το QZ δεν αλλάζει τώρα την αντίσταση. Εφαρμογή: τα επίπεδα από τα πλακίδια Αντίσταση, Στόχος αντίστασης και Προκαθορισμένη αντίσταση εφαρμόζονται ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>Το QZ δεν αλλάζει τώρα την ταχύτητα και την κλίση. Εφαρμογή: τα πλακίδια ταχύτητας και κλίσης, μαζί με τα προκαθορισμένα, λειτουργούν ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Εφαρμογή</translation>
     </message>
@@ -424,6 +428,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>Το QZ έχει νέα εμφάνιση για την κύρια οθόνη, το πλευρικό μενού, τις ρυθμίσεις και τον οδηγό. Μπορείτε να επιστρέψετε ανά πάσα στιγμή στις Ρυθμίσεις &gt; Γενικές επιλογές διεπαφής.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Ημιτελής προπόνηση</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Συνέχεια</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Αποθήκευση στο ιστορικό</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Να συνεχιστεί;</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4215,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Χωρίς δεδομένα προπόνησης: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Η ημιτελής προπόνηση αποθηκεύτηκε στο ιστορικό.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Η προπόνηση της %1 διακόπηκε: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Η προπόνηση θα συνεχιστεί μόλις συνδεθεί ο εξοπλισμός.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Δεν ήταν δυνατό το άνοιγμα του αρχείου προπόνησης.</translation>
     </message>
@@ -4695,6 +4728,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Το πρόγραμμα φορτώθηκε σωστά. Πατήστε Έναρξη για να ξεκινήσετε!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Η διαδρομή ξεκίνησε</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
