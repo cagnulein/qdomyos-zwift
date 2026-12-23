@@ -59,6 +59,9 @@ public class FloatingWindowGFG extends Service {
 	 private boolean isDraggingEnabled = false;
 	 private boolean isExpanded = false;
 	 private int expandedExtra = 0;
+	 // The Peloton question of the page while it waits for an answer: its height in dp, 0 with no question.
+	 // The window is at least that high, or its Yes and No are cut (setQuestionHeight)
+	 private int questionHeightDp = 0;
 	 // the screen size the window was last fitted to (onCreate, onConfigurationChanged)
 	 private int screenWidthPx = 0;
 	 private int screenHeightPx = 0;
@@ -397,6 +400,9 @@ public class FloatingWindowGFG extends Service {
 	     if (isExpanded) {
 	         isExpanded = false;
 	         floatWindowLayoutParam.height = currentHeight();
+	         // a panel opened at the bottom of the screen has moved the window up
+	         moveToSavedY();
+	         keepInsideScreen();
 	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
 	         QLog.d("QZ", "Window restored to height: " + floatWindowLayoutParam.height);
 	     }
@@ -423,6 +429,25 @@ public class FloatingWindowGFG extends Service {
 	     QLog.d("QZ", "Expanded window resized to height: " + floatWindowLayoutParam.height);
 	 }
 	 
+	 // The page shows or closes its Peloton question (0), or the question wraps to another height. The window
+	 // grows from where the user dragged it to, up from the bottom of the screen if needed, and goes back
+	 // there. A window that is high enough already stays as it is.
+	 private void fitToQuestion(int heightDp) {
+	     if (heightDp == questionHeightDp || floatView == null || !floatView.isAttachedToWindow()) {
+	         return;
+	     }
+	     questionHeightDp = heightDp;
+	     int height = currentHeight();
+	     if (height == floatWindowLayoutParam.height) {
+	         return;
+	     }
+	     floatWindowLayoutParam.height = height;
+	     moveToSavedY();
+	     keepInsideScreen();
+	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     QLog.d("QZ", "Window for a question of " + heightDp + " dp: height " + floatWindowLayoutParam.height);
+	 }
+
 	 private int dpToPx(int dp) {
 	     return Math.round(dp * getResources().getDisplayMetrics().density);
 	 }
@@ -436,11 +461,17 @@ public class FloatingWindowGFG extends Service {
 	 // Window height in pixels. The classic layout uses the height the user chose (dp), no taller than the
 	 // screen, and adds the panel height asked by the page as pixels. The horizontal layout is the bar plus
 	 // the WebView margins plus the panel height asked by the page, all in dp (CSS px of the page), so the
-	 // window fits the bar on any density.
+	 // window fits the bar on any density. Both are at least as high as the Peloton question of the page; the
+	 // classic layout keeps its height when the drag margins show, so they are counted from the start.
 	 private int currentHeight() {
 	     if (!horizontalLayout) {
-	         return Math.min(dpToPx(FloatingHandler._height) + (isExpanded ? expandedExtra : 0),
-	                 getResources().getDisplayMetrics().heightPixels);
+	         DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	         int height = dpToPx(FloatingHandler._height) + (isExpanded ? expandedExtra : 0);
+	         if (questionHeightDp > 0) {
+	             height = Math.max(height, (int) Math.ceil(questionHeightDp * displayMetrics.density)
+	                     + 2 * (int) (originalMargin * displayMetrics.density));
+	         }
+	         return Math.min(height, displayMetrics.heightPixels);
 	     }
 	     return horizontalHeight(currentMarginDp);
 	 }
@@ -450,9 +481,22 @@ public class FloatingWindowGFG extends Service {
 	 private int horizontalHeight(int marginDp) {
 	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
 	     int extra = isExpanded ? expandedExtra : 0;
-	     int height = (int) Math.ceil((horizontalBarDp + extra) * displayMetrics.density)
+	     int height = (int) Math.ceil(Math.max(horizontalBarDp + extra, questionHeightDp) * displayMetrics.density)
 	             + 2 * (int) (marginDp * displayMetrics.density);
 	     return Math.min(height, displayMetrics.heightPixels);
+	 }
+
+	 // Back to the y saved by the last drag; keepInsideScreen() goes after it. Not the x: a resize by the handle
+	 // can move the window left without saving it, and a change of height has no reason to undo that.
+	 private void moveToSavedY() {
+	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
+	     int restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
+	     if (horizontalLayout) {
+	         float density = getResources().getDisplayMetrics().density;
+	         int shift = (int) (currentMarginDp * density) - (int) (reducedMargin * density);
+	         marginShiftPx = Math.max(Math.min(shift, restY), 0);
+	     }
+	     floatWindowLayoutParam.y = restY - marginShiftPx;
 	 }
 
 	 // Adjust the position to keep the window within screen bounds
@@ -497,16 +541,12 @@ public class FloatingWindowGFG extends Service {
 	     screenHeightPx = displayMetrics.heightPixels;
 	     screenDensityDpi = displayMetrics.densityDpi;
 	     if (newDensity) {
-	         // the sizes in px that the window keeps (the WebView margins, the shift of the drag margins, the
-	         // rounded corners) were set for the old density
+	         // the sizes in px that the window keeps (the WebView margins, the rounded corners) were set for the
+	         // old density; the shift of the drag margins is counted again in moveToSavedY()
 	         ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) webView.getLayoutParams();
 	         int marginPx = (int) (currentMarginDp * displayMetrics.density);
 	         params.setMargins(marginPx, marginPx, marginPx, marginPx);
 	         webView.setLayoutParams(params);
-	         if (marginShiftPx > 0) {
-	             marginShiftPx = Math.max((int) (currentMarginDp * displayMetrics.density)
-	                     - (int) (reducedMargin * displayMetrics.density), 0);
-	         }
 	         if (modernLook && floatView.getBackground() instanceof GradientDrawable) {
 	             ((GradientDrawable) floatView.getBackground()).setCornerRadius(MODERN_CORNER_DP * displayMetrics.density);
 	         }
@@ -517,12 +557,7 @@ public class FloatingWindowGFG extends Service {
 	         resizeHandle.restartFromHere();
 	     }
 	     floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, 0);
-	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
-	     int restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
-	     if (marginShiftPx > restY) {
-	         marginShiftPx = Math.max(restY, 0);
-	     }
-	     floatWindowLayoutParam.y = restY - marginShiftPx;
+	     moveToSavedY();
 	     floatWindowLayoutParam.width = currentWidth();
 	     floatWindowLayoutParam.height = currentHeight();
 	     keepInsideScreen();
@@ -886,6 +921,17 @@ public class FloatingWindowGFG extends Service {
 	             @Override
 	             public void run() {
 	                 resizeExpandedWindow(additionalHeight);
+	             }
+	         });
+	     }
+
+	     // The Peloton question of the page: its height in dp (CSS px), 0 when it is closed
+	     @JavascriptInterface
+	     public void setQuestionHeight(int heightDp) {
+	         handler.post(new Runnable() {
+	             @Override
+	             public void run() {
+	                 fitToQuestion(heightDp);
 	             }
 	         });
 	     }
