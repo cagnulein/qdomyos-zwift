@@ -139,6 +139,9 @@
     .horizontal-bar .metric .nextrow-value {
       font-size: 14px;
       line-height: 1.2;
+      /* a word longer than the cell is broken: without max-width the text keeps its width */
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     /* The digits of the times cross the borders of a cell that became narrower */
