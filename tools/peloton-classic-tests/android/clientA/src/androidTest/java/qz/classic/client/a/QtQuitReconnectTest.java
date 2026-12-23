@@ -28,6 +28,7 @@ public class QtQuitReconnectTest {
             Thread.sleep(100);
         }
         ui.dumpWindowHierarchy(new java.io.File(app.getExternalFilesDir(null), "quit-timeout.xml"));
+        ui.takeScreenshot(new java.io.File(app.getExternalFilesDir(null), "quit-timeout.png"));
         fail(reason + "; A=" + (a == null ? null : a.command(0)) + "; B=" + (b == null ? null : b.command(0)));
     }
     private IProbe probe(String pkg) throws Exception {
@@ -44,6 +45,21 @@ public class QtQuitReconnectTest {
         UiObject2 found = ui.findObject(By.desc("Main menu"));
         return found == null ? ui.findObject(By.text("◄")) : found;
     }
+    private boolean dashboardReady() throws Exception {
+        if (menu() != null) return true;
+        String foreground = ui.getCurrentPackageName();
+        // First-install Health Connect/onboarding and Android permission screens can
+        // cover the real Qt dashboard. Decline those unrelated requests, as a user
+        // can; never press Back on QZ itself or replace its Quit action with Back.
+        if (Arrays.asList("com.google.android.healthconnect.controller",
+                "com.android.healthconnect.controller", "com.google.android.permissioncontroller",
+                "com.android.permissioncontroller", "com.android.settings").contains(foreground)) {
+            android.util.Log.i("QtQuitReconnectTest", "Dismissing first-launch system screen: " + foreground);
+            ui.pressBack();
+            Thread.sleep(500);
+        }
+        return false;
+    }
     @After public void cleanup() throws Exception {
         try { if (a != null) a.command(2); if (b != null) b.command(2); }
         finally { for (ServiceConnection connection : bindings) app.unbindService(connection); }
@@ -53,7 +69,7 @@ public class QtQuitReconnectTest {
         // main.cpp execute Qt.quit -> aboutToQuit -> process exit, without a test hook.
         Intent activity = new Intent().setClassName(QZ, QZ + ".CustomQtActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         app.startActivity(activity);
-        waitFor(() -> menu() != null, "real Qt dashboard did not become accessible");
+        waitFor(this::dashboardReady, "real Qt dashboard did not become accessible");
         String oldPid = ui.executeShellCommand("pidof " + QZ).trim();
         assertFalse("QZ must be running before Quit", oldPid.isEmpty());
         a = probe("qz.classic.client.a"); b = probe("qz.classic.client.b");

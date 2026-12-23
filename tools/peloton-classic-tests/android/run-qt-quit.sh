@@ -2,6 +2,17 @@
 set -euo pipefail
 project="$(cd "$(dirname "$0")" && pwd)"
 test -s "$QZ_TRIAL_APK"
+evidence="$project/qt-quit-evidence"
+mkdir -p "$evidence"
+collect_evidence() {
+    adb logcat -d > "$project/qt-quit-logcat.txt" || true
+    adb shell dumpsys activity activities > "$evidence/activities.txt" || true
+    adb shell dumpsys window > "$evidence/windows.txt" || true
+    adb pull /sdcard/Android/data/qz.classic.client.a/files/quit-timeout.xml "$evidence/quit-timeout.xml" || true
+    adb pull /sdcard/Android/data/qz.classic.client.a/files/quit-timeout.png "$evidence/quit-timeout.png" || true
+    adb exec-out screencap -p > "$evidence/final-screen.png" || true
+}
+trap collect_evidence EXIT
 gradle --no-daemon -p "$project" :clientA:assembleDebug :clientA:assembleDebugAndroidTest :clientB:assembleDebug
 adb install --no-streaming "$QZ_TRIAL_APK"
 for module in clientA clientB; do
@@ -19,6 +30,8 @@ PYSETTINGS
 for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION BLUETOOTH_CONNECT BLUETOOTH_SCAN BLUETOOTH_ADVERTISE POST_NOTIFICATIONS; do
     adb shell pm grant org.cagnulen.qdomyoszwift "android.permission.$permission"
 done
+adb shell wm size 1080x1920
+adb shell wm density 320
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb logcat -c
