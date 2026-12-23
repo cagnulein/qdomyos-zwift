@@ -4638,6 +4638,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>האימון מתאריך %1 הופסק: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>מסלול: %1 מתוך %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>תוכנית אימון: שלב %1 מתוך %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>תוכנית אימון: שלב %1 מתוך %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>יש ללחוץ על Start כדי להמשיך.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>האימון יימשך כשהמכשיר יתחבר.</translation>
     </message>

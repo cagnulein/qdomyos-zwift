@@ -4830,6 +4830,24 @@ This may take a few moments on first startup.</source>
         <translation>%1 的训练已中断：%2。</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>路线：%1 / %2 %3。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>训练计划：第 %1 步，共 %2 步。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>训练计划：第 %1 步，共 %2 步，%3。</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>按“开始”继续。</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>设备连接后将继续训练。</translation>
     </message>
