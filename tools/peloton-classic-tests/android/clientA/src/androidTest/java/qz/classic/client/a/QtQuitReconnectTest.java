@@ -1,0 +1,87 @@
+package qz.classic.client.a;
+
+import android.content.*;
+import android.os.*;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.uiautomator.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import qz.classic.fixture.IProbe;
+import java.util.*;
+import java.util.concurrent.*;
+import static org.junit.Assert.*;
+
+/** Runs in client A, against the installed production QZ APK, not the service fixture. */
+@RunWith(AndroidJUnit4.class)
+public class QtQuitReconnectTest {
+    private static final String QZ = "org.cagnulen.qdomyoszwift";
+    private final Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+    private final UiDevice ui = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+    private final List<ServiceConnection> bindings = new ArrayList<>();
+    private IProbe a, b;
+    private interface Condition { boolean ready() throws Exception; }
+    private void waitFor(Condition condition, String reason) throws Exception {
+        long end = SystemClock.elapsedRealtime() + 60000;
+        while (SystemClock.elapsedRealtime() < end) {
+            if (condition.ready()) return;
+            Thread.sleep(100);
+        }
+        ui.dumpWindowHierarchy(new java.io.File(app.getExternalFilesDir(null), "quit-timeout.xml"));
+        fail(reason + "; A=" + (a == null ? null : a.command(0)) + "; B=" + (b == null ? null : b.command(0)));
+    }
+    private IProbe probe(String pkg) throws Exception {
+        CompletableFuture<IProbe> connected = new CompletableFuture<>();
+        ServiceConnection connection = new ServiceConnection() {
+            public void onServiceConnected(ComponentName n, IBinder binder) { connected.complete(IProbe.Stub.asInterface(binder)); }
+            public void onServiceDisconnected(ComponentName n) { }
+        };
+        bindings.add(connection);
+        assertTrue(app.bindService(new Intent().setClassName(pkg, "qz.classic.fixture.ProbeService"), connection, Context.BIND_AUTO_CREATE));
+        return connected.get(15, TimeUnit.SECONDS);
+    }
+    private UiObject2 menu() {
+        UiObject2 found = ui.findObject(By.desc("Main menu"));
+        return found == null ? ui.findObject(By.text("◄")) : found;
+    }
+    @After public void cleanup() throws Exception {
+        try { if (a != null) a.command(2); if (b != null) b.command(2); }
+        finally { for (ServiceConnection connection : bindings) app.unbindService(connection); }
+    }
+    @Test public void actualQtQuitKillsHostAndBothIndependentClientsResubscribe() throws Exception {
+        // Never install the provider/sensor fixtures here. The real CustomQtActivity and
+        // main.cpp execute Qt.quit -> aboutToQuit -> process exit, without a test hook.
+        Intent activity = new Intent().setClassName(QZ, QZ + ".CustomQtActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        app.startActivity(activity);
+        waitFor(() -> menu() != null, "real Qt dashboard did not become accessible");
+        String oldPid = ui.executeShellCommand("pidof " + QZ).trim();
+        assertFalse("QZ must be running before Quit", oldPid.isEmpty());
+        a = probe("qz.classic.client.a"); b = probe("qz.classic.client.b");
+        a.command(1); b.command(3); // Explicit and package-scoped binding groups.
+        waitFor(() -> a.command(0).getInt("connections") > 0 && b.command(0).getInt("connections") > 0, "clients did not subscribe to real QZ");
+        Bundle beforeA = a.command(0), beforeB = b.command(0);
+        assertNotEquals(beforeA.getInt("uid"), beforeB.getInt("uid"));
+        assertNotEquals(beforeA.getInt("pid"), beforeB.getInt("pid"));
+        assertTrue(beforeA.getString("provider").startsWith(QZ + "/"));
+        menu().click();
+        for (int attempt = 0; attempt < 12 && !ui.hasObject(By.text("Quit")); attempt++) {
+            ui.swipe(ui.getDisplayWidth() / 3, ui.getDisplayHeight() * 8 / 10,
+                     ui.getDisplayWidth() / 3, ui.getDisplayHeight() / 4, 30);
+        }
+        UiObject2 quit = ui.findObject(By.text("Quit")); assertNotNull("real QML Quit menu item", quit);
+        quit.click();
+        waitFor(() -> a.command(0).getInt("binderDeaths") > beforeA.getInt("binderDeaths") &&
+                      b.command(0).getInt("binderDeaths") > beforeB.getInt("binderDeaths"), "both clients must observe host Binder death after Qt Quit");
+        waitFor(() -> a.command(0).getInt("connections") > beforeA.getInt("connections") &&
+                      b.command(0).getInt("connections") > beforeB.getInt("connections") &&
+                      a.command(0).getBoolean("subscribed") && b.command(0).getBoolean("subscribed"), "both clients must resubscribe to replacement QZ process");
+        String newPid = ui.executeShellCommand("pidof " + QZ).trim();
+        assertFalse(newPid.isEmpty()); assertNotEquals("Qt Quit must terminate original host", oldPid, newPid);
+        assertEquals(beforeA.getInt("pid"), a.command(0).getInt("pid"));
+        assertEquals(beforeB.getInt("pid"), b.command(0).getInt("pid"));
+        assertNotNull("new Binder answered getConnectionError", a.command(0).getString("connectionError"));
+        // Emulator has no Peloton hardware. Data flow remains covered by the four
+        // separate-process production-worker/vendor-fixture tests, not fabricated here.
+        android.util.Log.i("QtQuitReconnectTest", "Actual QML Quit: host " + oldPid + " -> " + newPid + "; both external clients survived and resubscribed");
+    }
+}

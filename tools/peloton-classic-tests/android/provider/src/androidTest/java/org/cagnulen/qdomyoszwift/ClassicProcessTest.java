@@ -25,12 +25,13 @@ public class ClassicProcessTest {
         if (!ready) android.util.Log.e("ClassicProcessTest", diagnostics());
         assertTrue("Timed out waiting for real Binder/worker state: " + (ready ? "" : diagnostics()), ready);
     }
+    private static Bundle unpack(Bundle bundle) { bundle.keySet(); return bundle; }
     private String diagnostics() {
         StringBuilder text = new StringBuilder();
         try {
-            text.append(" sensor=").append(sensor == null ? null : sensor.command(0));
-            text.append(" clientA=").append(a == null ? null : a.command(0));
-            text.append(" clientB=").append(b == null ? null : b.command(0));
+            text.append(" sensor=").append(sensor == null ? null : unpack(sensor.command(0)));
+            text.append(" clientA=").append(a == null ? null : unpack(a.command(0)));
+            text.append(" clientB=").append(b == null ? null : unpack(b.command(0)));
             PelotonClassicProviders.Target owner = PelotonClassicProviders.find(app);
             text.append(" owner=").append(owner == null ? null : owner.key());
             android.content.pm.ApplicationInfo info = app.getPackageManager().getApplicationInfo("org.afferfree", 0);

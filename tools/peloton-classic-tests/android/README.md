@@ -47,3 +47,18 @@ asserts both the fixture's and QZ's effective enabled state and resolution befor
 attempting handoff. This replaces a UiAutomation shell `pm` invocation that
 returned no output and did not update the component on the API-28 runner. The
 control never opens SensorData and is excluded from production APK sources.
+
+
+`run-qt-quit.sh` is a separate acceptance suite against `QZ_TRIAL_APK`, the real
+production APK. It installs only the two client apps and client-A instrumentation;
+no provider, sensor, or standalone fixture replaces QZ. The actual Qt Quit menu
+must kill the original host PID, both clients must observe Binder death, survive
+in their own processes, and resubscribe to its replacement. A fake device is
+configured for the emulator dashboard only; no hardware readings are asserted.
+This does not replace a real Classic ride or full native visual validation.
+
+The central fixture uses a distinct vendor binding intent. Android groups matching
+intents, so onUnbind cannot count an individual leaving reader within the same
+group. Vendor counters keep session identities per group and remove only that
+group at release. The original maxSessions == 1 assertion still detects any
+actual overlapping reader requests; a new binding never clears another group.

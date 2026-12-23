@@ -129,8 +129,13 @@ values after QZ's gain, offset and watt cap have been applied.
 
 A real Qt Quit terminates the host process. Clients must handle Binder death,
 repeat discovery and subscribe again; this is different from releasing QZ's lease
-while the process lives. Actual Qt activity/process exit and client reconnection
-verification remains an acceptance task, not covered by helper.shutdown alone.
+while the process lives. The `classic-qt-quit` job installs the real QZ APK and
+uses its actual Qt dashboard Quit menu, then checks host PID replacement, Binder
+death and renewed subscriptions for explicit and package-scoped clients in two
+separate APKs/UIDs. It never substitutes helper.shutdown or a fixture activity.
+The emulator has no Peloton hardware: this verifies lifecycle and Binder
+reconnection, while the separate four vendor-fixture cases verify data delivery.
+Physical-bike recovery after Quit still requires a Classic ride.
 
 Automatic upstream proposals dispatch only reader and unsigned Android validation
 with read-only permissions and no application/signing secrets. Signed delivery is

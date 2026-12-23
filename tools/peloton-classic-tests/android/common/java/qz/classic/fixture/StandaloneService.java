@@ -53,6 +53,7 @@ public final class StandaloneService extends Service {
     };
     public IBinder onBind(Intent i) {
         Intent target = new Intent("android.intent.action.peloton.SensorData").addCategory("com.peloton.sensor.category.BIKE")
+            .addCategory("qz.classic.fixture.STANDALONE")
             .setComponent(new ComponentName("com.peloton.service.SensorData", "com.peloton.sensor.SensorService"));
         bound = bindService(target, connection, BIND_AUTO_CREATE); return api;
     }

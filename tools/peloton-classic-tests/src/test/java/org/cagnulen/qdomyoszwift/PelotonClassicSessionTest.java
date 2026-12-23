@@ -241,7 +241,7 @@ public class PelotonClassicSessionTest {
         assertEquals(210, PelotonSensorHelper.getCurrentSnapshot()[0], 0);
         assertEquals(1, context.equipment.subscriptions);
     }
-    @Test @Config(manifest = Config.NONE, sdk = 23)
+    @Test @Config(manifest = Config.NONE, sdk = {21, 22, 23})
     public void olderAndroidSkipsReaderBeforeLoadingAsyncConnection() {
         context = new Fake(); start();
         assertFalse(PelotonSensorHelper.isInitialized());

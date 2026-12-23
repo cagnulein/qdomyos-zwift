@@ -22,7 +22,7 @@
 #include "virtualdevices/virtualbike.h"
 
 #ifdef Q_OS_ANDROID
-#include "pelotonclassicmetrics.h"
+#include "pelotonclassicqtmetrics.h"
 #include <QAndroidJniObject>
 #include <QtAndroid>
 #endif

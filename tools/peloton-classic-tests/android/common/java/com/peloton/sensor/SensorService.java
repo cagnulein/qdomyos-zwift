@@ -9,6 +9,7 @@ import qz.classic.fixture.IProbe;
 public final class SensorService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final Set<String> sessions = new HashSet<>();
+    private static final java.util.Map<String, Set<String>> groups = new java.util.HashMap<>();
     private static int starts, releases, maxSessions, requests, losses, rejected, late;
     private static boolean zero;
     private static long pauseUntil;
@@ -45,13 +46,16 @@ public final class SensorService extends Service {
         r.getData().putString("responseHexString", value);
         try { to.send(r); } catch (RemoteException ignored) { }
     }
-    private boolean read(Message m) { synchronized (LOCK) { return readLocked(m); } }
-    private boolean readLocked(Message m) {
+    private boolean read(Message m, String group) { synchronized (LOCK) { return readLocked(m, group); } }
+    private boolean readLocked(Message m, String group) {
         String id = m.getData().getString("requestId"), cmd = m.getData().getString("command");
         if (m.what != 12 || id == null || cmd == null || m.replyTo == null) return true;
         requests++;
         // Request IDs contain a UUID, then a round number and query name.
         String session = id.length() >= 36 ? id.substring(0, 36) : id;
+        Set<String> activeGroup = groups.get(group);
+        if (activeGroup == null) return true; // A late queued request after this binding was released.
+        activeGroup.add(session);
         sessions.add(session); maxSessions = Math.max(maxSessions, sessions.size());
         if (SystemClock.elapsedRealtime() < pauseUntil) return true;
         int q = Integer.parseInt(cmd.split(",")[1], 16);
@@ -66,12 +70,23 @@ public final class SensorService extends Service {
         if (q == 0x49 && rejected > 0) { rejected--; value = 101; }
         reply(m.replyTo, id, frame(q, digits, value)); return true;
     }
-    private final Messenger reader = new Messenger(new Handler(Looper.getMainLooper(), this::read));
+    private static String group(Intent intent) {
+        return intent.hasCategory("qz.classic.fixture.STANDALONE") ? "standalone" : "embedded";
+    }
     public IBinder onBind(Intent intent) {
-        synchronized (LOCK) { starts++; return reader.getBinder(); }
+        final String key = group(intent);
+        synchronized (LOCK) {
+            starts++;
+            groups.put(key, new HashSet<>());
+            return new Messenger(new Handler(Looper.getMainLooper(), message -> read(message, key))).getBinder();
+        }
     }
     public boolean onUnbind(Intent intent) {
-        synchronized (LOCK) { releases++; sessions.clear(); }
+        synchronized (LOCK) {
+            releases++;
+            Set<String> leaving = groups.remove(group(intent));
+            if (leaving != null) sessions.removeAll(leaving);
+        }
         return false;
     }
 }

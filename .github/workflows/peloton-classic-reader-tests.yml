@@ -40,6 +40,15 @@ jobs:
           echo "PEL_TEST_AIDL=$SDK_ROOT/build-tools/35.0.0/aidl" >> "$GITHUB_ENV"
       - name: Compile real readers and run Android Binder regression tests
         run: gradle --no-daemon -p tools/peloton-classic-tests test
+      - name: Compile real Qt metric.cpp and verify adjusted accounting and sample statistics
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qtpositioning5-dev
+          mkdir -p /tmp/classic-qt-metrics
+          cd /tmp/classic-qt-metrics
+          qmake "$GITHUB_WORKSPACE/tools/peloton-classic-tests/qt/metrics.pro"
+          make -j2
+          ./classic-qt-metrics-test
       - name: Replay Classic internal hold and cadence accounting
         run: |
           c++ -std=c++11 -Wall -Wextra -Werror tools/peloton-classic-tests/metrics_test.cpp -o /tmp/classic-metrics-test

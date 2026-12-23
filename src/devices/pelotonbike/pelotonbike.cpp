@@ -146,26 +146,8 @@ void pelotonbike::update() {
             env->GetDoubleArrayRegion(snapshot.object<jdoubleArray>(), 0, 6, values);
             sample = values;
         }
-        const bool useSensor = sample || classicMetrics.active();
         const jlong now = QAndroidJniObject::callStaticMethod<jlong>("android/os/SystemClock", "elapsedRealtime", "()J");
-        const bool wasActive = classicMetrics.active();
-        if (classicMetrics.isNew(sample)) {
-            m_watt = values[0];
-            Cadence = values[1];
-            Resistance = values[2];
-            Speed = values[3] * 1.609344;
-        }
-        if (sample) {
-            // Accounting uses the same gain/offset/cap-adjusted values as the display.
-            values[0] = m_watt.value();
-            values[3] = Speed.value() / 1.609344;
-        }
-        classicMetrics.caloriesPerMinute = [weight](double watts) { return metric::cyclingCaloriesPerMinute(watts, weight); };
-        classicMetrics.update(sample, now);
-        if (wasActive && !classicMetrics.active()) {
-            m_watt = 0; Cadence = 0; Resistance = 0; Speed = 0;
-        }
-        if (useSensor) {
+        if (consumePelotonClassicSnapshot(classicMetrics, sample, now, weight, m_watt, Cadence, Resistance, Speed)) {
             CrankRevs += classicMetrics.crankDelta;
             if (classicMetrics.crankDelta) LastCrankEventTime = classicMetrics.crankEventTime;
             sensorAccounting = true;
