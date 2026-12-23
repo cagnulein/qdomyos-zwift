@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, '.github/scripts')
 from android_ui_test import AndroidUI
 ui = AndroidUI('qt-quit', Path('tools/peloton-classic-tests/android/qt-quit-evidence'), '1080x1920')
-ui.configure('[General]\nskipLocationServicesDialog=true\napp_language=en\napplewatch_fakedevice=true\nbluetooth_lastdevice_name=Fake\nui_modern=false\nui_modern_new_install_checked=true\n')
+ui.configure('[General]\nskipLocationServicesDialog=true\napp_language=en\napplewatch_fakedevice=true\nbluetooth_lastdevice_name=Fake\nui_modern=false\nui_modern_new_install_checked=true\ngrupetto_disclaimer_shown=true\n')
 PYSETTINGS
 for permission in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION BLUETOOTH_CONNECT BLUETOOTH_SCAN BLUETOOTH_ADVERTISE POST_NOTIFICATIONS; do
     adb shell pm grant org.cagnulen.qdomyoszwift "android.permission.$permission"

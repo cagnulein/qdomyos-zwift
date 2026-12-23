@@ -62,3 +62,8 @@ intents, so onUnbind cannot count an individual leaving reader within the same
 group. Vendor counters keep session identities per group and remove only that
 group at release. The original maxSessions == 1 assertion still detects any
 actual overlapping reader requests; a new binding never clears another group.
+
+The Qt Quit scenario starts from an already-initialized emulator profile: the
+existing first-run notice's shown preference is set in that profile only. The
+production notice, license assets and default preferences are unchanged. Selectors
+match both Android text and Qt content descriptions for the real menu/Quit action.

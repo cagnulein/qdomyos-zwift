@@ -41,9 +41,15 @@ public class QtQuitReconnectTest {
         assertTrue(app.bindService(new Intent().setClassName(pkg, "qz.classic.fixture.ProbeService"), connection, Context.BIND_AUTO_CREATE));
         return connected.get(15, TimeUnit.SECONDS);
     }
+    private UiObject2 labeled(String label) {
+        // Qt exposes classic controls through content-desc; Android controls may
+        // expose text. Both identify the same visible, accessible UI action.
+        UiObject2 found = ui.findObject(By.desc(label));
+        return found == null ? ui.findObject(By.text(label)) : found;
+    }
     private UiObject2 menu() {
-        UiObject2 found = ui.findObject(By.desc("Main menu"));
-        return found == null ? ui.findObject(By.text("◄")) : found;
+        UiObject2 found = labeled("Main menu");
+        return found == null ? labeled("◄") : found;
     }
     private boolean dashboardReady() throws Exception {
         if (menu() != null) return true;
@@ -80,11 +86,11 @@ public class QtQuitReconnectTest {
         assertNotEquals(beforeA.getInt("pid"), beforeB.getInt("pid"));
         assertTrue(beforeA.getString("provider").startsWith(QZ + "/"));
         menu().click();
-        for (int attempt = 0; attempt < 12 && !ui.hasObject(By.text("Quit")); attempt++) {
+        for (int attempt = 0; attempt < 12 && labeled("Quit") == null; attempt++) {
             ui.swipe(ui.getDisplayWidth() / 3, ui.getDisplayHeight() * 8 / 10,
                      ui.getDisplayWidth() / 3, ui.getDisplayHeight() / 4, 30);
         }
-        UiObject2 quit = ui.findObject(By.text("Quit")); assertNotNull("real QML Quit menu item", quit);
+        UiObject2 quit = labeled("Quit"); assertNotNull("real QML Quit menu item", quit);
         quit.click();
         waitFor(() -> a.command(0).getInt("binderDeaths") > beforeA.getInt("binderDeaths") &&
                       b.command(0).getInt("binderDeaths") > beforeB.getInt("binderDeaths"), "both clients must observe host Binder death after Qt Quit");
