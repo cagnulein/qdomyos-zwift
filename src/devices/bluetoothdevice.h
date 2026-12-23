@@ -570,6 +570,8 @@ class bluetoothdevice : public QObject {
     virtual void changePower(int32_t power);
     virtual void changeInclination(double grade, double percentage);
     virtual void changeGeoPosition(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters);
+    // Discard the previous workout's position without clearing the new route preview.
+    void resetWorkoutPosition();
     virtual void workoutEventStateChanged(bluetoothdevice::WORKOUT_EVENT_STATE state);
     virtual void instantaneousStrideLengthSensor(double length);
     virtual void groundContactSensor(double groundContact);

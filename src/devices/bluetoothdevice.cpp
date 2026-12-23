@@ -648,6 +648,12 @@ int bluetoothdevice::metricValueForSetting(const QString &setting) {
     return qRound(currentHeart().value());
 }
 
+void bluetoothdevice::resetWorkoutPosition() {
+    coordinateTS = 0;
+    coordinateOdometer = 0;
+    coordinate = QGeoCoordinate();
+}
+
 void bluetoothdevice::changeGeoPosition(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters) {
     coordinateTS = QDateTime::currentMSecsSinceEpoch();
     coordinateOdometer = odometer();

@@ -7615,6 +7615,7 @@ void homeform::Start_inner(bool send_event_to_device) {
 
                 trainProgram->sendMapStart(bluetoothManager->device());
                 bluetoothManager->device()->clearStats();
+                bluetoothManager->device()->resetWorkoutPosition();
             }
             Session.clear();
             emit workoutHistoryChanged();
