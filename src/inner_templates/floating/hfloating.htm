@@ -912,11 +912,25 @@
                         names.forEach(function(name) {
                           name.querySelector('.tile-icon').style.display = 'none';
                         });
+                        // The metrics do not fit the bar (a large font of the system, two times in a narrow window): smaller
+                        // digits of the times, by as little as is enough, instead of a next step out of view. Before the
+                        // rooms: they depend on it. With smaller digits the room of a vertical scroll bar is kept: a long step in
+                        // a large font brings one, and the size would change with the steps
+                        var bar = document.getElementById('metrics-bar');
+                        var times = bar.querySelectorAll('.elapsed-value, .rowremainingtime-value');
+                        ['', '22px', '20px', '18px'].some(function(size) {
+                          bar.style.overflowY = size ? 'scroll' : '';
+                          Array.prototype.forEach.call(times, function(time) {
+                            time.style.fontSize = size;
+                          });
+                          return bar.scrollWidth <= bar.clientWidth;
+                        });
                         var rooms = names.map(function(name) {
                           var box = name.parentNode, cs = getComputedStyle(box);
                           return box.getBoundingClientRect().width - parseFloat(cs.paddingLeft) -
                             parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
                         });
+                        bar.style.overflowY = '';
                         names.forEach(function(name) {
                           name.querySelector('.tile-icon').style.display = '';
                           name.style.whiteSpace = 'nowrap';
