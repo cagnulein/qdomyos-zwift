@@ -25,7 +25,7 @@ enum class Route { Treadmill, Bike, Elliptical, FtmsBike, RenphoBike, NoIConsole
 // file: the keys are statics of qzsettings.cpp, set up in an order the linker chooses
 QStringList routeSettings() {
     return {QZSettings::toorx_bike, QZSettings::jll_IC400_bike, QZSettings::iconsole_elliptical,
-            QZSettings::toorx_ftms};
+            QZSettings::toorx_ftms, QZSettings::trinfit_spin_s500i};
 }
 
 void routeWith(TestSettings &testSettings, const QString &setting, const QString &name, Route expected) {
@@ -86,6 +86,7 @@ TEST(IConsoleTypeHint, RoutingByTheSettings) {
         // the Elliptical button opens iConsole Elliptical: ICONSOLE+ didn't reach the elliptical before
         routeWith(testSettings, QZSettings::iconsole_elliptical, name, Route::Elliptical);
     }
+    routeWith(testSettings, QZSettings::trinfit_spin_s500i, QStringLiteral("iConsole+0071"), Route::Bike);
     // the tip "Toorx FTMS Bike": an FTMS bike for TOORX and ICONSOLE+ ...
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("TOORX-1234"), Route::RenphoBike);
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("iConsole+0001"), Route::FtmsBike);
@@ -183,4 +184,84 @@ TEST(IConsoleTypeHint, DontAskAgainIsPerDevice) {
     EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QString()), dismissed);
     EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("A,B")), dismissed);
     EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QString()));
+}
+
+TEST(IConsoleTypeHint, TrinfitSpinS500iCapturedMetrics) {
+    quint8 cadence = 0, heart = 0;
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c80000000000260000000000000059e9"), cadence, heart));
+    EXPECT_EQ(cadence, 38);
+    EXPECT_EQ(heart, 89);
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c8000000000043000000000000005704"), cadence, heart));
+    EXPECT_EQ(cadence, 67);
+    EXPECT_EQ(heart, 87);
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c800000000000000000000000000006a"), cadence, heart));
+    EXPECT_EQ(cadence, 0);
+    EXPECT_EQ(heart, 0);
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c8000000000043000000000000005705"), cadence, heart));
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b000c868"), cadence, heart));
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray(), cadence, heart));
+}
+
+TEST(IConsoleTypeHint, TrinfitEstimatedPowerWithAndWithoutHeartRate) {
+    using Driver = trxappgateusbbike;
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 150, 150, 200, 170, 230), 200);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 160, 150, 200, 170, 230), 215);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 0, 150, 200, 170, 230), 96);
+    EXPECT_EQ(Driver::estimateTrinfitPower(60, 0, 150, 200, 170, 230), 72);
+    EXPECT_EQ(Driver::estimateTrinfitPower(0, 160, 150, 200, 170, 230), 0);
+    EXPECT_EQ(Driver::estimateTrinfitPower(0, 0, 150, 200, 170, 230), 0);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 160, 150, 200, 150, 230), 96);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 90, 150, 100, 170, 200), 50);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 200, 150, 100, 151, 2000), 2000);
+}
+
+TEST(IConsoleTypeHint, TrinfitHeartRateAcrossHundreds) {
+    quint8 cadence = 0, heart = 0;
+    struct Sample { const char *packet; int cadence; int heart; };
+    const Sample samples[] = {
+        // Captured at the 99/100/101 boundary and at 105 bpm.
+        {"f0b200c800000000002f0000000000000063fc", 47, 99},
+        {"f0b200c800000000003000000000000001009b", 48, 100},
+        {"f0b200c800000000002e00000000000001019a", 46, 101},
+        {"f0b200c800000000002d00000000000001059d", 45, 105},
+        // Synthetic boundary, missing and malformed HR fixtures.
+        {"f0b200c80000000000300000000000000132cd", 48, 150},
+        {"f0b200c80000000000300000000000000237d3", 48, 255},
+        {"f0b200c800000000003000000000000000009a", 48, 0},
+        {"f0b200c800000000003000000000000003009d", 48, 0},
+        {"f0b200c80000000000300000000000000164ff", 48, 0},
+    };
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex(sample.packet), cadence, heart)) << sample.packet;
+        EXPECT_EQ(cadence, sample.cadence) << sample.packet;
+        EXPECT_EQ(heart, sample.heart) << sample.packet;
+    }
+}
+
+TEST(IConsoleTypeHint, TrinfitCadenceAcrossHundredsAndEstimatedPower) {
+    using Driver = trxappgateusbbike;
+    quint8 cadence = 0, heart = 0;
+    struct Sample { const char *packet; int cadence; int heart; int power; int fallbackPower; };
+    const Sample samples[] = {
+        // Captured around the false stop at 20:41:46: 95 -> 100 -> 98 rpm, HR 106.
+        {"f0b200c800000000005f0000000000000106d0", 95, 106, 134, 114},
+        {"f0b200c8000000000100000000000000010672", 100, 106, 134, 120},
+        {"f0b200c80000000000620000000000000106d3", 98, 106, 134, 117},
+        // Synthetic boundary, higher cadence without HR, and uint8 range checks.
+        {"f0b200c80000000000630000000000000106d4", 99, 106, 134, 118},
+        {"f0b200c8000000000101000000000000010673", 101, 106, 134, 121},
+        {"f0b200c800000000011400000000000000007f", 120, 0, 144, 144},
+        {"f0b200c80000000002370000000000000106aa", 255, 106, 134, 306},
+        {"f0b200c80000000002380000000000000106ab", 0, 106, 0, 0},
+        {"f0b200c80000000001640000000000000106d6", 0, 106, 0, 0},
+        {"f0b200c8000000000000000000000000010671", 0, 106, 0, 0},
+    };
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(Driver::decodeTrinfitS500i(QByteArray::fromHex(sample.packet), cadence, heart)) << sample.packet;
+        EXPECT_EQ(cadence, sample.cadence) << sample.packet;
+        EXPECT_EQ(heart, sample.heart) << sample.packet;
+        // Richard's two-point HR calibration, plus operation without the belt.
+        EXPECT_EQ(Driver::estimateTrinfitPower(cadence, heart, 150, 200, 170, 230), sample.power) << sample.packet;
+        EXPECT_EQ(Driver::estimateTrinfitPower(cadence, 0, 150, 200, 170, 230), sample.fallbackPower) << sample.packet;
+    }
 }

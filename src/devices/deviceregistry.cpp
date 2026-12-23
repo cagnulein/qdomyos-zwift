@@ -28,6 +28,7 @@ bool DeviceRegistry::toorxBike(const QSettings &settings, bool toorx_ftms) {
             settings.value(QZSettings::jll_IC400_bike, QZSettings::default_jll_IC400_bike).toBool() ||
             settings.value(QZSettings::fytter_ri08_bike, QZSettings::default_fytter_ri08_bike).toBool() ||
             settings.value(QZSettings::asviva_bike, QZSettings::default_asviva_bike).toBool() ||
+            settings.value(QZSettings::trinfit_spin_s500i, QZSettings::default_trinfit_spin_s500i).toBool() ||
             settings.value(QZSettings::enerfit_SPX_9500, QZSettings::default_enerfit_SPX_9500).toBool() ||
             settings.value(QZSettings::toorx_srx_3500, QZSettings::default_toorx_srx_3500).toBool() ||
             settings.value(QZSettings::hop_sport_hs_090h_bike, QZSettings::default_hop_sport_hs_090h_bike).toBool() ||
