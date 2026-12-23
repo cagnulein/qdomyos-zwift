@@ -1633,6 +1633,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python
 
+      - name: Test real workout image OCR
+        if: matrix.config.python
+        run: python tst/WindowsOcrImage/check_workout_ocr.py
+
       - name: Test empty OCR detections
         run: python -m unittest discover -s tst/WindowsOcr -v
 

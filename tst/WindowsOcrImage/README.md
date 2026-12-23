@@ -1,0 +1,1 @@
+Workout image fixtures were cropped from screenshots supplied by Taras, after scaling to 3000 x 2000, using the QZ workout rectangle (1010, 260, 1285, 550). Only the workout instruction is retained. The test runs PaddleOCR with QZ's model configuration. Crops do not validate window location or the full screenshot-to-crop pipeline, physical device commands, or AI Server OCR.

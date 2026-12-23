@@ -37,7 +37,7 @@ screenwidth, screenheight = screenshot.size
 col1 = int(screenwidth/3000 * 1010)
 row1 = int(screenheight/2000 * 260)
 col2 = int(screenwidth/3000 * 1285)
-row2 = int(screenheight/2000 * 480)
+row2 = int(screenheight/2000 * 550)
 
 cropped = screenshot.crop((col1, row1, col2, row2))
 
