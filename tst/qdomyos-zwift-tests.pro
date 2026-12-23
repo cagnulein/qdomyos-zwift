@@ -22,6 +22,7 @@ SOURCES += \
         Devices/bluetoothsignalreceiver.cpp \
         Devices/devicediscoveryinfo.cpp \
         Devices/dirconloopbacktestsuite.cpp \
+        Devices/TestMyWhooshLink.cpp \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \

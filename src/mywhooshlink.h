@@ -6,6 +6,8 @@
 #include <QTcpSocket>
 #include <QUdpSocket>
 #include <QList>
+#include <QHash>
+#include <QHostAddress>
 #include <QSettings>
 #include <QTimer>
 #include <qmdnsengine/server.h>
@@ -85,9 +87,10 @@ private slots:
 private:
     static MyWhooshLink *s_instance;
 
-    void sendAction(Action action, bool keyDown = true);
+    bool sendAction(Action action, bool keyDown = true, QTcpSocket *target = nullptr);
+    QList<QTcpSocket *> primaryClients() const;
     void sendSteering(Action direction, bool keyDown);
-    void sendButtonStateMessage(const QList<QPair<quint8, quint8>> &actions);
+    bool sendButtonStateMessage(const QList<QPair<quint8, quint8>> &actions, QTcpSocket *target = nullptr);
     quint8 actionToButtonId(Action action) const;
     quint8 actionToButtonState(Action action, bool keyDown) const;
     void processIncomingData(const QByteArray &data, const QString &sourceTag);
@@ -131,8 +134,14 @@ private:
     bool leftPaddlePressed;
     bool rightPaddlePressed;
     QTimer *gearSyncTimer;
-    QList<Action> pendingGearActions;
-    int estimatedRemoteGear;
+    struct GearSyncState {
+        int estimatedRemoteGear = -1;
+        int targetGear = -1;
+        int resetStepsRemaining = 24;
+    };
+    QHash<QHostAddress, GearSyncState> gearSyncByPeer;
+    QHash<QTcpSocket *, QByteArray> incomingByClient;
+    QHash<QTcpSocket *, bool> gearSetByClient;
 
     QMdnsEngine::Server *mdnsServer;
     QMdnsEngine::Hostname *mdnsHostname;
