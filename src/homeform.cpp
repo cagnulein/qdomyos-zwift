@@ -1768,8 +1768,9 @@ void homeform::floatingOpen() {
 
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/FloatingHandler", "show", "(Landroid/content/Context;IIIILjava/lang/String;)V",
+        // false without the overlay permission: no window opened, so the next tap has to open it
+        floating_open = QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FloatingHandler", "show", "(Landroid/content/Context;IIIILjava/lang/String;)Z",
             QtAndroid::androidContext().object(), 
             settings.value("template_inner_QZWS_port", 6666).toInt(),
             // in dp (migrateFloatingSize())
@@ -1779,8 +1780,9 @@ void homeform::floatingOpen() {
             javaHtmlFile.object<jstring>());
     } else {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
+        floating_open = false;
     }
-    floating_open = !floating_open;
+    emit floatingWindowOpenChanged(floating_open);
 #endif
 }
 

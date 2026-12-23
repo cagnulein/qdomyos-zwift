@@ -175,6 +175,8 @@ class homeform : public QObject {
     Q_PROPERTY(bool mapsVisible READ mapsVisible NOTIFY mapsVisibleChanged WRITE setMapsVisible)
     Q_PROPERTY(bool videoIconVisible READ videoIconVisible NOTIFY videoIconVisibleChanged WRITE setVideoIconVisible)
     Q_PROPERTY(bool videoVisible READ videoVisible NOTIFY videoVisibleChanged WRITE setVideoVisible)
+    // the Android floating window is open; always false on the other platforms
+    Q_PROPERTY(bool floatingWindowOpen READ floatingWindowOpen NOTIFY floatingWindowOpenChanged)
     Q_PROPERTY(bool chartIconVisible READ chartIconVisible NOTIFY chartIconVisibleChanged WRITE setChartIconVisible)
     Q_PROPERTY(
         bool chartFooterVisible READ chartFooterVisible NOTIFY chartFooterVisibleChanged WRITE setChartFooterVisible)
@@ -731,6 +733,7 @@ class homeform : public QObject {
     bool mapsVisible();
     bool videoIconVisible();
     bool videoVisible() { return m_VideoVisible; }
+    bool floatingWindowOpen() { return floating_open; }
     bool chartIconVisible();
     bool chartFooterVisible() { return m_ChartFooterVisible; }
     bool chartTreadmillMode() { return m_ChartTreadmillMode; }
@@ -1584,9 +1587,7 @@ public:
     PathController pathController;
     bool videoMustBeReset = true;
 
-#ifdef Q_OS_ANDROID
-    bool floating_open = false;    
-#endif
+    bool floating_open = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = nullptr;
@@ -1795,6 +1796,7 @@ public:
     void videoPositionChanged(int value);
     void videoPathChanged(QUrl value);
     void videoRateChanged(double value);
+    void floatingWindowOpenChanged(bool value);
     void chartIconVisibleChanged(bool value);
     void chartFooterVisibleChanged(bool value);
     void chartTreadmillModeChanged(bool value);
