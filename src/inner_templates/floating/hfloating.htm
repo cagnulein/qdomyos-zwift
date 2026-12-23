@@ -126,16 +126,21 @@
       color: #aaaaaa;
     }
 
-    /* The next step of the workout is a line of text: one line, the cell not narrower than the text.
-       The same for the times, or their digits cross the borders of a cell that became narrower */
-    .horizontal-bar .metric.elapsed,
-    .horizontal-bar .metric.rowremainingtime,
+    /* The next step of the workout is a text, longer than the numbers of the other metrics: its cell is as wide as
+       the text, and with no room for that the text goes on in a second line */
     .horizontal-bar .metric.nextrow {
-      min-width: min-content;
+      flex: 0 1 auto;
     }
 
+    .horizontal-bar .metric .nextrow-value {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    /* The digits of the times cross the borders of a cell that became narrower */
     .horizontal-bar .metric.elapsed,
     .horizontal-bar .metric.rowremainingtime {
+      min-width: min-content;
       padding-left: 0;
       padding-right: 0;
     }
@@ -144,15 +149,6 @@
     .horizontal-bar .elapsed .metric-value,
     .horizontal-bar .rowremainingtime .metric-value {
       min-width: 3.9em;
-    }
-
-    .horizontal-bar .nextrow .metric-name {
-      min-width: 80px;
-    }
-
-    .horizontal-bar .metric .nextrow-value {
-      font-size: 14px;
-      white-space: nowrap;
     }
 
     .overlay {
