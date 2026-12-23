@@ -4085,6 +4085,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Fart (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, stigning</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Endre størrelse på vinduet</translation>
     </message>

@@ -4047,6 +4047,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, שיפוע</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>שינוי גודל החלון</translation>
     </message>

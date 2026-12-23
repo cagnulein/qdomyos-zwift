@@ -4063,6 +4063,11 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Tốc độ (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, độ dốc</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Đổi kích thước cửa sổ</translation>
     </message>

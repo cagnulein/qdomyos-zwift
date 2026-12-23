@@ -52,6 +52,7 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/datelocaletests.cpp \
+        ToolTests/nextsteptiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
         ToolTests/windowonscreentests.cpp \

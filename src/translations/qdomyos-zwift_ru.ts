@@ -4101,6 +4101,11 @@ This may take a few moments on first startup.</source>
         <translation>Скорость (%1/ч)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Изменить размер окна</translation>
     </message>

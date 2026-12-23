@@ -4063,6 +4063,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>速度（%1/h）</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1，坡度</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>調整視窗大小</translation>
     </message>

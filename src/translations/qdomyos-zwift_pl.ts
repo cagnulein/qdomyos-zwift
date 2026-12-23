@@ -4101,6 +4101,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Prędkość (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nachylenie</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Zmień rozmiar okna</translation>
     </message>

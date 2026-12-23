@@ -1996,7 +1996,7 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         obj.setProperty(QStringLiteral("peloton_offset"), pelotonOffset());
         obj.setProperty(QStringLiteral("peloton_ask_start"), pelotonAskStart());
         obj.setProperty(QStringLiteral("autoresistance"), homeform::singleton()->autoResistance());
-        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextRows->value());
+        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextStepText);
         if (homeform::singleton()->trainingProgram()) {
             trainprogram *program = homeform::singleton()->trainingProgram();
             const trainrow currentRow = program->getRowFromCurrent(0);
