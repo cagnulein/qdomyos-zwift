@@ -260,6 +260,10 @@
         <translation>O QZ não está a alterar a resistência agora. «Aplicar»: os níveis dos mosaicos Resistência, Resist. alvo e das predefinições aplicam-se enquanto a resistência automática estiver desligada. Os comandos das apps (por exemplo, Zwift) continuam a ser ignorados.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>O QZ não está a alterar a velocidade nem a inclinação agora. «Aplicar»: os mosaicos de velocidade e inclinação, incluindo as predefinições, funcionam enquanto a resistência automática estiver desligada. Os comandos das apps (por exemplo, Zwift) continuam a ser ignorados.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplicar</translation>
     </message>

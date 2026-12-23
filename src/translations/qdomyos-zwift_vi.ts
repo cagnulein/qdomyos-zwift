@@ -410,6 +410,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>QZ hiện không thay đổi lực cản. Áp dụng: các mức từ ô Lực cản, Lực cản mục tiêu và ô thiết lập sẵn sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ hiện không thay đổi tốc độ và độ dốc. Áp dụng: các ô tốc độ và độ dốc, kể cả ô thiết lập sẵn, sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Áp dụng</translation>
     </message>

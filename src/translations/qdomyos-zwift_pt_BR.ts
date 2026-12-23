@@ -407,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>O QZ não está alterando a resistência agora. Aplicar: os níveis dos blocos Resistência, R. alvo e predefinições entram em vigor enquanto a resistência automática permanece desativada. Comandos de aplicativos (por exemplo, Zwift) continuam sendo ignorados.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>O QZ não está alterando a velocidade nem a inclinação agora. Aplicar: os blocos de velocidade e inclinação, incluindo as predefinições, funcionam enquanto a resistência automática permanece desativada. Comandos de aplicativos (por exemplo, Zwift) continuam sendo ignorados.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplicar</translation>
     </message>

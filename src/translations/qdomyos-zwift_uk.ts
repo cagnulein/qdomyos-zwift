@@ -260,6 +260,10 @@
         <translation>Зараз QZ не змінює опір тренажера. «Застосувати» – рівні з плиток «Опір», «Ціль оп.» і пресетів діятимуть, поки автоопір вимкнено. Команди застосунків (наприклад, Zwift) і далі ігноруються.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>Зараз QZ не змінює швидкість і нахил доріжки. «Застосувати» – плитки швидкості й нахилу, зокрема пресети, діятимуть, поки автоопір вимкнено. Команди застосунків (наприклад, Zwift) і далі ігноруються.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Застосувати</translation>
     </message>

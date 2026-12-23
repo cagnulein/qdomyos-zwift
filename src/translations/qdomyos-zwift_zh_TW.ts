@@ -410,6 +410,10 @@ Would you like to enable the required services?</source>
         <translation>QZ 目前不會調整阻力。套用：阻力、目標阻力及預設方塊的等級將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ 目前不會調整速度和坡度。套用：速度與坡度方塊（包括預設方塊）將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>套用</translation>
     </message>

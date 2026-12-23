@@ -410,6 +410,10 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>QZ saat ini tidak mengubah resistansi. Terapkan: level dari ubin Resistansi, R. Target, dan prasetel berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ saat ini tidak mengubah kecepatan dan kemiringan. Terapkan: ubin kecepatan dan kemiringan, termasuk prasetel, berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Terapkan</translation>
     </message>

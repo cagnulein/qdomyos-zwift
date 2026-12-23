@@ -407,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>QZ אינו משנה כעת את ההתנגדות. החלה: הרמות מאריחי ההתנגדות, התנגדות היעד וההגדרות הקבועות יחולו בעוד ההתנגדות האוטומטית נשארת כבויה. פקודות מיישומים (למשל Zwift) עדיין יידחו.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ אינו משנה כעת את המהירות והשיפוע. החלה: אריחי המהירות והשיפוע, כולל ההגדרות הקבועות, יפעלו בעוד ההתנגדות האוטומטית נשארת כבויה. פקודות מיישומים (למשל Zwift) עדיין יידחו.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>החלה</translation>
     </message>

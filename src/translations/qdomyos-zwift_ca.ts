@@ -410,6 +410,10 @@ Vols activar els serveis necessaris?</translation>
         <translation>QZ no està canviant la resistència ara. Aplica: els nivells de les rajoles Resistència, R. objectiu i predefinides tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no està canviant la velocitat ni la inclinació ara. Aplica: les rajoles de velocitat i inclinació, incloses les predefinides, tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplica</translation>
     </message>

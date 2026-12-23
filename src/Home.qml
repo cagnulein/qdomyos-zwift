@@ -59,8 +59,8 @@ HomeForm {
     signal largeButton_clicked(string name)
 
     // Tile buttons. With Auto Resistance off the Resistance and Target R. tiles and the resistance presets
-    // would do nothing on a bike or a rower: the rider is asked until Apply, then not again until Auto Resistance
-    // is toggled (homeform::resistanceTilePressed)
+    // would do nothing on a bike or a rower, the speed and inclination tiles on a treadmill: the rider is asked
+    // until Apply, then not again until Auto Resistance is toggled (homeform::resistanceTilePressed)
     function tileButtonPressed(kind, name) {
         // Modern look, edit mode: the buttons of the tiles are dimmed and do nothing. A finger never
         // reaches them (loc takes the presses), but a screen reader calls Accessible.onPressAction,
@@ -185,7 +185,7 @@ HomeForm {
     UiMessageDialog {
         id: autoResistanceOffCard
         title: qsTr("Auto Resistance is off")
-        text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+        text: autoResistanceOffDialog.explanation
         buttons: (MessageDialog.Yes | MessageDialog.No | MessageDialog.Cancel)
         yesText: qsTr("Apply")
         noText: qsTr("Enable Auto Resistance")
@@ -195,12 +195,17 @@ HomeForm {
         onCancelClicked: autoResistanceOffDialog.answer("cancel")
     }
 
-    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off.
+    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off (on a
+    // treadmill: speed, inclination and their presets).
     // The platform MessageDialog only has standard button texts, so this is a Popup that looks like it.
     Popup {
         id: autoResistanceOffDialog
         property string kind: ""
         property string name: ""
+        // a bike and a rower are asked about the resistance tiles only, a treadmill about speed and inclination
+        readonly property string explanation: name.indexOf("resistance") !== -1
+            ? qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+            : qsTr("QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
         parent: Overlay.overlay
         // the overlay also covers the system bars (edge to edge): keep the dialog clear of them
         readonly property real roomLeft: window.getLeftPadding()
@@ -275,7 +280,7 @@ HomeForm {
                     rightPadding: 6
                     topPadding: 10
                     bottomPadding: 10
-                    text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+                    text: autoResistanceOffDialog.explanation
                     color: "black"
                     font.pixelSize: window.fontPx(18)
                     wrapMode: Text.Wrap
