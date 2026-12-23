@@ -511,6 +511,72 @@ TEST(WorkoutSnapshotTest, ASingleZeroBeforeStartIsNotARestart) {
     }
 }
 
+// Wrong totals before Start, where the totals are held once a second: "hold" is holdResumed(), "add" is what the
+// driver adds between the packets
+TEST(WorkoutSnapshotTest, WrongTotalsBeforeStartAreNotARestart) {
+    metric::State s;
+    s.value = 3;
+    s.lapValue = 1;
+    s.counter = 3;
+    const auto hold = [&s](metric &b) { b.holdResumed(s, metric::RESUME_COUNTER); };
+
+    // the zero comes twice, and the driver has added to the first one
+    metric a;
+    a.resume(s, metric::RESUME_COUNTER, 0);
+    a = 3.1;
+    hold(a);
+    a = 0;
+    hold(a);
+    a += 0.005;
+    hold(a);
+    a = 0;
+    hold(a);
+    a = 3.2; // Start
+    EXPECT_NEAR(3.1, a.value(), 1e-9);
+    EXPECT_NEAR(1.1, a.lapValue(), 1e-9);
+
+    // a small wrong total, then a zero, before Start or after it
+    for (const bool started : {false, true}) {
+        metric b;
+        b.resume(s, metric::RESUME_COUNTER, 0);
+        b = 3.1;
+        hold(b);
+        b = 0.003;
+        hold(b);
+        b = 0;
+        if (!started) {
+            hold(b);
+        }
+        b = 3.2;
+        EXPECT_NEAR(3.1, b.value(), 1e-9) << started;
+    }
+
+    // a real restart, with a zero between its totals
+    metric c;
+    c.resume(s, metric::RESUME_COUNTER, 0);
+    for (const double before : {3.1, 0.0, 0.1, 0.0}) {
+        c = before;
+        hold(c);
+    }
+    c = 0.1; // Start
+    c = 0.2;
+    EXPECT_NEAR(3.2, c.value(), 1e-9);
+
+    // the total and a zero came before Continue already
+    metric d;
+    d = 3.1;
+    d = 0;
+    d.resume(s, metric::RESUME_COUNTER, 0);
+    d += 0.005;
+    hold(d);
+    d = 0;
+    hold(d);
+    d = 3.2; // Start: the first total since Continue is the new zero point
+    EXPECT_NEAR(3, d.value(), 1e-9);
+    d = 3.3;
+    EXPECT_NEAR(3.1, d.value(), 1e-9);
+}
+
 // What the driver adds between the packets, and a lap taken between the zero and the next total
 TEST(WorkoutSnapshotTest, ASingleZeroKeepsTheLapAndWhatTheDriverAdded) {
     metric::State s;

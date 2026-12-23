@@ -124,7 +124,7 @@ class metric {
     // The total of the console before it fell towards zero in a continued workout, and the counters at that moment,
     // until the next totals show whether it has started again; 0: nothing to decide
     double m_droppedFrom = 0;
-    double m_totalAfterDrop = 0; // the first total above zero since, 0: none yet
+    double m_totalAfterDrop = 0; // the last total since, not above zero: none yet
     double m_counterBeforeDrop = 0;
     double m_valueBeforeDrop = 0;
     double m_lapBeforeDrop = 0;

@@ -107,6 +107,7 @@ void metric::firstTotal(double v) {
         m_lapOffset += v - m_value;
     }
     m_awaitsTotal = false;
+    m_droppedFrom = 0; // a drop before it was from a total of the time before Continue
 }
 
 // The console of a continued workout starts its total again from zero, usually at Start: go on from there. Or it was a
@@ -126,11 +127,14 @@ void metric::checkDrop(double v) {
     }
     // Half: a total that only wavers around the offset has not started again
     if (m_interrupted > 0 && m_offset > 0 && v < m_offset / 2) {
-        m_droppedFrom = m_lastTotal;
-        m_totalAfterDrop = v;
-        m_counterBeforeDrop = m_value;
-        m_valueBeforeDrop = m_value - m_offset + m_resumed;
-        m_lapBeforeDrop = m_value - m_lapOffset;
+        // a second drop before Start, where holdResumed() has moved the offset: the first one is still undecided
+        if (m_droppedFrom == 0) {
+            m_droppedFrom = m_lastTotal;
+            m_totalAfterDrop = v;
+            m_counterBeforeDrop = m_value;
+            m_valueBeforeDrop = m_value - m_offset + m_resumed;
+            m_lapBeforeDrop = m_value - m_lapOffset;
+        }
         m_resumed += m_value - m_offset;
         m_lapOffset -= m_value;
         m_offset = 0;
