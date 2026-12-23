@@ -41,6 +41,56 @@ class trxappgateusbbike : public bike {
     resistance_t maxResistance() override { return 32; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
 
+    // Return true for a complete compact packet or an unchanged legacy packet.
+    // Incomplete or invalid compact notifications must never reach the decoder.
+    static bool assembleIConsolePacket(QByteArray &buffer, const QByteArray &notification,
+                                       QByteArray &packet, bool &compact) {
+        const QByteArray header = QByteArray::fromHex("f0b200c8");
+        compact = false;
+        packet = notification;
+        if (notification.size() == 21) {
+            buffer.clear();
+            return true;
+        }
+        if (notification.isEmpty())
+            return false;
+        const auto validCompact = [&header](const QByteArray &frame) {
+            if (frame.size() != 19 || !frame.startsWith(header))
+                return false;
+            uint8_t checksum = 0;
+            for (int i = 0; i < 18; ++i)
+                checksum += static_cast<uint8_t>(frame.at(i));
+            return checksum == static_cast<uint8_t>(frame.at(18));
+        };
+        // First try to complete the pending frame, including fragments starting
+        // with a byte that could also be the start of a new header.
+        if (!buffer.isEmpty() && buffer.size() + notification.size() == 19) {
+            const QByteArray candidate = buffer + notification;
+            if (validCompact(candidate)) {
+                buffer.clear();
+                packet = candidate;
+                compact = true;
+                return true;
+            }
+        }
+        const bool start = notification.size() <= 19 &&
+            header.startsWith(notification.left(qMin(notification.size(), decltype(notification.size())(4))));
+        if (start && (buffer.isEmpty() || notification.size() >= 4))
+            buffer = notification;
+        else if (!buffer.isEmpty())
+            buffer.append(notification);
+        else if (start)
+            buffer = notification;
+        else
+            return true;
+        if (buffer.size() < 19)
+            return false;
+        packet = buffer;
+        buffer.clear();
+        compact = validCompact(packet);
+        return compact;
+    }
+
   private:
     double GetSpeedFromPacket(const QByteArray &packet);
     double GetResistanceFromPacket(const QByteArray &packet);
@@ -75,6 +125,7 @@ class trxappgateusbbike : public bike {
     QTime lastTimeCharChanged;
     uint8_t sec1update = 0;
     QByteArray lastPacket;
+    QByteArray compactIConsoleBuffer;
 
     QLowEnergyService *gattCommunicationChannelService = nullptr;
     QLowEnergyCharacteristic gattWriteCharacteristic;
