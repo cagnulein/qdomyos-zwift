@@ -140,13 +140,30 @@ jobs:
         # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
         qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
         make qmake_all
-        # Qt exclusive-build combinations expose ABI aggregate targets (also with release/debug).
-        for abi in armeabi-v7a arm64-v8a x86 x86_64; do
-          make -j4 -C src -f Makefile.qdomyos-zwift "$abi"
-        done
-        make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
+        # Use qmake's standard build target. ABI-named targets are not part of
+        # the generated Makefile on this clean unsigned runner. Serial make also
+        # prevents concurrent ABIs from overwriting the shared QML metadata.
+        head -n 50 src/Makefile.qdomyos-zwift
+        python3 - <<'PYARCH'
+        import json
+        from pathlib import Path
+        path = Path('src/android-qdomyos-zwift-deployment-settings.json')
+        data = json.loads(path.read_text())
+        assert set(data['architectures']) == {'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'}, data
+        PYARCH
+        make -j1
+        make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
         cat src/android-qdomyos-zwift-deployment-settings.json
         python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
+    - name: Archive generated unsigned native build configuration
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: afferfree-unsigned-qmake-diagnostics
+        path: |
+          src/Makefile.qdomyos-zwift*
+          src/android-qdomyos-zwift-deployment-settings.json
+        if-no-files-found: warn
     - name: Cache Gradle
       uses: actions/cache@v4
       with:
