@@ -116,6 +116,20 @@
         <file>inner_templates/floating/main_ws_manager.js</file>
         <file>inner_templates/floating/radikalmedium.otf</file>
         <file>inner_templates/floating/floating-modern.css</file>
+        <!-- the tile icons of the main screen for floating.htm and hfloating.htm: the web server of QZ serves only
+             inner_templates, so the same files once more under that folder -->
+        <file alias="inner_templates/floating/icons/cadence.png">icons/cadence.png</file>
+        <file alias="inner_templates/floating/icons/clock.png">icons/clock.png</file>
+        <file alias="inner_templates/floating/icons/elevationgain.png">icons/elevationgain.png</file>
+        <file alias="inner_templates/floating/icons/heart_red.png">icons/heart_red.png</file>
+        <file alias="inner_templates/floating/icons/inclination.png">icons/inclination.png</file>
+        <file alias="inner_templates/floating/icons/joul.png">icons/joul.png</file>
+        <file alias="inner_templates/floating/icons/kcal.png">icons/kcal.png</file>
+        <file alias="inner_templates/floating/icons/odometer.png">icons/odometer.png</file>
+        <file alias="inner_templates/floating/icons/pace.png">icons/pace.png</file>
+        <file alias="inner_templates/floating/icons/resistance.png">icons/resistance.png</file>
+        <file alias="inner_templates/floating/icons/speed.png">icons/speed.png</file>
+        <file alias="inner_templates/floating/icons/watt.png">icons/watt.png</file>
         <file>settings-shortcuts.qml</file>
         <file>settings-treadmill-inclination-override.qml</file>
         <file>WebStravaAuth.qml</file>

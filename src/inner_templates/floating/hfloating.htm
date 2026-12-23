@@ -208,6 +208,28 @@
       font-size: 24px;
     }
 
+    /* the icons of the tiles of the main screen (Home.qml): icons/ are the PNG files of the app (src/icons)
+       under this folder (aliases in qml.qrc). The plain ones (monoIcons of Home.qml) are black or white:
+       white on the dark page */
+    .tile-icon {
+      width: 24px;
+      height: 24px;
+      vertical-align: middle;
+    }
+    .tile-icon.mono {
+      -webkit-filter: brightness(0) invert(1);
+      filter: brightness(0) invert(1);
+    }
+    /* in the bar: before the name, its height (the bar is 70 high: no room for a line of its own) */
+    .metric-name .tile-icon {
+      width: 14px;
+      height: 14px;
+      margin: -2px 4px 0 0;
+    }
+    html.no-tile-icons .tile-icon {
+      display: none;
+    }
+
     .metrics-table .values {
       min-width: 80px;
       max-width: 80px;
@@ -270,7 +292,7 @@
     <div id="complete-panel" class="complete-panel">
       <table id="maintable" class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
         <tr class="speed" sort-order="0">
-          <td class="icon">🏃</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
           <td class="speed-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="SpeedMinus()">-</button></td>
@@ -281,7 +303,7 @@
           <td class="speed-max"><span class="speed-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="inclination" sort-order="1">
-          <td class="icon">📐</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/inclination.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.incline">INCLINE</td>
           <td class="inclination-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="InclinationMinus()">-</button></td>
@@ -292,7 +314,7 @@
           <td class="inclination-max"><span class="inclination-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="pace" sort-order="2">
-          <td class="icon">🏃</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/pace.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.pace">PACE</td>
           <td class="pace-avg-title"><small data-i18n="floating.avg">AVG</small></td>
           <td class="pace-avg">00:00</td>
@@ -301,12 +323,12 @@
           <td class="pace-max">00:00</td>
         </tr>
         <tr class="elevation" sort-order="3">
-          <td class="icon">🚵</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.elevationShort">ELEV.</td>
           <td class="elevation-value values" colspan="5"><b>0.0</b></td>
         </tr>
         <tr class="cadence" sort-order="4">
-          <td class="icon">🚴</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/cadence.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.cadence">CADENCE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="cadence-avg">0</td>
@@ -315,7 +337,7 @@
           <td class="cadence-max">0</td>
         </tr>
         <tr class="heart" sort-order="5">
-          <td class="icon">💓</td>
+          <td class="icon"><img class="tile-icon" src="icons/heart_red.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.pulse">PULSE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="heart-avg">0</td>
@@ -324,7 +346,7 @@
           <td class="heart-max">0</td>
         </tr>
         <tr class="watt" sort-order="6">
-          <td class="icon">⚡</td>
+          <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.power">POWER</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="watt-avg">0</td>
@@ -333,7 +355,7 @@
           <td class="watt-max">0</td>
         </tr>
         <tr class="powerzone" sort-order="7">
-          <td class="icon">🚥</td>
+          <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.powerZone">P.ZONE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="powerzone-avg">0.0</td>
@@ -342,7 +364,7 @@
           <td class="powerzone-max">0.0</td>
         </tr>
         <tr class="resistance" sort-order="8">
-          <td class="icon">🆁</td>
+          <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.resistance">RESISTANCE</td>
           <td class="resistance-avg-title"><button style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="ResistanceMinus()">-</button></td>
@@ -353,7 +375,7 @@
           <td class="resistance-max"><span class="resistance-max-value">1</span><span><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="pelotonresistance" sort-order="9">
-          <td class="icon">🅿</td>
+          <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.pelotonResistance">P.RESISTANCE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="pelotonresistance-avg">1</td>
@@ -362,32 +384,32 @@
           <td class="pelotonresistance-max">1</td>
         </tr>
         <tr class="calories" sort-order="10">
-          <td class="icon">🔥</td>
+          <td class="icon"><img class="tile-icon" src="icons/kcal.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.calories">CALORIES</td>
           <td class="calories-value values" colspan="5"><b>0</b></td>
         </tr>
         <tr class="jouls" sort-order="11">
-          <td class="icon">🔥</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/joul.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.totalOutput">TOT.OUTPUT</td>
           <td class="jouls-value values" colspan="5"><b>0</b></td>
         </tr>
         <tr class="distance" sort-order="12">
-          <td class="icon">📏</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/odometer.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.distance">DISTANCE</td>
           <td class="distance-value values" colspan="5"><b>0.00</b></td>
         </tr>
         <tr class="elapsed" sort-order="13">
-          <td class="icon">⏲️</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.elapsed">ELAPSED</td>
           <td class="elapsed-value values" colspan="5"><b>0:00:00</b></td>
         </tr>
         <tr class="rowremainingtime" sort-order="14">
-          <td class="icon">⏲️</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
           <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
         </tr>
         <tr class="pelotonoffset" sort-order="15">
-                <td class="icon">⏰</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.pelotonOffset">P.OFFSET</td>
                 <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
                     onclick="PelotonOffsetMinus()">-</button></td>
@@ -396,7 +418,7 @@
                     onclick="PelotonOffsetPlus()">+</button></td>
               </tr>
               <tr class="gears" sort-order="16">
-                <td class="icon">⚙</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.gears">GEARS</td>
                 <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
                     onclick="GearsMinus()">-</button></td>
@@ -405,7 +427,7 @@
                     onclick="GearsPlus()">+</button></td>
               </tr>
               <tr class="nextrow" sort-order="17">
-                <td class="icon">🕶</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.next">NEXT</td>
                 <td class="nextrow-value values" colspan="5"><b></b></td>
               </tr>
@@ -766,7 +788,11 @@
                   var id = metric.id;
                   var name = qzTranslate(metric.i18n, metric.name);
                   var html = '<div class="metric ' + id + '" sort-order="' + metric.order + '">';
-                  html += '<div class="metric-name">' + name + '</div>';
+                  // the icon of the tile of the main screen before the name: the one of the row of the table
+                  var icon = document.querySelector('#maintable tr.' + id + ' .tile-icon');
+                  html += '<div class="metric-name">' +
+                    (icon ? '<img class="' + icon.className + '" src="' + icon.getAttribute('src') + '" alt="">' : '') +
+                    name + '</div>';
 
                   // Different structure based on metric type
                   if (id === "watt") {
@@ -827,6 +853,30 @@
                         visibleMetrics.forEach(function(metric) {
                           metricsBar.innerHTML += createMetricHTML(metric);
                         });
+                        fitMetricIcons();
+                      }
+
+                      // The icon before the name of a metric only when both fit its width in one line: else the
+                      // icon would take a line of its own (RESISTANCE in a narrow metric), and the bar is 70 high
+                      function fitMetricIcons() {
+                        Array.prototype.forEach.call(document.querySelectorAll('.metric-name'), function(name) {
+                          var icon = name.querySelector('.tile-icon');
+                          if (!icon) return;
+                          icon.style.display = '';
+                          name.style.whiteSpace = 'nowrap';
+                          // the name is as wide as its text (align-items: center of .metric): against the metric. In
+                          // fractions: scrollWidth and clientWidth are rounded, and half a pixel too much wraps the name
+                          var box = name.parentNode, cs = getComputedStyle(box);
+                          var room = box.getBoundingClientRect().width - parseFloat(cs.paddingLeft) -
+                            parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+                          if (name.getBoundingClientRect().width > room) icon.style.display = 'none';
+                          name.style.whiteSpace = '';
+                        });
+                      }
+                      window.addEventListener('resize', fitMetricIcons);
+                      // Radikal loads after the first bar is drawn, and its names are not as wide as the ones measured
+                      if (document.fonts && document.fonts.addEventListener) {
+                        document.fonts.addEventListener('loadingdone', fitMetricIcons);
                       }
 
                       // Rebuild the bar when the translations arrive: its labels are generated in JavaScript.
@@ -1219,6 +1269,11 @@
                                                   }
                                                   else if (key === 'tile_target_power_enabled') {
                                                     tile_target_power_enabled = (msg.content[key] === true || msg.content[key] === 'true');
+                                                  }
+                                                  // the tile icons switched off in the app: none in the bar and the table either
+                                                  else if (key === 'theme_tile_icon_enabled') {
+                                                    document.documentElement.classList.toggle('no-tile-icons',
+                                                      msg.content[key] === false || msg.content[key] === 'false');
                                                   }
                                                 }
 
