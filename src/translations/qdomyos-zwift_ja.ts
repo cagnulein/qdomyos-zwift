@@ -4767,6 +4767,10 @@ This may take a few moments on first startup.</source>
         <translation>プログラムは正常に読み込まれました。開始をタップして始めましょう！</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>ルートを開始しました</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton 認証変更</translation>
     </message>

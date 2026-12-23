@@ -4767,6 +4767,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>El programa se ha cargado correctamente. ¡Pulsa empezar para comenzar!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Ruta iniciada</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Cambio de autenticación de Peloton</translation>
     </message>

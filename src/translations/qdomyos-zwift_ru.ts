@@ -4755,6 +4755,10 @@ This may take a few moments on first startup.</source>
         <translation>Программа успешно загружена. Нажмите «Старт», чтобы начать!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Маршрут запущен</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Смена способа входа в Peloton</translation>
     </message>

@@ -4751,6 +4751,10 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Het programma is geladen. Druk op Start om te beginnen!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Route gestart</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Nieuwe inlogmethode voor Peloton</translation>
     </message>

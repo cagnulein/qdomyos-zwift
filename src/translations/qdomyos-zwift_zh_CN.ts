@@ -4771,6 +4771,10 @@ This may take a few moments on first startup.</source>
         <translation>程序已成功加载。按开始键开始！</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>路线已开始</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton 认证更改</translation>
     </message>

@@ -990,6 +990,21 @@ ApplicationWindow {
         text: qsTr("Program has been loaded correctly. Press start to begin!")
     }
 
+    UiNotice {
+        id: popupGpxRoute
+        property bool started: false
+        text: started ? qsTr("Route started") : popup.text
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onGpxRouteOpened(started) {
+            popupGpxRoute.started = started
+            popupGpxRoute.open()
+        }
+    }
+
     UiMessageDialog {
            id: popupPelotonAuth
            text: qsTr("Peloton Authentication Change")
@@ -2744,7 +2759,6 @@ ApplicationWindow {
             stackView.currentItem.trainprogram_preview.connect(gpxpreview_open_clicked)
             stackView.currentItem.trainprogram_open_clicked.connect(function(url) {
                 stackView.pop();
-                popup.open();
              });
             break
         case "trainprogram":
@@ -3119,7 +3133,6 @@ ApplicationWindow {
                              console.log("You chose: " + fileDialogGPX.fileUrl)
                               gpx_open_clicked(fileDialogGPX.fileUrl)
                               fileDialogGPX.close()
-                              popup.open()
                             }
                          onRejected: {
                              console.log("Canceled")

@@ -4751,6 +4751,10 @@ This may take a few moments on first startup.</source>
         <translation>Program yüklendi. Başlamak için &quot;Başlat&quot; düğmesine basın.</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Rota başladı</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton kimlik doğrulama değişikliği</translation>
     </message>

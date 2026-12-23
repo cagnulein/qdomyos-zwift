@@ -12055,6 +12055,12 @@ void homeform::gpx_open_clicked(const QUrl &fileName) {
         if (hasRouteSegments) {
             // Use the same QZ-only pause/resume as Start Workout, without stopping the equipment.
             trainprogram_autostart_requested();
+            // The autostart is queued, and it does not always start the route: without equipment the same Start
+            // pauses QZ. So the state is read after it.
+            QMetaObject::invokeMethod(
+                this, [this]() { emit gpxRouteOpened(!paused && !stopped); }, Qt::QueuedConnection);
+        } else {
+            setToastRequested(tr("The workout file could not be opened."));
         }
     }
 }

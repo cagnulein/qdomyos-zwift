@@ -4701,6 +4701,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Đã tải chương trình. Chạm Bắt đầu để tập!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Đã bắt đầu lộ trình</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Thay đổi cách xác thực Peloton</translation>
     </message>

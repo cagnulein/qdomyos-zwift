@@ -4735,6 +4735,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>A program sikeresen betöltődött. A kezdéshez koppintson az Indítás gombra.</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Az útvonal elindult</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Változás a Peloton-hitelesítésben</translation>
     </message>

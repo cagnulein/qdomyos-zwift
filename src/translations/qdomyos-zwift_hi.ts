@@ -4686,6 +4686,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>रूट शुरू हो गया</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation type="unfinished"></translation>
     </message>

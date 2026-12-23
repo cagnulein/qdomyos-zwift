@@ -1737,6 +1737,8 @@ public:
     void folderRestoreOfferRequested();
     // a restore changed the folders: the lists read them again
     void folderFilesRestored();
+    // gpx_open_clicked(): a GPX route is loaded; started - it already runs, otherwise it waits for Start
+    void gpxRouteOpened(bool started);
     // wahooWheelQuestionPending(): QML asks whether QZ may write the wheel circumference of the trainer
     void wahooWheelQuestionRequested();
     // wahooWheelAnswer(): the value of wahoo_without_wheel_diameter after the answer, for the QML Settings copies

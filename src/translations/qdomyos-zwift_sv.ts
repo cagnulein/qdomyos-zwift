@@ -4735,6 +4735,10 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Programmet har lästs in. Tryck på Starta när du vill börja!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Rutten har startat</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Ändrad inloggning för Peloton</translation>
     </message>

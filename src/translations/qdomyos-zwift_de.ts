@@ -4767,6 +4767,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Programm wurde erfolgreich geladen. Drücken Sie Start, um zu beginnen!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Route gestartet</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton-Authentifizierung ändern</translation>
     </message>

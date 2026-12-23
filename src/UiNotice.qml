@@ -48,13 +48,14 @@ UiPopup {
     }
 
     Column {
-        anchors.horizontalCenter: control.snackbar ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: control.snackbar ? parent.verticalCenter : undefined
+        // x and y, not anchors: the notice is created before the look is read from the settings, and an anchor
+        // that becomes undefined leaves the text where the classic look had centred it
+        x: control.snackbar ? 0 : Math.round((parent.width - width) / 2)
+        y: control.snackbar ? Math.round((parent.height - height) / 2) : 0
         width: control.snackbar ? control.availableWidth : implicitWidth
 
         Label {
             id: noticeLabel
-            anchors.horizontalCenter: control.snackbar ? undefined : parent.horizontalCenter
             width: control.snackbar || window.textScale !== 1 ? control.availableWidth : implicitWidth
             text: control.text
             wrapMode: control.snackbar ? Text.WordWrap : window.labelWrap
