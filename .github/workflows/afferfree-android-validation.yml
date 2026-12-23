@@ -2,7 +2,10 @@ name: AfferFree unsigned Android validation
 permissions:
   contents: read
 jobs:
-  android-validation:
+  # defaults.pri selects all four ABIs using GITHUB_JOB=android-build.
+  # The display name and this workflow's credential isolation remain separate.
+  android-build:
+    name: android-validation
     runs-on: ubuntu-22.04
     steps:
     - name: Xvfb install and run
@@ -248,7 +251,7 @@ jobs:
         name: afferfree-validation-android-unsigned
         path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk
   classic-qt-quit:
-    needs: android-validation
+    needs: android-build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
