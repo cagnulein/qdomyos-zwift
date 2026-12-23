@@ -298,7 +298,11 @@ void echelonstride::characteristicChanged(const QLowEnergyCharacteristic &charac
         handleDirectUnlockChallenge(newValue);
     }
 
+    double reportedSpeed = 0.0;
+    const bool hasReportedSpeed = decodeSpeedReport(bluetoothDevice.name(), newValue, reportedSpeed);
     if (((unsigned char)newValue.at(0)) == 0xf0 && ((unsigned char)newValue.at(1)) == 0xd3) {
+        if (!hasReportedSpeed)
+            return;
 
         writeCharacteristic((uint8_t *)newValue.constData(), newValue.length(), "reply to d3", false, false);
 
@@ -306,18 +310,7 @@ void echelonstride::characteristicChanged(const QLowEnergyCharacteristic &charac
         if (settings.value(QZSettings::sole_treadmill_miles, QZSettings::default_sole_treadmill_miles).toBool())
             miles = 1.60934;
 
-        // this line on iOS sometimes gives strange overflow values
-        // uint16_t convertedData = (((uint16_t)newValue.at(3)) << 8) | (uint16_t)newValue.at(4);
-        qDebug() << "speed1" << newValue.at(3);
-        uint16_t convertedData = (uint8_t)newValue.at(3);
-        qDebug() << "speed2" << convertedData;
-        convertedData = convertedData << 8;
-        qDebug() << "speed3" << convertedData;
-        convertedData = convertedData & 0xFF00;
-        qDebug() << "speed4" << convertedData;
-        convertedData = convertedData + (uint8_t)newValue.at(4);
-        qDebug() << "speed5" << convertedData;
-        Speed = (((double)convertedData) / 1000.0) * miles;
+        Speed = reportedSpeed * miles;
 
         if (Speed.value() > 0)
             lastStart = 0;
@@ -334,24 +327,13 @@ void echelonstride::characteristicChanged(const QLowEnergyCharacteristic &charac
     } else if (((unsigned char)newValue.at(0)) == 0xf0 && ((unsigned char)newValue.at(1)) == 0xd0) {
         writeCharacteristic((uint8_t *)newValue.constData(), newValue.length(), "reply to d0", false, false);
         return;
-    } else if (((unsigned char)newValue.at(0)) == 0xf0 && ((unsigned char)newValue.at(1)) == 0xd1 && stride4) {
+    } else if (((unsigned char)newValue.at(0)) == 0xf0 && ((unsigned char)newValue.at(1)) == 0xd1 && hasReportedSpeed) {
 
         double miles = 1;
         if (settings.value(QZSettings::sole_treadmill_miles, QZSettings::default_sole_treadmill_miles).toBool())
             miles = 1.60934;
 
-        // this line on iOS sometimes gives strange overflow values
-        // uint16_t convertedData = (((uint16_t)newValue.at(3)) << 8) | (uint16_t)newValue.at(4);
-        qDebug() << "speed1" << newValue.at(7);
-        uint16_t convertedData = (uint8_t)newValue.at(7);
-        qDebug() << "speed2" << convertedData;
-        convertedData = convertedData << 8;
-        qDebug() << "speed3" << convertedData;
-        convertedData = convertedData & 0xFF00;
-        qDebug() << "speed4" << convertedData;
-        convertedData = convertedData + (uint8_t)newValue.at(8);
-        qDebug() << "speed5" << convertedData;
-        Speed = (((double)convertedData) / 100.0) * miles;
+        Speed = reportedSpeed * miles;
 
         if (Speed.value() > 0)
             lastStart = 0;
@@ -519,6 +501,31 @@ void echelonstride::error(QLowEnergyController::Error err) {
 bool echelonstride::usesStride4Protocol(const QString &name) {
     return name.startsWith(QStringLiteral("STRIDE4"), Qt::CaseInsensitive) ||
            name.startsWith(QStringLiteral("STRIDE-4"), Qt::CaseInsensitive);
+}
+
+bool echelonstride::decodeSpeedReport(const QString &name, const QByteArray &packet, double &speed) {
+    if (packet.size() < 2 || static_cast<uint8_t>(packet.at(0)) != 0xf0)
+        return false;
+
+    const uint8_t type = static_cast<uint8_t>(packet.at(1));
+    if (type == 0xd3 && packet.size() >= 6) {
+        const uint16_t value = (static_cast<uint16_t>(static_cast<uint8_t>(packet.at(3))) << 8) |
+                               static_cast<uint8_t>(packet.at(4));
+        speed = value / 1000.0;
+        return true;
+    }
+
+    // The existing non-hyphenated Stride4 protocol reports speed in D1.
+    // On the hyphenated Stride-4S, D1 carries periodic metrics with zero
+    // in those positions, even while the belt is moving. D3 is authoritative.
+    if (type == 0xd1 && packet.size() >= 10 &&
+        name.startsWith(QStringLiteral("STRIDE4"), Qt::CaseInsensitive)) {
+        const uint16_t value = (static_cast<uint16_t>(static_cast<uint8_t>(packet.at(7))) << 8) |
+                               static_cast<uint8_t>(packet.at(8));
+        speed = value / 100.0;
+        return true;
+    }
+    return false;
 }
 
 void echelonstride::deviceDiscovered(const QBluetoothDeviceInfo &device) {
