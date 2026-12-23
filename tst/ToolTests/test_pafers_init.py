@@ -95,8 +95,19 @@ program += r'''
  QByteArray telemetry{char(0x55),char(0x1d),10,0,0,0,0,0,0,1,0,0,0};
  assert(d.GetSpeedFromPacket(telemetry)==1.0);
  d.characteristicChanged({},telemetry); assert(d.Speed.value()==1.0);
+ // Moving-belt notifications captured during the ZX20 FitConsole test.
+ // Speed values 1.0, 1.1 and 1.2 and incline level 1 must survive parsing;
+ // no telemetry or button notification may dispatch an unsolicited Start.
+ for (auto sample : {std::pair<int,int>{0,0}, {10,0}, {20,0}, {20,1}}) {
+  QByteArray frame{char(0x55),char(0x1d),10,0,0,0,0,0,0,1,
+                   char(sample.first),char(sample.second),0};
+  d.characteristicChanged({},frame); d.update();
+  assert(std::abs(d.Speed.value() - (1.0 + sample.first / 100.0)) < 0.000001);
+  assert(d.Inclination.value() == sample.second);
+  assert(d.writes == expected && d.requestStart == -1);
+ }
  QByteArray capability{char(0x55),char(0xb6),10,0,0,0,0,0,0,0,0,0,0};
- d.characteristicChanged({},capability); assert(d.Speed.value()==1.0);
+ d.characteristicChanged({},capability); assert(std::abs(d.Speed.value()-1.2)<0.000001);
  d.update(); assert(d.writes==expected);
  for(bool legacyIbox : {false,true}) {
   ibox=legacyIbox;
@@ -123,3 +134,4 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run(['c++','-std=c++11','-Wall','-Wextra',str(cpp),'-o',str(executable)],check=True)
     subprocess.run([str(executable)],check=True)
 print('PASS: full capture, 185s idle, 3 Start requests, controls, notifications, reconnect, speed and legacy profiles')
+
