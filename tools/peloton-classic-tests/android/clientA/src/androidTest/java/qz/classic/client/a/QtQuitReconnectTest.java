@@ -56,6 +56,8 @@ public class QtQuitReconnectTest {
         if (menu() != null) return true;
         String foreground = ui.getCurrentPackageName();
         UiObject2 initialOk = labeled("OK");
+        if (QZ.equals(foreground) && initialOk == null && labeled("Pause") != null
+                && ui.hasObject(By.descStartsWith("Speed ("))) return true;
         if (!initialNoticeDismissed && QZ.equals(foreground) && initialOk != null
                 && ui.hasObject(By.descStartsWith("Speed (")) && labeled("Contact QZ support") != null) {
             // A fresh Classic installation shows the existing offline notice over
@@ -98,7 +100,20 @@ public class QtQuitReconnectTest {
         assertNotEquals(beforeA.getInt("uid"), beforeB.getInt("uid"));
         assertNotEquals(beforeA.getInt("pid"), beforeB.getInt("pid"));
         assertTrue(beforeA.getString("provider").startsWith(QZ + "/"));
-        menu().click();
+        UiObject2 menuButton = menu();
+        if (menuButton != null) menuButton.click();
+        else {
+            // Fixed 1080x1920/320-dpi emulator: the classic toolbar is visibly
+            // drawn but clipped from Qt's accessibility tree. Tap its actual
+            // button at the observed centre (90,96); do not invoke a QML hook.
+            assertEquals(1080, ui.getDisplayWidth()); assertEquals(1920, ui.getDisplayHeight());
+            ui.takeScreenshot(new java.io.File(app.getExternalFilesDir(null), "before-menu-tap.png"));
+            assertTrue("actual toolbar menu tap", ui.click(90, 96));
+        }
+        waitFor(() -> ui.hasObject(By.descStartsWith("Profile: ")) || ui.hasObject(By.textStartsWith("Profile: "))
+                || labeled("Settings") != null || labeled("Quit") != null, "real Qt drawer did not open");
+        ui.dumpWindowHierarchy(new java.io.File(app.getExternalFilesDir(null), "drawer-open.xml"));
+        ui.takeScreenshot(new java.io.File(app.getExternalFilesDir(null), "drawer-open.png"));
         for (int attempt = 0; attempt < 12 && labeled("Quit") == null; attempt++) {
             ui.swipe(ui.getDisplayWidth() / 3, ui.getDisplayHeight() * 8 / 10,
                      ui.getDisplayWidth() / 3, ui.getDisplayHeight() / 4, 30);

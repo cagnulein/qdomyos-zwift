@@ -68,3 +68,8 @@ OK control once, only while the real dashboard is visible behind it. It records
 that screen and accessibility tree as startup-notice evidence. No preference
 bypasses the notice; production notices, license assets and defaults are unchanged.
 Selectors match both Android text and Qt content descriptions for menu/Quit.
+
+On the fixed 1080x1920/320-dpi emulator, if Qt omits the visible classic toolbar
+from its accessibility tree, the test taps the observed menu-button centre at
+(90,96). It records a screenshot and asserts that the actual Qt drawer opens
+before finding and clicking Quit. No application hook or synthetic quit is used.
