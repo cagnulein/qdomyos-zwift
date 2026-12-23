@@ -928,17 +928,22 @@ void bike::updateSlopeTargetPower(bool force) {
         return;
     }
 
-    // Apply virtual gear offset to grade (0.5 scaling factor). Physical
-    // gearboxes already apply their ratio mechanically and must not be
-    // counted a second time in the software physics model.
+    // Keep existing grade-based gears for other drivers. For selected FTMS
+    // bikes apply gears once, to the resulting target power instead.
     const double gearModifier = applyGearModifier() ? gearsModifier() : 0.0;
-    double grade = m_currentSlopePercent + (gearModifier / 2.0);
+    const bool scalePower = slopeGearsScalePower();
+    const double grade = m_currentSlopePercent + (scalePower ? 0.0 : gearModifier / 2.0);
 
     // Get current speed for slope calculations with fallback to cadence-based estimation
     double speedKmh = getCurrentSpeedForSlope();
 
     // Compute required power using physics model
     double targetPower = computeSlopeTargetPower(grade, speedKmh);
+    if (scalePower) {
+        // A step changes the physics target by 2%; keep extreme gear values finite and non-negative.
+        const double factor = qBound(0.0, 1.0 + gearModifier * 0.02, 2.0);
+        targetPower *= factor;
+    }
     int powerValue = static_cast<int>(std::round(targetPower));
     powerValue = qBound(0, powerValue, 2000);
 

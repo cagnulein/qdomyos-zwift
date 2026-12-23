@@ -495,6 +495,69 @@ TEST_F(BodytoneSlopePowerTest, RefreshesWhenSpeedChangesWithoutAnotherGradeFrame
     EXPECT_GT(device.pendingPower(), initial);
 }
 
+TEST_F(BodytoneSlopePowerTest, GearsAdjustTargetAtConstantGradeAndSpeedForBothBikes) {
+    for (const QString &name : {QStringLiteral("AB500SMS-0018"), QStringLiteral("KETTLER BIKE")}) {
+        SCOPED_TRACE(name.toStdString());
+        device.identify(name);
+        device.setGears(0);
+        write("110000f4012833");
+        device.refreshSlope();
+        const int neutral = device.pendingPower();
+        ASSERT_GT(neutral, 0);
+        device.setGears(-1);
+        device.refreshSlope();
+        const int lower = device.pendingPower();
+        device.setGears(1);
+        device.refreshSlope();
+        const int higher = device.pendingPower();
+        EXPECT_LT(lower, neutral);
+        EXPECT_GT(higher, neutral);
+        EXPECT_NEAR(neutral - lower, higher - neutral, 1);
+    }
+}
+
+TEST_F(BodytoneSlopePowerTest, GearScalesFinalPowerRatherThanChangingGrade) {
+    for (const QString &name : {QStringLiteral("AB500SMS-0018"), QStringLiteral("KETTLER BIKE")}) {
+        SCOPED_TRACE(name.toStdString());
+        device.identify(name);
+        double ratios[2] = {};
+        int i = 0;
+        for (const char *grade : {"11000064002833", "110000f4012833"}) {
+            device.setGears(0);
+            write(grade);
+            device.refreshSlope();
+            const int neutral = device.pendingPower();
+            ASSERT_GT(neutral, 0);
+            device.setGears(-1);
+            device.refreshSlope();
+            ratios[i++] = double(device.pendingPower()) / neutral;
+        }
+        EXPECT_NEAR(ratios[0], ratios[1], 0.02);
+    }
+}
+
+TEST_F(BodytoneSlopePowerTest, RichmondReplayUsesRecordedSpeedsAndBoundedGearMultiplier) {
+    device.identify(QStringLiteral("KETTLER BIKE"));
+    device.setGears(0);
+    write("11000064002833"); // 1% grade; fixed replay, not a closed-loop simulation
+    for (double speed : {6.8, 7.7, 12.3, 18.7, 25.6, 32.4, 37.5, 38.2}) {
+        SCOPED_TRACE(speed);
+        device.speedForTest(speed);
+        device.setGears(0);
+        device.refreshSlope();
+        const int neutral = device.pendingPower();
+        device.setGears(-1);
+        device.refreshSlope();
+        EXPECT_NEAR(device.pendingPower(), neutral * 0.98, 1);
+        device.setGears(2);
+        device.refreshSlope();
+        EXPECT_NEAR(device.pendingPower(), neutral * 1.04, 1);
+    }
+    device.setGears(-100);
+    device.refreshSlope();
+    EXPECT_EQ(device.pendingPower(), 0);
+}
+
 TEST_F(BodytoneSlopePowerTest, NativeErgReplacesSimAndCanReturnToSim) {
     write("110000f4012833");
     ASSERT_TRUE(device.slopeActive());

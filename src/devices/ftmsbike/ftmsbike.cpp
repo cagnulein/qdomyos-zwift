@@ -691,6 +691,10 @@ bool ftmsbike::applyGearModifier() const {
     return !domyosKnobEnabled();
 }
 
+bool ftmsbike::slopeGearsScalePower() const {
+    return usesSlopePowerForDevice(bluetoothDevice.name());
+}
+
 bool ftmsbike::replayResistanceOnGearChange() const {
     return !domyosKnobEnabled();
 }
