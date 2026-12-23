@@ -306,4 +306,14 @@ A KICKR v5 owner using QZ 2.22.0 and two-piece Zwift Click V2 confirmed that thi
 
 In **Settings > Advanced Settings**, enable both **Use Resistance instead of Inclination** and **Resistance Compatibility**. Restart QZ, reconnect the bike and test a few small resistance changes directly from QZ before opening a training app.
 
-The current FTMS bike driver uses the two settings together to encode resistance in tenths of a level instead of the legacy single-byte value. A Merach S29 Aura owner confirmed actual resistance changes using a QZ test build with this configuration. The exact build number and automatic terrain control in Zwift were not confirmed. Use these options for the applicable resistance-command problem, not as defaults for every trainer. See [issue #6404](https://github.com/cagnulein/qdomyos-zwift/issues/6404).
+The current FTMS bike driver uses the two settings together to encode resistance in tenths of a level instead of the legacy single-byte value. A Merach S29 Aura owner confirmed actual resistance changes using a QZ test build with this configuration. The same rider subsequently confirmed automatic resistance changes during a flat Zwift ride followed by a short climb, observing resistance level increases as the gradient crossed whole percentage points. The exact test-build number and behavior on a longer ride were not established; the observed increments are not a universal gradient-to-resistance mapping. Use these options for the applicable resistance-command problem, not as defaults for every trainer. See [issue #6404](https://github.com/cagnulein/qdomyos-zwift/issues/6404).
+
+## Can QZ estimate power from my manually adjusted Merach S15 resistance knob?
+
+The Merach S15 (Bluetooth name prefix `MRK-S15-`) has a manual resistance knob. The bike can report cadence-derived power while failing to report the selected resistance level. On a build including the experimental change in [PR #6437](https://github.com/cagnulein/qdomyos-zwift/pull/6437), QZ can estimate watts using cadence and a manually selected resistance level instead.
+
+1. Enable **Custom CSC Resistance/Watt Table** under **Cadence Sensor Options**.
+2. Select the resistance level in QZ (1–16) and manually match the bike's physical knob to that level each time you change it.
+3. Leave **Watt Gain** at 1 and **Watt Offset** at 0 if you want the unscaled table estimate.
+
+An owner confirmed on iOS TestFlight **2.22 (1833)** that changing the selected level with Auto Resistance enabled changed the displayed watts and that the table could be adjusted. This is a confirmed test-build feature, not a released feature at the time of writing. The watts are estimates, not measured power; QZ cannot turn the physical knob automatically, and the test does not establish power accuracy.
