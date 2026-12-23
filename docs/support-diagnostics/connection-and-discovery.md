@@ -78,6 +78,7 @@
 - Confirmed Bluetooth bike cases on both Android and iOS recovered their metrics after disabling ANT Bike Garmin. Collecting that option value helps distinguish an unintended device-selection path from a missing Bluetooth advertisement; linking Garmin Connect alone does not mean that ANT Bike Garmin is needed.
 - In an Echelon iOS support case, the user explicitly confirmed that clearing the forced FTMS Bike selection and restarting restored both resistance and metrics. The symptom alone did not establish a hardware or Bluetooth failure.
 - In a reviewed Echelon Sport Android case, the manufacturer app showed metrics but QZ still received none after clearing a forced FTMS selection and disabling conflicting sensor options. Updating to a newer QZ store beta restored live data. Preserve the exact build and QZ-only result when the physical machine works in its own app; the report did not isolate which beta change restored telemetry.
+- In a Kettler Racer S Android report, the support log review found that communication began but a console identification response never arrived and QZ closed the connection after waiting. Record the last completed initialization step and any timeout, distinguishing a connected console with no telemetry from failed discovery. A candidate retry/continue-initialization change was supplied; live cadence, power and speed after it remain unverified. Identify the actual BLE or legacy Bluetooth Classic handler before generalizing this handshake to another Racer S revision.
 
 ## BLE device advertises FTMS but QZ connects without usable metrics
 
@@ -120,7 +121,7 @@
 
 - Working telemetry does not prove remote resistance control is available.
 - Electronic buttons and FTMS service discovery do not by themselves establish which remote commands are accepted.
-- In the S29 Aura comparison the support analysis reported accepted requests with changing returned levels after enabling the compatible command format, versus rejected resistance writes despite successful initial control acquisition. Physical changes were confirmed locally. This distinguishes acquisition, command encoding and downstream simulation; Zwift terrain control remained unverified.
+- In the S29 Aura comparison the support analysis reported accepted requests with changing returned levels after enabling the compatible command format, versus rejected resistance writes despite successful initial control acquisition. Physical changes were confirmed locally. In a subsequent short Zwift ride, the owner reported automatic resistance levels increasing with route grade. This distinguishes acquisition, command encoding and downstream simulation; sustained hilly rides and other apps or models are not established by that brief confirmation.
 
 ## Trainer detected but workout metrics remain unavailable
 

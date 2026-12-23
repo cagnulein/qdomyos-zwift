@@ -14,11 +14,13 @@
 
 - Record a short QZ debug log while pedaling steadily.
 - Note the approximate time and expected versus observed watts. If the console shows nonzero watts but QZ remains at zero while cadence, speed and actual resistance update, compare the native power field in the received packets with the simultaneous console display. Check whether a working manufacturer-app capture also reports zero in the transmitted power field before altering gains or implementing a power formula.
+- On a manually resisted bike where QZ and the receiving app show the same watts but the avatar is slow, check QZ alone before adjusting virtual speed or gains. At a comfortable, steady cadence, compare physical knob position/effort, reported resistance (if available) and watts across small resistance changes. Distinguish the bike's native power reporting from a QZ estimate; if the power source is an external sensor, identify it explicitly. A matching watt display confirms delivery to the receiving app, not that the source watts are plausible. If effort increases but native watts do not, investigate the source or estimation path before blaming virtual pairing.
 
 ### Why it matters
 
 - QZ can scale received power using gain and offset. A reviewed generic FitPro bike test confirmed speed, cadence, distance and console resistance while the received power field remained zero; the console itself displayed watts. Reading other metrics correctly does not establish that measured power is transmitted. An external power sensor or clearly labeled estimate is a separate path from decoding native power.
 - FTP affects power-zone classification separately from watts.
+- A Merach S15 test of the experimental custom resistance/watt table confirmed that changing the selected level in QZ changed estimated watts. The physical knob still needs to be matched manually; this is not remote resistance control or a calibrated power measurement. Record the table values and selected level, check Watt Gain and Watt Offset (1 and 0 respectively for an unscaled comparison), compare at a steady cadence, and distinguish perceived effort from independent measured power before treating a table adjustment as calibration.
 
 ## Power is implausibly high and cadence may also be wrong
 
