@@ -1,6 +1,6 @@
 # BH ZX20 Dual / PAFERS DualKit Smart
 
-Enable **Pafers Treadmill**, then **BH ZX20 Dual / DualKit Smart (connection only)** in Pafers Options and restart QZ. Selecting the model enables Pafers Treadmill and disables BH IBoxster Plus and Pafers Rower. This profile receives telemetry; QZ session Start/Stop, speed and incline requests do not control the machine. Use the treadmill's controls. The generic Pafers and IBoxster profiles retain their original behavior.
+Enable **Pafers Treadmill**, then **BH ZX20 Dual / DualKit Smart (connection only)** in Pafers Options and restart QZ. Selecting the model enables Pafers Treadmill and disables BH IBoxster Plus and Pafers Rower. This profile receives telemetry; QZ session Start/Stop, speed and incline requests do not control the machine. A subsequent physical test reported that the console Start button did not start the belt while either QZ or FitConsole was connected. Physical console control while connected is therefore unverified. The generic Pafers and IBoxster profiles retain their original behavior.
 
 ## Capture comparison
 
@@ -17,6 +17,14 @@ The complete supplied stationary FitConsole PacketLogger capture is 2,152 bytes:
 Responses include `55 c0 02 25 e1`, `55 c0 02 08 c1` and `55 c0 02 0a c1`. Their status semantics and hardware command success are not established by this capture. An ATT write response/characteristicWritten confirms transport completion, not that the treadmill accepted or executed a command. No arbitrary delay or motion-control encoding is inferred from this stationary trace.
 
 Only `55 1d 0a` 13-byte notifications are interpreted as telemetry on this profile. Capability responses such as `55 b6 0a` can also be 13 bytes and must not overwrite speed/incline. A raw speed of 1.00 is preserved on ZX20; the legacy 1-to-0 workaround remains on the older profiles. A speed reading does not establish safety-key state.
+
+## Follow-up capture with the safety key inserted
+
+A second filtered FitConsole capture covers a stationary belt and an unsuccessful physical-console Start attempt. The treadmill reportedly starts from the console when both apps are closed, but did not start while FitConsole was connected. This does not identify which packet or condition prevents console Start.
+
+The first 11 application writes match the earlier sequence through `55 08 01 00`. The final `55 0a 01 02` occurs about 80.5 seconds after console mode, not immediately after it; a `55 0b 01 00` notification appears about 2 ms before that write. The capture alone does not establish a causal relationship. Earlier in this capture, `55 0b 01 01` follows the corresponding query, whereas the earlier key-removed capture contained `55 0b 01 00`; the meaning of this byte is not confirmed.
+
+All 96 periodic `55 1d` reports in this capture contain zero speed and incline. There are no observed application Start or speed/incline writes and no moving-belt telemetry. This capture does not validate physical controls, runtime command encodings, response status semantics or telemetry at nonzero values. Do not infer the delayed Stop's trigger or assume that matching the bytes alone reproduces FitConsole's behavior.
 
 ## Origin of the three Start writes
 
