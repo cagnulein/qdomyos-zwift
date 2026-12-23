@@ -17,6 +17,17 @@ def parse_workout_targets(text):
     pending fixtures captured from real Zwift workout screens.
     """
     import math
+    import re
+    # Accept only complete, observed workout instructions. A duration is not
+    # a speed target; unknown or mixed text remains rejected.
+    instruction = re.fullmatch(
+        r'(?:warm\s+up|run\s+at)\s+([0-9]+(?:\.[0-9]+)?)\s+kph\s+for\s+[0-9]+\s+min',
+        text.strip(), re.IGNORECASE)
+    if instruction:
+        value = float(instruction.group(1))
+        if math.isfinite(value):
+            return str(value) + ';None'
+        return 'None;None'
     tokens = text.lower().split()
     if len(tokens) != 2:
         return 'None;None'
@@ -38,3 +49,4 @@ def parse_workout_targets(text):
     except ValueError:
         pass
     return 'None;None'
+
