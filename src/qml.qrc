@@ -163,6 +163,7 @@
         <file>UiGroupBox.qml</file>
         <file>UiIcon.qml</file>
         <file>UiIcons.js</file>
+        <file>VirtualDeviceRules.js</file>
         <file>UiInfoPopup.qml</file>
         <file>UiMessageDialog.qml</file>
         <file>UiMenuBackground.qml</file>

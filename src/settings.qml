@@ -10,6 +10,7 @@ import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.0
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
+import "VirtualDeviceRules.js" as VirtualDeviceRules
 
 //Page {
     ScrollView {
@@ -21900,9 +21901,8 @@ import AndroidStatusBar 1.0
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        // only while QZ does show other apps a bike, over Bluetooth or Wahoo direct connect (fakerower.cpp, virtualbike.cpp)
-                        visible: settings.fakedevice_rower && !settings.virtual_device_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
-                                 settings.virtual_device_enabled && (settings.dircon_yes || (settings.virtual_device_bluetooth && !settings.virtual_device_onlyheart))
+                        visible: settings.fakedevice_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
+                                 VirtualDeviceRules.fakeRowerShownAsBike(settings, Qt.platform.os)
                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
