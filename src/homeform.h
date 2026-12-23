@@ -669,6 +669,13 @@ class homeform : public QObject {
 #endif
     }
 
+    Q_INVOKABLE void launchIFitApp() {
+#ifdef Q_OS_ANDROID
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/AppLauncher", "launchIFitApp",
+                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+#endif
+    }
+
     homeform(QQmlApplicationEngine *engine, bluetooth *bl);
     ~homeform();
     int topBarHeight() { return m_topBarHeight; }
@@ -1621,12 +1628,13 @@ public:
     void handleOAuthCallbackUrl(const QString &callbackUrl);
     void handleAndroidDocumentPicked(int requestCode, const QString &uriString);
 
-  private slots:
     void Start();
     void Stop();
+    void StopRequested();
+
+  private slots:
     void StopFromTrainProgram(bool paused);
     void StartRequested();
-    void StopRequested();
     void Lap();
     void LargeButton(const QString &);
     void volumeDown();
@@ -1819,6 +1827,7 @@ public:
     void instructorNameChanged(QString name);
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
+    void closeCompleteScreenRequested();
     void trainingProgramIntervalSoundRequested();
 
     void previewWorkoutPointsChanged(int value);

@@ -610,6 +610,16 @@ HomeForm {
         console.log("home.qml completed");
     }
 
+    Connections {
+        target: rootItem
+        function onCloseCompleteScreenRequested() {
+            console.log("Closing complete screen as requested");
+            if (stackView.depth > 1) {
+                stackView.pop();
+            }
+        }
+    }
+
     // Modern look: some tile icons are plain black and some plain white, so either kind gets
     // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
     // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
