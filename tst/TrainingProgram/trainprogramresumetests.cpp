@@ -180,6 +180,20 @@ TEST_F(TrainProgramResumeTest, TheWaitForStartIsNotAPartOfTheStep) {
     EXPECT_EQ((QList<double>{12, 10}), speeds);
 }
 
+TEST_F(TrainProgramResumeTest, LapBeforeStart) {
+    QList<trainrow> rows = threeSteps();
+    rows[1].waitForLap = true;
+    trainprogram program(QList<trainrow>(), manager);
+    program.resume(secondStep(rows));
+    manager->device()->setPaused(true);
+    QThread::msleep(2100);
+    ASSERT_TRUE(program.advanceLapButtonStep());
+    EXPECT_EQ(2, program.currentRowIndex());
+    EXPECT_EQ(QTime(0, 0, 20), program.rows.at(1).duration);
+    EXPECT_EQ(0, program.currentRowElapsedSeconds());
+    EXPECT_TRUE(program.isHeld());
+}
+
 TEST_F(TrainProgramResumeTest, ATextAlreadyShownIsNotShownAgain) {
     QList<trainrow> rows = threeSteps();
     trainrow::TextEvent shown, next;

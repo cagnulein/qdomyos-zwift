@@ -211,8 +211,8 @@ class trainprogram : public QObject {
     };
     // Empty when no program is running
     State state();
-    // Goes on from there: the equipment gets the targets of the step as soon as the program runs, i.e. not paused and
-    // moving, or with continuous_moving
+    // Goes on from there: the equipment gets the targets of the step as soon as the program runs: not paused, and
+    // moving or with continuous_moving on
     void resume(const State &state);
     // resumed, and the equipment has not got the targets of the step yet
     bool isHeld() const { return heldSince.isValid(); }
