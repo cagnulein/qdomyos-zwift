@@ -149,10 +149,11 @@
       padding-right: 0;
     }
 
-    /* 00:00:00: the digits of this font differ in width, without a fixed one the cells moved every second */
+    /* 00:00:00: the digits of this font differ in width, without a fixed one the cells moved every second.
+       In ch: em does not follow the font size of the system in the Android WebView */
     .horizontal-bar .elapsed .metric-value,
     .horizontal-bar .rowremainingtime .metric-value {
-      min-width: 3.9em;
+      min-width: 6.66ch;
     }
 
     .overlay {
