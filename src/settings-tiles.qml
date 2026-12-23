@@ -49,6 +49,14 @@ ScrollView {
         "inclination": qsTr("Inclination"), "resistance": qsTr("Resistance"), "peloton_resistance": qsTr("Peloton Resistance")
     })
     readonly property var chartStyleLabels: ({ "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
+    // Classic look: a list of a chart tile is as wide as its longest value (fitWidestItem), but leaves
+    // the longest word of its label and the OK button their room. Modern look: no limit here, UiComboBox
+    // and UiSettingsRow size it
+    function chartListMaxWidth(list, okButton) {
+        var row = list.parent
+        return window.ui.modern || !row ? Number.POSITIVE_INFINITY
+                                        : Math.max(120, row.width - row.wordWidth - okButton.implicitWidth - 2 * row.spacing)
+    }
 
 
     ColumnLayout {
@@ -6226,7 +6234,7 @@ ScrollView {
                         id: labelchart1Metric
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Metric:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6236,6 +6244,8 @@ ScrollView {
                         model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
                         labels: settingsTilesPane.chartMetricLabels
                         savedText: settings.tile_chart_1_metric
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart1MetricButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6253,7 +6263,7 @@ ScrollView {
                         id: labelchart1Style
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Chart style:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6263,6 +6273,8 @@ ScrollView {
                         model: ["curve", "full"]
                         labels: settingsTilesPane.chartStyleLabels
                         savedText: settings.tile_chart_1_style
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart1StyleButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6345,7 +6357,7 @@ ScrollView {
                         id: labelchart2Metric
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Metric:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6355,6 +6367,8 @@ ScrollView {
                         model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
                         labels: settingsTilesPane.chartMetricLabels
                         savedText: settings.tile_chart_2_metric
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart2MetricButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6372,7 +6386,7 @@ ScrollView {
                         id: labelchart2Style
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Chart style:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6382,6 +6396,8 @@ ScrollView {
                         model: ["curve", "full"]
                         labels: settingsTilesPane.chartStyleLabels
                         savedText: settings.tile_chart_2_style
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart2StyleButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6464,7 +6480,7 @@ ScrollView {
                         id: labelchart3Metric
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Metric:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6474,6 +6490,8 @@ ScrollView {
                         model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
                         labels: settingsTilesPane.chartMetricLabels
                         savedText: settings.tile_chart_3_metric
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart3MetricButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6491,7 +6509,7 @@ ScrollView {
                         id: labelchart3Style
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Chart style:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6501,6 +6519,8 @@ ScrollView {
                         model: ["curve", "full"]
                         labels: settingsTilesPane.chartStyleLabels
                         savedText: settings.tile_chart_3_style
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart3StyleButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6583,7 +6603,7 @@ ScrollView {
                         id: labelchart4Metric
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Metric:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6593,6 +6613,8 @@ ScrollView {
                         model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
                         labels: settingsTilesPane.chartMetricLabels
                         savedText: settings.tile_chart_4_metric
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart4MetricButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
@@ -6610,7 +6632,7 @@ ScrollView {
                         id: labelchart4Style
                         Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         text: qsTr("Chart style:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
@@ -6620,6 +6642,8 @@ ScrollView {
                         model: ["curve", "full"]
                         labels: settingsTilesPane.chartStyleLabels
                         savedText: settings.tile_chart_4_style
+                        fitWidestItem: true
+                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart4StyleButton)
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     }
