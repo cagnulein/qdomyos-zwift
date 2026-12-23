@@ -900,17 +900,30 @@
                       // The icon before the name of a metric only when both fit its width in one line: else the
                       // icon would take a line of its own (RESISTANCE in a narrow metric), and the bar is 70 high
                       function fitMetricIcons() {
-                        Array.prototype.forEach.call(document.querySelectorAll('.metric-name'), function(name) {
-                          var icon = name.querySelector('.tile-icon');
-                          if (!icon) return;
-                          icon.style.display = '';
-                          name.style.whiteSpace = 'nowrap';
-                          // the name is as wide as its text (align-items: center of .metric): against the metric. In
-                          // fractions: scrollWidth and clientWidth are rounded, and half a pixel too much wraps the name
+                        var names = Array.prototype.filter.call(document.querySelectorAll('.metric-name'), function(name) {
+                          return name.querySelector('.tile-icon');
+                        });
+                        // The room first, with no icon shown and before nowrap: the cells of the times and of the next
+                        // step follow their content, and a name in one line would widen its own cell. In fractions:
+                        // scrollWidth and clientWidth are rounded, and half a pixel too much wraps the name
+                        names.forEach(function(name) {
+                          name.querySelector('.tile-icon').style.display = 'none';
+                        });
+                        var rooms = names.map(function(name) {
                           var box = name.parentNode, cs = getComputedStyle(box);
-                          var room = box.getBoundingClientRect().width - parseFloat(cs.paddingLeft) -
+                          return box.getBoundingClientRect().width - parseFloat(cs.paddingLeft) -
                             parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
-                          if (name.getBoundingClientRect().width > room) icon.style.display = 'none';
+                        });
+                        names.forEach(function(name) {
+                          name.querySelector('.tile-icon').style.display = '';
+                          name.style.whiteSpace = 'nowrap';
+                        });
+                        // the name is as wide as its text (align-items: center of .metric)
+                        var widths = names.map(function(name) {
+                          return name.getBoundingClientRect().width;
+                        });
+                        names.forEach(function(name, i) {
+                          if (widths[i] > rooms[i]) name.querySelector('.tile-icon').style.display = 'none';
                           name.style.whiteSpace = '';
                         });
                       }
@@ -1935,7 +1948,14 @@
 
                                                                                                     // Update next row
                                                                                                     if ($('.horizontal-bar .nextrow').length > 0) {
-                                                                                                      $('.horizontal-bar .nextrow-value').html(data.nextrow);
+                                                                                                      var next = $('.horizontal-bar .nextrow-value');
+                                                                                                      next.html(data.nextrow);
+                                                                                                      // Its cell is as wide as the text, and the others share the rest. Kept on the element, which
+                                                                                                      // is a new one after each rebuild of the bar: its text is written again every second
+                                                                                                      if (next.attr('data-fitted') !== data.nextrow) {
+                                                                                                        next.attr('data-fitted', data.nextrow);
+                                                                                                        fitMetricIcons();
+                                                                                                      }
                                                                                                     }
                                                                                                   }
 
