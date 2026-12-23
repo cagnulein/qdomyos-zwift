@@ -20,6 +20,7 @@ class TestTreadmill : public treadmill {
     using treadmill::hrZonesSeconds;
     using treadmill::KCal;
     using treadmill::Speed;
+    using treadmill::StepCount;
 };
 
 class TestBike : public bike {
@@ -56,9 +57,41 @@ WorkoutSnapshot snapshot() {
     metric::State distance;
     distance.value = 5.25;
     distance.lapValue = 1.25;
+    distance.counter = 7.75;
     s.metrics.insert(QStringLiteral("distance"), distance);
     s.session = {line(10.5, 1), line(0, 2)};
+    s.session[0].afterInterruption = true;
     return s;
+}
+
+// a workout that started at the given minute
+WorkoutSnapshot workoutAt(int minute, int lines) {
+    WorkoutSnapshot s = snapshot();
+    s.session.clear();
+    for (int i = 0; i < lines; i++) {
+        SessionLine l = line(10, i + 1);
+        l.time = QDateTime(QDate(2026, 12, 22), QTime(18, minute, 0)).addSecs(i);
+        s.session.append(l);
+    }
+    return s;
+}
+
+// The console of treadmill A after 3 km, 250 kcal and 4000 steps, all three reported as totals
+void consoleRide(TestTreadmill &t) {
+    t.Distance = 3;
+    t.KCal = 250;
+    t.StepCount = 4000;
+}
+
+// What Continue and then Start call on the equipment (homeform::resumeUnfinishedWorkout(), update() once a second
+// while it waits, Start_inner()). The console has sent nothing but zeros so far
+void continueAndStart(TestTreadmill &t, const QMap<QString, metric::State> &state) {
+    t.resumeWorkout(state, t.workoutCounters());
+    for (int i = 0; i < 3; i++) {
+        t.Distance = 0;
+        t.holdResumedWorkout(state);
+    }
+    t.holdResumedWorkout(state);
 }
 
 // what treadmill A had done when QZ was closed
@@ -98,7 +131,11 @@ TEST(WorkoutSnapshotTest, EveryFieldSurvivesTheFile) {
     EXPECT_DOUBLE_EQ(5.25, b.metrics.value(QStringLiteral("distance")).value);
     EXPECT_DOUBLE_EQ(1.25, b.metrics.value(QStringLiteral("distance")).lapValue);
 
+    EXPECT_DOUBLE_EQ(7.75, b.metrics.value(QStringLiteral("distance")).counter);
+
     ASSERT_EQ(2, b.session.size());
+    EXPECT_TRUE(b.session.at(0).afterInterruption);
+    EXPECT_FALSE(b.session.at(1).afterInterruption);
     const SessionLine &x = a.session.at(0), &y = b.session.at(0);
     EXPECT_EQ(x.speed, y.speed);
     EXPECT_EQ(x.inclination, y.inclination);
@@ -341,6 +378,282 @@ TEST(WorkoutSnapshotTest, TheConsoleStartsAgainFromZero) {
     d.Distance = 3.0;
     d.Distance = 3.2;
     EXPECT_NEAR(3.1, d.odometer(), 1e-9);
+}
+
+// Start is pressed before the first packet of the console, which kept its totals: 3.1 km, not 6.1
+TEST(WorkoutSnapshotTest, TheFirstConsoleTotalAfterStartIsNotAddedWhenKept) {
+    TestTreadmill a;
+    consoleRide(a);
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.Distance = 0; // a console may send zeros once more
+    b.Distance = 3.1;
+    b.KCal = 256;
+    b.StepCount = 4100;
+    EXPECT_NEAR(3, b.odometer(), 1e-9);
+    EXPECT_NEAR(250, b.KCal.value(), 1e-9);
+    EXPECT_NEAR(4000, b.StepCount.value(), 1e-9);
+    EXPECT_NEAR(0, b.Distance.valueWithoutResumed(), 1e-9);
+
+    b.Distance = 3.3;
+    b.KCal = 270;
+    b.StepCount = 4350;
+    EXPECT_NEAR(3.2, b.odometer(), 1e-9);
+    EXPECT_NEAR(264, b.KCal.value(), 1e-9);
+    EXPECT_NEAR(4250, b.StepCount.value(), 1e-9);
+
+    // the belt starts, and only now the console begins again from zero
+    b.Distance = 0;
+    b.Distance = 0.1;
+    EXPECT_NEAR(3.3, b.odometer(), 1e-9);
+}
+
+// The same, but the console started its totals again: all it counts is new
+TEST(WorkoutSnapshotTest, TheFirstConsoleTotalAfterStartIsAddedWhenReset) {
+    TestTreadmill a;
+    consoleRide(a);
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.Distance = 0.02;
+    b.KCal = 2;
+    b.StepCount = 30;
+    EXPECT_NEAR(3.02, b.odometer(), 1e-9);
+    EXPECT_NEAR(252, b.KCal.value(), 1e-9);
+    EXPECT_NEAR(4030, b.StepCount.value(), 1e-9);
+    b.Distance = 0.2;
+    b.KCal = 14;
+    b.StepCount = 250;
+    EXPECT_NEAR(3.2, b.odometer(), 1e-9);
+    EXPECT_NEAR(264, b.KCal.value(), 1e-9);
+    EXPECT_NEAR(4250, b.StepCount.value(), 1e-9);
+}
+
+// The console was reset during the interrupted workout: its counter was below the total QZ showed
+TEST(WorkoutSnapshotTest, TheConsoleCounterDecidesNotTheTotalShown) {
+    TestTreadmill a;
+    consoleRide(a);
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.Distance = 0.5; // 3.5 km shown, 0.5 on the console
+    // cut off again, and once more before the console sent anything
+    TestTreadmill c;
+    continueAndStart(c, b.workoutState());
+    TestTreadmill d;
+    continueAndStart(d, c.workoutState());
+    d.Distance = 0.6;
+    EXPECT_NEAR(3.5, d.odometer(), 1e-9);
+    d.Distance = 0.8;
+    EXPECT_NEAR(3.7, d.odometer(), 1e-9);
+}
+
+// QZ adds up the distance by itself until the console sends its total
+TEST(WorkoutSnapshotTest, WhatWasAddedBeforeTheFirstTotalStays) {
+    TestTreadmill a;
+    consoleRide(a);
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.Distance += 0.05;
+    b.Distance = 3.1;
+    EXPECT_NEAR(3.05, b.odometer(), 1e-9);
+    b.Distance = 3.2;
+    EXPECT_NEAR(3.15, b.odometer(), 1e-9);
+}
+
+// Another machine: its counter has nothing to do with the one of the interrupted workout
+TEST(WorkoutSnapshotTest, TheCounterOfAnotherConsoleIsNotCompared) {
+    TestTreadmill a;
+    consoleRide(a);
+    WorkoutSnapshot s = snapshot();
+    s.metrics = a.workoutState();
+    EXPECT_DOUBLE_EQ(3, s.metricsFor(s.deviceName).value(QStringLiteral("distance")).counter);
+    TestTreadmill b;
+    continueAndStart(b, s.metricsFor(QStringLiteral("another")));
+    b.Distance = 1.5; // from earlier today
+    EXPECT_NEAR(3, b.odometer(), 1e-9);
+    b.Distance = 1.7;
+    EXPECT_NEAR(3.2, b.odometer(), 1e-9);
+}
+
+// The driver took the calories of the console once and added its own estimate since: ahead of the console now
+TEST(WorkoutSnapshotTest, AKeptTotalMayBeBelowTheCounterOfTheDriver) {
+    TestTreadmill a;
+    a.KCal = 230;
+    a.KCal += 40;
+    TestTreadmill b;
+    continueAndStart(b, a.workoutState());
+    b.KCal = 250;
+    EXPECT_NEAR(270, b.KCal.value(), 1e-9);
+    b.KCal += 5;
+    EXPECT_NEAR(275, b.KCal.value(), 1e-9);
+}
+
+// Answered while running already, and the console sent its total only after the first seconds
+TEST(WorkoutSnapshotTest, AWorkoutUnderWayIsJoinedWithoutTheTotalTheConsoleKept) {
+    TestTreadmill a;
+    consoleRide(a);
+
+    TestTreadmill b;
+    b.Speed = 10;
+    const auto baseline = b.workoutCounters();
+    b.Distance = 3.1;
+    b.Distance = 3.4;
+    b.resumeWorkout(a.workoutState(), baseline);
+    EXPECT_NEAR(3.3, b.odometer(), 1e-9);
+
+    // the console began from zero
+    TestTreadmill c;
+    c.Speed = 10;
+    const auto zero = c.workoutCounters();
+    c.Distance = 0.01;
+    c.Distance = 0.3;
+    c.resumeWorkout(a.workoutState(), zero);
+    EXPECT_NEAR(3.3, c.odometer(), 1e-9);
+
+    // it kept its total at first, and began from zero when the belt started
+    TestTreadmill d;
+    d.Distance = 3.1;
+    const auto kept = d.workoutCounters();
+    d.Distance = 0.3;
+    d.resumeWorkout(a.workoutState(), kept);
+    EXPECT_NEAR(3.3, d.odometer(), 1e-9);
+    d.Distance = 0.4;
+    EXPECT_NEAR(3.4, d.odometer(), 1e-9);
+
+    // the same, answered later: already more than half of the total it kept
+    TestTreadmill e;
+    e.Distance = 3.1;
+    const auto later = e.workoutCounters();
+    e.Distance = 0; // the zero comes first
+    e.Distance = 0.1;
+    e.Distance = 2;
+    e.resumeWorkout(a.workoutState(), later);
+    EXPECT_NEAR(5, e.odometer(), 1e-9);
+
+    // it kept the total while idle, began from zero at Start, and went past that total before the answer
+    TestTreadmill f;
+    f.Distance = 3.1;
+    f.Distance = 0;
+    const auto started = f.workoutCounters();
+    f.Distance = 0.1;
+    f.Distance = 2;
+    f.Distance = 3.5;
+    f.resumeWorkout(a.workoutState(), started);
+    EXPECT_NEAR(6.5, f.odometer(), 1e-9);
+
+    // only a zero in between at the moment of the answer: the console has not started again
+    TestTreadmill g;
+    g.Distance = 3.1;
+    const auto between = g.workoutCounters();
+    g.Distance = 0;
+    g.resumeWorkout(a.workoutState(), between);
+    EXPECT_NEAR(3, g.odometer(), 1e-9);
+    g.Distance = 3.1;
+    EXPECT_NEAR(3, g.odometer(), 1e-9);
+    g.Distance = 3.2;
+    EXPECT_NEAR(3.1, g.odometer(), 1e-9);
+
+    // the same, and the driver has added to the zero before the answer
+    for (const double next : {3.1, 0.003}) {
+        TestTreadmill h;
+        h.Distance = 3.1;
+        const auto idle = h.workoutCounters();
+        h.Distance = 0;
+        h.Distance += 0.002;
+        h.resumeWorkout(a.workoutState(), idle);
+        EXPECT_NEAR(3.002, h.odometer(), 1e-9);
+        h.Distance = next;
+        EXPECT_NEAR(next > 1 ? 3.002 : 3.003, h.odometer(), 1e-9);
+    }
+
+    // a single wrong packet is not a new start
+    TestTreadmill i;
+    i.Distance = 3.1;
+    const auto wrong = i.workoutCounters();
+    i.Distance = 0.5;
+    i.Distance = 3.2;
+    i.Distance = 3.4;
+    i.resumeWorkout(a.workoutState(), wrong);
+    EXPECT_NEAR(3.3, i.odometer(), 1e-9);
+}
+
+// QZ was closed after the continued workout was written and before the file of the interrupted one was removed
+TEST(WorkoutSnapshotTest, TheSameWorkoutInBothFilesIsOfferedOnce) {
+    QTemporaryDir dir;
+    const QString current = dir.filePath(QStringLiteral("workout-current.dat"));
+    const QString unfinished = dir.filePath(QStringLiteral("workout-unfinished.dat"));
+    ASSERT_TRUE(workoutAt(10, 100).save(unfinished));
+    ASSERT_TRUE(workoutAt(10, 160).save(current));
+
+    int saved = 0;
+    const auto toHistory = [&saved](const WorkoutSnapshot &) {
+        saved++;
+        return true;
+    };
+    WorkoutSnapshot s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(160, s.session.size());
+    EXPECT_EQ(0, saved);
+    EXPECT_FALSE(QFile::exists(current));
+    EXPECT_TRUE(QFile::exists(unfinished));
+
+    // no answer, the next start: the same question, still nothing in the history
+    s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(160, s.session.size());
+    EXPECT_EQ(0, saved);
+
+    // continued and not a line recorded yet: the two files are equal
+    ASSERT_TRUE(QFile::copy(unfinished, current));
+    s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(160, s.session.size());
+    EXPECT_EQ(0, saved);
+}
+
+// The question was left without an answer, and another workout was cut off
+TEST(WorkoutSnapshotTest, TwoInterruptedWorkoutsAreBothKept) {
+    QTemporaryDir dir;
+    const QString current = dir.filePath(QStringLiteral("workout-current.dat"));
+    const QString unfinished = dir.filePath(QStringLiteral("workout-unfinished.dat"));
+    ASSERT_TRUE(workoutAt(10, 100).save(unfinished));
+    ASSERT_TRUE(workoutAt(40, 70).save(current));
+
+    QList<int> saved;
+    bool room = false; // the disk is full
+    const auto toHistory = [&](const WorkoutSnapshot &w) {
+        if (room) {
+            saved.append(w.session.size());
+        }
+        return room;
+    };
+    WorkoutSnapshot s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(100, s.session.size());
+    EXPECT_TRUE(QFile::exists(current));
+
+    room = true;
+    s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(70, s.session.size());
+    EXPECT_EQ(QList<int>{100}, saved);
+    EXPECT_FALSE(QFile::exists(current));
+    s = WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory);
+    EXPECT_EQ(70, s.session.size());
+    EXPECT_EQ(1, saved.size());
+}
+
+TEST(WorkoutSnapshotTest, OnlyWholeFilesAreOffered) {
+    QTemporaryDir dir;
+    const QString current = dir.filePath(QStringLiteral("workout-current.dat"));
+    const QString unfinished = dir.filePath(QStringLiteral("workout-unfinished.dat"));
+    const auto toHistory = [](const WorkoutSnapshot &) {
+        ADD_FAILURE();
+        return true;
+    };
+    EXPECT_TRUE(WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory).isEmpty());
+
+    QFile broken(current);
+    ASSERT_TRUE(broken.open(QIODevice::WriteOnly));
+    broken.write("QZWS");
+    broken.close();
+    ASSERT_TRUE(workoutAt(10, 100).save(unfinished));
+    EXPECT_EQ(100, WorkoutSnapshot::takeInterrupted(current, unfinished, toHistory).session.size());
+    EXPECT_FALSE(QFile::exists(current));
 }
 
 // A stepper sends the ascent as a total too, as the console of a treadmill the distance

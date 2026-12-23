@@ -1351,12 +1351,14 @@ public:
     static QString currentWorkoutFile();
     static QString unfinishedWorkoutFile();
     // replaces: a file to remove once the snapshot is written
-    void storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces = QString());
+    void storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces = QString(),
+                              const QString &equipmentName = QString());
     void discardWorkoutSnapshot(Qt::ConnectionType connection);
     void checkUnfinishedWorkout();
     bool saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *filename = nullptr);
     bool saveUnfinishedWorkout();
-    void resumeUnfinishedWorkout();
+    // equipmentName: from deviceConnected(), the driver learns its own name only after that signal
+    void resumeUnfinishedWorkout(const QString &equipmentName);
     void setUnfinishedWorkoutRequested(bool value);
     WorkoutSnapshot m_unfinishedWorkout;
     bool m_unfinishedWorkoutRequested = false;
@@ -1368,6 +1370,8 @@ public:
     // the workout recorded while the question is still open: the totals at its first second with data
     QMap<QString, double> m_sessionBaseline;
     bool m_sessionHasData = false;
+    // continued, nothing recorded yet: the next line of Session gets SessionLine::afterInterruption
+    bool m_nextLineAfterInterruption = false;
     // seconds with data of Session when it was last saved: nothing recorded since, nothing to continue
     int m_savedSeconds = 0;
     // the Peloton class of the continued workout: the handler of this run knows nothing of it

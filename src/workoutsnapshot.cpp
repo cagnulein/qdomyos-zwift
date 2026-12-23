@@ -7,16 +7,16 @@
 namespace {
 const quint32 SNAPSHOT_MAGIC = 0x515a5753; // "QZWS"
 // Raise it when a field is added: a file of another version is not read
-const quint32 SNAPSHOT_VERSION = 1;
+const quint32 SNAPSHOT_VERSION = 2;
 
 QDataStream &operator<<(QDataStream &out, const metric::State &s) {
     return out << s.value << s.total << s.count << s.min << s.max << s.lapValue << s.lapTotal << s.lapCount
-               << s.lapMin << s.lapMax;
+               << s.lapMin << s.lapMax << s.counter;
 }
 
 QDataStream &operator>>(QDataStream &in, metric::State &s) {
     return in >> s.value >> s.total >> s.count >> s.min >> s.max >> s.lapValue >> s.lapTotal >> s.lapCount >>
-           s.lapMin >> s.lapMax;
+           s.lapMin >> s.lapMax >> s.counter;
 }
 
 void writeLine(QDataStream &out, const SessionLine &l) {
@@ -26,7 +26,8 @@ void writeLine(QDataStream &out, const SessionLine &l) {
         << quint32(l.totalStrokes) << l.avgStrokesRate << l.maxStrokesRate << l.avgStrokesLength << l.coordinate
         << l.instantaneousStrideLengthCM << l.groundContactMS << l.verticalOscillationMM << l.target_cadence
         << l.target_watt << l.target_resistance << l.target_inclination << l.target_speed << l.stepCount
-        << l.coreTemp << l.bodyTemp << l.heatStrainIndex << l.hrv << l.rrIntervals;
+        << l.coreTemp << l.bodyTemp << l.heatStrainIndex << l.hrv << l.rrIntervals
+        << l.afterInterruption;
 }
 
 void readLine(QDataStream &in, SessionLine &l) {
@@ -40,7 +41,8 @@ void readLine(QDataStream &in, SessionLine &l) {
         strokes >> l.avgStrokesRate >> l.maxStrokesRate >> l.avgStrokesLength >> l.coordinate >>
         l.instantaneousStrideLengthCM >> l.groundContactMS >> l.verticalOscillationMM >> l.target_cadence >>
         l.target_watt >> l.target_resistance >> l.target_inclination >> l.target_speed >> l.stepCount >>
-        l.coreTemp >> l.bodyTemp >> l.heatStrainIndex >> l.hrv >> l.rrIntervals;
+        l.coreTemp >> l.bodyTemp >> l.heatStrainIndex >> l.hrv >> l.rrIntervals >>
+        l.afterInterruption;
     l.inclination = inclination;
     l.peloton_resistance = pelotonResistance;
     l.watt = watt;
@@ -117,6 +119,37 @@ bool WorkoutSnapshot::load(const QString &filename) {
     }
     *this = s;
     return true;
+}
+
+QMap<QString, metric::State> WorkoutSnapshot::metricsFor(const QString &equipmentName) const {
+    QMap<QString, metric::State> r = metrics;
+    if (!deviceName.isEmpty() && equipmentName != deviceName) {
+        for (metric::State &state : r) {
+            state.counter = 0;
+        }
+    }
+    return r;
+}
+
+WorkoutSnapshot WorkoutSnapshot::takeInterrupted(const QString &current, const QString &unfinished,
+                                                 const std::function<bool(const WorkoutSnapshot &)> &toHistory) {
+    WorkoutSnapshot earlier, last;
+    const bool hasEarlier = earlier.load(unfinished);
+    if (!last.load(current)) {
+        QFile::remove(current);
+        if (!hasEarlier) {
+            QFile::remove(unfinished);
+        }
+        return earlier;
+    }
+    if (!hasEarlier || last.continues(earlier) || toHistory(earlier)) {
+        QFile::remove(unfinished);
+    }
+    if (QFile::rename(current, unfinished)) {
+        return last;
+    }
+    qDebug() << "workout snapshot: cannot rename" << current;
+    return QFile::exists(unfinished) ? earlier : WorkoutSnapshot();
 }
 
 int WorkoutSnapshot::secondsWithData(const QList<SessionLine> &session) {

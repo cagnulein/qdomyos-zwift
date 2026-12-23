@@ -47,6 +47,8 @@ class SessionLine {
     double heatStrainIndex;
     double hrv;
     QList<double> rrIntervals;  // RR-intervals in milliseconds for HRV
+    // The first line after a crash or a restart of QZ: the time since the line before it is no part of the workout
+    bool afterInterruption = false;
 
     // Read-only FIT history metadata; never used by FIT export or live recording.
     double fitPreviewAltitude = std::numeric_limits<double>::quiet_NaN(); // metres

@@ -64,6 +64,8 @@ class metric {
         double lapCount = 0;
         double lapMin = 999999999;
         double lapMax = 0;
+        // counter(): what the console had counted, to tell a total it kept from one it started again
+        double counter = 0;
     };
     enum ResumeKind {
         RESUME_COUNTER, // a total that may come from the console: goes on from the counter as it is now
@@ -84,6 +86,8 @@ class metric {
     double interrupted() const { return m_interrupted; }
     // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
+    // For a driver that adds up the counts of a console that starts again from zero: the last of them, for state()
+    void setConsoleCounter(double v) { m_consoleCounter = v; }
 
     static double calculateMaxSpeedFromPower(double power, double inclination);
     static double calculatePowerFromSpeed(double speed, double inclination);
@@ -110,6 +114,18 @@ class metric {
     // plus what a console had counted before it started again from zero; 0 for RESUME_SUM, already in m_value
     double m_interrupted = 0;
     double m_resumed = 0;
+    // The first total above zero set as a whole (operator=, not +=): what a console sends. Before it QZ can't know
+    // where the console counts from
+    double m_firstTotal = 0;
+    double m_beforeFirstTotal = 0; // m_value just before it
+    double m_lastTotal = 0;        // the last total above zero
+    double m_restartedFrom = 0;    // the total before the console started again from zero
+    double m_consoleCounter = -1;  // setConsoleCounter()
+    // continued before the first total came: State::counter of the interrupted workout decides what it is
+    bool m_awaitsTotal = false;
+    double m_interruptedCounter = 0;
+    void firstTotal(double v);
+    void store(double v, bool applyGainAndOffset, bool includeZeroInStats);
     QList<double> m_last3;
     QList<double> m_last5;
     QList<double> m_last20;

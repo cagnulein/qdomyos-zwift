@@ -2133,7 +2133,8 @@ QString homeform::currentWorkoutFile() { return getWritableAppDir() + QStringLit
 
 QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-unfinished.dat"); }
 
-void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces) {
+void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces,
+                                    const QString &equipmentName) {
     bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
     const int seconds = WorkoutSnapshot::secondsWithData(Session);
     if (!dev || !fitBackupThread->isRunning() || seconds < MIN_UNFINISHED_SECONDS || seconds == m_savedSeconds) {
@@ -2142,7 +2143,8 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     WorkoutSnapshot s;
     s.savedAt = QDateTime::currentDateTime();
     s.deviceType = dev->deviceType();
-    s.deviceName = dev->bluetoothDevice.name();
+    // while it connects, the driver does not know the name yet
+    s.deviceName = equipmentName.isEmpty() ? dev->bluetoothDevice.name() : equipmentName;
     s.processFlag = fitProcessFlag(dev);
     s.sport = stravaPelotonWorkoutType;
     s.activityName = stravaPelotonActivityName;
@@ -2169,23 +2171,11 @@ void homeform::discardWorkoutSnapshot(Qt::ConnectionType connection) {
 }
 
 void homeform::checkUnfinishedWorkout() {
-    const QString current = currentWorkoutFile();
     const QString unfinished = unfinishedWorkoutFile();
-    if (QFile::exists(current)) {
-        // the question about an earlier one was left without an answer, and the next workout was cut off too
-        WorkoutSnapshot earlier;
-        if (!earlier.load(unfinished) || saveWorkoutToHistory(earlier)) {
-            QFile::remove(unfinished);
-        }
-        if (!QFile::rename(current, unfinished)) {
-            qDebug() << "unfinished workout: cannot rename" << current;
-        }
-    }
-    if (!QFile::exists(unfinished)) {
-        return;
-    }
-    if (!m_unfinishedWorkout.load(unfinished)) {
-        QFile::remove(unfinished);
+    m_unfinishedWorkout = WorkoutSnapshot::takeInterrupted(
+        currentWorkoutFile(), unfinished,
+        [this](const WorkoutSnapshot &earlier) { return saveWorkoutToHistory(earlier); });
+    if (m_unfinishedWorkout.isEmpty()) {
         return;
     }
     const qint64 age = m_unfinishedWorkout.savedAt.secsTo(QDateTime::currentDateTime());
@@ -2269,7 +2259,7 @@ void homeform::answerUnfinishedWorkout(bool resume) {
     if (!resume) {
         saveUnfinishedWorkout();
     } else if (bluetoothManager && bluetoothManager->device()) {
-        resumeUnfinishedWorkout();
+        resumeUnfinishedWorkout(bluetoothManager->device()->bluetoothDevice.name());
     } else {
         m_resumeWhenConnected = true;
         setToastRequested(tr("The workout continues once the equipment is connected."));
@@ -2292,7 +2282,7 @@ bool homeform::saveUnfinishedWorkout() {
     return saved;
 }
 
-void homeform::resumeUnfinishedWorkout() {
+void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
     const bool connecting = m_resumeWhenConnected;
     m_resumeWhenConnected = false;
     bluetoothdevice *dev = bluetoothManager->device();
@@ -2315,19 +2305,31 @@ void homeform::resumeUnfinishedWorkout() {
     const bool underWay = !Session.isEmpty();
     const LineTotals before = lineTotals(dev);
     const double odometerBefore = dev->odometer();
-    dev->resumeWorkout(m_unfinishedWorkout.metrics, underWay ? m_sessionBaseline : dev->workoutCounters());
+    dev->resumeWorkout(m_unfinishedWorkout.metricsFor(equipmentName),
+                       underWay ? m_sessionBaseline : dev->workoutCounters());
     const LineTotals after = lineTotals(dev);
     if (trainProgram) {
         trainProgram->odometerJumped(dev->odometer() - odometerBefore);
     }
+    // Between the interrupted workout and the totals now: the console may have sent the total it kept, or started
+    // again from zero, only after the first of these lines
+    const SessionLine last = m_unfinishedWorkout.session.constLast();
+    const auto joined = [](double interrupted, double line, double before, double after) {
+        return qMax(interrupted, qMin(after, line + after - before));
+    };
     for (SessionLine &line : Session) {
-        line.distance += after.distance - before.distance;
-        line.calories += after.calories - before.calories;
-        line.elevationGain += after.ascent - before.ascent;
-        line.negativeElevationGain += after.descent - before.descent;
-        line.elapsedTime = qMax(0.0, line.elapsedTime + after.elapsed - before.elapsed);
-        line.totalStrokes = qMax(0.0, line.totalStrokes + after.strokes - before.strokes);
-        line.stepCount += after.steps - before.steps;
+        line.distance = joined(last.distance, line.distance, before.distance, after.distance);
+        line.calories = joined(last.calories, line.calories, before.calories, after.calories);
+        line.elevationGain = joined(last.elevationGain, line.elevationGain, before.ascent, after.ascent);
+        line.negativeElevationGain =
+            joined(last.negativeElevationGain, line.negativeElevationGain, before.descent, after.descent);
+        line.elapsedTime = joined(last.elapsedTime, line.elapsedTime, before.elapsed, after.elapsed);
+        line.totalStrokes = joined(last.totalStrokes, line.totalStrokes, before.strokes, after.strokes);
+        line.stepCount = joined(last.stepCount, line.stepCount, before.steps, after.steps);
+    }
+    m_nextLineAfterInterruption = !underWay;
+    if (underWay) {
+        Session.first().afterInterruption = true;
     }
     Session = m_unfinishedWorkout.session + Session;
     m_sessionHasData = true;
@@ -2367,7 +2369,7 @@ void homeform::resumeUnfinishedWorkout() {
     }
 
     // the file of the interrupted workout goes only once the joined one is written
-    storeWorkoutSnapshot(Qt::QueuedConnection, unfinishedWorkoutFile());
+    storeWorkoutSnapshot(Qt::QueuedConnection, unfinishedWorkoutFile(), equipmentName);
     if (!m_resumeHeld) {
         m_unfinishedWorkout = WorkoutSnapshot();
     }
@@ -6545,11 +6547,11 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (first) {
         bluetoothdevice *dev = bluetoothManager->device();
         if (m_resumeWhenConnected) {
-            resumeUnfinishedWorkout();
+            resumeUnfinishedWorkout(b.name());
         } else if (m_resumeHeld && dev != m_resumedDevice) {
             // connected again before Start as a new object, with no totals
             if (dev->deviceType() == m_unfinishedWorkout.deviceType) {
-                dev->resumeWorkout(m_unfinishedWorkout.metrics, dev->workoutCounters());
+                dev->resumeWorkout(m_unfinishedWorkout.metricsFor(b.name()), dev->workoutCounters());
                 dev->setPaused(true);
                 m_resumedDevice = dev;
             } else {
@@ -6558,6 +6560,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                     discardWorkoutSnapshot(Qt::QueuedConnection);
                 }
                 Session.clear();
+                m_nextLineAfterInterruption = false;
                 m_sessionHasData = false;
                 m_savedSeconds = 0;
                 m_resumedPelotonRideId.clear();
@@ -6592,7 +6595,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     }
 
     if (m_resumeWhenConnected) {
-        resumeUnfinishedWorkout();
+        resumeUnfinishedWorkout(b.name());
     }
 
     sortTiles();
@@ -7975,6 +7978,7 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            m_nextLineAfterInterruption = false;
             m_sessionHasData = false;
             m_savedSeconds = 0;
             m_resumedPelotonRideId.clear();
@@ -11038,6 +11042,8 @@ void homeform::update() {
                             bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                             0.0, QList<double>());
                         
+                        gapFill.afterInterruption = m_nextLineAfterInterruption;
+                        m_nextLineAfterInterruption = false;
                         Session.append(gapFill);
                         qDebug() << "Added gap-filling SessionLine for elapsed time:" << (lastRecordedTime + i);
                     }
@@ -11051,6 +11057,9 @@ void homeform::update() {
                     
                     // Remove excess SessionLine records from the end
                     for (int i = 0; i < excessSeconds && !Session.empty(); i++) {
+                        if (Session.constLast().afterInterruption) {
+                            m_nextLineAfterInterruption = true;
+                        }
                         Session.removeLast();
                         qDebug() << "Removed excess SessionLine record";
                     }
@@ -11080,6 +11089,8 @@ void homeform::update() {
                 m_sessionBaseline = bluetoothManager->device()->workoutCounters();
                 m_sessionHasData = WorkoutSnapshot::hasData(s);
             }
+            s.afterInterruption = m_nextLineAfterInterruption;
+            m_nextLineAfterInterruption = false;
             Session.append(s);
             emit workoutHistoryChanged();
 
@@ -12140,6 +12151,9 @@ static void healthConnectWriteWorkout(const QList<SessionLine> &session, bluetoo
         sample.insert(QStringLiteral("bodyTemp"), line.bodyTemp);
         sample.insert(QStringLiteral("heatStrainIndex"), line.heatStrainIndex);
         sample.insert(QStringLiteral("hrv"), line.hrv);
+        if (line.afterInterruption) {
+            sample.insert(QStringLiteral("afterInterruption"), true);
+        }
 
         if (line.coordinate.isValid()) {
             sample.insert(QStringLiteral("latitude"), line.coordinate.latitude());

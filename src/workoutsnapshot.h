@@ -9,6 +9,7 @@
 #include <QMap>
 #include <QMetaType>
 #include <QString>
+#include <functional>
 
 // A workout as it is under way: the lines recorded so far and the totals and averages of the equipment.
 // homeform writes it every minute, so a workout cut off by a crash, or by Android closing QZ, can be continued
@@ -35,6 +36,23 @@ class WorkoutSnapshot {
     bool save(const QString &filename) const;
     // false, and a snapshot left as it was, when the file is missing, cut short or of another version
     bool load(const QString &filename);
+
+    // This one goes on from the other: a continued workout begins with the lines of the interrupted one
+    bool continues(const WorkoutSnapshot &earlier) const {
+        return !isEmpty() && !earlier.isEmpty() && session.constFirst().time == earlier.session.constFirst().time;
+    }
+
+    // metrics to continue with on this equipment: the counters of another console say nothing about its own.
+    // Equipment without a Bluetooth name (USB, Wi-Fi) is taken for the same one
+    QMap<QString, metric::State> metricsFor(const QString &equipmentName) const;
+
+    // At the start of QZ: the workout to ask about, empty if there is none. It is left in the file unfinished.
+    // current: the workout under way when QZ was closed. unfinished: the one the user was last asked about. Both
+    // are there when that question got no answer and another workout was cut off: the earlier one goes to
+    // toHistory. Or when QZ was closed between writing the continued workout and removing the interrupted one:
+    // the same workout twice, the earlier file only goes
+    static WorkoutSnapshot takeInterrupted(const QString &current, const QString &unfinished,
+                                           const std::function<bool(const WorkoutSnapshot &)> &toHistory);
 
     // The equipment was moving, or the user was: QZ records a line per second from the connection on
     static bool hasData(const SessionLine &line) { return line.speed > 0 || line.watt > 0 || line.cadence > 0; }
