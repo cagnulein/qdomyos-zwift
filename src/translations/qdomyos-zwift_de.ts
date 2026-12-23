@@ -402,6 +402,22 @@ Möchten Sie das jetzt tun?</translation>
         <translation>QZ hat ein neues Aussehen für den Hauptbildschirm, das Seitenmenü, die Einstellungen und den Assistenten. Zurückwechseln können Sie jederzeit unter Einstellungen &gt; Allgemeine UI-Optionen.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Unvollendetes Training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Im Verlauf speichern</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Fortsetzen?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Einstellbar. Aktueller Wert: </translation>
     </message>
@@ -4369,6 +4385,19 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Ohne Trainingsdaten: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Das unvollendete Training wurde im Verlauf gespeichert.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Das Training vom %1 wurde unterbrochen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Das Training wird fortgesetzt, sobald das Gerät verbunden ist.</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>

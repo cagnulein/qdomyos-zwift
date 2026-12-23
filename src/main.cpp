@@ -1714,6 +1714,7 @@ int main(int argc, char *argv[]) {
     qRegisterMetaType<BLUETOOTH_TYPE>("BLUETOOTH_TYPE");
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<FIT_SPORT>("FIT_SPORT");
+    qRegisterMetaType<WorkoutSnapshot>("WorkoutSnapshot");
 
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();

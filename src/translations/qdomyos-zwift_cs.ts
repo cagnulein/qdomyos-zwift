@@ -310,6 +310,22 @@ Restartovat nyní?</translation>
         <translation>QZ má nový vzhled hlavní obrazovky, bočního menu, nastavení a průvodce. Kdykoli se můžete vrátit v Nastavení &gt; Obecné možnosti rozhraní.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Nedokončený trénink</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Pokračovat</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Uložit do historie</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Pokračovat v něm?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Nastavitelné. Aktuální hodnota: </translation>
     </message>
@@ -4239,6 +4255,19 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Bez dat tréninku: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Nedokončený trénink byl uložen do historie.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Trénink z %1 byl přerušen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Trénink bude pokračovat, jakmile se připojí zařízení.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

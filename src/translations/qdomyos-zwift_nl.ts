@@ -310,6 +310,22 @@ Wil je dat nu doen?</translation>
         <translation>QZ heeft een nieuw uiterlijk voor het hoofdscherm, het zijmenu, de instellingen en de wizard. Je kunt altijd terugschakelen via Instellingen &gt; Algemene interface-opties.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Onvoltooide training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Doorgaan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Opslaan in geschiedenis</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Ermee doorgaan?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Instelbaar. Huidige waarde: </translation>
     </message>
@@ -4239,6 +4255,19 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Zonder trainingsgegevens: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>De onvoltooide training is in de geschiedenis opgeslagen.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>De training van %1 is onderbroken: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>De training gaat verder zodra het apparaat verbonden is.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

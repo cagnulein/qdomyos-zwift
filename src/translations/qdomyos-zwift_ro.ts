@@ -430,6 +430,22 @@ Activezi serviciile necesare?</translation>
         <translation>QZ are un aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Poți reveni oricând din Setări &gt; Opțiuni generale ale interfeței.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Antrenament neterminat</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuă</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvează în istoric</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Îl continui?</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>Dimensiunea panourilor</translation>
     </message>
@@ -4197,6 +4213,19 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Without workout data: %1.</source>
         <translation>Fără date de antrenament: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Antrenamentul neterminat a fost salvat în istoric.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Antrenamentul din %1 a fost întrerupt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Antrenamentul va continua după conectarea echipamentului.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

@@ -310,6 +310,22 @@ Would you like to do that now?</source>
         <translation>QZ의 메인 화면, 사이드 메뉴, 설정, 마법사가 새로운 모습으로 바뀌었습니다. 설정 &gt; 일반 UI 옵션에서 언제든지 되돌릴 수 있습니다.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>끝나지 않은 운동</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>계속하기</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>기록에 저장</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>계속할까요?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>조정 가능. 현재 값: </translation>
     </message>
@@ -4239,6 +4255,19 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>운동 데이터 없음: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>끝나지 않은 운동을 기록에 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1에 시작한 운동이 중단되었습니다: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>기기가 연결되면 운동이 계속됩니다.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

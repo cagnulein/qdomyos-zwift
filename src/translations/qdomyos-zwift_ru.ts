@@ -402,6 +402,22 @@ Would you like to do that now?</source>
         <translation>У QZ новый вид главного экрана, бокового меню, настроек и мастера. Вернуть прежний можно в любой момент: Настройки &gt; Общие параметры интерфейса.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Незаконченная тренировка</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Продолжить</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Сохранить в историю</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Продолжить её?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Регулируется. Текущее значение: </translation>
     </message>
@@ -4361,6 +4377,19 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Без данных тренировки: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Незаконченная тренировка сохранена в историю.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Тренировка от %1 прервалась: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Тренировка продолжится, когда подключится тренажёр.</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>

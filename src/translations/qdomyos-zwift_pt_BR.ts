@@ -427,6 +427,22 @@ Would you like to enable the required services?</source>
         <translation>O QZ tem um novo visual para a tela principal, o menu lateral, as configurações e o assistente. Você pode voltar a qualquer momento em Configurações &gt; Opções gerais da interface.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Treino inacabado</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvar no histórico</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Continuar o treino?</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>Tamanho dos blocos</translation>
     </message>
@@ -4182,6 +4198,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>O treino inacabado foi salvo no histórico.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>O treino de %1 foi interrompido: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>O treino continuará quando o equipamento estiver conectado.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

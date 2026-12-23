@@ -310,6 +310,22 @@ Would you like to do that now?</source>
         <translation>QZ&apos;nin ana ekranı, yan menüsü, ayarları ve sihirbazı yeni bir görünüme kavuştu. İstediğiniz zaman Ayarlar &gt; Genel arayüz seçenekleri bölümünden eskisine dönebilirsiniz.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Yarım kalan antrenman</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Devam et</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Geçmişe kaydet</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Devam edilsin mi?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Ayarlanabilir. Geçerli değer: </translation>
     </message>
@@ -4239,6 +4255,19 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Antrenman verisi olmayan: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Yarım kalan antrenman geçmişe kaydedildi.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 tarihli antrenman yarıda kesildi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Ekipman bağlanınca antrenman devam edecek.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>

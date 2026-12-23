@@ -430,6 +430,22 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>QZ có diện mạo mới cho màn hình chính, menu bên, cài đặt và trình hướng dẫn. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt &gt; Tùy chọn giao diện chung.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Buổi tập chưa hoàn thành</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Lưu vào lịch sử</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Tiếp tục buổi tập này?</translation>
+    </message>
+    <message>
         <source>Tile size</source>
         <translation>Kích thước ô</translation>
     </message>
@@ -4197,6 +4213,19 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Without workout data: %1.</source>
         <translation>Không có dữ liệu buổi tập: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Buổi tập chưa hoàn thành đã được lưu vào lịch sử.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Buổi tập ngày %1 đã bị gián đoạn: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Buổi tập sẽ tiếp tục khi thiết bị được kết nối.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
