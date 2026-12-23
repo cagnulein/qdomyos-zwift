@@ -277,7 +277,7 @@ uint32_t trainprogram::calculateTimeForRow(int32_t row) {
         if (rows.at(row).started.isValid() && rows.at(row).ended.isValid())
             return rows.at(row).started.secsTo(rows.at(row).ended);
         if (row == currentStep && rows.at(row).started.isValid())
-            return rows.at(row).started.secsTo(QDateTime::currentDateTime());
+            return rows.at(row).started.secsTo(stepClock());
         return 0;
     }
 
@@ -1792,8 +1792,7 @@ trainprogram::State trainprogram::state() {
     s.currentStepDistance = currentStepDistance;
     const QDateTime stepStarted = rows.at(currentStep).started;
     if (stepStarted.isValid()) {
-        s.stepElapsed =
-            qMax<qint64>(0, stepStarted.secsTo(heldSince.isValid() ? heldSince : QDateTime::currentDateTime()));
+        s.stepElapsed = qMax<qint64>(0, stepStarted.secsTo(stepClock()));
     }
     s.powerOffset = trainingProgramPowerOffset;
     s.resistanceOffset = trainingProgramResistanceOffset;
@@ -2505,7 +2504,7 @@ int trainprogram::currentRowElapsedSeconds() const {
     if (!started || currentStep >= rows.length() || !rows.at(currentStep).started.isValid())
         return 0;
 
-    const QDateTime end = rows.at(currentStep).ended.isValid() ? rows.at(currentStep).ended : QDateTime::currentDateTime();
+    const QDateTime end = rows.at(currentStep).ended.isValid() ? rows.at(currentStep).ended : stepClock();
     return static_cast<int>(qMax<qint64>(0, rows.at(currentStep).started.secsTo(end)));
 }
 

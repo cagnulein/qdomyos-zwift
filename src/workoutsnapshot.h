@@ -13,7 +13,8 @@
 #include <functional>
 
 // A workout as it is under way: the lines recorded so far, the totals and averages of the equipment, and the training
-// program with the place in it. The program itself is kept, not its file: a Peloton class or a Zwift workout has none.
+// program with the place in it. The program itself is kept, not its file: a file, if any, has neither the place nor the
+// changes made during the workout, and saveXML() does not write all the targets.
 // homeform writes it every minute, so a workout cut off by a crash, or by Android closing QZ, can be continued
 // at the next start. The FIT backup can't do that: reading a FIT file back loses laps, targets, inclination...
 class WorkoutSnapshot {

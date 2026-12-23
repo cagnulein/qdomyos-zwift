@@ -1,3 +1,4 @@
+#include <QThread>
 #include <gtest/gtest.h>
 
 #include "Tools/testsettings.h"
@@ -155,6 +156,28 @@ TEST_F(TrainProgramResumeTest, TheTimeOfTheStepGoesOn) {
     EXPECT_EQ(20, program.state().stepElapsed);
     program.scheduler();
     EXPECT_NEAR(20, program.state().stepElapsed, 1);
+}
+
+TEST_F(TrainProgramResumeTest, TheWaitForStartIsNotAPartOfTheStep) {
+    QList<trainrow> rows = threeSteps();
+    rows[1].waitForLap = true; // its length is the time since it began
+    trainprogram program(QList<trainrow>(), manager);
+    listen(program);
+    program.resume(secondStep(rows));
+    manager->device()->setPaused(true);
+    QThread::msleep(2100);
+    program.scheduler();
+    EXPECT_EQ(20, program.currentRowElapsedSeconds());
+    EXPECT_EQ(20, program.state().stepElapsed) << "cut off once more before Start";
+    EXPECT_TRUE(program.isHeld());
+
+    manager->device()->setPaused(false);
+    program.scheduler();
+    EXPECT_EQ(QList<double>{12}, speeds);
+    EXPECT_NEAR(20, program.currentRowElapsedSeconds(), 1);
+    ASSERT_TRUE(program.advanceLapButtonStep());
+    EXPECT_EQ(2, program.currentRowIndex());
+    EXPECT_EQ((QList<double>{12, 10}), speeds);
 }
 
 TEST_F(TrainProgramResumeTest, ATextAlreadyShownIsNotShownAgain) {

@@ -211,7 +211,8 @@ class trainprogram : public QObject {
     };
     // Empty when no program is running
     State state();
-    // Goes on from there: the equipment gets the targets of the step as soon as the workout is not paused
+    // Goes on from there: the equipment gets the targets of the step as soon as the program runs, i.e. not paused and
+    // moving, or with continuous_moving
     void resume(const State &state);
     // resumed, and the equipment has not got the targets of the step yet
     bool isHeld() const { return heldSince.isValid(); }
@@ -284,6 +285,8 @@ private slots:
     int lastLapButtonToastStep = -1;
     int lastLapButtonToastTick = -30;
     QDateTime heldSince; // see isHeld()
+    // the end of the time that counts for the current step: it stands while the program is held
+    QDateTime stepClock() const { return heldSince.isValid() ? heldSince : QDateTime::currentDateTime(); }
     
     int64_t currentTimerJitter = 0;
     QDateTime lastSchedulerCall = QDateTime::currentDateTime();

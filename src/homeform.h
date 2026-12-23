@@ -1550,7 +1550,7 @@ public:
     void resumeUnfinishedWorkout(const QString &equipmentName);
     void setUnfinishedWorkoutRequested(bool value);
     // The unfinished workout had a training program, and nothing else takes its place: no program the user opened
-    // meanwhile, no Peloton class, which sends its own and says itself where it is
+    // meanwhile, no Peloton class under way, which sends its own
     bool unfinishedProgramGoesOn() const;
     // where the program goes on: the step and its target, or the place on the route. Empty without a program
     QString unfinishedProgramText() const;

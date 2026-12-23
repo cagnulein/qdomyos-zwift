@@ -2502,8 +2502,13 @@ void homeform::resumeTrainingProgram() {
     trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
     trainProgram->resume(program);
     if (program.isRoute()) {
-        if (QFile::exists(m_unfinishedWorkout.routeFile)) {
-            gpxRouteFile = m_unfinishedWorkout.routeFile;
+        QString route = m_unfinishedWorkout.routeFile;
+        if (!route.isEmpty() && !QFile::exists(route)) {
+            // the folder of QZ may have moved, e.g. with an update on iOS
+            route = getWritableAppDir() + "gpx/" + QFileInfo(route).fileName();
+        }
+        if (QFile::exists(route)) {
+            gpxRouteFile = route;
         }
         setMapsVisible(true);
     }
@@ -2633,9 +2638,7 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
     if (unfinishedProgramGoesOn()) {
         const QString program = unfinishedProgramText();
         resumeTrainingProgram();
-        if (!underWay) {
-            setToastRequested(program + QLatin1Char('\n') + tr("Press Start to go on."));
-        }
+        setToastRequested(underWay ? program : program + QLatin1Char('\n') + tr("Press Start to go on."));
     }
     emit workoutHistoryChanged();
     emit workoutStartDateChanged(workoutStartDate());
