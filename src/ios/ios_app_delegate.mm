@@ -556,6 +556,42 @@ static void qzScrollIntoView(QQuickItem *item) {
 
 @end
 
+// The text fields have their value in the name ("Nickname: Bob"): TalkBack gets no value of a text field from Qt 5.15
+// and reads the name alone (tools/check_accessibility.py). VoiceOver reads the label and then the value, which Qt's
+// iOS plugin gives it from the text of the field, so it said the value twice: "Nickname: Bob Bob Text field". Here the
+// label of a text field loses the value at its end. Only after a colon or a comma and a space, as the pages write it
+// (the colon can be full-width in the Chinese and Japanese labels): a field named "Slot 3" with the value 3 keeps its
+// name
+@implementation QMacAccessibilityElement (QZValueOnce)
+
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Method originalMethod = class_getInstanceMethod(self, @selector(accessibilityLabel));
+        Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityLabel));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
+    });
+}
+
+- (NSString *)qz_accessibilityLabel {
+    NSString *label = [self qz_accessibilityLabel]; // Qt's own, after the swap
+    QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText)
+        return label;
+    NSString *value = [self accessibilityValue];
+    if (value.length == 0)
+        return label;
+    for (NSString *separator in @[ @": ", @"\uFF1A ", @", " ]) {
+        NSString *tail = [separator stringByAppendingString:value];
+        if (label.length > tail.length && [label hasSuffix:tail])
+            return [label substringToIndex:label.length - tail.length];
+    }
+    return label;
+}
+
+@end
+
 // The VoiceOver double tap in the debug log, with the actions Qt offers and its answer: NO makes VoiceOver touch the
 // middle of the element instead. Only logs, Qt's own accessibilityActivate does the rest (the same swap of
 // implementations as accessibilityScroll: above)
