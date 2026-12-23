@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from paddleocr import PaddleOCR
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,8 +34,13 @@ class WorkoutImageOcrTest(unittest.TestCase):
                     gray = Image.fromarray(image).convert("L")
                     scaled = Image.fromarray(image).resize((image.shape[1] * 2, image.shape[0] * 2))
                     binary = gray.point(lambda pixel: 255 if pixel >= 128 else 0).convert("RGB")
+                    masked = Image.fromarray(image).copy()
+                    # Diagnostic for the small gauge adjacent to the number.
+                    # Never use this image to produce device commands.
+                    background = masked.getpixel((masked.width - 4, 140))
+                    ImageDraw.Draw(masked).rectangle((220, 118, 258, 160), fill=background)
                     for label, variant in (("2x", scaled), ("gray", gray.convert("RGB")),
-                                           ("threshold", binary)):
+                                           ("threshold", binary), ("masked-gauge", masked)):
                         alt_words = detected_words(self.ocr.ocr(np.array(variant), cls=False, det=True, rec=True))
                         print(name, label, repr(alt_words), flush=True)
                 self.assertEqual(actual, expected, msg="OCR words: " + repr(words))
