@@ -107,10 +107,12 @@ program += r'''
   // Fractional targets cannot be encoded by the legacy commands and are
   // rejected rather than silently rounded; out-of-range values are rejected.
   for(double speed : {1.2,0.0,23.0}) {
+   z.sec1Update=0;
    auto count=z.writes.size(); z.requestSpeed=speed; z.update();
    assert(z.writes.size()==count);
   }
   for(double incline : {1.5,-1.0,16.0}) {
+   z.sec1Update=0;
    auto count=z.writes.size(); z.requestInclination=incline; z.update();
    assert(z.writes.size()==count);
   }
@@ -119,6 +121,13 @@ program += r'''
   assert(z.requestSpeed==-1 && z.requestInclination==-100 && z.writes.size()==2);
   z.sec1Update=0; z.Speed=1; QDateTime::ageMs=3001; z.requestSpeed=2; z.update();
   assert(z.requestSpeed==-1 && z.writes.size()==2); QDateTime::ageMs=500;
+  // Even a continuous stream of control requests cannot starve polling.
+  z.sec1Update=0; auto before=z.writes.size();
+  for(int tick=0;tick<6;++tick) {z.requestSpeed=2; z.update();}
+  int polls=0;
+  for(size_t i=before;i<z.writes.size();++i)
+   if(z.writes[i].size()>1 && z.writes[i][1]==0x0d) ++polls;
+  assert(polls>=1);
  }
  for(int cancel=-1;cancel<8;++cancel) {
   paferstreadmill z; z.bhZx20DualKit=true; z.initDone=true;

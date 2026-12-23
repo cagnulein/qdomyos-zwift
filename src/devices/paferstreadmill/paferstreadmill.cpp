@@ -213,18 +213,27 @@ void paferstreadmill::update() {
             } else if (zx20Polling && zx20TelemetryFresh() && Speed.value() > 0.0) {
                 // Experimental legacy PAFERS encodings, sent independently.
                 // Their effect on ZX20 hardware is not yet verified.
-                if (requestSpeed != -1) {
+                if (sec1Update >= 2) {
+                    updateDisplay(elapsed.value());
+                    sec1Update = 0;
+                } else if (requestSpeed != -1) {
                     const double target = requestSpeed;
                     requestSpeed = -1;
                     if (target >= 1 && target <= 22 && target == static_cast<int>(target) &&
                         target != Speed.value())
                         forceSpeed(target);
+                    else if (target != Speed.value())
+                        emit debug(QStringLiteral("ZX20 rejected speed target ") + QString::number(target));
+                    ++sec1Update;
                 } else if (requestInclination != -100) {
                     const double target = requestInclination;
                     requestInclination = -100;
                     if (target >= 0 && target <= 15 && target == static_cast<int>(target) &&
                         target != Inclination.value())
                         forceIncline(target);
+                    else if (target != Inclination.value())
+                        emit debug(QStringLiteral("ZX20 rejected incline target ") + QString::number(target));
+                    ++sec1Update;
                 } else if (++sec1Update >= 2) {
                     updateDisplay(elapsed.value());
                     sec1Update = 0;

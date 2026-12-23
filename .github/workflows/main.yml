@@ -3691,4 +3691,3 @@ jobs:
           RELEASE_TAG: ${{ needs.upload_to_release.outputs.tag }}
         run: |
           gh release upload "$RELEASE_TAG" android-debug-sportstech-f75.apk --repo "$GITHUB_REPOSITORY" --clobber
-
