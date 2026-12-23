@@ -10,9 +10,15 @@ In a subsequent capture, the app Start was followed by these writes in order: `5
 
 The treadmill was controlled from its physical console. Reports transitioned through 1.00, 1.10 and 1.20 km/h and incline 1, which match the driver's interpretation of bytes 9, 10 and 11. The capture does not show speed or incline commands issued from the app. A `55 09 01 00` notification was followed by `55 0a 01 00`, and safety-key removal later preceded `55 0a 01 02`; neither establishes a remotely controlled Stop sequence. ATT write completion and `55 c0` responses do not prove motor execution.
 
+## Earlier build-1831 regression
+
+The supplied build-1831 log recorded three Start writes following `Start_inner`, including one following workout autostart. The origin of the other two calls was not established; the log text alone does not prove a user tap. The capture did not show a PAFERS Start notification before those writes. This motivated guarding the physical Start separately from the generic session Start path.
+
+Only 13-byte `55 1d 0a` notifications are interpreted as ZX20 telemetry; capability replies such as `55 b6 0a` can have the same length and must not overwrite readings. The ZX20 profile preserves a reported 1.00 km/h while legacy profiles retain their existing conversion.
+
 ## Start gating and limitations
 
-The home screen's Start button arms this model only after initialization and a zero-speed telemetry notification in the current connection. The normal `requestStart` then advances the recorded writes one per update, finishing with one Start packet and periodic polling. A Stop, pause, disconnect, or nonzero speed during preparation cancels the pending sequence. Requests from workout autostart, Peloton and other paths cannot arm the driver. This protection is local to this device profile; it does not change automatic behavior for other devices.
+The home screen's Start button arms this model only after initialization and a recent (at most three seconds old) zero-speed telemetry notification in the current connection. The normal `requestStart` then advances the recorded writes one per update, finishing with one Start packet and periodic polling. A Stop, pause, disconnect, stale telemetry, or nonzero speed during preparation cancels the pending sequence. Requests from workout autostart, Peloton and other paths cannot arm the driver. This protection is local to this device profile; it does not change automatic behavior for other devices.
 
 Speed and incline requests remain discarded pending protocol evidence. Start preparation includes writes that may change device mode, speed or incline; even the zero-speed notification is not proof of key state or safety. The exact prerequisites, effect of each command, acknowledgement semantics and timing are not known. This is an experimental candidate, not confirmation of interoperability or safety on hardware. Do not distribute or test a build without reviewing these limitations.
 
