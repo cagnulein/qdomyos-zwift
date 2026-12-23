@@ -26,6 +26,7 @@ SOURCES += \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
         Devices/fakedevicetests.cpp \
+        Devices/virtualroweradvertisingtests.cpp \
         Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
