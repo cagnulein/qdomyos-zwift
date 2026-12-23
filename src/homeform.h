@@ -1621,6 +1621,7 @@ public:
     void handleAndroidDocumentPicked(int requestCode, const QString &uriString);
 
   private slots:
+    void StartFromButton();
     void Start();
     void Stop();
     void StopFromTrainProgram(bool paused);

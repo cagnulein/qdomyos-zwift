@@ -17776,8 +17776,8 @@
     },
     {
       "key": "pafers_treadmill_bh_zx20_dualkit",
-      "name": "BH ZX20 Dual / DualKit Smart (connection only)",
-      "description": "Receives speed and incline. QZ Start, Stop, speed and incline controls are disabled. Use the treadmill controls.",
+      "name": "BH ZX20 Dual / DualKit Smart (experimental)",
+      "description": "Reads speed and incline. The QZ Start button sends an experimental start sequence; keep the safety key within reach. Automatic speed and incline control is not verified.",
       "parent": "Pafers Options",
       "type": "boolean",
       "qmlType": "bool",
@@ -21397,4 +21397,3 @@
     ]
   }
 }
-

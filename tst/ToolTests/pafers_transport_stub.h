@@ -8,6 +8,7 @@
 #include <vector>
 #define emit
 #define Q_UNUSED(x) (void)x;
+using qint64 = long long;
 struct QString : std::string {
     using std::string::string;
     QString(std::string s):std::string(s){}
@@ -35,10 +36,12 @@ struct Metric {
     Metric &operator+=(double x) { n+=x; return *this; }
 };
 struct QDateTime {
+    static long long ageMs;
     static QDateTime currentDateTime(){return {};}
     static long long currentMSecsSinceEpoch(){return 100000;}
-    long long msecsTo(QDateTime)const{return 500;}
+    long long msecsTo(QDateTime)const{return ageMs;}
 };
+long long QDateTime::ageMs=500;
 namespace QZSettings {
 constexpr int pafers_treadmill_bh_iboxster_plus=1, virtual_device_enabled=2, weight=3, heart_rate_belt_name=4;
 constexpr bool default_pafers_treadmill_bh_iboxster_plus=false, default_virtual_device_enabled=false;
@@ -90,6 +93,8 @@ struct bluetoothdevice {
 };
 struct paferstreadmill : bluetoothdevice {
     bool bhZx20DualKit=false, initDone=false, initRequest=false;
+    bool zx20ManualStartArmed=false, zx20Polling=false;
+    uint8_t zx20StartPhase=0;
     bool noHeartService=false, firstCharacteristicChanged=true;
     int firstInit=0, sec1Update=0;
     double requestSpeed=-1, requestInclination=-100;
@@ -115,10 +120,21 @@ struct paferstreadmill : bluetoothdevice {
     void update_hr_from_external(){} void cadenceFromAppleWatch(){}
     Metric currentSpeed(){return Speed;} Metric currentInclination(){return Inclination;}
     void subscribeToNotifications();
+    void armZx20ManualStart();
+    bool zx20TelemetryFresh() const;
     void btinit(bool); void update(); void updateDisplay(uint16_t);
     void forceSpeed(double); void forceIncline(double);
     double GetSpeedFromPacket(const QByteArray&); double GetInclinationFromPacket(const QByteArray&);
     void characteristicChanged(const QLowEnergyCharacteristic&,const QByteArray&);
     void descriptorWritten(const QLowEnergyDescriptor&,const QByteArray&);
     void connectedAndDiscovered(){}
+};
+struct FakeManager { bluetoothdevice *dev; bluetoothdevice *device(){return dev;} };
+template<class T> T qobject_cast(bluetoothdevice *p) {return static_cast<T>(p);}
+struct homeform {
+    bool paused=true, stopped=false;
+    FakeManager *bluetoothManager;
+    void StartFromButton();
+    void Start();
+    void Start_inner(bool send) {if(send) bluetoothManager->device()->start(); paused=false;}
 };

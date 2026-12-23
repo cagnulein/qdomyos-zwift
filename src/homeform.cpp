@@ -4,6 +4,7 @@
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/fitshowrower/fitshowrower.h"
+#include "devices/paferstreadmill/paferstreadmill.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -1094,7 +1095,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject *home = rootObject->findChild<QObject *>(QStringLiteral("home"));
     QObject *stack = rootObject;
     engine->rootContext()->setContextProperty("pathController", &pathController);
-    QObject::connect(home, SIGNAL(start_clicked()), this, SLOT(Start()));
+    QObject::connect(home, SIGNAL(start_clicked()), this, SLOT(StartFromButton()));
     QObject::connect(home, SIGNAL(stop_clicked()), this, SLOT(Stop()));
     QObject::connect(stack, SIGNAL(trainprogram_open_clicked(QUrl)), this, SLOT(trainprogram_open_clicked(QUrl)));
     QObject::connect(stack, SIGNAL(trainprogram_open_other_folder(QUrl)), this, SLOT(trainprogram_open_other_folder(QUrl)));
@@ -6887,8157 +6888,4 @@ void homeform::Plus(const QString &name) {
                     if (bluetoothManager->device()->difficult() == 0) {
                         bluetoothManager->device()->setDifficult(0.03);
                     }
-                } else {
-                    bluetoothManager->device()->setDifficultOffset(bluetoothManager->device()->difficultOffset() + 0.1);
-                    if (bluetoothManager->device()->difficultOffset() == 0) {
-                        bluetoothManager->device()->setDifficultOffset(0.1);
-                    }
-                }
-
-                ((treadmill *)bluetoothManager->device())
-                    ->changeSpeed(((treadmill *)bluetoothManager->device())->lastRawSpeedRequested());
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_inclination"))) {
-        if (bluetoothManager->device()) {
-
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                bool treadmill_difficulty_gain_or_offset =
-                    settings
-                        .value(QZSettings::treadmill_difficulty_gain_or_offset,
-                               QZSettings::default_treadmill_difficulty_gain_or_offset)
-                        .toBool();
-
-                if (!treadmill_difficulty_gain_or_offset) {
-                    bluetoothManager->device()->setInclinationDifficult(
-                        bluetoothManager->device()->inclinationDifficult() + 0.03);
-                    if (bluetoothManager->device()->inclinationDifficult() == 0) {
-                        bluetoothManager->device()->setInclinationDifficult(0.03);
-                    }
-                } else {
-                    bluetoothManager->device()->setInclinationDifficultOffset(
-                        bluetoothManager->device()->inclinationDifficultOffset() + 0.5);
-                    if (bluetoothManager->device()->inclinationDifficultOffset() == 0) {
-                        bluetoothManager->device()->setInclinationDifficultOffset(0.5);
-                    }
-                }
-
-                ((treadmill *)bluetoothManager->device())
-                    ->changeInclination(((treadmill *)bluetoothManager->device())->lastRawInclinationRequested(),
-                                        ((treadmill *)bluetoothManager->device())->lastRawInclinationRequested());
-            }
-        }
-    } else if (name.contains(QStringLiteral("speed"))) {
-        if (bluetoothManager->device() && bluetoothManager->device()->deviceType() == TREADMILL) {
-            // round up to the next .5 increment (.0 or .5)
-            double speed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
-            double requestedspeed = ((treadmill *)bluetoothManager->device())->requestedSpeed();
-            double targetspeed = ((treadmill *)bluetoothManager->device())->currentTargetSpeed();
-            qDebug() << QStringLiteral("Current Speed") << speed << QStringLiteral("Current Requested Speed")
-                     << requestedspeed << QStringLiteral("Current Target Speed") << targetspeed;
-            if (targetspeed != -1)
-                speed = targetspeed;
-            if (requestedspeed != -1)
-                speed = requestedspeed;
-            double minStepSpeed = ((treadmill *)bluetoothManager->device())->minStepSpeed();
-            double step =
-                settings.value(QZSettings::treadmill_step_speed, QZSettings::default_treadmill_step_speed).toDouble();
-            if (!miles)
-                step = ((double)qRound(step * 10.0)) / 10.0;
-            if (step > minStepSpeed)
-                minStepSpeed = step;
-            int rest = 0;
-            if (!miles)
-                rest = (minStepSpeed * 10.0) - (((int)(speed * 10.0)) % (uint8_t)(minStepSpeed * 10.0));
-            if (rest == 5 || rest == 0)
-                speed = speed + minStepSpeed;
-            else
-                speed = speed + (((double)rest) / 10.0);
-
-            ((treadmill *)bluetoothManager->device())->changeSpeed(speed);
-        }
-    } else if (name.contains(QStringLiteral("external_inclination"))) {
-        double elite_rizer_gain =
-            settings.value(QZSettings::elite_rizer_gain, QZSettings::default_elite_rizer_gain).toDouble();
-        elite_rizer_gain = elite_rizer_gain + 0.1;
-        settings.setValue(QZSettings::elite_rizer_gain, elite_rizer_gain);
-    } else if (name.contains(QStringLiteral("inclination"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
-                    step = ((treadmill *)bluetoothManager->device())->minStepInclination();
-                double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() + step;
-                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
-                if (!proform || !proform->setManual105CstInclination(perc))
-                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                if (step < ((elliptical *)bluetoothManager->device())->minStepInclination())
-                    step = ((elliptical *)bluetoothManager->device())->minStepInclination();
-                double perc = ((elliptical *)bluetoothManager->device())->currentInclination().value() + step;
-                ((elliptical *)bluetoothManager->device())->changeInclination(perc, perc);
-            } else if (bluetoothManager->device()->deviceType() == BIKE) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                ((bike *)bluetoothManager->device())
-                    ->changeInclination(((bike *)bluetoothManager->device())->currentInclination().value() + step,
-                                        ((bike *)bluetoothManager->device())->currentInclination().value() + step);
-            }
-        }
-    } else if (name.contains(QStringLiteral("pid_hr"))) {
-        if (bluetoothManager->device()) {
-            QSettings settings;
-            QString zoneS =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString();
-            uint8_t zone =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString()
-                    .toUInt();
-
-            if (!zoneS.compare(QStringLiteral("Disabled")))
-                zone = 0;
-
-            if (zone < 5) {
-                zone++;
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));
-            }
-
-            if(trainProgram)
-                trainProgram->overrideZoneHRForCurrentRow(zone);
-        }
-    } else if (name.contains("gears")) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                ((bike *)bluetoothManager->device())->gearUp();
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                ((elliptical *)bluetoothManager->device())
-                    ->setGears(((elliptical *)bluetoothManager->device())->gears() +
-                               settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble());
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                ((rower *)bluetoothManager->device())
-                    ->setGears(((rower *)bluetoothManager->device())->gears() +
-                               settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble());
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_resistance"))) {
-        if (bluetoothManager->device()) {
-
-            if (bluetoothManager->device()->deviceType() == BIKE && trainProgram &&
-                trainProgram->adjustResistanceOffsetForTrainingProgram(resistanceOffsetJog)) {
-                ((bike *)bluetoothManager->device())->changeResistance(trainProgram->currentRow().resistance);
-            } else if (bluetoothManager->device()->deviceType() == BIKE ||
-                bluetoothManager->device()->deviceType() == ELLIPTICAL ||
-                bluetoothManager->device()->deviceType() == ROWING) {
-
-                bluetoothManager->device()->setDifficult(bluetoothManager->device()->difficult() + 0.03);
-                if (bluetoothManager->device()->difficult() == 0) {
-                    bluetoothManager->device()->setDifficult(0.03);
-                }
-
-                if (bluetoothManager->device()->deviceType() == BIKE) {
-                    ((bike *)bluetoothManager->device())
-                        ->changeResistance(((bike *)bluetoothManager->device())->currentResistance().value());
-                } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                    ((rower *)bluetoothManager->device())
-                        ->changeResistance(((rower *)bluetoothManager->device())->currentResistance().value());
-                } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                    ((elliptical *)bluetoothManager->device())
-                        ->changeResistance(((elliptical *)bluetoothManager->device())->currentResistance().value());
-                }
-            }
-        }
-    } else if (name.contains(QStringLiteral("resistance")) || name.contains(QStringLiteral("peloton_resistance"))) {
-        if (bluetoothManager->device()) {
-            auto dev = bluetoothManager->device();
-            double current = dev->currentResistance().value();
-            double diff = dev->difficult();
-            if (diff == 0) diff = 1.0; // safety
-            resistance_t maxRes = dev->maxResistance();
-
-            if (dev->deviceType() == BIKE) {
-                double g = ((bike *)dev)->gears();
-                double target = current + 1; // device-space target
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                if (!name.contains(QStringLiteral("peloton_resistance"))) {
-                    emit manualCscBikeResistanceAdjusted(raw);
-                }
-                ((bike *)dev)->changeResistance(raw);
-            } else if (dev->deviceType() == ROWING) {
-                double g = ((rower *)dev)->gears();
-                double target = current + 1; // device-space target
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                ((rower *)dev)->changeResistance(raw);
-            } else if (dev->deviceType() == ELLIPTICAL) {
-                double g = ((elliptical *)dev)->gears();
-                double target = current + 1; // device-space target
-                // elliptical::changeResistance does not use difficult(), but keep formula consistent
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                ((elliptical *)dev)->changeResistance(raw);
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_power"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                m_overridePower = true;
-                ((bike *)bluetoothManager->device())
-                    ->changePower(((bike *)bluetoothManager->device())->lastRequestedPower().value() + powerJog);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(powerJog);
-                }
-                updateTargetPowerOverride((bike *)bluetoothManager->device());
-            } else if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                m_overridePower = true;
-                ((treadmill *)bluetoothManager->device())
-                    ->changePower(((treadmill *)bluetoothManager->device())->lastRequestedPower().value() + powerJog);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(powerJog);
-                }
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                m_overridePower = true;
-                ((rower *)bluetoothManager->device())
-                    ->changePower(((rower *)bluetoothManager->device())->lastRequestedPower().value() + powerJog);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(powerJog);
-                }
-            }
-        }
-    } else if (name.contains(QStringLiteral("fan"))) {
-        QSettings settings;
-        if (bluetoothManager->device()) {
-            if (settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable)
-                    .toBool() &&
-                settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                    .toString()
-                    .compare(QStringLiteral("Manual"))) {
-                fanOverride += 10;
-            } else if (settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable)
-                           .toBool()) {
-                bluetoothManager->device()->changeFanSpeed(bluetoothManager->device()->fanSpeed() + 10);
-            } else
-                bluetoothManager->device()->changeFanSpeed(bluetoothManager->device()->fanSpeed() + 1);
-        }
-    } else if (name.contains(QStringLiteral("remainingtimetrainprogramrow"))) {
-        if (bluetoothManager->device() && trainProgram) {
-            trainProgram->increaseElapsedTime(QTime(0, 0, 0).secsTo(trainProgram->currentRowRemainingTime()));
-        }
-    } else if (name.contains(QStringLiteral("peloton_offset")) || name.contains(QStringLiteral("peloton_remaining"))) {
-        if (bluetoothManager->device() && trainProgram) {
-            trainProgram->increaseElapsedTime(1);
-        }
-    } else if (name.contains(QStringLiteral("target_zone"))) {
-        QSettings settings;
-        double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-        if (currentFtp > 0 && bluetoothManager->device() && 
-            bluetoothManager->device()->deviceType() == BIKE) {
-            const int32_t currentTargetPower =
-                targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
-                                    appErgMode);
-            if (currentTargetPower <= 0) {
-                // no target and almost no power ridden: the tile would hold almost no load
-                qDebug() << "Target zone plus ignored: no target and under 10% of FTP ridden";
-                return;
-            }
-            // 0.1 of the zone the tile shows, in whole watts, as the training program offset below is in whole watts
-            const int32_t newTargetPower = bike::targetZoneStepWatts(currentTargetPower, currentFtp, 1);
-            const int32_t powerIncrement = newTargetPower - currentTargetPower;
-            // as T.Power(W): the tile loop in update() keeps the target over the app's commands, and a running
-            // training program keeps the change, which it would otherwise replace at its next tick
-            settings.setValue(QZSettings::zwift_erg, true);
-            m_overridePower = true;
-            ((bike *)bluetoothManager->device())->changePower(newTargetPower);
-            if (trainProgram) {
-                trainProgram->adjustPowerOffsetForTrainingProgram(powerIncrement);
-            }
-            updateTargetPowerOverride((bike *)bluetoothManager->device());
-            qDebug() << "Target power increased by" << powerIncrement << "W (0.1 zone) from" << currentTargetPower
-                     << "to" << newTargetPower;
-        }
-    } else {
-        qDebug() << name << QStringLiteral("not handled");
-
-        qDebug() << "Plus" << name;
-    }
-}
-
-void homeform::pelotonOffset_Plus() { Plus(QStringLiteral("peloton_offset")); }
-
-void homeform::pelotonOffset_Minus() { Minus(QStringLiteral("peloton_offset")); }
-
-void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
-    // Rowing intensity is displayed, not adjusted. Other devices keep their existing controls.
-    target_zone->setWritable(b->deviceType() != ROWING);
-    // Plus/Minus change speed, target speed and target incline only on a treadmill: on other devices
-    // these buttons did nothing, so show them only there.
-    const bool treadmillControls = b->deviceType() == TREADMILL;
-    speed->setWritable(treadmillControls);
-    target_speed->setWritable(treadmillControls);
-    target_incline->setWritable(treadmillControls);
-    this->innerTemplateManager->start(b);
-    this->userTemplateManager->start(b);
-#ifndef Q_OS_IOS
-    // heart rate received from apple watch while QZ is running on a different device via TCP socket (iphone_socket)
-    connect(this, SIGNAL(heartRate(uint8_t)), b, SLOT(heartRate(uint8_t)));
-#endif
-    if (auto csc = dynamic_cast<cscbike *>(b)) {
-        connect(this, &homeform::manualCscBikeResistanceAdjusted, csc, &cscbike::onManualResistanceAdjusted,
-                Qt::UniqueConnection);
-    }
-}
-
-void homeform::bluetoothDeviceDisconnected() {
-    this->innerTemplateManager->stop();
-    this->userTemplateManager->stop();
-}
-
-void homeform::Minus(const QString &name) {
-    QSettings settings;
-    bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    qDebug() << QStringLiteral("Minus") << name;
-    // what the app was sending before this press, for the T.Zone start below
-    const bool appErgMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-    // T.Zone sets it below, only when the press is applied
-    if (name.contains(QStringLiteral("target_power"))) {
-        settings.setValue(QZSettings::zwift_erg, true);
-    } else if (name.contains(QStringLiteral("resistance")) || name.contains(QStringLiteral("inclination"))) {
-        settings.setValue(QZSettings::zwift_erg, false);
-    }
-    if (name.contains(QStringLiteral("target_speed")) || name.contains(QStringLiteral("target_pace"))) {
-        if (bluetoothManager->device()) {
-
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                bool treadmill_difficulty_gain_or_offset =
-                    settings
-                        .value(QZSettings::treadmill_difficulty_gain_or_offset,
-                               QZSettings::default_treadmill_difficulty_gain_or_offset)
-                        .toBool();
-
-                if (!treadmill_difficulty_gain_or_offset) {
-                    bluetoothManager->device()->setDifficult(bluetoothManager->device()->difficult() - 0.03);
-                    if (bluetoothManager->device()->difficult() == 0) {
-                        bluetoothManager->device()->setDifficult(-0.03);
-                    }
-                } else {
-                    bluetoothManager->device()->setDifficultOffset(bluetoothManager->device()->difficultOffset() - 0.1);
-                    if (bluetoothManager->device()->difficultOffset() == 0) {
-                        bluetoothManager->device()->setDifficultOffset(-0.1);
-                    }
-                }
-
-                ((treadmill *)bluetoothManager->device())
-                    ->changeSpeed(((treadmill *)bluetoothManager->device())->lastRawSpeedRequested());
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_inclination"))) {
-        if (bluetoothManager->device()) {
-
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                bool treadmill_difficulty_gain_or_offset =
-                    settings
-                        .value(QZSettings::treadmill_difficulty_gain_or_offset,
-                               QZSettings::default_treadmill_difficulty_gain_or_offset)
-                        .toBool();
-
-                if (!treadmill_difficulty_gain_or_offset) {
-                    bluetoothManager->device()->setInclinationDifficult(
-                        bluetoothManager->device()->inclinationDifficult() - 0.03);
-                    if (bluetoothManager->device()->inclinationDifficult() == 0) {
-                        bluetoothManager->device()->setInclinationDifficult(-0.03);
-                    }
-                } else {
-                    bluetoothManager->device()->setInclinationDifficultOffset(
-                        bluetoothManager->device()->inclinationDifficultOffset() - 0.5);
-                    if (bluetoothManager->device()->inclinationDifficultOffset() == 0) {
-                        bluetoothManager->device()->setInclinationDifficultOffset(-0.5);
-                    }
-                }
-
-                ((treadmill *)bluetoothManager->device())
-                    ->changeInclination(((treadmill *)bluetoothManager->device())->lastRawInclinationRequested(),
-                                        ((treadmill *)bluetoothManager->device())->lastRawInclinationRequested());
-            }
-        }
-    } else if (name.contains(QStringLiteral("speed"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                // round up to the next .5 increment (.0 or .5)
-                double speed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
-                double requestedspeed = ((treadmill *)bluetoothManager->device())->requestedSpeed();
-                double targetspeed = ((treadmill *)bluetoothManager->device())->currentTargetSpeed();
-                qDebug() << QStringLiteral("Current Speed") << speed << QStringLiteral("Current Requested Speed")
-                         << requestedspeed << QStringLiteral("Current Target Speed") << targetspeed;
-                if (targetspeed != -1)
-                    speed = targetspeed;
-                if (requestedspeed != -1 && requestedspeed < speed)
-                    speed = requestedspeed;
-                double minStepSpeed = ((treadmill *)bluetoothManager->device())->minStepSpeed();
-                double step = settings.value(QZSettings::treadmill_step_speed, QZSettings::default_treadmill_step_speed)
-                                  .toDouble();
-                if (!miles)
-                    step = ((double)qRound(step * 10.0)) / 10.0;
-                if (step > minStepSpeed)
-                    minStepSpeed = step;
-                int rest = 0;
-                if (!miles)
-                    rest = (minStepSpeed * 10.0) - (((int)(speed * 10.0)) % (uint8_t)(minStepSpeed * 10.0));
-                if (rest == 5 || rest == 0)
-                    speed = speed - minStepSpeed;
-                else
-                    speed = speed - (((double)rest) / 10.0);
-                ((treadmill *)bluetoothManager->device())->changeSpeed(speed);
-            }
-        }
-    } else if (name.contains(QStringLiteral("external_inclination"))) {
-        double elite_rizer_gain =
-            settings.value(QZSettings::elite_rizer_gain, QZSettings::default_elite_rizer_gain).toDouble();
-        if (elite_rizer_gain)
-            elite_rizer_gain = elite_rizer_gain - 0.1;
-        settings.setValue(QZSettings::elite_rizer_gain, elite_rizer_gain);
-    } else if (name.contains(QStringLiteral("inclination"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
-                    step = ((treadmill *)bluetoothManager->device())->minStepInclination();
-                double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() - step;
-                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
-                if (!proform || !proform->setManual105CstInclination(perc))
-                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                if (step < ((elliptical *)bluetoothManager->device())->minStepInclination())
-                    step = ((elliptical *)bluetoothManager->device())->minStepInclination();
-                double perc = ((elliptical *)bluetoothManager->device())->currentInclination().value() - step;
-                ((elliptical *)bluetoothManager->device())->changeInclination(perc, perc);
-            } else if (bluetoothManager->device()->deviceType() == BIKE) {
-                double step =
-                    settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
-                        .toDouble();
-                ((bike *)bluetoothManager->device())
-                    ->changeInclination(((bike *)bluetoothManager->device())->currentInclination().value() - step,
-                                        ((bike *)bluetoothManager->device())->currentInclination().value() - step);
-            }
-        }
-    } else if (name.contains(QStringLiteral("pid_hr"))) {
-        if (bluetoothManager->device()) {
-            QSettings settings;
-            uint8_t zone =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString()
-                    .toUInt();
-            if (zone > 1) {
-                zone--;
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));
-            } else {
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
-            }
-
-            if(trainProgram)
-                trainProgram->overrideZoneHRForCurrentRow(zone);
-        }
-    } else if (name.contains(QStringLiteral("gears"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                ((bike *)bluetoothManager->device())->gearDown();
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                ((elliptical *)bluetoothManager->device())
-                    ->setGears(((elliptical *)bluetoothManager->device())->gears() -
-                               settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble());
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                ((rower *)bluetoothManager->device())
-                    ->setGears(((rower *)bluetoothManager->device())->gears() -
-                               settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble());
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_resistance"))) {
-        if (bluetoothManager->device()) {
-
-            if (bluetoothManager->device()->deviceType() == BIKE && trainProgram &&
-                trainProgram->adjustResistanceOffsetForTrainingProgram(-resistanceOffsetJog)) {
-                ((bike *)bluetoothManager->device())->changeResistance(trainProgram->currentRow().resistance);
-            } else if (bluetoothManager->device()->deviceType() == BIKE ||
-                bluetoothManager->device()->deviceType() == ELLIPTICAL ||
-                bluetoothManager->device()->deviceType() == ROWING) {
-
-                bluetoothManager->device()->setDifficult(bluetoothManager->device()->difficult() - 0.03);
-                if (bluetoothManager->device()->difficult() == 0) {
-                    bluetoothManager->device()->setDifficult(-0.03);
-                }
-
-                if (bluetoothManager->device()->deviceType() == BIKE) {
-                    ((bike *)bluetoothManager->device())
-                        ->changeResistance(((bike *)bluetoothManager->device())->currentResistance().value());
-                } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                    ((rower *)bluetoothManager->device())
-                        ->changeResistance(((rower *)bluetoothManager->device())->currentResistance().value());
-                } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                    ((elliptical *)bluetoothManager->device())
-                        ->changeResistance(((elliptical *)bluetoothManager->device())->currentResistance().value());
-                }
-            }
-        }
-    } else if (name.contains(QStringLiteral("resistance")) || name.contains(QStringLiteral("peloton_resistance"))) {
-        if (bluetoothManager->device()) {
-            auto dev = bluetoothManager->device();
-            double current = dev->currentResistance().value();
-            double diff = dev->difficult();
-            if (diff == 0) diff = 1.0; // safety
-            resistance_t maxRes = dev->maxResistance();
-
-            if (dev->deviceType() == BIKE) {
-                double g = ((bike *)dev)->gears();
-                double target = current - 1; // device-space target
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                if (!name.contains(QStringLiteral("peloton_resistance"))) {
-                    emit manualCscBikeResistanceAdjusted(raw);
-                }
-                ((bike *)dev)->changeResistance(raw);
-            } else if (dev->deviceType() == ROWING) {
-                double g = ((rower *)dev)->gears();
-                double target = current - 1; // device-space target
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                ((rower *)dev)->changeResistance(raw);
-            } else if (dev->deviceType() == ELLIPTICAL) {
-                double g = ((elliptical *)dev)->gears();
-                double target = current - 1; // device-space target
-                // elliptical::changeResistance does not use difficult(), but keep formula consistent
-                int raw = qRound((target - g) / diff);
-                if (raw < 1) raw = 1;
-                if (raw > maxRes) raw = maxRes;
-                ((elliptical *)dev)->changeResistance(raw);
-            }
-        }
-    } else if (name.contains(QStringLiteral("target_power"))) {
-        if (bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                const int32_t currentPower = qRound(((bike *)bluetoothManager->device())->lastRequestedPower().value());
-                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
-                if (nextPower == currentPower) return;
-                m_overridePower = true;
-                ((bike *)bluetoothManager->device())->changePower(nextPower);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
-                }
-                updateTargetPowerOverride((bike *)bluetoothManager->device());
-            } else if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                const int32_t currentPower = qRound(((treadmill *)bluetoothManager->device())->lastRequestedPower().value());
-                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
-                if (nextPower == currentPower) return;
-                m_overridePower = true;
-                ((treadmill *)bluetoothManager->device())->changePower(nextPower);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
-                }
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                const int32_t currentPower = qRound(((rower *)bluetoothManager->device())->lastRequestedPower().value());
-                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
-                if (nextPower == currentPower) return;
-                m_overridePower = true;
-                ((rower *)bluetoothManager->device())->changePower(nextPower);
-                if (trainProgram) {
-                    trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
-                }
-            }
-        }
-    } else if (name.contains(QStringLiteral("fan"))) {
-
-        if (bluetoothManager->device()) {
-            QSettings settings;
-            if (settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable)
-                    .toBool() &&
-                settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                    .toString()
-                    .compare(QStringLiteral("Manual"))) {
-                fanOverride -= 10;
-            } else if (settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable)
-                           .toBool()) {
-                bluetoothManager->device()->changeFanSpeed(bluetoothManager->device()->fanSpeed() - 10);
-            } else
-                bluetoothManager->device()->changeFanSpeed(bluetoothManager->device()->fanSpeed() - 1);
-        }
-    } else if (name.contains(QStringLiteral("remainingtimetrainprogramrow"))) {
-        if (bluetoothManager->device() && trainProgram) {
-            trainProgram->goToPreviousRow();
-        }
-    } else if (name.contains(QStringLiteral("peloton_offset")) || name.contains(QStringLiteral("peloton_remaining"))) {
-        if (bluetoothManager->device() && trainProgram) {
-            trainProgram->decreaseElapsedTime(1);
-        }
-    } else if (name.contains(QStringLiteral("target_zone"))) {
-        QSettings settings;
-        double currentFtp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-        if (currentFtp > 0 && bluetoothManager->device() && 
-            bluetoothManager->device()->deviceType() == BIKE) {
-            const int32_t currentTargetPower =
-                targetZoneBasePower((bike *)bluetoothManager->device(), m_overridePower, trainProgram, currentFtp,
-                                    appErgMode);
-            // 0.1 of the zone the tile shows, in whole watts; as T.Power(W): not below 1 W, so the tile loop in
-            // update() (target > 0) keeps running
-            const int32_t newTargetPower =
-                currentTargetPower > 0 ? bike::targetZoneStepWatts(currentTargetPower, currentFtp, -1) : 0;
-            if (newTargetPower == currentTargetPower) return;
-            // the step actually taken, also near 1 W, so the training program offset matches the target
-            const int32_t powerDecrement = currentTargetPower - newTargetPower;
-            settings.setValue(QZSettings::zwift_erg, true);
-            m_overridePower = true;
-            ((bike *)bluetoothManager->device())->changePower(newTargetPower);
-            if (trainProgram) {
-                trainProgram->adjustPowerOffsetForTrainingProgram(-powerDecrement);
-            }
-            updateTargetPowerOverride((bike *)bluetoothManager->device());
-            qDebug() << "Target power decreased by" << powerDecrement << "W (0.1 zone) from" << currentTargetPower
-                     << "to" << newTargetPower;
-        }
-    } else {
-        qDebug() << name << QStringLiteral("not handled");
-        qDebug() << "Minus" << name;
-    }
-}
-
-void homeform::Start() { Start_inner(true); }
-
-void homeform::setTargetPowerReleaseVisible(bool value) {
-    if (m_targetPowerReleaseVisible == value) {
-        return;
-    }
-    m_targetPowerReleaseVisible = value;
-    emit targetPowerReleaseVisibleChanged(value);
-}
-
-bool homeform::updateTargetPowerOverride(bike *device) {
-    // the condition of the T.Power(W) loop in update(); also called right after +/- on the tile, so the app's
-    // resistance is held from the first press and not only from the next update() tick.
-    // A program without rows is no program (bike::trainingProgramRuns): Start after Pause or Stop marks even the
-    // empty one as started (restart() and bikeStarted -> onTapeStarted()), and the loop would stay off until QZ is
-    // restarted.
-    const bool programRunning =
-        trainProgram && bike::trainingProgramRuns(trainProgram->isStarted(), !trainProgram->rows.isEmpty());
-    const bool loop = !programRunning && !device->ergModeSupportedAvailableBySoftware() &&
-                      device->lastRequestedPower().value() > 0 && m_overridePower;
-    device->setTargetPowerOverrideActive(loop);
-    setTargetPowerReleaseVisible(device->targetPowerReleaseAvailable());
-    return loop;
-}
-
-void homeform::clearTargetPowerOverride() {
-    m_overridePower = false;
-    m_overridePowerWarned = false;
-    if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
-        ((bike *)bluetoothManager->device())->setTargetPowerOverrideActive(false);
-    }
-    setTargetPowerReleaseVisible(false);
-}
-
-void homeform::releaseTargetPower() {
-    qDebug() << QStringLiteral("Return to app pressed");
-    // unlike Start/Pause/Stop, the app's last command is applied now, not at its next frame
-    clearTargetPowerOverride();
-    if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
-        ((bike *)bluetoothManager->device())->releaseTargetPowerToApp();
-    }
-}
-
-void homeform::syncTreadmillStateFromDevice(bool running) {
-    if (stopped || running == !paused) {
-        return;
-    }
-
-    qDebug() << QStringLiteral("Synchronizing treadmill state from telemetry - running") << running;
-    Start_inner(false);
-}
-
-void homeform::Start_inner(bool send_event_to_device) {
-    QSettings settings;
-    qDebug() << QStringLiteral("Start pressed - paused") << paused << QStringLiteral("stopped") << stopped;
-
-    clearTargetPowerOverride();
-
-    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        //: Text-to-speech: spoken when the workout is started or resumed with the Start button.
-        speak(tr("Start pressed"));
-
-    if (!paused && !stopped) {
-        paused = true;
-        if (bluetoothManager->device() && send_event_to_device) {
-            bluetoothManager->device()->stop(paused);
-        }
-        emit workoutEventStateChanged(bluetoothdevice::PAUSED);
-        // Pause Video if running and visible
-        if ((trainProgram) && (videoVisible() == true)) {
-            QObject *rootObject = engine->rootObjects().constFirst();
-            auto *videoPlaybackHalf = rootObject->findChild<QObject *>(QStringLiteral("videoplaybackhalf"));
-            auto videoPlaybackHalfPlayer = qvariant_cast<QMediaPlayer *>(videoPlaybackHalf->property("mediaObject"));
-            videoPlaybackHalfPlayer->pause();
-        }
-    } else {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        // Keep QZ active in background only when the user explicitly enables it.
-        if (settings.value(QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive)
-                .toBool())
-            iosBackgroundKeepAlive::start();
-        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device())
-            h->startWorkout(bluetoothManager->device()->deviceType());
-#endif
-#endif
-        if (bluetoothManager->device() && send_event_to_device) {
-            bluetoothManager->device()->start();
-        }
-
-        if (watchLongBreak(QDateTime::currentDateTime()))
-            watchWorkoutStarted = false;
-        watchActiveAt = QDateTime::currentDateTime();
-        setWatchAwake(true, !watchWorkoutStarted);
-
-        if (stopped) {
-            trainProgram->restart();
-            if (bluetoothManager->device()) {
-
-                trainProgram->sendMapStart(bluetoothManager->device());
-                bluetoothManager->device()->clearStats();
-            }
-            Session.clear();
-            emit workoutHistoryChanged();
-            chartImagesFilenames.clear();
-            mailSent = false;
-
-#ifdef Q_OS_IOS
-            // due to #857
-            if (!settings
-                     .value(QZSettings::peloton_companion_workout_ocr,
-                            QZSettings::default_companion_peloton_workout_ocr)
-                     .toBool())
-                this->innerTemplateManager->start(bluetoothManager->device());
-#endif
-
-            if (!pelotonHandler || (pelotonHandler && !pelotonHandler->isWorkoutInProgress())) {
-                stravaPelotonActivityName = QLatin1String("");
-                stravaPelotonInstructorName = QLatin1String("");
-                movieFileName = QLatin1String("");
-                stravaWorkoutName = QLatin1String("");
-                stravaPelotonWorkoutType = FIT_SPORT_INVALID;
-                emit workoutNameChanged(workoutName());
-                emit instructorNameChanged(instructorName());
-            }
-            emit workoutEventStateChanged(bluetoothdevice::STARTED);
-        } else {
-            // if loading a training program (gpx or xml) directly from the startup of QZ, there is no way to start
-            // the program otherwise
-            if (!trainProgram->isStarted()) {
-                qDebug() << QStringLiteral("starting training program from a resume");
-                trainProgram->restart();
-                trainProgram->sendMapStart(bluetoothManager->device());
-            }
-            emit workoutEventStateChanged(bluetoothdevice::RESUMED);
-            // Resume Video if visible
-            if ((trainProgram) && (videoVisible() == true)) {
-                QObject *rootObject = engine->rootObjects().constFirst();
-                auto *videoPlaybackHalf = rootObject->findChild<QObject *>(QStringLiteral("videoplaybackhalf"));
-                auto videoPlaybackHalfPlayer =
-                    qvariant_cast<QMediaPlayer *>(videoPlaybackHalf->property("mediaObject"));
-                videoPlaybackHalfPlayer->play();
-            }
-        }
-
-        paused = false;
-        stopped = false;
-    }
-
-    if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-
-        emit stopIconChanged(stopIcon());
-        emit stopTextChanged(stopText());
-        emit stopColorChanged(stopColor());
-        emit startIconChanged(startIcon());
-        emit startTextChanged(startText());
-        emit startColorChanged(startColor());
-    }
-
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->setPaused(paused | stopped);
-    }
-}
-
-void homeform::StartFromDevice() {
-    qDebug() << QStringLiteral("Physical start button pressed on device");
-    Start_inner(false);  // false = don't send command back to device (it already started)
-}
-
-void homeform::PauseFromDevice() {
-    qDebug() << QStringLiteral("Physical pause button pressed on device");
-    Start_inner(false);  // false = don't send command back to device
-}
-
-void homeform::StopFromDevice() {
-    qDebug() << QStringLiteral("Physical stop button pressed on device - stopping app");
-
-    // An idle/repeated status notification must not open an empty workout summary.
-    // Keep the same no-workout guards used by Stop(), before entering the QML UI flow.
-    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (stopped || !device)
-        return;
-
-    if (device->deviceType() == TREADMILL && device->currentSpeed().value() == 0.0 &&
-        QTime(0, 0, 0, 0).secsTo(device->elapsedTime()) == 0)
-        return;
-
-    // Home.qml::inner_stop() invokes the normal Stop() slot, then displays the
-    // workout summary (or the optional RPE/feel dialog). Calling Stop() alone
-    // saves the session but misses that UI flow. Physical Stop is definitive,
-    // so there is no need for an additional confirmation dialog.
-    QObject *home = engine && !engine->rootObjects().isEmpty()
-                        ? engine->rootObjects().constFirst()->findChild<QObject *>(QStringLiteral("home"))
-                        : nullptr;
-    if (home && QMetaObject::invokeMethod(home, "inner_stop", Qt::DirectConnection))
-        return;
-
-    qWarning() << QStringLiteral("Physical stop: Home.qml unavailable, saving workout without summary");
-    Stop();
-}
-
-void homeform::StartRequested() {
-    Start();
-    m_stopRequested = false;
-    m_startRequested = true;
-    emit stopRequestedChanged(m_stopRequested);
-    emit startRequestedChanged(m_startRequested);
-}
-
-void homeform::StopRequested() {
-    m_startRequested = false;
-    m_stopRequested = true;
-    emit startRequestedChanged(m_startRequested);
-    emit stopRequestedChanged(m_stopRequested);
-}
-
-void homeform::StopFromTrainProgram(bool paused) {
-    Stop();
-}
-
-void homeform::Stop() {
-    QSettings settings;
-
-    // a stop from the app, the console or a remote removes the black layer
-    emit blackScreenDismissRequested();
-
-    m_startRequested = false;
-    // like Start/Pause, Stop gives the load back to the external app or the bike
-    clearTargetPowerOverride();
-
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    if(h && !h->appleWatchAppInstalled())
-        h->stopWorkout();
-    // End iOS Live Activity when workout stops
-    ios_liveactivity::endLiveActivity();
-    iosBackgroundKeepAlive::stop();
-#endif
-#endif
-
-    qDebug() << QStringLiteral("Stop pressed - paused") << paused << QStringLiteral("stopped") << stopped;
-
-    watchActiveAt = QDateTime();
-    watchWorkoutStarted = false;
-    if (watchAwake && watchAutoSleep())
-        setWatchAwake(false);
-
-    const auto device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    auto treadmillDevice = device && device->deviceType() == TREADMILL
-        ? static_cast<treadmill *>(device) : nullptr;
-    if (stopped) {
-        if (treadmillDevice)
-            treadmillDevice->stopWhenIdle();
-        qDebug() << QStringLiteral("Stop pressed - already pressed, ignoring...");
-        return;
-    }
-
-    if (treadmillDevice) {
-        QTime zero(0, 0, 0, 0);
-        if (treadmillDevice->currentSpeed().value() == 0.0 &&
-            zero.secsTo(treadmillDevice->elapsedTime()) == 0) {
-            treadmillDevice->stopWhenIdle();
-            qDebug() << QStringLiteral("Stop pressed - nothing to do. Elapsed time is 0 and current speed is 0");
-            return;
-        }
-    }
-
-#ifdef Q_OS_IOS
-    // due to #857
-    if (!settings.value(QZSettings::peloton_companion_workout_ocr, QZSettings::default_companion_peloton_workout_ocr)
-             .toBool())
-        this->innerTemplateManager->reinit();
-#endif
-
-    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        //: Text-to-speech: spoken when the workout is stopped with the Stop button.
-        speak(tr("Stop pressed"));
-
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->stop(false);
-    }
-
-    // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
-    if (qobject_cast<fitshowrower *>(device) && !Session.isEmpty()) {
-        Session.last().distance = device->odometer();
-    }
-    paused = false;
-    stopped = true;
-
-    emit workoutEventStateChanged(bluetoothdevice::STOPPED);
-
-    // Save session as training program only if it's not a Peloton workout
-    if (!(pelotonHandler && !pelotonHandler->current_ride_id.isEmpty())) {
-        saveSessionAsTrainingProgram();
-    }
-
-    m_workoutRpe = -1;
-    m_workoutFeel = -1;
-    if (!settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool()) {
-        // Popup disabled: save (and upload) the FIT file right away, as before.
-        fit_save_clicked();
-    }
-    // else: QML shows the RPE/feel popup and calls finalizeFitSave() once the user answers,
-    // which writes the FIT file (with RPE/feel embedded) and triggers the uploads.
-
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->setPaused(paused | stopped);
-    }
-
-    if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-
-        emit stopIconChanged(stopIcon());
-        emit stopTextChanged(stopText());
-        emit stopColorChanged(stopColor());
-        emit startIconChanged(startIcon());
-        emit startTextChanged(startText());
-        emit startColorChanged(startColor());
-
-        // clearing the label on top because if it was running a training program, with stop the program will be terminated
-        m_info = workoutName();
-        m_infoFoundDevice.clear();
-        emit infoChanged(m_info);
-    }
-
-    if (trainProgram) {
-        trainProgram->clearRows();
-    }
-
-    if (!m_activeClipboardWorkoutFile.isEmpty() &&
-        settings.value(QZSettings::trainprogram_clipboard_workout_enabled,
-                       QZSettings::default_trainprogram_clipboard_workout_enabled).toBool()) {
-        setClipboardWorkoutDeletePromptRequested(true);
-    }
-}
-
-void homeform::Lap() {
-    qDebug() << QStringLiteral("lap pressed");
-    if (bluetoothManager) {
-        if (bluetoothManager->device()) {
-
-            bluetoothManager->device()->setLap();
-            lapTrigger = true;
-            if (trainProgram) {
-                trainProgram->advanceLapButtonStep();
-            }
-        }
-    }
-}
-
-bool homeform::labelHelp() { return m_labelHelp; }
-
-QString homeform::stopText() {
-
-    QSettings settings;
-    if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        return tr("Stop");
-    }
-    return QLatin1String("");
-}
-
-QString homeform::stopIcon() { return QStringLiteral("icons/icons/stop.png"); }
-
-QString homeform::startText() {
-
-    QSettings settings;
-    if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
-            return tr("Start");
-        } else {
-            return tr("Pause");
-        }
-    }
-    return QLatin1String("");
-}
-
-QString homeform::startIcon() {
-
-    QSettings settings;
-    if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
-            return QStringLiteral("icons/icons/start.png");
-        } else {
-            return QStringLiteral("icons/icons/pause.png");
-        }
-    }
-    return QLatin1String("");
-}
-
-void homeform::updateGearsValue() {
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    const QString previousGearValue = this->gears->value();
-#endif
-    QSettings settings;
-    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
-    double gear = ((bike *)bluetoothManager->device())->gears();
-    double maxGearDefault = ((bike *)bluetoothManager->device())->defaultMaxGears();
-    double maxGear = ((bike *)bluetoothManager->device())->maxGears();
-    if(zwift_gear_ui_aligned && bluetoothManager && bluetoothManager->device() && ((bike *)bluetoothManager->device())->VirtualBike())
-        gear = ((bike *)bluetoothManager->device())->VirtualBike()->currentGear();
-    if (gears_custom_table_enabled) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
-    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
-    } else {
-        this->gears->setValue(QString::number(gear, 'f', 1));
-        this->gears->setSecondLine(QStringLiteral(""));
-    }
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
-    // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
-    if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
-        updateFloatingMetrics();
-#endif
-}
-
-QString homeform::signal() {
-    if (!bluetoothManager) {
-        return QStringLiteral("icons/icons/signal-1.png");
-    }
-
-    if (!bluetoothManager->device()) {
-        return QStringLiteral("icons/icons/signal-1.png");
-    }
-
-    int16_t rssi = bluetoothManager->device()->bluetoothDevice.rssi();
-    if (rssi > -40) {
-        return QStringLiteral("icons/icons/signal-3.png");
-    } else if (rssi > -60) {
-        return QStringLiteral("icons/icons/signal-2.png");
-    }
-
-    return QStringLiteral("icons/icons/signal-1.png");
-}
-
-// A Wahoo trainer gets its wheel circumference written at connection: at the first connection the
-// driver holds its init until the user says whether QZ may do it. bluetooth.cpp marks as answered those
-// whose last device already was that trainer (they connected it before the question existed). The flag
-// lives only in QSettings, not in a QML Settings: writing a property of a Qt.labs.settings copy saves
-// all the properties of that copy, which would bring back the values it read at startup
-bool homeform::wahooWheelQuestionPending() {
-    QSettings settings;
-    if (settings.value(QZSettings::wahoo_wheel_question_answered, QZSettings::default_wahoo_wheel_question_answered)
-            .toBool())
-        return false;
-    if (!m_wahooWheelQuestionShown) {
-        m_wahooWheelQuestionShown = true;
-        emit wahooWheelQuestionRequested();
-    }
-    return true;
-}
-
-void homeform::wahooWheelAnswer(bool writeWheelCircumference) {
-    QSettings settings;
-    if (!writeWheelCircumference)
-        settings.setValue(QZSettings::wahoo_without_wheel_diameter, true);
-    settings.setValue(QZSettings::wahoo_wheel_question_answered, true);
-    qDebug() << QStringLiteral("Wahoo wheel circumference question answered, write:") << writeWheelCircumference;
-    emit wahooWheelAnswered(settings.value(QZSettings::wahoo_without_wheel_diameter,
-                                           QZSettings::default_wahoo_without_wheel_diameter)
-                                .toBool());
-}
-
-void homeform::handleRestoreDefaultWheelDiameter() {
-    if (bluetoothManager && bluetoothManager->device() &&
-        bluetoothManager->device()->deviceType() == BIKE) {
-
-        // Controlla se il dispositivo Ã¨ un wahookickrsnapbike
-        wahookickrsnapbike* kickrBike = dynamic_cast<wahookickrsnapbike*>(bluetoothManager->device());
-        if (kickrBike) {
-            kickrBike->restoreDefaultWheelDiameter();
-        }
-    }
-}
-
-// Heart rate from the QZ app for Wear OS: used when no heart rate sensor is chosen (Disabled) and not ANT+. Called
-// when the machine connects and when Disabled is chosen in the settings, so that no restart is needed.
-// beltName: the sensor chosen, given by the caller (the QML Settings stores a new choice only a moment later).
-void homeform::startWearHeart(const QString &beltName) {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    if (wearHeartUsed || beltName.compare(QZSettings::default_heart_rate_belt_name) ||
-        settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
-        return;
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
-                                              "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
-    wearHeartUsed = true;
-    if (watchAutoSleep())
-        setWatchAwake(false); // the watch sleeps until a workout starts
-#else
-    Q_UNUSED(beltName);
-#endif
-}
-
-// QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
-// moving) until Stop, or 5 minutes after it stopped moving. Wakes repeat every minute because
-// the watch falls asleep by itself 3 minutes after the last one (so a dead phone can't leave
-// it running). A watch app that doesn't know these messages ignores them.
-// start: the first Start or movement of a workout, not a resume after a pause or HR sleep.
-// Only a new workout (or one after a break of 30 minutes or more) overrides a manual STOP on the watch.
-void homeform::setWatchAwake(bool awake, bool start) {
-#ifdef Q_OS_ANDROID
-    if (!wearHeartUsed)
-        return;
-    start = awake && start;
-    if (start)
-        watchWorkoutStarted = true;
-    watchAwake = awake;
-    if (awake)
-        watchLastWake = QDateTime::currentDateTime();
-    qDebug() << "watch heart rate" << (awake ? (start ? "start" : "wake") : "sleep");
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "setWatchAwake",
-                                              "(Landroid/content/Context;ZZ)V",
-                                              QtAndroid::androidContext().object(), (jboolean)awake,
-                                              (jboolean)start);
-#else
-    Q_UNUSED(awake);
-    Q_UNUSED(start);
-#endif
-}
-
-// Off: the watch stays awake whenever QZ runs on the phone (workouts without speed or cadence)
-bool homeform::watchAutoSleep() const {
-    return QSettings().value(QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep).toBool();
-}
-
-// A break of 30 minutes or more counts as a new workout even without Stop, so a STOP pressed on
-// the watch earlier doesn't keep it off when walking again later with QZ still open.
-bool homeform::watchLongBreak(const QDateTime &now) const {
-    return watchActiveAt.isValid() && watchActiveAt.secsTo(now) >= 30 * 60;
-}
-
-void homeform::watchHeartTick() {
-    if (!wearHeartUsed)
-        return;
-    const QDateTime now = QDateTime::currentDateTime();
-    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
-    // movement keeps it awake only during a workout: speed or cadence left over after Stop (or
-    // while paused) does not wake the watch again
-    const bool moving = dev && !stopped && !paused &&
-                        (dev->currentSpeed().value() > 0 || dev->currentCadence().value() > 0);
-    if (moving && watchLongBreak(now))
-        watchWorkoutStarted = false;
-    if (moving)
-        watchActiveAt = now;
-    const bool newWorkout = moving && !watchWorkoutStarted;
-    const bool wanted = !watchAutoSleep() || (watchActiveAt.isValid() && watchActiveAt.secsTo(now) < 5 * 60);
-    if (wanted && (newWorkout || !watchAwake || !watchLastWake.isValid() || watchLastWake.secsTo(now) >= 60))
-        setWatchAwake(true, newWorkout);
-    else if (!wanted && watchAwake)
-        setWatchAwake(false);
-}
-
-// The devices return a 0:00 pace when the speed is 0 (no movement yet, standing still) and an invalid time for
-// a negative speed or a pace of an hour or more: all mean "no pace", shown as a dash
-static QString paceOrDash(const QTime &pace) {
-    if (!pace.isValid() || pace == QTime(0, 0))
-        return QString(QChar(0x2013));
-    return pace.toString(QStringLiteral("m:ss"));
-}
-
-void homeform::update() {
-
-    QSettings settings;
-    watchHeartTick();
-    double currentHRZone = 1;
-    double ftpZone = 1;
-
-    // Timer jitter detection (same logic as trainprogram::scheduler)
-    QDateTime now = QDateTime::currentDateTime();
-    qint64 msecsElapsed = lastUpdateCall.msecsTo(now);
-    
-    // Reset jitter if it's getting too large
-    if (qAbs(currentUpdateJitter) > 5000) {
-        currentUpdateJitter = 0;
-    }
-    
-    currentUpdateJitter += msecsElapsed - 1000;
-    lastUpdateCall = now;
-
-    qDebug() << "homeform::update fired!" << "elapsed:" << msecsElapsed << "jitter:" << currentUpdateJitter;
-
-    if (settings.status() != QSettings::NoError) {
-        qDebug() << "!!!!QSETTINGS ERROR!" << settings.status();
-    }
-
-    updateAndroidNotification(settings);
-
-    if ((paused || stopped) &&
-        settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-
-        emit stopIconChanged(stopIcon());
-        emit stopTextChanged(stopText());
-        emit startIconChanged(startIcon());
-        emit startTextChanged(startText());
-        emit startColorChanged(startColor());
-        emit stopColorChanged(stopColor());
-    }
-
-    // nothing to offer any more: the heart rate came from elsewhere (a watch app, the machine), or meanwhile a sensor
-    // was chosen (Connect on the bar would replace that choice) or, for a bar of the background search, the search
-    // turned off in Heart Rate Options; a bar the user asked for with a tap stays with it off
-    if (!m_heartRateSensorSuggestions.isEmpty()) {
-        QString withdrawn;
-        if (bluetoothManager->device() && bluetoothManager->device()->currentHeart().value() > 0)
-            withdrawn = QStringLiteral("the heart rate comes");
-        else if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
-                      .toString()
-                      .startsWith(QStringLiteral("Disabled")))
-            withdrawn = QStringLiteral("a sensor is chosen");
-        else if (!m_heartRateSensorOfferOnTap &&
-                 !settings.value(QZSettings::heart_rate_belt_suggest, QZSettings::default_heart_rate_belt_suggest)
-                      .toBool())
-            withdrawn = QStringLiteral("the background search is turned off");
-        if (!withdrawn.isEmpty()) {
-            qDebug() << "heart rate sensor offer: withdrawn," << withdrawn;
-            m_heartRateSensorSuggestions.clear();
-            m_heartRateSensorOfferOnTap = false;
-            emit heartRateSensorSuggestionsChanged();
-        }
-    }
-
-    if (bluetoothManager->device()) {
-
-        double inclination = 0;
-        double resistance = 0;
-        double watts = 0;
-        double pace = 0;
-        double peloton_resistance = 0;
-        uint8_t cadence = 0;
-        uint32_t totalStrokes = 0;
-        double avgStrokesRate = 0;
-        double maxStrokesRate = 0;
-        double avgStrokesLength = 0;
-        double strideLength = 0;
-        double groundContact = 0;
-        double verticalOscillation = 0;
-        double stepCount = 0;
-
-        bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-        bool weight_kg_unit = settings.value(QZSettings::weight_kg_unit, QZSettings::default_weight_kg_unit).toBool();
-        double ftpSetting = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-        const bool tileWattColorEnabled =
-            settings.value(QZSettings::tile_watt_color_enabled, QZSettings::default_tile_watt_color_enabled).toBool();
-        const bool tilePaceColorEnabled =
-            settings.value(QZSettings::tile_pace_color_enabled, QZSettings::default_tile_pace_color_enabled).toBool();
-        const auto setWattValueFontColor = [this, tileWattColorEnabled](const QString &color) {
-            this->watt->setValueFontColor(tileWattColorEnabled ? color : QStringLiteral("white"));
-        };
-        const auto setPaceValueFontColor = [this, tilePaceColorEnabled](const QString &color) {
-            this->pace->setValueFontColor(tilePaceColorEnabled ? color : QStringLiteral("white"));
-        };
-        if (!tileWattColorEnabled) {
-            setWattValueFontColor(QStringLiteral("white"));
-        }
-        if (!tilePaceColorEnabled) {
-            setPaceValueFontColor(QStringLiteral("white"));
-        }
-        double unit_conversion = 1.0;
-        double meter_feet_conversion = 1.0;
-        double cm_inches_conversion = 1.0;        
-        uint8_t treadmill_pid_heart_zone =
-            settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                .toString()
-                .toUInt();
-        QString treadmill_pid_heart_zone_string =
-            settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                .toString();
-        if (!treadmill_pid_heart_zone_string.compare(QStringLiteral("Disabled")))
-            treadmill_pid_heart_zone = 0;
-        if (trainProgram && trainProgram->currentRow().zoneHR >= 0)
-            treadmill_pid_heart_zone = trainProgram->currentRow().zoneHR;
-
-        if (miles) {
-            unit_conversion = 0.621371;
-            meter_feet_conversion = 3.28084;
-            cm_inches_conversion = 0.393701;
-        }
-
-        // Get the time spent in each zone
-        uint32_t seconds_zone1 = bluetoothManager->device()->secondsForHeartZone(0);
-        uint32_t seconds_zone2 = bluetoothManager->device()->secondsForHeartZone(1);
-        uint32_t seconds_zone3 = bluetoothManager->device()->secondsForHeartZone(2);
-        uint32_t seconds_zone4 = bluetoothManager->device()->secondsForHeartZone(3);
-        uint32_t seconds_zone5 = bluetoothManager->device()->secondsForHeartZone(4);
-
-        // Check if individual mode is enabled
-        bool individual_mode = settings.value(QZSettings::tile_hr_time_in_zone_individual_mode, QZSettings::default_tile_hr_time_in_zone_individual_mode).toBool();
-
-        uint32_t display_zone1, display_zone2, display_zone3, display_zone4, display_zone5;
-        
-        if (individual_mode) {
-            // Individual mode: show only time in specific zone
-            display_zone1 = seconds_zone1;
-            display_zone2 = seconds_zone2;
-            display_zone3 = seconds_zone3;
-            display_zone4 = seconds_zone4;
-            display_zone5 = seconds_zone5;
-        } else {
-            // Progressive mode: show cumulative time (time in this zone or higher)
-            display_zone1 = seconds_zone1 + seconds_zone2 + seconds_zone3 + seconds_zone4 + seconds_zone5;
-            display_zone2 = seconds_zone2 + seconds_zone3 + seconds_zone4 + seconds_zone5;
-            display_zone3 = seconds_zone3 + seconds_zone4 + seconds_zone5;
-            display_zone4 = seconds_zone4 + seconds_zone5;
-            display_zone5 = seconds_zone5;
-        }
-
-        // Update labels based on mode
-        setHrZoneTileNames(individual_mode);
-
-        // Update the UI for each tile
-        tile_hr_time_in_zone_1->setValue(QTime(0, 0, 0).addSecs(display_zone1).toString("h:mm:ss"));
-        tile_hr_time_in_zone_2->setValue(QTime(0, 0, 0).addSecs(display_zone2).toString("h:mm:ss"));
-        tile_hr_time_in_zone_3->setValue(QTime(0, 0, 0).addSecs(display_zone3).toString("h:mm:ss"));
-        tile_hr_time_in_zone_4->setValue(QTime(0, 0, 0).addSecs(display_zone4).toString("h:mm:ss"));
-        tile_hr_time_in_zone_5->setValue(QTime(0, 0, 0).addSecs(display_zone5).toString("h:mm:ss"));
-
-               // Set colors based on the zone
-        tile_hr_time_in_zone_1->setValueFontColor(QStringLiteral("lightsteelblue"));
-        tile_hr_time_in_zone_2->setValueFontColor(QStringLiteral("green"));
-        tile_hr_time_in_zone_3->setValueFontColor(QStringLiteral("yellow"));
-        tile_hr_time_in_zone_4->setValueFontColor(QStringLiteral("orange"));
-        tile_hr_time_in_zone_5->setValueFontColor(QStringLiteral("red"));
-
-        // Get the time spent in each heat zone
-        uint32_t heat_seconds_zone1 = bluetoothManager->device()->secondsForHeatZone(0);
-        uint32_t heat_seconds_zone2 = bluetoothManager->device()->secondsForHeatZone(1);
-        uint32_t heat_seconds_zone3 = bluetoothManager->device()->secondsForHeatZone(2);
-        uint32_t heat_seconds_zone4 = bluetoothManager->device()->secondsForHeatZone(3);
-
-        // Calculate cumulative times (time in this heat zone or higher)
-        //uint32_t heat_seconds_zone1_plus = heat_seconds_zone1 + heat_seconds_zone2 + heat_seconds_zone3 + heat_seconds_zone4;
-        //uint32_t heat_seconds_zone2_plus = heat_seconds_zone2 + heat_seconds_zone3 + heat_seconds_zone4;
-        //uint32_t heat_seconds_zone3_plus = heat_seconds_zone3 + heat_seconds_zone4;
-        //uint32_t heat_seconds_zone4_plus = heat_seconds_zone4; // Zone 4 is already just zone 4
-
-        // Update the UI for each heat tile
-        tile_heat_time_in_zone_1->setValue(QTime(0, 0, 0).addSecs(heat_seconds_zone1).toString("h:mm:ss"));
-        tile_heat_time_in_zone_2->setValue(QTime(0, 0, 0).addSecs(heat_seconds_zone2).toString("h:mm:ss"));
-        tile_heat_time_in_zone_3->setValue(QTime(0, 0, 0).addSecs(heat_seconds_zone3).toString("h:mm:ss"));
-        tile_heat_time_in_zone_4->setValue(QTime(0, 0, 0).addSecs(heat_seconds_zone4).toString("h:mm:ss"));
-
-        // Set colors based on the heat zone
-        tile_heat_time_in_zone_1->setValueFontColor(QStringLiteral("lightblue"));
-        tile_heat_time_in_zone_2->setValueFontColor(QStringLiteral("yellow"));
-        tile_heat_time_in_zone_3->setValueFontColor(QStringLiteral("orange"));
-        tile_heat_time_in_zone_4->setValueFontColor(QStringLiteral("red"));
-
-        emit signalChanged(signal());
-        emit currentSpeedChanged(bluetoothManager->device()->currentSpeed().value());
-        speed->setValue(QString::number(bluetoothManager->device()->currentSpeed().value() * unit_conversion, 'f', 1));
-        speed->setSecondLine(
-            QObject::tr("AVG: ") +
-            QString::number((bluetoothManager->device())->currentSpeed().average() * unit_conversion, 'f', 1) +
-            QObject::tr(" MAX: ") +
-            QString::number((bluetoothManager->device())->currentSpeed().max() * unit_conversion, 'f', 1));
-        // Heart rate display - show as percentage if enabled
-        if (settings.value(QZSettings::tile_heart_show_as_percent, QZSettings::default_tile_heart_show_as_percent).toBool()) {
-            double currentHR = bluetoothManager->device()->currentHeart().value();
-            double maxHR = heartRateMax();
-            double hrPercent = (currentHR / maxHR) * 100.0;
-            heart->setValue(QString::number(hrPercent, 'f', 0) + "%");
-        } else {
-            heart->setValue(QString::number(bluetoothManager->device()->currentHeart().value(), 'f', 0));
-        }
-        hrv->setValue(QString::number(bluetoothManager->device()->currentHRV().value(), 'f', 2));
-        hrv->setSecondLine(QObject::tr("AVG: ") +
-                          QString::number(bluetoothManager->device()->currentHRV().average(), 'f', 2));
-      
-
-        bool activeOnly = settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
-        calories->setValue(QString::number(bluetoothManager->device()->calories().value(), 'f', 0));
-        double caloriesPerMinute =
-            (activeOnly ? bluetoothManager->device()->activeCalories().rate1s()
-                        : bluetoothManager->device()->calories().rate1s()) *
-            60.0;
-        if (caloriesPerMinute < 0)
-            caloriesPerMinute = 0;
-        calories->setSecondLine(QString::number(caloriesPerMinute, 'f', 1) + tr(" /min"));
-        if (!settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable).toBool())
-            fan->setValue(QString::number(bluetoothManager->device()->fanSpeed()));
-        else
-            fan->setValue(QString::number(qRound(((double)bluetoothManager->device()->fanSpeed()) / 10.0) * 10.0));
-        jouls->setValue(QString::number(bluetoothManager->device()->jouls().value() / 1000.0, 'f', 1));
-        jouls->setSecondLine(QString::number(bluetoothManager->device()->jouls().rate1s() / 1000.0 * 60.0, 'f', 1) +
-                             tr(" /min"));
-        elapsed->setValue(bluetoothManager->device()->elapsedTime().toString(QStringLiteral("h:mm:ss")));
-        moving_time->setValue(bluetoothManager->device()->movingTime().toString(QStringLiteral("h:mm:ss")));
-
-        // degree sign as QChar, so the source stays ASCII; the unit comes from the CORE sensor
-        const QString coreTemperatureUnit = QString(QChar(0x00B0)) + (bluetoothManager->device()->CoreTemperatureCelsius ? QStringLiteral("C") : QStringLiteral("F"));
-        coreTemperature->setValue(QString::number(bluetoothManager->device()->CoreBodyTemperature.value(), 'f', 1) + coreTemperatureUnit);
-        coreTemperature->setSecondLine(QString::number(bluetoothManager->device()->SkinTemperature.value(), 'f', 1) + coreTemperatureUnit + " HSI:" + QString::number(bluetoothManager->device()->HeatStrainIndex.value(), 'f', 1));
-        
-        // Update heat zone based on Heat Strain Index
-        bluetoothManager->device()->setHeatZone(bluetoothManager->device()->HeatStrainIndex.value());
-
-        if (trainProgram) {
-            // sync the video with the zwo workout file
-            if (videoVisible() == true && !bluetoothManager->device()->currentCordinate().isValid()) {
-                QObject *rootObject = engine->rootObjects().constFirst();
-                auto *videoPlaybackHalf = rootObject->findChild<QObject *>(QStringLiteral("videoplaybackhalf"));
-                auto videoPlaybackHalfPlayer =
-                    qvariant_cast<QMediaPlayer *>(videoPlaybackHalf->property("mediaObject"));
-                double videoTimeStampSeconds = (double)videoPlaybackHalfPlayer->position() / 1000.0;
-                QTime videoCurrent = QTime(0, 0, videoTimeStampSeconds);
-                int delta = trainProgram->totalElapsedTime().secsTo(videoCurrent);
-                if (qAbs(delta) > 1) {
-                    videoPlaybackHalfPlayer->setPosition(QTime(0, 0, 0).secsTo(trainProgram->totalElapsedTime()) *
-                                                         1000.0);
-                }
-            }
-
-            // Without a loaded workout (free ride, an app driving the bike) these tiles show a dash
-            // instead of placeholders like 0:00:00 (0/0) or -1.0
-            const QString noValue = QString(QChar(0x2013));
-            const bool noProgramRows = trainProgram->rows.isEmpty();
-
-            peloton_offset->setValue(QString::number(trainProgram->offsetElapsedTime()) + tr(" sec."));
-            if (noProgramRows) {
-                peloton_remaining->setValue(noValue);
-            } else {
-                peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
-            }
-            peloton_remaining->setSecondLine(QString::number(trainProgram->offsetElapsedTime()) +
-                                             tr(" sec."));
-            if (noProgramRows) {
-                remaningTimeTrainingProgramCurrentRow->setValue(noValue);
-                remaningTimeTrainingProgramCurrentRow->setSecondLine(QString());
-            } else {
-                remaningTimeTrainingProgramCurrentRow->setValue(
-                    trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
-                remaningTimeTrainingProgramCurrentRow->setSecondLine(
-                    trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
-                    QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
-                    QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
-                    QStringLiteral(")"));
-            }
-            // a row without a METS target keeps the default -1
-            const double targetMetsValue = trainProgram->currentTargetMets();
-            if (targetMetsValue > 0) {
-                targetMets->setValue(QString::number(targetMetsValue, 'f', 1));
-            } else {
-                targetMets->setValue(noValue);
-            }
-            trainrow next = trainProgram->getRowFromCurrent(1);
-            trainrow next_1 = trainProgram->getRowFromCurrent(2);
-            if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
-                next.distance != -1 || next.waitForLap || next.HRabove > 0 || next.HRbelow > 0) {
-                QString duration = next.duration.toString(QStringLiteral("mm:ss"));
-                if(next.distance != -1) {
-                    duration = QString::number(next.distance, 'f' , 1);
-                } else if (next.waitForLap) {
-                    duration = QStringLiteral("Lap");
-                } else if (next.HRabove > 0) {
-                    duration = QStringLiteral(">") + QString::number(next.HRabove) + QStringLiteral(" bpm");
-                } else if (next.HRbelow > 0) {
-                    duration = QStringLiteral("<") + QString::number(next.HRbelow) + QStringLiteral(" bpm");
-                }
-                if (next.requested_peloton_resistance != -1) {
-                    nextRows->setValue(QStringLiteral("PR") + QString::number(next.requested_peloton_resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.resistance != -1) {
-                    nextRows->setValue(QStringLiteral("R") + QString::number(next.resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.zoneHR != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.zoneHR));
-                    nextRows->setSecondLine(duration);
-                } else if (next.HRmin != -1 && next.HRmax != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.HRmin) + QStringLiteral("-") +
-                                       QString::number(next.HRmax));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1 && next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1) + QStringLiteral("I") +
-                                       QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("I") + QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.power != -1) {
-                    double ftpPerc = (next.power / ftpSetting) * 100.0;
-                    uint8_t ftpZone = 1;
-                    if (ftpPerc < 56) {
-                        ftpZone = 1;
-                    } else if (ftpPerc < 76) {
-                        ftpZone = 2;
-                    } else if (ftpPerc < 91) {
-                        ftpZone = 3;
-                    } else if (ftpPerc < 106) {
-                        ftpZone = 4;
-                    } else if (ftpPerc < 121) {
-                        ftpZone = 5;
-                    } else if (ftpPerc < 151) {
-                        ftpZone = 6;
-                    } else {
-                        ftpZone = 7;
-                    }
-                    nextRows->setValue(QStringLiteral("Z") + QString::number(ftpZone) + QStringLiteral(" ") +
-                                       duration);
-                    if (next_1.duration.second() != 0 || next_1.duration.minute() != 0 || next_1.duration.hour() != 0 || next_1.distance != -1) {
-                        QString duration_1 = next_1.duration.toString(QStringLiteral("mm:ss"));
-                        if(next_1.distance != -1) {
-                            duration_1 = QString::number(next_1.distance, 'f' , 1);
-                        }
-                        if (next_1.requested_peloton_resistance != -1)
-                            nextRows->setSecondLine(
-                                QStringLiteral("PR") + QString::number(next_1.requested_peloton_resistance) +
-                                QStringLiteral(" ") + duration_1);
-                        else if (next_1.resistance != -1)
-                            nextRows->setSecondLine(QStringLiteral("R") + QString::number(next_1.resistance) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        else if (next_1.power != -1) {
-                            double ftpPerc = (next_1.power / ftpSetting) * 100.0;
-                            uint8_t ftpZone = 1;
-                            if (ftpPerc < 56) {
-                                ftpZone = 1;
-                            } else if (ftpPerc < 76) {
-                                ftpZone = 2;
-                            } else if (ftpPerc < 91) {
-                                ftpZone = 3;
-                            } else if (ftpPerc < 106) {
-                                ftpZone = 4;
-                            } else if (ftpPerc < 121) {
-                                ftpZone = 5;
-                            } else if (ftpPerc < 151) {
-                                ftpZone = 6;
-                            } else {
-                                ftpZone = 7;
-                            }
-                            nextRows->setSecondLine(QStringLiteral("Z") + QString::number(ftpZone) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        }
-                    } else {
-                        nextRows->setSecondLine(noValue);
-                    }
-                }
-            } else {
-                nextRows->setValue(noValue);
-                nextRows->setSecondLine(QString());
-            }
-        }
-        mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
-        mets->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
-        lapElapsed->setValue(bluetoothManager->device()->lapElapsedTime().toString(QStringLiteral("h:mm:ss")));
-        // the same unit strings as the tile names in homeform::setTileNames()
-        lapElapsed->setSecondLine(QString::number(bluetoothManager->device()->lapOdometer() * unit_conversion, 'f', 2) +
-                                  QLatin1Char(' ') + (miles ? tr("mi") : tr("km")));
-        avgWatt->setValue(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0));
-        avgWattLap->setValue(QString::number(bluetoothManager->device()->wattsMetric().lapAverage(), 'f', 0));
-        wattKg->setValue(QString::number(bluetoothManager->device()->wattKg().value(), 'f', 1));
-        wattKg->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
-        QLocale locale = QLocale::system();
-
-        // Format the time based on the locale
-        QString timeFormat = locale.timeFormat(QLocale::ShortFormat);
-        bool usesAMPMFormat = timeFormat.toUpper().contains("A");
-        QDateTime currentTime = QDateTime::currentDateTime();
-
-        QString formattedTime;
-        if (usesAMPMFormat) {
-            // The locale uses 12-hour format with AM/PM
-            formattedTime = currentTime.toString("h:mm:ss AP");
-        } else {
-            // The locale uses 24-hour format
-            formattedTime = currentTime.toString("H:mm:ss");
-        }
-        datetime->setValue(formattedTime);
-        watts = bluetoothManager->device()->wattsMetricforUI();
-        watt->setValue(QString::number(watts, 'f', 0));
-        weightLoss->setValue(QString::number((miles && !weight_kg_unit) ? bluetoothManager->device()->weightLoss() * 35.274
-                                                   : bluetoothManager->device()->weightLoss(),
-                                             'f', 2));
-
-        cadence = bluetoothManager->device()->currentCadence().value();
-        this->cadence->setValue(QString::number(cadence));
-        this->cadence->setSecondLine(
-            QObject::tr("AVG: ") +
-            QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0) +
-            QObject::tr(" MAX: ") +
-            QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0));
-
-
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        if (settings.value(QZSettings::volume_change_gears, QZSettings::default_volume_change_gears).toBool()) {
-            lockscreen h;
-            static double volumeLast = -1;
-            double currentVolume = h.getVolume() * 10.0;
-            qDebug() << "volume" << volumeLast << currentVolume;
-            QSettings settings;
-            bool gears_volume_debouncing = settings.value(QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing).toBool();
-            if (volumeLast == -1)
-                qDebug() << "volume init";
-            else if (volumeLast > currentVolume) {
-                double diff = volumeLast - currentVolume;
-                for (int i = 0; i < diff; i++) {
-                    Minus(QStringLiteral("gears"));
-                    if(gears_volume_debouncing) {
-                        i = diff;
-                        break;
-                    }
-                }
-            } else if (volumeLast < currentVolume) {
-                double diff = currentVolume - volumeLast;
-                for (int i = 0; i < diff; i++) {
-                    Plus(QStringLiteral("gears"));
-                    if(gears_volume_debouncing) {
-                        i = diff;
-                        break;
-                    }
-                }
-            }
-            volumeLast = currentVolume;
-        }
-#endif
-#endif
-
-        if (bluetoothManager->device()->deviceType() == TREADMILL) {
-            double _rss = ((treadmill *)bluetoothManager->device())->runningStressScore();
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
-            if (bluetoothManager->device()->currentSpeed().value()) {
-                pace = 10000 / (((treadmill *)bluetoothManager->device())->currentPace().second() +
-                                (((treadmill *)bluetoothManager->device())->currentPace().minute() * 60));
-                if (pace < 0) {
-                    pace = 0;
-                }
-            } else {
-
-                pace = 0;
-            }
-            strideLength = ((treadmill *)bluetoothManager->device())->currentStrideLength().value();
-            groundContact = ((treadmill *)bluetoothManager->device())->currentGroundContact().value();
-            verticalOscillation = ((treadmill *)bluetoothManager->device())->currentVerticalOscillation().value();
-            stepCount = ((treadmill *)bluetoothManager->device())->currentStepCount().value();
-            inclination = ((treadmill *)bluetoothManager->device())->currentInclination().value();
-            if (((treadmill *)bluetoothManager->device())->currentSpeed().value() > 2)
-                this->pace->setValue(
-                    ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
-            else
-                this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
-            this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
-            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
-                                          paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
-            const double adjustedSpeed =
-                ((treadmill *)bluetoothManager->device())->gradeAdjustedSpeed(
-                    ((treadmill *)bluetoothManager->device())->currentSpeed().value(), inclination);
-            if (((treadmill *)bluetoothManager->device())->currentSpeed().value() > 2 && adjustedSpeed > 0) {
-                this->grade_adjusted_pace->setValue(
-                    ((treadmill *)bluetoothManager->device())->speedToPace(adjustedSpeed).toString(QStringLiteral("m:ss")));
-            } else {
-                this->grade_adjusted_pace->setValue(QString(QChar(0x2013)));
-            }
-            this->grade_adjusted_pace->setSecondLine(tr("Incl: ") +
-                                                     QString::number(inclination, 'f', 1) + QStringLiteral("%"));
-            this->target_power->setValue(
-                QString::number(((treadmill *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
-            if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
-                this->target_power->setSecondLine(
-                    tr("%1%2W")
-                        .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
-                                                                              : QStringLiteral(""))
-                        .arg(trainProgram->powerOffsetForTrainingProgram()));
-            } else {
-                this->target_power->setSecondLine(QStringLiteral(""));
-            }
-            this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
-
-            this->stepCount->setValue(QString::number(
-                ((treadmill *)bluetoothManager->device())->currentStepCount().value(), 'f', 0));
-            this->rss->setValue(QString::number(_rss, 'f', 0));
-
-            this->instantaneousStrideLengthCM->setValue(QString::number(strideLength, 'f', 0));
-            this->instantaneousStrideLengthCM->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentStrideLength().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentStrideLength().max(), 'f', 0));
-
-            this->groundContactMS->setValue(QString::number(groundContact, 'f', 0));
-            this->groundContactMS->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentGroundContact().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentGroundContact().max(), 'f', 0));
-
-            this->verticalOscillationMM->setValue(QString::number(verticalOscillation, 'f', 0));
-            this->verticalOscillationMM->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentVerticalOscillation().average(), 'f',
-                                0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentVerticalOscillation().max(), 'f', 0));
-
-            // if there is no training program, the color is based on presets
-            if (!trainProgram || trainProgram->currentRow().speed == -1 || trainProgram->currentRow().upper_speed == -1) {
-                if (bluetoothManager->device()->currentSpeed().value() < 9) {
-                    speed->setValueFontColor(QStringLiteral("white"));
-                    setPaceValueFontColor(QStringLiteral("white"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 10) {
-                    speed->setValueFontColor(QStringLiteral("limegreen"));
-                    setPaceValueFontColor(QStringLiteral("limegreen"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 11) {
-                    speed->setValueFontColor(QStringLiteral("gold"));
-                    setPaceValueFontColor(QStringLiteral("gold"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 12) {
-                    speed->setValueFontColor(QStringLiteral("orange"));
-                    setPaceValueFontColor(QStringLiteral("orange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 13) {
-                    speed->setValueFontColor(QStringLiteral("darkorange"));
-                    setPaceValueFontColor(QStringLiteral("darkorange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 14) {
-                    speed->setValueFontColor(QStringLiteral("orangered"));
-                    setPaceValueFontColor(QStringLiteral("orangered"));
-                } else {
-                    speed->setValueFontColor(QStringLiteral("red"));
-                    setPaceValueFontColor(QStringLiteral("red"));
-                }
-            } else {
-                // Round speeds to 1 decimal place before comparison to avoid overly strict matching
-                double currentSpeed = round(bluetoothManager->device()->currentSpeed().value() * 10.0) / 10.0;
-                double upperSpeed = round(trainProgram->currentRow().upper_speed * 10.0) / 10.0;
-                double lowerSpeed = round(trainProgram->currentRow().lower_speed * 10.0) / 10.0;
-
-                // Check if speed is in target zone (green)
-                if (currentSpeed <= upperSpeed && currentSpeed >= lowerSpeed) {
-                    this->target_zone->setValueFontColor(QStringLiteral("limegreen"));
-                    setPaceValueFontColor(QStringLiteral("limegreen"));
-                }
-                // Check if speed is close to target zone (orange)
-                else if (currentSpeed <= (upperSpeed + 0.2) && currentSpeed >= (lowerSpeed - 0.2)) {
-                    this->target_zone->setValueFontColor(QStringLiteral("orange"));
-                    setPaceValueFontColor(QStringLiteral("orange"));
-                }
-                // Speed is out of range (red)
-                else {
-                    this->target_zone->setValueFontColor(QStringLiteral("red"));
-                    setPaceValueFontColor(QStringLiteral("red"));
-                }
-            }
-
-            // Use different zone names for walking vs running workouts
-            bool isWalkingWorkout = pelotonHandler && pelotonHandler->isWalkingWorkout();
-
-            switch (trainProgram->currentRow().pace_intensity) {
-            case 0:
-                //: Short tile value: Peloton running/walking pace target zone "Recovery" (not "record"); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                this->target_zone->setValue(tr("Rec."));
-                break;
-            case 1:
-                //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                this->target_zone->setValue(tr("Easy"));
-                break;
-            case 2:
-                if (isWalkingWorkout) {
-                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                    this->target_zone->setValue(tr("Brisk"));
-                } else {
-                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                    this->target_zone->setValue(tr("Moder."));
-                }
-                break;
-            case 3:
-                if (isWalkingWorkout) {
-                    this->target_zone->setValue(tr("Power"));
-                } else {
-                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                    this->target_zone->setValue(tr("Chall."));
-                }
-                break;
-            case 4:
-                if (isWalkingWorkout) {
-                    this->target_zone->setValue(tr("Max"));
-                } else {
-                    this->target_zone->setValue(tr("Hard"));
-                }
-                break;
-            case 5:
-                //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
-                this->target_zone->setValue(tr("V.Hard"));
-                break;
-            case 6:
-                this->target_zone->setValue(tr("Max"));
-                break;
-            default:
-                // no pace zone in this row (or no workout loaded): a dash, like the other workout tiles
-                this->target_zone->setValue(QString(QChar(0x2013)));
-                break;
-            }
-
-            if (trainProgram) {
-                // in order to see the target pace of a peloton workout even if the speed force for treadmill is disabled
-                // a row without a speed target keeps the default -1: a dash instead of an empty value and " - "
-                const trainrow paceRow = trainProgram->currentRow();
-                if (paceRow.speed > 0) {
-                    this->target_pace->setValue(
-                        ((treadmill *)bluetoothManager->device())->speedToPace(paceRow.speed).toString(QStringLiteral("m:ss")));
-                } else {
-                    this->target_pace->setValue(QString(QChar(0x2013)));
-                }
-                if (paceRow.lower_speed > 0 && paceRow.upper_speed > 0) {
-                    this->target_pace->setSecondLine(((treadmill *)bluetoothManager->device())
-                                                         ->speedToPace(paceRow.lower_speed)
-                                                         .toString(QStringLiteral("m:ss")) +
-                                                     " - " +
-                                                     ((treadmill *)bluetoothManager->device())
-                                                         ->speedToPace(paceRow.upper_speed)
-                                                         .toString(QStringLiteral("m:ss")));
-                } else {
-                    this->target_pace->setSecondLine(QString());
-                }
-            } else {
-                this->target_pace->setValue(
-                    ((treadmill *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
-            }
-            this->target_speed->setValue(QString::number(
-                ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-            const bool treadmill_difficulty_gain_or_offset =
-                settings
-                    .value(QZSettings::treadmill_difficulty_gain_or_offset,
-                           QZSettings::default_treadmill_difficulty_gain_or_offset)
-                    .toBool();
-            this->target_speed->setSecondLine(treadmillAdjustmentLine(
-                bluetoothManager->device()->difficult(),
-                bluetoothManager->device()->difficultOffset() * unit_conversion, treadmill_difficulty_gain_or_offset,
-                QStringLiteral(" ") + (miles ? QCoreApplication::translate("settings-tiles", "mph")
-                                          : QCoreApplication::translate("settings-tiles", "km/h"))));
-            this->target_incline->setValue(
-                QString::number(((treadmill *)bluetoothManager->device())->lastRequestedInclination().value(), 'f', 1));
-            this->target_incline->setSecondLine(treadmillAdjustmentLine(
-                bluetoothManager->device()->inclinationDifficult(),
-                bluetoothManager->device()->inclinationDifficultOffset(), treadmill_difficulty_gain_or_offset,
-                QStringLiteral("%")));
-
-            // originally born for #470. When the treadmill reaches the 0 speed it enters in the pause mode
-            // so this logic should care about sync the treadmill state to the UI state
-            if (((treadmill *)bluetoothManager->device())->autoPauseWhenSpeedIsZero() &&
-                bluetoothManager->device()->currentSpeed().value() == 0 && paused == false && stopped == false) {
-                qDebug() << QStringLiteral("autoPauseWhenSpeedIsZero!");
-                Start_inner(false);
-            } else if (((treadmill *)bluetoothManager->device())->autoStartWhenSpeedIsGreaterThenZero() &&
-                       bluetoothManager->device()->currentSpeed().value() > 0 && (paused == true || stopped == true)) {
-                qDebug() << QStringLiteral("autoStartWhenSpeedIsGreaterThenZero!");
-                Start_inner(false);
-            }
-        } else if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
-            stepCount = ((stairclimber *)bluetoothManager->device())->currentStepCount().value();
-            inclination = ((stairclimber *)bluetoothManager->device())->currentInclination().value();
-            if (((stairclimber *)bluetoothManager->device())->currentSpeed().value() > 2)
-                this->pace->setValue(
-                    ((stairclimber *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
-            else
-                this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
-            this->avg_pace->setValue(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()));
-            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
-                                          paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
-            // the stair climber has no target pace: without this the tile kept its initial 0:00
-            this->target_pace->setValue(QString(QChar(0x2013)));
-            this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((stairclimber *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
-                QString::number(((stairclimber *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
-
-            this->stepCount->setValue(QString::number(
-                ((stairclimber *)bluetoothManager->device())->currentStepCount().value(), 'f', 0));
-
-                   // if there is no training program, the color is based on presets
-            if (!trainProgram || trainProgram->currentRow().speed == -1 || trainProgram->currentRow().upper_speed == -1) {
-                if (bluetoothManager->device()->currentSpeed().value() < 9) {
-                    speed->setValueFontColor(QStringLiteral("white"));
-                    setPaceValueFontColor(QStringLiteral("white"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 10) {
-                    speed->setValueFontColor(QStringLiteral("limegreen"));
-                    setPaceValueFontColor(QStringLiteral("limegreen"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 11) {
-                    speed->setValueFontColor(QStringLiteral("gold"));
-                    setPaceValueFontColor(QStringLiteral("gold"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 12) {
-                    speed->setValueFontColor(QStringLiteral("orange"));
-                    setPaceValueFontColor(QStringLiteral("orange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 13) {
-                    speed->setValueFontColor(QStringLiteral("darkorange"));
-                    setPaceValueFontColor(QStringLiteral("darkorange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 14) {
-                    speed->setValueFontColor(QStringLiteral("orangered"));
-                    setPaceValueFontColor(QStringLiteral("orangered"));
-                } else {
-                    speed->setValueFontColor(QStringLiteral("red"));
-                    setPaceValueFontColor(QStringLiteral("red"));
-                }
-            } else {
-                // Round speeds to 1 decimal place before comparison to avoid overly strict matching
-                double currentSpeed = round(bluetoothManager->device()->currentSpeed().value() * 10.0) / 10.0;
-                double upperSpeed = round(trainProgram->currentRow().upper_speed * 10.0) / 10.0;
-                double lowerSpeed = round(trainProgram->currentRow().lower_speed * 10.0) / 10.0;
-
-                       // Check if speed is in target zone (green)
-                if (currentSpeed <= upperSpeed && currentSpeed >= lowerSpeed) {
-                    this->target_zone->setValueFontColor(QStringLiteral("limegreen"));
-                    setPaceValueFontColor(QStringLiteral("limegreen"));
-                }
-                // Check if speed is close to target zone (orange)
-                else if (currentSpeed <= (upperSpeed + 0.2) && currentSpeed >= (lowerSpeed - 0.2)) {
-                    this->target_zone->setValueFontColor(QStringLiteral("orange"));
-                    setPaceValueFontColor(QStringLiteral("orange"));
-                }
-                // Speed is out of range (red)
-                else {
-                    this->target_zone->setValueFontColor(QStringLiteral("red"));
-                    setPaceValueFontColor(QStringLiteral("red"));
-                }
-            }
-
-            switch (trainProgram->currentRow().pace_intensity) {
-            case 0:
-                this->target_zone->setValue(tr("Rec."));
-                break;
-            case 1:
-                this->target_zone->setValue(tr("Easy"));
-                break;
-            case 2:
-                this->target_zone->setValue(tr("Moder."));
-                break;
-            case 3:
-                this->target_zone->setValue(tr("Chall."));
-                break;
-            case 4:
-                this->target_zone->setValue(tr("Hard"));
-                break;
-            case 5:
-                this->target_zone->setValue(tr("V.Hard"));
-                break;
-            case 6:
-                this->target_zone->setValue(tr("Max"));
-                break;
-            default:
-                // no pace zone in this row (or no workout loaded)
-                this->target_zone->setValue(QString(QChar(0x2013)));
-                break;
-            }
-        } else if (bluetoothManager->device()->deviceType() == BIKE) {
-
-            bool pelotoncadence =
-                settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
-
-            if (!pelotoncadence) {
-                inclination = ((bike *)bluetoothManager->device())->currentInclination().value();
-                this->inclination->setValue(QString::number(inclination, 'f', 1));
-                this->inclination->setSecondLine(
-                    QObject::tr("AVG: ") +
-                    QString::number(((bike *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                    QObject::tr(" MAX: ") +
-                    QString::number(((bike *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
-            }
-            if (bluetoothManager->externalInclination())
-                extIncline->setValue(
-                    QString::number(bluetoothManager->externalInclination()->currentInclination().value(), 'f', 1));
-            double elite_rizer_gain =
-                settings.value(QZSettings::elite_rizer_gain, QZSettings::default_elite_rizer_gain).toDouble();
-            ergMode->setLargeButtonColor(settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool() ? "#008000" :"#8B0000");
-            
-            // Update automatic virtual shifting tile colors based on active profile
-            int currentProfile = settings.value(QZSettings::automatic_virtual_shifting_profile, QZSettings::default_automatic_virtual_shifting_profile).toInt();
-            autoVirtualShiftingCruise->setLargeButtonColor(currentProfile == 0 ? QStringLiteral("green") : QStringLiteral("red"));
-            autoVirtualShiftingClimb->setLargeButtonColor(currentProfile == 1 ? QStringLiteral("green") : QStringLiteral("red"));
-            autoVirtualShiftingSprint->setLargeButtonColor(currentProfile == 2 ? QStringLiteral("green") : QStringLiteral("red"));
-
-            // Update power averaging tile text and color based on active mode
-            bool power3s = settings.value(QZSettings::power_avg_3s, QZSettings::default_power_avg_3s).toBool();
-            bool power5s = settings.value(QZSettings::power_avg_5s, QZSettings::default_power_avg_5s).toBool();
-            if (!power3s && !power5s) {
-                powerAvg->setLargeButtonLabel(tr("Off"));
-                powerAvg->setLargeButtonColor(QStringLiteral("grey"));
-            } else if (power3s) {
-                powerAvg->setLargeButtonLabel(tr("3s avg"));
-                powerAvg->setLargeButtonColor(QStringLiteral("green"));
-            } else {
-                powerAvg->setLargeButtonLabel(tr("5s avg"));
-                powerAvg->setLargeButtonColor(QStringLiteral("blue"));
-            }
-
-            extIncline->setSecondLine(tr("Gain: ") + QString::number(elite_rizer_gain, 'f', 1));
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
-            resistance = ((bike *)bluetoothManager->device())->currentResistance().value();
-            peloton_resistance = ((bike *)bluetoothManager->device())->pelotonResistance().value();
-            this->peloton_resistance->setValue(QString::number(peloton_resistance, 'f', 0));
-            this->target_resistance->setValue(
-                QString::number(((bike *)bluetoothManager->device())->lastRequestedResistance().value(), 'f', 0));
-            this->target_peloton_resistance->setValue(QString::number(
-                ((bike *)bluetoothManager->device())->lastRequestedPelotonResistance().value(), 'f', 0));
-            this->target_cadence->setValue(
-                QString::number(((bike *)bluetoothManager->device())->lastRequestedCadence().value(), 'f', 0));
-            this->target_power->setValue(
-                QString::number(((bike *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
-            const double rawInclination = ((bike *)bluetoothManager->device())->lastRequestedInclination();
-            this->target_incline->setValue(rawInclination != -100 ? QString::number(rawInclination, 'f', 1) : QStringLiteral("N/A"));
-            this->target_incline->setSecondLine(QStringLiteral(""));
-            if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
-                this->target_power->setSecondLine(
-                    tr("%1%2W")
-                        .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
-                                                                              : QStringLiteral(""))
-                        .arg(trainProgram->powerOffsetForTrainingProgram()));
-            } else {
-                this->target_power->setSecondLine(QStringLiteral(""));
-            }
-            this->resistance->setValue(QString::number(resistance, 'f', 0));
-            updateGearsValue();
-
-            this->resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((bike *)bluetoothManager->device())->currentResistance().max(), 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
-            if (trainProgram && trainProgram->isStarted() && trainProgram->resistanceOffsetForTrainingProgram() != 0) {
-                this->target_resistance->setSecondLine(
-                    QStringLiteral("%1%2")
-                        .arg(trainProgram->resistanceOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
-                                                                                    : QStringLiteral(""))
-                        .arg(trainProgram->resistanceOffsetForTrainingProgram()));
-            } else {
-                // the difficulty gain that the + and - buttons of the tile change (bike::changeResistance)
-                this->target_resistance->setSecondLine(
-                    QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
-            }
-
-            // degrees from every steering source (Elite Sterzo, Elite Rizer, Trixter); the degree sign as
-            // QChar, so the source stays ASCII
-            this->steeringAngle->setValue(
-                QString::number(((bike *)bluetoothManager->device())->currentSteeringAngle().value(), 'f', 1) +
-                QChar(0x00B0));
-
-            if (updateTargetPowerOverride((bike *)bluetoothManager->device())) {
-                qDebug() << QStringLiteral("using target power tile for ERG workout manually");
-                ((bike *)bluetoothManager->device())
-                    ->changePower(((bike *)bluetoothManager->device())->lastRequestedPower().value());
-
-                virtualbike *virtualBike = ((bike *)bluetoothManager->device())->VirtualBike();
-                if (!m_overridePowerWarned &&
-                    bike::targetPowerOverridesExternalApp(
-                        virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0,
-                        QDateTime::currentMSecsSinceEpoch(),
-                        settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool(),
-                        bluetoothManager->device()->autoResistance())) {
-                    m_overridePowerWarned = true;
-                    qDebug() << QStringLiteral("target power tile is overriding the external app commands");
-                    setToastRequested(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."));
-                }
-            }
-
-        } else if (bluetoothManager->device()->deviceType() == ROWING) {
-            if (bluetoothManager->device()->currentSpeed().value()) {
-                pace = 10000 / (((rower *)bluetoothManager->device())->currentPace().second() +
-                                (((rower *)bluetoothManager->device())->currentPace().minute() * 60));
-                if (pace < 0) {
-                    pace = 0;
-                }
-            } else {
-
-                pace = 0;
-            }
-
-            this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
-            this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
-
-            this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((rower *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
-            this->avg_pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->averagePace()));
-            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
-                                          paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
-            // nothing requested yet (speed 0) gives a 0:00 pace: a dash, like the treadmill target pace
-            if (((rower *)bluetoothManager->device())->lastRequestedSpeed().value() > 0) {
-                this->target_pace->setValue(
-                    ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
-            } else {
-                this->target_pace->setValue(QString(QChar(0x2013)));
-            }
-            // Power-zone watt ranges belong to bikes, not to Peloton rowing effort cues.
-            if (!this->target_zone->secondLine().isEmpty()) {
-                this->target_zone->setSecondLine(QString());
-            }
-            if (trainProgram) {
-                // a row without a pace range keeps the default -1: no " - " under the value
-                if (trainProgram->currentRow().lower_speed > 0 && trainProgram->currentRow().upper_speed > 0) {
-                    this->target_pace->setSecondLine(((rower *)bluetoothManager->device())
-                                                         ->speedToPace(trainProgram->currentRow().lower_speed)
-                                                         .toString(QStringLiteral("m:ss")) +
-                                                     " - " +
-                                                     ((rower *)bluetoothManager->device())
-                                                         ->speedToPace(trainProgram->currentRow().upper_speed)
-                                                         .toString(QStringLiteral("m:ss")));
-                } else {
-                    this->target_pace->setSecondLine(QString());
-                }
-
-                if (((rower *)bluetoothManager->device())->lastRequestedCadence().value() > 0) {
-                    if (bluetoothManager->device()->currentSpeed().value() <= trainProgram->currentRow().upper_speed &&
-                        bluetoothManager->device()->currentSpeed().value() >= trainProgram->currentRow().lower_speed) {
-                        this->target_zone->setValueFontColor(QStringLiteral("limegreen"));
-                        setPaceValueFontColor(QStringLiteral("limegreen"));
-                    } else if (bluetoothManager->device()->currentSpeed().value() <=
-                                   (trainProgram->currentRow().upper_speed + 0.2) &&
-                               bluetoothManager->device()->currentSpeed().value() >=
-                                   (trainProgram->currentRow().lower_speed - 0.2)) {
-                        this->target_zone->setValueFontColor(QStringLiteral("orange"));
-                        setPaceValueFontColor(QStringLiteral("orange"));
-                    } else {
-                        this->target_zone->setValueFontColor(QStringLiteral("red"));
-                        setPaceValueFontColor(QStringLiteral("red"));
-                    }
-                } else {
-                    this->target_zone->setValueFontColor(QStringLiteral("white"));
-                    setPaceValueFontColor(QStringLiteral("white"));
-                }
-                switch (trainProgram->currentRow().pace_intensity) {
-                case 0:
-                    this->target_zone->setValue(tr("Rec."));
-                    break;
-                case 1:
-                    this->target_zone->setValue(tr("Easy"));
-                    break;
-                case 2:
-                    this->target_zone->setValue(tr("Moder."));
-                    break;
-                case 3:
-                    this->target_zone->setValue(tr("Chall."));
-                    break;
-                case 4:
-                    this->target_zone->setValue(tr("Max"));
-                    break;
-                default:
-                    // no pace zone in this row (or no workout loaded)
-                    this->target_zone->setValue(QString(QChar(0x2013)));
-                    break;
-                }
-            } else {
-                // Don't keep showing the previous Peloton cue after its workout ends.
-                this->target_zone->setValue(QString(QChar(0x2013)));
-                this->target_zone->setValueFontColor(QStringLiteral("white"));
-            }
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * 1000.0, 'f', 0));
-            resistance = ((rower *)bluetoothManager->device())->currentResistance().value();
-            peloton_resistance = ((rower *)bluetoothManager->device())->pelotonResistance().value();
-            totalStrokes = ((rower *)bluetoothManager->device())->currentStrokesCount().value();
-            avgStrokesRate = ((rower *)bluetoothManager->device())->currentCadence().average();
-            maxStrokesRate = ((rower *)bluetoothManager->device())->currentCadence().max();
-            avgStrokesLength = ((rower *)bluetoothManager->device())->currentStrokesLength().average();
-            this->strokesCount->setValue(
-                QString::number(((rower *)bluetoothManager->device())->currentStrokesCount().value(), 'f', 0));
-            this->strokesLength->setValue(
-                QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().value(), 'f', 2));
-
-            this->target_speed->setValue(QString::number(
-                ((rower *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-
-            this->peloton_resistance->setValue(QString::number(peloton_resistance, 'f', 0));
-            this->target_resistance->setValue(
-                QString::number(((rower *)bluetoothManager->device())->lastRequestedResistance().value(), 'f', 0));
-            this->target_peloton_resistance->setValue(QString::number(
-                ((rower *)bluetoothManager->device())->lastRequestedPelotonResistance().value(), 'f', 0));
-            this->target_cadence->setValue(
-                QString::number(((rower *)bluetoothManager->device())->lastRequestedCadence().value(), 'f', 0));
-            this->target_power->setValue(
-                QString::number(((rower *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
-            if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
-                this->target_power->setSecondLine(
-                    tr("%1%2W")
-                        .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
-                                                                              : QStringLiteral(""))
-                        .arg(trainProgram->powerOffsetForTrainingProgram()));
-            } else {
-                this->target_power->setSecondLine(QStringLiteral(""));
-            }
-            this->resistance->setValue(QString::number(resistance, 'f', 0));
-
-            this->resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentResistance().max(), 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
-            // the difficulty gain that the + and - buttons of the tile change (rower::changeResistance)
-            this->target_resistance->setSecondLine(
-                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
-            this->strokesLength->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().max(), 'f', 1));
-
-            // if there is no training program, the color is based on presets
-            if (!trainProgram || trainProgram->currentRow().speed == -1) {
-                if (bluetoothManager->device()->currentSpeed().value() < 8) {
-                    speed->setValueFontColor(QStringLiteral("white"));
-                    setPaceValueFontColor(QStringLiteral("white"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 10) {
-                    speed->setValueFontColor(QStringLiteral("limegreen"));
-                    setPaceValueFontColor(QStringLiteral("limegreen"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 11) {
-                    speed->setValueFontColor(QStringLiteral("gold"));
-                    setPaceValueFontColor(QStringLiteral("gold"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 12) {
-                    speed->setValueFontColor(QStringLiteral("orange"));
-                    setPaceValueFontColor(QStringLiteral("orange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 13) {
-                    speed->setValueFontColor(QStringLiteral("darkorange"));
-                    setPaceValueFontColor(QStringLiteral("darkorange"));
-                } else if (bluetoothManager->device()->currentSpeed().value() < 14) {
-                    speed->setValueFontColor(QStringLiteral("orangered"));
-                    setPaceValueFontColor(QStringLiteral("orangered"));
-                } else {
-                    speed->setValueFontColor(QStringLiteral("red"));
-                    setPaceValueFontColor(QStringLiteral("red"));
-                }
-            }
-
-        } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
-                odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
-                if (bluetoothManager->device()->currentSpeed().value()) {
-                    pace = 10000 / (((treadmill *)bluetoothManager->device())->currentPace().second() +
-                                    (((treadmill *)bluetoothManager->device())->currentPace().minute() * 60));
-                    if (pace < 0) {
-                        pace = 0;
-                    }
-                } else {
-
-                    pace = 0;
-                }
-                stepCount = ((jumprope *)bluetoothManager->device())->JumpsCount.value();
-                inclination = ((jumprope *)bluetoothManager->device())->JumpsSequence.value();
-                if (((jumprope *)bluetoothManager->device())->currentSpeed().value() > 2)
-                    this->pace->setValue(
-                        ((jumprope *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
-                else
-                    this->pace->setValue(QString(QChar(0x2013)));
-                this->pace->setSecondLine(
-                    QObject::tr("AVG: ") + paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()) +
-                    QObject::tr(" MAX: ") + paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
-                this->avg_pace->setValue(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()));
-                this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
-                                              paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
-                // the jump rope has no target pace or zone: without this the tiles kept their initial 0:00 and 1
-                this->target_pace->setValue(QString(QChar(0x2013)));
-                this->target_zone->setValue(QString(QChar(0x2013)));
-                this->inclination->setValue(QString::number(inclination, 'f', 0));
-                this->inclination->setSecondLine("");
-                this->stepCount->setValue(QString::number(stepCount, 'f', 0));
-
-                // Sequence of jumps resetted and number of jumps > 0, so i have to start a new lap
-                if(inclination == 0 && ((jumprope *)bluetoothManager->device())->JumpsCount.lapValue() > 0)
-                    lapTrigger = true;
-
-        } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-
-            if (((elliptical *)bluetoothManager->device())->currentSpeed().value() > 2)
-                this->pace->setValue(
-                    ((elliptical *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
-            else
-                this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
-            this->avg_pace->setValue(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()));
-            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
-                                          paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
-            // the elliptical has no target pace: without this the tile kept its initial 0:00
-            this->target_pace->setValue(QString(QChar(0x2013)));
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
-            resistance = ((elliptical *)bluetoothManager->device())->currentResistance().value();
-            peloton_resistance = ((elliptical *)bluetoothManager->device())->pelotonResistance().value();
-            this->peloton_resistance->setValue(QString::number(peloton_resistance, 'f', 0));
-            this->target_resistance->setValue(
-                QString::number(((elliptical *)bluetoothManager->device())->lastRequestedResistance().value(), 'f', 0));
-            this->target_peloton_resistance->setValue(QString::number(
-                ((elliptical *)bluetoothManager->device())->lastRequestedPelotonResistance().value(), 'f', 0));
-            this->resistance->setValue(QString::number(resistance, 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
-            // the difficulty set by the + and - buttons of the tile; elliptical::changeResistance does not apply it,
-            // only drivers that read difficult() do
-            this->target_resistance->setSecondLine(
-                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
-            inclination = ((elliptical *)bluetoothManager->device())->currentInclination().value();
-            this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
-
-            this->gears->setValue(QString::number(((elliptical *)bluetoothManager->device())->gears()));
-            this->target_speed->setValue(QString::number(
-                ((elliptical *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-
-            this->target_cadence->setValue(
-                QString::number(((elliptical *)bluetoothManager->device())->lastRequestedCadence().value(), 'f', 0));
-        }
-
-        // Common elevation and negative elevation handling for all device types
-        // Negative elevation gain (descent)
-        this->negative_inclination->setValue(
-            QString::number(bluetoothManager->device()->negativeElevationGain().value() *
-                            meter_feet_conversion, 'f', (miles ? 0 : 1)));
-        // Check if speed and inclination are not zero before showing rate
-        if (bluetoothManager->device()->currentSpeed().value() > 0 &&
-            bluetoothManager->device()->currentInclination().value() < 0) {
-            this->negative_inclination->setSecondLine(
-                QString::number(bluetoothManager->device()->negativeElevationGain().rate1s() * 60.0 *
-                                    meter_feet_conversion,
-                                'f', (miles ? 0 : 1)) +
-                tr(" /min"));
-        } else {
-            this->negative_inclination->setSecondLine("");
-        }
-
-        // Elevation gain (ascent)
-        elevation->setValue(
-            QString::number(bluetoothManager->device()->elevationGain().value() * meter_feet_conversion,
-                            'f', (miles ? 0 : 1)));
-        // Check if speed and inclination are not zero before showing rate
-        if (bluetoothManager->device()->currentSpeed().value() > 0 &&
-            bluetoothManager->device()->currentInclination().value() > 0) {
-            elevation->setSecondLine(
-                QString::number(bluetoothManager->device()->elevationGain().rate1s() * 60.0 *
-                                    meter_feet_conversion,
-                                'f', (miles ? 0 : 1)) +
-                tr(" /min"));
-        } else {
-            elevation->setSecondLine("");
-        }
-
-        watt->setSecondLine(
-            QObject::tr("AVG: ") + QString::number((bluetoothManager->device())->wattsMetric().average(), 'f', 0) +
-            QObject::tr(" MAX: ") + QString::number((bluetoothManager->device())->wattsMetric().max(), 'f', 0));
-
-        if (trainProgram) {
-            int8_t lower_requested_peloton_resistance = trainProgram->currentRow().lower_requested_peloton_resistance;
-            int8_t upper_requested_peloton_resistance = trainProgram->currentRow().upper_requested_peloton_resistance;
-            double lower_requested_peloton_resistance_to_bike_resistance = 0;
-            if (bluetoothManager->device()->deviceType() == BIKE)
-                lower_requested_peloton_resistance_to_bike_resistance =
-                    ((bike *)bluetoothManager->device())->pelotonToBikeResistance(lower_requested_peloton_resistance);
-            else if (bluetoothManager->device()->deviceType() == ROWING)
-                lower_requested_peloton_resistance_to_bike_resistance =
-                    ((rower *)bluetoothManager->device())->pelotonToBikeResistance(lower_requested_peloton_resistance);
-            else if (bluetoothManager->device()->deviceType() == ELLIPTICAL)
-                lower_requested_peloton_resistance_to_bike_resistance =
-                    ((elliptical *)bluetoothManager->device())
-                        ->pelotonToEllipticalResistance(lower_requested_peloton_resistance);
-
-            if (lower_requested_peloton_resistance != -1) {
-                this->target_peloton_resistance->setSecondLine(
-                    tr("MIN: ") + QString::number(lower_requested_peloton_resistance, 'f', 0) +
-                    QObject::tr(" MAX: ") + QString::number(upper_requested_peloton_resistance, 'f', 0));
-            } else {
-                this->target_peloton_resistance->setSecondLine(QLatin1String(""));
-            }
-
-            if (settings
-                    .value(QZSettings::tile_peloton_resistance_color_enabled,
-                           QZSettings::default_tile_peloton_resistance_color_enabled)
-                    .toBool()) {
-                if (lower_requested_peloton_resistance == -1) {
-                    this->peloton_resistance->setValueFontColor(QStringLiteral("white"));
-                } else if (resistance < lower_requested_peloton_resistance_to_bike_resistance) {
-                    // we need to compare the real resistance and not the peloton resistance because most of the bikes
-                    // have a 1:3 conversion so this compare will be always true even if the actual resistance is the
-                    // same #1608
-                    this->peloton_resistance->setValueFontColor(QStringLiteral("red"));
-                } else if (((int8_t)qRound(peloton_resistance)) <= upper_requested_peloton_resistance) {
-                    this->peloton_resistance->setValueFontColor(QStringLiteral("limegreen"));
-                } else {
-                    this->peloton_resistance->setValueFontColor(QStringLiteral("orange"));
-                }
-            }
-
-            int16_t lower_cadence = trainProgram->currentRow().lower_cadence;
-            int16_t upper_cadence = trainProgram->currentRow().upper_cadence;
-            if (lower_cadence != -1) {
-                this->target_cadence->setSecondLine(tr("MIN: ") + QString::number(lower_cadence, 'f', 0) +
-                                                    QObject::tr(" MAX: ") + QString::number(upper_cadence, 'f', 0));
-            } else {
-                this->target_cadence->setSecondLine(QLatin1String(""));
-            }
-
-            if (settings.value(QZSettings::tile_cadence_color_enabled, QZSettings::default_tile_cadence_color_enabled)
-                    .toBool()) {
-                if (lower_cadence == -1) {
-                    this->cadence->setValueFontColor(QStringLiteral("white"));
-                } else if (cadence < lower_cadence) {
-                    this->cadence->setValueFontColor(QStringLiteral("red"));
-                } else if (cadence <= upper_cadence) {
-                    this->cadence->setValueFontColor(QStringLiteral("limegreen"));
-                } else {
-                    this->cadence->setValueFontColor(QStringLiteral("orange"));
-                }
-            }
-        }
-
-        double ftpPerc = 0;
-        QString ftpMinW = QStringLiteral("0");
-        QString ftpMaxW = QStringLiteral("0");
-        double requestedPerc = 0;
-        double requestedZone = 1;
-        QString requestedMinW = QStringLiteral("0");
-        QString requestedMaxW = QStringLiteral("0");
-
-        if (ftpSetting > 0) {
-            ftpPerc = (watts / ftpSetting) * 100.0;
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                requestedPerc =
-                    (((bike *)bluetoothManager->device())->lastRequestedPower().value() / ftpSetting) * 100.0;
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                requestedPerc =
-                    (((rower *)bluetoothManager->device())->lastRequestedPower().value() / ftpSetting) * 100.0;
-            }
-        }
-        if (ftpPerc < 56) {
-            ftpMinW = QString::number(0, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 0.55, 'f', 0);
-            ftpZone = 1;
-            ftpZone += (ftpPerc / 56);
-            if (ftpZone >= 1.95) { // double precision could cause unwanted approximation
-                ftpZone = 1.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("white"));
-            setWattValueFontColor(QStringLiteral("white"));
-        } else if (ftpPerc < 76) {
-
-            ftpMinW = QString::number((ftpSetting * 0.55) + 1, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 0.75, 'f', 0);
-            ftpZone = 2;
-            ftpZone += ((ftpPerc - 56) / 20);
-            if (ftpZone >= 2.95) { // double precision could cause unwanted approximation
-                ftpZone = 2.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("limegreen"));
-            setWattValueFontColor(QStringLiteral("limegreen"));
-        } else if (ftpPerc < 91) {
-
-            ftpMinW = QString::number((ftpSetting * 0.75) + 1, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 0.90, 'f', 0);
-            ftpZone = 3;
-            ftpZone += ((ftpPerc - 76) / 15);
-            if (ftpZone >= 3.95) { // double precision could cause unwanted approximation
-                ftpZone = 3.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("gold"));
-            setWattValueFontColor(QStringLiteral("gold"));
-        } else if (ftpPerc < 106) {
-
-            ftpMinW = QString::number((ftpSetting * 0.90) + 1, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 1.05, 'f', 0);
-            ftpZone = 4;
-            ftpZone += ((ftpPerc - 91) / 15);
-            if (ftpZone >= 4.95) { // double precision could cause unwanted approximation
-                ftpZone = 4.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("orange"));
-            setWattValueFontColor(QStringLiteral("orange"));
-        } else if (ftpPerc < 121) {
-
-            ftpMinW = QString::number((ftpSetting * 1.05) + 1, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 1.20, 'f', 0);
-            ftpZone = 5;
-            ftpZone += ((ftpPerc - 106) / 15);
-            if (ftpZone >= 5.95) { // double precision could cause unwanted approximation
-                ftpZone = 5.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("darkorange"));
-            setWattValueFontColor(QStringLiteral("darkorange"));
-        } else if (ftpPerc < 151) {
-
-            ftpMinW = QString::number((ftpSetting * 1.20) + 1, 'f', 0);
-            ftpMaxW = QString::number(ftpSetting * 1.50, 'f', 0);
-            ftpZone = 6;
-            ftpZone += ((ftpPerc - 121) / 30);
-            if (ftpZone >= 6.95) { // double precision could cause unwanted approximation
-                ftpZone = 6.9;
-            }
-            ftp->setValueFontColor(QStringLiteral("orangered"));
-            setWattValueFontColor(QStringLiteral("orangered"));
-        } else {
-
-            ftpMinW = QString::number((ftpSetting * 1.50) + 1, 'f', 0);
-            ftpMaxW = QStringLiteral("âˆž");
-            ftpZone = 7;
-
-            ftp->setValueFontColor(QStringLiteral("red"));
-            setWattValueFontColor(QStringLiteral("red"));
-        }
-        bluetoothManager->device()->setPowerZone(ftpZone);
-        ftp->setValue(QStringLiteral("Z") + QString::number(ftpZone, 'f', 1));
-        ftp->setSecondLine(ftpMinW + QStringLiteral("-") + ftpMaxW + tr("W ") +
-                           QString::number(ftpPerc, 'f', 0) + QStringLiteral("%"));
-
-        if (bluetoothManager->device()->deviceType() == BIKE) {
-            if (requestedPerc < 56) {
-
-                requestedMinW = QString::number(0, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 0.55, 'f', 0);
-                requestedZone = 1;
-                requestedZone += (requestedPerc / 56);
-                if (requestedZone >= 2) { // double precision could cause unwanted approximation
-                    requestedZone = 1.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("white"));
-            } else if (requestedPerc < 76) {
-
-                requestedMinW = QString::number((ftpSetting * 0.55) + 1, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 0.75, 'f', 0);
-                requestedZone = 2;
-                requestedZone += ((requestedPerc - 56) / 20);
-                if (requestedZone >= 3) { // double precision could cause unwanted approximation
-                    requestedZone = 2.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("limegreen"));
-            } else if (requestedPerc < 91) {
-
-                requestedMinW = QString::number((ftpSetting * 0.75) + 1, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 0.90, 'f', 0);
-                requestedZone = 3;
-                requestedZone += ((requestedPerc - 76) / 15);
-                if (requestedZone >= 4) { // double precision could cause unwanted approximation
-                    requestedZone = 3.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("gold"));
-            } else if (requestedPerc < 106) {
-
-                requestedMinW = QString::number((ftpSetting * 0.90) + 1, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 1.05, 'f', 0);
-                requestedZone = 4;
-                requestedZone += ((requestedPerc - 91) / 15);
-                if (requestedZone >= 5) { // double precision could cause unwanted approximation
-                    requestedZone = 4.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("orange"));
-            } else if (requestedPerc < 121) {
-
-                requestedMinW = QString::number((ftpSetting * 1.05) + 1, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 1.20, 'f', 0);
-                requestedZone = 5;
-                requestedZone += ((requestedPerc - 106) / 15);
-                if (requestedZone >= 6) { // double precision could cause unwanted approximation
-                    requestedZone = 5.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("darkorange"));
-            } else if (requestedPerc < 151) {
-
-                requestedMinW = QString::number((ftpSetting * 1.20) + 1, 'f', 0);
-                requestedMaxW = QString::number(ftpSetting * 1.50, 'f', 0);
-                requestedZone = 6;
-                requestedZone += ((requestedPerc - 121) / 30);
-                if (requestedZone >= 7) { // double precision could cause unwanted approximation
-                    requestedZone = 6.9999;
-                }
-                target_zone->setValueFontColor(QStringLiteral("orangered"));
-            } else {
-
-                requestedMinW = QString::number((ftpSetting * 1.50) + 1, 'f', 0);
-                requestedMaxW = QStringLiteral("âˆž");
-                requestedZone = 7;
-
-                target_zone->setValueFontColor(QStringLiteral("red"));
-            }
-            bluetoothManager->device()->setTargetPowerZone(requestedZone);
-            target_zone->setValue(QStringLiteral("Z") + QString::number(requestedZone, 'f', 1));
-            target_zone->setSecondLine(requestedMinW + QStringLiteral("-") + requestedMaxW + tr("W ") +
-                                       QString::number(requestedPerc, 'f', 0) + QStringLiteral("%"));
-        }
-
-        QString Z;
-        double maxHeartRate = heartRateMax();
-        double percHeartRate = (bluetoothManager->device()->currentHeart().value() * 100) / maxHeartRate;
-        double currentHRZoneDisplay =
-            interpolatedHeartZone(percHeartRate,
-                                  settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1)
-                                      .toDouble(),
-                                  settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2)
-                                      .toDouble(),
-                                  settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3)
-                                      .toDouble(),
-                                  settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4)
-                                      .toDouble());
-        double hrCurrentZoneRangeMin = 0;
-        double hrCurrentZoneRangeMax = maxHeartRate;
-
-        if (percHeartRate <
-            settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble()) {
-            currentHRZone = 1;
-            currentHRZone +=
-                (percHeartRate /
-                 settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble());
-            if (currentHRZone >= 2) { // double precision could cause unwanted approximation
-                currentHRZone = 1.9999;
-            }
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
-            heart->setValueFontColor(QStringLiteral("lightsteelblue"));
-        } else if (percHeartRate <
-                   settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble()) {
-            currentHRZone = 2;
-            currentHRZone +=
-                ((percHeartRate -
-                  settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble()) /
-                 (settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble() -
-                  settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble()));
-            if (currentHRZone >= 3) { // double precision could cause unwanted approximation
-                currentHRZone = 2.9999;
-            }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
-            heart->setValueFontColor(QStringLiteral("green"));
-        } else if (percHeartRate <
-                   settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble()) {
-            currentHRZone = 3;
-            currentHRZone +=
-                ((percHeartRate -
-                  settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble()) /
-                 (settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble() -
-                  settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble()));
-            if (currentHRZone >= 4) { // double precision could cause unwanted approximation
-                currentHRZone = 3.9999;
-            }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
-            heart->setValueFontColor(QStringLiteral("yellow"));
-        } else if (percHeartRate <
-                   settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble()) {
-            currentHRZone = 4;
-            currentHRZone +=
-                ((percHeartRate -
-                  settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble()) /
-                 (settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble() -
-                  settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble()));
-            if (currentHRZone >= 5) { // double precision could cause unwanted approximation
-                currentHRZone = 4.9999;
-            }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
-            heart->setValueFontColor(QStringLiteral("orange"));
-        } else {
-            currentHRZone = 5;
-            heart->setValueFontColor(QStringLiteral("red"));
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble() *
-                 maxHeartRate) /
-                100;
-        }
-        pidHR->setValue(QString::number(treadmill_pid_heart_zone));
-        // whole beats: the zone limits are a percentage of the max heart rate, often x.5
-        pidHR->setSecondLine(tr("%1 bpm").arg(QString::number(qRound(hrCurrentZoneRangeMin)) + QLatin1Char('-') +
-                                              QString::number(qRound(hrCurrentZoneRangeMax))));
-        switch (treadmill_pid_heart_zone) {
-        case 5:
-            pidHR->setValueFontColor(QStringLiteral("red"));
-            break;
-        case 4:
-            pidHR->setValueFontColor(QStringLiteral("orange"));
-            break;
-        case 3:
-            pidHR->setValueFontColor(QStringLiteral("yellow"));
-            break;
-        case 2:
-            pidHR->setValueFontColor(QStringLiteral("green"));
-            break;
-        case 1:
-            pidHR->setValueFontColor(QStringLiteral("lightsteelblue"));
-            break;
-        default:
-        case 0:
-            pidHR->setValueFontColor(QStringLiteral("white"));
-            break;
-        }
-        bluetoothManager->device()->setHeartZone(currentHRZone);
-        Z = QStringLiteral("Z") + QString::number(currentHRZoneDisplay, 'f', 1);
-
-        // Heart rate second line - show as percentage if enabled
-        if (settings.value(QZSettings::tile_heart_show_as_percent, QZSettings::default_tile_heart_show_as_percent).toBool()) {
-            double maxHR = heartRateMax();
-            double avgHRPercent = ((bluetoothManager->device())->currentHeart().average() / maxHR) * 100.0;
-            double maxHRPercent = ((bluetoothManager->device())->currentHeart().max() / maxHR) * 100.0;
-            heart->setSecondLine(Z + QObject::tr(" AVG: ") +
-                                 QString::number(avgHRPercent, 'f', 0) + "%" +
-                                 QObject::tr(" MAX: ") +
-                                 QString::number(maxHRPercent, 'f', 0) + "%");
-        } else {
-            heart->setSecondLine(Z + QObject::tr(" AVG: ") +
-                                 QString::number((bluetoothManager->device())->currentHeart().average(), 'f', 0) +
-                                 QObject::tr(" MAX: ") +
-                                 QString::number((bluetoothManager->device())->currentHeart().max(), 'f', 0));
-        }
-
-        /*
-                if(trainProgram)
-                {
-                    trainProgramElapsedTime->setText(trainProgram->totalElapsedTime().toString("hh:mm:ss"));
-                    trainProgramCurrentRowElapsedTime->setText(trainProgram->currentRowElapsedTime().toString("hh:mm:ss"));
-                    trainProgramDuration->setText(trainProgram->duration().toString("hh:mm:ss"));
-
-                    double distance = trainProgram->totalDistance();
-                    if(distance > 0)
-                    {
-                        trainProgramTotalDistance->setText(QString::number(distance));
-                    }
-                    else
-                        trainProgramTotalDistance->setText("N/A");
-                }
-        */
-
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-        if (iosFloatingMetrics::running())
-            updateFloatingMetrics();
-#endif
-        qDebug() << "homeform::update tiles updated!";
-
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_cadence, QZSettings::default_ant_cadence).toBool() &&
-            KeepAwakeHelper::antObject(false)) {
-            double v = bluetoothManager->device()->currentSpeed().value();
-            v *= settings.value(QZSettings::ant_speed_gain, QZSettings::default_ant_speed_gain).toDouble();
-            v += settings.value(QZSettings::ant_speed_offset, QZSettings::default_ant_speed_offset).toDouble();
-            KeepAwakeHelper::antObject(false)->callMethod<void>("setCadenceSpeedPower", "(FII)V", (float)v, (int)watts,
-                                                                (int)cadence);
-
-            long distanceMeters = (long)(bluetoothManager->device()->odometer() * 1000.0);
-            
-            // Get heart rate
-            int heartRate = (int)bluetoothManager->device()->currentHeart().value();
-            
-            // Calculate elapsed time in seconds
-            double elapsedTimeSeconds = (double)(bluetoothManager->device()->elapsedTime().second() +
-                (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                (bluetoothManager->device()->elapsedTime().hour() * 3600));
-            
-            // Get resistance and inclination values
-            int resistance = 0;
-            double inclination = 0.0;
-            int antEquipmentType = 0x19; // ANT+ FE Trainer/Stationary Bike
-            int strokeCount = 0;
-            
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                resistance = (int)((bike*)bluetoothManager->device())->currentResistance().value();
-                inclination = ((bike*)bluetoothManager->device())->currentInclination().value();
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                resistance = (int)((elliptical*)bluetoothManager->device())->currentResistance().value();
-                inclination = ((elliptical*)bluetoothManager->device())->currentInclination().value();
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                antEquipmentType = 0x16; // ANT+ FE Rower
-                resistance = (int)((rower*)bluetoothManager->device())->currentResistance().value();
-                strokeCount = (int)((rower*)bluetoothManager->device())->currentStrokesCount().value();
-            }
-            
-            // Call the extended metrics update via JNI
-            KeepAwakeHelper::antObject(false)->callMethod<void>("updateBikeTransmitterExtendedMetrics", 
-                "(JIDIDII)V",
-                distanceMeters, 
-                heartRate, 
-                elapsedTimeSeconds, 
-                resistance, 
-                inclination,
-                antEquipmentType,
-                strokeCount);
-        }
-#endif
-
-        if (settings.value(QZSettings::trainprogram_random, QZSettings::default_trainprogram_random).toBool()) {
-            if (!paused && !stopped) {
-
-                static QRandomGenerator r;
-                r.seed(QDateTime::currentDateTime().toMSecsSinceEpoch());
-                static uint32_t last_seconds = 0;
-                uint32_t seconds = bluetoothManager->device()->elapsedTime().second() +
-                                   (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                                   (bluetoothManager->device()->elapsedTime().hour() * 3600);
-                if ((seconds / 60) <
-                    settings.value(QZSettings::trainprogram_total, QZSettings::default_trainprogram_total).toUInt()) {
-                    qDebug() << QStringLiteral("trainprogram random seconds ") + QString::number(seconds) +
-                                    QStringLiteral(" last_change ") + last_seconds + QStringLiteral(" period ") +
-                                    settings
-                                        .value(QZSettings::trainprogram_period_seconds,
-                                               QZSettings::default_trainprogram_period_seconds)
-                                        .toUInt();
-                    if (last_seconds == 0 ||
-                        ((seconds - last_seconds) >= settings
-                                                         .value(QZSettings::trainprogram_period_seconds,
-                                                                QZSettings::default_trainprogram_period_seconds)
-                                                         .toUInt())) {
-                        bool done = false;
-
-                        if (bluetoothManager->device()->deviceType() == TREADMILL &&
-                            ((treadmill *)bluetoothManager->device())->currentSpeed().value() > 0.0f) {
-                            double speed = settings
-                                               .value(QZSettings::trainprogram_speed_min,
-                                                      QZSettings::default_trainprogram_speed_min)
-                                               .toDouble();
-                            double incline = settings
-                                                 .value(QZSettings::trainprogram_incline_min,
-                                                        QZSettings::default_trainprogram_incline_min)
-                                                 .toDouble();
-                            if (!speed) {
-                                speed = 1.0;
-                            }
-                            if (settings.value(QZSettings::trainprogram_speed_min,
-                                               QZSettings::default_trainprogram_speed_min)
-                                        .toDouble() != 0 &&
-                                settings.value(QZSettings::trainprogram_speed_min,
-                                               QZSettings::default_trainprogram_speed_min)
-                                        .toDouble() < settings
-                                                          .value(QZSettings::trainprogram_speed_max,
-                                                                 QZSettings::default_trainprogram_speed_max)
-                                                          .toDouble()) {
-                                speed =
-                                    (double)r.bounded((uint32_t)(settings
-                                                                     .value(QZSettings::trainprogram_speed_min,
-                                                                            QZSettings::default_trainprogram_speed_min)
-                                                                     .toDouble() *
-                                                                 10.0),
-                                                      (uint32_t)(settings
-                                                                     .value(QZSettings::trainprogram_speed_max,
-                                                                            QZSettings::default_trainprogram_speed_max)
-                                                                     .toDouble() *
-                                                                 10.0)) /
-                                    10.0;
-                            }
-                            if (settings
-                                    .value(QZSettings::trainprogram_incline_min,
-                                           QZSettings::default_trainprogram_incline_min)
-                                    .toDouble() < settings
-                                                      .value(QZSettings::trainprogram_incline_max,
-                                                             QZSettings::default_trainprogram_incline_max)
-                                                      .toDouble()) {
-                                incline = (double)r.bounded(
-                                              (uint32_t)(settings
-                                                             .value(QZSettings::trainprogram_incline_min,
-                                                                    QZSettings::default_trainprogram_incline_min)
-                                                             .toDouble() *
-                                                         10.0),
-                                              (uint32_t)(settings
-                                                             .value(QZSettings::trainprogram_incline_max,
-                                                                    QZSettings::default_trainprogram_incline_max)
-                                                             .toDouble() *
-                                                         10.0)) /
-                                          10.0;
-                            }
-                            ((treadmill *)bluetoothManager->device())->changeSpeedAndInclination(speed, incline);
-                            done = true;
-                        } else if (bluetoothManager->device()->deviceType() == BIKE) {
-                            double resistance = settings
-                                                    .value(QZSettings::trainprogram_resistance_min,
-                                                           QZSettings::default_trainprogram_resistance_min)
-                                                    .toUInt();
-                            if (settings
-                                    .value(QZSettings::trainprogram_resistance_min,
-                                           QZSettings::default_trainprogram_resistance_min)
-                                    .toUInt() < settings
-                                                    .value(QZSettings::trainprogram_resistance_max,
-                                                           QZSettings::default_trainprogram_resistance_max)
-                                                    .toUInt()) {
-                                resistance =
-                                    (double)r.bounded(settings
-                                                          .value(QZSettings::trainprogram_resistance_min,
-                                                                 QZSettings::default_trainprogram_resistance_min)
-                                                          .toUInt(),
-                                                      settings
-                                                          .value(QZSettings::trainprogram_resistance_max,
-                                                                 QZSettings::default_trainprogram_resistance_max)
-                                                          .toUInt());
-                            }
-                            ((bike *)bluetoothManager->device())->changeResistance(resistance);
-
-                            done = true;
-                        } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                            double resistance = settings
-                                                    .value(QZSettings::trainprogram_resistance_min,
-                                                           QZSettings::default_trainprogram_resistance_min)
-                                                    .toUInt();
-                            if (settings
-                                    .value(QZSettings::trainprogram_resistance_min,
-                                           QZSettings::default_trainprogram_resistance_min)
-                                    .toUInt() < settings
-                                                    .value(QZSettings::trainprogram_resistance_max,
-                                                           QZSettings::default_trainprogram_resistance_max)
-                                                    .toUInt()) {
-                                resistance =
-                                    (double)r.bounded(settings
-                                                          .value(QZSettings::trainprogram_resistance_min,
-                                                                 QZSettings::default_trainprogram_resistance_min)
-                                                          .toUInt(),
-                                                      settings
-                                                          .value(QZSettings::trainprogram_resistance_max,
-                                                                 QZSettings::default_trainprogram_resistance_max)
-                                                          .toUInt());
-                            }
-                            ((rower *)bluetoothManager->device())->changeResistance(resistance);
-
-                            done = true;
-                        }
-
-                        if (done) {
-                            if (last_seconds == 0) {
-
-                                r.seed(QDateTime::currentDateTime().currentMSecsSinceEpoch());
-                                last_seconds = 1; // in order to avoid to re-enter here again if the user doesn't ride
-                            } else {
-
-                                last_seconds = seconds;
-                            }
-                        }
-                    }
-                } else if (bluetoothManager->device()->currentSpeed().value() > 0) {
-                    if (bluetoothManager->device()->deviceType() == TREADMILL) {
-
-                        ((treadmill *)bluetoothManager->device())->changeSpeedAndInclination(0, 0);
-                    } else if (bluetoothManager->device()->deviceType() == BIKE) {
-
-                        ((bike *)bluetoothManager->device())->changeResistance(1);
-                    } else if (bluetoothManager->device()->deviceType() == ROWING) {
-
-                        ((rower *)bluetoothManager->device())->changeResistance(1);
-                    }
-                }
-            }
-        } else if (!settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                        .toString()
-                        .contains(QStringLiteral("Disabled")) ||
-                   (trainProgram && trainProgram->currentRow().zoneHR >= 0)) {
-            static uint32_t last_seconds_pid_heart_zone = 0;
-            static uint32_t pid_heart_zone_small_inc_counter = 0;
-            uint32_t seconds = bluetoothManager->device()->elapsedTime().second() +
-                               (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                               (bluetoothManager->device()->elapsedTime().hour() * 3600);
-            uint8_t delta = 10;
-            bool trainprogram_pid_pushy = settings.value(QZSettings::trainprogram_pid_pushy, QZSettings::default_trainprogram_pid_pushy).toBool();
-            double trainprogram_pid_hr_pushy_zone_limit = settings.value(QZSettings::trainprogram_pid_hr_pushy_zone_limit, QZSettings::default_trainprogram_pid_hr_pushy_zone_limit).toDouble();
-            double trainprogram_pid_hr_recovery_zone_limit = settings.value(QZSettings::trainprogram_pid_hr_recovery_zone_limit, QZSettings::default_trainprogram_pid_hr_recovery_zone_limit).toDouble();
-            bool fromTrainProgram = trainProgram && trainProgram->currentRow().zoneHR >= 0;
-            double maxSpeed = 30;
-            double minSpeed = 0;
-            int8_t maxResistance = 100;
-            static double lastInclination = 0;
-            static double lastWattage = 0;
-
-            if (fromTrainProgram) {
-                delta = trainProgram->currentRow().loopTimeHR;
-            }
-
-            if (bluetoothManager->device()->deviceType() == TREADMILL &&
-                !settings.value(QZSettings::trainprogram_pid_ignore_inclination, QZSettings::default_trainprogram_pid_ignore_inclination).toBool() &&
-                bluetoothManager->device()->currentInclination().value() != lastInclination && lastWattage != 0) {
-                last_seconds_pid_heart_zone = seconds;
-
-                double weightKg = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-                double newspeed = 0;
-                double bestSpeed = 0.1;
-                double bestDifference = fabs(((treadmill *)bluetoothManager->device())->wattsCalc(weightKg, bestSpeed, bluetoothManager->device()->currentInclination().value()) - lastWattage);
-                for (int speed = 1; speed <= 300; speed++) {
-                    double s = ((double)speed) / 10.0;
-                    double thisDifference = fabs(((treadmill *)bluetoothManager->device())->wattsCalc(weightKg, s, bluetoothManager->device()->currentInclination().value()) - lastWattage);
-                    if (thisDifference < bestDifference) {
-                        bestDifference = thisDifference;
-                        bestSpeed = s;
-                    }
-                }
-                // Now bestSpeed is the speed closest to the desired wattage
-                newspeed = bestSpeed;
-                qDebug() << QStringLiteral("changing speed to") << newspeed << "due to inclination changed";
-                ((treadmill *)bluetoothManager->device())->changeSpeedAndInclination(newspeed, ((treadmill *)bluetoothManager->device())->currentInclination().value());
-            }
-
-            lastInclination = bluetoothManager->device()->currentInclination().value();
-            lastWattage = bluetoothManager->device()->wattsMetric().value();
-
-            if (last_seconds_pid_heart_zone == 0 || ((seconds - last_seconds_pid_heart_zone) >= delta)) {
-
-                last_seconds_pid_heart_zone = seconds;
-
-                uint8_t zone =
-                    settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                        .toString()
-                        .toUInt();
-                if (fromTrainProgram) {
-                    zone = trainProgram->currentRow().zoneHR;
-                    if (zone > 0) {
-                        settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));                        
-                    } else {
-                        settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
-                    }
-                    if (trainProgram->currentRow().maxSpeed > 0) {
-                        maxSpeed = trainProgram->currentRow().maxSpeed;
-                    }
-                    if (trainProgram->currentRow().minSpeed > 0) {
-                        minSpeed = trainProgram->currentRow().minSpeed;
-                    }
-                    if (trainProgram->currentRow().maxResistance > 0) {
-                        maxResistance = trainProgram->currentRow().maxResistance;
-                    }
-                }
-
-                if (!stopped && !paused && bluetoothManager->device()->currentHeart().value() && zone > 0 &&
-                    bluetoothManager->device()->currentSpeed().value() > 0.0f) {
-                    // Skip HR PID adjustments for a period after training program changes speed
-                    // This prevents race conditions where HR PID overwrites training program speed changes
-                    qint64 msSinceSpeedChange = lastTrainingProgramSpeedChange.msecsTo(QDateTime::currentDateTime());
-                    bool recentSpeedChange = (msSinceSpeedChange < (delta * 1000));
-                    
-                    if (!recentSpeedChange) {
-                    if (bluetoothManager->device()->deviceType() == TREADMILL) {
-
-                        const double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
-                        const treadmill_pid_hr_mode globalPidMode = trainprogram::pidHrModeFromString(
-                            settings.value(QZSettings::treadmill_pid_heart_control,
-                                           QZSettings::default_treadmill_pid_heart_control)
-                                .toString());
-                        const treadmill_pid_hr_mode pidMode =
-                            trainProgram ? trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalPidMode)
-                                         : globalPidMode;
-                        const bool useInclinationPid =
-                            pidMode == treadmill_pid_hr_mode::Inclination &&
-                            ((treadmill *)bluetoothManager->device())->canHandleInclineChange();
-                        if (zone < ((uint8_t)currentHRZone) && (useInclinationPid || currentSpeed > minSpeed)) {
-                            if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("zone below target"))) {
-                                pid_heart_zone_small_inc_counter = 0;
-                            }
-                        } else if (zone > ((uint8_t)currentHRZone) && (useInclinationPid || currentSpeed < maxSpeed)) {
-                            if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("zone above target"))) {
-                                pid_heart_zone_small_inc_counter = 0;
-                            }
-                        } else if (trainprogram_pid_pushy) {
-                            double pushyZoneLimit = (double)zone + trainprogram_pid_hr_pushy_zone_limit;
-                            // Slowdown threshold is symmetric: midpoint between pushyZoneLimit and zone top
-                            // e.g. pushy=0.8: slowdown at zone+0.9, neutral band [0.8, 0.9]
-                            double pushySlowdownThreshold = (double)zone + (1.0 + trainprogram_pid_hr_pushy_zone_limit) / 2.0;
-                            double pushyHRZone = currentHRZone;
-                            if (zone == 1) {
-                                double zone1Limit =
-                                    settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1)
-                                        .toDouble();
-                                double zone1LowerLimit = qBound(0.0, trainprogram_pid_hr_recovery_zone_limit, zone1Limit - 1.0);
-                                double effectiveZone1Width = zone1Limit - zone1LowerLimit;
-                                if (effectiveZone1Width > 0.0) {
-                                    double maxHeartRate = heartRateMax();
-                                    double currentHRPercent =
-                                        (bluetoothManager->device()->currentHeart().value() * 100.0) / maxHeartRate;
-                                    pushyHRZone =
-                                        1.0 + ((currentHRPercent - zone1LowerLimit) / effectiveZone1Width);
-                                    pushyHRZone = qBound(1.0, pushyHRZone, 1.9999);
-                                }
-                            }
-                            double distanceToNextZone = ((double)zone + 1.0) - pushyHRZone;
-                            if (pushyHRZone > pushySlowdownThreshold && (useInclinationPid || currentSpeed > minSpeed)) {
-                                if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("pushy slowdown"))) {
-                                    pid_heart_zone_small_inc_counter = 0;
-                                }
-                            } else if (pushyHRZone < pushyZoneLimit && distanceToNextZone > 0.0 &&
-                                       (useInclinationPid || currentSpeed < maxSpeed)) {
-                                pid_heart_zone_small_inc_counter++;
-                                if (pid_heart_zone_small_inc_counter > (10 * distanceToNextZone)) {
-                                    if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("pushy increase"))) {
-                                        pid_heart_zone_small_inc_counter = 0;
-                                    }
-                                }
-                            } else {
-                                pid_heart_zone_small_inc_counter++;
-                            }
-                        }
-                    } else if (bluetoothManager->device()->deviceType() == BIKE) {
-                        bool ergMode = ((bike*)bluetoothManager->device())->ergModeSupportedAvailableByHardware();
-                        bool inclinationAvailable = ((bike*)bluetoothManager->device())->inclinationAvailableBySoftware();
-
-                        if(ergMode) {
-                            // Use power control for bikes with erg mode support
-                            double step = settings.value(QZSettings::pid_heart_zone_erg_mode_watt_step, QZSettings::default_pid_heart_zone_erg_mode_watt_step).toInt();
-                            double current_target_watt = ((bike *)bluetoothManager->device())->lastRequestedPower().value();
-                            if (zone < ((uint8_t)currentHRZone)) {
-                                ((bike *)bluetoothManager->device())->changePower(current_target_watt - step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if (zone > ((uint8_t)currentHRZone)) {
-                                ((bike *)bluetoothManager->device())->changePower(current_target_watt + step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if(trainprogram_pid_pushy) {
-                                pid_heart_zone_small_inc_counter++;
-                                if (pid_heart_zone_small_inc_counter > (5 * fabs(((float)zone) - currentHRZone))) {
-                                    ((bike *)bluetoothManager->device())->changePower(current_target_watt + step);
-                                    pid_heart_zone_small_inc_counter = 0;
-                                }
-                            }
-                        } else if(inclinationAvailable) {
-                            // Use inclination control for bikes without erg mode but with inclination support (e.g., ftmsbike)
-                            double step = 0.5;
-                            double currentInclination = ((bike *)bluetoothManager->device())->currentInclination().value();
-                            if (zone < ((uint8_t)currentHRZone)) {
-                                ((bike *)bluetoothManager->device())->changeInclination(currentInclination - step, currentInclination - step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if (zone > ((uint8_t)currentHRZone)) {
-                                ((bike *)bluetoothManager->device())->changeInclination(currentInclination + step, currentInclination + step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if(trainprogram_pid_pushy) {
-                                pid_heart_zone_small_inc_counter++;
-                                if (pid_heart_zone_small_inc_counter > (5 * fabs(((float)zone) - currentHRZone))) {
-                                    ((bike *)bluetoothManager->device())->changeInclination(currentInclination + step, currentInclination + step);
-                                    pid_heart_zone_small_inc_counter = 0;
-                                }
-                            }
-                        } else {
-                            // Fallback to resistance control for bikes without erg mode or inclination
-                            double step = 1;
-                            bool ergMode = ((bike*)bluetoothManager->device())->ergModeSupportedAvailableBySoftware();
-                            if(ergMode) {
-                                step = settings.value(QZSettings::pid_heart_zone_erg_mode_watt_step, QZSettings::default_pid_heart_zone_erg_mode_watt_step).toInt();
-                            }
-                            resistance_t currentResistance =
-                                ((bike *)bluetoothManager->device())->currentResistance().value();
-                            double current_target_watt = ((bike *)bluetoothManager->device())->lastRequestedPower().value();
-                            if (zone < ((uint8_t)currentHRZone)) {
-                                if(ergMode)
-                                    ((bike *)bluetoothManager->device())->changePower(current_target_watt - step);
-                                else
-                                    ((bike *)bluetoothManager->device())->changeResistance(currentResistance - step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if (zone > ((uint8_t)currentHRZone) && ((maxResistance >= currentResistance + step && !ergMode) || ergMode)) {
-                                if(ergMode)
-                                    ((bike *)bluetoothManager->device())->changePower(current_target_watt + step);
-                                else
-                                    ((bike *)bluetoothManager->device())->changeResistance(currentResistance + step);
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if(trainprogram_pid_pushy) {
-                                pid_heart_zone_small_inc_counter++;
-                                if (pid_heart_zone_small_inc_counter > (5 * fabs(((float)zone) - currentHRZone))) {
-                                    if(ergMode)
-                                        ((bike *)bluetoothManager->device())->changePower(current_target_watt + step);
-                                    else
-                                        ((bike *)bluetoothManager->device())->changeResistance(currentResistance + step);
-                                    pid_heart_zone_small_inc_counter = 0;
-                                }
-                            }
-                        }
-                    } else if (bluetoothManager->device()->deviceType() == ROWING) {
-
-                        const int step = 1;
-                        resistance_t currentResistance =
-                            ((rower *)bluetoothManager->device())->currentResistance().value();
-                        if (zone < ((uint8_t)currentHRZone)) {
-
-                            ((rower *)bluetoothManager->device())->changeResistance(currentResistance - step);
-                        } else if (zone > ((uint8_t)currentHRZone)) {
-
-                            ((rower *)bluetoothManager->device())->changeResistance(currentResistance + step);
-                        }
-                    }
-                    }  // Close the if (!recentSpeedChange) block
-                }
-            }
-        } else if ((settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min)
-                            .toInt() > 0 &&
-                    settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max)
-                            .toInt() > 0) ||
-                   (trainProgram && trainProgram->currentRow().HRmin > 0 && trainProgram->currentRow().HRmax > 0)) {
-            static uint32_t last_seconds_pid_heart_zone = 0;
-            static uint32_t pid_heart_zone_small_inc_counter = 0;
-            bool trainprogram_pid_pushy = settings.value(QZSettings::trainprogram_pid_pushy, QZSettings::default_trainprogram_pid_pushy).toBool();
-            uint32_t seconds = bluetoothManager->device()->elapsedTime().second() +
-                               (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                               (bluetoothManager->device()->elapsedTime().hour() * 3600);
-            uint8_t delta = 10;
-            bool fromTrainProgram =
-                trainProgram && trainProgram->currentRow().HRmin > 0 && trainProgram->currentRow().HRmax > 0;
-            double maxSpeed = 30;
-            double minSpeed = 0;
-            int8_t maxResistance = 100;
-
-            if (fromTrainProgram) {
-                delta = trainProgram->currentRow().loopTimeHR;
-            }
-
-            if (last_seconds_pid_heart_zone == 0 || ((seconds - last_seconds_pid_heart_zone) >= delta)) {
-
-                last_seconds_pid_heart_zone = seconds;
-
-                int16_t hrmin =
-                    settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min)
-                        .toInt();
-                int16_t hrmax =
-                    settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max)
-                        .toInt();
-                if (fromTrainProgram) {
-                    hrmin = trainProgram->currentRow().HRmin;
-                    hrmax = trainProgram->currentRow().HRmax;
-                    if (trainProgram->currentRow().maxSpeed > 0) {
-                        maxSpeed = trainProgram->currentRow().maxSpeed;
-                    }
-                    if (trainProgram->currentRow().minSpeed > 0) {
-                        minSpeed = trainProgram->currentRow().minSpeed;
-                    }
-                    if (trainProgram->currentRow().maxResistance > 0) {
-                        maxResistance = trainProgram->currentRow().maxResistance;
-                    }
-                }
-
-                if (hrmax == 0 || hrmax == -1)
-                    hrmax = 220;
-
-                if (!stopped && !paused && bluetoothManager->device()->currentHeart().value() &&
-                    bluetoothManager->device()->currentSpeed().value() > 0.0f) {
-                    qDebug() << QStringLiteral("PID HR Control - HR:") << bluetoothManager->device()->currentHeart().average20s()
-                             << QStringLiteral("HRmin:") << hrmin << QStringLiteral("HRmax:") << hrmax
-                             << QStringLiteral("fromTrainProgram:") << fromTrainProgram;
-
-                    // Skip HR PID adjustments for a period after training program changes speed
-                    // This prevents race conditions where HR PID overwrites training program speed changes
-                    qint64 msSinceSpeedChange = lastTrainingProgramSpeedChange.msecsTo(QDateTime::currentDateTime());
-                    bool recentSpeedChange = (msSinceSpeedChange < (delta * 1000));
-                    
-                    if (!recentSpeedChange) {
-                    if (bluetoothManager->device()->deviceType() == TREADMILL) {
-
-                        const double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
-                        const treadmill_pid_hr_mode globalPidMode = trainprogram::pidHrModeFromString(
-                            settings.value(QZSettings::treadmill_pid_heart_control,
-                                           QZSettings::default_treadmill_pid_heart_control)
-                                .toString());
-                        const treadmill_pid_hr_mode pidMode =
-                            trainProgram ? trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalPidMode)
-                                         : globalPidMode;
-                        const bool useInclinationPid =
-                            pidMode == treadmill_pid_hr_mode::Inclination &&
-                            ((treadmill *)bluetoothManager->device())->canHandleInclineChange();
-                        qDebug() << QStringLiteral("TREADMILL PID HR - currentSpeed:") << currentSpeed
-                                 << QStringLiteral("minSpeed:") << minSpeed << QStringLiteral("maxSpeed:") << maxSpeed;
-
-                        if (hrmax < bluetoothManager->device()->currentHeart().average20s() &&
-                            (useInclinationPid || currentSpeed > minSpeed)) {
-                            if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("HR above maximum"))) {
-                                pid_heart_zone_small_inc_counter = 0;
-                            }
-                        } else if (hrmin > bluetoothManager->device()->currentHeart().average20s() &&
-                                   (useInclinationPid || currentSpeed < maxSpeed)) {
-                            if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("HR below minimum"))) {
-                                pid_heart_zone_small_inc_counter = 0;
-                            }
-                        } else if ((useInclinationPid || currentSpeed < maxSpeed) &&
-                                   hrmax >= bluetoothManager->device()->currentHeart().average20s() && trainprogram_pid_pushy) {
-                            const double hrDistance = fabs(hrmax - bluetoothManager->device()->currentHeart().average20s());
-                            const double threshold = hrDistance > 0.0 ? (30.0 / hrDistance) : 30.0;
-                            qDebug() << QStringLiteral("TREADMILL PID HR - PUSHY mode, counter:") << pid_heart_zone_small_inc_counter
-                                     << QStringLiteral("threshold:") << threshold;
-                            pid_heart_zone_small_inc_counter++;
-                            if (pid_heart_zone_small_inc_counter > threshold) {
-                                if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("pushy increase"))) {
-                                    pid_heart_zone_small_inc_counter = 0;
-                                }
-                            }
-                        } else {
-                            qDebug() << QStringLiteral("TREADMILL PID HR - No action taken (in zone or at limits)");
-                        }
-                    } else if (bluetoothManager->device()->deviceType() == BIKE) {
-
-                        bool ergMode = ((bike*)bluetoothManager->device())->ergModeSupportedAvailableByHardware();
-                        bool inclinationAvailable = ((bike*)bluetoothManager->device())->inclinationAvailableBySoftware();
-
-                        if (ergMode) {
-                            // Use power control for bikes with erg mode support
-                            const int step = settings.value(QZSettings::pid_heart_zone_erg_mode_watt_step, QZSettings::default_pid_heart_zone_erg_mode_watt_step).toInt();
-                            double current_target_watt = ((bike *)bluetoothManager->device())->lastRequestedPower().value();
-                            qDebug() << QStringLiteral("BIKE PID HR - ergMode enabled, currentPower:") << current_target_watt;
-
-                            if (hrmax < bluetoothManager->device()->currentHeart().average20s()) {
-                                qDebug() << QStringLiteral("BIKE PID HR - HR > HRmax, DECREASING power from")
-                                         << current_target_watt << QStringLiteral("to") << (current_target_watt - step);
-                                ((bike *)bluetoothManager->device())->changePower(current_target_watt - step);
-                            } else if (hrmin > bluetoothManager->device()->currentHeart().average20s()) {
-                                qDebug() << QStringLiteral("BIKE PID HR - HR < HRmin, INCREASING power from")
-                                         << current_target_watt << QStringLiteral("to") << (current_target_watt + step);
-                                ((bike *)bluetoothManager->device())->changePower(current_target_watt + step);
-                            } else {
-                                qDebug() << QStringLiteral("BIKE PID HR - No action taken (in zone or at limits)");
-                            }
-                        } else if (inclinationAvailable) {
-                            // Use inclination control for bikes without erg mode but with inclination support (e.g., ftmsbike)
-                            const double step = 0.5;
-                            double currentInclination = ((bike *)bluetoothManager->device())->currentInclination().value();
-                            qDebug() << QStringLiteral("BIKE PID HR - Using inclination control, currentInclination:") << currentInclination;
-
-                            if (hrmax < bluetoothManager->device()->currentHeart().average20s()) {
-                                qDebug() << QStringLiteral("BIKE PID HR - HR > HRmax, DECREASING inclination from")
-                                         << currentInclination << QStringLiteral("to") << (currentInclination - step);
-                                ((bike *)bluetoothManager->device())->changeInclination(currentInclination - step, currentInclination - step);
-                            } else if (hrmin > bluetoothManager->device()->currentHeart().average20s()) {
-                                qDebug() << QStringLiteral("BIKE PID HR - HR < HRmin, INCREASING inclination from")
-                                         << currentInclination << QStringLiteral("to") << (currentInclination + step);
-                                ((bike *)bluetoothManager->device())->changeInclination(currentInclination + step, currentInclination + step);
-                            } else {
-                                qDebug() << QStringLiteral("BIKE PID HR - No action taken (in zone or at limits)");
-                            }
-                        } else {
-                            const int step = 1;
-                            resistance_t currentResistance =
-                                ((bike *)bluetoothManager->device())->currentResistance().value();
-                            qDebug() << QStringLiteral("BIKE PID HR - currentResistance:") << currentResistance
-                                     << QStringLiteral("maxResistance:") << maxResistance;
-
-                            if (hrmax < bluetoothManager->device()->currentHeart().average20s()) {
-                                qDebug() << QStringLiteral("BIKE PID HR - HR > HRmax, DECREASING resistance from")
-                                         << currentResistance << QStringLiteral("to") << (currentResistance - step);
-                                ((bike *)bluetoothManager->device())->changeResistance(currentResistance - step);
-                            } else if (hrmin > bluetoothManager->device()->currentHeart().average20s() &&
-                                       currentResistance < maxResistance) {
-                                resistance_t newResistance = std::min(static_cast<resistance_t>(currentResistance + step), static_cast<resistance_t>(maxResistance));
-                                qDebug() << QStringLiteral("BIKE PID HR - HR < HRmin, INCREASING resistance from")
-                                         << currentResistance << QStringLiteral("to") << newResistance;
-                                ((bike *)bluetoothManager->device())->changeResistance(newResistance);
-                            } else {
-                                qDebug() << QStringLiteral("BIKE PID HR - No action taken (in zone or at limits)");
-                            }
-                        }
-                    } else if (bluetoothManager->device()->deviceType() == ROWING) {
-
-                        const int step = 1;
-                        resistance_t currentResistance =
-                            ((rower *)bluetoothManager->device())->currentResistance().value();
-                        qDebug() << QStringLiteral("ROWING PID HR - currentResistance:") << currentResistance;
-
-                        if (hrmax < bluetoothManager->device()->currentHeart().average20s()) {
-                            qDebug() << QStringLiteral("ROWING PID HR - HR > HRmax, DECREASING resistance from")
-                                     << currentResistance << QStringLiteral("to") << (currentResistance - step);
-                            ((rower *)bluetoothManager->device())->changeResistance(currentResistance - step);
-                        } else if (hrmin > bluetoothManager->device()->currentHeart().average20s()) {
-                            qDebug() << QStringLiteral("ROWING PID HR - HR < HRmin, INCREASING resistance from")
-                                     << currentResistance << QStringLiteral("to") << (currentResistance + step);
-                            ((rower *)bluetoothManager->device())->changeResistance(currentResistance + step);
-                         } else {
-                             qDebug() << QStringLiteral("ROWING PID HR - No action taken (in zone or at limits)");
-                         }
-                     }
-                    }  // Close the if (!recentSpeedChange) block
-                }
-            }
-        }
-
-        if (settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable).toBool()) {
-            if (!settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                     .toString()
-                     .compare(QStringLiteral("Manual"))) {
-                // do nothing here, the user change the fan value with the tile
-            } else if (paused || stopped) {
-                qDebug() << QStringLiteral("fitmetria_fanfit paused or stopped mode");
-                bluetoothManager->device()->changeFanSpeed(0);
-            }
-            // Heart Mode
-            else if (!settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                          .toString()
-                          .compare(QStringLiteral("Heart"))) {
-                qDebug() << QStringLiteral("fitmetria_fanfit heart mode")
-                         << bluetoothManager->device()->currentHeart().value();
-                const uint8_t min = 80;
-                uint8_t v = 0;
-                if (bluetoothManager->device()->currentHeart().value() > min && maxHeartRate > min)
-                    v = ((bluetoothManager->device()->currentHeart().value() - min) * 100.0) /
-                        (double)(maxHeartRate - min);
-                bluetoothManager->device()->changeFanSpeed(v + fanOverride);
-            }
-            // Power Mode
-            else if (!settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                          .toString()
-                          .compare(QStringLiteral("Power"))) {
-                qDebug() << QStringLiteral("fitmetria_fanfit power mode") << watts;
-                const double percOverFtp = 1.20;
-                const double min = 50;
-                uint8_t v = 0;
-                double a = (double)(((ftpSetting * percOverFtp) - min));
-                if (watts >= min && a > 0)
-                    v = ((watts - min) * 100.0) / a;
-                bluetoothManager->device()->changeFanSpeed(v + fanOverride);
-            }
-            // Wind mode
-            else if (!settings.value(QZSettings::fitmetria_fanfit_mode, QZSettings::default_fitmetria_fanfit_mode)
-                          .toString()
-                          .compare(QStringLiteral("Wind"))) {
-                // Todo
-                qDebug() << QStringLiteral("fitmetria_fanfit wind mode");
-                // bluetoothManager->device()->changeFanSpeed((ftpZone - 1) * 1.5);
-            }
-        }
-
-        if (!stopped && !paused) {
-            if(settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble() != 0) {
-                if (bluetoothManager->device()->currentDistance().lapValue() >=
-                    settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble()) {
-                        qDebug() << QStringLiteral("Autolap based on distance");
-                        Lap();
-                        setToastRequested(QObject::tr("AutoLap %1").arg(QString::number(settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble(), 'f', 1)));
-                }
-            }
-
-            if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
-                static double tts_speed_played = 0;
-                bool description =
-                    settings.value(QZSettings::tts_description_enabled, QZSettings::default_tts_description_enabled)
-                        .toBool();
-                if (m_speech.state() == QTextToSpeech::Ready) {
-                    if (++tts_summary_count >=
-                        settings.value(QZSettings::tts_summary_sec, QZSettings::default_tts_summary_sec).toInt()) {
-                        tts_summary_count = 0;
-
-                        QString s;
-                        if (settings.value(QZSettings::tts_act_speed, QZSettings::default_tts_act_speed).toBool())
-                            s.append(
-                                (description ? tr(", speed ") : ",") +
-                                (!miles ? QString::number(bluetoothManager->device()->currentSpeed().value(), 'f', 1) +
-                                              (description ? tr(" kilometers per hour") : "")
-                                        : QString::number(bluetoothManager->device()->currentSpeed().value() *
-                                                              unit_conversion,
-                                                          'f', 1)) +
-                                (description ? tr(" miles per hour") : ""));
-                        if (settings.value(QZSettings::tts_avg_speed, QZSettings::default_tts_avg_speed).toBool())
-                            s.append((description ? tr(", Average speed ") : ",") +
-                                     (!miles ? QString::number(bluetoothManager->device()->currentSpeed().average(),
-                                                               'f', 1) +
-                                                   (description ? tr("kilometers per hour") : "")
-                                             : QString::number(bluetoothManager->device()->currentSpeed().average() *
-                                                                   unit_conversion,
-                                                               'f', 1)) +
-                                     (description ? tr(" miles per hour") : ""));
-                        if (settings.value(QZSettings::tts_max_speed, QZSettings::default_tts_max_speed).toBool())
-                            s.append((description ? tr(", Max speed ") : ",") +
-                                     (!miles
-                                          ? QString::number(bluetoothManager->device()->currentSpeed().max(), 'f', 1) +
-                                                (description ? tr(" kilometers per hour") : "")
-                                          : QString::number(bluetoothManager->device()->currentSpeed().max() *
-                                                                unit_conversion,
-                                                            'f', 1)) +
-                                     (description ? tr(" miles per hour") : ""));
-                        if (settings.value(QZSettings::tts_act_inclination, QZSettings::default_tts_act_inclination)
-                                .toBool())
-                            s.append((description ? tr(", inclination ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentInclination().value(), 'f', 1));
-                        if (settings.value(QZSettings::tts_act_cadence, QZSettings::default_tts_act_cadence).toBool())
-                            s.append((description ? tr(", cadence ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentCadence().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_avg_cadence, QZSettings::default_tts_avg_cadence).toBool())
-                            s.append((description ? tr(", Average cadence ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentCadence().average(), 'f', 0));
-                        if (settings.value(QZSettings::tts_max_cadence, QZSettings::default_tts_max_cadence /* true */)
-                                .toBool())
-                            s.append((description ? tr(", Max cadence ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentCadence().max()));
-                        if (settings.value(QZSettings::tts_act_elevation, QZSettings::default_tts_act_elevation)
-                                .toBool())
-                            s.append(
-                                (description ? tr(", elevation ") : ",") +
-                                (!miles ? QString::number(bluetoothManager->device()->elevationGain().value(), 'f', 1) +
-                                              (description ? tr(" meters") : "")
-                                        : QString::number(bluetoothManager->device()->elevationGain().value() *
-                                                              meter_feet_conversion,
-                                                          'f', 1)) +
-                                (description ? tr(" feet") : ""));
-                        if (settings.value(QZSettings::tts_act_calories, QZSettings::default_tts_act_calories).toBool())
-                            s.append((description ? tr(", calories burned ") : ",") +
-                                     QString::number(bluetoothManager->device()->calories().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_odometer, QZSettings::default_tts_act_odometer).toBool())
-                            s.append((description ? tr(", distance ") : ",") +
-                                     (!miles ? QString::number(bluetoothManager->device()->odometer(), 'f', 1) +
-                                                   (description ? tr("kilometers") : "")
-                                             : QString::number(bluetoothManager->device()->odometer() * unit_conversion,
-                                                               'f', 1)) +
-                                     (description ? tr(" miles") : ""));
-                        if (settings.value(QZSettings::tts_act_target_pace, QZSettings::default_tts_act_target_pace)
-                                .toBool()) {
-                            if (bluetoothManager->device()->deviceType() == ROWING)
-                                s.append((description ? tr(", pace ") : ",") + ((rower *)bluetoothManager->device())
-                                                                                   ->lastRequestedPace()
-                                                                                   .toString(QStringLiteral("m:ss")));
-                            else if (bluetoothManager->device()->deviceType() == TREADMILL)
-                                s.append((description ? tr(", pace ") : ",") + ((treadmill *)bluetoothManager->device())
-                                                                                   ->lastRequestedPace()
-                                                                                   .toString(QStringLiteral("m:ss")));
-                        }
-                        if (settings.value(QZSettings::tts_act_pace, QZSettings::default_tts_act_pace).toBool())
-                            s.append((description ? tr(", pace ") : ",") +
-                                     bluetoothManager->device()->currentPace().toString(QStringLiteral("m:ss")));
-                        if (settings.value(QZSettings::tts_avg_pace, QZSettings::default_tts_avg_pace).toBool())
-                            s.append((description ? tr(", pace ") : ",") +
-                                     bluetoothManager->device()->averagePace().toString(QStringLiteral("m:ss")));
-                        if (settings.value(QZSettings::tts_max_pace, QZSettings::default_tts_max_pace).toBool())
-                            s.append((description ? tr(", pace ") : ",") +
-                                     bluetoothManager->device()->maxPace().toString(QStringLiteral("m:ss")));
-                        if (settings.value(QZSettings::tts_act_resistance, QZSettings::default_tts_act_resistance)
-                                .toBool())
-                            s.append((description ? tr(", resistance ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentResistance().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_avg_resistance, QZSettings::default_tts_avg_resistance)
-                                .toBool())
-                            s.append(
-                                (description ? tr(", average resistance ") : ",") +
-                                QString::number(bluetoothManager->device()->currentResistance().average(), 'f', 0));
-                        if (settings.value(QZSettings::tts_max_resistance, QZSettings::default_tts_max_resistance)
-                                .toBool())
-                            s.append((description ? tr(", max resistance ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentResistance().max(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_watt, QZSettings::default_tts_act_watt).toBool())
-                            s.append((description ? tr(", watt ") : ",") +
-                                     QString::number(bluetoothManager->device()->wattsMetric().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_avg_watt, QZSettings::default_tts_avg_watt).toBool())
-                            s.append((description ? tr(", average watt ") : ",") +
-                                     QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0));
-                        if (settings.value(QZSettings::tts_max_watt, QZSettings::default_tts_max_watt).toBool())
-                            s.append((description ? tr(", max watt ") : ",") +
-                                     QString::number(bluetoothManager->device()->wattsMetric().max(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_ftp, QZSettings::default_tts_act_ftp /* true */)
-                                .toBool())
-                            s.append((description ? QStringLiteral(", ftp ") : QStringLiteral(",")) + QString::number(ftpZone, 'f', 1));
-                        if (settings.value(QZSettings::tts_act_heart, QZSettings::default_tts_act_heart).toBool())
-                            s.append((description ? tr(", heart rate ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentHeart().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_avg_heart, QZSettings::default_tts_avg_heart).toBool())
-                            s.append((description ? tr(", average heart rate ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentHeart().average(), 'f', 0));
-                        if (settings.value(QZSettings::tts_max_heart, QZSettings::default_tts_max_heart).toBool())
-                            s.append((description ? tr(", max heart rate ") : ",") +
-                                     QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_jouls, QZSettings::default_tts_act_jouls).toBool())
-                            s.append((description ? tr(", jouls ") : ",") +
-                                     QString::number(bluetoothManager->device()->jouls().max(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_elapsed, QZSettings::default_tts_act_elapsed).toBool())
-                            s.append((description ? tr(", elapsed ") : ",") +
-                                     QString::number(bluetoothManager->device()->elapsedTime().minute()) +
-                                     (description ? tr(" minutes ") : "") +
-                                     QString::number(bluetoothManager->device()->elapsedTime().second()) +
-                                     (description ? tr(" seconds") : ""));
-                        if (settings
-                                .value(QZSettings::tts_act_peloton_resistance,
-                                       QZSettings::default_tts_act_peloton_resistance)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", peloton resistance ") : ",") +
-                                     QString::number(((bike *)bluetoothManager->device())->pelotonResistance().value(),
-                                                     'f', 0));
-                        if (settings
-                                .value(QZSettings::tts_avg_peloton_resistance,
-                                       QZSettings::default_tts_avg_peloton_resistance)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", average peloton resistance ") : ",") +
-                                     QString::number(
-                                         ((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0));
-                        if (settings
-                                .value(QZSettings::tts_max_peloton_resistance,
-                                       QZSettings::default_tts_max_peloton_resistance)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", max peloton resistance ") : ",") +
-                                     QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(),
-                                                     'f', 0));
-                        if (settings
-                                .value(QZSettings::tts_act_target_peloton_resistance,
-                                       QZSettings::default_tts_act_target_peloton_resistance)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", target peloton resistance ") : ",") +
-                                     QString::number(
-                                         ((bike *)bluetoothManager->device())->lastRequestedPelotonResistance().value(),
-                                         'f', 0));
-                        if (settings
-                                .value(QZSettings::tts_act_target_cadence, QZSettings::default_tts_act_target_cadence)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", target cadence ") : ",") +
-                                     QString::number(
-                                         ((bike *)bluetoothManager->device())->lastRequestedCadence().value(), 'f', 0));
-                        if (settings.value(QZSettings::tts_act_target_power, QZSettings::default_tts_act_target_power)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", target power ") : ",") +
-                                     QString::number(((bike *)bluetoothManager->device())->lastRequestedPower().value(),
-                                                     'f', 0));
-                        if (settings.value(QZSettings::tts_act_target_zone, QZSettings::default_tts_act_target_zone)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == BIKE)
-                            s.append((description ? tr(", target zone ") : ",") +
-                                     QString::number(requestedZone, 'f', 1));
-                        if (settings.value(QZSettings::tts_act_target_speed, QZSettings::default_tts_act_target_speed)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == TREADMILL)
-                            s.append(
-                                (description ? tr(", target speed ") : ",") +
-                                (!miles ? QString::number(
-                                              ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value(),
-                                              'f', 1) +
-                                              (description ? tr(" kilometers per hour") : "")
-                                        : QString::number(
-                                              ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value() *
-                                                  unit_conversion,
-                                              'f', 1)) +
-                                (description ? tr(" miles per hour") : ""));
-                        if (settings
-                                .value(QZSettings::tts_act_target_incline, QZSettings::default_tts_act_target_incline)
-                                .toBool() &&
-                            bluetoothManager->device()->deviceType() == TREADMILL)
-                            s.append((description ? tr(", target incline ") : ",") +
-                                     QString::number(
-                                         ((treadmill *)bluetoothManager->device())->lastRequestedInclination().value(),
-                                         'f', 1));
-                        if (settings.value(QZSettings::tts_act_watt_kg, QZSettings::default_tts_act_watt_kg).toBool())
-                            s.append((description ? tr(", watt for kilograms ") : ",") +
-                                     QString::number(bluetoothManager->device()->wattKg().value(), 'f', 1));
-                        if (settings.value(QZSettings::tts_avg_watt_kg, QZSettings::default_tts_avg_watt_kg).toBool())
-                            s.append((description ? tr(", average watt for kilograms") : ",") +
-                                     QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1));
-                        if (settings.value(QZSettings::tts_max_watt_kg, QZSettings::default_tts_max_watt_kg).toBool())
-                            s.append((description ? tr(", max watt for kilograms") : ",") +
-                                     QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
-
-                        qDebug() << "tts" << s;
-                        speak(s);
-                    } else if (bluetoothManager->device()->deviceType() == TREADMILL &&
-                               bluetoothManager->device()->currentSpeed().value() != tts_speed_played &&
-                               settings.value(QZSettings::tts_act_speed, QZSettings::default_tts_act_speed).toBool()) {
-                        tts_speed_played = bluetoothManager->device()->currentSpeed().value();
-                        QString s;
-                        //: Text-to-speech: spoken before the new speed value, e.g. "speed changed to" + "12.5" + " kilometers per hour". Must read naturally when the number follows.
-                        s.append((description ? tr("speed changed to") : "") +
-                                 (!miles ? QString::number(bluetoothManager->device()->currentSpeed().value(), 'f', 1) +
-                                               (description ? tr(" kilometers per hour") : "")
-                                         : QString::number(bluetoothManager->device()->currentSpeed().value() *
-                                                               unit_conversion,
-                                                           'f', 1)) +
-                                 (description ? tr(" miles per hour") : ""));
-                        qDebug() << "tts" << s;
-                        speak(s);
-                    }
-                }
-            }
-
-            bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
-            double distance1s = 0;
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
-                distance1s = bluetoothManager->device()->odometer();
-            } else {
-                if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
-                    bluetoothManager->device()->addCurrentDistance1s((bluetoothManager->device()->currentSpeed().value() / 3600.0));
-                distance1s = bluetoothManager->device()->currentDistance1s().value();
-            }
-
-            qDebug() << "Current Distance 1s:" << distance1s << bluetoothManager->device()->currentSpeed().value() << watts;
-
-            // Calculate current elapsed time in seconds
-            uint32_t currentElapsedSeconds = bluetoothManager->device()->elapsedTime().second() +
-                (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                (bluetoothManager->device()->elapsedTime().hour() * 3600);
-
-            if (Session.empty()) {
-                currentUpdateJitter = 0;
-            }
-
-            // Check for timer jitter gaps and fill missing SessionLine records (same logic as trainprogram)
-            if (!Session.empty() && qAbs(currentUpdateJitter) > 1000) {
-                if (currentUpdateJitter > 1000) {
-                    // We are late... fill the missing seconds with SessionLine records
-                    int missedSeconds = currentUpdateJitter / 1000;
-                    qDebug() << "Timer jitter detected: filling" << missedSeconds << "missing SessionLine records";
-                    
-                    // Create SessionLine records for each missed second using current device values
-                    uint32_t lastRecordedTime = Session.last().elapsedTime;
-                    for (int i = 1; i <= missedSeconds; i++) {
-                        SessionLine gapFill(
-                            bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
-                            watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
-                            pace, cadence, bluetoothManager->device()->calories().value(),
-                            bluetoothManager->device()->elevationGain().value(),
-                            bluetoothManager->device()->negativeElevationGain().value(),
-                            lastRecordedTime + i,  // Fill each missing second
-                            lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
-                            bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
-                            target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                            target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
-                            bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
-                            0.0, QList<double>());
-                        
-                        Session.append(gapFill);
-                        qDebug() << "Added gap-filling SessionLine for elapsed time:" << (lastRecordedTime + i);
-                    }
-                    
-                    // Adjust jitter counter (same as trainprogram)
-                    currentUpdateJitter -= (missedSeconds * 1000);
-                } else if (currentUpdateJitter < -1000) {
-                    // We are early (negative jitter)... remove excess SessionLine records
-                    int excessSeconds = (-currentUpdateJitter) / 1000;
-                    qDebug() << "Negative timer jitter detected: removing" << excessSeconds << "excess SessionLine records";
-                    
-                    // Remove excess SessionLine records from the end
-                    for (int i = 0; i < excessSeconds && !Session.empty(); i++) {
-                        Session.removeLast();
-                        qDebug() << "Removed excess SessionLine record";
-                    }
-                    
-                    // Adjust jitter counter (same as trainprogram)
-                    currentUpdateJitter += (excessSeconds * 1000);
-                }
-            }
-
-            SessionLine s(
-                bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
-                watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
-                pace, cadence, bluetoothManager->device()->calories().value(),
-                bluetoothManager->device()->elevationGain().value(),
-                bluetoothManager->device()->negativeElevationGain().value(),
-                currentElapsedSeconds,
-
-                lapTrigger, totalStrokes, avgStrokesRate, maxStrokesRate, avgStrokesLength,
-                bluetoothManager->device()->currentCordinate(), strideLength, groundContact, verticalOscillation, stepCount,
-                target_cadence->value().toDouble(), target_power->value().toDouble(), target_resistance->value().toDouble(),
-                target_incline->value().toDouble(), targetSpeedKmh(bluetoothManager->device()),
-                bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
-                bluetoothManager->device()->currentHRV().value(),
-                bluetoothManager->device()->getRRIntervalsAndClear());
-
-            Session.append(s);
-            emit workoutHistoryChanged();
-
-            if (lapTrigger) {
-                lapTrigger = false;
-            }
-
-#ifndef Q_OS_IOS
-            if (iphone_socket && iphone_socket->state() == QAbstractSocket::ConnectedState) {
-                QSettings mdns_settings;
-                bool activeOnly = mdns_settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
-                
-                QString toSend =
-                    "SENDER=PAD#HR=" + QString::number(bluetoothManager->device()->currentHeart().value()) +
-                    "#KCAL=" + QString::number(bluetoothManager->device()->calories().value()) +
-                    (activeOnly ? "#TOTALKCAL=" + QString::number(bluetoothManager->device()->totalCalories().value()) : "") +
-                    "#BCAD=" + QString::number(bluetoothManager->device()->currentCadence().value()) +
-                    "#SPD=" + QString::number(bluetoothManager->device()->currentSpeed().value()) +
-                    "#PWR=" + QString::number(bluetoothManager->device()->wattsMetric().value()) +
-                    "#CAD=" + QString::number(bluetoothManager->device()->currentCadence().value()) +
-                    "#ODO=" + QString::number(bluetoothManager->device()->odometer()) + "#";
-                int write = iphone_socket->write(toSend.toLocal8Bit(), toSend.length());
-                qDebug() << "iphone_socket send " << write << toSend;
-            }
-#endif
-        }
-        emit workoutStartDateChanged(workoutStartDate());
-    }
-
-    emit changeOfdevice();
-    emit changeOflap();
-}
-
-bool homeform::getDevice() {
-
-    static bool toggle = false;
-    if (!this->bluetoothManager->device()) {
-
-        // toggling the bluetooth icon
-        toggle = !toggle;
-        return toggle;
-    }
-    return this->bluetoothManager->device()->connected();
-}
-
-bool homeform::getLap() {
-    if (!this->bluetoothManager->device()) {
-
-        return false;
-    }
-    return true;
-}
-
-QString homeform::getFileNameFromContentUri(const QString &uriString) {
-    qDebug() << "getFileNameFromContentUri" << uriString;
-    if(!uriString.startsWith("content")) {
-        return uriString;
-    }
-#ifdef Q_OS_ANDROID
-
-    QAndroidJniObject jUriString = QAndroidJniObject::fromString(uriString);
-    QAndroidJniObject jUri = QAndroidJniObject::callStaticObjectMethod("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", jUriString.object<jstring>());
-    if (clearAndroidJniException("Uri.parse") || !jUri.isValid()) {
-        return fallbackFileNameFromUri(uriString);
-    }
-    QAndroidJniObject result = QAndroidJniObject::callStaticObjectMethod(
-        "org/cagnulen/qdomyoszwift/ContentHelper",
-        "getFileName",
-        "(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;",
-        QtAndroid::androidContext().object(),
-        jUri.object());
-    if (clearAndroidJniException("ContentHelper.getFileName") || !result.isValid()) {
-        return fallbackFileNameFromUri(uriString);
-    }
-
-    QString fileName = result.toString();
-    if (fileName.isEmpty()) {
-        fileName = fallbackFileNameFromUri(uriString);
-    }
-    return fileName;
-#else
-    return uriString;
-#endif
-}
-
-QString homeform::copyAndroidContentsURI(QUrl file, QString subfolder) {
-#ifdef Q_OS_ANDROID        
-    qDebug() << "Android Version:" << QOperatingSystemVersion::current();
-    const QString sourcePath = QQmlFile::urlToLocalFileOrQrc(file);
-    const QString destinationDir = getWritableAppDir() + subfolder + "/";
-    QDir().mkpath(destinationDir);
-
-    if (!sourcePath.isEmpty() && sourcePath.startsWith(destinationDir)) {
-        qDebug() << "no need to copy file, the file is already in QZ subfolder" << file << subfolder;
-        return sourcePath;
-    }
-
-    QString filename;
-    if (file.toString().startsWith(QStringLiteral("content"))) {
-        filename = getFileNameFromContentUri(file.toString());
-    }
-    if (filename.isEmpty() && !sourcePath.isEmpty()) {
-        filename = QFileInfo(sourcePath).fileName();
-    }
-    if (filename.isEmpty()) {
-        filename = QFileInfo(file.fileName()).fileName();
-    }
-    if (filename.isEmpty()) {
-        filename = QStringLiteral("imported_file");
-    }
-
-    const QString dest = destinationDir + filename;
-    qDebug() << file.fileName() << sourcePath << filename;
-    QFile::remove(dest);
-
-    if (file.toString().startsWith(QStringLiteral("content"))) {
-        QAndroidJniObject jUriString = QAndroidJniObject::fromString(file.toString());
-        QAndroidJniObject jUri = QAndroidJniObject::callStaticObjectMethod(
-            "android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", jUriString.object<jstring>());
-        if (clearAndroidJniException("Uri.parse for copy") || !jUri.isValid()) {
-            qWarning() << "Unable to parse content URI for copy" << file;
-            return QString();
-        }
-
-        QAndroidJniObject jDest = QAndroidJniObject::fromString(dest);
-        jboolean copied = QAndroidJniObject::callStaticMethod<jboolean>(
-            "org/cagnulen/qdomyoszwift/ContentHelper",
-            "copyContentToFile",
-            "(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;)Z",
-            QtAndroid::androidContext().object(),
-            jUri.object(),
-            jDest.object<jstring>());
-        if (clearAndroidJniException("ContentHelper.copyContentToFile")) {
-            QFile::remove(dest);
-            return QString();
-        }
-
-        qDebug() << "copyContentToFile" << dest << static_cast<bool>(copied);
-        if (!copied || !QFile::exists(dest)) {
-            QFile::remove(dest);
-            return QString();
-        }
-        return dest;
-    }
-
-    QFile fileFile(sourcePath);
-    bool copy = fileFile.copy(dest);
-    qDebug() << "copy" << dest << copy << fileFile.exists() << fileFile.isReadable();
-    return copy ? dest : QString();
-#endif
-    return file.toString();
-}
-
-void homeform::profile_open_clicked(const QUrl &fileName) {
-#ifdef Q_OS_ANDROID
-    const QString copiedFile = copyAndroidContentsURI(fileName, "profiles");
-    if (!copiedFile.isEmpty()) {
-        loadSettings(QUrl::fromLocalFile(copiedFile));
-    }
-#else
-    QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
-    QFileInfo fileInfo(file);
-    bool r = file.copy(getWritableAppDir() + "profiles/" + fileInfo.fileName());
-    qDebug() << "profile copy" << r << getWritableAppDir() + "profiles/" + fileInfo.fileName();
-#endif
-}
-
-void homeform::trainprogram_open_other_folder(const QUrl &fileName) {
-    const QString copiedFile = copyAndroidContentsURI(fileName, "training");
-    if (!copiedFile.isEmpty()) {
-        trainprogram_open_clicked(QUrl::fromLocalFile(copiedFile));
-    }
-}
-
-void homeform::gpx_open_other_folder(const QUrl &fileName) {
-    const QString copiedFile = copyAndroidContentsURI(fileName, "gpx");
-    if (!copiedFile.isEmpty()) {
-        gpx_open_clicked(QUrl::fromLocalFile(copiedFile));
-    }
-}
-
-bool homeform::startTrainingProgramFromFile(const QString &filePath) {
-    if (filePath.isEmpty()) {
-        return false;
-    }
-    QUrl url(filePath);
-    if (!url.isValid() || (!url.isLocalFile() && url.scheme().isEmpty())) {
-        url = QUrl::fromLocalFile(filePath);
-    }
-    QString localPath = QQmlFile::urlToLocalFileOrQrc(url);
-    if (localPath.isEmpty() || !QFile::exists(localPath)) {
-        return false;
-    }
-    trainprogram_open_clicked(QUrl::fromLocalFile(localPath));
-    if (trainProgram && trainProgram->isFitWorkout)
-        return !trainProgram->loadedRows.isEmpty() && trainProgram->fitWorkoutMatchesDevice();
-    return true;
-}
-
-void homeform::openAndroidDocumentPicker(const QString &kind) {
-#ifdef Q_OS_ANDROID
-    int requestCode = 0;
-    QString mimeType = QStringLiteral("*/*");
-    QString destinationDir;
-    if (kind == QStringLiteral("profile")) {
-        requestCode = AndroidDocumentPickerProfileRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("profiles/");
-    } else if (kind == QStringLiteral("training")) {
-        requestCode = AndroidDocumentPickerTrainingRequestCode;
-        mimeType = QStringLiteral("*/*");
-        destinationDir = getWritableAppDir() + QStringLiteral("training/");
-    } else if (kind == QStringLiteral("gpx")) {
-        requestCode = AndroidDocumentPickerGpxRequestCode;
-        mimeType = QStringLiteral("*/*");
-        destinationDir = getWritableAppDir() + QStringLiteral("gpx/");
-    } else if (kind == QStringLiteral("settings")) {
-        requestCode = AndroidDocumentPickerSettingsRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("settings/");
-    } else if (kind == QStringLiteral("fit")) {
-        requestCode = AndroidDocumentPickerFitRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("fit/");
-    } else {
-        qWarning() << "Unknown Android document picker kind" << kind;
-        return;
-    }
-
-    QAndroidJniObject javaMimeType = QAndroidJniObject::fromString(mimeType);
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(destinationDir);
-    QtAndroid::androidActivity().callMethod<void>("openDocumentPicker", "(Ljava/lang/String;ILjava/lang/String;)V",
-                                                  javaMimeType.object<jstring>(), requestCode,
-                                                  javaDestinationDir.object<jstring>());
-    if (clearAndroidJniException("CustomQtActivity.openDocumentPicker")) {
-        return;
-    }
-#else
-    Q_UNUSED(kind)
-#endif
-}
-
-void homeform::handleAndroidDocumentPicked(int requestCode, const QString &localPath) {
-#ifdef Q_OS_ANDROID
-    // the Java side already copied the workouts into the fit folder; the folder import
-    // passes one path per line
-    if (requestCode == AndroidDocumentPickerFitRequestCode ||
-        requestCode == AndroidDocumentPickerFitFolderRequestCode) {
-        importFitFilesToHistory(localPath.split(QLatin1Char('\n'), Qt::SkipEmptyParts));
-        return;
-    }
-    if (requestCode == AndroidDocumentPickerRestoreFolderRequestCode) {
-        // the pass is over: the progress the Java side passed before this result goes away
-        setFolderRestoreProgress(0, 0);
-        const int restored = restoredFileCount(localPath);
-        qDebug() << "files of a previous install restored:" << restored;
-        const bool quiet = m_folderRestoreQuiet;
-        m_folderRestoreQuiet = false;
-        // the picker may have saved a grant on the QZ folder: the restore buttons go
-        updateQzFolderGrantSaved();
-        if (restored > 0) {
-            setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
-        } else if (!quiet) {
-            // nothing or only deletion markers (.deleted_) restored: the user asked, so say so
-            setToastRequested(tr("No files of a previous installation were found."));
-        } else if (quiet && qzFolderHasLockedFiles()) {
-            // the saved grant restored nothing (folder moved or renamed): the user picks it again
-            emit folderRestoreOfferRequested();
-        }
-        // nothing changed in the folders: the lists keep their place
-        if (!localPath.isEmpty()) {
-            emit folderFilesRestored();
-        }
-        return;
-    }
-    if (localPath.isEmpty()) {
-        qWarning() << "Android document picker returned empty local path for request code" << requestCode;
-        setToastRequested(tr("The file could not be copied to the QZ folder."));
-        return;
-    }
-
-    const QUrl localUrl = QUrl::fromLocalFile(localPath);
-    QString kind;
-    switch (requestCode) {
-    case AndroidDocumentPickerProfileRequestCode:
-        kind = QStringLiteral("profile");
-        break;
-    case AndroidDocumentPickerTrainingRequestCode:
-        kind = QStringLiteral("training");
-        break;
-    case AndroidDocumentPickerGpxRequestCode:
-        kind = QStringLiteral("gpx");
-        break;
-    case AndroidDocumentPickerSettingsRequestCode:
-        kind = QStringLiteral("settings");
-        break;
-    default:
-        qWarning() << "Unknown Android document picker request code" << requestCode << localPath;
-        return;
-    }
-
-    emit androidDocumentPicked(kind, localUrl);
-#else
-    Q_UNUSED(requestCode)
-    Q_UNUSED(localPath)
-#endif
-}
-
-void homeform::importFitFile(const QUrl &fileUrl) {
-    const QString sourcePath = QQmlFile::urlToLocalFileOrQrc(fileUrl);
-    const QFileInfo source(sourcePath);
-    if (sourcePath.isEmpty() || !source.isFile()) {
-        setToastRequested(tr("The workout file could not be opened."));
-        return;
-    }
-    const QString destinationDir = getWritableAppDir() + QStringLiteral("fit/");
-    QDir().mkpath(destinationDir);
-    if (source.absolutePath() + QStringLiteral("/") == destinationDir) {
-        importFitFilesToHistory(QStringList() << sourcePath);
-        return;
-    }
-
-    // keep any workout with the same file name: same name and size is the same workout,
-    // otherwise the copy gets a free "_N" name
-    QString destination;
-    for (int attempt = 0; attempt < 100 && destination.isEmpty(); attempt++) {
-        const QString candidate = destinationDir +
-                                  (attempt == 0 ? source.fileName()
-                                                : QStringLiteral("%1_%2.%3")
-                                                      .arg(source.completeBaseName())
-                                                      .arg(attempt)
-                                                      .arg(source.suffix()));
-        if (QFileInfo::exists(candidate)) {
-            if (QFileInfo(candidate).size() == source.size()) {
-                destination = candidate;
-            }
-        } else if (QFile::copy(sourcePath, candidate)) {
-            destination = candidate;
-        }
-    }
-    if (destination.isEmpty()) {
-        setToastRequested(tr("The workout file could not be copied."));
-        return;
-    }
-    importFitFilesToHistory(QStringList() << destination);
-}
-
-// The history database is only a cache of the .fit files. After the app is reinstalled on
-// Android 14+, ddb.sqlite in Documents/QZ belongs to the previous install: it can be neither
-// opened nor removed nor replaced. A new database is then kept next to it (ddb-1.sqlite, ...)
-// and filled again from the .fit files; once a folder import has removed the old ddb.sqlite,
-// the next start goes back to that name and drops the spare ones. A spare left by an earlier
-// install is locked the same way, so with every name taken the database goes to the private
-// folder of the app instead.
-QString homeform::historyDatabasePath() {
-    const QString dir = getWritableAppDir();
-    const QString mainPath = dir + QStringLiteral("ddb.sqlite");
-    QString chosen;
-    for (int i = 0; i < 20 && chosen.isEmpty(); i++) {
-        const QString path = i == 0 ? mainPath : dir + QStringLiteral("ddb-%1.sqlite").arg(i);
-        const bool existed = QFileInfo(path).size() > 0;
-        QFile file(path);
-        if (file.open(QIODevice::ReadWrite)) {
-            file.close();
-            chosen = path;
-            m_historyDatabaseIsNew = !existed;
-        } else {
-            qDebug() << "history database not usable:" << path << file.errorString();
-        }
-    }
-    if (chosen.isEmpty()) {
-        const QString privateDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-        QDir().mkpath(privateDir);
-        const QString privatePath = privateDir + QStringLiteral("/ddb.sqlite");
-        m_historyDatabaseIsNew = QFileInfo(privatePath).size() == 0;
-        qDebug() << "history database:" << privatePath << "new:" << m_historyDatabaseIsNew
-                 << "(every name in the QZ folder is taken)";
-        return privatePath;
-    }
-    if (chosen == mainPath) {
-        QDirIterator spare(dir, QStringList() << QStringLiteral("ddb-*.sqlite*"), QDir::Files);
-        while (spare.hasNext()) {
-            QFile::remove(spare.next());
-        }
-        const QString privatePath =
-            QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/ddb.sqlite");
-        QFile::remove(privatePath + QStringLiteral("-journal"));
-        QFile::remove(privatePath);
-    }
-    qDebug() << "history database:" << chosen << "new:" << m_historyDatabaseIsNew;
-    return chosen;
-}
-
-// After a reinstall (Android 14+) the files a previous install left in the QZ folder still
-// answer to their names but cannot be opened, and the folder lists leave them out. The bundled
-// programs and GPX routes, always copied at the first start, show it: one of them (or a
-// deletion marker of one) that exists and does not open belongs to a previous install.
-// Settings files and profiles have no bundled ones; the same restore pass takes them along.
-bool homeform::qzFolderHasLockedFiles() {
-#ifdef Q_OS_ANDROID
-    const QString trainingDir = getWritableAppDir() + QStringLiteral("training/");
-    QStringList paths;
-    QDirIterator itZwo(QStringLiteral(":/zwo/"));
-    while (itZwo.hasNext()) {
-        itZwo.next();
-        paths << trainingDir + itZwo.fileName() << trainingDir + QStringLiteral(".deleted_") + itZwo.fileName();
-    }
-    const QString gpxDir = getWritableAppDir() + QStringLiteral("gpx/");
-    QDirIterator itGpx(QStringLiteral(":/gpx/"));
-    while (itGpx.hasNext()) {
-        itGpx.next();
-        paths << gpxDir + itGpx.fileName() << gpxDir + QStringLiteral(".deleted_") + itGpx.fileName();
-    }
-    for (const QString &path : paths) {
-        QFile file(path);
-        if (file.exists() && !file.open(QIODevice::ReadOnly)) {
-            qDebug() << "QZ folder: file of a previous install" << path;
-            return true;
-        }
-    }
-#endif
-    return false;
-}
-
-bool homeform::startFolderRestore(bool allowPicker) {
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir());
-    const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
-        "openRestoreFolderPicker", "(ILjava/lang/String;Z)Z", AndroidDocumentPickerRestoreFolderRequestCode,
-        javaDestinationDir.object<jstring>(), static_cast<jboolean>(allowPicker));
-    if (clearAndroidJniException("CustomQtActivity.openRestoreFolderPicker")) {
-        return false;
-    }
-    return started;
-#else
-    Q_UNUSED(allowPicker)
-    return false;
-#endif
-}
-
-void homeform::updateQzFolderGrantSaved() {
-#ifdef Q_OS_ANDROID
-    const jboolean saved = QtAndroid::androidActivity().callMethod<jboolean>("hasQzFolderGrant", "()Z");
-    if (clearAndroidJniException("CustomQtActivity.hasQzFolderGrant")) {
-        return;
-    }
-    // the same choice of folder as getWritableAppDir(); before Android 11 the files of a
-    // previous install stay readable, and the folder in Android/data goes away with the app
-    QSettings settings;
-    const bool documentsFolder =
-        settings.value(QZSettings::android_documents_folder, QZSettings::default_android_documents_folder).toBool() ||
-        QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 14);
-    const bool restorable = documentsFolder && QtAndroid::androidSdkVersion() >= 30;
-    if (m_qzFolderGrantSaved != static_cast<bool>(saved) || m_qzFolderRestorable != restorable) {
-        m_qzFolderGrantSaved = saved;
-        m_qzFolderRestorable = restorable;
-        emit qzFolderGrantSavedChanged();
-    }
-#endif
-}
-
-// restored files among the paths, one per line, that the Java side passes; deletion markers
-// of programs (.deleted_<name>) are restored too, but are not files the user sees
-int homeform::restoredFileCount(const QString &paths) {
-    int restored = 0;
-    for (const QString &path : paths.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
-        if (!QFileInfo(path).fileName().startsWith(QLatin1Char('.'))) {
-            restored++;
-        }
-    }
-    return restored;
-}
-
-// A copy that an earlier restore left under its temporary name (the old file already removed)
-// takes its real name; this needs no folder grant, so it runs on every visit of a list.
-void homeform::recoverFolderRestoreCopies() {
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject javaDirectory = QAndroidJniObject::fromString(getWritableAppDir());
-    const QAndroidJniObject recovered = QtAndroid::androidActivity().callObjectMethod(
-        "recoverFolderRestoreCopies", "(Ljava/lang/String;)Ljava/lang/String;", javaDirectory.object<jstring>());
-    if (clearAndroidJniException("CustomQtActivity.recoverFolderRestoreCopies") || !recovered.isValid()) {
-        return;
-    }
-    const QString paths = recovered.toString();
-    if (paths.isEmpty()) {
-        return;
-    }
-    const int restored = restoredFileCount(paths);
-    qDebug() << "files of a previous install recovered from temporary copies:" << restored;
-    if (restored > 0) {
-        setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
-    }
-    emit folderFilesRestored();
-#endif
-}
-
-void homeform::folderPageOpened() {
-    // the grant may have come or gone with the workout history recovery: it takes the same grant,
-    // and gives it back when an import through it finds no workout in the QZ folder
-    const bool hadGrant = m_qzFolderGrantSaved;
-    updateQzFolderGrantSaved();
-    recoverFolderRestoreCopies();
-    if (!m_qzFolderRestorable) {
-        return;
-    }
-    // a grant given elsewhere since the last visit hides the restore button, so the folders
-    // are checked once more, quietly; a grant from this restore is already known here
-    const bool grantNew = m_qzFolderGrantSaved && !hadGrant;
-    if (m_folderRestoreTried && !grantNew) {
-        return;
-    }
-    m_folderRestoreTried = true;
-    const bool lockedFiles = qzFolderHasLockedFiles();
-    // with a saved grant the folders are checked even when no bundled file shows a previous
-    // install: files of the user alone cannot be told from the file API
-    m_folderRestoreQuiet = true;
-    if (startFolderRestore(false)) {
-        return;
-    }
-    m_folderRestoreQuiet = false;
-    if (lockedFiles) {
-        emit folderRestoreOfferRequested();
-    }
-}
-
-void homeform::offerFolderRestore() {
-    // the quiet restore of this visit is still running: it reports what it restored itself
-    if (m_folderRestoreQuiet) {
-        qDebug() << "QZ folder: a restore is running, no question";
-        return;
-    }
-    emit folderRestoreOfferRequested();
-}
-
-void homeform::restoreFolderFiles() {
-    m_folderRestoreQuiet = false;
-    startFolderRestore(true);
-}
-
-bool homeform::startFitFolderImport(bool allowPicker) {
-#ifdef Q_OS_ANDROID
-    // the old database can be removed only through the folder grant
-    const bool removeOldDatabase = m_historyDatabasePath != getWritableAppDir() + QStringLiteral("ddb.sqlite");
-    // the spare database in use sits among the old ones and must survive their removal
-    const QFileInfo database(m_historyDatabasePath);
-    const QString keepDatabase =
-        database.absolutePath() + QStringLiteral("/") == getWritableAppDir() ? database.fileName() : QString();
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir() + QStringLiteral("fit/"));
-    QAndroidJniObject javaKeepDatabase = QAndroidJniObject::fromString(keepDatabase);
-    const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
-        "openFitFolderPicker", "(ILjava/lang/String;ZLjava/lang/String;Z)Z", AndroidDocumentPickerFitFolderRequestCode,
-        javaDestinationDir.object<jstring>(), static_cast<jboolean>(removeOldDatabase),
-        javaKeepDatabase.object<jstring>(), static_cast<jboolean>(allowPicker));
-    if (clearAndroidJniException("CustomQtActivity.openFitFolderPicker")) {
-        return false;
-    }
-    return started;
-#else
-    Q_UNUSED(allowPicker)
-    return false;
-#endif
-}
-
-// A new spare history database means ddb.sqlite of a previous install sits in the QZ folder
-// (Android 14+ after a reinstall), so its workouts are there too, hidden from the app. With a
-// saved folder grant they are imported right away; without one, the user is asked once. A
-// first install, or a database removed by hand, starts on ddb.sqlite and is not asked.
-// workouts in the history database, read through the connection of the workout model
-int homeform::historyWorkoutCount() {
-    QSqlDatabase db = QSqlDatabase::database(FitDatabaseProcessor::DB_CONNECTION_NAME + QStringLiteral("_main"));
-    if (!db.isOpen()) {
-        return 0;
-    }
-    QSqlQuery query(db);
-    if (!query.exec(QStringLiteral("SELECT COUNT(*) FROM workouts")) || !query.next()) {
-        return 0;
-    }
-    return query.value(0).toInt();
-}
-
-void homeform::historyPageOpened() {
-    m_historyPageOpened = true;
-    maybeOfferHistoryRecovery();
-}
-
-// the offer waits for both the end of the start-up processing and the history page
-void homeform::maybeOfferHistoryRecovery() {
-    if (!m_historyRecoveryPending || !m_historyPageOpened) {
-        return;
-    }
-    m_historyRecoveryPending = false;
-    offerHistoryRecovery();
-}
-
-void homeform::offerHistoryRecovery() {
-#ifdef Q_OS_ANDROID
-    if (m_historyDatabasePath == getWritableAppDir() + QStringLiteral("ddb.sqlite")) {
-        return;
-    }
-    m_fitImportQuiet = true;
-    if (!startFitFolderImport(false)) {
-        m_fitImportQuiet = false;
-        emit historyRecoveryOfferRequested();
-    }
-#endif
-}
-
-void homeform::importFitFolder() {
-#ifdef Q_OS_ANDROID
-    startFitFolderImport(true);
-#else
-    // other platforms can read their own folder: take every workout file in it again
-    QStringList files;
-    QDirIterator it(getWritableAppDir() + QStringLiteral("fit"), QStringList() << QStringLiteral("*.fit")
-                                                                              << QStringLiteral("*.FIT"),
-                    QDir::Files);
-    while (it.hasNext()) {
-        files << it.next();
-    }
-    importFitFilesToHistory(files);
-#endif
-}
-
-void homeform::importFitFilesToHistory(const QStringList &files) {
-    if (!fitProcessor || !workoutModel) {
-        return;
-    }
-    if (files.isEmpty()) {
-        setFitImportRunning(false);
-        if (m_fitImportQuiet) {
-            // automatic import at start: the saved grant found nothing (folder gone), so ask
-            m_fitImportQuiet = false;
-            emit historyRecoveryOfferRequested();
-            return;
-        }
-        setToastRequested(tr("No workout files (.fit) found."));
-        return;
-    }
-    setFitImportRunning(true);
-    QMetaObject::invokeMethod(fitProcessor, "importFiles", Qt::QueuedConnection, Q_ARG(QStringList, files));
-}
-
-// On Windows a leading dot does not hide a file, only the hidden attribute does: without it the
-// list of programs shows the deletion markers (.deleted_<name>.zwo matches *.zwo)
-void homeform::hideDeletionMarker(const QString &markerPath) {
-#ifdef Q_OS_WIN
-    const QString nativePath = QDir::toNativeSeparators(markerPath);
-    const wchar_t *path = reinterpret_cast<const wchar_t *>(nativePath.utf16());
-    const DWORD attributes = GetFileAttributesW(path);
-    if (attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_HIDDEN)) {
-        SetFileAttributesW(path, attributes | FILE_ATTRIBUTE_HIDDEN);
-    }
-#else
-    Q_UNUSED(markerPath)
-#endif
-}
-
-bool homeform::deleteTrainingProgramFile(const QString &fileUrl) {
-    if (fileUrl.isEmpty()) {
-        return false;
-    }
-
-    QUrl url(fileUrl);
-    if (!url.isValid() || (!url.isLocalFile() && url.scheme().isEmpty())) {
-        url = QUrl::fromLocalFile(fileUrl);
-    }
-
-    const QString localPath = QQmlFile::urlToLocalFileOrQrc(url);
-    QFileInfo fileInfo(localPath);
-    if (!fileInfo.exists() || !fileInfo.isFile()) {
-        return false;
-    }
-
-    const QString trainingRoot = QDir(homeform::getWritableAppDir() + QStringLiteral("training")).canonicalPath();
-    const QString canonicalFilePath = fileInfo.canonicalFilePath();
-    if (trainingRoot.isEmpty() || canonicalFilePath.isEmpty() ||
-        !canonicalFilePath.startsWith(trainingRoot + QStringLiteral("/"), Qt::CaseInsensitive)) {
-        qDebug() << "deleteTrainingProgramFile: refusing to delete outside training folder" << localPath;
-        return false;
-    }
-
-    if (!QFile::remove(canonicalFilePath)) {
-        return false;
-    }
-
-    QFile markerFile(fileInfo.absolutePath() + QStringLiteral("/.deleted_") + fileInfo.fileName());
-    if (markerFile.open(QIODevice::WriteOnly)) {
-        markerFile.write("This file was intentionally deleted by the user");
-        markerFile.close();
-        hideDeletionMarker(markerFile.fileName());
-    }
-    return true;
-}
-
-void homeform::trainprogram_open_clicked(const QUrl &fileName) {
-    qDebug() << QStringLiteral("trainprogram_open_clicked") << fileName;
-
-    QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
-
-    if (!file.fileName().isEmpty()) {
-        {
-            if (previewTrainProgram) {
-                delete previewTrainProgram;
-                previewTrainProgram = 0;
-            }
-            if (trainProgram) {
-                delete trainProgram;
-            }
-
-            trainProgram = trainprogram::load(file.fileName(), bluetoothManager, file.fileName().right(3).toUpper());
-            if (trainProgram->isFitWorkout) {
-                const bool matchesDevice = trainProgram->fitWorkoutMatchesDevice();
-                // A known incompatible sport is only exposed after a successful decode, so keep
-                // that valid FIT too: the editor can read it without controlling the current device.
-                if (!trainProgram->loadedRows.isEmpty() || !matchesDevice) {
-                    const QString savedFit = workoutimport::keepFitInTrainingFolder(
-                        file.fileName(), getWritableAppDir() + QStringLiteral("training/"));
-                    if (savedFit.isEmpty()) {
-                        setToastRequested(tr("The workout was opened but could not be saved."));
-                    } else {
-                        emit folderFilesRestored();
-                    }
-                }
-                if (!matchesDevice) {
-                    setToastRequested(tr("This workout sport does not match the connected device."));
-                } else if (trainProgram->loadedRows.isEmpty()) {
-                    setToastRequested(tr("The workout file could not be opened."));
-                }
-            }
-
-            QString movieName = file.fileName().left(file.fileName().length() - 3) + "mp4";
-            if (QFile::exists(movieName)) {
-                qDebug() << movieName << QStringLiteral("exist!");
-                movieFileName = QUrl::fromLocalFile(movieName);
-                emit videoPathChanged(movieFileName);
-                setVideoIconVisible(true);
-                setVideoRate(1);
-                trainingProgram()->setVideoAvailable(true);
-            } else {
-                qDebug() << movieName << QStringLiteral("doesn't exist!");
-                movieFileName = "";
-                setVideoIconVisible(false);
-                trainingProgram()->setVideoAvailable(false);
-            }
-
-            stravaWorkoutName = QFileInfo(file.fileName()).completeBaseName();
-            stravaPelotonInstructorName = QStringLiteral("");
-            emit workoutNameChanged(workoutName());
-            emit instructorNameChanged(instructorName());
-
-            QSettings settings;
-            if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-                m_info = workoutName();
-                m_infoFoundDevice.clear();
-                emit infoChanged(m_info);
-            }
-        }
-
-        trainProgramSignals();
-    }
-}
-
-void homeform::trainprogram_autostart_requested() {
-    qDebug() << QStringLiteral("trainprogram_autostart_requested");
-    // Do not autostart a rejected FIT or one for a different sport.
-    // Preserve the existing behavior for all other workout formats.
-    if (trainProgram && trainProgram->isFitWorkout &&
-        (trainProgram->loadedRows.isEmpty() || !trainProgram->fitWorkoutMatchesDevice()))
-        return;
-
-    bluetoothdevice *dev = nullptr;
-    if (bluetoothManager) {
-        dev = bluetoothManager->device();
-    }
-
-    if (dev && !dev->isPaused()) {
-        // Pause and resume QZ to start the program, without sending STOP/START
-        // commands to the physical device (Domyos ellipticals lose console telemetry).
-        QMetaObject::invokeMethod(this, [this]() { Start_inner(false); }, Qt::QueuedConnection);
-        QThread::msleep(200);
-        QMetaObject::invokeMethod(this, [this]() { Start_inner(false); }, Qt::QueuedConnection);
-    } else {
-        // Device is paused/stopped, call Start() once
-        QMetaObject::invokeMethod(this, "Start", Qt::QueuedConnection);
-    }
-}
-
-void homeform::checkClipboardForWorkout() {
-    QClipboard *clipboard = QApplication::clipboard();
-    const QString clipboardText = clipboard ? clipboard->text().trimmed() : QString();
-    const QByteArray currentHash = QCryptographicHash::hash(clipboardText.toUtf8(), QCryptographicHash::Sha1);
-
-    if (currentHash == m_lastClipboardWorkoutHash) {
-        return;
-    }
-
-    m_lastClipboardWorkoutHash = currentHash;
-    m_clipboardWorkoutPromptFile.clear();
-    m_clipboardWorkoutPromptName.clear();
-    emit clipboardWorkoutPromptNameChanged(m_clipboardWorkoutPromptName);
-    setClipboardWorkoutPromptRequested(false);
-
-    if (clipboardText.isEmpty()) {
-        return;
-    }
-
-    const QString rootName = firstXmlElementName(clipboardText);
-    if (rootName.isEmpty()) {
-        return;
-    }
-
-    QString displayName;
-    QString filePath;
-    QList<trainrow> rows;
-    const bool looksLikeZwo = rootName.compare(QStringLiteral("workout_file"), Qt::CaseInsensitive) == 0 ||
-                              rootName.compare(QStringLiteral("Workout"), Qt::CaseInsensitive) == 0;
-
-    if (looksLikeZwo) {
-        QString description;
-        QString tags;
-        rows = zwiftworkout::load(clipboardText.toUtf8(), &description, &tags);
-        if (rows.isEmpty()) {
-            return;
-        }
-        filePath = uniqueClipboardWorkoutPath(QStringLiteral("zwo"), &displayName);
-        if (!writeClipboardWorkoutFile(filePath, clipboardText)) {
-            return;
-        }
-    } else {
-        filePath = uniqueClipboardWorkoutPath(QStringLiteral("xml"), &displayName);
-        if (!writeClipboardWorkoutFile(filePath, clipboardText)) {
-            return;
-        }
-
-        BLUETOOTH_TYPE dtype = BLUETOOTH_TYPE::BIKE;
-        if (bluetoothManager && bluetoothManager->device()) {
-            dtype = bluetoothManager->device()->deviceType();
-        }
-        rows = trainprogram::loadXML(filePath, dtype);
-        if (rows.isEmpty()) {
-            QFile::remove(filePath);
-            return;
-        }
-    }
-
-    m_clipboardWorkoutPromptFile = filePath;
-    m_clipboardWorkoutPromptName = displayName;
-    emit clipboardWorkoutPromptNameChanged(m_clipboardWorkoutPromptName);
-    setClipboardWorkoutPromptRequested(true);
-}
-
-void homeform::clipboard_accept_workout_prompt() {
-    m_activeClipboardWorkoutFile = m_clipboardWorkoutPromptFile;
-    clipboard_dismiss_workout_prompt();
-}
-
-void homeform::clipboard_dismiss_workout_prompt() {
-    m_clipboardWorkoutPromptFile.clear();
-    m_clipboardWorkoutPromptName.clear();
-    emit clipboardWorkoutPromptNameChanged(m_clipboardWorkoutPromptName);
-    setClipboardWorkoutPromptRequested(false);
-}
-
-void homeform::clipboard_delete_finished_workout() {
-    if (!m_activeClipboardWorkoutFile.isEmpty()) {
-        QFile::remove(m_activeClipboardWorkoutFile);
-        m_activeClipboardWorkoutFile.clear();
-    }
-    setClipboardWorkoutDeletePromptRequested(false);
-}
-
-void homeform::clipboard_keep_finished_workout() {
-    m_activeClipboardWorkoutFile.clear();
-    setClipboardWorkoutDeletePromptRequested(false);
-}
-
-void homeform::handleOAuthCallbackUrl(const QString &callbackUrl) {
-    qDebug() << "homeform::handleOAuthCallbackUrl received" << sanitizedOAuthCallbackUrl(callbackUrl);
-    const QUrl url(callbackUrl);
-    if (!url.isValid()) {
-        qDebug() << "Ignoring invalid OAuth callback URL";
-        return;
-    }
-
-    if (pelotonHandler) {
-        qDebug() << "homeform::handleOAuthCallbackUrl routing to Peloton";
-        pelotonHandler->handleOAuthCallbackUrl(url);
-    }
-}
-
-void homeform::handleOAuthCallbackFromQml(const QString &callbackUrl) {
-    handleOAuthCallbackUrl(callbackUrl);
-}
-
-void homeform::trainprogram_preview(const QUrl &fileName) {
-    qDebug() << QStringLiteral("trainprogram_preview") << fileName;
-
-    QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
-    QString fileNameLocal = getFileNameFromContentUri(file.fileName());
-    qDebug() << fileNameLocal;
-    if (!fileNameLocal.isEmpty()) {
-        {
-            if (previewTrainProgram) {
-                delete previewTrainProgram;
-                previewTrainProgram = 0;
-            }
-            previewTrainProgram = trainprogram::load(file.fileName(), bluetoothManager, fileNameLocal.right(3).toUpper());
-            emit previewWorkoutPointsChanged(preview_workout_points());
-            emit previewWorkoutDescriptionChanged(previewWorkoutDescription());
-            emit previewWorkoutTagsChanged(previewWorkoutTags());
-        }
-    }
-}
-
-
-void homeform::trainprogram_zwo_loaded(const QString &s) {
-    qDebug() << QStringLiteral("trainprogram_zwo_loaded") << s;
-    trainProgram = new trainprogram(zwiftworkout::loadJSON(s), bluetoothManager);
-    if (trainProgram) {
-        QJsonDocument doc = QJsonDocument::fromJson(s.toUtf8());
-        if (doc.isObject()) {
-            QJsonObject obj = doc.object();
-            if (obj.contains(QStringLiteral("name"))) {
-                stravaPelotonActivityName = obj[QStringLiteral("name")].toString();
-                stravaPelotonInstructorName = QStringLiteral("");
-                emit workoutNameChanged(workoutName());
-                emit instructorNameChanged(instructorName());
-
-                QSettings settings;
-                if (!settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-                    return;
-                }
-                m_info = workoutName();
-                m_infoFoundDevice.clear();
-                emit infoChanged(m_info);
-            }
-        }
-    }
-    trainProgramSignals();
-}
-
-void homeform::gpx_save_clicked() {
-
-    QString path = getWritableAppDir();
-
-    if (bluetoothManager->device()) {
-        gpx::save(path + QDateTime::currentDateTime().toString().replace(QStringLiteral(":"), QStringLiteral("_")) +
-                      QStringLiteral(".gpx"),
-                  Session, bluetoothManager->device()->deviceType());
-    }
-}
-
-void homeform::saveSessionAsTrainingProgram() {
-    if (Session.isEmpty()) {
-        return;
-    }
-
-    QString path = getWritableAppDir();
-    bluetoothdevice *dev = bluetoothManager->device();
-    if (!dev) {
-        return;
-    }
-
-    // Determine subdirectory based on device type
-    QString subdir;
-    if (dev->deviceType() == BIKE) {
-        subdir = "ride/";
-    } else if (dev->deviceType() == TREADMILL) {
-        subdir = "run/";
-    } else if (dev->deviceType() == ROWING) {
-        subdir = "row/";
-    } else {
-        subdir = "workout/";
-    }
-
-    // Create the subdirectory if it doesn't exist
-    QDir dir(path + subdir);
-    if (!dir.exists()) {
-        dir.mkpath(".");
-    }
-
-    QString filename = path + subdir + 
-                      QDateTime::currentDateTime().toString().replace(QStringLiteral(":"), QStringLiteral("_")) +
-                      QStringLiteral("_session.xml");
-
-    // Convert Session data to trainrow format
-    QList<trainrow> rows;
-    for (int i = 0; i < Session.size(); i++) {
-        const SessionLine &sessionLine = Session[i];
-        trainrow row;
-        
-        // Set duration to 1 second since we collect data every second
-        row.duration = QTime(0, 0, 1);
-        
-        // Set target values based on device type
-        if (dev->deviceType() == BIKE) {
-            if (sessionLine.target_watt > 0) {
-                row.power = static_cast<int32_t>(sessionLine.target_watt);
-            }
-            if (sessionLine.target_cadence > 0) {
-                row.cadence = static_cast<int16_t>(sessionLine.target_cadence);
-            }
-            if (sessionLine.target_resistance >= 0) {
-                row.resistance = sessionLine.target_resistance;
-            }
-        } else if (dev->deviceType() == TREADMILL) {
-            if (sessionLine.target_speed > 0) {
-                row.speed = sessionLine.target_speed;
-            }
-            if (sessionLine.target_inclination >= -50) {
-                row.inclination = sessionLine.target_inclination;
-            }
-        }
-        
-        rows.append(row);
-    }
-
-    // Save the XML file
-    if (trainprogram::saveXML(filename, rows, dev ? dev->deviceType() : UNKNOWN)) {
-        lastTrainProgramFileSaved = filename;
-        qDebug() << "Session saved as training program:" << filename;
-    }
-}
-
-#ifdef Q_OS_ANDROID
-static void healthConnectWriteWorkout(const QList<SessionLine> &session, bluetoothdevice *dev, const QString &workoutName) {
-    if (!dev || session.isEmpty()) {
-        return;
-    }
-
-    QJsonArray samples;
-    for (const SessionLine &line : session) {
-        if (!line.time.isValid()) {
-            continue;
-        }
-
-        QJsonObject sample;
-        sample.insert(QStringLiteral("time"), static_cast<double>(line.time.toMSecsSinceEpoch()));
-        sample.insert(QStringLiteral("speed"), line.speed);
-        sample.insert(QStringLiteral("inclination"), line.inclination);
-        sample.insert(QStringLiteral("distance"), line.distance);
-        sample.insert(QStringLiteral("watt"), static_cast<int>(line.watt));
-        sample.insert(QStringLiteral("resistance"), line.resistance);
-        sample.insert(QStringLiteral("peloton_resistance"), line.peloton_resistance);
-        sample.insert(QStringLiteral("heart"), static_cast<int>(line.heart));
-        sample.insert(QStringLiteral("pace"), line.pace);
-        sample.insert(QStringLiteral("cadence"), static_cast<int>(line.cadence));
-        sample.insert(QStringLiteral("calories"), line.calories);
-        sample.insert(QStringLiteral("elevationGain"), line.elevationGain);
-        sample.insert(QStringLiteral("negativeElevationGain"), line.negativeElevationGain);
-        sample.insert(QStringLiteral("elapsedTime"), static_cast<int>(line.elapsedTime));
-        sample.insert(QStringLiteral("totalStrokes"), static_cast<int>(line.totalStrokes));
-        sample.insert(QStringLiteral("avgStrokesRate"), line.avgStrokesRate);
-        sample.insert(QStringLiteral("maxStrokesRate"), line.maxStrokesRate);
-        sample.insert(QStringLiteral("avgStrokesLength"), line.avgStrokesLength);
-        sample.insert(QStringLiteral("instantaneousStrideLengthCM"), line.instantaneousStrideLengthCM);
-        sample.insert(QStringLiteral("groundContactMS"), line.groundContactMS);
-        sample.insert(QStringLiteral("verticalOscillationMM"), line.verticalOscillationMM);
-        sample.insert(QStringLiteral("stepCount"), line.stepCount);
-        sample.insert(QStringLiteral("coreTemp"), line.coreTemp);
-        sample.insert(QStringLiteral("bodyTemp"), line.bodyTemp);
-        sample.insert(QStringLiteral("heatStrainIndex"), line.heatStrainIndex);
-        sample.insert(QStringLiteral("hrv"), line.hrv);
-
-        if (line.coordinate.isValid()) {
-            sample.insert(QStringLiteral("latitude"), line.coordinate.latitude());
-            sample.insert(QStringLiteral("longitude"), line.coordinate.longitude());
-            sample.insert(QStringLiteral("altitude"), line.coordinate.altitude());
-        }
-
-        samples.append(sample);
-    }
-
-    if (samples.isEmpty()) {
-        return;
-    }
-
-    QAndroidJniObject activity = QAndroidJniObject::callStaticObjectMethod(
-        "org/qtproject/qt5/android/QtNative", "activity", "()Landroid/app/Activity;");
-    if (!activity.isValid()) {
-        qDebug() << "Health Connect upload skipped: Android activity is not available";
-        return;
-    }
-
-    const QString title = workoutName.isEmpty() ? QStringLiteral("QZ workout") : workoutName;
-    QAndroidJniObject jTitle = QAndroidJniObject::fromString(title);
-    QAndroidJniObject jDeviceName = QAndroidJniObject::fromString(dev->bluetoothDevice.name());
-    QAndroidJniObject jSamplesJson =
-        QAndroidJniObject::fromString(QString::fromUtf8(QJsonDocument(samples).toJson(QJsonDocument::Compact)));
-
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/HealthConnectHelper", "writeWorkoutJson",
-        "(Landroid/content/Context;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
-        activity.object<jobject>(), jTitle.object<jstring>(), static_cast<jint>(dev->deviceType()),
-        jDeviceName.object<jstring>(), jSamplesJson.object<jstring>());
-}
-#endif
-
-void homeform::fit_save_clicked() {
-
-    QString path = getWritableAppDir();
-    bluetoothdevice *dev = bluetoothManager->device();
-    if (dev) {
-        QString filename = path + "fit/" +
-                           QDateTime::currentDateTime().toString().replace(QStringLiteral(":"), QStringLiteral("_")) +
-                           QStringLiteral(".fit");
-
-        QString workoutName = "";
-        if (!stravaPelotonActivityName.isEmpty() && !stravaPelotonInstructorName.isEmpty())
-            workoutName = stravaPelotonActivityName + " - " + stravaPelotonInstructorName;
-
-        // Determine workout source and metadata
-        QString workoutSource = "QZ";
-        QString pelotonWorkoutId = "";
-        QString pelotonUrl = "";
-        QString trainingProgramFile = "";
-        
-        if (pelotonHandler && !pelotonHandler->current_ride_id.isEmpty()) {
-            workoutSource = "PELOTON";
-            pelotonWorkoutId = pelotonHandler->current_ride_id;
-            pelotonUrl = pelotonHandler->getPelotonWorkoutUrl();
-            if (!lastTrainProgramFileSaved.isEmpty()) {
-                trainingProgramFile = lastTrainProgramFileSaved;
-            }
-        } else {
-            // For non-Peloton workouts, use the session XML file if available
-            if (!lastTrainProgramFileSaved.isEmpty()) {
-                trainingProgramFile = lastTrainProgramFileSaved;
-            }
-        }
-        
-        qfit::save(filename, Session, dev->deviceType(),
-                   qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE :
-                   (qobject_cast<fitshowrower *>(dev) ? QFIT_PROCESS_SESSION_DISTANCE : QFIT_PROCESS_NONE),
-                   stravaPelotonWorkoutType, workoutName, dev->bluetoothDevice.name(),
-                   workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
-                   m_workoutRpe, m_workoutFeel);
-        lastFitFileSaved = filename;
-
-        // Process the newly saved file immediately and refresh workout model
-        if (fitProcessor && workoutModel) {
-            fitProcessor->processFile(filename);
-            workoutModel->refresh();
-        }
-
-#ifdef Q_OS_ANDROID
-        healthConnectWriteWorkout(Session, dev, workoutName);
-#endif
-
-        QSettings settings;
-
-        // The first workout with a minute of data ends the first-setup log (startFirstSetupLog()), from the next
-        // start: the log is set up once per run. Session gets a line per second
-        if (settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool()) {
-            int secondsWithData = 0;
-            for (const SessionLine &line : Session) {
-                if (line.speed > 0 || line.watt > 0 || line.cadence > 0) {
-                    secondsWithData++;
-                }
-            }
-            if (secondsWithData >= 60) {
-                qDebug() << "first-setup debug log: workout with data saved, off from the next start";
-                settings.setValue(QZSettings::log_debug_first_setup, false);
-            }
-        }
-
-        if (!settings.value(QZSettings::strava_accesstoken, QZSettings::default_strava_accesstoken)
-                 .toString()
-                 .isEmpty()) {
-
-            QString mode = settings.value(QZSettings::strava_upload_mode, QZSettings::default_strava_upload_mode).toString();
-            if(mode.startsWith("Always")) { // always
-                strava_upload_file_prepare();
-            } else if(mode.startsWith("Request")) {
-                setStravaUploadRequested(true);
-                emit stravaUploadRequestedChanged(true);
-            }
-        }
-
-        // Garmin Connect upload (if enabled)
-        bool garmin_enabled = settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool();
-        if (garmin_enabled && !settings.value(QZSettings::garmin_email, QZSettings::default_garmin_email).toString().isEmpty()) {
-            garmin_upload_file_prepare();
-        }
-
-        // Intervals.icu upload (OAuth)
-        bool intervalsicu_enabled = settings.value(QZSettings::intervalsicu_upload_enabled, QZSettings::default_intervalsicu_upload_enabled).toBool();
-
-        if (intervalsicu_enabled) {
-            // Check for access token
-            if (!settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty()) {
-                intervalsicu_upload_file_prepare();
-            }
-        }
-    }
-}
-
-void homeform::strava_upload_file_prepare() {
-    qDebug() << lastFitFileSaved;
-    QFile f(lastFitFileSaved);
-    f.open(QFile::OpenModeFlag::ReadOnly);
-    QByteArray fitfile = f.readAll();
-    strava_upload_file(fitfile, lastFitFileSaved);
-    f.close();
-}
-
-void homeform::gpx_open_clicked(const QUrl &fileName) {
-    qDebug() << QStringLiteral("gpx_open_clicked") << fileName;
-
-    QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
-
-    stravaWorkoutName = QFileInfo(file.fileName()).completeBaseName();
-    emit workoutNameChanged(workoutName());
-    if (!file.fileName().isEmpty()) {
-        bool hasRouteSegments = false;
-        {
-            if (trainProgram) {
-
-                delete trainProgram;
-            }
-
-            // KML to GPX https://www.gpsvisualizer.com/elevation
-            gpx g;
-            QList<trainrow> list;
-            auto g_list = g.open(file.fileName(), bluetoothManager->device() ? bluetoothManager->device()->deviceType() : BIKE);
-            gpxRouteFile = file.fileName();
-            if (bluetoothManager->device())
-                bluetoothManager->device()->setGPXFile(file.fileName());
-            gpx_altitude_point_for_treadmill last;
-            quint32 i = 0;
-            list.reserve(g_list.size() + 1);
-            for (const auto &p : g_list) {
-                trainrow r;
-                if (p.speed > 0 && i > 0) {
-                    QGeoCoordinate p1(last.latitude, last.longitude);
-                    QGeoCoordinate p2(p.latitude, p.longitude, p.elevation);
-                    r.azimuth = p1.azimuthTo(p2);
-                    r.speed = p.speed;
-                    r.distance = p.distance;
-                    r.duration = QTime(0, 0, 0, 0);
-                    r.duration = r.duration.addSecs(p.seconds);
-                    r.forcespeed = true;
-
-                    r.altitude = last.elevation;
-                    r.inclination = p.inclination;
-                    r.latitude = last.latitude;
-                    r.longitude = last.longitude;
-                    r.gpxElapsed = QTime(0, 0, 0).addSecs(p.seconds);
-
-                    list.append(r);
-
-                } else {
-                    if (i > 0) {
-                        QGeoCoordinate p1(last.latitude, last.longitude);
-                        QGeoCoordinate p2(p.latitude, p.longitude, p.elevation);
-                        r.azimuth = p1.azimuthTo(p2);
-                        r.distance = p.distance;
-                        r.altitude = last.elevation;
-                        r.inclination = p.inclination;
-                        r.latitude = last.latitude;
-                        r.longitude = last.longitude;
-                        r.gpxElapsed = QTime(0, 0, 0).addSecs(p.seconds);
-
-                        list.append(r);
-                    }
-                }
-
-                last = p;
-                i++;
-            }
-            setMapsVisible(true);
-            if (g.getVideoURL().isEmpty() == false) {
-                movieFileName = QUrl(g.getVideoURL());
-                emit videoPathChanged(movieFileName);
-                setVideoIconVisible(true);
-            } else if (QFile::exists(file.fileName().replace(".gpx", ".mp4"))) {
-                movieFileName = QUrl::fromLocalFile(file.fileName().replace(".gpx", ".mp4"));
-                emit videoPathChanged(movieFileName);
-                setVideoIconVisible(true);
-            }
-            hasRouteSegments = !list.isEmpty();
-            trainProgram = new trainprogram(list, bluetoothManager, nullptr, nullptr, videoIconVisible());
-        }
-
-        trainProgramSignals();
-        if (hasRouteSegments) {
-            // Use the same QZ-only pause/resume as Start Workout, without stopping the equipment.
-            trainprogram_autostart_requested();
-        }
-    }
-}
-
-void homeform::fitfile_preview_clicked(const QUrl &fileName) {
-    qDebug() << QStringLiteral("fitfile_preview_clicked called with URL:") << fileName;
-    qDebug() << QStringLiteral("URL toString:") << fileName.toString();
-    qDebug() << QStringLiteral("URL toLocalFile:") << fileName.toLocalFile();
-
-    // Use the full file path directly instead of reconstructing it
-    QString filePath = fileName.toLocalFile();
-    QFile file(filePath);
-    qDebug() << "Opening FIT file:" << filePath;
-
-    if (file.exists()) {
-        QList<SessionLine> a;
-        FIT_SPORT sport;
-        QString workoutName;
-        qfit::open(filePath, &a, &sport, &workoutName);
-        qDebug() << "FIT file read:" << a.size() << "records, sport:" << sport << "workoutName:" << workoutName;
-        if (!a.isEmpty()) {
-            this->innerTemplateManager->previewSessionOnChart(&a, sport, workoutName);
-            emit previewFitFile(filePath, QTime(0,0,0,0).addSecs(a.last().elapsedTime).toString(), workoutName);
-        } else {
-            qDebug() << "No data read from FIT file";
-        }
-    } else {
-        qDebug() << "FIT file does not exist:" << filePath;
-    }
-}
-
-void homeform::gpxpreview_open_clicked(const QUrl &fileName) {
-    qDebug() << QStringLiteral("gpxpreview_open_clicked") << fileName;
-
-    QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
-    qDebug() << file.fileName();
-
-    if (!file.fileName().isEmpty()) {
-        gpx g;
-        // Force no loop for preview to show actual GPX distance
-        auto g_list = g.open(file.fileName(), bluetoothManager->device() ? bluetoothManager->device()->deviceType() : BIKE, true);
-        gpx_preview.clearPath();
-        for (const auto &p : g_list) {
-            gpx_preview.addCoordinate(QGeoCoordinate(p.latitude, p.longitude, p.elevation));
-        }
-        // Set distance BEFORE setGeoPath to ensure QML onGeopathChanged has correct value
-        pathController.setDistance(g.getTotalDistance());
-        pathController.setGeoPath(gpx_preview);
-        pathController.setCenter(gpx_preview.center());
-    }
-}
-
-QStringList homeform::bluetoothDevices() {
-
-    QStringList r;
-    r.append(QStringLiteral("Disabled"));
-    r.append(QStringLiteral("Wifi"));
-
-    // Include network-discovered DIRCON equipment alongside Bluetooth devices.
-    if (bluetoothManager) {
-        for (const DirconDeviceInfo &dev : bluetoothManager->dirconDevices())
-            r.append(dev.displayName);
-    }
-
-    // Collect named devices and sort by RSSI descending (strongest signal first)
-    QList<QBluetoothDeviceInfo> sorted;
-    for (const QBluetoothDeviceInfo &b : qAsConst(bluetoothManager->devices)) {
-        if (!b.name().trimmed().isEmpty()) {
-            sorted.append(b);
-        }
-    }
-    std::sort(sorted.begin(), sorted.end(), [](const QBluetoothDeviceInfo &a, const QBluetoothDeviceInfo &b) {
-        return a.rssi() > b.rssi();
-    });
-
-    for (const QBluetoothDeviceInfo &b : qAsConst(sorted)) {
-        // Convert RSSI to proximity %: -40 dBm = 100%, -100 dBm = 0%
-        int proximity = qBound(0, (int)((b.rssi() + 100) * 100 / 60), 100);
-        r.append(QString("%1 (%2%)").arg(b.name()).arg(proximity));
-    }
-    return r;
-}
-
-QStringList homeform::metrics() { return bluetoothdevice::metrics(); }
-
-QAbstractOAuth::ModifyParametersFunction
-homeform::buildModifyParametersFunction(const QUrl &clientIdentifier, const QUrl &clientIdentifierSharedKey) {
-    return [clientIdentifier, clientIdentifierSharedKey](QAbstractOAuth::Stage stage, QVariantMap *parameters) {
-        if (stage == QAbstractOAuth::Stage::RequestingAuthorization) {
-            parameters->insert(QStringLiteral("responseType"), QStringLiteral("code")); /* Request refresh token*/
-            parameters->insert(QStringLiteral("approval_prompt"),
-                               QStringLiteral("force")); /* force user check scope again */
-            QByteArray code = parameters->value(QStringLiteral("code")).toByteArray();
-            // DON'T TOUCH THIS LINE, THANKS Roberto Viola
-            (*parameters)[QStringLiteral("code")] = QUrl::fromPercentEncoding(code); // NOTE: Old code replaced by
-        }
-        if (stage == QAbstractOAuth::Stage::RefreshingAccessToken) {
-            parameters->insert(QStringLiteral("client_id"), clientIdentifier);
-            parameters->insert(QStringLiteral("client_secret"), clientIdentifierSharedKey);
-        }
-    };
-}
-
-void homeform::strava_refreshtoken() {
-
-    QSettings settings;
-    // QUrlQuery params; //NOTE: clazy-unuse-non-tirial-variable
-
-    if (settings.value(QZSettings::strava_refreshtoken).toString().isEmpty()) {
-
-        strava_connect();
-        return;
-    }
-
-    QNetworkRequest request(QUrl(QStringLiteral("https://www.strava.com/oauth/token?")));
-    request.setRawHeader("Content-Type", "application/x-www-form-urlencoded");
-
-    // set params
-    QString data;
-    data += QStringLiteral("client_id=" STRAVA_CLIENT_ID_S);
-#ifdef STRAVA_SECRET_KEY
-    data += "&client_secret=";
-    data += STRINGIFY(STRAVA_SECRET_KEY);
-#endif
-    data += QStringLiteral("&refresh_token=") + settings.value(QZSettings::strava_refreshtoken).toString();
-    data += QStringLiteral("&grant_type=refresh_token");
-
-    // make request
-    if (manager) {
-
-        delete manager;
-        manager = nullptr;
-    }
-    manager = new QNetworkAccessManager(this);
-    QNetworkReply *reply = manager->post(request, data.toLatin1());
-
-    // blocking request
-    QEventLoop loop;
-    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
-
-    int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    qDebug() << QStringLiteral("HTTP response code: ") << statusCode;
-
-    // oops, no dice
-    if (reply->error() != 0) {
-        qDebug() << QStringLiteral("Got error") << qUtf8Printable(reply->errorString());
-        setToastRequested(QObject::tr("Strava Auth Failed!"));
-        return;
-    }
-
-    // lets extract the access token, and possibly a new refresh token
-    QByteArray r = reply->readAll();
-    // the body has the access and refresh tokens; users may attach logs to public issues
-    qDebug() << QStringLiteral("Got response:") << r.size() << QStringLiteral("bytes");
-
-    QJsonParseError parseError;
-    QJsonDocument document = QJsonDocument::fromJson(r, &parseError);
-
-    // failed to parse result !?
-    if (parseError.error != QJsonParseError::NoError) {
-        qDebug() << tr("JSON parser error") << parseError.errorString();
-    }
-
-    QString access_token = document[QStringLiteral("access_token")].toString();
-    QString refresh_token = document[QStringLiteral("refresh_token")].toString();
-
-    settings.setValue(QZSettings::strava_accesstoken, access_token);
-    settings.setValue(QZSettings::strava_refreshtoken, refresh_token);
-    settings.setValue(QZSettings::strava_lastrefresh, QDateTime::currentDateTime());
-
-    setToastRequested(QObject::tr("Strava Login OK!"));
-}
-
-bool homeform::strava_upload_file(const QByteArray &data, const QString &remotename) {
-
-    strava_refreshtoken();
-
-    QSettings settings;
-    QString token = settings.value(QZSettings::strava_accesstoken).toString();
-
-    qDebug() << "File size to upload:" << data.size() << "bytes";
-    qDebug() << "Remote filename:" << remotename;
-
-    // The V3 API doc said "https://api.strava.com" but it is not working yet
-    QUrl url = QUrl(QStringLiteral("https://www.strava.com/api/v3/uploads"));
-    QNetworkRequest request = QNetworkRequest(url);
-
-    // QString boundary = QString::number(qrand() * (90000000000) / (RAND_MAX + 1) + 10000000000, 16);
-    QString boundary = QVariant(QRandomGenerator::global()->generate()).toString() +
-                       QVariant(QRandomGenerator::global()->generate()).toString() +
-                       QVariant(QRandomGenerator::global()->generate()).toString(); // NOTE: qrand is deprecated
-
-    // MULTIPART *****************
-
-    QHttpMultiPart *multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
-    multiPart->setBoundary(boundary.toLatin1());
-
-    QHttpPart accessTokenPart;
-    accessTokenPart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                              QVariant(QStringLiteral("form-data; name=\"access_token\"")));
-    accessTokenPart.setBody(token.toLatin1());
-    multiPart->append(accessTokenPart);
-
-    QHttpPart activityNamePart;
-    activityNamePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                               QVariant(QStringLiteral("form-data; name=\"name\"")));
-
-    QString prefix = QStringLiteral("");
-    if (settings.value(QZSettings::strava_date_prefix, QZSettings::default_strava_date_prefix).toBool())
-        prefix = " " + QDate::currentDate().toString(Qt::TextDate);
-
-    // use metadata config if the user selected it
-    QString activityName =
-        QStringLiteral(" ") + settings.value(QZSettings::strava_suffix, QZSettings::default_strava_suffix).toString();
-    if (!stravaPelotonActivityName.isEmpty()) {
-        activityName = stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName + activityName;
-        if (pelotonHandler &&
-            settings.value(QZSettings::peloton_description_link, QZSettings::default_peloton_description_link).toBool())
-            activityDescription =
-                QStringLiteral("https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=") +
-                pelotonHandler->current_ride_id;
-    } else {
-        QString activityLabel = QStringLiteral("Ride");
-        if (bluetoothManager && bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                activityLabel = QStringLiteral("Run");
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                activityLabel = QStringLiteral("Row");
-            }
-        } else {
-            activityLabel = uploadActivityLabelFromFitFile(remotename);
-        }
-        activityName = prefix + activityLabel + activityName;
-    }
-    activityNamePart.setHeader(QNetworkRequest::ContentTypeHeader,
-                               QVariant(QStringLiteral("text/plain;charset=utf-8")));
-    activityNamePart.setBody(activityName.toUtf8());
-    if (activityName != QLatin1String("")) {
-        multiPart->append(activityNamePart);
-    }
-
-    QHttpPart activityDescriptionPart;
-    activityDescriptionPart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                                      QVariant(QStringLiteral("form-data; name=\"description\"")));
-    activityDescriptionPart.setHeader(QNetworkRequest::ContentTypeHeader,
-                                      QVariant(QStringLiteral("text/plain;charset=utf-8")));
-    activityDescriptionPart.setBody(activityDescription.toUtf8());
-    if (activityDescription != QLatin1String("")) {
-        multiPart->append(activityDescriptionPart);
-    }
-
-    // upload file data
-    QString filename = QFileInfo(remotename).baseName();
-
-    QHttpPart dataTypePart;
-    dataTypePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                           QVariant(QStringLiteral("form-data; name=\"data_type\"")));
-    dataTypePart.setBody("fit");
-    multiPart->append(dataTypePart);
-
-    QHttpPart externalIdPart;
-    externalIdPart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                             QVariant(QStringLiteral("form-data; name=\"external_id\"")));
-    externalIdPart.setBody(filename.toUtf8());
-    multiPart->append(externalIdPart);
-
-    QHttpPart filePart;
-    filePart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant(QStringLiteral("application/octet-stream")));
-    filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                       QVariant(QStringLiteral("form-data; name=\"file\"; filename=\"") + remotename +
-                                QStringLiteral("\"; type=\"application/octet-stream\"")));
-    filePart.setBody(data);
-    multiPart->append(filePart);
-
-    // this must be performed asynchronously and call made
-    // to notifyWriteCompleted(QString remotename, QString message) when done
-    if (manager) {
-
-        delete manager;
-        manager = 0;
-    }
-    manager = new QNetworkAccessManager(this);
-    replyStrava = manager->post(request, multiPart);
-
-   connect(replyStrava, &QNetworkReply::uploadProgress,
-            [](qint64 bytesSent, qint64 bytesTotal) {
-                qDebug() << "Upload progress:" << bytesSent << "/" << bytesTotal;
-            });    
-
-    // catch finished signal
-    connect(replyStrava, &QNetworkReply::finished, this, &homeform::writeFileCompleted);
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 13, 0))
-    connect(replyStrava, &QNetworkReply::errorOccurred, this, &homeform::errorOccurredUploadStrava);
-#endif
-    return true;
-}
-
-void homeform::errorOccurredUploadStrava(QNetworkReply::NetworkError code) {
-    qDebug() << "Strava upload error details:";
-    qDebug() << "Error code:" << code;
-    if(replyStrava) {
-        qDebug() << "Error string:" << replyStrava->errorString();
-        qDebug() << "HTTP status code:" << replyStrava->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-
-        QByteArray errorData = replyStrava->readAll();
-        qDebug() << "Error response body:" << QString(errorData);
-        
-        QJsonDocument jsonResponse = QJsonDocument::fromJson(errorData);
-        if (!jsonResponse.isNull()) {
-            qDebug() << "JSON error message:" << jsonResponse.toJson();
-        }
-        
-        setToastRequested(QObject::tr("Strava Upload Failed: %1").arg(replyStrava->errorString()));        
-    } else {
-        setToastRequested(QObject::tr("Strava Upload Failed"));
-    }
-}
-
-void homeform::writeFileCompleted() {
-    qDebug() << QStringLiteral("strava upload completed!");
-
-    QNetworkReply *reply = static_cast<QNetworkReply *>(QObject::sender());
-
-    QString response = reply->readAll();
-    // QString uploadError = QStringLiteral("invalid response or parser error");
-    // NOTE: clazy-unused-non-trivial-variable
-
-    qDebug() << "reply:" << response;
-
-    setToastRequested(QObject::tr("Strava Upload Completed!"));
-}
-
-void homeform::onStravaGranted() {
-
-    stravaAuthWebVisible = false;
-    stravaWebVisibleChanged(stravaAuthWebVisible);
-    QSettings settings;
-    settings.setValue(QZSettings::strava_accesstoken, strava->token());
-    settings.setValue(QZSettings::strava_refreshtoken, strava->refreshToken());
-    settings.setValue(QZSettings::strava_lastrefresh, QDateTime::currentDateTime());
-    qDebug() << QStringLiteral("strava authenticated successfully");
-    strava_refreshtoken();
-    setGeneralPopupVisible(true);
-}
-
-void homeform::onStravaAuthorizeWithBrowser(const QUrl &url) {
-
-    // ui->textBrowser->append(tr("Open with browser:") + url.toString());
-    QSettings settings;
-    bool strava_auth_external_webbrowser =
-        settings.value(QZSettings::strava_auth_external_webbrowser, QZSettings::default_strava_auth_external_webbrowser)
-            .toBool();
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS))
-    strava_auth_external_webbrowser = true;
-#endif
-    stravaAuthUrl = url.toString();
-    emit stravaAuthUrlChanged(stravaAuthUrl);
-
-    if (strava_auth_external_webbrowser)
-        QDesktopServices::openUrl(url);
-    else {
-        stravaAuthWebVisible = true;
-        stravaWebVisibleChanged(stravaAuthWebVisible);
-    }
-}
-
-void homeform::replyDataReceived(const QByteArray &v) {
-
-    // The OAuth body contains access and refresh tokens; avoid logging it.
-    if (v.contains("_token"))
-        qDebug() << QStringLiteral("Strava reply received:") << v.size() << QStringLiteral("bytes");
-    else
-        qDebug() << v;
-
-    QByteArray data;
-    QSettings settings;
-    QString s(v);
-    QJsonDocument jsonResponse = QJsonDocument::fromJson(s.toUtf8());
-    settings.setValue(QZSettings::strava_accesstoken, jsonResponse[QStringLiteral("access_token")]);
-    settings.setValue(QZSettings::strava_refreshtoken, jsonResponse[QStringLiteral("refresh_token")]);
-    settings.setValue(QZSettings::strava_expires, jsonResponse[QStringLiteral("expires_at")]);
-
-    qDebug() << "Strava tokens received successfully, expires at:" << jsonResponse[QStringLiteral("expires_at")];
-
-    QString urlstr = QStringLiteral("https://www.strava.com/oauth/token?");
-    QUrlQuery params;
-    params.addQueryItem(QStringLiteral("client_id"), QStringLiteral(STRAVA_CLIENT_ID_S));
-#ifdef STRAVA_SECRET_KEY
-#define _STR(x) #x
-#define STRINGIFY(x) _STR(x)
-    params.addQueryItem("client_secret", STRINGIFY(STRAVA_SECRET_KEY));
-#endif
-
-    params.addQueryItem(QStringLiteral("code"), strava_code);
-    data.append(params.query(QUrl::FullyEncoded).toUtf8());
-
-    // trade-in the temporary access code retrieved by the Call-Back URL for the finale token
-    QUrl url = QUrl(urlstr);
-
-    QNetworkRequest request = QNetworkRequest(url);
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
-
-    // now get the final token - but ignore errors
-    if (manager) {
-
-        delete manager;
-        manager = 0;
-    }
-    manager = new QNetworkAccessManager(this);
-    // connect(manager, SIGNAL(sslErrors(QNetworkReply*, const QList<QSslError> & )), this,
-    // SLOT(onSslErrors(QNetworkReply*, const QList<QSslError> & ))); connect(manager,
-    // SIGNAL(finished(QNetworkReply*)), this, SLOT(networkRequestFinished(QNetworkReply*)));
-    manager->post(request, data);
-}
-
-void homeform::onSslErrors(QNetworkReply *reply, const QList<QSslError> &error) {
-
-    reply->ignoreSslErrors();
-    qDebug() << QStringLiteral("homeform::onSslErrors") << error;
-}
-
-void homeform::networkRequestFinished(QNetworkReply *reply) {
-
-    QSettings settings;
-
-    // we can handle SSL handshake errors, if we got here then some kind of protocol was agreed
-    if (reply->error() == QNetworkReply::NoError || reply->error() == QNetworkReply::SslHandshakeFailedError) {
-
-        QByteArray payload = reply->readAll(); // JSON
-        QString refresh_token;
-        QString access_token;
-
-        // parse the response and extract the tokens, pretty much the same for all services
-        // although polar choose to also pass a user id, which is needed for future calls
-        QJsonParseError parseError;
-        QJsonDocument document = QJsonDocument::fromJson(payload, &parseError);
-        if (parseError.error == QJsonParseError::NoError) {
-            refresh_token = document[QStringLiteral("refresh_token")].toString();
-            access_token = document[QStringLiteral("access_token")].toString();
-        }
-
-        settings.setValue(QZSettings::strava_accesstoken, access_token);
-        settings.setValue(QZSettings::strava_refreshtoken, refresh_token);
-        settings.setValue(QZSettings::strava_lastrefresh, QDateTime::currentDateTime());
-
-        qDebug() << "Strava tokens refreshed successfully";
-
-    } else {
-
-        // general error getting response
-        QString error =
-            QString(tr("Error retrieving access token, %1 (%2)")).arg(reply->errorString()).arg(reply->error());
-        qDebug() << error << reply->url() << reply->readAll();
-    }
-}
-
-void homeform::callbackReceived(const QVariantMap &values) {
-    qDebug() << QStringLiteral("homeform::callbackReceived") << values;
-    if (!values.value(QZSettings::code).toString().isEmpty()) {
-        strava_code = values.value(QZSettings::code).toString();
-
-        qDebug() << strava_code;
-    }
-}
-
-QOAuth2AuthorizationCodeFlow *homeform::strava_connect() {
-    if (manager) {
-
-        delete manager;
-        manager = nullptr;
-    }
-    if (strava) {
-
-        delete strava;
-        strava = nullptr;
-    }
-    if (stravaReplyHandler) {
-
-        delete stravaReplyHandler;
-        stravaReplyHandler = nullptr;
-    }
-    manager = new QNetworkAccessManager(this);
-    OAuth2Parameter parameter;
-    strava = new QOAuth2AuthorizationCodeFlow(manager, this);
-    strava->setScope(QStringLiteral("activity:read_all,activity:write"));
-    strava->setClientIdentifier(QStringLiteral(STRAVA_CLIENT_ID_S));
-    strava->setAuthorizationUrl(QUrl(QStringLiteral("https://www.strava.com/oauth/authorize")));
-    strava->setAccessTokenUrl(QUrl(QStringLiteral("https://www.strava.com/oauth/token")));
-#ifdef STRAVA_SECRET_KEY
-#define _STR(x) #x
-#define STRINGIFY(x) _STR(x)
-    strava->setClientIdentifierSharedKey(STRINGIFY(STRAVA_SECRET_KEY));
-#elif defined(WIN32)
-#pragma message("DEFINE STRAVA_SECRET_KEY!!!")
-#else
-#pragma message "DEFINE STRAVA_SECRET_KEY!!!"
-#endif
-    strava->setModifyParametersFunction(
-        buildModifyParametersFunction(QUrl(QLatin1String("")), QUrl(QLatin1String(""))));
-    stravaReplyHandler = new QOAuthHttpServerReplyHandler(QHostAddress(QStringLiteral("127.0.0.1")), 8091, this);
-    connect(stravaReplyHandler, &QOAuthHttpServerReplyHandler::replyDataReceived, this, &homeform::replyDataReceived);
-    connect(stravaReplyHandler, &QOAuthHttpServerReplyHandler::callbackReceived, this, &homeform::callbackReceived);
-
-    strava->setReplyHandler(stravaReplyHandler);
-
-    return strava;
-}
-
-void homeform::strava_connect_clicked() {
-    QLoggingCategory::setFilterRules(QStringLiteral("qt.networkauth.*=true"));
-
-    strava_connect();
-    connect(strava, &QOAuth2AuthorizationCodeFlow::authorizeWithBrowser, this, &homeform::onStravaAuthorizeWithBrowser);
-    connect(strava, &QOAuth2AuthorizationCodeFlow::granted, this, &homeform::onStravaGranted);
-
-    strava->grant();
-    // qDebug() <<
-    // QAbstractOAuth2::post("https://www.strava.com/oauth/authorize?client_id=7976&scope=activity:read_all,activity:write&redirect_uri=http://127.0.0.1&response_type=code&approval_prompt=force");
-}
-
-void homeform::garmin_connect_login() {
-    qDebug() << "Garmin Connect login requested";
-
-    QSettings settings;
-    QString email = settings.value(QZSettings::garmin_email, QZSettings::default_garmin_email).toString();
-    QString password = settings.value(QZSettings::garmin_password, QZSettings::default_garmin_password).toString();
-
-    if (email.isEmpty() || password.isEmpty()) {
-        setToastRequested(QObject::tr("Garmin credentials not configured. Please set email and password in settings."));
-        return;
-    }
-
-    // Initialize GarminConnect if not already done
-    if (!garminConnect) {
-        garminConnect = new GarminConnect(this);
-
-        // Connect signals
-        connect(garminConnect, &GarminConnect::authenticated, this, [this]() {
-            setToastRequested(QObject::tr("Garmin Connect: Authentication successful!"));
-            garminConnect->checkFtpUpdates();
-        });
-
-        connect(garminConnect, &GarminConnect::authenticationFailed, this, [this](const QString &error) {
-            setToastRequested(QObject::tr("Garmin Connect Login Failed: %1").arg(error));
-        });
-
-        connect(garminConnect, &GarminConnect::uploadSucceeded, this, [this]() {
-            setToastRequested(QObject::tr("Garmin Connect: Upload successful!"));
-        });
-
-        connect(garminConnect, &GarminConnect::uploadFailed, this, [this](const QString &error) {
-            setToastRequested(QObject::tr("Garmin Connect Upload Failed: %1").arg(error));
-        });
-
-        connect(garminConnect, &GarminConnect::mfaRequired, this, [this]() {
-            qDebug() << "Garmin Connect: MFA code required - showing dialog";
-            setGarminMfaRequested(true);
-        });
-
-        connect(garminConnect, &GarminConnect::workoutDownloaded, this,
-                [this](const QString &filename, const QString &workoutName) {
-                    setToastRequested(QObject::tr("Garmin workout saved: %1").arg(workoutName));
-                    QString workoutDate;
-                    const QString baseName = QFileInfo(filename).completeBaseName();
-                    const int separatorPos = baseName.indexOf(QStringLiteral(" - "));
-                    if (separatorPos > 0) {
-                        const QString candidateDate = baseName.left(separatorPos).trimmed();
-                        static const QRegularExpression isoDatePattern(QStringLiteral("^\\d{4}-\\d{2}-\\d{2}$"));
-                        if (isoDatePattern.match(candidateDate).hasMatch()) {
-                            workoutDate = candidateDate;
-                        }
-                    }
-
-                    m_pendingGarminWorkoutPromptFiles.append(filename);
-                    m_pendingGarminWorkoutPromptNames.append(workoutName);
-                    m_pendingGarminWorkoutPromptDates.append(workoutDate);
-                    showNextGarminWorkoutPrompt();
-                });
-
-        connect(garminConnect, &GarminConnect::workoutDownloadFailed, this,
-                [this](const QString &error) {
-                    qDebug() << "Garmin: Workout download failed:" << error;
-                });
-
-        connect(garminConnect, &GarminConnect::ftpValuesAvailable, this,
-                [this](int cyclingFtp, const QString &cyclingCreateTime,
-                       int runningFtp, const QString &runningCreateTime) {
-                    handleGarminFtpValues(cyclingFtp, cyclingCreateTime, runningFtp, runningCreateTime);
-                });
-    }
-
-    // Always try to refresh token on startup for maximum token freshness
-    // tryRefreshToken() handles all cases: valid tokens, expired access_token, etc.
-    if (garminConnect->tryRefreshToken()) {
-        qDebug() << "Garmin Connect: Token refresh successful, authenticated";
-        setToastRequested(QObject::tr("Garmin Connect: Authenticated!"));
-        emit garminConnect->authenticated();
-        return;
-    }
-
-    // If already authenticated (refresh was skipped or not needed)
-    if (garminConnect->isAuthenticated()) {
-        qDebug() << "Garmin Connect: Already authenticated";
-        setToastRequested(QObject::tr("Garmin Connect: Authenticated!"));
-        emit garminConnect->authenticated();
-        return;
-    }
-
-    // Full login required (no valid tokens available)
-    qDebug() << "Garmin Connect: No valid tokens, performing full login";
-    bool success = garminConnect->login(email, password);
-    if (!success) {
-        qDebug() << "Garmin login failed:" << garminConnect->lastError();
-        // Only show error toast if it's not MFA required (MFA has its own dialog)
-        if (!garminConnect->lastError().contains("MFA", Qt::CaseInsensitive)) {
-            setToastRequested(QObject::tr("Garmin Connect: Login failed - %1").arg(garminConnect->lastError()));
-        }
-    }
-}
-
-void homeform::garmin_submit_mfa_code(const QString &mfaCode) {
-    qDebug() << "Garmin MFA code submission requested";
-
-    if (!garminConnect) {
-        setToastRequested(QObject::tr("Garmin Connect not initialized"));
-        return;
-    }
-
-    if (mfaCode.isEmpty()) {
-        setToastRequested(QObject::tr("Please enter a valid MFA code"));
-        return;
-    }
-
-    // Close the MFA dialog
-    setGarminMfaRequested(false);
-
-    // Submit MFA code to continue authentication (no need to restart login flow)
-    // Note: This is async - results will be signaled via authenticated() or authenticationFailed()
-    setToastRequested(QObject::tr("Submitting MFA code..."));
-    garminConnect->submitMfaCode(mfaCode);
-}
-
-void homeform::garmin_connect_logout() {
-    qDebug() << "Garmin Connect logout requested";
-
-    if (garminConnect) {
-        garminConnect->logout();
-        qDebug() << "Garmin Connect: Logged out and tokens cleared";
-    }
-}
-
-void homeform::showNextGarminWorkoutPrompt() {
-    if (m_garminWorkoutPromptRequested || m_pendingGarminWorkoutPromptFiles.isEmpty()) {
-        return;
-    }
-
-    m_garminWorkoutPromptFile = m_pendingGarminWorkoutPromptFiles.takeFirst();
-    m_garminWorkoutPromptName = m_pendingGarminWorkoutPromptNames.isEmpty()
-                                    ? QStringLiteral("Workout")
-                                    : m_pendingGarminWorkoutPromptNames.takeFirst();
-    m_garminWorkoutPromptDate = m_pendingGarminWorkoutPromptDates.isEmpty()
-                                    ? QString()
-                                    : m_pendingGarminWorkoutPromptDates.takeFirst();
-
-    emit garminWorkoutPromptNameChanged(m_garminWorkoutPromptName);
-    emit garminWorkoutPromptDateChanged(m_garminWorkoutPromptDate);
-    setGarminWorkoutPromptRequested(true);
-}
-
-void homeform::garmin_start_downloaded_workout() {
-    const QString workoutFile = m_garminWorkoutPromptFile;
-    const QString workoutName = m_garminWorkoutPromptName;
-    m_garminWorkoutPromptFile.clear();
-    m_garminWorkoutPromptName.clear();
-    m_garminWorkoutPromptDate.clear();
-    emit garminWorkoutPromptNameChanged(m_garminWorkoutPromptName);
-    emit garminWorkoutPromptDateChanged(m_garminWorkoutPromptDate);
-    setGarminWorkoutPromptRequested(false);
-    showNextGarminWorkoutPrompt();
-
-    if (workoutFile.isEmpty()) {
-        setToastRequested(QObject::tr("No Garmin workout file available"));
-        return;
-    }
-
-    if (!startTrainingProgramFromFile(workoutFile)) {
-        setToastRequested(QObject::tr("Failed to load Garmin workout: %1").arg(workoutName));
-        return;
-    }
-
-    trainprogram_autostart_requested();
-    setToastRequested(QObject::tr("Starting Garmin workout: %1").arg(workoutName));
-}
-
-void homeform::garmin_dismiss_downloaded_workout_prompt() {
-    m_garminWorkoutPromptFile.clear();
-    m_garminWorkoutPromptName.clear();
-    m_garminWorkoutPromptDate.clear();
-    emit garminWorkoutPromptNameChanged(m_garminWorkoutPromptName);
-    emit garminWorkoutPromptDateChanged(m_garminWorkoutPromptDate);
-    setGarminWorkoutPromptRequested(false);
-    showNextGarminWorkoutPrompt();
-}
-
-void homeform::handleGarminFtpValues(int cyclingFtp, const QString &cyclingCreateTime,
-                                     int runningFtp, const QString &runningCreateTime) {
-    if (m_garminFtpPromptRequested) {
-        return;
-    }
-
-    QSettings settings;
-    QStringList updates;
-
-    m_pendingGarminCyclingFtp = 0;
-    m_pendingGarminRunningFtp = 0;
-    m_pendingGarminCyclingFtpCreateTime.clear();
-    m_pendingGarminRunningFtpCreateTime.clear();
-
-    const int currentCyclingFtp =
-        qRound(settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble());
-    const QString seenCyclingCreateTime =
-        settings.value(QZSettings::garmin_last_seen_cycling_ftp_create_time,
-                       QZSettings::default_garmin_last_seen_cycling_ftp_create_time).toString();
-    if (cyclingFtp > 0 && cyclingFtp != currentCyclingFtp &&
-        !cyclingCreateTime.isEmpty() && cyclingCreateTime != seenCyclingCreateTime) {
-        m_pendingGarminCyclingFtp = cyclingFtp;
-        m_pendingGarminCyclingFtpCreateTime = cyclingCreateTime;
-        updates << QObject::tr("Cycling FTP: %1 -> %2 W").arg(currentCyclingFtp).arg(cyclingFtp);
-    }
-
-    const int currentRunningFtp =
-        qRound(settings.value(QZSettings::ftp_run, QZSettings::default_ftp_run).toDouble());
-    const QString seenRunningCreateTime =
-        settings.value(QZSettings::garmin_last_seen_running_ftp_create_time,
-                       QZSettings::default_garmin_last_seen_running_ftp_create_time).toString();
-    if (runningFtp > 0 && runningFtp != currentRunningFtp &&
-        !runningCreateTime.isEmpty() && runningCreateTime != seenRunningCreateTime) {
-        m_pendingGarminRunningFtp = runningFtp;
-        m_pendingGarminRunningFtpCreateTime = runningCreateTime;
-        updates << QObject::tr("Running FTP: %1 -> %2 W").arg(currentRunningFtp).arg(runningFtp);
-    }
-
-    if (updates.isEmpty()) {
-        return;
-    }
-
-    m_garminFtpPromptMessage =
-        QObject::tr("Garmin Connect has newer FTP values:\n\n%1\n\nDo you want to update QZ settings?")
-            .arg(updates.join(QStringLiteral("\n")));
-    emit garminFtpPromptMessageChanged(m_garminFtpPromptMessage);
-    setGarminFtpPromptRequested(true);
-}
-
-void homeform::markPendingGarminFtpSeen() {
-    QSettings settings;
-    if (!m_pendingGarminCyclingFtpCreateTime.isEmpty()) {
-        settings.setValue(QZSettings::garmin_last_seen_cycling_ftp_create_time,
-                          m_pendingGarminCyclingFtpCreateTime);
-    }
-    if (!m_pendingGarminRunningFtpCreateTime.isEmpty()) {
-        settings.setValue(QZSettings::garmin_last_seen_running_ftp_create_time,
-                          m_pendingGarminRunningFtpCreateTime);
-    }
-}
-
-void homeform::garmin_accept_ftp_update() {
-    QSettings settings;
-    QStringList updated;
-
-    if (m_pendingGarminCyclingFtp > 0) {
-        settings.setValue(QZSettings::ftp, m_pendingGarminCyclingFtp);
-        updated << QObject::tr("cycling FTP");
-    }
-    if (m_pendingGarminRunningFtp > 0) {
-        settings.setValue(QZSettings::ftp_run, m_pendingGarminRunningFtp);
-        updated << QObject::tr("running FTP");
-    }
-
-    markPendingGarminFtpSeen();
-    m_pendingGarminCyclingFtp = 0;
-    m_pendingGarminRunningFtp = 0;
-    m_pendingGarminCyclingFtpCreateTime.clear();
-    m_pendingGarminRunningFtpCreateTime.clear();
-    m_garminFtpPromptMessage.clear();
-    emit garminFtpPromptMessageChanged(m_garminFtpPromptMessage);
-    setGarminFtpPromptRequested(false);
-
-    if (!updated.isEmpty()) {
-        setToastRequested(QObject::tr("Updated Garmin %1").arg(updated.join(QObject::tr(" and "))));
-    }
-}
-
-void homeform::garmin_dismiss_ftp_update() {
-    markPendingGarminFtpSeen();
-    m_pendingGarminCyclingFtp = 0;
-    m_pendingGarminRunningFtp = 0;
-    m_pendingGarminCyclingFtpCreateTime.clear();
-    m_pendingGarminRunningFtpCreateTime.clear();
-    m_garminFtpPromptMessage.clear();
-    emit garminFtpPromptMessageChanged(m_garminFtpPromptMessage);
-    setGarminFtpPromptRequested(false);
-}
-
-void homeform::echelon_switch_to_classic_bridge() {
-    setEchelonBridgeSwitchPromptRequested(false);
-
-    if (!bluetoothManager || !bluetoothManager->device()) {
-        setToastRequested(QObject::tr("No active Echelon device found"));
-        return;
-    }
-
-    if (auto *echelonBike = dynamic_cast<echelonconnectsport *>(bluetoothManager->device())) {
-        echelonBike->switchToClassicVirtualBikeBridge();
-        return;
-    }
-
-    if (auto *testBike = dynamic_cast<fakebike *>(bluetoothManager->device())) {
-        testBike->switchToClassicVirtualBikeBridge();
-        return;
-    }
-
-    setToastRequested(QObject::tr("The connected device is neither an Echelon Connect Sport nor a fakebike"));
-}
-
-void homeform::echelon_dismiss_bridge_switch_prompt() {
-    setEchelonBridgeSwitchPromptRequested(false);
-}
-
-void homeform::echelon_enable_virtual_bridge() {
-    setEchelonEnablePromptRequested(false);
-
-    if (!bluetoothManager || !bluetoothManager->device()) {
-        setToastRequested(QObject::tr("No active Echelon device found"));
-        return;
-    }
-
-    if (auto *echelonBike = dynamic_cast<echelonconnectsport *>(bluetoothManager->device())) {
-        echelonBike->enableVirtualEchelonBridge();
-        return;
-    }
-
-    setToastRequested(QObject::tr("The connected device is not an Echelon Connect Sport"));
-}
-
-void homeform::echelon_dismiss_enable_prompt() {
-    setEchelonEnablePromptRequested(false);
-}
-
-void homeform::backgroundNetworkLost() {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    if (settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool() ||
-        settings.value(QZSettings::android_notification_prompt_disabled,
-                       QZSettings::default_android_notification_prompt_disabled)
-            .toBool()) {
-        return;
-    }
-    qDebug() << "backgroundNetworkLost: Android notification prompt on resume";
-    if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
-        setAndroidNotificationPromptRequested(true);
-    } else {
-        m_androidNotificationPromptPending = true;
-    }
-#endif
-}
-
-void homeform::android_notification_prompt_enable() {
-    setAndroidNotificationPromptRequested(false);
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    settings.setValue(QZSettings::android_notification_v2, true);
-    android_notification_apply(true);
-    setToastRequested(QObject::tr("Android notification enabled"));
-#endif
-}
-
-void homeform::android_notification_apply(bool enabled) {
-#ifdef Q_OS_ANDROID
-    if (enabled) {
-        // same call bluetooth.cpp makes at startup: QZ is in the foreground now, so the service can
-        // start right away and the running workout doesn't need a restart
-        //: Android notification: title shown while QZ works in the background.
-        QAndroidJniObject javaNotification = QAndroidJniObject::fromString(tr("QZ is running"));
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
-            QtAndroid::androidContext().object(), javaNotification.object<jstring>());
-    } else {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
-    }
-#else
-    Q_UNUSED(enabled);
-#endif
-}
-
-// Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
-// and a short unit, only the number when both do not fit in the 7 characters suggested for the chip text. The time
-// metrics as "mm:ss" or "h:mm:ss"; no value (no heart rate sensor, speed 0) - the workout time. Never empty: without a
-// text AOSP shows the stopwatch, but OxygenOS (Live Alerts) shows the notification title, cut
-QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles) {
-    const int chipLength = 7;
-    const double unitConversion = miles ? 0.621371 : 1.0;
-    auto timeText = [](const QTime &time) {
-        return time.toString(time.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
-    };
-    QString number;
-    QString withUnit;
-    if (metric == QLatin1String("Elapsed")) {
-        number = timeText(device->elapsedTime());
-    } else if (metric == QLatin1String("Moving Time")) {
-        number = timeText(device->movingTime());
-    } else if (metric == QLatin1String("Lap Elapsed")) {
-        number = timeText(device->lapElapsedTime());
-    } else if (metric == QLatin1String("Date Time")) {
-        number = QTime::currentTime().toString(QStringLiteral("HH:mm"));
-    } else if (metric == QLatin1String("Heart Rate")) {
-        const double heart = device->currentHeart().value();
-        if (heart > 0) {
-            number = QString::number(heart, 'f', 0);
-            withUnit = tr("%1 bpm").arg(number);
-        }
-    } else if (metric == QLatin1String("Watt") || metric == QLatin1String("AVG Watt")) {
-        const double watts =
-            metric == QLatin1String("Watt") ? device->wattsMetric().value() : device->wattsMetric().average();
-        if (watts > 0) {
-            number = QString::number(watts, 'f', 0);
-            withUnit = tr("%1 W").arg(number);
-        }
-    } else if (metric == QLatin1String("Speed")) {
-        const double speed = device->currentSpeed().value() * unitConversion;
-        if (speed > 0) {
-            number = QString::number(speed, 'f', 1);
-            withUnit = miles ? tr("%1 mph").arg(number) : tr("%1 km/h").arg(number);
-        }
-    } else if (metric == QLatin1String("Odometer")) {
-        const double distance = device->odometer() * unitConversion;
-        if (distance > 0) {
-            number = QString::number(distance, 'f', 2);
-            withUnit = miles ? tr("%1 mi").arg(number) : tr("%1 km").arg(number);
-        }
-    } else if (metric == QLatin1String("Pace")) {
-        if (device->currentSpeed().value() > 0) {
-            const QTime pace = device->currentPace();
-            number = pace.toString(pace.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
-        }
-    } else {
-        // the rest as their tiles show them (filled for each kind of machine by update(), a second behind): the
-        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower)
-        DataObject *tile = nullptr;
-        if (metric == QLatin1String("Inclination"))
-            tile = inclination;
-        else if (metric == QLatin1String("Cadence"))
-            tile = cadence;
-        else if (metric == QLatin1String("Elevation"))
-            tile = elevation;
-        else if (metric == QLatin1String("Calories"))
-            tile = calories;
-        else if (metric == QLatin1String("Resistance"))
-            tile = resistance;
-        else if (metric == QLatin1String("Weight Loss"))
-            tile = weightLoss;
-        else if (metric == QLatin1String("FTP"))
-            tile = ftp;
-        else if (metric == QLatin1String("Fan"))
-            tile = fan;
-        else if (metric == QLatin1String("Jouls"))
-            tile = jouls;
-        else if (metric == QLatin1String("Peloton Offset"))
-            tile = peloton_offset;
-        else if (metric == QLatin1String("Peloton Resistance"))
-            tile = peloton_resistance;
-        else if (metric == QLatin1String("Target Resistance"))
-            tile = target_resistance;
-        else if (metric == QLatin1String("Target Peloton Resistance"))
-            tile = target_peloton_resistance;
-        else if (metric == QLatin1String("Target Cadence"))
-            tile = target_cadence;
-        else if (metric == QLatin1String("Target Power"))
-            tile = target_power;
-        else if (metric == QLatin1String("Gear"))
-            tile = gears;
-        else if (metric == QLatin1String("Watt/Kg"))
-            tile = wattKg;
-        if (tile) {
-            // the tile text, its number the part before the first space ("12 sec."); 0 or no number - no value
-            const QString text = tile->value().trimmed();
-            const int space = text.indexOf(QLatin1Char(' '));
-            const QString first = space > 0 ? text.left(space) : text;
-            bool isNumber = false;
-            const double value = first.toDouble(&isNumber);
-            if (isNumber && value != 0) {
-                number = first;
-                withUnit = text;
-            }
-        }
-    }
-    if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
-        return withUnit;
-    if (number.isEmpty())
-        return timeText(device->elapsedTime());
-    return number;
-}
-
-void homeform::updateAndroidNotification(QSettings &settings) {
-#ifdef Q_OS_ANDROID
-    if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
-        return;
-    // the live line replaces "QZ is running" only while a machine is known; when it goes away, the plain title
-    // comes back instead of the last values
-    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (!device) {
-        if (!androidNotificationLastTitle.isEmpty()) {
-            androidNotificationLastTitle.clear();
-            androidNotificationLastText.clear();
-            androidNotificationLastChip.clear();
-            //: Android notification: title shown while QZ works in the background.
-            QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
-            // no machine, no workout: no Live Update chip (null)
-            QAndroidJniObject::callStaticMethod<void>(
-                "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
-                QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
-                static_cast<jlong>(0), static_cast<jboolean>(false), static_cast<jstring>(nullptr));
-        }
-        return;
-    }
-
-    const QDateTime now = QDateTime::currentDateTime();
-    const QTime elapsedTime = device->elapsedTime();
-    const int elapsedSeconds = QTime(0, 0).secsTo(elapsedTime);
-    if (elapsedSeconds != androidNotificationElapsedSeen) {
-        androidNotificationElapsedSeen = elapsedSeconds;
-        androidNotificationElapsedChanged = now;
-    }
-
-    // called every second by update(); the values are enough every other second
-    if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
-        return;
-
-    // the workout time can stand still while the workout goes on (speed 0 without continuous_moving, the
-    // machine went silent): the system stopwatch would run on, so then the title shows the time instead
-    const bool clockRuns = !paused && !stopped && androidNotificationElapsedChanged.isValid() &&
-                           androidNotificationElapsedChanged.msecsTo(now) < 3000;
-    const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
-    QString name = device->bluetoothDevice.name().trimmed();
-    if (name.isEmpty())
-        name = QStringLiteral("QZ");
-    QString title = name + separator;
-    // stopped first: pause_on_start sets both paused and stopped before the first Start
-    if (stopped) {
-        //: Android notification: the workout is stopped (title: machine name, state, time)
-        title += tr("stopped");
-    } else if (paused) {
-        //: Android notification: the workout is paused (title: machine name, state, time)
-        title += tr("paused");
-    } else {
-        //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
-        title += tr("in progress");
-    }
-    if (!clockRuns)
-        title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
-                                                                          : QStringLiteral("mm:ss"));
-
-    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    const double unitConversion = miles ? 0.621371 : 1.0;
-    QStringList values;
-    const BLUETOOTH_TYPE type = device->deviceType();
-    const double watts = device->wattsMetric().value();
-    // machines that measure power show it also at 0 (paused); a treadmill only when it reports power
-    if (type == BIKE || type == ROWING || type == ELLIPTICAL || watts > 0) {
-        //: Android notification: power, %1 is the number
-        values << tr("%1 W").arg(QString::number(watts, 'f', 0));
-    }
-    const double heart = device->currentHeart().value();
-    if (heart > 0) {
-        //: Android notification: heart rate, %1 is the number
-        values << tr("%1 bpm").arg(QString::number(heart, 'f', 0));
-    }
-    const double speed = device->currentSpeed().value() * unitConversion;
-    if (speed > 0) {
-        const QString speedText = QString::number(speed, 'f', 1);
-        if (miles) {
-            //: Android notification: speed in miles per hour, %1 is the number
-            values << tr("%1 mph").arg(speedText);
-        } else {
-            //: Android notification: speed in kilometers per hour, %1 is the number
-            values << tr("%1 km/h").arg(speedText);
-        }
-    }
-    const QString distanceText = QString::number(device->odometer() * unitConversion, 'f', 2);
-    if (miles) {
-        //: Android notification: distance in miles, %1 is the number
-        values << tr("%1 mi").arg(distanceText);
-    } else {
-        //: Android notification: distance in kilometers, %1 is the number
-        values << tr("%1 km").arg(distanceText);
-    }
-    const QString text = values.join(separator);
-
-    // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
-    // Its text: on pause the word, else the chosen metric, or the workout time without a value
-    const bool liveUpdate = !stopped;
-    QString chip;
-    if (stopped || QtAndroid::androidSdkVersion() < 36) {
-        // no chip text: nothing to compare - before Android 16 the chip does not exist, and a changing metric (the
-        // workout time without a value) would repost the same notification every update
-    } else if (paused) {
-        //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
-        //: chip shows only the icon
-        chip = tr("Paused");
-        if (chip.length() > 7)
-            chip.clear();
-    } else {
-        // a treadmill has its own metric: its watts are only an estimate, so the distance by default
-        const QString metric =
-            device->deviceType() == TREADMILL
-                ? settings
-                      .value(QZSettings::android_live_update_chip_metric_treadmill,
-                             QZSettings::default_android_live_update_chip_metric_treadmill)
-                      .toString()
-                : settings
-                      .value(QZSettings::android_live_update_chip_metric,
-                             QZSettings::default_android_live_update_chip_metric)
-                      .toString();
-        chip = androidLiveUpdateChipText(device, metric, miles);
-    }
-
-    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title
-    // tells stopped from the workout, so it covers the chip coming and going)
-    if (title == androidNotificationLastTitle && text == androidNotificationLastText &&
-        chip == androidNotificationLastChip)
-        return;
-    androidNotificationLastPost = now;
-    androidNotificationLastTitle = title;
-    androidNotificationLastText = text;
-    androidNotificationLastChip = chip;
-
-    QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
-    QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
-    QAndroidJniObject javaChip = QAndroidJniObject::fromString(chip);
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
-        QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaText.object<jstring>(),
-        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns),
-        liveUpdate ? javaChip.object<jstring>() : static_cast<jstring>(nullptr));
-#else
-    Q_UNUSED(settings);
-#endif
-}
-
-void homeform::android_notification_prompt_dismiss(bool dontAskAgain) {
-    setAndroidNotificationPromptRequested(false);
-    if (dontAskAgain) {
-        QSettings settings;
-        settings.setValue(QZSettings::android_notification_prompt_disabled, true);
-    }
-}
-
-bool homeform::isStravaLoggedIn() {
-    QSettings settings;
-    return !settings.value(QZSettings::strava_accesstoken, QZSettings::default_strava_accesstoken).toString().isEmpty();
-}
-
-bool homeform::isGarminUploadConfigured() {
-    QSettings settings;
-    return settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool() &&
-           !settings.value(QZSettings::garmin_email, QZSettings::default_garmin_email).toString().isEmpty() &&
-           !settings.value(QZSettings::garmin_password, QZSettings::default_garmin_password).toString().isEmpty();
-}
-
-bool homeform::isPelotonLoggedIn() {
-    QSettings settings;
-    QString userId = settings.value(QZSettings::peloton_current_user_id, QZSettings::default_peloton_current_user_id).toString();
-    if (!userId.isEmpty()) {
-        QString key = QStringLiteral("peloton_accesstoken_") + userId;
-        if (!settings.value(key).toString().isEmpty())
-            return true;
-    }
-    return !settings.value(QZSettings::peloton_accesstoken, QZSettings::default_peloton_accesstoken).toString().isEmpty();
-}
-
-bool homeform::isIntervalsICULoggedIn() {
-    QSettings settings;
-    return !settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty();
-}
-
-bool homeform::isIntervalsICUUploadConfigured() {
-    QSettings settings;
-    return settings.value(QZSettings::intervalsicu_upload_enabled, QZSettings::default_intervalsicu_upload_enabled).toBool() &&
-           !settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty() &&
-           !settings.value(QZSettings::intervalsicu_athlete_id, QZSettings::default_intervalsicu_athlete_id).toString().isEmpty();
-}
-
-void homeform::shareWorkoutFile(const QString &filePath) {
-    qDebug() << "shareWorkoutFile" << filePath;
-    const QString failed = tr("The FIT file of this workout could not be shared");
-#if defined(Q_OS_ANDROID)
-    // FitShare checks the file and says a failure with a toast of Android: the workout page is a
-    // WebView, which covers the toast of QML there
-    QAndroidJniObject jPath = QAndroidJniObject::fromString(filePath);
-    QAndroidJniObject jTitle = QAndroidJniObject::fromString(tr("Share FIT file"));
-    QAndroidJniObject jFailed = QAndroidJniObject::fromString(failed);
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/FitShare", "share",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
-        QtAndroid::androidContext().object(), jPath.object<jstring>(), jTitle.object<jstring>(),
-        jFailed.object<jstring>());
-    QAndroidJniEnvironment env;
-    if (env->ExceptionCheck()) {
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-    }
-#else
-    if (filePath.isEmpty() || !QFile::exists(filePath)) {
-        qDebug() << "shareWorkoutFile: no such file";
-        setToastRequested(failed);
-        return;
-    }
-#if defined(Q_OS_IOS)
-#ifndef IO_UNDER_QT
-    lockscreen::shareFile(filePath.toUtf8().constData());
-#endif
-#else
-    // no share sheet on a computer: the folder of the file, to send it from there
-    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(filePath).absolutePath()));
-#endif
-#endif
-}
-
-void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {
-    QFile f(filePath);
-    if (!f.open(QFile::OpenModeFlag::ReadOnly)) {
-        setToastRequested(QObject::tr("Strava: unable to open FIT file"));
-        return;
-    }
-
-    strava_upload_file(f.readAll(), filePath);
-}
-
-void homeform::uploadHistoricalWorkoutToGarmin(const QString &filePath) {
-    if (filePath.isEmpty() || !QFile::exists(filePath)) {
-        setToastRequested(QObject::tr("Garmin: FIT file not found"));
-        return;
-    }
-
-    if (!isGarminUploadConfigured()) {
-        setToastRequested(QObject::tr("Garmin is not configured"));
-        return;
-    }
-
-    if (!garminConnect || !garminConnect->isAuthenticated()) {
-        garmin_connect_login();
-    }
-
-    if (!garminConnect || !garminConnect->isAuthenticated()) {
-        setToastRequested(QObject::tr("Garmin: Not authenticated. Please login first."));
-        return;
-    }
-
-    setToastRequested(QObject::tr("Uploading to Garmin Connect..."));
-    if (!garminConnect->uploadFitFile(filePath)) {
-        setToastRequested(QObject::tr("Garmin: Upload failed - %1").arg(garminConnect->lastError()));
-    }
-}
-
-void homeform::uploadHistoricalWorkoutToIntervalsICU(const QString &filePath) {
-    QFile f(filePath);
-    if (!f.open(QFile::OpenModeFlag::ReadOnly)) {
-        setToastRequested(QObject::tr("Intervals.icu: unable to open FIT file"));
-        return;
-    }
-
-    intervalsicu_upload_file(f.readAll(), filePath);
-}
-
-void homeform::strava_logout() {
-    qDebug() << "Strava logout requested";
-    QSettings settings;
-    settings.setValue(QZSettings::strava_accesstoken, QStringLiteral(""));
-    settings.setValue(QZSettings::strava_refreshtoken, QStringLiteral(""));
-    settings.setValue(QZSettings::strava_lastrefresh, QStringLiteral(""));
-    settings.setValue(QZSettings::strava_expires, QStringLiteral(""));
-    if (strava) {
-        strava->setToken(QStringLiteral(""));
-        strava->setRefreshToken(QStringLiteral(""));
-    }
-    if (manager) {
-        manager->setCookieJar(new QNetworkCookieJar(manager));
-    }
-    clearWebViewCache();
-    qDebug() << "Strava: tokens cleared";
-}
-
-void homeform::peloton_logout() {
-    qDebug() << "Peloton logout requested";
-    if (pelotonHandler) {
-        pelotonHandler->peloton_logout();
-    }
-    clearWebViewCache();
-}
-
-void homeform::intervalsicu_logout() {
-    qDebug() << "Intervals.icu logout requested";
-    QSettings settings;
-    settings.setValue(QZSettings::intervalsicu_accesstoken, QStringLiteral(""));
-    settings.setValue(QZSettings::intervalsicu_refreshtoken, QStringLiteral(""));
-    settings.setValue(QZSettings::intervalsicu_athlete_id, QStringLiteral(""));
-    if (intervalsicu) {
-        intervalsicu->setToken(QStringLiteral(""));
-        intervalsicu->setRefreshToken(QStringLiteral(""));
-    }
-    if (intervalsicuManager) {
-        intervalsicuManager->setCookieJar(new QNetworkCookieJar(intervalsicuManager));
-    }
-    clearWebViewCache();
-    qDebug() << "Intervals.icu: tokens cleared";
-}
-
-void homeform::clearWebViewCache() {
-#ifdef Q_OS_ANDROID
-    QtAndroid::runOnAndroidThread([] {
-        QAndroidJniObject cookieManager = QAndroidJniObject::callStaticObjectMethod(
-            "android/webkit/CookieManager",
-            "getInstance",
-            "()Landroid/webkit/CookieManager;");
-        if (cookieManager.isValid()) {
-            cookieManager.callMethod<void>("removeAllCookies", "(Landroid/webkit/ValueCallback;)V",
-                                          static_cast<jobject>(nullptr));
-            cookieManager.callMethod<void>("flush", "()V");
-        }
-        QAndroidJniEnvironment env;
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-        }
-        qDebug() << "Android: WebView cookies cleared";
-    });
-#endif
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    lockscreen::clearWebViewCache();
-    qDebug() << "iOS: WebView cache cleared";
-#endif
-#endif
-}
-
-void homeform::garmin_upload_file_prepare() {
-    qDebug() << "Garmin upload file prepare" << lastFitFileSaved;
-
-    QSettings settings;
-    bool uploadEnabled = settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool();
-
-    if (!uploadEnabled) {
-        qDebug() << "Garmin upload is disabled in settings";
-        return;
-    }
-
-    // Check if Garmin Connect is initialized and authenticated
-    if (!garminConnect) {
-        qDebug() << "Garmin Connect not initialized, attempting login first...";
-        garmin_connect_login();
-
-        // Give it a moment to authenticate
-        QEventLoop loop;
-        QTimer::singleShot(2000, &loop, &QEventLoop::quit);
-        loop.exec();
-    } else if (!garminConnect->isAuthenticated()) {
-        // Already initialized but not authenticated - attempt login
-        qDebug() << "Garmin Connect not authenticated, attempting login...";
-        garmin_connect_login();
-
-        // Give it a moment to authenticate
-        QEventLoop loop;
-        QTimer::singleShot(2000, &loop, &QEventLoop::quit);
-        loop.exec();
-    }
-
-    // Final check before upload
-    if (!garminConnect || !garminConnect->isAuthenticated()) {
-        setToastRequested(QObject::tr("Garmin: Not authenticated. Please login first."));
-        return;
-    }
-
-    // Upload to Garmin Connect using new uploadFitFile method
-    qDebug() << "Garmin: Starting upload of" << lastFitFileSaved;
-    setToastRequested(QObject::tr("Uploading to Garmin Connect..."));
-
-    bool success = garminConnect->uploadFitFile(lastFitFileSaved);
-    if (success) {
-        qDebug() << "Garmin: Upload successful";
-        setToastRequested(QObject::tr("Garmin: Upload successful!"));
-    } else {
-        qDebug() << "Garmin: Upload failed:" << garminConnect->lastError();
-        setToastRequested(QObject::tr("Garmin: Upload failed - %1").arg(garminConnect->lastError()));
-    }
-}
-
-void homeform::garmin_download_todays_workout() {
-    if (!garminConnect) {
-        qDebug() << "Garmin: Not initialized, skipping workout download";
-        return;
-    }
-    QString trainingDir = getWritableAppDir() + QStringLiteral("training");
-    setToastRequested(QObject::tr("Downloading Garmin daily workout..."));
-    garminConnect->downloadTodaysWorkout(trainingDir);
-}
-
-bool homeform::generalPopupVisible() { return m_generalPopupVisible; }
-
-void homeform::setGeneralPopupVisible(bool value) {
-
-    m_generalPopupVisible = value;
-    emit generalPopupVisibleChanged(m_generalPopupVisible);
-}
-
-bool homeform::pelotonPopupVisible() { return m_pelotonPopupVisible; }
-
-void homeform::setPelotonPopupVisible(bool value) {
-
-    m_pelotonPopupVisible = value;
-    emit pelotonPopupVisibleChanged(m_pelotonPopupVisible);
-}
-
-bool homeform::licensePopupVisible() { return m_LicensePopupVisible; }
-
-void homeform::setLicensePopupVisible(bool value) {
-
-    m_LicensePopupVisible = value;
-    emit licensePopupVisibleChanged(m_LicensePopupVisible);
-}
-
-bool homeform::mapsVisible() { return m_MapsVisible; }
-
-void homeform::setMapsVisible(bool value) {
-
-    m_MapsVisible = value;
-    emit mapsVisibleChanged(m_MapsVisible);
-}
-
-bool homeform::videoIconVisible() { return m_VideoIconVisible; }
-
-void homeform::setVideoIconVisible(bool value) {
-
-    m_VideoIconVisible = value;
-    emit videoIconVisibleChanged(m_VideoIconVisible);
-}
-
-bool homeform::chartIconVisible() { return m_ChartIconVisible; }
-
-void homeform::setChartIconVisible(bool value) {
-
-    m_ChartIconVisible = value;
-    emit chartIconVisibleChanged(m_ChartIconVisible);
-}
-
-int homeform::videoPosition() { return m_VideoPosition; }
-
-void homeform::setVideoPosition(int value) {
-
-    m_VideoPosition = value;
-    emit videoPositionChanged(m_VideoPosition);
-}
-
-double homeform::videoRate() { return m_VideoRate; }
-
-void homeform::setVideoRate(double value) {
-
-    m_VideoRate = value;
-    emit videoRateChanged(m_VideoRate);
-}
-
-void homeform::smtpError(SmtpClient::SmtpError e) { qDebug() << QStringLiteral("SMTP ERROR") << e; }
-
-QByteArray homeform::currentPelotonImage() {
-    if (pelotonHandler && pelotonHandler->current_image_downloaded &&
-        !pelotonHandler->current_image_downloaded->downloadedData().isEmpty())
-        return pelotonHandler->current_image_downloaded->downloadedData();
-    return QByteArray();
-}
-
-void homeform::sendMail() {
-
-    QSettings settings;
-
-    bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    bool weight_kg_unit = settings.value(QZSettings::weight_kg_unit, QZSettings::default_weight_kg_unit).toBool();
-    double unit_conversion = 1.0;
-    double meter_feet_conversion = 1.0;
-    QString meter_feet_unit = tr("meters");
-    QString weightLossUnit = tr("Kg");
-    double WeightLoss = 0;
-
-    // TODO: add a condition to avoid sending mail when the user look at the chart while is riding
-    if (settings.value(QZSettings::user_email, QZSettings::default_user_email).toString().length() == 0 ||
-        !bluetoothManager->device()) {
-        return;
-    }
-
-    if (mailSent) {
-        qDebug() << QStringLiteral("sendMail already requested, ignoring duplicate");
-        return;
-    }
-    mailSent = true;
-
-    if (miles) {
-        unit_conversion = 0.621371; // clang, don't touch it!
-        meter_feet_conversion = 3.28084;
-        meter_feet_unit = tr("feet");
-    }
-    // same rule as the Weight Loss tile: ounces only when the weight is not shown in kg
-    if (miles && !weight_kg_unit) {
-        weightLossUnit = tr("Oz");
-    }
-    WeightLoss = ((miles && !weight_kg_unit) ? bluetoothManager->device()->weightLoss() * 35.274
-                                             : bluetoothManager->device()->weightLoss());
-
-    // Now we create a MimeMessage object. This will be the email.
-
-    MimeMessage *message = new MimeMessage;
-
-    message->setSender(new EmailAddress(QStringLiteral("no-reply@qzapp.it"), QStringLiteral("QZ")));
-    message->addRecipient(new EmailAddress(settings.value(QZSettings::user_email, QLatin1String("")).toString(),
-                                          settings.value(QZSettings::user_email, QLatin1String("")).toString()));
-    if (!Session.isEmpty()) {
-        QString title = Session.constFirst().time.toString();
-        if (!stravaPelotonActivityName.isEmpty()) {
-            title +=
-                QStringLiteral(" ") + stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName;
-        }
-        message->setSubject(title);
-    } else {
-        message->setSubject(QStringLiteral("Test"));
-    }
-
-    // Now add some text to the email.
-    // First we create a MimeText object.
-
-    MimeText *text = new MimeText;
-
-    QString textMessage = tr("Great workout!") + QStringLiteral("\n\n");
-
-    if (pelotonHandler) {
-        if (!pelotonHandler->current_ride_id.isEmpty()) {
-            textMessage +=
-                stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName +
-                QStringLiteral(" https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=") +
-                pelotonHandler->current_ride_id;
-        }
-        if (!pelotonHandler->current_spotify_tracks.isEmpty()) {
-            textMessage += QStringLiteral("\n") + tr("Spotify songs:") + QStringLiteral("\n");
-            for (const QString &track : qAsConst(pelotonHandler->current_spotify_tracks)) {
-                textMessage += QStringLiteral("- ") + track + QStringLiteral("\n");
-            }
-        }
-    }
-
-    textMessage += '\n';
-    // Workout summary for the user, in the app language. The technical lines below (QZ version, devices,
-    // debug log) stay in English: users forward this mail when they ask for support.
-    textMessage +=
-        tr("Average Speed: %1")
-            .arg(QString::number(bluetoothManager->device()->currentSpeed().average() * unit_conversion, 'f', 1)) +
-        QStringLiteral("\n");
-    textMessage +=
-        tr("Max Speed: %1")
-            .arg(QString::number(bluetoothManager->device()->currentSpeed().max() * unit_conversion, 'f', 1)) +
-        QStringLiteral("\n");
-    textMessage +=
-        tr("Calories burned: %1").arg(QString::number(bluetoothManager->device()->calories().value(), 'f', 0)) +
-        QStringLiteral("\n");
-    textMessage +=
-        tr("Distance: %1").arg(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 1)) +
-        QStringLiteral("\n");
-    textMessage += tr("Elevation Gain (%1): %2")
-                       .arg(meter_feet_unit,
-                            QString::number(bluetoothManager->device()->elevationGain().value() * meter_feet_conversion,
-                                            'f', (miles ? 0 : 1))) +
-                   QStringLiteral("\n");
-    textMessage +=
-        tr("Average Watt: %1").arg(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0)) +
-        QStringLiteral("\n");
-    textMessage += tr("Max Watt: %1").arg(QString::number(bluetoothManager->device()->wattsMetric().max(), 'f', 0)) +
-                   QStringLiteral("\n");
-    textMessage +=
-        tr("Average Watt/Kg: %1").arg(QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1)) + "\n";
-    textMessage +=
-        tr("Max Watt/Kg: %1").arg(QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1)) + "\n";
-    textMessage += tr("Average Heart Rate: %1")
-                       .arg(QString::number(bluetoothManager->device()->currentHeart().average(), 'f', 0)) +
-                   QStringLiteral("\n");
-    textMessage +=
-        tr("Max Heart Rate: %1").arg(QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0)) +
-        QStringLiteral("\n");
-
-    for(int i=0; i<bluetoothManager->device()->maxHeartZone(); i++) {
-        textMessage +=
-            tr("Heart Rate Z%1: %2")
-                .arg(
-                    QString::number(i + 1),
-                    QTime(0, 0, 0, 0).addSecs(bluetoothManager->device()->secondsForHeartZone(i)).toString("H:mm:ss")) +
-            QStringLiteral("\n");
-    }
-
-    textMessage +=
-        tr("Total Output: %1").arg(QString::number(bluetoothManager->device()->jouls().max() / 1000.0, 'f', 0)) +
-        QStringLiteral("\n");
-    textMessage +=
-        tr("Elapsed Time: %1").arg(bluetoothManager->device()->elapsedTime().toString()) + QStringLiteral("\n");
-    textMessage +=
-        tr("Moving Time: %1").arg(bluetoothManager->device()->movingTime().toString()) + QStringLiteral("\n");
-    textMessage +=
-        tr("Weight Loss (%1): %2").arg(weightLossUnit, QString::number(WeightLoss, 'f', 2)) + QStringLiteral("\n");
-    double vo2max = metric::calculateVO2Max(&Session);
-    if(vo2max)
-        textMessage += tr("Estimated VO2Max: %1").arg(QString::number(vo2max, 'f', 0)) + QStringLiteral("\n");
-    if(bluetoothManager->device()->deviceType() == BLUETOOTH_TYPE::TREADMILL) {
-        textMessage +=
-            tr("Running Stress Score: %1")
-                .arg(QString::number(((treadmill *)bluetoothManager->device())->runningStressScore(), 'f', 0)) +
-            QStringLiteral("\n");
-    }
-    // powerPeak() returns -1 when the workout is shorter than the window: such lines are left out
-    double peak = metric::powerPeak(&Session, 5);
-    double weightKg = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-    if (peak >= 0) {
-        textMessage += tr("5 Seconds Power: %1W %2W/Kg")
-                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
-                       QStringLiteral("\n");
-    }
-    peak = metric::powerPeak(&Session, 60);
-    if (peak >= 0) {
-        textMessage += tr("1 Minute Power: %1W %2W/Kg")
-                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
-                       QStringLiteral("\n");
-    }
-    peak = metric::powerPeak(&Session, 5 * 60);
-    if (peak >= 0) {
-        textMessage += tr("5 Minutes Power: %1W %2W/Kg")
-                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
-                       QStringLiteral("\n");
-    }
-
-    // FTP
-    double ftpSetting = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-    peak = metric::powerPeak(&Session, 20 * 60);
-    if (peak >= 0) {
-        peak = (peak * 0.95) * 0.95;
-        textMessage += tr("Estimated FTP: %1W").arg(QString::number(peak, 'f', 0)) + QStringLiteral(" ");
-        if (peak > ftpSetting) {
-            textMessage +=
-                QStringLiteral(" ") + tr("FTP IMPROVED +%1W!").arg(QString::number(peak - ftpSetting, 'f', 0));
-        }
-        textMessage += QStringLiteral("\n");
-    }
-
-    if (bluetoothManager->device()->deviceType() == BIKE) {
-        textMessage +=
-            tr("Average Cadence: %1")
-                .arg(QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage += tr("Max Cadence: %1")
-                           .arg(QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
-                       QStringLiteral("\n");
-        textMessage +=
-            tr("Average Resistance: %1")
-                .arg(QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Resistance: %1")
-                .arg(QString::number(((bike *)bluetoothManager->device())->currentResistance().max(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Average Peloton Resistance: %1")
-                .arg(QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Peloton Resistance: %1")
-                .arg(QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0)) +
-            QStringLiteral("\n");
-    } else if (bluetoothManager->device()->deviceType() == ROWING) {
-        textMessage +=
-            tr("Average Cadence: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Cadence: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Average Resistance: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Resistance: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->currentResistance().max(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Average Peloton Resistance: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Peloton Resistance: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0)) +
-            QStringLiteral("\n");
-        textMessage += tr("Average Pace: %1")
-                           .arg(((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss"))) +
-                       QStringLiteral("\n");
-        textMessage +=
-            tr("Max Pace: %1").arg(((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss"))) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Average Strokes Length: %1")
-                .arg(QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1)) +
-            "\n";
-    } else if (bluetoothManager->device()->deviceType() == TREADMILL || bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-        textMessage +=
-            tr("Average Pace: %1").arg((bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss"))) +
-            QStringLiteral("\n");
-        textMessage +=
-            tr("Max Pace: %1").arg((bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss"))) +
-            QStringLiteral("\n");
-        // for stryd and similars
-        if (bluetoothManager->device()->currentCadence().average() > 0) {
-            textMessage += tr("Average Cadence: %1")
-                               .arg(QString::number((bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
-                           QStringLiteral("\n");
-            textMessage += tr("Max Cadence: %1")
-                               .arg(QString::number((bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
-                           QStringLiteral("\n");
-        }
-    }
-    textMessage += QStringLiteral("\n\nQZ version: ") + QApplication::applicationVersion();
-#ifdef Q_OS_ANDROID
-    textMessage += " - Android";
-#endif
-#ifdef Q_OS_IOS
-    textMessage += " - iOS";
-#endif
-    if (bluetoothManager) {
-        textMessage += QStringLiteral("\nDevice: ") + bluetoothManager->device()->bluetoothDevice.name();
-
-        if (bluetoothManager->heartRateDevice()) {
-            textMessage +=
-                QStringLiteral("\nHR Device: ") + bluetoothManager->heartRateDevice()->bluetoothDevice.name();
-        }
-    }
-
-#ifdef SMTP_SERVER
-#define _STR(x) #x
-#define STRINGIFY(x) _STR(x)
-    textMessage += QStringLiteral("\n\nSMTP server: ") + QString(STRINGIFY(SMTP_SERVER));
-#endif
-
-    QStringList temporaryFilesForMail;
-    QString compressedDebugLogForMail;
-    QString debugLogMailNote;
-    constexpr qint64 maxDebugLogAttachmentBytes = 10 * 1024 * 1024;
-    const QStringList logCandidates =
-        QDir(getWritableAppDir()).entryList(QStringList() << QStringLiteral("debug-*.log"), QDir::Files, QDir::Time);
-    const QString logfilename = logCandidates.isEmpty() ? QString() : logCandidates.first();
-    if (settings.value(QZSettings::log_debug).toBool() && !logfilename.isEmpty() &&
-        QFile::exists(getWritableAppDir() + logfilename)) {
-        const QString debugLogFileName = getWritableAppDir() + logfilename;
-        QFile debugLogFile(debugLogFileName);
-        if (debugLogFile.open(QIODevice::ReadOnly)) {
-            bool gzipOk = false;
-            const QByteArray compressedDebugLog = gzipCompress(debugLogFile.readAll(), &gzipOk);
-            debugLogFile.close();
-
-            const QString compressedDebugLogFileName =
-                getWritableAppDir() + QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("_") +
-                QFileInfo(debugLogFileName).fileName() + QStringLiteral(".gz");
-            QFile compressedDebugLogFile(compressedDebugLogFileName);
-            if (!gzipOk) {
-                debugLogMailNote = QStringLiteral("\nDebug log not attached: unable to gzip log file.");
-            } else if (compressedDebugLogFile.open(QIODevice::WriteOnly)) {
-                compressedDebugLogFile.write(compressedDebugLog);
-                compressedDebugLogFile.close();
-
-                const qint64 compressedDebugLogSize = QFileInfo(compressedDebugLogFileName).size();
-                if (compressedDebugLogSize <= maxDebugLogAttachmentBytes) {
-                    compressedDebugLogForMail = compressedDebugLogFileName;
-                    temporaryFilesForMail.append(compressedDebugLogFileName);
-                    debugLogMailNote =
-                        QStringLiteral("\nDebug log attached: ") + QFileInfo(compressedDebugLogFileName).fileName() +
-                        QStringLiteral(" (") + QString::number(compressedDebugLogSize / 1024.0 / 1024.0, 'f', 1) +
-                        QStringLiteral(" MB gzip compressed)");
-                } else {
-                    QFile::remove(compressedDebugLogFileName);
-                    debugLogMailNote =
-                        QStringLiteral("\nDebug log not attached: compressed file is ") +
-                        QString::number(compressedDebugLogSize / 1024.0 / 1024.0, 'f', 1) +
-                        QStringLiteral(" MB, above the 10.0 MB mail limit.");
-                }
-            } else {
-                debugLogMailNote = QStringLiteral("\nDebug log not attached: unable to write compressed log file.");
-            }
-        } else {
-            debugLogMailNote = QStringLiteral("\nDebug log not attached: unable to read log file.");
-        }
-    }
-    textMessage += debugLogMailNote;
-
-    text->setText(textMessage);
-    message->addPart(text);
-
-    QList<QString> chartImagesFilenamesForMail;
-    for (const QString &f : qAsConst(chartImagesFilenames)) {
-        const QString tempChartImage = getWritableAppDir() + QUuid::createUuid().toString(QUuid::WithoutBraces) +
-                                       QStringLiteral("_mail.jpg");
-        if (QFile::copy(f, tempChartImage)) {
-            chartImagesFilenamesForMail.append(tempChartImage);
-        }
-    }
-
-    for (const QString &f : qAsConst(chartImagesFilenamesForMail)) {
-
-        // Create a MimeInlineFile object for each image
-        MimeInlineFile *image = new MimeInlineFile((new QFile(f)));
-
-        // An unique content id must be setted
-        image->setContentId(f);
-        image->setContentType(QStringLiteral("image/jpg"));
-        message->addPart(image);
-    }
-
-    if (!lastFitFileSaved.isEmpty()) {
-
-        // Create a MimeInlineFile object for each image
-        MimeInlineFile *fit = new MimeInlineFile((new QFile(lastFitFileSaved)));
-
-        // An unique content id must be setted
-        fit->setContentId(lastFitFileSaved);
-        fit->setContentType(QStringLiteral("application/octet-stream"));
-        message->addPart(fit);
-    }
-
-    if (!lastTrainProgramFileSaved.isEmpty()) {
-
-        // Create a MimeInlineFile object for each image
-        MimeInlineFile *xml = new MimeInlineFile((new QFile(lastTrainProgramFileSaved)));
-
-        // An unique content id must be setted
-        xml->setContentId(lastTrainProgramFileSaved);
-        xml->setContentType(QStringLiteral("application/octet-stream"));
-        message->addPart(xml);
-        lastTrainProgramFileSaved = "";
-    }
-
-    QString filenameJPG = QStringLiteral("");
-    if (pelotonHandler && pelotonHandler->current_image_downloaded &&
-        !pelotonHandler->current_image_downloaded->downloadedData().isEmpty()) {
-
-        QString path = getWritableAppDir();
-        QString filename = path +
-                           QDateTime::currentDateTime().toString().replace(QStringLiteral(":"), QStringLiteral("_")) +
-                           QStringLiteral("_peloton_image.png");
-        filenameJPG =
-            path + QDateTime::currentDateTime().toString().replace(QStringLiteral(":"), QStringLiteral("_")) +
-            QStringLiteral("_peloton_image.jpg");
-        QFile file(filename);
-        file.open(QIODevice::WriteOnly);
-        file.write(pelotonHandler->current_image_downloaded->downloadedData());
-        file.close();
-        QImage image(filename);
-        QImageWriter writer(filename, "png");
-        writer.setFileName(filenameJPG);
-        writer.setFormat("jpg");
-        writer.setQuality(30);
-        writer.write(image);
-        QFile::remove(filename);        
-
-        // Create a MimeInlineFile object for each image
-        MimeInlineFile *pelotonImage = new MimeInlineFile((new QFile(filenameJPG)));
-
-        // An unique content id must be setted
-        pelotonImage->setContentId(filenameJPG);
-        pelotonImage->setContentType(QStringLiteral("image/jpg"));
-        message->addPart(pelotonImage);
-    }
-
-    if (!compressedDebugLogForMail.isEmpty()) {
-        MimeAttachment *log = new MimeAttachment(new QFile(compressedDebugLogForMail));
-        log->setContentId(compressedDebugLogForMail);
-        log->setContentType(QStringLiteral("application/gzip"));
-        message->addPart(log);
-    }
-
-    MailSenderThread *mailThread = new MailSenderThread(message, filenameJPG, chartImagesFilenamesForMail, temporaryFilesForMail, this);
-    QObject::connect(mailThread, &QThread::finished, mailThread, &QObject::deleteLater);
-    mailThread->start();
-}
-
-#if defined(Q_OS_ANDROID)
-
-QString homeform::getBluetoothName()
-{
-    QAndroidJniObject bluetoothAdapter = QAndroidJniObject::callStaticObjectMethod(
-        "android/bluetooth/BluetoothAdapter",
-        "getDefaultAdapter",
-        "()Landroid/bluetooth/BluetoothAdapter;");
-    
-    if (bluetoothAdapter.isValid()) {
-        QAndroidJniObject name = bluetoothAdapter.callObjectMethod(
-            "getName",
-            "()Ljava/lang/String;");
-        
-        if (name.isValid()) {
-            return name.toString();
-        }
-    }
-    
-    return QString();
-}
-
-QString homeform::getAndroidDataAppDir() {
-    static QString path = "";
-
-    if (path.length()) {
-        return path;
-    }
-
-    QAndroidJniObject filesArr = QtAndroid::androidActivity().callObjectMethod(
-        "getExternalFilesDirs", "(Ljava/lang/String;)[Ljava/io/File;", nullptr);
-    jobjectArray dataArray = filesArr.object<jobjectArray>();
-    QString out;
-    if (dataArray) {
-        QAndroidJniEnvironment env;
-        jsize dataSize = env->GetArrayLength(dataArray);
-        if (dataSize) {
-            QAndroidJniObject mediaPath;
-            QAndroidJniObject file;
-            for (int i = 0; i < dataSize; i++) {
-                file = env->GetObjectArrayElement(dataArray, i);
-                if (!file.isValid())
-                    continue;
-                // isExternalStorageRemovable throws IllegalArgumentException on Waydroid/emulators
-                // where vold can't resolve the storage volume â€” clear any pending exception.
-                jboolean val = QAndroidJniObject::callStaticMethod<jboolean>(
-                    "android/os/Environment", "isExternalStorageRemovable", "(Ljava/io/File;)Z", file.object());
-                if (env->ExceptionCheck()) {
-                    env->ExceptionClear();
-                    val = JNI_FALSE;
-                }
-                mediaPath = file.callObjectMethod("getAbsolutePath", "()Ljava/lang/String;");
-                out = mediaPath.toString();
-                if (!val)
-                    break;
-            }
-        }
-    }
-    // Fallback to internal storage when external storage is unavailable (e.g. Waydroid)
-    if (out.isEmpty()) {
-        QAndroidJniObject internalDir = QtAndroid::androidActivity().callObjectMethod(
-            "getFilesDir", "()Ljava/io/File;");
-        if (internalDir.isValid()) {
-            QAndroidJniObject internalPath = internalDir.callObjectMethod("getAbsolutePath", "()Ljava/lang/String;");
-            out = internalPath.toString();
-        }
-    }
-    path = out;
-    return out;
-}
-#endif
-
-quint64 homeform::cryptoKeySettingsProfiles() {
-    QSettings settings;
-    quint64 v = settings.value(QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles)
-                    .toULongLong();
-    if (!v) {
-        QRandomGenerator r = QRandomGenerator();
-        r.seed(QDateTime::currentMSecsSinceEpoch());
-        v = r.generate64();
-        settings.setValue(QZSettings::cryptoKeySettingsProfiles, v);
-    }
-    return v;
-}
-
-void homeform::saveSettings(const QUrl &filename) {
-    Q_UNUSED(filename)
-    QString path = getWritableAppDir();
-
-    QDir().mkdir(path + QStringLiteral("settings/"));
-    QSettings settings;
-    QSettings settings2Save(path + QStringLiteral("settings/settings_") +
-                                settings.value(QZSettings::profile_name).toString() + QStringLiteral("_") +
-                                QDateTime::currentDateTime().toString("yyyyMMddhhmmss") + QStringLiteral(".qzs"),
-                            QSettings::IniFormat);
-    auto settigsAllKeys = settings.allKeys();
-    for (const QString &s : qAsConst(settigsAllKeys)) {
-        if (!s.contains(QZSettings::cryptoKeySettingsProfiles)) {
-            if (!s.contains(QStringLiteral("password")) && !s.contains(QStringLiteral("token"))) {
-                settings2Save.setValue(s, settings.value(s));
-            } else {
-                SimpleCrypt crypt;
-                crypt.setKey(cryptoKeySettingsProfiles());
-                settings2Save.setValue(s, crypt.encryptToString(settings.value(s).toString()));
-            }
-        }
-    }
-}
-
-void homeform::loadSettings(const QUrl &filename) {
-
-    QFile file(QQmlFile::urlToLocalFileOrQrc(filename));
-    QString settingsFile = file.fileName();
-#ifdef Q_OS_ANDROID
-    const QString copiedSettingsFile = copyAndroidContentsURI(filename, "settings");
-    if (!copiedSettingsFile.isEmpty()) {
-        settingsFile = copiedSettingsFile;
-    }
-#endif
-
-    qDebug() << "homeform::loadSettings" << file.fileName();
-
-    QSettings settings;
-    QSettings settings2Load(settingsFile, QSettings::IniFormat);
-    auto settings2LoadAllKeys = settings2Load.allKeys();
-    for (const QString &s : qAsConst(settings2LoadAllKeys)) {
-        if (!s.contains(QZSettings::cryptoKeySettingsProfiles)) {
-            // peloton refresh token must not be changed because it has one refresh token for peloton user saved locally on the device
-            if(!s.contains(QStringLiteral("peloton_refreshtoken"))) {
-                if (!s.contains(QStringLiteral("password")) && !s.contains(QStringLiteral("token"))) {
-                    settings.setValue(s, settings2Load.value(s));
-                } else {
-                    SimpleCrypt crypt;
-                    crypt.setKey(cryptoKeySettingsProfiles());
-                    const QString value = crypt.decryptToString(settings2Load.value(s).toString());
-                    // A file encrypted with another key (another installation) does not decrypt: SimpleCrypt
-                    // returns an empty string, which would replace the current value (an empty peloton_password
-                    // opens the Peloton authentication question at the start). Keep the current value instead
-                    if (crypt.lastError() == SimpleCrypt::ErrorNoError) {
-                        settings.setValue(s, value);
-                    } else {
-                        qDebug() << "homeform::loadSettings" << s << "not decrypted, current value kept";
-                    }
-                }
-            }
-        }
-    }
-#ifdef Q_OS_ANDROID
-    // A profile saved by a version without the floating window size in dp has only the old size in pixels: the
-    // size of that profile, converted as at the first start, rather than the size kept from the profile before
-    bool convertSize = false;
-    if (settings2Load.contains(QZSettings::floating_width) && !settings2Load.contains(QZSettings::floating_width_v2)) {
-        settings.remove(QZSettings::floating_width_v2);
-        convertSize = true;
-    }
-    if (settings2Load.contains(QZSettings::floating_height) &&
-        !settings2Load.contains(QZSettings::floating_height_v2)) {
-        settings.remove(QZSettings::floating_height_v2);
-        convertSize = true;
-    }
-    if (convertSize) {
-        settings.sync();
-        migrateFloatingSize();
-    }
-#endif
-
-    // Emit signal when settings are loaded as they might contain user profile changes
-    if (homeform::singleton()) {
-        emit homeform::singleton()->userProfileChanged();
-        // the file has its own profile_name
-        emit homeform::singleton()->profileNameChanged();
-    }
-}
-
-void homeform::deleteSettings(const QUrl &filename) { QFile(filename.toLocalFile()).remove(); }
-void homeform::restoreSettings() { 
-    QZSettings::restoreAll(); 
-    // Emit signal when settings are restored as this might affect user profiles
-    emit userProfileChanged();
-    // restoreAll puts back the default profile_name
-    emit profileNameChanged();
-}
-
-QString homeform::getProfileDir() {
-    QString path = getWritableAppDir() + "profiles";
-    QDir().mkdir(path);
-    return path;
-}
-
-void homeform::saveProfile(QString profilename) {
-    qDebug() << "homeform::saveProfile";
-    QString path = getProfileDir();
-
-    QSettings settings;
-    settings.setValue(QZSettings::profile_name, profilename);
-    emit profileNameChanged();
-    QSettings settings2Save(path + "/" + profilename + QStringLiteral(".qzs"), QSettings::IniFormat);
-    auto settigsAllKeys = settings.allKeys();
-    for (const QString &s : qAsConst(settigsAllKeys)) {
-        if (!s.contains(QZSettings::cryptoKeySettingsProfiles)) {
-            if (!s.contains(QStringLiteral("password")) && !s.contains(QStringLiteral("token"))) {
-                settings2Save.setValue(s, settings.value(s));
-            } else {
-                SimpleCrypt crypt;
-                crypt.setKey(cryptoKeySettingsProfiles());
-                settings2Save.setValue(s, crypt.encryptToString(settings.value(s).toString()));
-            }
-        }
-    }
-}
-
-void homeform::restart() {
-    qApp->quit();
-#if !defined(Q_OS_DARWIN) && !defined(Q_OS_IOS) && !defined(Q_OS_WINRT)
-    QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
-#endif
-}
-
-bool homeform::adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,
-                                             const QString &reason) {
-    if (!bluetoothManager || !bluetoothManager->device() ||
-        bluetoothManager->device()->deviceType() != TREADMILL) {
-        return false;
-    }
-
-    QSettings settings;
-    treadmill *device = static_cast<treadmill *>(bluetoothManager->device());
-    treadmill_pid_hr_mode globalMode = trainprogram::pidHrModeFromString(
-        settings.value(QZSettings::treadmill_pid_heart_control,
-                       QZSettings::default_treadmill_pid_heart_control)
-            .toString());
-    treadmill_pid_hr_mode mode = globalMode;
-    if (trainProgram) {
-        mode = trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalMode);
-    }
-
-    if (mode == treadmill_pid_hr_mode::Inclination && device->canHandleInclineChange()) {
-        const double minInclination =
-            settings.value(QZSettings::treadmill_incline_min, QZSettings::default_treadmill_incline_min).toDouble();
-        double maxInclination =
-            settings.value(QZSettings::treadmill_incline_max, QZSettings::default_treadmill_incline_max).toDouble();
-        if (trainProgram && trainProgram->currentRow().maxInclination >= 0) {
-            maxInclination = trainProgram->currentRow().maxInclination;
-        }
-        maxInclination = std::max(maxInclination, minInclination);
-        const double currentInclination = device->currentInclination().value();
-        const double step = device->minStepInclination();
-        const double newInclination = increaseLoad
-                                          ? std::min(currentInclination + step, maxInclination)
-                                          : std::max(currentInclination - step, minInclination);
-        if (qFuzzyCompare(currentInclination + 1.0, newInclination + 1.0)) {
-            qDebug() << QStringLiteral("TREADMILL PID HR - inclination at limit") << currentInclination
-                     << QStringLiteral("reason:") << reason;
-            return false;
-        }
-        qDebug() << QStringLiteral("TREADMILL PID HR - actuator: inclination, reason:") << reason
-                 << QStringLiteral("from") << currentInclination << QStringLiteral("to") << newInclination;
-        device->changeInclination(newInclination, newInclination);
-        return true;
-    }
-
-    if (mode == treadmill_pid_hr_mode::Inclination) {
-        qWarning() << QStringLiteral("TREADMILL PID HR - inclination requested but unsupported; falling back to speed");
-    }
-
-    const double currentSpeed = device->currentSpeed().value();
-    const double step = 0.2;
-    const double newSpeed = increaseLoad ? std::min(currentSpeed + step, maxSpeed)
-                                         : std::max(currentSpeed - step, minSpeed);
-    if (qFuzzyCompare(currentSpeed + 1.0, newSpeed + 1.0)) {
-        qDebug() << QStringLiteral("TREADMILL PID HR - speed at limit") << currentSpeed
-                 << QStringLiteral("reason:") << reason;
-        return false;
-    }
-    qDebug() << QStringLiteral("TREADMILL PID HR - actuator: speed, reason:") << reason
-             << QStringLiteral("from") << currentSpeed << QStringLiteral("to") << newSpeed;
-    device->changeSpeedAndInclination(newSpeed, device->currentInclination().value());
-    return true;
-}
-
-double homeform::heartRateMax() {
-    QSettings settings;
-    double maxHeartRate = 220.0 - settings.value(QZSettings::age, QZSettings::default_age).toDouble();
-
-    if (settings.value(QZSettings::heart_max_override_enable, QZSettings::default_heart_max_override_enable).toBool())
-        maxHeartRate =
-            settings.value(QZSettings::heart_max_override_value, QZSettings::default_heart_max_override_value)
-                .toDouble();
-    if (maxHeartRate == 0) {
-        maxHeartRate = 190.0;
-    }
-    return maxHeartRate;
-}
-
-void homeform::clearFiles() {
-    QString path = homeform::getWritableAppDir();
-    QDir dir(path);
-    QFileInfoList list = dir.entryInfoList(QDir::Files);
-    foreach (QFileInfo f, list) {
-        if (!f.suffix().toLower().compare("log") || !f.suffix().toLower().compare("jpg") ||
-            !f.suffix().toLower().compare("fit") || !f.suffix().toLower().compare("png")) {
-            QFile::remove(f.filePath());
-        }
-    }
-}
-
-int homeform::preview_workout_points() {
-    int total = 0;
-    if (previewTrainProgram) {
-        for (const trainrow &row : qAsConst(previewTrainProgram->loadedRows))
-            total += trainprogram::previewRowDurationSeconds(row);
-    }
-    return total;
-}
-
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
-void homeform::licenseReply(QNetworkReply *reply) {
-    QString r = reply->readAll();
-    qDebug() << r;
-    static std::chrono::steady_clock::time_point lastNoAckToast;
-    if (r.contains("OK")) {
-        tLicense.stop();
-        lastNoAckToast = std::chrono::steady_clock::time_point{};
-        setToastRequested(tr("License Approved!"));
-    } else {
-        const auto now = std::chrono::steady_clock::now();
-        if (lastNoAckToast == std::chrono::steady_clock::time_point{} ||
-            now - lastNoAckToast >= std::chrono::minutes(5)) {
-            setToastRequested(tr("License not found"));
-            lastNoAckToast = now;
-        }
-        licenseRequest();
-    }
-}
-
-void homeform::licenseRequest() {
-    QTimer::singleShot(30000, this, [this]() {
-        QSettings settings;
-        if (!mgr) {
-            mgr = new QNetworkAccessManager(this);
-            connect(mgr, &QNetworkAccessManager::finished, this, &homeform::licenseReply);
-        }
-        QUrl url(QStringLiteral("http://robertoviola.cloud:4010/?supporter=") +
-                 settings.value(QZSettings::user_email, "").toString());
-        QNetworkRequest request(url);
-        mgr->get(request);
-    });
-}
-
-void homeform::licenseTimeout() { setLicensePopupVisible(true); }
-#endif
-
-void homeform::changeTimestamp(QTime source, QTime actual) {
-    QSettings settings;
-    // only needed if a gpx is loaded and the video is visible, otherwise do nothing.
-    if ((trainProgram) && (videoVisible() == true)) {
-        QObject *rootObject = engine->rootObjects().constFirst();
-        auto *videoPlaybackHalf = rootObject->findChild<QObject *>(QStringLiteral("videoplaybackhalf"));
-        auto videoPlaybackHalfPlayer = qvariant_cast<QMediaPlayer *>(videoPlaybackHalf->property("mediaObject"));
-        double videoTimeStampSeconds = (double)videoPlaybackHalfPlayer->position() / 1000.0;
-        // Check for time differences between Video and gpx Data
-        if (videoTimeStampSeconds != 0.0) {
-            double videoLengthSeconds = ((double)(videoPlaybackHalfPlayer->duration() / 1000.0));
-            double trainProgramLengthSeconds = ((double)(trainProgram->TotalGPXSecs()));
-            int recordingFactor = 1;
-
-            // if Video is > 60 secs Shorter it will be a speed adjusted one
-            if ((trainProgramLengthSeconds - videoLengthSeconds) >= 60.0) {
-                double recfac = ((trainProgramLengthSeconds / videoLengthSeconds) + 0.5);
-                recordingFactor = ((int)(recfac));
-                qDebug() << "Video Recording Factor" << recordingFactor << trainProgramLengthSeconds
-                         << videoLengthSeconds << (videoLengthSeconds * ((double)(recordingFactor)))
-                         << videoTimeStampSeconds << (videoTimeStampSeconds * ((double)(recordingFactor)));
-                videoLengthSeconds = (videoLengthSeconds * ((double)(recordingFactor)));
-                videoTimeStampSeconds = (videoTimeStampSeconds * ((double)(recordingFactor)));
-            }
-
-            // check if there is a difference >= 1 second
-            if ((fabs(videoLengthSeconds - trainProgramLengthSeconds)) >= 1.0) {
-                // correct Video TimeStamp by difference
-                videoTimeStampSeconds = (videoTimeStampSeconds - videoLengthSeconds + trainProgramLengthSeconds);
-            }
-
-            qDebug() << videoTimeStampSeconds;
-            // Video was just displayed, set the start Position
-            if (videoMustBeReset) {
-                double videoStartPos =
-                    ((double)(QTime(0, 0, 0).secsTo(source)) + videoLengthSeconds - trainProgramLengthSeconds);
-                // if videoStartPos is negativ the Video is shorter then the GPX. Wait for the gpx to reach a point
-                // where the Video can be played
-                if (videoStartPos >= 0.0) {
-                    videoTimeStampSeconds = (videoStartPos - videoLengthSeconds + trainProgramLengthSeconds);
-                    videoStartPos = videoStartPos / ((double)(recordingFactor));
-                    qDebug() << "SetVideoStartPosition" << (videoStartPos * 1000.0);
-                    videoPlaybackHalfPlayer->setPosition(videoStartPos * 1000.0);
-                    videoMustBeReset = false;
-                }
-            }
-            // Video is started now, calculate and set the Rate
-            if (!videoMustBeReset) {
-                // calculate and set the new Video Rate
-                double rate = trainProgram->TimeRateFromGPX(
-                    ((double)QTime(0, 0, 0).msecsTo(source)) / 1000.0, videoTimeStampSeconds,
-                    bluetoothManager->device()->currentSpeed().average5s(), recordingFactor);
-                rate = rate / ((double)(recordingFactor));
-                setVideoRate(rate);
-            } else {
-                qDebug() << "videoMustBeReset = True";
-            }
-        } else {
-            qDebug() << "videoTimeStampSeconds = 0";
-        }
-    }
-
-    if (!videoVisible()) {
-        // set the maximum Speed that the player can reached based on the Video speed.
-        // When Video is not displayed (or not displayed any longer) remove the Limit
-        if (bluetoothManager->device()->deviceType() == BIKE) {
-            bike *dev = (bike *)bluetoothManager->device();
-            dev->setSpeedLimit(0);
-        }
-        // Prepare for a possible Video play. Set the Start Position to 1 and a Rate so low that only a few frames
-        // are played
-        setVideoPosition(1);
-        setVideoRate(0.01);
-        videoMustBeReset = true;
-    }
-}
-
-void homeform::videoSeekPosition(int ms) {
-    QObject *rootObject = engine->rootObjects().constFirst();
-    auto *videoPlaybackHalf = rootObject->findChild<QObject *>(QStringLiteral("videoplaybackhalf"));
-    auto videoPlaybackHalfPlayer = qvariant_cast<QMediaPlayer *>(videoPlaybackHalf->property("mediaObject"));
-    videoPlaybackHalfPlayer->setPosition(ms);
-}
-
-// ========== Intervals.icu Implementation ==========
-
-#ifndef INTERVALSICU_CLIENT_ID
-#define INTERVALSICU_CLIENT_ID "YOUR_CLIENT_ID"
-#pragma message("DEFINE INTERVALSICU_CLIENT_ID!!!")
-#endif
-#define INTERVALSICU_CLIENT_ID_S STRINGIFY(INTERVALSICU_CLIENT_ID)
-
-#ifndef INTERVALSICU_CLIENT_SECRET
-#define INTERVALSICU_CLIENT_SECRET "YOUR_CLIENT_SECRET"
-#pragma message("DEFINE INTERVALSICU_CLIENT_SECRET!!!")
-#endif
-#define INTERVALSICU_CLIENT_SECRET_S STRINGIFY(INTERVALSICU_CLIENT_SECRET)
-
-static QString normalizeOAuthMacroValue(const QString &value) {
-    QString normalized = value;
-    if (normalized.size() >= 2 && normalized.startsWith('\"') && normalized.endsWith('\"')) {
-        normalized = normalized.mid(1, normalized.size() - 2);
-    }
-    return normalized;
-}
-
-void homeform::intervalsicu_connect_clicked() {
-    QLoggingCategory::setFilterRules(QStringLiteral("qt.networkauth.*=true"));
-
-    // Use OAuth flow
-    QOAuth2AuthorizationCodeFlow *oauth = intervalsicu_connect();
-    if (oauth) {
-        connect(oauth, &QOAuth2AuthorizationCodeFlow::granted,
-                this, &homeform::onIntervalsICUGranted, Qt::UniqueConnection);
-        connect(oauth, &QOAuth2AuthorizationCodeFlow::authorizeWithBrowser,
-                this, &homeform::onIntervalsICUAuthorizeWithBrowser, Qt::UniqueConnection);
-        oauth->grant();
-    }
-}
-
-QOAuth2AuthorizationCodeFlow *homeform::intervalsicu_connect() {
-    QSettings settings;
-
-    if (!settings.value(QZSettings::intervalsicu_accesstoken).toString().isEmpty()) {
-        qDebug() << "Intervals.icu already authenticated";
-        setGeneralPopupVisible(true);
-        return nullptr;
-    }
-
-    if (!intervalsicu) {
-        // Create QNetworkAccessManager like Strava does - needed for proper SSL/TLS initialization
-        if (intervalsicuManager) {
-            delete intervalsicuManager;
-            intervalsicuManager = nullptr;
-        }
-        intervalsicuManager = new QNetworkAccessManager(this);
-
-        intervalsicu = new QOAuth2AuthorizationCodeFlow(intervalsicuManager, this);
-
-        intervalsicu->setAuthorizationUrl(QUrl(QStringLiteral("https://intervals.icu/oauth/authorize")));
-        // Don't set token URL - we handle token exchange manually in callbackReceivedIntervalsICU
-        // because Qt's automatic flow doesn't work correctly with Intervals.icu API
-        intervalsicu->setAccessTokenUrl(QUrl(QStringLiteral("https://intervals.icu/api/oauth/token")));
-
-        intervalsicu->setClientIdentifier(normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_ID_S)));
-#ifdef INTERVALSICU_CLIENT_SECRET_S
-        intervalsicu->setClientIdentifierSharedKey(normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_SECRET_S)));
-#endif
-        intervalsicu->setScope(QStringLiteral("ACTIVITY:WRITE,CALENDAR:READ"));
-
-        intervalsicu->setModifyParametersFunction(
-            buildModifyParametersFunction(QUrl(QLatin1String("")), QUrl(QLatin1String("")))
-        );
-
-        if (!intervalsicuReplyHandler) {
-            intervalsicuReplyHandler = new QOAuthHttpServerReplyHandler(QHostAddress(QStringLiteral("127.0.0.1")), 8485, this);
-            connect(intervalsicuReplyHandler, &QOAuthHttpServerReplyHandler::replyDataReceived,
-                    this, &homeform::replyDataReceivedIntervalsICU);
-            connect(intervalsicuReplyHandler, &QOAuthHttpServerReplyHandler::callbackReceived,
-                    this, &homeform::callbackReceivedIntervalsICU);
-        }
-        intervalsicu->setReplyHandler(intervalsicuReplyHandler);
-    }
-
-    return intervalsicu;
-}
-
-void homeform::onIntervalsICUGranted() {
-    intervalsicuAuthWebVisible = false;
-    intervalsicuWebVisibleChanged(intervalsicuAuthWebVisible);
-
-    QSettings settings;
-    settings.setValue(QZSettings::intervalsicu_accesstoken, intervalsicu->token());
-    settings.setValue(QZSettings::intervalsicu_refreshtoken, intervalsicu->refreshToken());
-
-    qDebug() << "Intervals.icu authenticated successfully";
-
-    // Try to extract athlete ID from token response
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (reply) {
-        QByteArray data = reply->readAll();
-        QJsonDocument json = QJsonDocument::fromJson(data);
-        QJsonObject obj = json.object();
-
-        if (obj.contains("athlete")) {
-            QJsonObject athlete = obj["athlete"].toObject();
-            QString athleteId = athlete["id"].toString();
-            settings.setValue(QZSettings::intervalsicu_athlete_id, athleteId);
-            intervalsicuAthleteId = athleteId;
-            qDebug() << "Intervals.icu athlete ID:" << athleteId;
-        }
-    }
-
-    setGeneralPopupVisible(true);
-}
-
-void homeform::onIntervalsICUAuthorizeWithBrowser(const QUrl &url) {
-    QSettings settings;
-    bool strava_auth_external_webbrowser =
-        settings.value(QZSettings::strava_auth_external_webbrowser, QZSettings::default_strava_auth_external_webbrowser)
-            .toBool();
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS))
-    strava_auth_external_webbrowser = true;
-#endif
-    intervalsicuAuthUrl = url.toString();
-    emit intervalsicuAuthUrlChanged(intervalsicuAuthUrl);
-
-    if (strava_auth_external_webbrowser)
-        QDesktopServices::openUrl(url);
-    else {
-        intervalsicuAuthWebVisible = true;
-        emit intervalsicuWebVisibleChanged(intervalsicuAuthWebVisible);
-    }
-}
-
-void homeform::callbackReceivedIntervalsICU(const QVariantMap &values) {
-    if (values.contains("code")) {
-        intervalsicuAuthCode = values.value("code").toString();
-        qDebug() << "Intervals.icu: Authorization code received";
-
-        const QString intervalsClientId = normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_ID_S));
-        const QString intervalsClientSecret = normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_SECRET_S));
-        qDebug() << "Intervals.icu: OAuth client diagnostics"
-                 << "client_id=" << intervalsClientId
-                 << "secret_length=" << intervalsClientSecret.length()
-                 << "client_id_is_default=" << (intervalsClientId == QStringLiteral("YOUR_CLIENT_ID"))
-                 << "secret_is_default=" << (intervalsClientSecret == QStringLiteral("YOUR_CLIENT_SECRET"));
-
-        // Do manual token exchange like Strava does in replyDataReceived
-        // Use the existing intervalsicuManager (already created with SSL configured)
-        QString urlstr = QStringLiteral("https://intervals.icu/api/oauth/token");
-
-#ifndef STRINGIFY
-#define _STR(x) #x
-#define STRINGIFY(x) _STR(x)
-#endif
-
-        QUrlQuery params;
-        params.addQueryItem(QStringLiteral("client_id"), intervalsClientId);
-#ifdef INTERVALSICU_CLIENT_SECRET_S
-        params.addQueryItem(QStringLiteral("client_secret"), intervalsClientSecret);
-#endif
-        params.addQueryItem(QStringLiteral("code"), intervalsicuAuthCode);
-        params.addQueryItem(QStringLiteral("grant_type"), QStringLiteral("authorization_code"));
-
-        // Explicit redirect_uri required by Intervals.icu token endpoint
-        const QUrl redirectUri = intervalsicuReplyHandler ? intervalsicuReplyHandler->callback()
-                                                          : QUrl(QStringLiteral("http://127.0.0.1:8485/"));
-        params.addQueryItem(QStringLiteral("redirect_uri"), redirectUri.toString());
-
-        QByteArray data = params.query(QUrl::FullyEncoded).toUtf8();
-        QUrl url(urlstr);
-        QNetworkRequest request(url);
-        request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
-
-        qDebug() << "Intervals.icu: Sending token exchange request";
-
-        // Use existing intervalsicuManager which is already configured with SSL/TLS
-        if (!intervalsicuManager) {
-            intervalsicuManager = new QNetworkAccessManager(this);
-        }
-        QNetworkReply *reply = intervalsicuManager->post(request, data);
-
-        // Handle SSL errors - ignore them like Strava does
-        connect(reply, &QNetworkReply::sslErrors, this, [reply](const QList<QSslError> &errors) {
-            qDebug() << "Intervals.icu: SSL errors - ignoring:" << errors.size() << "error(s)";
-            reply->ignoreSslErrors();
-        });
-
-        connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-            QByteArray response = reply->readAll();
-
-            if (reply->error() != QNetworkReply::NoError) {
-                qDebug() << "Intervals.icu: Network error:" << reply->error();
-                qDebug() << "Intervals.icu: Error string:" << reply->errorString();
-                qDebug() << "Intervals.icu: HTTP status:" << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-                qDebug() << "Intervals.icu: Error response body:" << QString::fromUtf8(response);
-                setToastRequested(QObject::tr("Intervals.icu: Authentication failed"));
-                reply->deleteLater();
-                return;
-            }
-
-            int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            qDebug() << "Intervals.icu: Token exchange status code:" << statusCode;
-
-            if (statusCode == 200) {
-                QJsonDocument jsonResponse = QJsonDocument::fromJson(response);
-                QJsonObject obj = jsonResponse.object();
-
-                QSettings settings;
-                if (obj.contains("access_token")) {
-                    QString accessToken = obj["access_token"].toString();
-                    settings.setValue(QZSettings::intervalsicu_accesstoken, accessToken);
-                    qDebug() << "Intervals.icu: Access token saved";
-
-                    if (obj.contains("refresh_token")) {
-                        QString refreshToken = obj["refresh_token"].toString();
-                        settings.setValue(QZSettings::intervalsicu_refreshtoken, refreshToken);
-                        qDebug() << "Intervals.icu: Refresh token saved";
-                    }
-
-                    if (obj.contains("athlete")) {
-                        QJsonObject athlete = obj["athlete"].toObject();
-                        QString athleteId = athlete["id"].toString();
-                        settings.setValue(QZSettings::intervalsicu_athlete_id, athleteId);
-                        intervalsicuAthleteId = athleteId;
-                        qDebug() << "Intervals.icu: Athlete ID saved";
-                    }
-
-                    // Close WebView and show success popup
-                    intervalsicuAuthWebVisible = false;
-                    intervalsicuWebVisibleChanged(intervalsicuAuthWebVisible);
-                    setGeneralPopupVisible(true);
-
-                    qDebug() << "Intervals.icu: Authentication completed successfully";
-                } else {
-                    qDebug() << "Intervals.icu: No access_token in response";
-                    setToastRequested(QObject::tr("Intervals.icu: Authentication failed"));
-                }
-            } else {
-                qDebug() << "Intervals.icu: Token exchange failed with status" << statusCode;
-                setToastRequested(QObject::tr("Intervals.icu: Error %1").arg(statusCode));
-            }
-
-            reply->deleteLater();
-        });
-    }
-
-    if (values.contains("error")) {
-        QString error = values.value("error").toString();
-        QString errorDesc = values.value("error_description").toString();
-        qDebug() << "Intervals.icu: OAuth error occurred";
-        setToastRequested(QObject::tr("Intervals.icu error: %1").arg(error));
-    }
-}
-
-void homeform::replyDataReceivedIntervalsICU(const QByteArray &v) {
-    qDebug() << "Intervals.icu: replyDataReceived";
-
-    QSettings settings;
-    QJsonDocument jsonResponse = QJsonDocument::fromJson(v);
-    QJsonObject obj = jsonResponse.object();
-
-    if (obj.contains("access_token")) {
-        QString accessToken = obj["access_token"].toString();
-        settings.setValue(QZSettings::intervalsicu_accesstoken, accessToken);
-        qDebug() << "Intervals.icu: Access token saved";
-
-        if (obj.contains("refresh_token")) {
-            QString refreshToken = obj["refresh_token"].toString();
-            settings.setValue(QZSettings::intervalsicu_refreshtoken, refreshToken);
-            qDebug() << "Intervals.icu: Refresh token saved";
-        }
-
-        if (obj.contains("athlete")) {
-            QJsonObject athlete = obj["athlete"].toObject();
-            QString athleteId = athlete["id"].toString();
-            settings.setValue(QZSettings::intervalsicu_athlete_id, athleteId);
-            qDebug() << "Intervals.icu: Athlete ID saved:" << athleteId;
-        }
-    }
-}
-
-void homeform::intervalsicu_refreshtoken() {
-    QSettings settings;
-
-    if (settings.value(QZSettings::intervalsicu_refreshtoken).toString().isEmpty()) {
-        qDebug() << "No Intervals.icu refresh token available";
-        return;
-    }
-
-    QNetworkRequest request(QUrl(QStringLiteral("https://intervals.icu/api/oauth/token")));
-    request.setRawHeader("Content-Type", "application/x-www-form-urlencoded");
-
-    const QString intervalsClientId = normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_ID_S));
-    const QString intervalsClientSecret = normalizeOAuthMacroValue(QStringLiteral(INTERVALSICU_CLIENT_SECRET_S));
-
-    QString data;
-    data += QStringLiteral("client_id=") + intervalsClientId;
-    data += QStringLiteral("&client_secret=") + intervalsClientSecret;
-    data += QStringLiteral("&refresh_token=") + settings.value(QZSettings::intervalsicu_refreshtoken).toString();
-    data += QStringLiteral("&grant_type=refresh_token");
-
-    if (intervalsicuManager) {
-        delete intervalsicuManager;
-        intervalsicuManager = nullptr;
-    }
-    intervalsicuManager = new QNetworkAccessManager(this);
-    QNetworkReply *reply = intervalsicuManager->post(request, data.toLatin1());
-
-    QEventLoop loop;
-    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
-
-    QByteArray response = reply->readAll();
-    QJsonDocument jsonResponse = QJsonDocument::fromJson(response);
-    QJsonObject obj = jsonResponse.object();
-
-    if (obj.contains("access_token")) {
-        settings.setValue(QZSettings::intervalsicu_accesstoken, obj["access_token"].toString());
-        if (obj.contains("refresh_token")) {
-            settings.setValue(QZSettings::intervalsicu_refreshtoken, obj["refresh_token"].toString());
-        }
-        qDebug() << "Intervals.icu token refreshed successfully";
-    } else {
-        qDebug() << "Intervals.icu refresh HTTP status:"
-                 << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        qDebug() << "Intervals.icu refresh error string:" << reply->errorString();
-        qDebug() << "Intervals.icu refresh response body:" << QString::fromUtf8(response);
-        qDebug() << "Intervals.icu token refresh failed";
-    }
-}
-
-void homeform::intervalsicu_upload_file_prepare() {
-    qDebug() << "Intervals.icu upload prepare:" << lastFitFileSaved;
-    QFile f(lastFitFileSaved);
-    if (!f.open(QFile::OpenModeFlag::ReadOnly)) {
-        qDebug() << "Failed to open FIT file for Intervals.icu upload";
-        return;
-    }
-
-    QByteArray fitfile = f.readAll();
-    f.close();
-
-    intervalsicu_upload_file(fitfile, lastFitFileSaved);
-}
-
-bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &remotename) {
-    intervalsicu_refreshtoken();
-
-    QSettings settings;
-    QString token = settings.value(QZSettings::intervalsicu_accesstoken).toString();
-    QString athleteId = settings.value(QZSettings::intervalsicu_athlete_id).toString();
-
-    if (token.isEmpty()) {
-        qDebug() << "Intervals.icu: No access token available";
-        setToastRequested(QObject::tr("Intervals.icu: Not authenticated"));
-        return false;
-    }
-
-    if (athleteId.isEmpty()) {
-        qDebug() << "Intervals.icu: No athlete ID available";
-        setToastRequested(QObject::tr("Intervals.icu: No athlete ID configured"));
-        return false;
-    }
-
-    QUrl url(QString("https://intervals.icu/api/v1/athlete/%1/activities").arg(athleteId));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(token).toUtf8());
-
-    QString boundary = QVariant(QRandomGenerator::global()->generate()).toString() +
-                       QVariant(QRandomGenerator::global()->generate()).toString() +
-                       QVariant(QRandomGenerator::global()->generate()).toString();
-
-    QHttpMultiPart *multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
-    multiPart->setBoundary(boundary.toLatin1());
-
-    // Build activity name
-    QString prefix = QStringLiteral("");
-    if (settings.value(QZSettings::intervalsicu_date_prefix, QZSettings::default_intervalsicu_date_prefix).toBool()) {
-        prefix = QDate::currentDate().toString(Qt::TextDate) + " ";
-    }
-
-    QString activityName;
-    if (!stravaPelotonActivityName.isEmpty()) {
-        activityName = stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName;
-    } else {
-        if (bluetoothManager && bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
-                activityName = prefix + QStringLiteral("Run");
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                activityName = prefix + QStringLiteral("Row");
-            } else {
-                activityName = prefix + QStringLiteral("Ride");
-            }
-        } else {
-            activityName = prefix + uploadActivityLabelFromFitFile(remotename);
-        }
-    }
-
-    QString suffix = settings.value(QZSettings::intervalsicu_suffix, QZSettings::default_intervalsicu_suffix).toString();
-    if (!suffix.isEmpty()) {
-        activityName += " " + suffix;
-    }
-
-    // Add activity name
-    if (!activityName.isEmpty()) {
-        QHttpPart namePart;
-        namePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                          QVariant(QStringLiteral("form-data; name=\"name\"")));
-        namePart.setBody(activityName.toUtf8());
-        multiPart->append(namePart);
-    }
-
-    // Add description if available
-    if (!activityDescription.isEmpty()) {
-        QHttpPart descPart;
-        descPart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                          QVariant(QStringLiteral("form-data; name=\"description\"")));
-        descPart.setBody(activityDescription.toUtf8());
-        multiPart->append(descPart);
-    }
-
-    // Add file
-    QString filename = QFileInfo(remotename).fileName();
-    QHttpPart filePart;
-    filePart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant(QStringLiteral("application/octet-stream")));
-    filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                      QVariant(QStringLiteral("form-data; name=\"file\"; filename=\"") + filename + QStringLiteral("\"")));
-    filePart.setBody(data);
-    multiPart->append(filePart);
-
-    if (intervalsicuManager) {
-        delete intervalsicuManager;
-        intervalsicuManager = nullptr;
-    }
-    intervalsicuManager = new QNetworkAccessManager(this);
-    replyIntervalsICU = intervalsicuManager->post(request, multiPart);
-
-    connect(replyIntervalsICU, &QNetworkReply::uploadProgress,
-            [](qint64 bytesSent, qint64 bytesTotal) {
-                qDebug() << "Intervals.icu upload progress:" << bytesSent << "/" << bytesTotal;
-            });
-
-    connect(replyIntervalsICU, &QNetworkReply::finished,
-            this, &homeform::writeFileCompletedIntervalsICU);
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 13, 0))
-    connect(replyIntervalsICU, &QNetworkReply::errorOccurred,
-            this, &homeform::errorOccurredUploadIntervalsICU);
-#endif
-
-    qDebug() << "Intervals.icu upload started (OAuth)";
-    return true;
-}
-
-void homeform::writeFileCompletedIntervalsICU() {
-    qDebug() << "Intervals.icu upload completed!";
-
-    QNetworkReply *reply = static_cast<QNetworkReply *>(QObject::sender());
-    QByteArray response = reply->readAll();
-
-    int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    if (statusCode >= 200 && statusCode < 300) {
-        setToastRequested(QObject::tr("Intervals.icu upload successful!"));
-    } else {
-        // Keep the debug log in English: it is read by a human when a user sends it (#5188). Translate only the toast.
-        qDebug() << "Intervals.icu upload failed (HTTP" << statusCode << ")" << response;
-        setToastRequested(QObject::tr("Intervals.icu upload failed (HTTP %1)").arg(statusCode));
-    }
-
-    reply->deleteLater();
-}
-
-void homeform::errorOccurredUploadIntervalsICU(QNetworkReply::NetworkError code) {
-    qDebug() << "Intervals.icu upload error details:";
-    qDebug() << "Error code:" << code;
-
-    if (replyIntervalsICU) {
-        qDebug() << "Error string:" << replyIntervalsICU->errorString();
-        qDebug() << "HTTP status code:" << replyIntervalsICU->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-
-        setToastRequested(QObject::tr("Intervals.icu upload failed: %1").arg(replyIntervalsICU->errorString()));
-    } else {
-        setToastRequested(QObject::tr("Intervals.icu upload failed"));
-    }
-}
-
-void homeform::intervalsicu_download_todays_workout_clicked() {
-    qDebug() << "Intervals.icu: Download today's workout requested";
-    intervalsicu_download_todays_workout();
-}
-
-void homeform::intervalsicu_download_todays_workout() {
-    QSettings settings;
-    QString athleteId = settings.value(QZSettings::intervalsicu_athlete_id).toString();
-
-    if (athleteId.isEmpty()) {
-        qDebug() << "Intervals.icu: No athlete ID configured";
-        setToastRequested(QObject::tr("Intervals.icu: Configure athlete ID first"));
-        return;
-    }
-
-    // Get today's date in ISO format (YYYY-MM-DD)
-    QString today = QDate::currentDate().toString(Qt::ISODate);
-
-    // Build API URL to get today's events
-    // API: GET /api/v1/athlete/{id}/events?oldest={date}&newest={date}&category=WORKOUT
-    QString urlString = QString("https://intervals.icu/api/v1/athlete/%1/events?oldest=%2&newest=%2&category=WORKOUT")
-                        .arg(athleteId)
-                        .arg(today);
-
-    QUrl url(urlString);
-    QNetworkRequest request(url);
-
-    // Set OAuth authentication
-    intervalsicu_refreshtoken();
-    QString token = settings.value(QZSettings::intervalsicu_accesstoken).toString();
-    if (token.isEmpty()) {
-        qDebug() << "Intervals.icu: No access token available";
-        setToastRequested(QObject::tr("Intervals.icu: Please authenticate first"));
-        return;
-    }
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(token).toUtf8());
-
-    if (intervalsicuManager) {
-        delete intervalsicuManager;
-        intervalsicuManager = nullptr;
-    }
-    intervalsicuManager = new QNetworkAccessManager(this);
-
-    QNetworkReply *reply = intervalsicuManager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, athleteId]() {
-        intervalsicu_download_workout_completed(reply);
-    });
-
-    qDebug() << "Intervals.icu: Requesting workouts for" << today;
-    setToastRequested(QObject::tr("Downloading workout from Intervals.icu..."));
-}
-
-void homeform::intervalsicu_download_workout_completed(QNetworkReply *reply) {
-    QByteArray response = reply->readAll();
-    int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-
-    qDebug() << "Intervals.icu: Download response status:" << statusCode;
-
-    if (statusCode != 200) {
-        // Keep the debug log in English: it is read by a human when a user sends it (#5188). Translate only the toast.
-        qDebug() << "Intervals.icu: failed to get workouts (HTTP" << statusCode << ")";
-        setToastRequested(QObject::tr("Intervals.icu: %1")
-                              .arg(QObject::tr("Failed to get workouts (HTTP %1)").arg(statusCode)));
-        reply->deleteLater();
-        return;
-    }
-
-    // Parse JSON response
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(response);
-    if (!jsonDoc.isArray()) {
-        qDebug() << "Intervals.icu: Invalid response format";
-        setToastRequested(QObject::tr("Intervals.icu: Invalid response"));
-        reply->deleteLater();
-        return;
-    }
-
-    QJsonArray events = jsonDoc.array();
-    if (events.isEmpty()) {
-        qDebug() << "Intervals.icu: No workouts planned for today";
-        setToastRequested(QObject::tr("No workouts planned for today on Intervals.icu"));
-        reply->deleteLater();
-        return;
-    }
-
-    qDebug() << "Intervals.icu: Found" << events.size() << "workout(s) for today";
-
-    // Process each workout
-    QSettings settings;
-    QString athleteId = settings.value(QZSettings::intervalsicu_athlete_id).toString();
-    QString token = settings.value(QZSettings::intervalsicu_accesstoken).toString();
-
-    int downloadCount = 0;
-    for (const QJsonValue &eventValue : events) {
-        QJsonObject event = eventValue.toObject();
-
-        // Get event ID and name
-        int eventId = event["id"].toInt();
-        QString workoutName = event["name"].toString();
-
-        if (workoutName.isEmpty()) {
-            workoutName = QString("Workout_%1").arg(eventId);
-        }
-
-        qDebug() << "Intervals.icu: Downloading workout" << eventId << "-" << workoutName;
-
-        // Build download URL for ZWO format
-        QString downloadUrl = QString("https://intervals.icu/api/v1/athlete/%1/events/%2/download.zwo")
-                              .arg(athleteId)
-                              .arg(eventId);
-
-        QUrl downloadUrlObj(downloadUrl);
-        QNetworkRequest downloadRequest(downloadUrlObj);
-
-        // Set OAuth authentication
-        downloadRequest.setRawHeader("Authorization", QString("Bearer %1").arg(token).toUtf8());
-
-        QNetworkAccessManager *downloadManager = new QNetworkAccessManager(this);
-        QNetworkReply *downloadReply = downloadManager->get(downloadRequest);
-
-        connect(downloadReply, &QNetworkReply::finished, this, [this, downloadReply, workoutName, event, eventId]() {
-            QByteArray zwoContent = downloadReply->readAll();
-            int statusCode = downloadReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-
-            if (statusCode == 200 && !zwoContent.isEmpty()) {
-                // Create intervals-icu subdirectory in training folder
-                QString trainingDir = homeform::getWritableAppDir() + QStringLiteral("training");
-                QString intervalsDir = trainingDir + QStringLiteral("/intervals-icu");
-
-                QDir dir;
-                if (!dir.exists(intervalsDir)) {
-                    dir.mkpath(intervalsDir);
-                    qDebug() << "Intervals.icu: Created directory" << intervalsDir;
-                }
-
-                // Sanitize filename
-                QString safeName = safeFileName(workoutName, QStringLiteral("Workout"));
-
-                // Add date prefix
-                QString today = QDate::currentDate().toString("yyyy-MM-dd");
-                const QString sportSuffix = intervalsWorkoutFileSuffix(event, zwoContent);
-                QString filename = QString("%1/%2_%3_%4.zwo").arg(intervalsDir).arg(today).arg(safeName).arg(sportSuffix);
-
-                // Save ZWO file
-                QFile file(filename);
-                if (file.open(QIODevice::WriteOnly)) {
-                    file.write(zwoContent);
-                    file.close();
-                    qDebug() << "Intervals.icu: Workout saved to" << filename;
-                    setToastRequested(QObject::tr("Workout saved: %1").arg(safeName));
-                } else {
-                    qDebug() << "Intervals.icu: Failed to save workout to" << filename;
-                    setToastRequested(QObject::tr("Failed to save workout file"));
-                }
-            } else {
-                qDebug() << "Intervals.icu: Failed to download workout" << eventId << "- HTTP" << statusCode;
-            }
-
-            downloadReply->deleteLater();
-        });
-
-        downloadCount++;
-    }
-
-    if (downloadCount > 0) {
-        QString msg = QString("Downloading %1 workout(s)...").arg(downloadCount);
-        qDebug() << "Intervals.icu:" << msg;
-    }
-
-    reply->deleteLater();
-}
-
-// ========== End Intervals.icu Implementation ==========
-
-#ifdef Q_OS_ANDROID
-extern "C" {
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetResistance(JNIEnv *env, jclass clazz, jint resistance) {
-        qDebug() << "Native: ANT+ Setting resistance to:" << resistance;
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == ROWING || 
-                deviceType == ELLIPTICAL) {
-                
-                bike* b = dynamic_cast<bike*>(homeform::singleton()->bluetoothManager->device());
-                if (b) {
-                    resistance_t maxRes = b->maxResistance();
-                    resistance_t scaledResistance = (resistance_t)((resistance / 100.0) * maxRes);
-                    if (scaledResistance < 1) scaledResistance = 1;
-                    if (scaledResistance > maxRes) scaledResistance = maxRes;
-
-                    qDebug() << "Native: ANT+ Max resistance:" << maxRes << "Scaled resistance:" << scaledResistance;
-
-                    b->changeResistance(scaledResistance);
-                }
-                qDebug() << "Applied ANT+ resistance change:" << resistance;
-            } else {
-                qDebug() << "Device type does not support resistance change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetPower(JNIEnv *env, jclass clazz, jint power) {
-        qDebug() << "Native: ANT+ Setting power to:" << power << "W";
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == ROWING || 
-                deviceType == ELLIPTICAL ||
-                deviceType == TREADMILL) {
-                
-                homeform::singleton()->bluetoothManager->device()->changePower(power);
-                qDebug() << "Applied ANT+ power change:" << power << "W";
-            } else {
-                qDebug() << "Device type does not support power change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetInclination(JNIEnv *env, jclass clazz, jdouble inclination) {
-        qDebug() << "Native: ANT+ Setting inclination to:" << inclination << "%";
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == TREADMILL || 
-                deviceType == ELLIPTICAL) {
-                
-                homeform::singleton()->bluetoothManager->device()->changeInclination(inclination, inclination);
-                qDebug() << "Applied ANT+ inclination change:" << inclination << "%";
-            } else {
-                qDebug() << "Device type does not support inclination change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-}
-#endif
-// Force rebuild for Q_INVOKABLE changes
+                }ß]üá¼­zÊ&ŠÛ^u˜€¡•±¥Ñ•}É¥é•É}…¥¸¤(€€€€€€€€€€€•±¥Ñ•}É¥é•É}…¥¸€ô•±¥Ñ•}É¥é•É}…¥¸€´€À¸Äì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé•±¥Ñ•}É¥é•É}…¥¸°•±¥Ñ•}É¥é•É}…¥¸¤ì(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰¥¹±¥¹…Ñ¥½¸ˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€¥˜€¡ÍÑ•À€ð€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ¥¹MÑ•Á%¹±¥¹…Ñ¥½¸ ¤¤(€€€€€€€€€€€€€€€€€€€ÍÑ•À€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ¥¹MÑ•Á%¹±¥¹…Ñ¥½¸ ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Á•ÉŒ€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€´ÍÑ•Àì(€€€€€€€€€€€€€€€…ÕÑ¼€©ÁÉ½™½É´€ô‘å¹…µ¥}…ÍÐñÁÉ½™½ÉµÑÉ•…‘µ¥±°€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€€€€€¥˜€ …ÁÉ½™½É´ñð€…ÁÉ½™½É´´ùÍ•Ñ5…¹Õ…°ÄÀÕÍÑ%¹±¥¹…Ñ¥½¸¡Á•ÉŒ¤¤(€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡Á•ÉŒ°Á•ÉŒ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€¥˜€¡ÍÑ•À€ð€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ¥¹MÑ•Á%¹±¥¹…Ñ¥½¸ ¤¤(€€€€€€€€€€€€€€€€€€€ÍÑ•À€ô€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ¥¹MÑ•Á%¹±¥¹…Ñ¥½¸ ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Á•ÉŒ€ô€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€´ÍÑ•Àì(€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡Á•ÉŒ°Á•ÉŒ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}ÍÑ•Á}¥¹±¥¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€´ù¡…¹•%¹±¥¹…Ñ¥½¸  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€´ÍÑ•À°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€´ÍÑ•À¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á¥‘}¡Èˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€Õ¥¹Ðá}Ðé½¹”€ô(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€€€€€¥˜€¡é½¹”€ø€Ä¤ì(€€€€€€€€€€€€€€€é½¹”´´ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EMÑÉ¥¹œèé¹Õµ‰•È¡é½¹”¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜¡ÑÉ…¥¹AÉ½É…´¤(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù½Ù•ÉÉ¥‘•i½¹•!I½ÉÕÉÉ•¹ÑI½Ü¡é½¹”¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰•…ÉÌˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…É½Ý¸ ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€´ùÍ•Ñ•…ÉÌ  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÌ ¤€´(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}…¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}…¥¸¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€´ùÍ•Ñ•…ÉÌ  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÌ ¤€´(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}…¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}…¥¸¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ…É•Ñ}É•Í¥ÍÑ…¹”ˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-€˜˜ÑÉ…¥¹AÉ½É…´€˜˜(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘©ÕÍÑI•Í¥ÍÑ…¹•=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ µÉ•Í¥ÍÑ…¹•=™™Í•Ñ)½œ¤¤ì(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹É•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-ñð(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0ñð(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì((€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•Ñ¥™™¥Õ±Ð¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤€´€À¸ÀÌ¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤€ôô€À¤ì(€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•Ñ¥™™¥Õ±Ð ´À¸ÀÌ¤ì(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€´ù¡…¹•I•Í¥ÍÑ…¹”  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€´ù¡…¹•I•Í¥ÍÑ…¹”  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€´ù¡…¹•I•Í¥ÍÑ…¹”  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰É•Í¥ÍÑ…¹”ˆ¤¤ñð¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€…ÕÑ¼‘•Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ì(€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ð€ô‘•Ø´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€‘½Õ‰±”‘¥™˜€ô‘•Ø´ù‘¥™™¥Õ±Ð ¤ì(€€€€€€€€€€€¥˜€¡‘¥™˜€ôô€À¤‘¥™˜€ô€Ä¸Àì€¼¼Í…™•Ñä(€€€€€€€€€€€É•Í¥ÍÑ…¹•}Ðµ…áI•Ì€ô‘•Ø´ùµ…áI•Í¥ÍÑ…¹” ¤ì((€€€€€€€€€€€¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”œ€ô€ ¡‰¥­”€¨¥‘•Ø¤´ù•…ÉÌ ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Ñ…É•Ð€ôÕÉÉ•¹Ð€´€Äì€¼¼‘•Ù¥”µÍÁ…”Ñ…É•Ð(€€€€€€€€€€€€€€€¥¹ÐÉ…Ü€ôÅI½Õ¹ ¡Ñ…É•Ð€´œ¤€¼‘¥™˜¤ì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€ð€Ä¤É…Ü€ô€Äì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€øµ…áI•Ì¤É…Ü€ôµ…áI•Ìì(€€€€€€€€€€€€€€€¥˜€ …¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€•µ¥Ðµ…¹Õ…±Í	¥­•I•Í¥ÍÑ…¹•‘©ÕÍÑ•¡É…Ü¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‘•Ø¤´ù¡…¹•I•Í¥ÍÑ…¹”¡É…Ü¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”œ€ô€ ¡É½Ý•È€¨¥‘•Ø¤´ù•…ÉÌ ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Ñ…É•Ð€ôÕÉÉ•¹Ð€´€Äì€¼¼‘•Ù¥”µÍÁ…”Ñ…É•Ð(€€€€€€€€€€€€€€€¥¹ÐÉ…Ü€ôÅI½Õ¹ ¡Ñ…É•Ð€´œ¤€¼‘¥™˜¤ì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€ð€Ä¤É…Ü€ô€Äì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€øµ…áI•Ì¤É…Ü€ôµ…áI•Ìì(€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‘•Ø¤´ù¡…¹•I•Í¥ÍÑ…¹”¡É…Ü¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”œ€ô€ ¡•±±¥ÁÑ¥…°€¨¥‘•Ø¤´ù•…ÉÌ ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Ñ…É•Ð€ôÕÉÉ•¹Ð€´€Äì€¼¼‘•Ù¥”µÍÁ…”Ñ…É•Ð(€€€€€€€€€€€€€€€€¼¼•±±¥ÁÑ¥…°èé¡…¹•I•Í¥ÍÑ…¹”‘½•Ì¹½ÐÕÍ”‘¥™™¥Õ±Ð ¤°‰ÕÐ­••À™½ÉµÕ±„½¹Í¥ÍÑ•¹Ð(€€€€€€€€€€€€€€€¥¹ÐÉ…Ü€ôÅI½Õ¹ ¡Ñ…É•Ð€´œ¤€¼‘¥™˜¤ì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€ð€Ä¤É…Ü€ô€Äì(€€€€€€€€€€€€€€€¥˜€¡É…Ü€øµ…áI•Ì¤É…Ü€ôµ…áI•Ìì(€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‘•Ø¤´ù¡…¹•I•Í¥ÍÑ…¹”¡É…Ü¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ…É•Ñ}Á½Ý•Èˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}ÐÕÉÉ•¹ÑA½Ý•È€ôÅI½Õ¹  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}Ð¹•áÑA½Ý•È€ôÕÉÉ•¹ÑA½Ý•È€ø€À€üÅ5…à Ä°ÕÉÉ•¹ÑA½Ý•È€´ÅI½Õ¹¡Á½Ý•É)½œ¤¤€è€Àì(€€€€€€€€€€€€€€€¥˜€¡¹•áÑA½Ý•È€ôôÕÉÉ•¹ÑA½Ý•È¤É•ÑÕÉ¸ì(€€€€€€€€€€€€€€€µ}½Ù•ÉÉ¥‘•A½Ý•È€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡¹•áÑA½Ý•È¤ì(€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘©ÕÍÑA½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ µÁ½Ý•É)½œ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ÕÁ‘…Ñ•Q…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}ÐÕÉÉ•¹ÑA½Ý•È€ôÅI½Õ¹  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}Ð¹•áÑA½Ý•È€ôÕÉÉ•¹ÑA½Ý•È€ø€À€üÅ5…à Ä°ÕÉÉ•¹ÑA½Ý•È€´ÅI½Õ¹¡Á½Ý•É)½œ¤¤€è€Àì(€€€€€€€€€€€€€€€¥˜€¡¹•áÑA½Ý•È€ôôÕÉÉ•¹ÑA½Ý•È¤É•ÑÕÉ¸ì(€€€€€€€€€€€€€€€µ}½Ù•ÉÉ¥‘•A½Ý•È€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡¹•áÑA½Ý•È¤ì(€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘©ÕÍÑA½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ µÁ½Ý•É)½œ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}ÐÕÉÉ•¹ÑA½Ý•È€ôÅI½Õ¹  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}Ð¹•áÑA½Ý•È€ôÕÉÉ•¹ÑA½Ý•È€ø€À€üÅ5…à Ä°ÕÉÉ•¹ÑA½Ý•È€´ÅI½Õ¹¡Á½Ý•É)½œ¤¤€è€Àì(€€€€€€€€€€€€€€€¥˜€¡¹•áÑA½Ý•È€ôôÕÉÉ•¹ÑA½Ý•È¤É•ÑÕÉ¸ì(€€€€€€€€€€€€€€€µ}½Ù•ÉÉ¥‘•A½Ý•È€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡¹•áÑA½Ý•È¤ì(€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘©ÕÍÑA½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ µÁ½Ý•É)½œ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰™…¸ˆ¤¤¤ì((€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰5…¹Õ…°ˆ¤¤¤ì(€€€€€€€€€€€€€€€™…¹=Ù•ÉÉ¥‘”€´ô€ÄÀì(€€€€€€€€€€€ô•±Í”¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ••¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù™…¹MÁ•• ¤€´€ÄÀ¤ì(€€€€€€€€€€€ô•±Í”(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ••¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù™…¹MÁ•• ¤€´€Ä¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰É•µ…¥¹¥¹Ñ¥µ•ÑÉ…¥¹ÁÉ½É…µÉ½Üˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù½Q½AÉ•Ù¥½ÕÍI½Ü ¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}½™™Í•Ðˆ¤¤ñð¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}É•µ…¥¹¥¹œˆ¤¤¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù‘•É•…Í•±…ÁÍ•‘Q¥µ” Ä¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡¹…µ”¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ…É•Ñ}é½¹”ˆ¤¤¤ì(€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€‘½Õ‰±”ÕÉÉ•¹ÑÑÀ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™ÑÀ¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€¥˜€¡ÕÉÉ•¹ÑÑÀ€ø€À€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜€(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}ÐÕÉÉ•¹ÑQ…É•ÑA½Ý•È€ô(€€€€€€€€€€€€€€€Ñ…É•Ñi½¹•	…Í•A½Ý•È ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤°µ}½Ù•ÉÉ¥‘•A½Ý•È°ÑÉ…¥¹AÉ½É…´°ÕÉÉ•¹ÑÑÀ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€…ÁÁÉ5½‘”¤ì(€€€€€€€€€€€€¼¼€À¸Ä½˜Ñ¡”é½¹”Ñ¡”Ñ¥±”Í¡½ÝÌ°¥¸Ý¡½±”Ý…ÑÑÌì…ÌP¹A½Ý•È¡\¤è¹½Ð‰•±½Ü€Ä\°Í¼Ñ¡”Ñ¥±”±½½À¥¸(€€€€€€€€€€€€¼¼ÕÁ‘…Ñ” ¤€¡Ñ…É•Ð€ø€À¤­••ÁÌÉÕ¹¹¥¹œ(€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}Ð¹•ÝQ…É•ÑA½Ý•È€ô(€€€€€€€€€€€€€€€ÕÉÉ•¹ÑQ…É•ÑA½Ý•È€ø€À€ü‰¥­”èéÑ…É•Ñi½¹•MÑ•Á]…ÑÑÌ¡ÕÉÉ•¹ÑQ…É•ÑA½Ý•È°ÕÉÉ•¹ÑÑÀ°€´Ä¤€è€Àì(€€€€€€€€€€€¥˜€¡¹•ÝQ…É•ÑA½Ý•È€ôôÕÉÉ•¹ÑQ…É•ÑA½Ý•È¤É•ÑÕÉ¸ì(€€€€€€€€€€€€¼¼Ñ¡”ÍÑ•À…ÑÕ…±±äÑ…­•¸°…±Í¼¹•…È€Ä\°Í¼Ñ¡”ÑÉ…¥¹¥¹œÁÉ½É…´½™™Í•Ðµ…Ñ¡•ÌÑ¡”Ñ…É•Ð(€€€€€€€€€€€½¹ÍÐ¥¹ÐÌÉ}ÐÁ½Ý•É•É•µ•¹Ð€ôÕÉÉ•¹ÑQ…É•ÑA½Ý•È€´¹•ÝQ…É•ÑA½Ý•Èì(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèééÝ¥™Ñ}•Éœ°ÑÉÕ”¤ì(€€€€€€€€€€€µ}½Ù•ÉÉ¥‘•A½Ý•È€ôÑÉÕ”ì(€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡¹•ÝQ…É•ÑA½Ý•È¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘©ÕÍÑA½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ µÁ½Ý•É•É•µ•¹Ð¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€ÕÁ‘…Ñ•Q…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Q…É•ÐÁ½Ý•È‘•É•…Í•‰äˆ€ððÁ½Ý•É•É•µ•¹Ð€ðð€‰\€ À¸Äé½¹”¤™É½´ˆ€ððÕÉÉ•¹ÑQ…É•ÑA½Ý•È(€€€€€€€€€€€€€€€€€€€€€ðð€‰Ñ¼ˆ€ðð¹•ÝQ…É•ÑA½Ý•Èì(€€€€€€€ô(€€€ô•±Í”ì(€€€€€€€Å•‰Õœ ¤€ðð¹…µ”€ððEMÑÉ¥¹1¥Ñ•É…° ‰¹½Ð¡…¹‘±•ˆ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰5¥¹ÕÌˆ€ðð¹…µ”ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéMÑ…ÉÑÉ½µ	ÕÑÑ½¸ ¤ì(€€€¥˜€ ¡Á…ÕÍ•ñðÍÑ½ÁÁ•¤€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€¥˜€¡…ÕÑ¼€©Á…™•ÉÌ€ôÅ½‰©•Ñ}…ÍÐñÁ…™•ÉÍÑÉ•…‘µ¥±°€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤(€€€€€€€€€€€Á…™•ÉÌ´ù…ÉµiàÈÁ5…¹Õ…±MÑ…ÉÐ ¤ì(€€€ô(€€€MÑ…ÉÐ ¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ…ÉÐ ¤ìMÑ…ÉÑ}¥¹¹•È¡ÑÉÕ”¤ìô()Ù½¥¡½µ•™½É´èéÍ•ÑQ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì(€€€¥˜€¡µ}Ñ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±”€ôôÙ…±Õ”¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ}Ñ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥ÐÑ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±•¡…¹•¡Ù…±Õ”¤ì)ô()‰½½°¡½µ•™½É´èéÕÁ‘…Ñ•Q…É•ÑA½Ý•É=Ù•ÉÉ¥‘”¡‰¥­”€©‘•Ù¥”¤ì(€€€€¼¼Ñ¡”½¹‘¥Ñ¥½¸½˜Ñ¡”P¹A½Ý•È¡\¤±½½À¥¸ÕÁ‘…Ñ” ¤ì…±Í¼…±±•É¥¡Ð…™Ñ•È€¬¼´½¸Ñ¡”Ñ¥±”°Í¼Ñ¡”…ÁÀÌ(€€€€¼¼É•Í¥ÍÑ…¹”¥Ì¡•±™É½´Ñ¡”™¥ÉÍÐÁÉ•ÍÌ…¹¹½Ð½¹±ä™É½´Ñ¡”¹•áÐÕÁ‘…Ñ” ¤Ñ¥¬¸(€€€€¼¼ÁÉ½É…´Ý¥Ñ¡½ÕÐÉ½ÝÌ¥Ì¹¼ÁÉ½É…´€¡‰¥­”èéÑÉ…¥¹¥¹AÉ½É…µIÕ¹Ì¤èMÑ…ÉÐ…™Ñ•ÈA…ÕÍ”½ÈMÑ½Àµ…É­Ì•Ù•¸Ñ¡”(€€€€¼¼•µÁÑä½¹”…ÌÍÑ…ÉÑ•€¡É•ÍÑ…ÉÐ ¤…¹‰¥­•MÑ…ÉÑ•€´ø½¹Q…Á•MÑ…ÉÑ• ¤¤°…¹Ñ¡”±½½ÀÝ½Õ±ÍÑ…ä½™˜Õ¹Ñ¥°Eh¥Ì(€€€€¼¼É•ÍÑ…ÉÑ•¸(€€€½¹ÍÐ‰½½°ÁÉ½É…µIÕ¹¹¥¹œ€ô(€€€€€€€ÑÉ…¥¹AÉ½É…´€˜˜‰¥­”èéÑÉ…¥¹¥¹AÉ½É…µIÕ¹Ì¡ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤°€…ÑÉ…¥¹AÉ½É…´´ùÉ½ÝÌ¹¥ÍµÁÑä ¤¤ì(€€€½¹ÍÐ‰½½°±½½À€ô€…ÁÉ½É…µIÕ¹¹¥¹œ€˜˜€…‘•Ù¥”´ù•É5½‘•MÕÁÁ½ÉÑ•‘Ù…¥±…‰±•	åM½™ÑÝ…É” ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€‘•Ù¥”´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤€ø€À€˜˜µ}½Ù•ÉÉ¥‘•A½Ý•Èì(€€€‘•Ù¥”´ùÍ•ÑQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘•Ñ¥Ù”¡±½½À¤ì(€€€Í•ÑQ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±”¡‘•Ù¥”´ùÑ…É•ÑA½Ý•ÉI•±•…Í•Ù…¥±…‰±” ¤¤ì(€€€É•ÑÕÉ¸±½½Àì)ô()Ù½¥¡½µ•™½É´èé±•…ÉQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¤ì(€€€µ}½Ù•ÉÉ¥‘•A½Ý•È€ô™…±Í”ì(€€€µ}½Ù•ÉÉ¥‘•A½Ý•É]…É¹•€ô™…±Í”ì(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÍ•ÑQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘•Ñ¥Ù”¡™…±Í”¤ì(€€€ô(€€€Í•ÑQ…É•ÑA½Ý•ÉI•±•…Í•Y¥Í¥‰±”¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èéÉ•±•…Í•Q…É•ÑA½Ý•È ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰I•ÑÕÉ¸Ñ¼…ÁÀÁÉ•ÍÍ•ˆ¤ì(€€€€¼¼Õ¹±¥­”MÑ…ÉÐ½A…ÕÍ”½MÑ½À°Ñ¡”…ÁÀÌ±…ÍÐ½µµ…¹¥Ì…ÁÁ±¥•¹½Ü°¹½Ð…Ð¥ÑÌ¹•áÐ™É…µ”(€€€±•…ÉQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¤ì(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÉ•±•…Í•Q…É•ÑA½Ý•ÉQ½ÁÀ ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÍå¹QÉ•…‘µ¥±±MÑ…Ñ•É½µ•Ù¥”¡‰½½°ÉÕ¹¹¥¹œ¤ì(€€€¥˜€¡ÍÑ½ÁÁ•ñðÉÕ¹¹¥¹œ€ôô€…Á…ÕÍ•¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰Må¹¡É½¹¥é¥¹œÑÉ•…‘µ¥±°ÍÑ…Ñ”™É½´Ñ•±•µ•ÑÉä€´ÉÕ¹¹¥¹œˆ¤€ððÉÕ¹¹¥¹œì(€€€MÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ…ÉÑ}¥¹¹•È¡‰½½°Í•¹‘}•Ù•¹Ñ}Ñ½}‘•Ù¥”¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰MÑ…ÉÐÁÉ•ÍÍ•€´Á…ÕÍ•ˆ¤€ððÁ…ÕÍ•€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÍÑ½ÁÁ•ˆ¤€ððÍÑ½ÁÁ•ì((€€€±•…ÉQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¤ì((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}•¹…‰±•¤¹Ñ½	½½° ¤¤(€€€€€€€€¼¼èQ•áÐµÑ¼µÍÁ•• èÍÁ½­•¸Ý¡•¸Ñ¡”Ý½É­½ÕÐ¥ÌÍÑ…ÉÑ•½ÈÉ•ÍÕµ•Ý¥Ñ Ñ¡”MÑ…ÉÐ‰ÕÑÑ½¸¸(€€€€€€€ÍÁ•…¬¡ÑÈ ‰MÑ…ÉÐÁÉ•ÍÍ•ˆ¤¤ì((€€€¥˜€ …Á…ÕÍ•€˜˜€…ÍÑ½ÁÁ•¤ì(€€€€€€€Á…ÕÍ•€ôÑÉÕ”ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜Í•¹‘}•Ù•¹Ñ}Ñ½}‘•Ù¥”¤ì(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍÑ½À¡Á…ÕÍ•¤ì(€€€€€€€ô(€€€€€€€•µ¥ÐÝ½É­½ÕÑÙ•¹ÑMÑ…Ñ•¡…¹•¡‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéAUM¤ì(€€€€€€€€¼¼A…ÕÍ”Y¥‘•¼¥˜ÉÕ¹¹¥¹œ…¹Ù¥Í¥‰±”(€€€€€€€¥˜€ ¡ÑÉ…¥¹AÉ½É…´¤€˜˜€¡Ù¥‘•½Y¥Í¥‰±” ¤€ôôÑÉÕ”¤¤ì(€€€€€€€€€€€E=‰©•Ð€©É½½Ñ=‰©•Ð€ô•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤ì(€€€€€€€€€€€…ÕÑ¼€©Ù¥‘•½A±…å‰…­!…±˜€ôÉ½½Ñ=‰©•Ð´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù¥‘•½Á±…å‰…­¡…±˜ˆ¤¤ì(€€€€€€€€€€€…ÕÑ¼Ù¥‘•½A±…å‰…­!…±™A±…å•È€ôÅÙ…É¥…¹Ñ}…ÍÐñE5•‘¥…A±…å•È€¨ø¡Ù¥‘•½A±…å‰…­!…±˜´ùÁÉ½Á•ÉÑä ‰µ•‘¥…=‰©•Ðˆ¤¤ì(€€€€€€€€€€€Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÁ…ÕÍ” ¤ì(€€€€€€€ô(€€€ô•±Í”ì(¥™‘•˜E}=M}%=L(¥™¹‘•˜%=}U9I}EP(€€€€€€€€¼¼-••ÀEh…Ñ¥Ù”¥¸‰…­É½Õ¹½¹±äÝ¡•¸Ñ¡”ÕÍ•È•áÁ±¥¥Ñ±ä•¹…‰±•Ì¥Ð¸(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥½Í}‰…­É½Õ¹‘}­••Á…±¥Ù”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥½Í}‰…­É½Õ¹‘}­••Á…±¥Ù”¤(€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€¥½Í	…­É½Õ¹‘-••Á±¥Ù”èéÍÑ…ÉÐ ¤ì(€€€€€€€¥˜¡ €˜˜€… ´ù…ÁÁ±•]…Ñ¡ÁÁ%¹ÍÑ…±±• ¤€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€ ´ùÍÑ…ÉÑ]½É­½ÕÐ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤¤ì(•¹‘¥˜(•¹‘¥˜(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜Í•¹‘}•Ù•¹Ñ}Ñ½}‘•Ù¥”¤ì(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍÑ…ÉÐ ¤ì(€€€€€€€ô((€€€€€€€¥˜€¡Ý…Ñ¡1½¹	É•…¬¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤¤(€€€€€€€€€€€Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•€ô™…±Í”ì(€€€€€€€Ý…Ñ¡Ñ¥Ù•Ð€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì(€€€€€€€Í•Ñ]…Ñ¡Ý…­”¡ÑÉÕ”°€…Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•¤ì((€€€€€€€¥˜€¡ÍÑ½ÁÁ•¤ì(€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÉ•ÍÑ…ÉÐ ¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÍ•¹‘5…ÁMÑ…ÉÐ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù±•…ÉMÑ…ÑÌ ¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€M•ÍÍ¥½¸¹±•…È ¤ì(€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑ!¥ÍÑ½Éå¡…¹• ¤ì(€€€€€€€€€€€¡…ÉÑ%µ…•Í¥±•¹…µ•Ì¹±•…È ¤ì(€€€€€€€€€€€µ…¥±M•¹Ð€ô™…±Í”ì((¥™‘•˜E}=M}%=L(€€€€€€€€€€€€¼¼‘Õ”Ñ¼€ŒàÔÜ(€€€€€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ•±½Ñ½¹}½µÁ…¹¥½¹}Ý½É­½ÕÑ}½È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}½µÁ…¹¥½¹}Á•±½Ñ½¹}Ý½É­½ÕÑ}½È¤(€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù¥¹¹•ÉQ•µÁ±…Ñ•5…¹…•È´ùÍÑ…ÉÐ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(•¹‘¥˜((€€€€€€€€€€€¥˜€ …Á•±½Ñ½¹!…¹‘±•Èñð€¡Á•±½Ñ½¹!…¹‘±•È€˜˜€…Á•±½Ñ½¹!…¹‘±•È´ù¥Í]½É­½ÕÑ%¹AÉ½É•ÍÌ ¤¤¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”€ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì(€€€€€€€€€€€€€€€µ½Ù¥•¥±•9…µ”€ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…]½É­½ÕÑ9…µ”€ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹]½É­½ÕÑQåÁ”€ô%Q}MA=IQ}%9Y1%ì(€€€€€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑ9…µ•¡…¹•¡Ý½É­½ÕÑ9…µ” ¤¤ì(€€€€€€€€€€€€€€€•µ¥Ð¥¹ÍÑÉÕÑ½É9…µ•¡…¹•¡¥¹ÍÑÉÕÑ½É9…µ” ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑÙ•¹ÑMÑ…Ñ•¡…¹•¡‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéMQIQ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€€¼¼¥˜±½…‘¥¹œ„ÑÉ…¥¹¥¹œÁÉ½É…´€¡Áà½Èáµ°¤‘¥É•Ñ±ä™É½´Ñ¡”ÍÑ…ÉÑÕÀ½˜Eh°Ñ¡•É”¥Ì¹¼Ý…äÑ¼ÍÑ…ÉÐ(€€€€€€€€€€€€¼¼Ñ¡”ÁÉ½É…´½Ñ¡•ÉÝ¥Í”(€€€€€€€€€€€¥˜€ …ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÍÑ…ÉÑ¥¹œÑÉ…¥¹¥¹œÁÉ½É…´™É½´„É•ÍÕµ”ˆ¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÉ•ÍÑ…ÉÐ ¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÍ•¹‘5…ÁMÑ…ÉÐ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑÙ•¹ÑMÑ…Ñ•¡…¹•¡‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéIMU5¤ì(€€€€€€€€€€€€¼¼I•ÍÕµ”Y¥‘•¼¥˜Ù¥Í¥‰±”(€€€€€€€€€€€¥˜€ ¡ÑÉ…¥¹AÉ½É…´¤€˜˜€¡Ù¥‘•½Y¥Í¥‰±” ¤€ôôÑÉÕ”¤¤ì(€€€€€€€€€€€€€€€E=‰©•Ð€©É½½Ñ=‰©•Ð€ô•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤ì(€€€€€€€€€€€€€€€…ÕÑ¼€©Ù¥‘•½A±…å‰…­!…±˜€ôÉ½½Ñ=‰©•Ð´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù¥‘•½Á±…å‰…­¡…±˜ˆ¤¤ì(€€€€€€€€€€€€€€€…ÕÑ¼Ù¥‘•½A±…å‰…­!…±™A±…å•È€ô(€€€€€€€€€€€€€€€€€€€ÅÙ…É¥…¹Ñ}…ÍÐñE5•‘¥…A±…å•È€¨ø¡Ù¥‘•½A±…å‰…­!…±˜´ùÁÉ½Á•ÉÑä ‰µ•‘¥…=‰©•Ðˆ¤¤ì(€€€€€€€€€€€€€€€Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÁ±…ä ¤ì(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€Á…ÕÍ•€ô™…±Í”ì(€€€€€€€ÍÑ½ÁÁ•€ô™…±Í”ì(€€€ô((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì((€€€€€€€•µ¥ÐÍÑ½Á%½¹¡…¹•¡ÍÑ½Á%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ½ÁQ•áÑ¡…¹•¡ÍÑ½ÁQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ½Á½±½É¡…¹•¡ÍÑ½Á½±½È ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ%½¹¡…¹•¡ÍÑ…ÉÑ%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑQ•áÑ¡…¹•¡ÍÑ…ÉÑQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ½±½É¡…¹•¡ÍÑ…ÉÑ½±½È ¤¤ì(€€€ô((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•ÑA…ÕÍ•¡Á…ÕÍ•ðÍÑ½ÁÁ•¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéMÑ…ÉÑÉ½µ•Ù¥” ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰A¡åÍ¥…°ÍÑ…ÉÐ‰ÕÑÑ½¸ÁÉ•ÍÍ•½¸‘•Ù¥”ˆ¤ì(€€€MÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ì€€¼¼™…±Í”€ô‘½¸ÐÍ•¹½µµ…¹‰…¬Ñ¼‘•Ù¥”€¡¥Ð…±É•…‘äÍÑ…ÉÑ•¤)ô()Ù½¥¡½µ•™½É´èéA…ÕÍ•É½µ•Ù¥” ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰A¡åÍ¥…°Á…ÕÍ”‰ÕÑÑ½¸ÁÉ•ÍÍ•½¸‘•Ù¥”ˆ¤ì(€€€MÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ì€€¼¼™…±Í”€ô‘½¸ÐÍ•¹½µµ…¹‰…¬Ñ¼‘•Ù¥”)ô()Ù½¥¡½µ•™½É´èéMÑ½ÁÉ½µ•Ù¥” ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰A¡åÍ¥…°ÍÑ½À‰ÕÑÑ½¸ÁÉ•ÍÍ•½¸‘•Ù¥”€´ÍÑ½ÁÁ¥¹œ…ÁÀˆ¤ì((€€€€¼¼¸¥‘±”½É•Á•…Ñ•ÍÑ…ÑÕÌ¹½Ñ¥™¥…Ñ¥½¸µÕÍÐ¹½Ð½Á•¸…¸•µÁÑäÝ½É­½ÕÐÍÕµµ…Éä¸(€€€€¼¼-••ÀÑ¡”Í…µ”¹¼µÝ½É­½ÕÐÕ…É‘ÌÕÍ•‰äMÑ½À ¤°‰•™½É”•¹Ñ•É¥¹œÑ¡”E50U$™±½Ü¸(€€€…ÕÑ¼€©‘•Ù¥”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€è¹Õ±±ÁÑÈì(€€€¥˜€¡ÍÑ½ÁÁ•ñð€…‘•Ù¥”¤(€€€€€€€É•ÑÕÉ¸ì((€€€¥˜€¡‘•Ù¥”´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10€˜˜‘•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ôô€À¸À€˜˜(€€€€€€€EQ¥µ” À°€À°€À°€À¤¹Í•ÍQ¼¡‘•Ù¥”´ù•±…ÁÍ•‘Q¥µ” ¤¤€ôô€À¤(€€€€€€€É•ÑÕÉ¸ì((€€€€¼¼!½µ”¹Åµ°èé¥¹¹•É}ÍÑ½À ¤¥¹Ù½­•ÌÑ¡”¹½Éµ…°MÑ½À ¤Í±½Ð°Ñ¡•¸‘¥ÍÁ±…åÌÑ¡”(€€€€¼¼Ý½É­½ÕÐÍÕµµ…Éä€¡½ÈÑ¡”½ÁÑ¥½¹…°IA½™••°‘¥…±½œ¤¸…±±¥¹œMÑ½À ¤…±½¹”(€€€€¼¼Í…Ù•ÌÑ¡”Í•ÍÍ¥½¸‰ÕÐµ¥ÍÍ•ÌÑ¡…ÐU$™±½Ü¸A¡åÍ¥…°MÑ½À¥Ì‘•™¥¹¥Ñ¥Ù”°(€€€€¼¼Í¼Ñ¡•É”¥Ì¹¼¹••™½È…¸…‘‘¥Ñ¥½¹…°½¹™¥Éµ…Ñ¥½¸‘¥…±½œ¸(€€€E=‰©•Ð€©¡½µ”€ô•¹¥¹”€˜˜€…•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹¥ÍµÁÑä ¤(€€€€€€€€€€€€€€€€€€€€€€€€ü•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰¡½µ”ˆ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€è¹Õ±±ÁÑÈì(€€€¥˜€¡¡½µ”€˜˜E5•Ñ…=‰©•Ðèé¥¹Ù½­•5•Ñ¡½¡¡½µ”°€‰¥¹¹•É}ÍÑ½Àˆ°EÐèé¥É•Ñ½¹¹•Ñ¥½¸¤¤(€€€€€€€É•ÑÕÉ¸ì((€€€Å]…É¹¥¹œ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰A¡åÍ¥…°ÍÑ½Àè!½µ”¹Åµ°Õ¹…Ù…¥±…‰±”°Í…Ù¥¹œÝ½É­½ÕÐÝ¥Ñ¡½ÕÐÍÕµµ…Éäˆ¤ì(€€€MÑ½À ¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ…ÉÑI•ÅÕ•ÍÑ• ¤ì(€€€MÑ…ÉÐ ¤ì(€€€µ}ÍÑ½ÁI•ÅÕ•ÍÑ•€ô™…±Í”ì(€€€µ}ÍÑ…ÉÑI•ÅÕ•ÍÑ•€ôÑÉÕ”ì(€€€•µ¥ÐÍÑ½ÁI•ÅÕ•ÍÑ•‘¡…¹•¡µ}ÍÑ½ÁI•ÅÕ•ÍÑ•¤ì(€€€•µ¥ÐÍÑ…ÉÑI•ÅÕ•ÍÑ•‘¡…¹•¡µ}ÍÑ…ÉÑI•ÅÕ•ÍÑ•¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ½ÁI•ÅÕ•ÍÑ• ¤ì(€€€µ}ÍÑ…ÉÑI•ÅÕ•ÍÑ•€ô™…±Í”ì(€€€µ}ÍÑ½ÁI•ÅÕ•ÍÑ•€ôÑÉÕ”ì(€€€•µ¥ÐÍÑ…ÉÑI•ÅÕ•ÍÑ•‘¡…¹•¡µ}ÍÑ…ÉÑI•ÅÕ•ÍÑ•¤ì(€€€•µ¥ÐÍÑ½ÁI•ÅÕ•ÍÑ•‘¡…¹•¡µ}ÍÑ½ÁI•ÅÕ•ÍÑ•¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ½ÁÉ½µQÉ…¥¹AÉ½É…´¡‰½½°Á…ÕÍ•¤ì(€€€MÑ½À ¤ì)ô()Ù½¥¡½µ•™½É´èéMÑ½À ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€€¼¼„ÍÑ½À™É½´Ñ¡”…ÁÀ°Ñ¡”½¹Í½±”½È„É•µ½Ñ”É•µ½Ù•ÌÑ¡”‰±…¬±…å•È(€€€•µ¥Ð‰±…­MÉ••¹¥Íµ¥ÍÍI•ÅÕ•ÍÑ• ¤ì((€€€µ}ÍÑ…ÉÑI•ÅÕ•ÍÑ•€ô™…±Í”ì(€€€€¼¼±¥­”MÑ…ÉÐ½A…ÕÍ”°MÑ½À¥Ù•ÌÑ¡”±½…‰…¬Ñ¼Ñ¡”•áÑ•É¹…°…ÁÀ½ÈÑ¡”‰¥­”(€€€±•…ÉQ…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¤ì((¥™‘•˜E}=M}%=L(¥™¹‘•˜%=}U9I}EP(€€€¥˜¡ €˜˜€… ´ù…ÁÁ±•]…Ñ¡ÁÁ%¹ÍÑ…±±• ¤¤(€€€€€€€ ´ùÍÑ½Á]½É­½ÕÐ ¤ì(€€€€¼¼¹¥=L1¥Ù”Ñ¥Ù¥ÑäÝ¡•¸Ý½É­½ÕÐÍÑ½ÁÌ(€€€¥½Í}±¥Ù•…Ñ¥Ù¥Ñäèé•¹‘1¥Ù•Ñ¥Ù¥Ñä ¤ì(€€€¥½Í	…­É½Õ¹‘-••Á±¥Ù”èéÍÑ½À ¤ì(•¹‘¥˜(•¹‘¥˜((€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰MÑ½ÀÁÉ•ÍÍ•€´Á…ÕÍ•ˆ¤€ððÁ…ÕÍ•€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÍÑ½ÁÁ•ˆ¤€ððÍÑ½ÁÁ•ì((€€€Ý…Ñ¡Ñ¥Ù•Ð€ôE…Ñ•Q¥µ” ¤ì(€€€Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•€ô™…±Í”ì(€€€¥˜€¡Ý…Ñ¡Ý…­”€˜˜Ý…Ñ¡ÕÑ½M±••À ¤¤(€€€€€€€Í•Ñ]…Ñ¡Ý…­”¡™…±Í”¤ì((€€€½¹ÍÐ…ÕÑ¼‘•Ù¥”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€è¹Õ±±ÁÑÈì(€€€…ÕÑ¼ÑÉ•…‘µ¥±±•Ù¥”€ô‘•Ù¥”€˜˜‘•Ù¥”´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10(€€€€€€€€üÍÑ…Ñ¥}…ÍÐñÑÉ•…‘µ¥±°€¨ø¡‘•Ù¥”¤€è¹Õ±±ÁÑÈì(€€€¥˜€¡ÍÑ½ÁÁ•¤ì(€€€€€€€¥˜€¡ÑÉ•…‘µ¥±±•Ù¥”¤(€€€€€€€€€€€ÑÉ•…‘µ¥±±•Ù¥”´ùÍÑ½Á]¡•¹%‘±” ¤ì(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰MÑ½ÀÁÉ•ÍÍ•€´…±É•…‘äÁÉ•ÍÍ•°¥¹½É¥¹œ¸¸¸ˆ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡ÑÉ•…‘µ¥±±•Ù¥”¤ì(€€€€€€€EQ¥µ”é•É¼ À°€À°€À°€À¤ì(€€€€€€€¥˜€¡ÑÉ•…‘µ¥±±•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ôô€À¸À€˜˜(€€€€€€€€€€€é•É¼¹Í•ÍQ¼¡ÑÉ•…‘µ¥±±•Ù¥”´ù•±…ÁÍ•‘Q¥µ” ¤¤€ôô€À¤ì(€€€€€€€€€€€ÑÉ•…‘µ¥±±•Ù¥”´ùÍÑ½Á]¡•¹%‘±” ¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰MÑ½ÀÁÉ•ÍÍ•€´¹½Ñ¡¥¹œÑ¼‘¼¸±…ÁÍ•Ñ¥µ”¥Ì€À…¹ÕÉÉ•¹ÐÍÁ••¥Ì€Àˆ¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô(€€€ô((¥™‘•˜E}=M}%=L(€€€€¼¼‘Õ”Ñ¼€ŒàÔÜ(€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ•±½Ñ½¹}½µÁ…¹¥½¹}Ý½É­½ÕÑ}½È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}½µÁ…¹¥½¹}Á•±½Ñ½¹}Ý½É­½ÕÑ}½È¤(€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€Ñ¡¥Ì´ù¥¹¹•ÉQ•µÁ±…Ñ•5…¹…•È´ùÉ•¥¹¥Ð ¤ì(•¹‘¥˜((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}•¹…‰±•¤¹Ñ½	½½° ¤¤(€€€€€€€€¼¼èQ•áÐµÑ¼µÍÁ•• èÍÁ½­•¸Ý¡•¸Ñ¡”Ý½É­½ÕÐ¥ÌÍÑ½ÁÁ•Ý¥Ñ Ñ¡”MÑ½À‰ÕÑÑ½¸¸(€€€€€€€ÍÁ•…¬¡ÑÈ ‰MÑ½ÀÁÉ•ÍÍ•ˆ¤¤ì((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍÑ½À¡™…±Í”¤ì(€€€ô((€€€€¼¼…ÁÑÕÉ”Ñ¡”±…ÍÐ¡…É‘Ý…É”‘¥ÍÑ…¹”‰•™½É”™É••é¥¹œÑ¡”Í•ÍÍ¥½¸™½È¥µµ•‘¥…Ñ”½È‘•™•ÉÉ•%PÍ…Ù¥¹œ¸(€€€¥˜€¡Å½‰©•Ñ}…ÍÐñ™¥ÑÍ¡½ÝÉ½Ý•È€¨ø¡‘•Ù¥”¤€˜˜€…M•ÍÍ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€M•ÍÍ¥½¸¹±…ÍÐ ¤¹‘¥ÍÑ…¹”€ô‘•Ù¥”´ù½‘½µ•Ñ•È ¤ì(€€€ô(€€€Á…ÕÍ•€ô™…±Í”ì(€€€ÍÑ½ÁÁ•€ôÑÉÕ”ì((€€€•µ¥ÐÝ½É­½ÕÑÙ•¹ÑMÑ…Ñ•¡…¹•¡‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéMQ=AA¤ì((€€€€¼¼M…Ù”Í•ÍÍ¥½¸…ÌÑÉ…¥¹¥¹œÁÉ½É…´½¹±ä¥˜¥ÐÌ¹½Ð„A•±½Ñ½¸Ý½É­½ÕÐ(€€€¥˜€ „¡Á•±½Ñ½¹!…¹‘±•È€˜˜€…Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥¹¥ÍµÁÑä ¤¤¤ì(€€€€€€€Í…Ù•M•ÍÍ¥½¹ÍQÉ…¥¹¥¹AÉ½É…´ ¤ì(€€€ô((€€€µ}Ý½É­½ÕÑIÁ”€ô€´Äì(€€€µ}Ý½É­½ÕÑ••°€ô€´Äì(€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÉÁ•}™••±}Á½ÁÕÁ}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÉÁ•}™••±}Á½ÁÕÁ}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€€¼¼A½ÁÕÀ‘¥Í…‰±•èÍ…Ù”€¡…¹ÕÁ±½…¤Ñ¡”%P™¥±”É¥¡Ð…Ý…ä°…Ì‰•™½É”¸(€€€€€€€™¥Ñ}Í…Ù•}±¥­• ¤ì(€€€ô(€€€€¼¼•±Í”èE50Í¡½ÝÌÑ¡”IA½™••°Á½ÁÕÀ…¹…±±Ì™¥¹…±¥é•¥ÑM…Ù” ¤½¹”Ñ¡”ÕÍ•È…¹ÍÝ•ÉÌ°(€€€€¼¼Ý¡¥ ÝÉ¥Ñ•ÌÑ¡”%P™¥±”€¡Ý¥Ñ IA½™••°•µ‰•‘‘•¤…¹ÑÉ¥•ÉÌÑ¡”ÕÁ±½…‘Ì¸((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•ÑA…ÕÍ•¡Á…ÕÍ•ðÍÑ½ÁÁ•¤ì(€€€ô((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì((€€€€€€€•µ¥ÐÍÑ½Á%½¹¡…¹•¡ÍÑ½Á%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ½ÁQ•áÑ¡…¹•¡ÍÑ½ÁQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ½Á½±½É¡…¹•¡ÍÑ½Á½±½È ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ%½¹¡…¹•¡ÍÑ…ÉÑ%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑQ•áÑ¡…¹•¡ÍÑ…ÉÑQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ½±½É¡…¹•¡ÍÑ…ÉÑ½±½È ¤¤ì((€€€€€€€€¼¼±•…É¥¹œÑ¡”±…‰•°½¸Ñ½À‰•…ÕÍ”¥˜¥ÐÝ…ÌÉÕ¹¹¥¹œ„ÑÉ…¥¹¥¹œÁÉ½É…´°Ý¥Ñ ÍÑ½ÀÑ¡”ÁÉ½É…´Ý¥±°‰”Ñ•Éµ¥¹…Ñ•(€€€€€€€µ}¥¹™¼€ôÝ½É­½ÕÑ9…µ” ¤ì(€€€€€€€µ}¥¹™½½Õ¹‘•Ù¥”¹±•…È ¤ì(€€€€€€€•µ¥Ð¥¹™½¡…¹•¡µ}¥¹™¼¤ì(€€€ô((€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€ÑÉ…¥¹AÉ½É…´´ù±•…ÉI½ÝÌ ¤ì(€€€ô((€€€¥˜€ …µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”¹¥ÍµÁÑä ¤€˜˜(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}±¥Á‰½…É‘}Ý½É­½ÕÑ}•¹…‰±•°(€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}±¥Á‰½…É‘}Ý½É­½ÕÑ}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑ•±•Ñ•AÉ½µÁÑI•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé1…À ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰±…ÀÁÉ•ÍÍ•ˆ¤ì(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•Ñ1…À ¤ì(€€€€€€€€€€€±…ÁQÉ¥•È€ôÑÉÕ”ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ù…‘Ù…¹•1…Á	ÕÑÑ½¹MÑ•À ¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô)ô()‰½½°¡½µ•™½É´èé±…‰•±!•±À ¤ìÉ•ÑÕÉ¸µ}±…‰•±!•±Àìô()EMÑÉ¥¹œ¡½µ•™½É´èéÍÑ½ÁQ•áÐ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€É•ÑÕÉ¸ÑÈ ‰MÑ½Àˆ¤ì(€€€ô(€€€É•ÑÕÉ¸E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì)ô()EMÑÉ¥¹œ¡½µ•™½É´èéÍÑ½Á%½¸ ¤ìÉ•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½ÍÑ½À¹Á¹œˆ¤ìô()EMÑÉ¥¹œ¡½µ•™½É´èéÍÑ…ÉÑQ•áÐ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€¥˜€¡Á…ÕÍ•ñðÍÑ½ÁÁ•¤ì(€€€€€€€€€€€É•ÑÕÉ¸ÑÈ ‰MÑ…ÉÐˆ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€É•ÑÕÉ¸ÑÈ ‰A…ÕÍ”ˆ¤ì(€€€€€€€ô(€€€ô(€€€É•ÑÕÉ¸E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì)ô()EMÑÉ¥¹œ¡½µ•™½É´èéÍÑ…ÉÑ%½¸ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€¥˜€¡Á…ÕÍ•ñðÍÑ½ÁÁ•¤ì(€€€€€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½ÍÑ…ÉÐ¹Á¹œˆ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Á…ÕÍ”¹Á¹œˆ¤ì(€€€€€€€ô(€€€ô(€€€É•ÑÕÉ¸E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤ì)ô()Ù½¥¡½µ•™½É´èéÕÁ‘…Ñ••…ÉÍY…±Õ” ¤ì(¥˜‘•™¥¹•¡E}=M}%=L¤€˜˜€…‘•™¥¹•¡%=}U9I}EP¤(€€€½¹ÍÐEMÑÉ¥¹œÁÉ•Ù¥½ÕÍ•…ÉY…±Õ”€ôÑ¡¥Ì´ù•…ÉÌ´ùÙ…±Õ” ¤ì(•¹‘¥˜(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€‰½½°•…ÉÍ}éÝ¥™Ñ}É…Ñ¥¼€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}éÝ¥™Ñ}É…Ñ¥¼°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}éÝ¥™Ñ}É…Ñ¥¼¤¹Ñ½	½½° ¤ì(€€€‰½½°•…ÉÍ}ÕÍÑ½µ}Ñ…‰±•}•¹…‰±•€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}ÕÍÑ½µ}Ñ…‰±•}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}ÕÍÑ½µ}Ñ…‰±•}•¹…‰±•¤¹Ñ½	½½° ¤ì(€€€‰½½°éÝ¥™Ñ}•…É}Õ¥}…±¥¹•€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèééÝ¥™Ñ}•…É}Õ¥}…±¥¹•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}éÝ¥™Ñ}•…É}Õ¥}…±¥¹•¤¹Ñ½	½½° ¤ì(€€€‘½Õ‰±”•…È€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÌ ¤ì(€€€‘½Õ‰±”µ…á•…É•™…Õ±Ð€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù‘•™…Õ±Ñ5…á•…ÉÌ ¤ì(€€€‘½Õ‰±”µ…á•…È€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…á•…ÉÌ ¤ì(€€€¥˜¡éÝ¥™Ñ}•…É}Õ¥}…±¥¹•€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùY¥ÉÑÕ…±	¥­” ¤¤(€€€€€€€•…È€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùY¥ÉÑÕ…±	¥­” ¤´ùÕÉÉ•¹Ñ•…È ¤ì(€€€¥˜€¡•…ÉÍ}ÕÍÑ½µ}Ñ…‰±•}•¹…‰±•¤ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡•…È¤¤ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑM•½¹‘1¥¹”¡ÑÈ ‰½™™Í•Ð€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÍ5½‘¥™¥•È ¤°€˜œ°€Ä¤¤ì(€€€ô•±Í”¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}…¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}…¥¸¤¹Ñ½½Õ‰±” ¤€ôô€Ä¸Àñð•…ÉÍ}éÝ¥™Ñ}É…Ñ¥¼ñðµ…á•…È€ðµ…á•…É•™…Õ±Ð¤ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡•…È¤¤ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑM•½¹‘1¥¹”¡Ý¡••±¥ÉÕµ™•É•¹”èé•…ÉÍ%¹™¼¡•…È¤¤ì(€€€ô•±Í”ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡•…È°€˜œ°€Ä¤¤ì(€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€ô(¥˜‘•™¥¹•¡E}=M}%=L¤€˜˜€…‘•™¥¹•¡%=}U9I}EP¤(€€€€¼¼AÕ‰±¥Í Í¡¥™ÑÌÝ¡•¸Ñ¡•ä¡…ÁÁ•¸¥¹ÍÑ•…½˜Ý…¥Ñ¥¹œ™½ÈÑ¡”€Ä!è¡½µ•™½É´Ñ¥µ•È¸(€€€€¼¼-••À½Ñ¡•Èµ•ÑÉ¥Ì…ÐÑ¡•¥ÈÕÍÕ…°…‘•¹”…¹…Ù½¥Õ¹¹••ÍÍ…ÉäA¥@™É…µ•Ì¸(€€€¥˜€¡ÁÉ•Ù¥½ÕÍ•…ÉY…±Õ”€„ôÑ¡¥Ì´ù•…ÉÌ´ùÙ…±Õ” ¤€˜˜¥½Í±½…Ñ¥¹5•ÑÉ¥ÌèéÉÕ¹¹¥¹œ ¤¤(€€€€€€€ÕÁ‘…Ñ•±½…Ñ¥¹5•ÑÉ¥Ì ¤ì(•¹‘¥˜)ô()EMÑÉ¥¹œ¡½µ•™½É´èéÍ¥¹…° ¤ì(€€€¥˜€ …‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Í¥¹…°´Ä¹Á¹œˆ¤ì(€€€ô((€€€¥˜€ …‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Í¥¹…°´Ä¹Á¹œˆ¤ì(€€€ô((€€€¥¹ÐÄÙ}ÐÉÍÍ¤€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹ÉÍÍ¤ ¤ì(€€€¥˜€¡ÉÍÍ¤€ø€´ÐÀ¤ì(€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Í¥¹…°´Ì¹Á¹œˆ¤ì(€€€ô•±Í”¥˜€¡ÉÍÍ¤€ø€´ØÀ¤ì(€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Í¥¹…°´È¹Á¹œˆ¤ì(€€€ô((€€€É•ÑÕÉ¸EMÑÉ¥¹1¥Ñ•É…° ‰¥½¹Ì½¥½¹Ì½Í¥¹…°´Ä¹Á¹œˆ¤ì)ô((¼¼]…¡½¼ÑÉ…¥¹•È•ÑÌ¥ÑÌÝ¡••°¥ÉÕµ™•É•¹”ÝÉ¥ÑÑ•¸…Ð½¹¹•Ñ¥½¸è…ÐÑ¡”™¥ÉÍÐ½¹¹•Ñ¥½¸Ñ¡”(¼¼‘É¥Ù•È¡½±‘Ì¥ÑÌ¥¹¥ÐÕ¹Ñ¥°Ñ¡”ÕÍ•ÈÍ…åÌÝ¡•Ñ¡•ÈEhµ…ä‘¼¥Ð¸‰±Õ•Ñ½½Ñ ¹ÁÀµ…É­Ì…Ì…¹ÍÝ•É•Ñ¡½Í”(¼¼Ý¡½Í”±…ÍÐ‘•Ù¥”…±É•…‘äÝ…ÌÑ¡…ÐÑÉ…¥¹•È€¡Ñ¡•ä½¹¹•Ñ•¥Ð‰•™½É”Ñ¡”ÅÕ•ÍÑ¥½¸•á¥ÍÑ•¤¸Q¡”™±…œ(¼¼±¥Ù•Ì½¹±ä¥¸EM•ÑÑ¥¹Ì°¹½Ð¥¸„E50M•ÑÑ¥¹ÌèÝÉ¥Ñ¥¹œ„ÁÉ½Á•ÉÑä½˜„EÐ¹±…‰Ì¹Í•ÑÑ¥¹Ì½ÁäÍ…Ù•Ì(¼¼…±°Ñ¡”ÁÉ½Á•ÉÑ¥•Ì½˜Ñ¡…Ð½Áä°Ý¡¥ Ý½Õ±‰É¥¹œ‰…¬Ñ¡”Ù…±Õ•Ì¥ÐÉ•……ÐÍÑ…ÉÑÕÀ)‰½½°¡½µ•™½É´èéÝ…¡½½]¡••±EÕ•ÍÑ¥½¹A•¹‘¥¹œ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ…¡½½}Ý¡••±}ÅÕ•ÍÑ¥½¹}…¹ÍÝ•É•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý…¡½½}Ý¡••±}ÅÕ•ÍÑ¥½¹}…¹ÍÝ•É•¤(€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€¥˜€ …µ}Ý…¡½½]¡••±EÕ•ÍÑ¥½¹M¡½Ý¸¤ì(€€€€€€€µ}Ý…¡½½]¡••±EÕ•ÍÑ¥½¹M¡½Ý¸€ôÑÉÕ”ì(€€€€€€€•µ¥ÐÝ…¡½½]¡••±EÕ•ÍÑ¥½¹I•ÅÕ•ÍÑ• ¤ì(€€€ô(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()Ù½¥¡½µ•™½É´èéÝ…¡½½]¡••±¹ÍÝ•È¡‰½½°ÝÉ¥Ñ•]¡••±¥ÉÕµ™•É•¹”¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€ …ÝÉ¥Ñ•]¡••±¥ÉÕµ™•É•¹”¤(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ…¡½½}Ý¥Ñ¡½ÕÑ}Ý¡••±}‘¥…µ•Ñ•È°ÑÉÕ”¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ…¡½½}Ý¡••±}ÅÕ•ÍÑ¥½¹}…¹ÍÝ•É•°ÑÉÕ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰]…¡½¼Ý¡••°¥ÉÕµ™•É•¹”ÅÕ•ÍÑ¥½¸…¹ÍÝ•É•°ÝÉ¥Ñ”èˆ¤€ððÝÉ¥Ñ•]¡••±¥ÉÕµ™•É•¹”ì(€€€•µ¥ÐÝ…¡½½]¡••±¹ÍÝ•É•¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ…¡½½}Ý¥Ñ¡½ÕÑ}Ý¡••±}‘¥…µ•Ñ•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý…¡½½}Ý¥Ñ¡½ÕÑ}Ý¡••±}‘¥…µ•Ñ•È¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì)ô()Ù½¥¡½µ•™½É´èé¡…¹‘±•I•ÍÑ½É••™…Õ±Ñ]¡••±¥…µ•Ñ•È ¤ì(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì((€€€€€€€€¼¼½¹ÑÉ½±±„Í”¥°‘¥ÍÁ½Í¥Ñ¥Ù¼ƒ Õ¸Ý…¡½½­¥­ÉÍ¹…Á‰¥­”(€€€€€€€Ý…¡½½­¥­ÉÍ¹…Á‰¥­”¨­¥­É	¥­”€ô‘å¹…µ¥}…ÍÐñÝ…¡½½­¥­ÉÍ¹…Á‰¥­”¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€¥˜€¡­¥­É	¥­”¤ì(€€€€€€€€€€€­¥­É	¥­”´ùÉ•ÍÑ½É••™…Õ±Ñ]¡••±¥…µ•Ñ•È ¤ì(€€€€€€€ô(€€€ô)ô((¼¼!•…ÉÐÉ…Ñ”™É½´Ñ¡”Eh…ÁÀ™½È]•…È=LèÕÍ•Ý¡•¸¹¼¡•…ÉÐÉ…Ñ”Í•¹Í½È¥Ì¡½Í•¸€¡¥Í…‰±•¤…¹¹½Ð9P¬¸…±±•(¼¼Ý¡•¸Ñ¡”µ…¡¥¹”½¹¹•ÑÌ…¹Ý¡•¸¥Í…‰±•¥Ì¡½Í•¸¥¸Ñ¡”Í•ÑÑ¥¹Ì°Í¼Ñ¡…Ð¹¼É•ÍÑ…ÉÐ¥Ì¹••‘•¸(¼¼‰•±Ñ9…µ”èÑ¡”Í•¹Í½È¡½Í•¸°¥Ù•¸‰äÑ¡”…±±•È€¡Ñ¡”E50M•ÑÑ¥¹ÌÍÑ½É•Ì„¹•Ü¡½¥”½¹±ä„µ½µ•¹Ð±…Ñ•È¤¸)Ù½¥¡½µ•™½É´èéÍÑ…ÉÑ]•…É!•…ÉÐ¡½¹ÍÐEMÑÉ¥¹œ€™‰•±Ñ9…µ”¤ì(¥™‘•˜E}=M}9I=%(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Ý•…É!•…ÉÑUÍ•ñð‰•±Ñ9…µ”¹½µÁ…É”¡EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}‰•±Ñ}¹…µ”¤ñð(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹Ñ}¡•…ÉÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹Ñ}¡•…ÉÐ¤¹Ñ½	½½° ¤¤(€€€€€€€É•ÑÕÉ¸ì(€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø ‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½]•…É…‰±•½¹ÑÉ½±±•Èˆ°€‰ÍÑ…ÉÐˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐì¥Xˆ°EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤¤ì(€€€Ý•…É!•…ÉÑUÍ•€ôÑÉÕ”ì(€€€¥˜€¡Ý…Ñ¡ÕÑ½M±••À ¤¤(€€€€€€€Í•Ñ]…Ñ¡Ý…­”¡™…±Í”¤ì€¼¼Ñ¡”Ý…Ñ Í±••ÁÌÕ¹Ñ¥°„Ý½É­½ÕÐÍÑ…ÉÑÌ(•±Í”(€€€E}U9UM¡‰•±Ñ9…µ”¤ì(•¹‘¥˜)ô((¼¼Eh™½È]•…È=LÍ•¹‘Ì¡•…ÉÐÉ…Ñ”½¹±ä‘ÕÉ¥¹œ„Ý½É­½ÕÐè…Ý…­”™É½´MÑ…ÉÐ€¡½ÈÑ¡”•ÅÕ¥Áµ•¹Ð(¼¼µ½Ù¥¹œ¤Õ¹Ñ¥°MÑ½À°½È€Ôµ¥¹ÕÑ•Ì…™Ñ•È¥ÐÍÑ½ÁÁ•µ½Ù¥¹œ¸]…­•ÌÉ•Á•…Ð•Ù•Éäµ¥¹ÕÑ”‰•…ÕÍ”(¼¼Ñ¡”Ý…Ñ ™…±±Ì…Í±••À‰ä¥ÑÍ•±˜€Ìµ¥¹ÕÑ•Ì…™Ñ•ÈÑ¡”±…ÍÐ½¹”€¡Í¼„‘•…Á¡½¹”…¸Ð±•…Ù”(¼¼¥ÐÉÕ¹¹¥¹œ¤¸Ý…Ñ …ÁÀÑ¡…Ð‘½•Í¸Ð­¹½ÜÑ¡•Í”µ•ÍÍ…•Ì¥¹½É•ÌÑ¡•´¸(¼¼ÍÑ…ÉÐèÑ¡”™¥ÉÍÐMÑ…ÉÐ½Èµ½Ù•µ•¹Ð½˜„Ý½É­½ÕÐ°¹½Ð„É•ÍÕµ”…™Ñ•È„Á…ÕÍ”½È!HÍ±••À¸(¼¼=¹±ä„¹•ÜÝ½É­½ÕÐ€¡½È½¹”…™Ñ•È„‰É•…¬½˜€ÌÀµ¥¹ÕÑ•Ì½Èµ½É”¤½Ù•ÉÉ¥‘•Ì„µ…¹Õ…°MQ=@½¸Ñ¡”Ý…Ñ ¸)Ù½¥¡½µ•™½É´èéÍ•Ñ]…Ñ¡Ý…­”¡‰½½°…Ý…­”°‰½½°ÍÑ…ÉÐ¤ì(¥™‘•˜E}=M}9I=%(€€€¥˜€ …Ý•…É!•…ÉÑUÍ•¤(€€€€€€€É•ÑÕÉ¸ì(€€€ÍÑ…ÉÐ€ô…Ý…­”€˜˜ÍÑ…ÉÐì(€€€¥˜€¡ÍÑ…ÉÐ¤(€€€€€€€Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•€ôÑÉÕ”ì(€€€Ý…Ñ¡Ý…­”€ô…Ý…­”ì(€€€¥˜€¡…Ý…­”¤(€€€€€€€Ý…Ñ¡1…ÍÑ]…­”€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì(€€€Å•‰Õœ ¤€ðð€‰Ý…Ñ ¡•…ÉÐÉ…Ñ”ˆ€ðð€¡…Ý…­”€ü€¡ÍÑ…ÉÐ€ü€‰ÍÑ…ÉÐˆ€è€‰Ý…­”ˆ¤€è€‰Í±••Àˆ¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø ‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½]•…É…‰±•½¹ÑÉ½±±•Èˆ°€‰Í•Ñ]…Ñ¡Ý…­”ˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐíih¥Xˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°€¡©‰½½±•…¸¥…Ý…­”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡©‰½½±•…¸¥ÍÑ…ÉÐ¤ì(•±Í”(€€€E}U9UM¡…Ý…­”¤ì(€€€E}U9UM¡ÍÑ…ÉÐ¤ì(•¹‘¥˜)ô((¼¼=™˜èÑ¡”Ý…Ñ ÍÑ…åÌ…Ý…­”Ý¡•¹•Ù•ÈEhÉÕ¹Ì½¸Ñ¡”Á¡½¹”€¡Ý½É­½ÕÑÌÝ¥Ñ¡½ÕÐÍÁ••½È…‘•¹”¤)‰½½°¡½µ•™½É´èéÝ…Ñ¡ÕÑ½M±••À ¤½¹ÍÐì(€€€É•ÑÕÉ¸EM•ÑÑ¥¹Ì ¤¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ•…É}¡É}…ÕÑ½}Í±••À°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý•…É}¡É}…ÕÑ½}Í±••À¤¹Ñ½	½½° ¤ì)ô((¼¼‰É•…¬½˜€ÌÀµ¥¹ÕÑ•Ì½Èµ½É”½Õ¹ÑÌ…Ì„¹•ÜÝ½É­½ÕÐ•Ù•¸Ý¥Ñ¡½ÕÐMÑ½À°Í¼„MQ=@ÁÉ•ÍÍ•½¸(¼¼Ñ¡”Ý…Ñ •…É±¥•È‘½•Í¸Ð­••À¥Ð½™˜Ý¡•¸Ý…±­¥¹œ……¥¸±…Ñ•ÈÝ¥Ñ EhÍÑ¥±°½Á•¸¸)‰½½°¡½µ•™½É´èéÝ…Ñ¡1½¹	É•…¬¡½¹ÍÐE…Ñ•Q¥µ”€™¹½Ü¤½¹ÍÐì(€€€É•ÑÕÉ¸Ý…Ñ¡Ñ¥Ù•Ð¹¥ÍY…±¥ ¤€˜˜Ý…Ñ¡Ñ¥Ù•Ð¹Í•ÍQ¼¡¹½Ü¤€øô€ÌÀ€¨€ØÀì)ô()Ù½¥¡½µ•™½É´èéÝ…Ñ¡!•…ÉÑQ¥¬ ¤ì(€€€¥˜€ …Ý•…É!•…ÉÑUÍ•¤(€€€€€€€É•ÑÕÉ¸ì(€€€½¹ÍÐE…Ñ•Q¥µ”¹½Ü€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì(€€€‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€è¹Õ±±ÁÑÈì(€€€€¼¼µ½Ù•µ•¹Ð­••ÁÌ¥Ð…Ý…­”½¹±ä‘ÕÉ¥¹œ„Ý½É­½ÕÐèÍÁ••½È…‘•¹”±•™Ð½Ù•È…™Ñ•ÈMÑ½À€¡½È(€€€€¼¼Ý¡¥±”Á…ÕÍ•¤‘½•Ì¹½ÐÝ…­”Ñ¡”Ý…Ñ ……¥¸(€€€½¹ÍÐ‰½½°µ½Ù¥¹œ€ô‘•Ø€˜˜€…ÍÑ½ÁÁ•€˜˜€…Á…ÕÍ•€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€¡‘•Ø´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€Àñð‘•Ø´ùÕÉÉ•¹Ñ…‘•¹” ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€¥˜€¡µ½Ù¥¹œ€˜˜Ý…Ñ¡1½¹	É•…¬¡¹½Ü¤¤(€€€€€€€Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•€ô™…±Í”ì(€€€¥˜€¡µ½Ù¥¹œ¤(€€€€€€€Ý…Ñ¡Ñ¥Ù•Ð€ô¹½Üì(€€€½¹ÍÐ‰½½°¹•Ý]½É­½ÕÐ€ôµ½Ù¥¹œ€˜˜€…Ý…Ñ¡]½É­½ÕÑMÑ…ÉÑ•ì(€€€½¹ÍÐ‰½½°Ý…¹Ñ•€ô€…Ý…Ñ¡ÕÑ½M±••À ¤ñð€¡Ý…Ñ¡Ñ¥Ù•Ð¹¥ÍY…±¥ ¤€˜˜Ý…Ñ¡Ñ¥Ù•Ð¹Í•ÍQ¼¡¹½Ü¤€ð€Ô€¨€ØÀ¤ì(€€€¥˜€¡Ý…¹Ñ•€˜˜€¡¹•Ý]½É­½ÕÐñð€…Ý…Ñ¡Ý…­”ñð€…Ý…Ñ¡1…ÍÑ]…­”¹¥ÍY…±¥ ¤ñðÝ…Ñ¡1…ÍÑ]…­”¹Í•ÍQ¼¡¹½Ü¤€øô€ØÀ¤¤(€€€€€€€Í•Ñ]…Ñ¡Ý…­”¡ÑÉÕ”°¹•Ý]½É­½ÕÐ¤ì(€€€•±Í”¥˜€ …Ý…¹Ñ•€˜˜Ý…Ñ¡Ý…­”¤(€€€€€€€Í•Ñ]…Ñ¡Ý…­”¡™…±Í”¤ì)ô((¼¼Q¡”‘•Ù¥•ÌÉ•ÑÕÉ¸„€ÀèÀÀÁ…”Ý¡•¸Ñ¡”ÍÁ••¥Ì€À€¡¹¼µ½Ù•µ•¹Ðå•Ð°ÍÑ…¹‘¥¹œÍÑ¥±°¤…¹…¸¥¹Ù…±¥Ñ¥µ”™½È(¼¼„¹•…Ñ¥Ù”ÍÁ••½È„Á…”½˜…¸¡½ÕÈ½Èµ½É”è…±°µ•…¸€‰¹¼Á…”ˆ°Í¡½Ý¸…Ì„‘…Í )ÍÑ…Ñ¥ŒEMÑÉ¥¹œÁ…•=É…Í ¡½¹ÍÐEQ¥µ”€™Á…”¤ì(€€€¥˜€ …Á…”¹¥ÍY…±¥ ¤ñðÁ…”€ôôEQ¥µ” À°€À¤¤(€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤ì(€€€É•ÑÕÉ¸Á…”¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤ì)ô()Ù½¥¡½µ•™½É´èéÕÁ‘…Ñ” ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Ý…Ñ¡!•…ÉÑQ¥¬ ¤ì(€€€‘½Õ‰±”ÕÉÉ•¹Ñ!Ii½¹”€ô€Äì(€€€‘½Õ‰±”™ÑÁi½¹”€ô€Äì((€€€€¼¼Q¥µ•È©¥ÑÑ•È‘•Ñ•Ñ¥½¸€¡Í…µ”±½¥Œ…ÌÑÉ…¥¹ÁÉ½É…´èéÍ¡•‘Õ±•È¤(€€€E…Ñ•Q¥µ”¹½Ü€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì(€€€Å¥¹ÐØÐµÍ•Í±…ÁÍ•€ô±…ÍÑUÁ‘…Ñ•…±°¹µÍ•ÍQ¼¡¹½Ü¤ì(€€€€(€€€€¼¼I•Í•Ð©¥ÑÑ•È¥˜¥ÐÌ•ÑÑ¥¹œÑ½¼±…É”(€€€¥˜€¡Å‰Ì¡ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È¤€ø€ÔÀÀÀ¤ì(€€€€€€€ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€ô€Àì(€€€ô(€€€€(€€€ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€¬ôµÍ•Í±…ÁÍ•€´€ÄÀÀÀì(€€€±…ÍÑUÁ‘…Ñ•…±°€ô¹½Üì((€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èéÕÁ‘…Ñ”™¥É•„ˆ€ðð€‰•±…ÁÍ•èˆ€ððµÍ•Í±…ÁÍ•€ðð€‰©¥ÑÑ•Èèˆ€ððÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•Èì((€€€¥˜€¡Í•ÑÑ¥¹Ì¹ÍÑ…ÑÕÌ ¤€„ôEM•ÑÑ¥¹Ìèé9½ÉÉ½È¤ì(€€€€€€€Å•‰Õœ ¤€ðð€ˆ„„„…EMQQ%9LII=H„ˆ€ððÍ•ÑÑ¥¹Ì¹ÍÑ…ÑÕÌ ¤ì(€€€ô((€€€ÕÁ‘…Ñ•¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¸¡Í•ÑÑ¥¹Ì¤ì((€€€¥˜€ ¡Á…ÕÍ•ñðÍÑ½ÁÁ•¤€˜˜(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì((€€€€€€€•µ¥ÐÍÑ½Á%½¹¡…¹•¡ÍÑ½Á%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ½ÁQ•áÑ¡…¹•¡ÍÑ½ÁQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ%½¹¡…¹•¡ÍÑ…ÉÑ%½¸ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑQ•áÑ¡…¹•¡ÍÑ…ÉÑQ•áÐ ¤¤ì(€€€€€€€•µ¥ÐÍÑ…ÉÑ½±½É¡…¹•¡ÍÑ…ÉÑ½±½È ¤¤ì(€€€€€€€•µ¥ÐÍÑ½Á½±½É¡…¹•¡ÍÑ½Á½±½È ¤¤ì(€€€ô((€€€€¼¼¹½Ñ¡¥¹œÑ¼½™™•È…¹äµ½É”èÑ¡”¡•…ÉÐÉ…Ñ”…µ”™É½´•±Í•Ý¡•É”€¡„Ý…Ñ …ÁÀ°Ñ¡”µ…¡¥¹”¤°½Èµ•…¹Ý¡¥±”„Í•¹Í½È(€€€€¼¼Ý…Ì¡½Í•¸€¡½¹¹•Ð½¸Ñ¡”‰…ÈÝ½Õ±É•Á±…”Ñ¡…Ð¡½¥”¤½È°™½È„‰…È½˜Ñ¡”‰…­É½Õ¹Í•…É °Ñ¡”Í•…É (€€€€¼¼ÑÕÉ¹•½™˜¥¸!•…ÉÐI…Ñ”=ÁÑ¥½¹Ìì„‰…ÈÑ¡”ÕÍ•È…Í­•™½ÈÝ¥Ñ „Ñ…ÀÍÑ…åÌÝ¥Ñ ¥Ð½™˜(€€€¥˜€ …µ}¡•…ÉÑI…Ñ•M•¹Í½ÉMÕ•ÍÑ¥½¹Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€EMÑÉ¥¹œÝ¥Ñ¡‘É…Ý¸ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€ø€À¤(€€€€€€€€€€€Ý¥Ñ¡‘É…Ý¸€ôEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¡”¡•…ÉÐÉ…Ñ”½µ•Ìˆ¤ì(€€€€€€€•±Í”¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}‰•±Ñ}¹…µ”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}‰•±Ñ}¹…µ”¤(€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€¹ÍÑ…ÉÑÍ]¥Ñ ¡EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤¤(€€€€€€€€€€€Ý¥Ñ¡‘É…Ý¸€ôEMÑÉ¥¹1¥Ñ•É…° ‰„Í•¹Í½È¥Ì¡½Í•¸ˆ¤ì(€€€€€€€•±Í”¥˜€ …µ}¡•…ÉÑI…Ñ•M•¹Í½É=™™•É=¹Q…À€˜˜(€€€€€€€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}‰•±Ñ}ÍÕ•ÍÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}‰•±Ñ}ÍÕ•ÍÐ¤(€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€Ý¥Ñ¡‘É…Ý¸€ôEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¡”‰…­É½Õ¹Í•…É ¥ÌÑÕÉ¹•½™˜ˆ¤ì(€€€€€€€¥˜€ …Ý¥Ñ¡‘É…Ý¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰¡•…ÉÐÉ…Ñ”Í•¹Í½È½™™•ÈèÝ¥Ñ¡‘É…Ý¸°ˆ€ððÝ¥Ñ¡‘É…Ý¸ì(€€€€€€€€€€€µ}¡•…ÉÑI…Ñ•M•¹Í½ÉMÕ•ÍÑ¥½¹Ì¹±•…È ¤ì(€€€€€€€€€€€µ}¡•…ÉÑI…Ñ•M•¹Í½É=™™•É=¹Q…À€ô™…±Í”ì(€€€€€€€€€€€•µ¥Ð¡•…ÉÑI…Ñ•M•¹Í½ÉMÕ•ÍÑ¥½¹Í¡…¹• ¤ì(€€€€€€€ô(€€€ô((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€‘½Õ‰±”¥¹±¥¹…Ñ¥½¸€ô€Àì(€€€€€€€‘½Õ‰±”É•Í¥ÍÑ…¹”€ô€Àì(€€€€€€€‘½Õ‰±”Ý…ÑÑÌ€ô€Àì(€€€€€€€‘½Õ‰±”Á…”€ô€Àì(€€€€€€€‘½Õ‰±”Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ô€Àì(€€€€€€€Õ¥¹Ðá}Ð…‘•¹”€ô€Àì(€€€€€€€Õ¥¹ÐÌÉ}ÐÑ½Ñ…±MÑÉ½­•Ì€ô€Àì(€€€€€€€‘½Õ‰±”…ÙMÑÉ½­•ÍI…Ñ”€ô€Àì(€€€€€€€‘½Õ‰±”µ…áMÑÉ½­•ÍI…Ñ”€ô€Àì(€€€€€€€‘½Õ‰±”…ÙMÑÉ½­•Í1•¹Ñ €ô€Àì(€€€€€€€‘½Õ‰±”ÍÑÉ¥‘•1•¹Ñ €ô€Àì(€€€€€€€‘½Õ‰±”É½Õ¹‘½¹Ñ…Ð€ô€Àì(€€€€€€€‘½Õ‰±”Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¸€ô€Àì(€€€€€€€‘½Õ‰±”ÍÑ•Á½Õ¹Ð€ô€Àì((€€€€€€€‰½½°µ¥±•Ì€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèéµ¥±•Í}Õ¹¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}µ¥±•Í}Õ¹¥Ð¤¹Ñ½	½½° ¤ì(€€€€€€€‰½½°Ý•¥¡Ñ}­}Õ¹¥Ð€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ•¥¡Ñ}­}Õ¹¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý•¥¡Ñ}­}Õ¹¥Ð¤¹Ñ½	½½° ¤ì(€€€€€€€‘½Õ‰±”™ÑÁM•ÑÑ¥¹œ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™ÑÀ¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€½¹ÍÐ‰½½°Ñ¥±•]…ÑÑ½±½É¹…‰±•€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}Ý…ÑÑ}½±½É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}Ý…ÑÑ}½±½É}•¹…‰±•¤¹Ñ½	½½° ¤ì(€€€€€€€½¹ÍÐ‰½½°Ñ¥±•A…•½±½É¹…‰±•€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}Á…•}½±½É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}Á…•}½±½É}•¹…‰±•¤¹Ñ½	½½° ¤ì(€€€€€€€½¹ÍÐ…ÕÑ¼Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È€ômÑ¡¥Ì°Ñ¥±•]…ÑÑ½±½É¹…‰±•‘t¡½¹ÍÐEMÑÉ¥¹œ€™½±½È¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÝ…ÑÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡Ñ¥±•]…ÑÑ½±½É¹…‰±•€ü½±½È€èEMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€ôì(€€€€€€€½¹ÍÐ…ÕÑ¼Í•ÑA…•Y…±Õ•½¹Ñ½±½È€ômÑ¡¥Ì°Ñ¥±•A…•½±½É¹…‰±•‘t¡½¹ÍÐEMÑÉ¥¹œ€™½±½È¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡Ñ¥±•A…•½±½É¹…‰±•€ü½±½È€èEMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€ôì(€€€€€€€¥˜€ …Ñ¥±•]…ÑÑ½±½É¹…‰±•¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€ô(€€€€€€€¥˜€ …Ñ¥±•A…•½±½É¹…‰±•¤ì(€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€ô(€€€€€€€‘½Õ‰±”Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸€ô€Ä¸Àì(€€€€€€€‘½Õ‰±”µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸€ô€Ä¸Àì(€€€€€€€‘½Õ‰±”µ}¥¹¡•Í}½¹Ù•ÉÍ¥½¸€ô€Ä¸Àì€€€€€€€€(€€€€€€€Õ¥¹Ðá}ÐÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤(€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€EMÑÉ¥¹œÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹•}ÍÑÉ¥¹œ€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤(€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€¥˜€ …ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹•}ÍÑÉ¥¹œ¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤¤(€€€€€€€€€€€ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”€ô€Àì(€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹é½¹•!H€øô€À¤(€€€€€€€€€€€ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹é½¹•!Hì((€€€€€€€¥˜€¡µ¥±•Ì¤ì(€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸€ô€À¸ØÈÄÌÜÄì(€€€€€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸€ô€Ì¸ÈàÀàÐì(€€€€€€€€€€€µ}¥¹¡•Í}½¹Ù•ÉÍ¥½¸€ô€À¸ÌäÌÜÀÄì(€€€€€€€ô((€€€€€€€€¼¼•ÐÑ¡”Ñ¥µ”ÍÁ•¹Ð¥¸•… é½¹”(€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Í}é½¹”Ä€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹” À¤ì(€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Í}é½¹”È€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹” Ä¤ì(€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Í}é½¹”Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹” È¤ì(€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Í}é½¹”Ð€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹” Ì¤ì(€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Í}é½¹”Ô€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹” Ð¤ì((€€€€€€€€¼¼¡•¬¥˜¥¹‘¥Ù¥‘Õ…°µ½‘”¥Ì•¹…‰±•(€€€€€€€‰½½°¥¹‘¥Ù¥‘Õ…±}µ½‘”€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•}¥¹‘¥Ù¥‘Õ…±}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•}¥¹‘¥Ù¥‘Õ…±}µ½‘”¤¹Ñ½	½½° ¤ì((€€€€€€€Õ¥¹ÐÌÉ}Ð‘¥ÍÁ±…å}é½¹”Ä°‘¥ÍÁ±…å}é½¹”È°‘¥ÍÁ±…å}é½¹”Ì°‘¥ÍÁ±…å}é½¹”Ð°‘¥ÍÁ±…å}é½¹”Ôì(€€€€€€€€(€€€€€€€¥˜€¡¥¹‘¥Ù¥‘Õ…±}µ½‘”¤ì(€€€€€€€€€€€€¼¼%¹‘¥Ù¥‘Õ…°µ½‘”èÍ¡½Ü½¹±äÑ¥µ”¥¸ÍÁ•¥™¥Œé½¹”(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ä€ôÍ•½¹‘Í}é½¹”Äì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”È€ôÍ•½¹‘Í}é½¹”Èì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ì€ôÍ•½¹‘Í}é½¹”Ìì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ð€ôÍ•½¹‘Í}é½¹”Ðì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ô€ôÍ•½¹‘Í}é½¹”Ôì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€€¼¼AÉ½É•ÍÍ¥Ù”µ½‘”èÍ¡½ÜÕµÕ±…Ñ¥Ù”Ñ¥µ”€¡Ñ¥µ”¥¸Ñ¡¥Ìé½¹”½È¡¥¡•È¤(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ä€ôÍ•½¹‘Í}é½¹”Ä€¬Í•½¹‘Í}é½¹”È€¬Í•½¹‘Í}é½¹”Ì€¬Í•½¹‘Í}é½¹”Ð€¬Í•½¹‘Í}é½¹”Ôì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”È€ôÍ•½¹‘Í}é½¹”È€¬Í•½¹‘Í}é½¹”Ì€¬Í•½¹‘Í}é½¹”Ð€¬Í•½¹‘Í}é½¹”Ôì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ì€ôÍ•½¹‘Í}é½¹”Ì€¬Í•½¹‘Í}é½¹”Ð€¬Í•½¹‘Í}é½¹”Ôì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ð€ôÍ•½¹‘Í}é½¹”Ð€¬Í•½¹‘Í}é½¹”Ôì(€€€€€€€€€€€‘¥ÍÁ±…å}é½¹”Ô€ôÍ•½¹‘Í}é½¹”Ôì(€€€€€€€ô((€€€€€€€€¼¼UÁ‘…Ñ”±…‰•±Ì‰…Í•½¸µ½‘”(€€€€€€€Í•Ñ!Éi½¹•Q¥±•9…µ•Ì¡¥¹‘¥Ù¥‘Õ…±}µ½‘”¤ì((€€€€€€€€¼¼UÁ‘…Ñ”Ñ¡”U$™½È•… Ñ¥±”(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ä´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡‘¥ÍÁ±…å}é½¹”Ä¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|È´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡‘¥ÍÁ±…å}é½¹”È¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ì´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡‘¥ÍÁ±…å}é½¹”Ì¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ð´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡‘¥ÍÁ±…å}é½¹”Ð¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ô´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡‘¥ÍÁ±…å}é½¹”Ô¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì((€€€€€€€€€€€€€€€¼¼M•Ð½±½ÉÌ‰…Í•½¸Ñ¡”é½¹”(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ä´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥¡ÑÍÑ••±‰±Õ”ˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|È´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ì´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰å•±±½Üˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ð´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€Ñ¥±•}¡É}Ñ¥µ•}¥¹}é½¹•|Ô´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì((€€€€€€€€¼¼•ÐÑ¡”Ñ¥µ”ÍÁ•¹Ð¥¸•… ¡•…Ðé½¹”(€€€€€€€Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Ä€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…Ñi½¹” À¤ì(€€€€€€€Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”È€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…Ñi½¹” Ä¤ì(€€€€€€€Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…Ñi½¹” È¤ì(€€€€€€€Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Ð€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…Ñi½¹” Ì¤ì((€€€€€€€€¼¼…±Õ±…Ñ”ÕµÕ±…Ñ¥Ù”Ñ¥µ•Ì€¡Ñ¥µ”¥¸Ñ¡¥Ì¡•…Ðé½¹”½È¡¥¡•È¤(€€€€€€€€¼½Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Å}Á±ÕÌ€ô¡•…Ñ}Í•½¹‘Í}é½¹”Ä€¬¡•…Ñ}Í•½¹‘Í}é½¹”È€¬¡•…Ñ}Í•½¹‘Í}é½¹”Ì€¬¡•…Ñ}Í•½¹‘Í}é½¹”Ðì(€€€€€€€€¼½Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”É}Á±ÕÌ€ô¡•…Ñ}Í•½¹‘Í}é½¹”È€¬¡•…Ñ}Í•½¹‘Í}é½¹”Ì€¬¡•…Ñ}Í•½¹‘Í}é½¹”Ðì(€€€€€€€€¼½Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Í}Á±ÕÌ€ô¡•…Ñ}Í•½¹‘Í}é½¹”Ì€¬¡•…Ñ}Í•½¹‘Í}é½¹”Ðì(€€€€€€€€¼½Õ¥¹ÐÌÉ}Ð¡•…Ñ}Í•½¹‘Í}é½¹”Ñ}Á±ÕÌ€ô¡•…Ñ}Í•½¹‘Í}é½¹”Ðì€¼¼i½¹”€Ð¥Ì…±É•…‘ä©ÕÍÐé½¹”€Ð((€€€€€€€€¼¼UÁ‘…Ñ”Ñ¡”U$™½È•… ¡•…ÐÑ¥±”(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ä´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡¡•…Ñ}Í•½¹‘Í}é½¹”Ä¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|È´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡¡•…Ñ}Í•½¹‘Í}é½¹”È¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ì´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡¡•…Ñ}Í•½¹‘Í}é½¹”Ì¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ð´ùÍ•ÑY…±Õ”¡EQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡¡•…Ñ}Í•½¹‘Í}é½¹”Ð¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì((€€€€€€€€¼¼M•Ð½±½ÉÌ‰…Í•½¸Ñ¡”¡•…Ðé½¹”(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ä´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥¡Ñ‰±Õ”ˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|È´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰å•±±½Üˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ì´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€Ñ¥±•}¡•…Ñ}Ñ¥µ•}¥¹}é½¹•|Ð´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì((€€€€€€€•µ¥ÐÍ¥¹…±¡…¹•¡Í¥¹…° ¤¤ì(€€€€€€€•µ¥ÐÕÉÉ•¹ÑMÁ••‘¡…¹•¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤ì(€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€ÍÁ••´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹…Ù•É…” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤€¬(€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹µ…à ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€¼¼!•…ÉÐÉ…Ñ”‘¥ÍÁ±…ä€´Í¡½Ü…ÌÁ•É•¹Ñ…”¥˜•¹…‰±•(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}¡•…ÉÑ}Í¡½Ý}…Í}Á•É•¹Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}¡•…ÉÑ}Í¡½Ý}…Í}Á•É•¹Ð¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ!H€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€‘½Õ‰±”µ…á!H€ô¡•…ÉÑI…Ñ•5…à ¤ì(€€€€€€€€€€€‘½Õ‰±”¡ÉA•É•¹Ð€ô€¡ÕÉÉ•¹Ñ!H€¼µ…á!H¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¡ÉA•É•¹Ð°€˜œ°€À¤€¬€ˆ”ˆ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€ô(€€€€€€€¡ÉØ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!IX ¤¹Ù…±Õ” ¤°€˜œ°€È¤¤ì(€€€€€€€¡ÉØ´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!IX ¤¹…Ù•É…” ¤°€˜œ°€È¤¤ì(€€€€€€((€€€€€€€‰½½°…Ñ¥Ù•=¹±ä€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…±½É¥•Í}…Ñ¥Ù•}½¹±ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…±½É¥•Í}…Ñ¥Ù•}½¹±ä¤¹Ñ½	½½° ¤ì(€€€€€€€…±½É¥•Ì´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€‘½Õ‰±”…±½É¥•ÍA•É5¥¹ÕÑ”€ô(€€€€€€€€€€€€¡…Ñ¥Ù•=¹±ä€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…Ñ¥Ù•…±½É¥•Ì ¤¹É…Ñ”ÅÌ ¤(€€€€€€€€€€€€€€€€€€€€€€€€è‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹É…Ñ”ÅÌ ¤¤€¨(€€€€€€€€€€€€ØÀ¸Àì(€€€€€€€¥˜€¡…±½É¥•ÍA•É5¥¹ÕÑ”€ð€À¤(€€€€€€€€€€€…±½É¥•ÍA•É5¥¹ÕÑ”€ô€Àì(€€€€€€€…±½É¥•Ì´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œèé¹Õµ‰•È¡…±½É¥•ÍA•É5¥¹ÕÑ”°€˜œ°€Ä¤€¬ÑÈ ˆ€½µ¥¸ˆ¤¤ì(€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€™…¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù™…¹MÁ•• ¤¤¤ì(€€€€€€€•±Í”(€€€€€€€€€€€™…¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹  ¡‘½Õ‰±”¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù™…¹MÁ•• ¤¤€¼€ÄÀ¸À¤€¨€ÄÀ¸À¤¤ì(€€€€€€€©½Õ±Ì´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù©½Õ±Ì ¤¹Ù…±Õ” ¤€¼€ÄÀÀÀ¸À°€˜œ°€Ä¤¤ì(€€€€€€€©½Õ±Ì´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù©½Õ±Ì ¤¹É…Ñ”ÅÌ ¤€¼€ÄÀÀÀ¸À€¨€ØÀ¸À°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÑÈ ˆ€½µ¥¸ˆ¤¤ì(€€€€€€€•±…ÁÍ•´ùÍ•ÑY…±Õ”¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤¤¤ì(€€€€€€€µ½Ù¥¹}Ñ¥µ”´ùÍ•ÑY…±Õ”¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùµ½Ù¥¹Q¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤¤¤ì((€€€€€€€€¼¼‘•É•”Í¥¸…ÌE¡…È°Í¼Ñ¡”Í½ÕÉ”ÍÑ…åÌM%$ìÑ¡”Õ¹¥Ð½µ•Ì™É½´Ñ¡”=IÍ•¹Í½È(€€€€€€€½¹ÍÐEMÑÉ¥¹œ½É•Q•µÁ•É…ÑÕÉ•U¹¥Ð€ôEMÑÉ¥¹œ¡E¡…È ÁàÀÁÀ¤¤€¬€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½É•Q•µÁ•É…ÑÕÉ••±Í¥ÕÌ€üEMÑÉ¥¹1¥Ñ•É…° ‰ˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰ˆ¤¤ì(€€€€€€€½É•Q•µÁ•É…ÑÕÉ”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½É•	½‘åQ•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬½É•Q•µÁ•É…ÑÕÉ•U¹¥Ð¤ì(€€€€€€€½É•Q•µÁ•É…ÑÕÉ”´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùM­¥¹Q•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬½É•Q•µÁ•É…ÑÕÉ•U¹¥Ð€¬€ˆ!M$èˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù!•…ÑMÑÉ…¥¹%¹‘•à¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€(€€€€€€€€¼¼UÁ‘…Ñ”¡•…Ðé½¹”‰…Í•½¸!•…ÐMÑÉ…¥¸%¹‘•à(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•Ñ!•…Ñi½¹”¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù!•…ÑMÑÉ…¥¹%¹‘•à¹Ù…±Õ” ¤¤ì((€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€¼¼Íå¹ŒÑ¡”Ù¥‘•¼Ý¥Ñ Ñ¡”éÝ¼Ý½É­½ÕÐ™¥±”(€€€€€€€€€€€¥˜€¡Ù¥‘•½Y¥Í¥‰±” ¤€ôôÑÉÕ”€˜˜€…‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ½É‘¥¹…Ñ” ¤¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€€€€€E=‰©•Ð€©É½½Ñ=‰©•Ð€ô•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤ì(€€€€€€€€€€€€€€€…ÕÑ¼€©Ù¥‘•½A±…å‰…­!…±˜€ôÉ½½Ñ=‰©•Ð´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù¥‘•½Á±…å‰…­¡…±˜ˆ¤¤ì(€€€€€€€€€€€€€€€…ÕÑ¼Ù¥‘•½A±…å‰…­!…±™A±…å•È€ô(€€€€€€€€€€€€€€€€€€€ÅÙ…É¥…¹Ñ}…ÍÐñE5•‘¥…A±…å•È€¨ø¡Ù¥‘•½A±…å‰…­!…±˜´ùÁÉ½Á•ÉÑä ‰µ•‘¥…=‰©•Ðˆ¤¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€¡‘½Õ‰±”¥Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÁ½Í¥Ñ¥½¸ ¤€¼€ÄÀÀÀ¸Àì(€€€€€€€€€€€€€€€EQ¥µ”Ù¥‘•½ÕÉÉ•¹Ð€ôEQ¥µ” À°€À°Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì¤ì(€€€€€€€€€€€€€€€¥¹Ð‘•±Ñ„€ôÑÉ…¥¹AÉ½É…´´ùÑ½Ñ…±±…ÁÍ•‘Q¥µ” ¤¹Í•ÍQ¼¡Ù¥‘•½ÕÉÉ•¹Ð¤ì(€€€€€€€€€€€€€€€¥˜€¡Å‰Ì¡‘•±Ñ„¤€ø€Ä¤ì(€€€€€€€€€€€€€€€€€€€Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÍ•ÑA½Í¥Ñ¥½¸¡EQ¥µ” À°€À°€À¤¹Í•ÍQ¼¡ÑÉ…¥¹AÉ½É…´´ùÑ½Ñ…±±…ÁÍ•‘Q¥µ” ¤¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀÀÀ¸À¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼]¥Ñ¡½ÕÐ„±½…‘•Ý½É­½ÕÐ€¡™É•”É¥‘”°…¸…ÁÀ‘É¥Ù¥¹œÑ¡”‰¥­”¤Ñ¡•Í”Ñ¥±•ÌÍ¡½Ü„‘…Í (€€€€€€€€€€€€¼¼¥¹ÍÑ•…½˜Á±…•¡½±‘•ÉÌ±¥­”€ÀèÀÀèÀÀ€ À¼À¤½È€´Ä¸À(€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ¹½Y…±Õ”€ôEMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤ì(€€€€€€€€€€€½¹ÍÐ‰½½°¹½AÉ½É…µI½ÝÌ€ôÑÉ…¥¹AÉ½É…´´ùÉ½ÝÌ¹¥ÍµÁÑä ¤ì((€€€€€€€€€€€Á•±½Ñ½¹}½™™Í•Ð´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÑÉ…¥¹AÉ½É…´´ù½™™Í•Ñ±…ÁÍ•‘Q¥µ” ¤¤€¬ÑÈ ˆÍ•Œ¸ˆ¤¤ì(€€€€€€€€€€€¥˜€¡¹½AÉ½É…µI½ÝÌ¤ì(€€€€€€€€€€€€€€€Á•±½Ñ½¹}É•µ…¥¹¥¹œ´ùÍ•ÑY…±Õ”¡¹½Y…±Õ”¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Á•±½Ñ½¹}É•µ…¥¹¥¹œ´ùÍ•ÑY…±Õ”¡ÑÉ…¥¹AÉ½É…´´ùÉ•µ…¥¹¥¹Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Á•±½Ñ½¹}É•µ…¥¹¥¹œ´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÑÉ…¥¹AÉ½É…´´ù½™™Í•Ñ±…ÁÍ•‘Q¥µ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÑÈ ˆÍ•Œ¸ˆ¤¤ì(€€€€€€€€€€€¥˜€¡¹½AÉ½É…µI½ÝÌ¤ì(€€€€€€€€€€€€€€€É•µ…¹¥¹Q¥µ•QÉ…¥¹¥¹AÉ½É…µÕÉÉ•¹ÑI½Ü´ùÍ•ÑY…±Õ”¡¹½Y…±Õ”¤ì(€€€€€€€€€€€€€€€É•µ…¹¥¹Q¥µ•QÉ…¥¹¥¹AÉ½É…µÕÉÉ•¹ÑI½Ü´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€É•µ…¹¥¹Q¥µ•QÉ…¥¹¥¹AÉ½É…µÕÉÉ•¹ÑI½Ü´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½ÝI•µ…¥¹¥¹Q¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€É•µ…¹¥¹Q¥µ•QÉ…¥¹¥¹AÉ½É…µÕÉÉ•¹ÑI½Ü´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ý±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹Ñ1½¥…±MÑ•À ¤¤€¬(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ¼ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡ÑÉ…¥¹AÉ½É…´´ùÑ½Ñ…±1½¥…±MÑ•ÁÌ ¤¤€¬(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ¤ˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼„É½ÜÝ¥Ñ¡½ÕÐ„5QLÑ…É•Ð­••ÁÌÑ¡”‘•™…Õ±Ð€´Ä(€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”Ñ…É•Ñ5•ÑÍY…±Õ”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑQ…É•Ñ5•ÑÌ ¤ì(€€€€€€€€€€€¥˜€¡Ñ…É•Ñ5•ÑÍY…±Õ”€ø€À¤ì(€€€€€€€€€€€€€€€Ñ…É•Ñ5•ÑÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Ñ…É•Ñ5•ÑÍY…±Õ”°€˜œ°€Ä¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ…É•Ñ5•ÑÌ´ùÍ•ÑY…±Õ”¡¹½Y…±Õ”¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€ÑÉ…¥¹É½Ü¹•áÐ€ôÑÉ…¥¹AÉ½É…´´ù•ÑI½ÝÉ½µÕÉÉ•¹Ð Ä¤ì(€€€€€€€€€€€ÑÉ…¥¹É½Ü¹•áÑ|Ä€ôÑÉ…¥¹AÉ½É…´´ù•ÑI½ÝÉ½µÕÉÉ•¹Ð È¤ì(€€€€€€€€€€€¥˜€¡¹•áÐ¹‘ÕÉ…Ñ¥½¸¹Í•½¹ ¤€„ô€Àñð¹•áÐ¹‘ÕÉ…Ñ¥½¸¹µ¥¹ÕÑ” ¤€„ô€Àñð¹•áÐ¹‘ÕÉ…Ñ¥½¸¹¡½ÕÈ ¤€„ô€Àñð(€€€€€€€€€€€€€€€¹•áÐ¹‘¥ÍÑ…¹”€„ô€´Äñð¹•áÐ¹Ý…¥Ñ½É1…Àñð¹•áÐ¹!I…‰½Ù”€ø€Àñð¹•áÐ¹!I‰•±½Ü€ø€À¤ì(€€€€€€€€€€€€€€€EMÑÉ¥¹œ‘ÕÉ…Ñ¥½¸€ô¹•áÐ¹‘ÕÉ…Ñ¥½¸¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰µ´éÍÌˆ¤¤ì(€€€€€€€€€€€€€€€¥˜¡¹•áÐ¹‘¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¸€ôEMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹‘¥ÍÑ…¹”°€˜œ€°€Ä¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹Ý…¥Ñ½É1…À¤ì(€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¸€ôEMÑÉ¥¹1¥Ñ•É…° ‰1…Àˆ¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹!I…‰½Ù”€ø€À¤ì(€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¸€ôEMÑÉ¥¹1¥Ñ•É…° ˆøˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹!I…‰½Ù”¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ‰Á´ˆ¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹!I‰•±½Ü€ø€À¤ì(€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¸€ôEMÑÉ¥¹1¥Ñ•É…° ˆðˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹!I‰•±½Ü¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ‰Á´ˆ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€¥˜€¡¹•áÐ¹É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰AHˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹É•Í¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰Hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹É•Í¥ÍÑ…¹”¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹é½¹•!H€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰!Hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹é½¹•!H¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹!Iµ¥¸€„ô€´Ä€˜˜¹•áÐ¹!Iµ…à€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰!Hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹!Iµ¥¸¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ´ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹!Iµ…à¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹ÍÁ••€„ô€´Ä€˜˜¹•áÐ¹¥¹±¥¹…Ñ¥½¸€„ô€´ÈÀÀ¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰Lˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹ÍÁ••°€˜œ€°€Ä¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰$ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹¥¹±¥¹…Ñ¥½¸°€˜œ€°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹ÍÁ••€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰Lˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹ÍÁ••°€˜œ€°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹¥¹±¥¹…Ñ¥½¸€„ô€´ÈÀÀ¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰$ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÐ¹¥¹±¥¹…Ñ¥½¸°€˜œ€°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¹•áÐ¹Á½Ý•È€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€‘½Õ‰±”™ÑÁA•ÉŒ€ô€¡¹•áÐ¹Á½Ý•È€¼™ÑÁM•ÑÑ¥¹œ¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€€€€€€€€€Õ¥¹Ðá}Ð™ÑÁi½¹”€ô€Äì(€€€€€€€€€€€€€€€€€€€¥˜€¡™ÑÁA•ÉŒ€ð€ÔØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Äì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÜØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Èì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€äÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ìì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÀØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ðì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÈÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ôì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÔÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Øì(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Üì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁi½¹”¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡¹•áÑ|Ä¹‘ÕÉ…Ñ¥½¸¹Í•½¹ ¤€„ô€Àñð¹•áÑ|Ä¹‘ÕÉ…Ñ¥½¸¹µ¥¹ÕÑ” ¤€„ô€Àñð¹•áÑ|Ä¹‘ÕÉ…Ñ¥½¸¹¡½ÕÈ ¤€„ô€Àñð¹•áÑ|Ä¹‘¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œ‘ÕÉ…Ñ¥½¹|Ä€ô¹•áÑ|Ä¹‘ÕÉ…Ñ¥½¸¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰µ´éÍÌˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜¡¹•áÑ|Ä¹‘¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¹|Ä€ôEMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÑ|Ä¹‘¥ÍÑ…¹”°€˜œ€°€Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¹•áÑ|Ä¹É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€„ô€´Ä¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰AHˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÑ|Ä¹É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬‘ÕÉ…Ñ¥½¹|Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€•±Í”¥˜€¡¹•áÑ|Ä¹É•Í¥ÍÑ…¹”€„ô€´Ä¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ‰Hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡¹•áÑ|Ä¹É•Í¥ÍÑ…¹”¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¹|Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€•±Í”¥˜€¡¹•áÑ|Ä¹Á½Ý•È€„ô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”™ÑÁA•ÉŒ€ô€¡¹•áÑ|Ä¹Á½Ý•È€¼™ÑÁM•ÑÑ¥¹œ¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¥¹Ðá}Ð™ÑÁi½¹”€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡™ÑÁA•ÉŒ€ð€ÔØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÜØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Èì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€äÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ìì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÀØ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ðì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÈÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ôì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÔÄ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Øì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Üì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ‰hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁi½¹”¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘ÕÉ…Ñ¥½¹|Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡¹½Y…±Õ”¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑY…±Õ”¡¹½Y…±Õ”¤ì(€€€€€€€€€€€€€€€¹•áÑI½ÝÌ´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€€€€€µ•ÑÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ5QL ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€µ•ÑÌ´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ5QL ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ5QL ¤¹µ…à ¤°€˜œ°€Ä¤¤ì(€€€€€€€±…Á±…ÁÍ•´ùÍ•ÑY…±Õ”¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù±…Á±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤¤¤ì(€€€€€€€€¼¼Ñ¡”Í…µ”Õ¹¥ÐÍÑÉ¥¹Ì…ÌÑ¡”Ñ¥±”¹…µ•Ì¥¸¡½µ•™½É´èéÍ•ÑQ¥±•9…µ•Ì ¤(€€€€€€€±…Á±…ÁÍ•´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù±…Á=‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€E1…Ñ¥¸Å¡…È œ€œ¤€¬€¡µ¥±•Ì€üÑÈ ‰µ¤ˆ¤€èÑÈ ‰­´ˆ¤¤¤ì(€€€€€€€…Ù]…ÑÐ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€…Ù]…ÑÑ1…À´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹±…ÁÙ•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€Ý…ÑÑ-œ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€Ý…ÑÑ-œ´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì(€€€€€€€E1½…±”±½…±”€ôE1½…±”èéÍåÍÑ•´ ¤ì((€€€€€€€€¼¼½Éµ…ÐÑ¡”Ñ¥µ”‰…Í•½¸Ñ¡”±½…±”(€€€€€€€EMÑÉ¥¹œÑ¥µ•½Éµ…Ð€ô±½…±”¹Ñ¥µ•½Éµ…Ð¡E1½…±”èéM¡½ÉÑ½Éµ…Ð¤ì(€€€€€€€‰½½°ÕÍ•Í5A5½Éµ…Ð€ôÑ¥µ•½Éµ…Ð¹Ñ½UÁÁ•È ¤¹½¹Ñ…¥¹Ì ‰ˆ¤ì(€€€€€€€E…Ñ•Q¥µ”ÕÉÉ•¹ÑQ¥µ”€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì((€€€€€€€EMÑÉ¥¹œ™½Éµ…ÑÑ•‘Q¥µ”ì(€€€€€€€¥˜€¡ÕÍ•Í5A5½Éµ…Ð¤ì(€€€€€€€€€€€€¼¼Q¡”±½…±”ÕÍ•Ì€ÄÈµ¡½ÕÈ™½Éµ…ÐÝ¥Ñ 4½A4(€€€€€€€€€€€™½Éµ…ÑÑ•‘Q¥µ”€ôÕÉÉ•¹ÑQ¥µ”¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌ@ˆ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€€¼¼Q¡”±½…±”ÕÍ•Ì€ÈÐµ¡½ÕÈ™½Éµ…Ð(€€€€€€€€€€€™½Éµ…ÑÑ•‘Q¥µ”€ôÕÉÉ•¹ÑQ¥µ”¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤ì(€€€€€€€ô(€€€€€€€‘…Ñ•Ñ¥µ”´ùÍ•ÑY…±Õ”¡™½Éµ…ÑÑ•‘Q¥µ”¤ì(€€€€€€€Ý…ÑÑÌ€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥™½ÉU$ ¤ì(€€€€€€€Ý…ÑÐ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Ý…ÑÑÌ°€˜œ°€À¤¤ì(€€€€€€€Ý•¥¡Ñ1½ÍÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È ¡µ¥±•Ì€˜˜€…Ý•¥¡Ñ}­}Õ¹¥Ð¤€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ•¥¡Ñ1½ÍÌ ¤€¨€ÌÔ¸ÈÜÐ(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€è‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ•¥¡Ñ1½ÍÌ ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€È¤¤ì((€€€€€€€…‘•¹”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡…‘•¹”¤¤ì(€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(((¥™‘•˜E}=M}%=L(¥™¹‘•˜%=}U9I}EP(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÙ½±Õµ•}¡…¹•}•…ÉÌ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ù½±Õµ•}¡…¹•}•…ÉÌ¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€±½­ÍÉ••¸ ì(€€€€€€€€€€€ÍÑ…Ñ¥Œ‘½Õ‰±”Ù½±Õµ•1…ÍÐ€ô€´Äì(€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹ÑY½±Õµ”€ô ¹•ÑY½±Õµ” ¤€¨€ÄÀ¸Àì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Ù½±Õµ”ˆ€ððÙ½±Õµ•1…ÍÐ€ððÕÉÉ•¹ÑY½±Õµ”ì(€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€‰½½°•…ÉÍ}Ù½±Õµ•}‘•‰½Õ¹¥¹œ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•…ÉÍ}Ù½±Õµ•}‘•‰½Õ¹¥¹œ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•…ÉÍ}Ù½±Õµ•}‘•‰½Õ¹¥¹œ¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€¥˜€¡Ù½±Õµ•1…ÍÐ€ôô€´Ä¤(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Ù½±Õµ”¥¹¥Ðˆì(€€€€€€€€€€€•±Í”¥˜€¡Ù½±Õµ•1…ÍÐ€øÕÉÉ•¹ÑY½±Õµ”¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”‘¥™˜€ôÙ½±Õµ•1…ÍÐ€´ÕÉÉ•¹ÑY½±Õµ”ì(€€€€€€€€€€€€€€€™½È€¡¥¹Ð¤€ô€Àì¤€ð‘¥™˜ì¤¬¬¤ì(€€€€€€€€€€€€€€€€€€€5¥¹ÕÌ¡EMÑÉ¥¹1¥Ñ•É…° ‰•…ÉÌˆ¤¤ì(€€€€€€€€€€€€€€€€€€€¥˜¡•…ÉÍ}Ù½±Õµ•}‘•‰½Õ¹¥¹œ¤ì(€€€€€€€€€€€€€€€€€€€€€€€¤€ô‘¥™˜ì(€€€€€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”¥˜€¡Ù½±Õµ•1…ÍÐ€ðÕÉÉ•¹ÑY½±Õµ”¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”‘¥™˜€ôÕÉÉ•¹ÑY½±Õµ”€´Ù½±Õµ•1…ÍÐì(€€€€€€€€€€€€€€€™½È€¡¥¹Ð¤€ô€Àì¤€ð‘¥™˜ì¤¬¬¤ì(€€€€€€€€€€€€€€€€€€€A±ÕÌ¡EMÑÉ¥¹1¥Ñ•É…° ‰•…ÉÌˆ¤¤ì(€€€€€€€€€€€€€€€€€€€¥˜¡•…ÉÍ}Ù½±Õµ•}‘•‰½Õ¹¥¹œ¤ì(€€€€€€€€€€€€€€€€€€€€€€€¤€ô‘¥™˜ì(€€€€€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€€€€€Ù½±Õµ•1…ÍÐ€ôÕÉÉ•¹ÑY½±Õµ”ì(€€€€€€€ô(•¹‘¥˜(•¹‘¥˜((€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€‘½Õ‰±”}ÉÍÌ€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÉÕ¹¹¥¹MÑÉ•ÍÍM½É” ¤ì(€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€Á…”€ô€ÄÀÀÀÀ€¼€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡Á…”€ð€À¤ì(€€€€€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì((€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€ô(€€€€€€€€€€€ÍÑÉ¥‘•1•¹Ñ €ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ¥‘•1•¹Ñ  ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€É½Õ¹‘½¹Ñ…Ð€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑÉ½Õ¹‘½¹Ñ…Ð ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¸€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑY•ÉÑ¥…±=Í¥±±…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€ÍÑ•Á½Õ¹Ð€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑ•Á½Õ¹Ð ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€¥˜€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€È¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬Á…•=É…Í   ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬Á…•=É…Í   ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…•=É…Í   ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”…‘©ÕÍÑ•‘MÁ••€ô(€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÉ…‘•‘©ÕÍÑ•‘MÁ•• (€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤°¥¹±¥¹…Ñ¥½¸¤ì(€€€€€€€€€€€¥˜€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€È€˜˜…‘©ÕÍÑ•‘MÁ••€ø€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÉ…‘•}…‘©ÕÍÑ•‘}Á…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÍÁ••‘Q½A…”¡…‘©ÕÍÑ•‘MÁ••¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÉ…‘•}…‘©ÕÍÑ•‘}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Ñ¡¥Ì´ùÉ…‘•}…‘©ÕÍÑ•‘}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡ÑÈ ‰%¹°è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ”ˆ¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤€˜˜ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€„ô€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€ÑÈ ˆ”Ä”É\ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ˆ¬ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÍÑ•Á½Õ¹Ð´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑ•Á½Õ¹Ð ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÉÍÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡}ÉÍÌ°€˜œ°€À¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ù¥¹ÍÑ…¹Ñ…¹•½ÕÍMÑÉ¥‘•1•¹Ñ¡4´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÍÑÉ¥‘•1•¹Ñ °€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹ÍÑ…¹Ñ…¹•½ÕÍMÑÉ¥‘•1•¹Ñ¡4´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ¥‘•1•¹Ñ  ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ¥‘•1•¹Ñ  ¤¹µ…à ¤°€˜œ°€À¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÉ½Õ¹‘½¹Ñ…Ñ5L´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡É½Õ¹‘½¹Ñ…Ð°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÉ½Õ¹‘½¹Ñ…Ñ5L´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑÉ½Õ¹‘½¹Ñ…Ð ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑÉ½Õ¹‘½¹Ñ…Ð ¤¹µ…à ¤°€˜œ°€À¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÙ•ÉÑ¥…±=Í¥±±…Ñ¥½¹54´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¸°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÙ•ÉÑ¥…±=Í¥±±…Ñ¥½¹54´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑY•ÉÑ¥…±=Í¥±±…Ñ¥½¸ ¤¹…Ù•É…” ¤°€˜œ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑY•ÉÑ¥…±=Í¥±±…Ñ¥½¸ ¤¹µ…à ¤°€˜œ°€À¤¤ì((€€€€€€€€€€€€¼¼¥˜Ñ¡•É”¥Ì¹¼ÑÉ…¥¹¥¹œÁÉ½É…´°Ñ¡”½±½È¥Ì‰…Í•½¸ÁÉ•Í•ÑÌ(€€€€€€€€€€€¥˜€ …ÑÉ…¥¹AÉ½É…´ñðÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÍÁ••€ôô€´ÄñðÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€ôô€´Ä¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ä¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÀ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÄ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÈ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÌ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÐ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€¼¼I½Õ¹ÍÁ••‘ÌÑ¼€Ä‘•¥µ…°Á±…”‰•™½É”½µÁ…É¥Í½¸Ñ¼…Ù½¥½Ù•É±äÍÑÉ¥Ðµ…Ñ¡¥¹œ(€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹ÑMÁ••€ôÉ½Õ¹¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì(€€€€€€€€€€€€€€€‘½Õ‰±”ÕÁÁ•ÉMÁ••€ôÉ½Õ¹¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì(€€€€€€€€€€€€€€€‘½Õ‰±”±½Ý•ÉMÁ••€ôÉ½Õ¹¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì((€€€€€€€€€€€€€€€€¼¼¡•¬¥˜ÍÁ••¥Ì¥¸Ñ…É•Ðé½¹”€¡É••¸¤(€€€€€€€€€€€€€€€¥˜€¡ÕÉÉ•¹ÑMÁ••€ðôÕÁÁ•ÉMÁ••€˜˜ÕÉÉ•¹ÑMÁ••€øô±½Ý•ÉMÁ••¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€¼¼¡•¬¥˜ÍÁ••¥Ì±½Í”Ñ¼Ñ…É•Ðé½¹”€¡½É…¹”¤(€€€€€€€€€€€€€€€•±Í”¥˜€¡ÕÉÉ•¹ÑMÁ••€ðô€¡ÕÁÁ•ÉMÁ••€¬€À¸È¤€˜˜ÕÉÉ•¹ÑMÁ••€øô€¡±½Ý•ÉMÁ••€´€À¸È¤¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€¼¼MÁ••¥Ì½ÕÐ½˜É…¹”€¡É•¤(€€€€€€€€€€€€€€€•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼UÍ”‘¥™™•É•¹Ðé½¹”¹…µ•Ì™½ÈÝ…±­¥¹œÙÌÉÕ¹¹¥¹œÝ½É­½ÕÑÌ(€€€€€€€€€€€‰½½°¥Í]…±­¥¹]½É­½ÕÐ€ôÁ•±½Ñ½¹!…¹‘±•È€˜˜Á•±½Ñ½¹!…¹‘±•È´ù¥Í]…±­¥¹]½É­½ÕÐ ¤ì((€€€€€€€€€€€ÍÝ¥Ñ €¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹Á…•}¥¹Ñ•¹Í¥Ñä¤ì(€€€€€€€€€€€…Í”€Àè(€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€‰I•½Ù•Éäˆ€¡¹½Ð€‰É•½Éˆ¤ìé½¹•Ìè€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰I•Œ¸ˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Äè(€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰…Íäˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Èè(€€€€€€€€€€€€€€€¥˜€¡¥Í]…±­¥¹]½É­½ÕÐ¤ì(€€€€€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰	É¥Í¬ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5½‘•È¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ìè(€€€€€€€€€€€€€€€¥˜€¡¥Í]…±­¥¹]½É­½ÕÐ¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰A½Ý•Èˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰¡…±°¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ðè(€€€€€€€€€€€€€€€¥˜€¡¥Í]…±­¥¹]½É­½ÕÐ¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5…àˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰!…Éˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ôè(€€€€€€€€€€€€€€€€¼¼èM¡½ÉÐÑ¥±”Ù…±Õ”èA•±½Ñ½¸ÉÕ¹¹¥¹œ½Ý…±­¥¹œÁ…”Ñ…É•Ðé½¹”€¡I•½Ù•Éä°…Íä°	É¥Í¬°5½‘•É…Ñ”°¡…±±•¹¥¹œ°Y•Éä!…É°5…à¤¸-••À¥ÐÍ¡½ÉÐì…‰‰É•Ù¥…Ñ¥½¹ÌÝ¥Ñ „‘½Ð¸(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰X¹!…Éˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Øè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5…àˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€‘•™…Õ±Ðè(€€€€€€€€€€€€€€€€¼¼¹¼Á…”é½¹”¥¸Ñ¡¥ÌÉ½Ü€¡½È¹¼Ý½É­½ÕÐ±½…‘•¤è„‘…Í °±¥­”Ñ¡”½Ñ¡•ÈÝ½É­½ÕÐÑ¥±•Ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€¼¼¥¸½É‘•ÈÑ¼Í•”Ñ¡”Ñ…É•ÐÁ…”½˜„Á•±½Ñ½¸Ý½É­½ÕÐ•Ù•¸¥˜Ñ¡”ÍÁ••™½É”™½ÈÑÉ•…‘µ¥±°¥Ì‘¥Í…‰±•(€€€€€€€€€€€€€€€€¼¼„É½ÜÝ¥Ñ¡½ÕÐ„ÍÁ••Ñ…É•Ð­••ÁÌÑ¡”‘•™…Õ±Ð€´Äè„‘…Í ¥¹ÍÑ•…½˜…¸•µÁÑäÙ…±Õ”…¹€ˆ€´€ˆ(€€€€€€€€€€€€€€€½¹ÍÐÑÉ…¥¹É½ÜÁ…•I½Ü€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤ì(€€€€€€€€€€€€€€€¥˜€¡Á…•I½Ü¹ÍÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÍÁ••‘Q½A…”¡Á…•I½Ü¹ÍÁ••¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€¥˜€¡Á…•I½Ü¹±½Ý•É}ÍÁ••€ø€À€˜˜Á…•I½Ü¹ÕÁÁ•É}ÍÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑM•½¹‘1¥¹”  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ùÍÁ••‘Q½A…”¡Á…•I½Ü¹±½Ý•É}ÍÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ˆ€´€ˆ€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ùÍÁ••‘Q½A…”¡Á…•I½Ü¹ÕÁÁ•É}ÍÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}ÍÁ••´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€½¹ÍÐ‰½½°ÑÉ•…‘µ¥±±}‘¥™™¥Õ±Ñå}…¥¹}½É}½™™Í•Ð€ô(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}‘¥™™¥Õ±Ñå}…¥¹}½É}½™™Í•Ð°(€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}‘¥™™¥Õ±Ñå}…¥¹}½É}½™™Í•Ð¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}ÍÁ••´ùÍ•ÑM•½¹‘1¥¹”¡ÑÉ•…‘µ¥±±‘©ÕÍÑµ•¹Ñ1¥¹” (€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ñ=™™Í•Ð ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°ÑÉ•…‘µ¥±±}‘¥™™¥Õ±Ñå}…¥¹}½É}½™™Í•Ð°(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬€¡µ¥±•Ì€üE½É•ÁÁ±¥…Ñ¥½¸èéÑÉ…¹Í±…Ñ” ‰Í•ÑÑ¥¹ÌµÑ¥±•Ìˆ°€‰µÁ ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èE½É•ÁÁ±¥…Ñ¥½¸èéÑÉ…¹Í±…Ñ” ‰Í•ÑÑ¥¹ÌµÑ¥±•Ìˆ°€‰­´½ ˆ¤¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}¥¹±¥¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}¥¹±¥¹”´ùÍ•ÑM•½¹‘1¥¹”¡ÑÉ•…‘µ¥±±‘©ÕÍÑµ•¹Ñ1¥¹” (€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¥¹±¥¹…Ñ¥½¹¥™™¥Õ±Ð ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¥¹±¥¹…Ñ¥½¹¥™™¥Õ±Ñ=™™Í•Ð ¤°ÑÉ•…‘µ¥±±}‘¥™™¥Õ±Ñå}…¥¹}½É}½™™Í•Ð°(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ”ˆ¤¤¤ì((€€€€€€€€€€€€¼¼½É¥¥¹…±±ä‰½É¸™½È€ŒÐÜÀ¸]¡•¸Ñ¡”ÑÉ•…‘µ¥±°É•…¡•ÌÑ¡”€ÀÍÁ••¥Ð•¹Ñ•ÉÌ¥¸Ñ¡”Á…ÕÍ”µ½‘”(€€€€€€€€€€€€¼¼Í¼Ñ¡¥Ì±½¥ŒÍ¡½Õ±…É”…‰½ÕÐÍå¹ŒÑ¡”ÑÉ•…‘µ¥±°ÍÑ…Ñ”Ñ¼Ñ¡”U$ÍÑ…Ñ”(€€€€€€€€€€€¥˜€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…ÕÑ½A…ÕÍ•]¡•¹MÁ••‘%Íi•É¼ ¤€˜˜(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ôô€À€˜˜Á…ÕÍ•€ôô™…±Í”€˜˜ÍÑ½ÁÁ•€ôô™…±Í”¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰…ÕÑ½A…ÕÍ•]¡•¹MÁ••‘%Íi•É¼„ˆ¤ì(€€€€€€€€€€€€€€€MÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ì(€€€€€€€€€€€ô•±Í”¥˜€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…ÕÑ½MÑ…ÉÑ]¡•¹MÁ••‘%ÍÉ•…Ñ•ÉQ¡•¹i•É¼ ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À€˜˜€¡Á…ÕÍ•€ôôÑÉÕ”ñðÍÑ½ÁÁ•€ôôÑÉÕ”¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰…ÕÑ½MÑ…ÉÑ]¡•¹MÁ••‘%ÍÉ•…Ñ•ÉQ¡•¹i•É¼„ˆ¤ì(€€€€€€€€€€€€€€€MÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôMQ%I1%5	H¤ì(€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤¤ì(€€€€€€€€€€€ÍÑ•Á½Õ¹Ð€ô€ ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑ•Á½Õ¹Ð ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€¥˜€  ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€È¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬Á…•=É…Í   ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬Á…•=É…Í   ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…•=É…Í   ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€€¼¼Ñ¡”ÍÑ…¥È±¥µ‰•È¡…Ì¹¼Ñ…É•ÐÁ…”èÝ¥Ñ¡½ÕÐÑ¡¥ÌÑ¡”Ñ¥±”­•ÁÐ¥ÑÌ¥¹¥Ñ¥…°€ÀèÀÀ(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÍÑ•Á½Õ¹Ð´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡ÍÑ…¥É±¥µ‰•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑ•Á½Õ¹Ð ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì((€€€€€€€€€€€€€€€€€€€¼¼¥˜Ñ¡•É”¥Ì¹¼ÑÉ…¥¹¥¹œÁÉ½É…´°Ñ¡”½±½È¥Ì‰…Í•½¸ÁÉ•Í•ÑÌ(€€€€€€€€€€€¥˜€ …ÑÉ…¥¹AÉ½É…´ñðÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÍÁ••€ôô€´ÄñðÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€ôô€´Ä¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ä¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÀ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÄ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÈ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÌ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÐ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€¼¼I½Õ¹ÍÁ••‘ÌÑ¼€Ä‘•¥µ…°Á±…”‰•™½É”½µÁ…É¥Í½¸Ñ¼…Ù½¥½Ù•É±äÍÑÉ¥Ðµ…Ñ¡¥¹œ(€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹ÑMÁ••€ôÉ½Õ¹¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì(€€€€€€€€€€€€€€€‘½Õ‰±”ÕÁÁ•ÉMÁ••€ôÉ½Õ¹¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì(€€€€€€€€€€€€€€€‘½Õ‰±”±½Ý•ÉMÁ••€ôÉ½Õ¹¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••€¨€ÄÀ¸À¤€¼€ÄÀ¸Àì((€€€€€€€€€€€€€€€€€€€€€€€¼¼¡•¬¥˜ÍÁ••¥Ì¥¸Ñ…É•Ðé½¹”€¡É••¸¤(€€€€€€€€€€€€€€€¥˜€¡ÕÉÉ•¹ÑMÁ••€ðôÕÁÁ•ÉMÁ••€˜˜ÕÉÉ•¹ÑMÁ••€øô±½Ý•ÉMÁ••¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€¼¼¡•¬¥˜ÍÁ••¥Ì±½Í”Ñ¼Ñ…É•Ðé½¹”€¡½É…¹”¤(€€€€€€€€€€€€€€€•±Í”¥˜€¡ÕÉÉ•¹ÑMÁ••€ðô€¡ÕÁÁ•ÉMÁ••€¬€À¸È¤€˜˜ÕÉÉ•¹ÑMÁ••€øô€¡±½Ý•ÉMÁ••€´€À¸È¤¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€¼¼MÁ••¥Ì½ÕÐ½˜É…¹”€¡É•¤(€€€€€€€€€€€€€€€•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€ÍÝ¥Ñ €¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹Á…•}¥¹Ñ•¹Í¥Ñä¤ì(€€€€€€€€€€€…Í”€Àè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰I•Œ¸ˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Äè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰…Íäˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Èè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5½‘•È¸ˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ìè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰¡…±°¸ˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ðè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰!…Éˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Ôè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰X¹!…Éˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€…Í”€Øè(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5…àˆ¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€‘•™…Õ±Ðè(€€€€€€€€€€€€€€€€¼¼¹¼Á…”é½¹”¥¸Ñ¡¥ÌÉ½Ü€¡½È¹¼Ý½É­½ÕÐ±½…‘•¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì((€€€€€€€€€€€‰½½°Á•±½Ñ½¹…‘•¹”€ô(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé‰¥­•}…‘•¹•}Í•¹Í½È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}‰¥­•}…‘•¹•}Í•¹Í½È¤¹Ñ½	½½° ¤ì((€€€€€€€€€€€¥˜€ …Á•±½Ñ½¹…‘•¹”¤ì(€€€€€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù•áÑ•É¹…±%¹±¥¹…Ñ¥½¸ ¤¤(€€€€€€€€€€€€€€€•áÑ%¹±¥¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù•áÑ•É¹…±%¹±¥¹…Ñ¥½¸ ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€‘½Õ‰±”•±¥Ñ•}É¥é•É}…¥¸€ô(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé•±¥Ñ•}É¥é•É}…¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}•±¥Ñ•}É¥é•É}…¥¸¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€•É5½‘”´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèééÝ¥™Ñ}•Éœ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}éÝ¥™Ñ}•Éœ¤¹Ñ½	½½° ¤€ü€ˆŒÀÀàÀÀÀˆ€èˆŒáÀÀÀÀˆ¤ì(€€€€€€€€€€€€(€€€€€€€€€€€€¼¼UÁ‘…Ñ”…ÕÑ½µ…Ñ¥ŒÙ¥ÉÑÕ…°Í¡¥™Ñ¥¹œÑ¥±”½±½ÉÌ‰…Í•½¸…Ñ¥Ù”ÁÉ½™¥±”(€€€€€€€€€€€¥¹ÐÕÉÉ•¹ÑAÉ½™¥±”€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…ÕÑ½µ…Ñ¥}Ù¥ÉÑÕ…±}Í¡¥™Ñ¥¹}ÁÉ½™¥±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…ÕÑ½µ…Ñ¥}Ù¥ÉÑÕ…±}Í¡¥™Ñ¥¹}ÁÉ½™¥±”¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€…ÕÑ½Y¥ÉÑÕ…±M¡¥™Ñ¥¹ÉÕ¥Í”´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡ÕÉÉ•¹ÑAÉ½™¥±”€ôô€À€üEMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€…ÕÑ½Y¥ÉÑÕ…±M¡¥™Ñ¥¹±¥µˆ´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡ÕÉÉ•¹ÑAÉ½™¥±”€ôô€Ä€üEMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€…ÕÑ½Y¥ÉÑÕ…±M¡¥™Ñ¥¹MÁÉ¥¹Ð´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡ÕÉÉ•¹ÑAÉ½™¥±”€ôô€È€üEMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì((€€€€€€€€€€€€¼¼UÁ‘…Ñ”Á½Ý•È…Ù•É…¥¹œÑ¥±”Ñ•áÐ…¹½±½È‰…Í•½¸…Ñ¥Ù”µ½‘”(€€€€€€€€€€€‰½½°Á½Ý•ÈÍÌ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ½Ý•É}…Ù|ÍÌ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á½Ý•É}…Ù|ÍÌ¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€‰½½°Á½Ý•ÈÕÌ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ½Ý•É}…Ù|ÕÌ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á½Ý•É}…Ù|ÕÌ¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€¥˜€ …Á½Ý•ÈÍÌ€˜˜€…Á½Ý•ÈÕÌ¤ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹1…‰•°¡ÑÈ ‰=™˜ˆ¤¤ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•äˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡Á½Ý•ÈÍÌ¤ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹1…‰•°¡ÑÈ ˆÍÌ…Ùœˆ¤¤ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹1…‰•°¡ÑÈ ˆÕÌ…Ùœˆ¤¤ì(€€€€€€€€€€€€€€€Á½Ý•ÉÙœ´ùÍ•Ñ1…É•	ÕÑÑ½¹½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‰±Õ”ˆ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€•áÑ%¹±¥¹”´ùÍ•ÑM•½¹‘1¥¹”¡ÑÈ ‰…¥¸è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡•±¥Ñ•}É¥é•É}…¥¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤¤ì(€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}…‘•¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘…‘•¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”É…Ý%¹±¥¹…Ñ¥½¸€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘%¹±¥¹…Ñ¥½¸ ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}¥¹±¥¹”´ùÍ•ÑY…±Õ”¡É…Ý%¹±¥¹…Ñ¥½¸€„ô€´ÄÀÀ€üEMÑÉ¥¹œèé¹Õµ‰•È¡É…Ý%¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤€èEMÑÉ¥¹1¥Ñ•É…° ‰8½ˆ¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}¥¹±¥¹”´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤€˜˜ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€„ô€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€ÑÈ ˆ”Ä”É\ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ˆ¬ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Ñ¡¥Ì´ùÉ•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€ÕÁ‘…Ñ••…ÉÍY…±Õ” ¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÉ•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤€˜˜ÑÉ…¥¹AÉ½É…´´ùÉ•Í¥ÍÑ…¹•=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€„ô€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ”Ä”Èˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÉ•Í¥ÍÑ…¹•=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ˆ¬ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÉ•Í¥ÍÑ…¹•=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€¼¼Ñ¡”‘¥™™¥Õ±Ñä…¥¸Ñ¡…ÐÑ¡”€¬…¹€´‰ÕÑÑ½¹Ì½˜Ñ¡”Ñ¥±”¡…¹”€¡‰¥­”èé¡…¹•I•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤€¨€ÄÀÀ¸À¤¤€¬E1…Ñ¥¸Å¡…È œ”œ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼‘•É••Ì™É½´•Ù•ÉäÍÑ••É¥¹œÍ½ÕÉ”€¡±¥Ñ”MÑ•Éé¼°±¥Ñ”I¥é•È°QÉ¥áÑ•È¤ìÑ¡”‘•É•”Í¥¸…Ì(€€€€€€€€€€€€¼¼E¡…È°Í¼Ñ¡”Í½ÕÉ”ÍÑ…åÌM%$(€€€€€€€€€€€Ñ¡¥Ì´ùÍÑ••É¥¹¹±”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑ••É¥¹¹±” ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€E¡…È ÁàÀÁÀ¤¤ì((€€€€€€€€€€€¥˜€¡ÕÁ‘…Ñ•Q…É•ÑA½Ý•É=Ù•ÉÉ¥‘” ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÕÍ¥¹œÑ…É•ÐÁ½Ý•ÈÑ¥±”™½ÈIÝ½É­½ÕÐµ…¹Õ…±±äˆ¤ì(€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€´ù¡…¹•A½Ý•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤¤ì((€€€€€€€€€€€€€€€Ù¥ÉÑÕ…±‰¥­”€©Ù¥ÉÑÕ…±	¥­”€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùY¥ÉÑÕ…±	¥­” ¤ì(€€€€€€€€€€€€€€€¥˜€ …µ}½Ù•ÉÉ¥‘•A½Ý•É]…É¹•€˜˜(€€€€€€€€€€€€€€€€€€€‰¥­”èéÑ…É•ÑA½Ý•É=Ù•ÉÉ¥‘•ÍáÑ•É¹…±ÁÀ (€€€€€€€€€€€€€€€€€€€€€€€Ù¥ÉÑÕ…±	¥­”€üÙ¥ÉÑÕ…±	¥­”´ùÝ¡•¹1…ÍÑQ5MÉ…µ•I••¥Ù• ¤€è€À°(€€€€€€€€€€€€€€€€€€€€€€€E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ5M•ÍM¥¹•Á½  ¤°(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèééÝ¥™Ñ}•Éœ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}éÝ¥™Ñ}•Éœ¤¹Ñ½	½½° ¤°(€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…ÕÑ½I•Í¥ÍÑ…¹” ¤¤¤ì(€€€€€€€€€€€€€€€€€€€µ}½Ù•ÉÉ¥‘•A½Ý•É]…É¹•€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ…É•ÐÁ½Ý•ÈÑ¥±”¥Ì½Ù•ÉÉ¥‘¥¹œÑ¡”•áÑ•É¹…°…ÁÀ½µµ…¹‘Ìˆ¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰EhÑ…É•ÐÁ½Ý•È¥Ì½Ù•ÉÉ¥‘¥¹œÑ¡”…ÁÀÌ½µµ…¹‘Ì¸A…ÕÍ”Eh…¹É•ÍÕµ”¥ÐÑ¼¥Ù”½¹ÑÉ½°‰…¬Ñ¼Ñ¡”…ÁÀ¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€Á…”€ô€ÄÀÀÀÀ€¼€  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡Á…”€ð€À¤ì(€€€€€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì((€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€ô((€€€€€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÌ ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…•}±…ÍÐÔÀÁ´´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑA…”ÔÀÁ´ ¤¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…•=É…Í   ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€€¼¼¹½Ñ¡¥¹œÉ•ÅÕ•ÍÑ•å•Ð€¡ÍÁ••€À¤¥Ù•Ì„€ÀèÀÀÁ…”è„‘…Í °±¥­”Ñ¡”ÑÉ•…‘µ¥±°Ñ…É•ÐÁ…”(€€€€€€€€€€€¥˜€  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼A½Ý•Èµé½¹”Ý…ÑÐÉ…¹•Ì‰•±½¹œÑ¼‰¥­•Ì°¹½ÐÑ¼A•±½Ñ½¸É½Ý¥¹œ•™™½ÉÐÕ•Ì¸(€€€€€€€€€€€¥˜€ …Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•½¹‘1¥¹” ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€¼¼„É½ÜÝ¥Ñ¡½ÕÐ„Á…”É…¹”­••ÁÌÑ¡”‘•™…Õ±Ð€´Äè¹¼€ˆ€´€ˆÕ¹‘•ÈÑ¡”Ù…±Õ”(€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••€ø€À€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑM•½¹‘1¥¹”  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ùÍÁ••‘Q½A…”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ˆ€´€ˆ€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ùÍÁ••‘Q½A…”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€¥˜€  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘…‘•¹” ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ðôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€˜˜(€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€øôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••¤ì(€€€€€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ðô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}ÍÁ••€¬€À¸È¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€øô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}ÍÁ••€´€À¸È¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ÍÝ¥Ñ €¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹Á…•}¥¹Ñ•¹Í¥Ñä¤ì(€€€€€€€€€€€€€€€…Í”€Àè(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰I•Œ¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€…Í”€Äè(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰…Íäˆ¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€…Í”€Èè(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5½‘•È¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€…Í”€Ìè(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰¡…±°¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€…Í”€Ðè(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡ÑÈ ‰5…àˆ¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€‘•™…Õ±Ðè(€€€€€€€€€€€€€€€€€€€€¼¼¹¼Á…”é½¹”¥¸Ñ¡¥ÌÉ½Ü€¡½È¹¼Ý½É­½ÕÐ±½…‘•¤(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€¼¼½¸Ð­••ÀÍ¡½Ý¥¹œÑ¡”ÁÉ•Ù¥½ÕÌA•±½Ñ½¸Õ”…™Ñ•È¥ÑÌÝ½É­½ÕÐ•¹‘Ì¸(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨€ÄÀÀÀ¸À°€˜œ°€À¤¤ì(€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ñ½Ñ…±MÑÉ½­•Ì€ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í½Õ¹Ð ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€…ÙMÑÉ½­•ÍI…Ñ”€ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤ì(€€€€€€€€€€€µ…áMÑÉ½­•ÍI…Ñ”€ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤ì(€€€€€€€€€€€…ÙMÑÉ½­•Í1•¹Ñ €ô€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í1•¹Ñ  ¤¹…Ù•É…” ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÍÑÉ½­•Í½Õ¹Ð´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í½Õ¹Ð ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÍÑÉ½­•Í1•¹Ñ ´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í1•¹Ñ  ¤¹Ù…±Õ” ¤°€˜œ°€È¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}ÍÁ••´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}…‘•¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘…‘•¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥ÍMÑ…ÉÑ• ¤€˜˜ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€„ô€À¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€ÑÈ ˆ”Ä”É\ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ˆ¬ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡ÑÉ…¥¹AÉ½É…´´ùÁ½Ý•É=™™Í•Ñ½ÉQÉ…¥¹¥¹AÉ½É…´ ¤¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á½Ý•È´ùÍ•ÑM•½¹‘1¥¹”¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€Ñ¡¥Ì´ùÉ•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÉ•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€¼¼Ñ¡”‘¥™™¥Õ±Ñä…¥¸Ñ¡…ÐÑ¡”€¬…¹€´‰ÕÑÑ½¹Ì½˜Ñ¡”Ñ¥±”¡…¹”€¡É½Ý•Èèé¡…¹•I•Í¥ÍÑ…¹”¤(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤€¨€ÄÀÀ¸À¤¤€¬E1…Ñ¥¸Å¡…È œ”œ¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÍÑÉ½­•Í1•¹Ñ ´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í1•¹Ñ  ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í1•¹Ñ  ¤¹µ…à ¤°€˜œ°€Ä¤¤ì((€€€€€€€€€€€€¼¼¥˜Ñ¡•É”¥Ì¹¼ÑÉ…¥¹¥¹œÁÉ½É…´°Ñ¡”½±½È¥Ì‰…Í•½¸ÁÉ•Í•ÑÌ(€€€€€€€€€€€¥˜€ …ÑÉ…¥¹AÉ½É…´ñðÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÍÁ••€ôô€´Ä¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€à¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÀ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÄ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÈ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÌ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ð€ÄÐ¤ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€ÍÁ••´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑA…•Y…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô)U5AI=A¤ì(€€€€€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€€€€€€€€€Á…”€ô€ÄÀÀÀÀ€¼€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡Á…”€ð€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô•±Í”ì((€€€€€€€€€€€€€€€€€€€Á…”€ô€Àì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ÍÑ•Á½Õ¹Ð€ô€ ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù)ÕµÁÍ½Õ¹Ð¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù)ÕµÁÍM•ÅÕ•¹”¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€¥˜€  ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€È¤(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€€€€€ ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬Á…•=É…Í   ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤€¬(€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬Á…•=É…Í   ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…•=É…Í   ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€€€€€€¼¼Ñ¡”©ÕµÀÉ½Á”¡…Ì¹¼Ñ…É•ÐÁ…”½Èé½¹”èÝ¥Ñ¡½ÕÐÑ¡¥ÌÑ¡”Ñ¥±•Ì­•ÁÐÑ¡•¥È¥¹¥Ñ¥…°€ÀèÀÀ…¹€Ä(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” ˆˆ¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÍÑ•Á½Õ¹Ð´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÍÑ•Á½Õ¹Ð°€˜œ°€À¤¤ì((€€€€€€€€€€€€€€€€¼¼M•ÅÕ•¹”½˜©ÕµÁÌÉ•Í•ÑÑ•…¹¹Õµ‰•È½˜©ÕµÁÌ€ø€À°Í¼¤¡…Ù”Ñ¼ÍÑ…ÉÐ„¹•Ü±…À(€€€€€€€€€€€€€€€¥˜¡¥¹±¥¹…Ñ¥½¸€ôô€À€˜˜€ ¡©ÕµÁÉ½Á”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù)ÕµÁÍ½Õ¹Ð¹±…ÁY…±Õ” ¤€ø€À¤(€€€€€€€€€€€€€€€€€€€±…ÁQÉ¥•È€ôÑÉÕ”ì((€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì((€€€€€€€€€€€¥˜€  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€È¤(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ…”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬Á…•=É…Í   ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬Á…•=É…Í   ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑY…±Õ”¡Á…•=É…Í   ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù…Ù}Á…”´ùÍ•ÑM•½¹‘1¥¹”¡E=‰©•ÐèéÑÈ ‰5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…•=É…Í   ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¤¤ì(€€€€€€€€€€€€¼¼Ñ¡”•±±¥ÁÑ¥…°¡…Ì¹¼Ñ…É•ÐÁ…”èÝ¥Ñ¡½ÕÐÑ¡¥ÌÑ¡”Ñ¥±”­•ÁÐ¥ÑÌ¥¹¥Ñ¥…°€ÀèÀÀ(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á…”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œ¡E¡…È ÁàÈÀÄÌ¤¤¤ì(€€€€€€€€€€€½‘½µ•Ñ•È´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€È¤¤ì(€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ô€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÉ•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€¼¼Ñ¡”‘¥™™¥Õ±ÑäÍ•Ð‰äÑ¡”€¬…¹€´‰ÕÑÑ½¹Ì½˜Ñ¡”Ñ¥±”ì•±±¥ÁÑ¥…°èé¡…¹•I•Í¥ÍÑ…¹”‘½•Ì¹½Ð…ÁÁ±ä¥Ð°(€€€€€€€€€€€€¼¼½¹±ä‘É¥Ù•ÉÌÑ¡…ÐÉ•…‘¥™™¥Õ±Ð ¤‘¼(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘¥™™¥Õ±Ð ¤€¨€ÄÀÀ¸À¤¤€¬E1…Ñ¥¸Å¡…È œ”œ¤¤ì(€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡¥¹±¥¹…Ñ¥½¸°€˜œ°€Ä¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ù•…ÉÌ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•…ÉÌ ¤¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}ÍÁ••´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤ì((€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}…‘•¹”´ùÍ•ÑY…±Õ” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘…‘•¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€ô((€€€€€€€€¼¼½µµ½¸•±•Ù…Ñ¥½¸…¹¹•…Ñ¥Ù”•±•Ù…Ñ¥½¸¡…¹‘±¥¹œ™½È…±°‘•Ù¥”ÑåÁ•Ì(€€€€€€€€¼¼9•…Ñ¥Ù”•±•Ù…Ñ¥½¸…¥¸€¡‘•Í•¹Ð¤(€€€€€€€Ñ¡¥Ì´ù¹•…Ñ¥Ù•}¥¹±¥¹…Ñ¥½¸´ùÍ•ÑY…±Õ” (€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€¡µ¥±•Ì€ü€À€è€Ä¤¤¤ì(€€€€€€€€¼¼¡•¬¥˜ÍÁ••…¹¥¹±¥¹…Ñ¥½¸…É”¹½Ðé•É¼‰•™½É”Í¡½Ý¥¹œÉ…Ñ”(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À€˜˜(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€ð€À¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¹•…Ñ¥Ù•}¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸ ¤¹É…Ñ”ÅÌ ¤€¨€ØÀ¸À€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€¡µ¥±•Ì€ü€À€è€Ä¤¤€¬(€€€€€€€€€€€€€€€ÑÈ ˆ€½µ¥¸ˆ¤¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Ñ¡¥Ì´ù¹•…Ñ¥Ù•}¥¹±¥¹…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” ˆˆ¤ì(€€€€€€€ô((€€€€€€€€¼¼±•Ù…Ñ¥½¸…¥¸€¡…Í•¹Ð¤(€€€€€€€•±•Ù…Ñ¥½¸´ùÍ•ÑY…±Õ” (€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤€¨µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€¡µ¥±•Ì€ü€À€è€Ä¤¤¤ì(€€€€€€€€¼¼¡•¬¥˜ÍÁ••…¹¥¹±¥¹…Ñ¥½¸…É”¹½Ðé•É¼‰•™½É”Í¡½Ý¥¹œÉ…Ñ”(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À€˜˜(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€€€€€€€€€•±•Ù…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹É…Ñ”ÅÌ ¤€¨€ØÀ¸À€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€¡µ¥±•Ì€ü€À€è€Ä¤¤€¬(€€€€€€€€€€€€€€€ÑÈ ˆ€½µ¥¸ˆ¤¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€•±•Ù…Ñ¥½¸´ùÍ•ÑM•½¹‘1¥¹” ˆˆ¤ì(€€€€€€€ô((€€€€€€€Ý…ÑÐ´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€E=‰©•ÐèéÑÈ ‰Yè€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹µ…à ¤°€˜œ°€À¤¤ì((€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€¥¹Ðá}Ð±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ì(€€€€€€€€€€€¥¹Ðá}ÐÕÁÁ•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ì(€€€€€€€€€€€‘½Õ‰±”±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}Ñ½}‰¥­•}É•Í¥ÍÑ…¹”€ô€Àì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}Ñ½}‰¥­•}É•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹Q½	¥­•I•Í¥ÍÑ…¹”¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤(€€€€€€€€€€€€€€€±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}Ñ½}‰¥­•}É•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹Q½	¥­•I•Í¥ÍÑ…¹”¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤(€€€€€€€€€€€€€€€±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}Ñ½}‰¥­•}É•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€ ¡•±±¥ÁÑ¥…°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€´ùÁ•±½Ñ½¹Q½±±¥ÁÑ¥…±I•Í¥ÍÑ…¹”¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤ì((€€€€€€€€€€€¥˜€¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹” (€€€€€€€€€€€€€€€€€€€ÑÈ ‰5%8è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡ÕÁÁ•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑM•½¹‘1¥¹”¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}½±½É}•¹…‰±•°(€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}½±½É}•¹…‰±•¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”€ôô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡É•Í¥ÍÑ…¹”€ð±½Ý•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹•}Ñ½}‰¥­•}É•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€€€€€€€€€€¼¼Ý”¹••Ñ¼½µÁ…É”Ñ¡”É•…°É•Í¥ÍÑ…¹”…¹¹½ÐÑ¡”Á•±½Ñ½¸É•Í¥ÍÑ…¹”‰•…ÕÍ”µ½ÍÐ½˜Ñ¡”‰¥­•Ì(€€€€€€€€€€€€€€€€€€€€¼¼¡…Ù”„€ÄèÌ½¹Ù•ÉÍ¥½¸Í¼Ñ¡¥Ì½µÁ…É”Ý¥±°‰”…±Ý…åÌÑÉÕ”•Ù•¸¥˜Ñ¡”…ÑÕ…°É•Í¥ÍÑ…¹”¥ÌÑ¡”(€€€€€€€€€€€€€€€€€€€€¼¼Í…µ”€ŒÄØÀà(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€  ¡¥¹Ðá}Ð¥ÅI½Õ¹¡Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤¤€ðôÕÁÁ•É}É•ÅÕ•ÍÑ•‘}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€¥¹ÐÄÙ}Ð±½Ý•É}…‘•¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½Ý•É}…‘•¹”ì(€€€€€€€€€€€¥¹ÐÄÙ}ÐÕÁÁ•É}…‘•¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹ÕÁÁ•É}…‘•¹”ì(€€€€€€€€€€€¥˜€¡±½Ý•É}…‘•¹”€„ô€´Ä¤ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}…‘•¹”´ùÍ•ÑM•½¹‘1¥¹”¡ÑÈ ‰5%8è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡±½Ý•É}…‘•¹”°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡ÕÁÁ•É}…‘•¹”°€˜œ°€À¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Ñ¡¥Ì´ùÑ…É•Ñ}…‘•¹”´ùÍ•ÑM•½¹‘1¥¹”¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}…‘•¹•}½±½É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}…‘•¹•}½±½É}•¹…‰±•¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡±½Ý•É}…‘•¹”€ôô€´Ä¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡…‘•¹”€ð±½Ý•É}…‘•¹”¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡…‘•¹”€ðôÕÁÁ•É}…‘•¹”¤ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì´ù…‘•¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€‘½Õ‰±”™ÑÁA•ÉŒ€ô€Àì(€€€€€€€EMÑÉ¥¹œ™ÑÁ5¥¹\€ôEMÑÉ¥¹1¥Ñ•É…° ˆÀˆ¤ì(€€€€€€€EMÑÉ¥¹œ™ÑÁ5…á\€ôEMÑÉ¥¹1¥Ñ•É…° ˆÀˆ¤ì(€€€€€€€‘½Õ‰±”É•ÅÕ•ÍÑ•‘A•ÉŒ€ô€Àì(€€€€€€€‘½Õ‰±”É•ÅÕ•ÍÑ•‘i½¹”€ô€Äì(€€€€€€€EMÑÉ¥¹œÉ•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹1¥Ñ•É…° ˆÀˆ¤ì(€€€€€€€EMÑÉ¥¹œÉ•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹1¥Ñ•É…° ˆÀˆ¤ì((€€€€€€€¥˜€¡™ÑÁM•ÑÑ¥¹œ€ø€À¤ì(€€€€€€€€€€€™ÑÁA•ÉŒ€ô€¡Ý…ÑÑÌ€¼™ÑÁM•ÑÑ¥¹œ¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘A•ÉŒ€ô(€€€€€€€€€€€€€€€€€€€€  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤€¼™ÑÁM•ÑÑ¥¹œ¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘A•ÉŒ€ô(€€€€€€€€€€€€€€€€€€€€  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤€¼™ÑÁM•ÑÑ¥¹œ¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€ô(€€€€€€€ô(€€€€€€€¥˜€¡™ÑÁA•ÉŒ€ð€ÔØ¤ì(€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È À°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÔÔ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Äì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€¡™ÑÁA•ÉŒ€¼€ÔØ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€Ä¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ä¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÜØ¤ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÔÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÜÔ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Èì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€ ¡™ÑÁA•ÉŒ€´€ÔØ¤€¼€ÈÀ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€È¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€È¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€äÄ¤ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÜÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸äÀ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Ìì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€ ¡™ÑÁA•ÉŒ€´€ÜØ¤€¼€ÄÔ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€Ì¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ì¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÀØ¤ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸äÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÀÔ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Ðì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€ ¡™ÑÁA•ÉŒ€´€äÄ¤€¼€ÄÔ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€Ð¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ð¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÈÄ¤ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÀÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÈÀ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Ôì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€ ¡™ÑÁA•ÉŒ€´€ÄÀØ¤€¼€ÄÔ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€Ô¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ô¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡™ÑÁA•ÉŒ€ð€ÄÔÄ¤ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÈÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÔÀ°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Øì(€€€€€€€€€€€™ÑÁi½¹”€¬ô€ ¡™ÑÁA•ÉŒ€´€ÄÈÄ¤€¼€ÌÀ¤ì(€€€€€€€€€€€¥˜€¡™ÑÁi½¹”€øô€Ø¸äÔ¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€™ÑÁi½¹”€ô€Ø¸äì(€€€€€€€€€€€ô(€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€ô•±Í”ì((€€€€€€€€€€€™ÑÁ5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÔÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€™ÑÁ5…á\€ôEMÑÉ¥¹1¥Ñ•É…° ‹Š"xˆ¤ì(€€€€€€€€€€€™ÑÁi½¹”€ô€Üì((€€€€€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€Í•Ñ]…ÑÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€ô(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•ÑA½Ý•Éi½¹”¡™ÑÁi½¹”¤ì(€€€€€€€™ÑÀ´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁi½¹”°€˜œ°€Ä¤¤ì(€€€€€€€™ÑÀ´ùÍ•ÑM•½¹‘1¥¹”¡™ÑÁ5¥¹\€¬EMÑÉ¥¹1¥Ñ•É…° ˆ´ˆ¤€¬™ÑÁ5…á\€¬ÑÈ ‰\€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁA•ÉŒ°€˜œ°€À¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ”ˆ¤¤ì((€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€ÔØ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È À°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÔÔ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Äì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€¼€ÔØ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€È¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ä¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€ÜØ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÔÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÜÔ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Èì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€ ¡É•ÅÕ•ÍÑ•‘A•ÉŒ€´€ÔØ¤€¼€ÈÀ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€Ì¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€È¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥µ•É••¸ˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€äÄ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸ÜÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€À¸äÀ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ìì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€ ¡É•ÅÕ•ÍÑ•‘A•ÉŒ€´€ÜØ¤€¼€ÄÔ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€Ð¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ì¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½±ˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€ÄÀØ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€À¸äÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÀÔ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ðì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€ ¡É•ÅÕ•ÍÑ•‘A•ÉŒ€´€äÄ¤€¼€ÄÔ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€Ô¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ð¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€ÄÈÄ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÀÔ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÈÀ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ôì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€ ¡É•ÅÕ•ÍÑ•‘A•ÉŒ€´€ÄÀØ¤€¼€ÄÔ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€Ø¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ô¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰‘…É­½É…¹”ˆ¤¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡É•ÅÕ•ÍÑ•‘A•ÉŒ€ð€ÄÔÄ¤ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÈÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÔÀ°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Øì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€¬ô€ ¡É•ÅÕ•ÍÑ•‘A•ÉŒ€´€ÄÈÄ¤€¼€ÌÀ¤ì(€€€€€€€€€€€€€€€¥˜€¡É•ÅÕ•ÍÑ•‘i½¹”€øô€Ü¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Ø¸ääääì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹•É•ˆ¤¤ì(€€€€€€€€€€€ô•±Í”ì((€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5¥¹\€ôEMÑÉ¥¹œèé¹Õµ‰•È ¡™ÑÁM•ÑÑ¥¹œ€¨€Ä¸ÔÀ¤€¬€Ä°€˜œ°€À¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘5…á\€ôEMÑÉ¥¹1¥Ñ•É…° ‹Š"xˆ¤ì(€€€€€€€€€€€€€€€É•ÅÕ•ÍÑ•‘i½¹”€ô€Üì((€€€€€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•ÑQ…É•ÑA½Ý•Éi½¹”¡É•ÅÕ•ÍÑ•‘i½¹”¤ì(€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡É•ÅÕ•ÍÑ•‘i½¹”°€˜œ°€Ä¤¤ì(€€€€€€€€€€€Ñ…É•Ñ}é½¹”´ùÍ•ÑM•½¹‘1¥¹”¡É•ÅÕ•ÍÑ•‘5¥¹\€¬EMÑÉ¥¹1¥Ñ•É…° ˆ´ˆ¤€¬É•ÅÕ•ÍÑ•‘5…á\€¬ÑÈ ‰\€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡É•ÅÕ•ÍÑ•‘A•ÉŒ°€˜œ°€À¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ”ˆ¤¤ì(€€€€€€€ô((€€€€€€€EMÑÉ¥¹œhì(€€€€€€€‘½Õ‰±”µ…á!•…ÉÑI…Ñ”€ô¡•…ÉÑI…Ñ•5…à ¤ì(€€€€€€€‘½Õ‰±”Á•É!•…ÉÑI…Ñ”€ô€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€¨€ÄÀÀ¤€¼µ…á!•…ÉÑI…Ñ”ì(€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ!Ii½¹•¥ÍÁ±…ä€ô(€€€€€€€€€€€¥¹Ñ•ÉÁ½±…Ñ•‘!•…ÉÑi½¹”¡Á•É!•…ÉÑI…Ñ”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ð¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€‘½Õ‰±”¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸€ô€Àì(€€€€€€€‘½Õ‰±”¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à€ôµ…á!•…ÉÑI…Ñ”ì((€€€€€€€¥˜€¡Á•É!•…ÉÑI…Ñ”€ð(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Äì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€¬ô(€€€€€€€€€€€€€€€€¡Á•É!•…ÉÑI…Ñ”€¼(€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€¥˜€¡ÕÉÉ•¹Ñ!Ii½¹”€øô€È¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ä¸ääääì(€€€€€€€€€€€ô(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à€ô(€€€€€€€€€€€€€€€€ ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€€ÄÀÀ¤€´(€€€€€€€€€€€€€€€€Äì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥¡ÑÍÑ••±‰±Õ”ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡Á•É!•…ÉÑI…Ñ”€ð(€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Èì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€¬ô(€€€€€€€€€€€€€€€€ ¡Á•É!•…ÉÑI…Ñ”€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤¤€¼(€€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤¤¤ì(€€€€€€€€€€€¥˜€¡ÕÉÉ•¹Ñ!Ii½¹”€øô€Ì¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€È¸ääääì(€€€€€€€€€€€ô(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸€ô(€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€ÄÀÀì(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à€ô(€€€€€€€€€€€€€€€€ ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€€ÄÀÀ¤€´(€€€€€€€€€€€€€€€€Äì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡Á•É!•…ÉÑI…Ñ”€ð(€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ìì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€¬ô(€€€€€€€€€€€€€€€€ ¡Á•É!•…ÉÑI…Ñ”€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤¤€¼(€€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤¤¤ì(€€€€€€€€€€€¥˜€¡ÕÉÉ•¹Ñ!Ii½¹”€øô€Ð¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ì¸ääääì(€€€€€€€€€€€ô(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸€ô(€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”È¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€ÄÀÀì(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à€ô(€€€€€€€€€€€€€€€€ ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€€ÄÀÀ¤€´(€€€€€€€€€€€€€€€€Äì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰å•±±½Üˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡Á•É!•…ÉÑI…Ñ”€ð(€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ð¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ðì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€¬ô(€€€€€€€€€€€€€€€€ ¡Á•É!•…ÉÑI…Ñ”€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤¤€¼(€€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ð¤¹Ñ½½Õ‰±” ¤€´(€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤¤¤ì(€€€€€€€€€€€¥˜€¡ÕÉÉ•¹Ñ!Ii½¹”€øô€Ô¤ì€¼¼‘½Õ‰±”ÁÉ•¥Í¥½¸½Õ±…ÕÍ”Õ¹Ý…¹Ñ•…ÁÁÉ½á¥µ…Ñ¥½¸(€€€€€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ð¸ääääì(€€€€€€€€€€€ô(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸€ô(€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ì¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€ÄÀÀì(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à€ô(€€€€€€€€€€€€€€€€ ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ð¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€€ÄÀÀ¤€´(€€€€€€€€€€€€€€€€Äì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€ÕÉÉ•¹Ñ!Ii½¹”€ô€Ôì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸€ô(€€€€€€€€€€€€€€€€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ð¤¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€µ…á!•…ÉÑI…Ñ”¤€¼(€€€€€€€€€€€€€€€€ÄÀÀì(€€€€€€€ô(€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ”¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤¤ì(€€€€€€€€¼¼Ý¡½±”‰•…ÑÌèÑ¡”é½¹”±¥µ¥ÑÌ…É”„Á•É•¹Ñ…”½˜Ñ¡”µ…à¡•…ÉÐÉ…Ñ”°½™Ñ•¸à¸Ô(€€€€€€€Á¥‘!H´ùÍ•ÑM•½¹‘1¥¹”¡ÑÈ ˆ”Ä‰Á´ˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹¡¡ÉÕÉÉ•¹Ñi½¹•I…¹•5¥¸¤¤€¬E1…Ñ¥¸Å¡…È œ´œ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡ÅI½Õ¹¡¡ÉÕÉÉ•¹Ñi½¹•I…¹•5…à¤¤¤¤ì(€€€€€€€ÍÝ¥Ñ €¡ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤ì(€€€€€€€…Í”€Ôè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€…Í”€Ðè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰½É…¹”ˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€…Í”€Ìè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰å•±±½Üˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€…Í”€Èè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰É••¸ˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€…Í”€Äè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥¡ÑÍÑ••±‰±Õ”ˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€‘•™…Õ±Ðè(€€€€€€€…Í”€Àè(€€€€€€€€€€€Á¥‘!H´ùÍ•ÑY…±Õ•½¹Ñ½±½È¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý¡¥Ñ”ˆ¤¤ì(€€€€€€€€€€€‰É•…¬ì(€€€€€€€ô(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•Ñ!•…ÉÑi½¹”¡ÕÉÉ•¹Ñ!Ii½¹”¤ì(€€€€€€€h€ôEMÑÉ¥¹1¥Ñ•É…° ‰hˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡ÕÉÉ•¹Ñ!Ii½¹•¥ÍÁ±…ä°€˜œ°€Ä¤ì((€€€€€€€€¼¼!•…ÉÐÉ…Ñ”Í•½¹±¥¹”€´Í¡½Ü…ÌÁ•É•¹Ñ…”¥˜•¹…‰±•(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ¥±•}¡•…ÉÑ}Í¡½Ý}…Í}Á•É•¹Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ¥±•}¡•…ÉÑ}Í¡½Ý}…Í}Á•É•¹Ð¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€‘½Õ‰±”µ…á!H€ô¡•…ÉÑI…Ñ•5…à ¤ì(€€€€€€€€€€€‘½Õ‰±”…Ù!IA•É•¹Ð€ô€ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…” ¤€¼µ…á!H¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€‘½Õ‰±”µ…á!IA•É•¹Ð€ô€ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹µ…à ¤€¼µ…á!H¤€¨€ÄÀÀ¸Àì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑM•½¹‘1¥¹”¡h€¬E=‰©•ÐèéÑÈ ˆYè€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡…Ù!IA•É•¹Ð°€˜œ°€À¤€¬€ˆ”ˆ€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡µ…á!IA•É•¹Ð°€˜œ°€À¤€¬€ˆ”ˆ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€¡•…ÉÐ´ùÍ•ÑM•½¹‘1¥¹”¡h€¬E=‰©•ÐèéÑÈ ˆYè€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…” ¤°€˜œ°€À¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€E=‰©•ÐèéÑÈ ˆ5`è€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€ô((€€€€€€€€¼¨(€€€€€€€€€€€€€€€¥˜¡ÑÉ…¥¹AÉ½É…´¤(€€€€€€€€€€€€€€€ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…µ±…ÁÍ•‘Q¥µ”´ùÍ•ÑQ•áÐ¡ÑÉ…¥¹AÉ½É…´´ùÑ½Ñ…±±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ‰¡ éµ´éÍÌˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…µÕÉÉ•¹ÑI½Ý±…ÁÍ•‘Q¥µ”´ùÍ•ÑQ•áÐ¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ý±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ‰¡ éµ´éÍÌˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…µÕÉ…Ñ¥½¸´ùÍ•ÑQ•áÐ¡ÑÉ…¥¹AÉ½É…´´ù‘ÕÉ…Ñ¥½¸ ¤¹Ñ½MÑÉ¥¹œ ‰¡ éµ´éÍÌˆ¤¤ì((€€€€€€€€€€€€€€€€€€€‘½Õ‰±”‘¥ÍÑ…¹”€ôÑÉ…¥¹AÉ½É…´´ùÑ½Ñ…±¥ÍÑ…¹” ¤ì(€€€€€€€€€€€€€€€€€€€¥˜¡‘¥ÍÑ…¹”€ø€À¤(€€€€€€€€€€€€€€€€€€€ì(€€€€€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…µQ½Ñ…±¥ÍÑ…¹”´ùÍ•ÑQ•áÐ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‘¥ÍÑ…¹”¤¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…µQ½Ñ…±¥ÍÑ…¹”´ùÍ•ÑQ•áÐ ‰8½ˆ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€¨¼((¥˜‘•™¥¹•¡E}=M}%=L¤€˜˜€…‘•™¥¹•¡%=}U9I}EP¤(€€€€€€€¥˜€¡¥½Í±½…Ñ¥¹5•ÑÉ¥ÌèéÉÕ¹¹¥¹œ ¤¤(€€€€€€€€€€€ÕÁ‘…Ñ•±½…Ñ¥¹5•ÑÉ¥Ì ¤ì(•¹‘¥˜(€€€€€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èéÕÁ‘…Ñ”Ñ¥±•ÌÕÁ‘…Ñ•„ˆì((¥™‘•˜E}=M}9I=%(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹Ñ}…‘•¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹Ñ}…‘•¹”¤¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€-••ÁÝ…­•!•±Á•Èèé…¹Ñ=‰©•Ð¡™…±Í”¤¤ì(€€€€€€€€€€€‘½Õ‰±”Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€Ø€¨ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹Ñ}ÍÁ••‘}…¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹Ñ}ÍÁ••‘}…¥¸¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€Ø€¬ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹Ñ}ÍÁ••‘}½™™Í•Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹Ñ}ÍÁ••‘}½™™Í•Ð¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€-••ÁÝ…­•!•±Á•Èèé…¹Ñ=‰©•Ð¡™…±Í”¤´ù…±±5•Ñ¡½ñÙ½¥ø ‰Í•Ñ…‘•¹•MÁ••‘A½Ý•Èˆ°€ˆ¡%$¥Xˆ°€¡™±½…Ð¥Ø°€¡¥¹Ð¥Ý…ÑÑÌ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡¥¹Ð¥…‘•¹”¤ì((€€€€€€€€€€€±½¹œ‘¥ÍÑ…¹•5•Ñ•ÉÌ€ô€¡±½¹œ¤¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨€ÄÀÀÀ¸À¤ì(€€€€€€€€€€€€(€€€€€€€€€€€€¼¼•Ð¡•…ÉÐÉ…Ñ”(€€€€€€€€€€€¥¹Ð¡•…ÉÑI…Ñ”€ô€¡¥¹Ð¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€(€€€€€€€€€€€€¼¼…±Õ±…Ñ”•±…ÁÍ•Ñ¥µ”¥¸Í•½¹‘Ì(€€€€€€€€€€€‘½Õ‰±”•±…ÁÍ•‘Q¥µ•M•½¹‘Ì€ô€¡‘½Õ‰±”¤¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤€¬(€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹¡½ÕÈ ¤€¨€ÌØÀÀ¤¤ì(€€€€€€€€€€€€(€€€€€€€€€€€€¼¼•ÐÉ•Í¥ÍÑ…¹”…¹¥¹±¥¹…Ñ¥½¸Ù…±Õ•Ì(€€€€€€€€€€€¥¹ÐÉ•Í¥ÍÑ…¹”€ô€Àì(€€€€€€€€€€€‘½Õ‰±”¥¹±¥¹…Ñ¥½¸€ô€À¸Àì(€€€€€€€€€€€¥¹Ð…¹ÑÅÕ¥Áµ•¹ÑQåÁ”€ô€ÁàÄäì€¼¼9P¬QÉ…¥¹•È½MÑ…Ñ¥½¹…Éä	¥­”(€€€€€€€€€€€¥¹ÐÍÑÉ½­•½Õ¹Ð€ô€Àì(€€€€€€€€€€€€(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€¡¥¹Ð¤ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€¡¥¹Ð¤ ¡•±±¥ÁÑ¥…°¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸€ô€ ¡•±±¥ÁÑ¥…°¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€…¹ÑÅÕ¥Áµ•¹ÑQåÁ”€ô€ÁàÄØì€¼¼9P¬I½Ý•È(€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô€¡¥¹Ð¤ ¡É½Ý•È¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€ÍÑÉ½­•½Õ¹Ð€ô€¡¥¹Ð¤ ¡É½Ý•È¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í½Õ¹Ð ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€(€€€€€€€€€€€€¼¼…±°Ñ¡”•áÑ•¹‘•µ•ÑÉ¥ÌÕÁ‘…Ñ”Ù¥„)9$(€€€€€€€€€€€-••ÁÝ…­•!•±Á•Èèé…¹Ñ=‰©•Ð¡™…±Í”¤´ù…±±5•Ñ¡½ñÙ½¥ø ‰ÕÁ‘…Ñ•	¥­•QÉ…¹Íµ¥ÑÑ•ÉáÑ•¹‘•‘5•ÑÉ¥Ìˆ°€(€€€€€€€€€€€€€€€€ˆ¡)%%%$¥Xˆ°(€€€€€€€€€€€€€€€‘¥ÍÑ…¹•5•Ñ•ÉÌ°€(€€€€€€€€€€€€€€€¡•…ÉÑI…Ñ”°€(€€€€€€€€€€€€€€€•±…ÁÍ•‘Q¥µ•M•½¹‘Ì°€(€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”°€(€€€€€€€€€€€€€€€¥¹±¥¹…Ñ¥½¸°(€€€€€€€€€€€€€€€…¹ÑÅÕ¥Áµ•¹ÑQåÁ”°(€€€€€€€€€€€€€€€ÍÑÉ½­•½Õ¹Ð¤ì(€€€€€€€ô(•¹‘¥˜((€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É…¹‘½´°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É…¹‘½´¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€¥˜€ …Á…ÕÍ•€˜˜€…ÍÑ½ÁÁ•¤ì((€€€€€€€€€€€€€€€ÍÑ…Ñ¥ŒEI…¹‘½µ•¹•É…Ñ½ÈÈì(€€€€€€€€€€€€€€€È¹Í••¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½5M•ÍM¥¹•Á½  ¤¤ì(€€€€€€€€€€€€€€€ÍÑ…Ñ¥ŒÕ¥¹ÐÌÉ}Ð±…ÍÑ}Í•½¹‘Ì€ô€Àì(€€€€€€€€€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹¡½ÕÈ ¤€¨€ÌØÀÀ¤ì(€€€€€€€€€€€€€€€¥˜€ ¡Í•½¹‘Ì€¼€ØÀ¤€ð(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Ñ½Ñ…°°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Ñ½Ñ…°¤¹Ñ½U%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹ÁÉ½É…´É…¹‘½´Í•½¹‘Ì€ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡Í•½¹‘Ì¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ±…ÍÑ}¡…¹”€ˆ¤€¬±…ÍÑ}Í•½¹‘Ì€¬EMÑÉ¥¹1¥Ñ•É…° ˆÁ•É¥½€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á•É¥½‘}Í•½¹‘Ì°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á•É¥½‘}Í•½¹‘Ì¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡±…ÍÑ}Í•½¹‘Ì€ôô€Àñð(€€€€€€€€€€€€€€€€€€€€€€€€ ¡Í•½¹‘Ì€´±…ÍÑ}Í•½¹‘Ì¤€øôÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á•É¥½‘}Í•½¹‘Ì°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á•É¥½‘}Í•½¹‘Ì¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€‰½½°‘½¹”€ô™…±Í”ì((€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À¸Á˜¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÍÁ••€ôÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”¥¹±¥¹”€ôÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€ …ÍÁ••¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÍÁ••€ô€Ä¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€„ô€À€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€ðÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÍÁ••€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘½Õ‰±”¥È¹‰½Õ¹‘• ¡Õ¥¹ÐÌÉ}Ð¤¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸À¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡Õ¥¹ÐÌÉ}Ð¤¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}ÍÁ••‘}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸À¤¤€¼(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€ðÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥¹±¥¹”€ô€¡‘½Õ‰±”¥È¹‰½Õ¹‘• (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡Õ¥¹ÐÌÉ}Ð¤¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸À¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡Õ¥¹ÐÌÉ}Ð¤¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}¥¹±¥¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸À¤¤€¼(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÄÀ¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•MÁ••‘¹‘%¹±¥¹…Ñ¥½¸¡ÍÁ••°¥¹±¥¹”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½¹”€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”É•Í¥ÍÑ…¹”€ôÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤€ðÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘½Õ‰±”¥È¹‰½Õ¹‘•¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡É•Í¥ÍÑ…¹”¤ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½¹”€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”É•Í¥ÍÑ…¹”€ôÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤€ðÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘½Õ‰±”¥È¹‰½Õ¹‘•¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}É•Í¥ÍÑ…¹•}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡É•Í¥ÍÑ…¹”¤ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½¹”€ôÑÉÕ”ì(€€€€€€€€€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡‘½¹”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡±…ÍÑ}Í•½¹‘Ì€ôô€À¤ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€È¹Í••¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹ÕÉÉ•¹Ñ5M•ÍM¥¹•Á½  ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€±…ÍÑ}Í•½¹‘Ì€ô€Äì€¼¼¥¸½É‘•ÈÑ¼…Ù½¥Ñ¼É”µ•¹Ñ•È¡•É”……¥¸¥˜Ñ¡”ÕÍ•È‘½•Í¸ÐÉ¥‘”(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€±…ÍÑ}Í•½¹‘Ì€ôÍ•½¹‘Ìì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì((€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•MÁ••‘¹‘%¹±¥¹…Ñ¥½¸ À°€À¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì((€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹” Ä¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì((€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹” Ä¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤ñð(€€€€€€€€€€€€€€€€€€€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹é½¹•!H€øô€À¤¤ì(€€€€€€€€€€€ÍÑ…Ñ¥ŒÕ¥¹ÐÌÉ}Ð±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ô€Àì(€€€€€€€€€€€ÍÑ…Ñ¥ŒÕ¥¹ÐÌÉ}ÐÁ¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹¡½ÕÈ ¤€¨€ÌØÀÀ¤ì(€€€€€€€€€€€Õ¥¹Ðá}Ð‘•±Ñ„€ô€ÄÀì(€€€€€€€€€€€‰½½°ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€‘½Õ‰±”ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}ÁÕÍ¡å}é½¹•}±¥µ¥Ð€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}ÁÕÍ¡å}é½¹•}±¥µ¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}ÁÕÍ¡å}é½¹•}±¥µ¥Ð¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€‘½Õ‰±”ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}É•½Ù•Éå}é½¹•}±¥µ¥Ð€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}É•½Ù•Éå}é½¹•}±¥µ¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}É•½Ù•Éå}é½¹•}±¥µ¥Ð¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€‰½½°™É½µQÉ…¥¹AÉ½É…´€ôÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹é½¹•!H€øô€Àì(€€€€€€€€€€€‘½Õ‰±”µ…áMÁ••€ô€ÌÀì(€€€€€€€€€€€‘½Õ‰±”µ¥¹MÁ••€ô€Àì(€€€€€€€€€€€¥¹Ðá}Ðµ…áI•Í¥ÍÑ…¹”€ô€ÄÀÀì(€€€€€€€€€€€ÍÑ…Ñ¥Œ‘½Õ‰±”±…ÍÑ%¹±¥¹…Ñ¥½¸€ô€Àì(€€€€€€€€€€€ÍÑ…Ñ¥Œ‘½Õ‰±”±…ÍÑ]…ÑÑ…”€ô€Àì((€€€€€€€€€€€¥˜€¡™É½µQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€‘•±Ñ„€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½½ÁQ¥µ•!Hì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10€˜˜(€€€€€€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¥¹½É•}¥¹±¥¹…Ñ¥½¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¥¹½É•}¥¹±¥¹…Ñ¥½¸¤¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤€„ô±…ÍÑ%¹±¥¹…Ñ¥½¸€˜˜±…ÍÑ]…ÑÑ…”€„ô€À¤ì(€€€€€€€€€€€€€€€±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ôÍ•½¹‘Ìì((€€€€€€€€€€€€€€€‘½Õ‰±”Ý•¥¡Ñ-œ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ•¥¡Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý•¥¡Ð¤¹Ñ½±½…Ð ¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”¹•ÝÍÁ••€ô€Àì(€€€€€€€€€€€€€€€‘½Õ‰±”‰•ÍÑMÁ••€ô€À¸Äì(€€€€€€€€€€€€€€€‘½Õ‰±”‰•ÍÑ¥™™•É•¹”€ô™…‰Ì  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÝ…ÑÑÍ…±Œ¡Ý•¥¡Ñ-œ°‰•ÍÑMÁ••°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤¤€´±…ÍÑ]…ÑÑ…”¤ì(€€€€€€€€€€€€€€€™½È€¡¥¹ÐÍÁ••€ô€ÄìÍÁ••€ðô€ÌÀÀìÍÁ••¬¬¤ì(€€€€€€€€€€€€€€€€€€€‘½Õ‰±”Ì€ô€ ¡‘½Õ‰±”¥ÍÁ••¤€¼€ÄÀ¸Àì(€€€€€€€€€€€€€€€€€€€‘½Õ‰±”Ñ¡¥Í¥™™•É•¹”€ô™…‰Ì  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÝ…ÑÑÍ…±Œ¡Ý•¥¡Ñ-œ°Ì°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤¤€´±…ÍÑ]…ÑÑ…”¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡Ñ¡¥Í¥™™•É•¹”€ð‰•ÍÑ¥™™•É•¹”¤ì(€€€€€€€€€€€€€€€€€€€€€€€‰•ÍÑ¥™™•É•¹”€ôÑ¡¥Í¥™™•É•¹”ì(€€€€€€€€€€€€€€€€€€€€€€€‰•ÍÑMÁ••€ôÌì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€¼¼9½Ü‰•ÍÑMÁ••¥ÌÑ¡”ÍÁ••±½Í•ÍÐÑ¼Ñ¡”‘•Í¥É•Ý…ÑÑ…”(€€€€€€€€€€€€€€€¹•ÝÍÁ••€ô‰•ÍÑMÁ••ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰¡…¹¥¹œÍÁ••Ñ¼ˆ¤€ðð¹•ÝÍÁ••€ðð€‰‘Õ”Ñ¼¥¹±¥¹…Ñ¥½¸¡…¹•ˆì(€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•MÁ••‘¹‘%¹±¥¹…Ñ¥½¸¡¹•ÝÍÁ••°€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€±…ÍÑ%¹±¥¹…Ñ¥½¸€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€±…ÍÑ]…ÑÑ…”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹Ù…±Õ” ¤ì((€€€€€€€€€€€¥˜€¡±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ôô€Àñð€ ¡Í•½¹‘Ì€´±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”¤€øô‘•±Ñ„¤¤ì((€€€€€€€€€€€€€€€±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ôÍ•½¹‘Ìì((€€€€€€€€€€€€€€€Õ¥¹Ðá}Ðé½¹”€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½U%¹Ð ¤ì(€€€€€€€€€€€€€€€¥˜€¡™É½µQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€€€€é½¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹é½¹•!Hì(€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EMÑÉ¥¹œèé¹Õµ‰•È¡é½¹”¤¤ì€€€€€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}é½¹”°EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áMÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ…áMÁ••€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áMÁ••ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ¥¹MÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ¥¹MÁ••€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ¥¹MÁ••ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áI•Í¥ÍÑ…¹”€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ…áI•Í¥ÍÑ…¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áI•Í¥ÍÑ…¹”ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€¥˜€ …ÍÑ½ÁÁ•€˜˜€…Á…ÕÍ•€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€˜˜é½¹”€ø€À€˜˜(€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À¸Á˜¤ì(€€€€€€€€€€€€€€€€€€€€¼¼M­¥À!HA%…‘©ÕÍÑµ•¹ÑÌ™½È„Á•É¥½…™Ñ•ÈÑÉ…¥¹¥¹œÁÉ½É…´¡…¹•ÌÍÁ••(€€€€€€€€€€€€€€€€€€€€¼¼Q¡¥ÌÁÉ•Ù•¹ÑÌÉ…”½¹‘¥Ñ¥½¹ÌÝ¡•É”!HA%½Ù•ÉÝÉ¥Ñ•ÌÑÉ…¥¹¥¹œÁÉ½É…´ÍÁ••¡…¹•Ì(€€€€€€€€€€€€€€€€€€€Å¥¹ÐØÐµÍM¥¹•MÁ••‘¡…¹”€ô±…ÍÑQÉ…¥¹¥¹AÉ½É…µMÁ••‘¡…¹”¹µÍ•ÍQ¼¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤ì(€€€€€€€€€€€€€€€€€€€‰½½°É••¹ÑMÁ••‘¡…¹”€ô€¡µÍM¥¹•MÁ••‘¡…¹”€ð€¡‘•±Ñ„€¨€ÄÀÀÀ¤¤ì(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€¥˜€ …É••¹ÑMÁ••‘¡…¹”¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì((€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”ÕÉÉ•¹ÑMÁ••€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”±½‰…±A¥‘5½‘”€ôÑÉ…¥¹ÁÉ½É…´èéÁ¥‘!É5½‘•É½µMÑÉ¥¹œ (€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”Á¥‘5½‘”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´€üÑÉ…¥¹ÁÉ½É…´èé•™™•Ñ¥Ù•A¥‘!É5½‘”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤°±½‰…±A¥‘5½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€è±½‰…±A¥‘5½‘”ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‰½½°ÕÍ•%¹±¥¹…Ñ¥½¹A¥€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘5½‘”€ôôÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”èé%¹±¥¹…Ñ¥½¸€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…¹!…¹‘±•%¹±¥¹•¡…¹” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ð€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤€˜˜€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€øµ¥¹MÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡™…±Í”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰é½¹”‰•±½ÜÑ…É•Ðˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡é½¹”€ø€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤€˜˜€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€ðµ…áMÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡ÑÉÕ”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰é½¹”…‰½Ù”Ñ…É•Ðˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÁÕÍ¡åi½¹•1¥µ¥Ð€ô€¡‘½Õ‰±”¥é½¹”€¬ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}ÁÕÍ¡å}é½¹•}±¥µ¥Ðì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼M±½Ý‘½Ý¸Ñ¡É•Í¡½±¥ÌÍåµµ•ÑÉ¥Œèµ¥‘Á½¥¹Ð‰•ÑÝ••¸ÁÕÍ¡åi½¹•1¥µ¥Ð…¹é½¹”Ñ½À(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼”¹œ¸ÁÕÍ¡äôÀ¸àèÍ±½Ý‘½Ý¸…Ðé½¹”¬À¸ä°¹•ÕÑÉ…°‰…¹lÀ¸à°€À¸åt(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÁÕÍ¡åM±½Ý‘½Ý¹Q¡É•Í¡½±€ô€¡‘½Õ‰±”¥é½¹”€¬€ Ä¸À€¬ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}ÁÕÍ¡å}é½¹•}±¥µ¥Ð¤€¼€È¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÁÕÍ¡å!Ii½¹”€ôÕÉÉ•¹Ñ!Ii½¹”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ôô€Ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”é½¹”Å1¥µ¥Ð€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}É…Ñ•}é½¹”Ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}É…Ñ•}é½¹”Ä¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”é½¹”Å1½Ý•É1¥µ¥Ð€ôÅ	½Õ¹ À¸À°ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}¡É}É•½Ù•Éå}é½¹•}±¥µ¥Ð°é½¹”Å1¥µ¥Ð€´€Ä¸À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”•™™•Ñ¥Ù•i½¹”Å]¥‘Ñ €ôé½¹”Å1¥µ¥Ð€´é½¹”Å1½Ý•É1¥µ¥Ðì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡•™™•Ñ¥Ù•i½¹”Å]¥‘Ñ €ø€À¸À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”µ…á!•…ÉÑI…Ñ”€ô¡•…ÉÑI…Ñ•5…à ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ!IA•É•¹Ð€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€¨€ÄÀÀ¸À¤€¼µ…á!•…ÉÑI…Ñ”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÁÕÍ¡å!Ii½¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Ä¸À€¬€ ¡ÕÉÉ•¹Ñ!IA•É•¹Ð€´é½¹”Å1½Ý•É1¥µ¥Ð¤€¼•™™•Ñ¥Ù•i½¹”Å]¥‘Ñ ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÁÕÍ¡å!Ii½¹”€ôÅ	½Õ¹ Ä¸À°ÁÕÍ¡å!Ii½¹”°€Ä¸ääää¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”‘¥ÍÑ…¹•Q½9•áÑi½¹”€ô€ ¡‘½Õ‰±”¥é½¹”€¬€Ä¸À¤€´ÁÕÍ¡å!Ii½¹”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡ÁÕÍ¡å!Ii½¹”€øÁÕÍ¡åM±½Ý‘½Ý¹Q¡É•Í¡½±€˜˜€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€øµ¥¹MÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡™…±Í”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰ÁÕÍ¡äÍ±½Ý‘½Ý¸ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡ÁÕÍ¡å!Ii½¹”€ðÁÕÍ¡åi½¹•1¥µ¥Ð€˜˜‘¥ÍÑ…¹•Q½9•áÑi½¹”€ø€À¸À€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€ðµ…áMÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ø€ ÄÀ€¨‘¥ÍÑ…¹•Q½9•áÑi½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡ÑÉÕ”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰ÁÕÍ¡ä¥¹É•…Í”ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€€€€€€€€€€€€€‰½½°•É5½‘”€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•É5½‘•MÕÁÁ½ÉÑ•‘Ù…¥±…‰±•	å!…É‘Ý…É” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€‰½½°¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±”€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±•	åM½™ÑÝ…É” ¤ì((€€€€€€€€€€€€€€€€€€€€€€€¥˜¡•É5½‘”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼UÍ”Á½Ý•È½¹ÑÉ½°™½È‰¥­•ÌÝ¥Ñ •Éœµ½‘”ÍÕÁÁ½ÉÐ(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ð€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡é½¹”€ø€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜¡ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ø€ Ô€¨™…‰Ì  ¡™±½…Ð¥é½¹”¤€´ÕÉÉ•¹Ñ!Ii½¹”¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜¡¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼UÍ”¥¹±¥¹…Ñ¥½¸½¹ÑÉ½°™½È‰¥­•ÌÝ¥Ñ¡½ÕÐ•Éœµ½‘”‰ÕÐÝ¥Ñ ¥¹±¥¹…Ñ¥½¸ÍÕÁÁ½ÉÐ€¡”¹œ¸°™ÑµÍ‰¥­”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ô€À¸Ôì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ð€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡é½¹”€ø€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜¡ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ø€ Ô€¨™…‰Ì  ¡™±½…Ð¥é½¹”¤€´ÕÉÉ•¹Ñ!Ii½¹”¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼…±±‰…¬Ñ¼É•Í¥ÍÑ…¹”½¹ÑÉ½°™½È‰¥­•ÌÝ¥Ñ¡½ÕÐ•Éœµ½‘”½È¥¹±¥¹…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÍÑ•À€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰½½°•É5½‘”€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•É5½‘•MÕÁÁ½ÉÑ•‘Ù…¥±…‰±•	åM½™ÑÝ…É” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜¡•É5½‘”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÍÑ•À€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}ÐÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ð€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜¡•É5½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡é½¹”€ø€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤€˜˜€ ¡µ…áI•Í¥ÍÑ…¹”€øôÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À€˜˜€…•É5½‘”¤ñð•É5½‘”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜¡•É5½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜¡ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ø€ Ô€¨™…‰Ì  ¡™±½…Ð¥é½¹”¤€´ÕÉÉ•¹Ñ!Ii½¹”¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜¡•É5½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€•±Í”(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì((€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÍÑ•À€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}ÐÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡é½¹”€ð€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡é½¹”€ø€ ¡Õ¥¹Ðá}Ð¥ÕÉÉ•¹Ñ!Ii½¹”¤¤ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô€€¼¼±½Í”Ñ¡”¥˜€ …É••¹ÑMÁ••‘¡…¹”¤‰±½¬(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€ ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½%¹Ð ¤€ø€À€˜˜(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ…à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½%¹Ð ¤€ø€À¤ñð(€€€€€€€€€€€€€€€€€€€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ¥¸€ø€À€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ…à€ø€À¤¤ì(€€€€€€€€€€€ÍÑ…Ñ¥ŒÕ¥¹ÐÌÉ}Ð±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ô€Àì(€€€€€€€€€€€ÍÑ…Ñ¥ŒÕ¥¹ÐÌÉ}ÐÁ¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€‰½½°ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€Õ¥¹ÐÌÉ}ÐÍ•½¹‘Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹¡½ÕÈ ¤€¨€ÌØÀÀ¤ì(€€€€€€€€€€€Õ¥¹Ðá}Ð‘•±Ñ„€ô€ÄÀì(€€€€€€€€€€€‰½½°™É½µQÉ…¥¹AÉ½É…´€ô(€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ¥¸€ø€À€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ…à€ø€Àì(€€€€€€€€€€€‘½Õ‰±”µ…áMÁ••€ô€ÌÀì(€€€€€€€€€€€‘½Õ‰±”µ¥¹MÁ••€ô€Àì(€€€€€€€€€€€¥¹Ðá}Ðµ…áI•Í¥ÍÑ…¹”€ô€ÄÀÀì((€€€€€€€€€€€¥˜€¡™É½µQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€‘•±Ñ„€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹±½½ÁQ¥µ•!Hì(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ôô€Àñð€ ¡Í•½¹‘Ì€´±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”¤€øô‘•±Ñ„¤¤ì((€€€€€€€€€€€€€€€±…ÍÑ}Í•½¹‘Í}Á¥‘}¡•…ÉÑ}é½¹”€ôÍ•½¹‘Ìì((€€€€€€€€€€€€€€€¥¹ÐÄÙ}Ð¡Éµ¥¸€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ¥¸¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€¥¹ÐÄÙ}Ð¡Éµ…à€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ…à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}µ…à¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€¥˜€¡™É½µQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€€€€€¡Éµ¥¸€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ¥¸ì(€€€€€€€€€€€€€€€€€€€¡Éµ…à€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹!Iµ…àì(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áMÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ…áMÁ••€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áMÁ••ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ¥¹MÁ••€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ¥¹MÁ••€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ¥¹MÁ••ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áI•Í¥ÍÑ…¹”€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€µ…áI•Í¥ÍÑ…¹”€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…áI•Í¥ÍÑ…¹”ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ôô€Àñð¡Éµ…à€ôô€´Ä¤(€€€€€€€€€€€€€€€€€€€¡Éµ…à€ô€ÈÈÀì((€€€€€€€€€€€€€€€¥˜€ …ÍÑ½ÁÁ•€˜˜€…Á…ÕÍ•€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€˜˜(€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À¸Á˜¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰A%!H½¹ÑÉ½°€´!Hèˆ¤€ðð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰!Iµ¥¸èˆ¤€ðð¡Éµ¥¸€ððEMÑÉ¥¹1¥Ñ•É…° ‰!Iµ…àèˆ¤€ðð¡Éµ…à(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰™É½µQÉ…¥¹AÉ½É…´èˆ¤€ðð™É½µQÉ…¥¹AÉ½É…´ì((€€€€€€€€€€€€€€€€€€€€¼¼M­¥À!HA%…‘©ÕÍÑµ•¹ÑÌ™½È„Á•É¥½…™Ñ•ÈÑÉ…¥¹¥¹œÁÉ½É…´¡…¹•ÌÍÁ••(€€€€€€€€€€€€€€€€€€€€¼¼Q¡¥ÌÁÉ•Ù•¹ÑÌÉ…”½¹‘¥Ñ¥½¹ÌÝ¡•É”!HA%½Ù•ÉÝÉ¥Ñ•ÌÑÉ…¥¹¥¹œÁÉ½É…´ÍÁ••¡…¹•Ì(€€€€€€€€€€€€€€€€€€€Å¥¹ÐØÐµÍM¥¹•MÁ••‘¡…¹”€ô±…ÍÑQÉ…¥¹¥¹AÉ½É…µMÁ••‘¡…¹”¹µÍ•ÍQ¼¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤ì(€€€€€€€€€€€€€€€€€€€‰½½°É••¹ÑMÁ••‘¡…¹”€ô€¡µÍM¥¹•MÁ••‘¡…¹”€ð€¡‘•±Ñ„€¨€ÄÀÀÀ¤¤ì(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€¥˜€ …É••¹ÑMÁ••‘¡…¹”¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì((€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”ÕÉÉ•¹ÑMÁ••€ô€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”±½‰…±A¥‘5½‘”€ôÑÉ…¥¹ÁÉ½É…´èéÁ¥‘!É5½‘•É½µMÑÉ¥¹œ (€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”Á¥‘5½‘”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´€üÑÉ…¥¹ÁÉ½É…´èé•™™•Ñ¥Ù•A¥‘!É5½‘”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤°±½‰…±A¥‘5½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€è±½‰…±A¥‘5½‘”ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‰½½°ÕÍ•%¹±¥¹…Ñ¥½¹A¥€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘5½‘”€ôôÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”èé%¹±¥¹…Ñ¥½¸€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…¹!…¹‘±•%¹±¥¹•¡…¹” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´ÕÉÉ•¹ÑMÁ••èˆ¤€ððÕÉÉ•¹ÑMÁ••(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰µ¥¹MÁ••èˆ¤€ððµ¥¹MÁ••€ððEMÑÉ¥¹1¥Ñ•É…° ‰µ…áMÁ••èˆ¤€ððµ…áMÁ••ì((€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€øµ¥¹MÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡™…±Í”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰!H…‰½Ù”µ…á¥µÕ´ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¡Éµ¥¸€ø‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€ðµ…áMÁ••¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡ÑÉÕ”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰!H‰•±½Üµ¥¹¥µÕ´ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€ ¡ÕÍ•%¹±¥¹…Ñ¥½¹A¥ñðÕÉÉ•¹ÑMÁ••€ðµ…áMÁ••¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡Éµ…à€øô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤€˜˜ÑÉ…¥¹ÁÉ½É…µ}Á¥‘}ÁÕÍ¡ä¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”¡É¥ÍÑ…¹”€ô™…‰Ì¡¡Éµ…à€´‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”Ñ¡É•Í¡½±€ô¡É¥ÍÑ…¹”€ø€À¸À€ü€ ÌÀ¸À€¼¡É¥ÍÑ…¹”¤€è€ÌÀ¸Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´AUM!dµ½‘”°½Õ¹Ñ•Èèˆ¤€ððÁ¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¡É•Í¡½±èˆ¤€ððÑ¡É•Í¡½±ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È¬¬ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€øÑ¡É•Í¡½±¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡ÑÉÕ”°µ¥¹MÁ••°µ…áMÁ••°EMÑÉ¥¹1¥Ñ•É…° ‰ÁÕÍ¡ä¥¹É•…Í”ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á¥‘}¡•…ÉÑ}é½¹•}Íµ…±±}¥¹}½Õ¹Ñ•È€ô€Àì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´9¼…Ñ¥½¸Ñ…­•¸€¡¥¸é½¹”½È…Ð±¥µ¥ÑÌ¤ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì((€€€€€€€€€€€€€€€€€€€€€€€‰½½°•É5½‘”€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù•É5½‘•MÕÁÁ½ÉÑ•‘Ù…¥±…‰±•	å!…É‘Ý…É” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€‰½½°¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±”€ô€ ¡‰¥­”¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±•	åM½™ÑÝ…É” ¤ì((€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡•É5½‘”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼UÍ”Á½Ý•È½¹ÑÉ½°™½È‰¥­•ÌÝ¥Ñ •Éœµ½‘”ÍÕÁÁ½ÉÐ(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÍÑ•À€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á¥‘}¡•…ÉÑ}é½¹•}•É}µ½‘•}Ý…ÑÑ}ÍÑ•À¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´•É5½‘”•¹…‰±•°ÕÉÉ•¹ÑA½Ý•Èèˆ¤€ððÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐì((€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ø!Iµ…à°IM%9Á½Ý•È™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¡Éµ¥¸€ø‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ð!Iµ¥¸°%9IM%9Á½Ý•È™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•A½Ý•È¡ÕÉÉ•¹Ñ}Ñ…É•Ñ}Ý…ÑÐ€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´9¼…Ñ¥½¸Ñ…­•¸€¡¥¸é½¹”½È…Ð±¥µ¥ÑÌ¤ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¥¹±¥¹…Ñ¥½¹Ù…¥±…‰±”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€¼¼UÍ”¥¹±¥¹…Ñ¥½¸½¹ÑÉ½°™½È‰¥­•ÌÝ¥Ñ¡½ÕÐ•Éœµ½‘”‰ÕÐÝ¥Ñ ¥¹±¥¹…Ñ¥½¸ÍÕÁÁ½ÉÐ€¡”¹œ¸°™ÑµÍ‰¥­”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”ÍÑ•À€ô€À¸Ôì(€€€€€€€€€€€€€€€€€€€€€€€€€€€‘½Õ‰±”ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ô€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´UÍ¥¹œ¥¹±¥¹…Ñ¥½¸½¹ÑÉ½°°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸èˆ¤€ððÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ø!Iµ…à°IM%9¥¹±¥¹…Ñ¥½¸™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¡Éµ¥¸€ø‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ð!Iµ¥¸°%9IM%9¥¹±¥¹…Ñ¥½¸™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À°ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´9¼…Ñ¥½¸Ñ…­•¸€¡¥¸é½¹”½È…Ð±¥µ¥ÑÌ¤ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÍÑ•À€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}ÐÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”èˆ¤€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰µ…áI•Í¥ÍÑ…¹”èˆ¤€ððµ…áI•Í¥ÍÑ…¹”ì((€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ø!Iµ…à°IM%9É•Í¥ÍÑ…¹”™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¡Éµ¥¸€ø‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ðµ…áI•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}Ð¹•ÝI•Í¥ÍÑ…¹”€ôÍÑèéµ¥¸¡ÍÑ…Ñ¥}…ÍÐñÉ•Í¥ÍÑ…¹•}Ðø¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤°ÍÑ…Ñ¥}…ÍÐñÉ•Í¥ÍÑ…¹•}Ðø¡µ…áI•Í¥ÍÑ…¹”¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´!H€ð!Iµ¥¸°%9IM%9É•Í¥ÍÑ…¹”™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð¹•ÝI•Í¥ÍÑ…¹”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡¹•ÝI•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰	%-A%!H€´9¼…Ñ¥½¸Ñ…­•¸€¡¥¸é½¹”½È…Ð±¥µ¥ÑÌ¤ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì((€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÍÑ•À€ô€Äì(€€€€€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}ÐÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ô(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰I=]%9A%!H€´ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”èˆ¤€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”ì((€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¡Éµ…à€ð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰I=]%9A%!H€´!H€ø!Iµ…à°IM%9É•Í¥ÍÑ…¹”™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€´ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡¡Éµ¥¸€ø‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…”ÈÁÌ ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰I=]%9A%!H€´!H€ð!Iµ¥¸°%9IM%9É•Í¥ÍÑ…¹”™É½´ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð€¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù¡…¹•I•Í¥ÍÑ…¹”¡ÕÉÉ•¹ÑI•Í¥ÍÑ…¹”€¬ÍÑ•À¤ì(€€€€€€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰I=]%9A%!H€´9¼…Ñ¥½¸Ñ…­•¸€¡¥¸é½¹”½È…Ð±¥µ¥ÑÌ¤ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô€€¼¼±½Í”Ñ¡”¥˜€ …É••¹ÑMÁ••‘¡…¹”¤‰±½¬(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}•¹…‰±”¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”¤(€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰5…¹Õ…°ˆ¤¤¤ì(€€€€€€€€€€€€€€€€¼¼‘¼¹½Ñ¡¥¹œ¡•É”°Ñ¡”ÕÍ•È¡…¹”Ñ¡”™…¸Ù…±Õ”Ý¥Ñ Ñ¡”Ñ¥±”(€€€€€€€€€€€ô•±Í”¥˜€¡Á…ÕÍ•ñðÍÑ½ÁÁ•¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ñµ•ÑÉ¥…}™…¹™¥ÐÁ…ÕÍ•½ÈÍÑ½ÁÁ•µ½‘”ˆ¤ì(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ•• À¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼!•…ÉÐ5½‘”(€€€€€€€€€€€•±Í”¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰!•…ÉÐˆ¤¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ñµ•ÑÉ¥…}™…¹™¥Ð¡•…ÉÐµ½‘”ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€ðð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€½¹ÍÐÕ¥¹Ðá}Ðµ¥¸€ô€àÀì(€€€€€€€€€€€€€€€Õ¥¹Ðá}ÐØ€ô€Àì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€øµ¥¸€˜˜µ…á!•…ÉÑI…Ñ”€øµ¥¸¤(€€€€€€€€€€€€€€€€€€€Ø€ô€ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤€´µ¥¸¤€¨€ÄÀÀ¸À¤€¼(€€€€€€€€€€€€€€€€€€€€€€€€¡‘½Õ‰±”¤¡µ…á!•…ÉÑI…Ñ”€´µ¥¸¤ì(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ••¡Ø€¬™…¹=Ù•ÉÉ¥‘”¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼A½Ý•È5½‘”(€€€€€€€€€€€•±Í”¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰A½Ý•Èˆ¤¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ñµ•ÑÉ¥…}™…¹™¥ÐÁ½Ý•Èµ½‘”ˆ¤€ððÝ…ÑÑÌì(€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”Á•É=Ù•ÉÑÀ€ô€Ä¸ÈÀì(€€€€€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”µ¥¸€ô€ÔÀì(€€€€€€€€€€€€€€€Õ¥¹Ðá}ÐØ€ô€Àì(€€€€€€€€€€€€€€€‘½Õ‰±”„€ô€¡‘½Õ‰±”¤  ¡™ÑÁM•ÑÑ¥¹œ€¨Á•É=Ù•ÉÑÀ¤€´µ¥¸¤¤ì(€€€€€€€€€€€€€€€¥˜€¡Ý…ÑÑÌ€øôµ¥¸€˜˜„€ø€À¤(€€€€€€€€€€€€€€€€€€€Ø€ô€ ¡Ý…ÑÑÌ€´µ¥¸¤€¨€ÄÀÀ¸À¤€¼„ì(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ••¡Ø€¬™…¹=Ù•ÉÉ¥‘”¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼]¥¹µ½‘”(€€€€€€€€€€€•±Í”¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™¥Ñµ•ÑÉ¥…}™…¹™¥Ñ}µ½‘”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰]¥¹ˆ¤¤¤ì(€€€€€€€€€€€€€€€€¼¼Q½‘¼(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ñµ•ÑÉ¥…}™…¹™¥ÐÝ¥¹µ½‘”ˆ¤ì(€€€€€€€€€€€€€€€€¼¼‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•…¹MÁ•• ¡™ÑÁi½¹”€´€Ä¤€¨€Ä¸Ô¤ì(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€¥˜€ …ÍÑ½ÁÁ•€˜˜€…Á…ÕÍ•¤ì(€€€€€€€€€€€¥˜¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…ÕÑ½±…Á}‘¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…ÕÑ½±…Á}‘¥ÍÑ…¹”¤¹Ñ½½Õ‰±” ¤€„ô€À¤ì(€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ¥ÍÑ…¹” ¤¹±…ÁY…±Õ” ¤€øô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…ÕÑ½±…Á}‘¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…ÕÑ½±…Á}‘¥ÍÑ…¹”¤¹Ñ½½Õ‰±” ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÕÑ½±…À‰…Í•½¸‘¥ÍÑ…¹”ˆ¤ì(€€€€€€€€€€€€€€€€€€€€€€€1…À ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰ÕÑ½1…À€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…ÕÑ½±…Á}‘¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…ÕÑ½±…Á}‘¥ÍÑ…¹”¤¹Ñ½½Õ‰±” ¤°€˜œ°€Ä¤¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€ÍÑ…Ñ¥Œ‘½Õ‰±”ÑÑÍ}ÍÁ••‘}Á±…å•€ô€Àì(€€€€€€€€€€€€€€€‰½½°‘•ÍÉ¥ÁÑ¥½¸€ô(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}‘•ÍÉ¥ÁÑ¥½¹}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}‘•ÍÉ¥ÁÑ¥½¹}•¹…‰±•¤(€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤ì(€€€€€€€€€€€€€€€¥˜€¡µ}ÍÁ•• ¹ÍÑ…Ñ” ¤€ôôEQ•áÑQ½MÁ•• èéI•…‘ä¤ì(€€€€€€€€€€€€€€€€€€€¥˜€ ¬­ÑÑÍ}ÍÕµµ…Éå}½Õ¹Ð€øô(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}ÍÕµµ…Éå}Í•Œ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}ÍÕµµ…Éå}Í•Œ¤¹Ñ½%¹Ð ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€ÑÑÍ}ÍÕµµ…Éå}½Õ¹Ð€ô€Àì((€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œÌì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}ÍÁ••°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}ÍÁ••¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°ÍÁ••€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•ÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}ÍÁ••°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}ÍÁ••¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ù•É…”ÍÁ••€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹…Ù•É…” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ‰­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹…Ù•É…” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•ÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}ÍÁ••°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}ÍÁ••¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°5…àÍÁ••€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹µ…à ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹µ…à ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•ÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}¥¹±¥¹…Ñ¥½¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}¥¹±¥¹…Ñ¥½¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°¥¹±¥¹…Ñ¥½¸€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}…‘•¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}…‘•¹”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…‘•¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}…‘•¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}…‘•¹”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ù•É…”…‘•¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}…‘•¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}…‘•¹”€¼¨ÑÉÕ”€¨¼¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°5…à…‘•¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}•±•Ù…Ñ¥½¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}•±•Ù…Ñ¥½¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°•±•Ù…Ñ¥½¸€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ•Ñ•ÉÌˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ™••Ðˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}…±½É¥•Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}…±½É¥•Ì¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…±½É¥•Ì‰ÕÉ¹•€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}½‘½µ•Ñ•È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}½‘½µ•Ñ•È¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°‘¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ‰­¥±½µ•Ñ•ÉÌˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•Ìˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}Á…”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}Á…”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á…”€ˆ¤€è€ˆ°ˆ¤€¬€ ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ù±…ÍÑI•ÅÕ•ÍÑ•‘A…” ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á…”€ˆ¤€è€ˆ°ˆ¤€¬€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€´ù±…ÍÑI•ÅÕ•ÍÑ•‘A…” ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Á…”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Á…”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á…”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}Á…”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}Á…”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á…”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…Ù•É…•A…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}Á…”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}Á…”¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á…”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùµ…áA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}É•Í¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}É•Í¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…Ù•É…”É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}É•Í¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°µ…àÉ•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ý…ÑÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ý…ÑÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ý…ÑÐ€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}Ý…ÑÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}Ý…ÑÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…Ù•É…”Ý…ÑÐ€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}Ý…ÑÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}Ý…ÑÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°µ…àÝ…ÑÐ€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}™ÑÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}™ÑÀ€¼¨ÑÉÕ”€¨¼¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üEMÑÉ¥¹1¥Ñ•É…° ˆ°™ÑÀ€ˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ˆ°ˆ¤¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡™ÑÁi½¹”°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}¡•…ÉÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}¡•…ÉÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°¡•…ÉÐÉ…Ñ”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}¡•…ÉÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}¡•…ÉÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…Ù•É…”¡•…ÉÐÉ…Ñ”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}¡•…ÉÐ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}¡•…ÉÐ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°µ…à¡•…ÉÐÉ…Ñ”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}©½Õ±Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}©½Õ±Ì¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°©½Õ±Ì€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù©½Õ±Ì ¤¹µ…à ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}•±…ÁÍ•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}•±…ÁÍ•¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°•±…ÁÍ•€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥¹ÕÑ•Ì€ˆ¤€è€ˆˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆÍ•½¹‘Ìˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Á•±½Ñ½¸É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…Ù•É…”Á•±½Ñ½¸É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°µ…àÁ•±½Ñ½¸É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•ÐÁ•±½Ñ½¸É•Í¥ÍÑ…¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}…‘•¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}…‘•¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•Ð…‘•¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘…‘•¹” ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}Á½Ý•È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}Á½Ý•È¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•ÐÁ½Ý•È€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘A½Ý•È ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€À¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}é½¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}é½¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•Ðé½¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡É•ÅÕ•ÍÑ•‘i½¹”°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}ÍÁ••°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}ÍÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•ÐÍÁ••€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘MÁ•• ¤¹Ù…±Õ” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•ÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ñ…É•Ñ}¥¹±¥¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ñ…É•Ñ}¥¹±¥¹”¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ñ…É•Ð¥¹±¥¹”€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È (€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù±…ÍÑI•ÅÕ•ÍÑ•‘%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}Ý…ÑÑ}­œ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}Ý…ÑÑ}­œ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°Ý…ÑÐ™½È­¥±½É…µÌ€ˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ù}Ý…ÑÑ}­œ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ù}Ý…ÑÑ}­œ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°…Ù•É…”Ý…ÑÐ™½È­¥±½É…µÌˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}µ…á}Ý…ÑÑ}­œ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}µ…á}Ý…ÑÑ}­œ¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ°µ…àÝ…ÑÐ™½È­¥±½É…µÌˆ¤€è€ˆ°ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹µ…à ¤°€˜œ°€Ä¤¤ì((€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÑÑÌˆ€ððÌì(€€€€€€€€€€€€€€€€€€€€€€€ÍÁ•…¬¡Ì¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€„ôÑÑÍ}ÍÁ••‘}Á±…å•€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÑÍ}…Ñ}ÍÁ••°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÑÍ}…Ñ}ÍÁ••¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€ÑÑÍ}ÍÁ••‘}Á±…å•€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œÌì(€€€€€€€€€€€€€€€€€€€€€€€€¼¼èQ•áÐµÑ¼µÍÁ•• èÍÁ½­•¸‰•™½É”Ñ¡”¹•ÜÍÁ••Ù…±Õ”°”¹œ¸€‰ÍÁ••¡…¹•Ñ¼ˆ€¬€ˆÄÈ¸Ôˆ€¬€ˆ­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¸5ÕÍÐÉ•…¹…ÑÕÉ…±±äÝ¡•¸Ñ¡”¹Õµ‰•È™½±±½ÝÌ¸(€€€€€€€€€€€€€€€€€€€€€€€Ì¹…ÁÁ•¹ ¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ‰ÍÁ••¡…¹•Ñ¼ˆ¤€è€ˆˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ …µ¥±•Ì€üEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆ­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡‘•ÍÉ¥ÁÑ¥½¸€üÑÈ ˆµ¥±•ÌÁ•È¡½ÕÈˆ¤€è€ˆˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÑÑÌˆ€ððÌì(€€€€€€€€€€€€€€€€€€€€€€€ÍÁ•…¬¡Ì¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€‰½½°ÑÉ•…‘µ¥±±}‘¥É•Ñ}‘¥ÍÑ…¹”€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}‘¥É•Ñ}‘¥ÍÑ…¹”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}‘¥É•Ñ}‘¥ÍÑ…¹”¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€‘½Õ‰±”‘¥ÍÑ…¹”ÅÌ€ô€Àì(€€€€€€€€€€€¥˜€¡ÑÉ•…‘µ¥±±}‘¥É•Ñ}‘¥ÍÑ…¹”ñðÅ½‰©•Ñ}…ÍÐñ™¥ÑÍ¡½ÝÉ½Ý•È€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤ì(€€€€€€€€€€€€€€€‘¥ÍÑ…¹”ÅÌ€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€¥˜¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À€˜˜€…¥Í¥¹˜¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤¤(€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…‘‘ÕÉÉ•¹Ñ¥ÍÑ…¹”ÅÌ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¼€ÌØÀÀ¸À¤¤ì(€€€€€€€€€€€€€€€‘¥ÍÑ…¹”ÅÌ€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ¥ÍÑ…¹”ÅÌ ¤¹Ù…±Õ” ¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÕÉÉ•¹Ð¥ÍÑ…¹”€ÅÌèˆ€ðð‘¥ÍÑ…¹”ÅÌ€ðð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ððÝ…ÑÑÌì((€€€€€€€€€€€€¼¼…±Õ±…Ñ”ÕÉÉ•¹Ð•±…ÁÍ•Ñ¥µ”¥¸Í•½¹‘Ì(€€€€€€€€€€€Õ¥¹ÐÌÉ}ÐÕÉÉ•¹Ñ±…ÁÍ•‘M•½¹‘Ì€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Í•½¹ ¤€¬(€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹µ¥¹ÕÑ” ¤€¨€ØÀ¤€¬(€€€€€€€€€€€€€€€€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹¡½ÕÈ ¤€¨€ÌØÀÀ¤ì((€€€€€€€€€€€¥˜€¡M•ÍÍ¥½¸¹•µÁÑä ¤¤ì(€€€€€€€€€€€€€€€ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€ô€Àì(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼¡•¬™½ÈÑ¥µ•È©¥ÑÑ•È…ÁÌ…¹™¥±°µ¥ÍÍ¥¹œM•ÍÍ¥½¹1¥¹”É•½É‘Ì€¡Í…µ”±½¥Œ…ÌÑÉ…¥¹ÁÉ½É…´¤(€€€€€€€€€€€¥˜€ …M•ÍÍ¥½¸¹•µÁÑä ¤€˜˜Å‰Ì¡ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È¤€ø€ÄÀÀÀ¤ì(€€€€€€€€€€€€€€€¥˜€¡ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€ø€ÄÀÀÀ¤ì(€€€€€€€€€€€€€€€€€€€€¼¼]”…É”±…Ñ”¸¸¸™¥±°Ñ¡”µ¥ÍÍ¥¹œÍ•½¹‘ÌÝ¥Ñ M•ÍÍ¥½¹1¥¹”É•½É‘Ì(€€€€€€€€€€€€€€€€€€€¥¹Ðµ¥ÍÍ•‘M•½¹‘Ì€ôÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€¼€ÄÀÀÀì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Q¥µ•È©¥ÑÑ•È‘•Ñ•Ñ•è™¥±±¥¹œˆ€ððµ¥ÍÍ•‘M•½¹‘Ì€ðð€‰µ¥ÍÍ¥¹œM•ÍÍ¥½¹1¥¹”É•½É‘Ìˆì(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€€¼¼É•…Ñ”M•ÍÍ¥½¹1¥¹”É•½É‘Ì™½È•… µ¥ÍÍ•Í•½¹ÕÍ¥¹œÕÉÉ•¹Ð‘•Ù¥”Ù…±Õ•Ì(€€€€€€€€€€€€€€€€€€€Õ¥¹ÐÌÉ}Ð±…ÍÑI•½É‘•‘Q¥µ”€ôM•ÍÍ¥½¸¹±…ÍÐ ¤¹•±…ÁÍ•‘Q¥µ”ì(€€€€€€€€€€€€€€€€€€€™½È€¡¥¹Ð¤€ô€Äì¤€ðôµ¥ÍÍ•‘M•½¹‘Ìì¤¬¬¤ì(€€€€€€€€€€€€€€€€€€€€€€€M•ÍÍ¥½¹1¥¹”…Á¥±° (€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤°¥¹±¥¹…Ñ¥½¸°‘¥ÍÑ…¹”ÅÌ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ý…ÑÑÌ°É•Í¥ÍÑ…¹”°Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€¡Õ¥¹Ðá}Ð¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…”°…‘•¹”°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€±…ÍÑI•½É‘•‘Q¥µ”€¬¤°€€¼¼¥±°•… µ¥ÍÍ¥¹œÍ•½¹(€€€€€€€€€€€€€€€€€€€€€€€€€€€±…ÁQÉ¥•È°Ñ½Ñ…±MÑÉ½­•Ì°…ÙMÑÉ½­•ÍI…Ñ”°µ…áMÑÉ½­•ÍI…Ñ”°…ÙMÑÉ½­•Í1•¹Ñ °(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ½É‘¥¹…Ñ” ¤°ÍÑÉ¥‘•1•¹Ñ °É½Õ¹‘½¹Ñ…Ð°Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¸°ÍÑ•Á½Õ¹Ð°(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ñ…É•Ñ}…‘•¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•Ñ}Á½Ý•È´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•Ñ}É•Í¥ÍÑ…¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ñ…É•Ñ}¥¹±¥¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•ÑMÁ••‘-µ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½É•	½‘åQ•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùM­¥¹Q•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù!•…ÑMÑÉ…¥¹%¹‘•à¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€À¸À°E1¥ÍÐñ‘½Õ‰±”ø ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€€€€€M•ÍÍ¥½¸¹…ÁÁ•¹¡…Á¥±°¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰‘‘•…Àµ™¥±±¥¹œM•ÍÍ¥½¹1¥¹”™½È•±…ÁÍ•Ñ¥µ”èˆ€ðð€¡±…ÍÑI•½É‘•‘Q¥µ”€¬¤¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€€¼¼‘©ÕÍÐ©¥ÑÑ•È½Õ¹Ñ•È€¡Í…µ”…ÌÑÉ…¥¹ÁÉ½É…´¤(€€€€€€€€€€€€€€€€€€€ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€´ô€¡µ¥ÍÍ•‘M•½¹‘Ì€¨€ÄÀÀÀ¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€ð€´ÄÀÀÀ¤ì(€€€€€€€€€€€€€€€€€€€€¼¼]”…É”•…É±ä€¡¹•…Ñ¥Ù”©¥ÑÑ•È¤¸¸¸É•µ½Ù”•á•ÍÌM•ÍÍ¥½¹1¥¹”É•½É‘Ì(€€€€€€€€€€€€€€€€€€€¥¹Ð•á•ÍÍM•½¹‘Ì€ô€ µÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È¤€¼€ÄÀÀÀì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9•…Ñ¥Ù”Ñ¥µ•È©¥ÑÑ•È‘•Ñ•Ñ•èÉ•µ½Ù¥¹œˆ€ðð•á•ÍÍM•½¹‘Ì€ðð€‰•á•ÍÌM•ÍÍ¥½¹1¥¹”É•½É‘Ìˆì(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€€¼¼I•µ½Ù”•á•ÍÌM•ÍÍ¥½¹1¥¹”É•½É‘Ì™É½´Ñ¡”•¹(€€€€€€€€€€€€€€€€€€€™½È€¡¥¹Ð¤€ô€Àì¤€ð•á•ÍÍM•½¹‘Ì€˜˜€…M•ÍÍ¥½¸¹•µÁÑä ¤ì¤¬¬¤ì(€€€€€€€€€€€€€€€€€€€€€€€M•ÍÍ¥½¸¹É•µ½Ù•1…ÍÐ ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰I•µ½Ù••á•ÍÌM•ÍÍ¥½¹1¥¹”É•½Éˆì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€€€€€€¼¼‘©ÕÍÐ©¥ÑÑ•È½Õ¹Ñ•È€¡Í…µ”…ÌÑÉ…¥¹ÁÉ½É…´¤(€€€€€€€€€€€€€€€€€€€ÕÉÉ•¹ÑUÁ‘…Ñ•)¥ÑÑ•È€¬ô€¡•á•ÍÍM•½¹‘Ì€¨€ÄÀÀÀ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€M•ÍÍ¥½¹1¥¹”Ì (€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤°¥¹±¥¹…Ñ¥½¸°‘¥ÍÑ…¹”ÅÌ°(€€€€€€€€€€€€€€€Ý…ÑÑÌ°É•Í¥ÍÑ…¹”°Á•±½Ñ½¹}É•Í¥ÍÑ…¹”°€¡Õ¥¹Ðá}Ð¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€Á…”°…‘•¹”°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€ÕÉÉ•¹Ñ±…ÁÍ•‘M•½¹‘Ì°((€€€€€€€€€€€€€€€±…ÁQÉ¥•È°Ñ½Ñ…±MÑÉ½­•Ì°…ÙMÑÉ½­•ÍI…Ñ”°µ…áMÑÉ½­•ÍI…Ñ”°…ÙMÑÉ½­•Í1•¹Ñ °(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ½É‘¥¹…Ñ” ¤°ÍÑÉ¥‘•1•¹Ñ °É½Õ¹‘½¹Ñ…Ð°Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¸°ÍÑ•Á½Õ¹Ð°(€€€€€€€€€€€€€€€Ñ…É•Ñ}…‘•¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•Ñ}Á½Ý•È´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•Ñ}É•Í¥ÍÑ…¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°(€€€€€€€€€€€€€€€Ñ…É•Ñ}¥¹±¥¹”´ùÙ…±Õ” ¤¹Ñ½½Õ‰±” ¤°Ñ…É•ÑMÁ••‘-µ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½É•	½‘åQ•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùM­¥¹Q•µÁ•É…ÑÕÉ”¹Ù…±Õ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù!•…ÑMÑÉ…¥¹%¹‘•à¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!IX ¤¹Ù…±Õ” ¤°(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•ÑII%¹Ñ•ÉÙ…±Í¹‘±•…È ¤¤ì((€€€€€€€€€€€M•ÍÍ¥½¸¹…ÁÁ•¹¡Ì¤ì(€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑ!¥ÍÑ½Éå¡…¹• ¤ì((€€€€€€€€€€€¥˜€¡±…ÁQÉ¥•È¤ì(€€€€€€€€€€€€€€€±…ÁQÉ¥•È€ô™…±Í”ì(€€€€€€€€€€€ô((¥™¹‘•˜E}=M}%=L(€€€€€€€€€€€¥˜€¡¥Á¡½¹•}Í½­•Ð€˜˜¥Á¡½¹•}Í½­•Ð´ùÍÑ…Ñ” ¤€ôôE‰ÍÑÉ…ÑM½­•Ðèé½¹¹•Ñ•‘MÑ…Ñ”¤ì(€€€€€€€€€€€€€€€EM•ÑÑ¥¹Ìµ‘¹Í}Í•ÑÑ¥¹Ìì(€€€€€€€€€€€€€€€‰½½°…Ñ¥Ù•=¹±ä€ôµ‘¹Í}Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…±½É¥•Í}…Ñ¥Ù•}½¹±ä°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…±½É¥•Í}…Ñ¥Ù•}½¹±ä¤¹Ñ½	½½° ¤ì(€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€EMÑÉ¥¹œÑ½M•¹€ô(€€€€€€€€€€€€€€€€€€€€‰M9HõA!Hôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€ˆ-0ôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€¡…Ñ¥Ù•=¹±ä€ü€ˆQ=Q1-0ôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÑ½Ñ…±…±½É¥•Ì ¤¹Ù…±Õ” ¤¤€è€ˆˆ¤€¬(€€€€€€€€€€€€€€€€€€€€ˆ	ôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€ˆMAôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€ˆA]Hôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€ˆôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹Ù…±Õ” ¤¤€¬(€€€€€€€€€€€€€€€€€€€€ˆ=<ôˆ€¬EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤¤€¬€ˆŒˆì(€€€€€€€€€€€€€€€¥¹ÐÝÉ¥Ñ”€ô¥Á¡½¹•}Í½­•Ð´ùÝÉ¥Ñ”¡Ñ½M•¹¹Ñ½1½…°á	¥Ð ¤°Ñ½M•¹¹±•¹Ñ  ¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰¥Á¡½¹•}Í½­•ÐÍ•¹€ˆ€ððÝÉ¥Ñ”€ððÑ½M•¹ì(€€€€€€€€€€€ô(•¹‘¥˜(€€€€€€€ô(€€€€€€€•µ¥ÐÝ½É­½ÕÑMÑ…ÉÑ…Ñ•¡…¹•¡Ý½É­½ÕÑMÑ…ÉÑ…Ñ” ¤¤ì(€€€ô((€€€•µ¥Ð¡…¹•=™‘•Ù¥” ¤ì(€€€•µ¥Ð¡…¹•=™±…À ¤ì)ô()‰½½°¡½µ•™½É´èé•Ñ•Ù¥” ¤ì((€€€ÍÑ…Ñ¥Œ‰½½°Ñ½±”€ô™…±Í”ì(€€€¥˜€ …Ñ¡¥Ì´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€€¼¼Ñ½±¥¹œÑ¡”‰±Õ•Ñ½½Ñ ¥½¸(€€€€€€€Ñ½±”€ô€…Ñ½±”ì(€€€€€€€É•ÑÕÉ¸Ñ½±”ì(€€€ô(€€€É•ÑÕÉ¸Ñ¡¥Ì´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½¹¹•Ñ• ¤ì)ô()‰½½°¡½µ•™½É´èé•Ñ1…À ¤ì(€€€¥˜€ …Ñ¡¥Ì´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì((€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()EMÑÉ¥¹œ¡½µ•™½É´èé•Ñ¥±•9…µ•É½µ½¹Ñ•¹ÑUÉ¤¡½¹ÍÐEMÑÉ¥¹œ€™ÕÉ¥MÑÉ¥¹œ¤ì(€€€Å•‰Õœ ¤€ðð€‰•Ñ¥±•9…µ•É½µ½¹Ñ•¹ÑUÉ¤ˆ€ððÕÉ¥MÑÉ¥¹œì(€€€¥˜ …ÕÉ¥MÑÉ¥¹œ¹ÍÑ…ÉÑÍ]¥Ñ  ‰½¹Ñ•¹Ðˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ÕÉ¥MÑÉ¥¹œì(€€€ô(¥™‘•˜E}=M}9I=%((€€€E¹‘É½¥‘)¹¥=‰©•Ð©UÉ¥MÑÉ¥¹œ€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡ÕÉ¥MÑÉ¥¹œ¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©UÉ¤€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ ‰…¹‘É½¥½¹•Ð½UÉ¤ˆ°€‰Á…ÉÍ”ˆ°€ˆ¡1©…Ù„½±…¹œ½MÑÉ¥¹œì¥1…¹‘É½¥½¹•Ð½UÉ¤ìˆ°©UÉ¥MÑÉ¥¹œ¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰UÉ¤¹Á…ÉÍ”ˆ¤ñð€…©UÉ¤¹¥ÍY…±¥ ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±±‰…­¥±•9…µ•É½µUÉ¤¡ÕÉ¥MÑÉ¥¹œ¤ì(€€€ô(€€€E¹‘É½¥‘)¹¥=‰©•ÐÉ•ÍÕ±Ð€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ (€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½½¹Ñ•¹Ñ!•±Á•Èˆ°(€€€€€€€€‰•Ñ¥±•9…µ”ˆ°(€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1…¹‘É½¥½¹•Ð½UÉ¤ì¥1©…Ù„½±…¹œ½MÑÉ¥¹œìˆ°(€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°(€€€€€€€©UÉ¤¹½‰©•Ð ¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰½¹Ñ•¹Ñ!•±Á•È¹•Ñ¥±•9…µ”ˆ¤ñð€…É•ÍÕ±Ð¹¥ÍY…±¥ ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±±‰…­¥±•9…µ•É½µUÉ¤¡ÕÉ¥MÑÉ¥¹œ¤ì(€€€ô((€€€EMÑÉ¥¹œ™¥±•9…µ”€ôÉ•ÍÕ±Ð¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€¡™¥±•9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€™¥±•9…µ”€ô™…±±‰…­¥±•9…µ•É½µUÉ¤¡ÕÉ¥MÑÉ¥¹œ¤ì(€€€ô(€€€É•ÑÕÉ¸™¥±•9…µ”ì(•±Í”(€€€É•ÑÕÉ¸ÕÉ¥MÑÉ¥¹œì(•¹‘¥˜)ô()EMÑÉ¥¹œ¡½µ•™½É´èé½Áå¹‘É½¥‘½¹Ñ•¹ÑÍUI$¡EUÉ°™¥±”°EMÑÉ¥¹œÍÕ‰™½±‘•È¤ì(¥™‘•˜E}=M}9I=%€€€€€€€€(€€€Å•‰Õœ ¤€ðð€‰¹‘É½¥Y•ÉÍ¥½¸èˆ€ððE=Á•É…Ñ¥¹MåÍÑ•µY•ÉÍ¥½¸èéÕÉÉ•¹Ð ¤ì(€€€½¹ÍÐEMÑÉ¥¹œÍ½ÕÉ•A…Ñ €ôEEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±”¤ì(€€€½¹ÍÐEMÑÉ¥¹œ‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬ÍÕ‰™½±‘•È€¬€ˆ¼ˆì(€€€E¥È ¤¹µ­Á…Ñ ¡‘•ÍÑ¥¹…Ñ¥½¹¥È¤ì((€€€¥˜€ …Í½ÕÉ•A…Ñ ¹¥ÍµÁÑä ¤€˜˜Í½ÕÉ•A…Ñ ¹ÍÑ…ÉÑÍ]¥Ñ ¡‘•ÍÑ¥¹…Ñ¥½¹¥È¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰¹¼¹••Ñ¼½Áä™¥±”°Ñ¡”™¥±”¥Ì…±É•…‘ä¥¸EhÍÕ‰™½±‘•Èˆ€ðð™¥±”€ððÍÕ‰™½±‘•Èì(€€€€€€€É•ÑÕÉ¸Í½ÕÉ•A…Ñ ì(€€€ô((€€€EMÑÉ¥¹œ™¥±•¹…µ”ì(€€€¥˜€¡™¥±”¹Ñ½MÑÉ¥¹œ ¤¹ÍÑ…ÉÑÍ]¥Ñ ¡EMÑÉ¥¹1¥Ñ•É…° ‰½¹Ñ•¹Ðˆ¤¤¤ì(€€€€€€€™¥±•¹…µ”€ô•Ñ¥±•9…µ•É½µ½¹Ñ•¹ÑUÉ¤¡™¥±”¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€ô(€€€¥˜€¡™¥±•¹…µ”¹¥ÍµÁÑä ¤€˜˜€…Í½ÕÉ•A…Ñ ¹¥ÍµÁÑä ¤¤ì(€€€€€€€™¥±•¹…µ”€ôE¥±•%¹™¼¡Í½ÕÉ•A…Ñ ¤¹™¥±•9…µ” ¤ì(€€€ô(€€€¥˜€¡™¥±•¹…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€™¥±•¹…µ”€ôE¥±•%¹™¼¡™¥±”¹™¥±•9…µ” ¤¤¹™¥±•9…µ” ¤ì(€€€ô(€€€¥˜€¡™¥±•¹…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€™¥±•¹…µ”€ôEMÑÉ¥¹1¥Ñ•É…° ‰¥µÁ½ÉÑ•‘}™¥±”ˆ¤ì(€€€ô((€€€½¹ÍÐEMÑÉ¥¹œ‘•ÍÐ€ô‘•ÍÑ¥¹…Ñ¥½¹¥È€¬™¥±•¹…µ”ì(€€€Å•‰Õœ ¤€ðð™¥±”¹™¥±•9…µ” ¤€ððÍ½ÕÉ•A…Ñ €ðð™¥±•¹…µ”ì(€€€E¥±”èéÉ•µ½Ù”¡‘•ÍÐ¤ì((€€€¥˜€¡™¥±”¹Ñ½MÑÉ¥¹œ ¤¹ÍÑ…ÉÑÍ]¥Ñ ¡EMÑÉ¥¹1¥Ñ•É…° ‰½¹Ñ•¹Ðˆ¤¤¤ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð©UÉ¥MÑÉ¥¹œ€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡™¥±”¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð©UÉ¤€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ (€€€€€€€€€€€€‰…¹‘É½¥½¹•Ð½UÉ¤ˆ°€‰Á…ÉÍ”ˆ°€ˆ¡1©…Ù„½±…¹œ½MÑÉ¥¹œì¥1…¹‘É½¥½¹•Ð½UÉ¤ìˆ°©UÉ¥MÑÉ¥¹œ¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€€€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰UÉ¤¹Á…ÉÍ”™½È½Áäˆ¤ñð€…©UÉ¤¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€Å]…É¹¥¹œ ¤€ðð€‰U¹…‰±”Ñ¼Á…ÉÍ”½¹Ñ•¹ÐUI$™½È½Áäˆ€ðð™¥±”ì(€€€€€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹œ ¤ì(€€€€€€€ô((€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð©•ÍÐ€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡‘•ÍÐ¤ì(€€€€€€€©‰½½±•…¸½Á¥•€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñ©‰½½±•…¸ø (€€€€€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½½¹Ñ•¹Ñ!•±Á•Èˆ°(€€€€€€€€€€€€‰½Áå½¹Ñ•¹ÑQ½¥±”ˆ°(€€€€€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1…¹‘É½¥½¹•Ð½UÉ¤í1©…Ù„½±…¹œ½MÑÉ¥¹œì¥hˆ°(€€€€€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°(€€€€€€€€€€€©UÉ¤¹½‰©•Ð ¤°(€€€€€€€€€€€©•ÍÐ¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€€€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰½¹Ñ•¹Ñ!•±Á•È¹½Áå½¹Ñ•¹ÑQ½¥±”ˆ¤¤ì(€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡‘•ÍÐ¤ì(€€€€€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹œ ¤ì(€€€€€€€ô((€€€€€€€Å•‰Õœ ¤€ðð€‰½Áå½¹Ñ•¹ÑQ½¥±”ˆ€ðð‘•ÍÐ€ððÍÑ…Ñ¥}…ÍÐñ‰½½°ø¡½Á¥•¤ì(€€€€€€€¥˜€ …½Á¥•ñð€…E¥±”èé•á¥ÍÑÌ¡‘•ÍÐ¤¤ì(€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡‘•ÍÐ¤ì(€€€€€€€€€€€É•ÑÕÉ¸EMÑÉ¥¹œ ¤ì(€€€€€€€ô(€€€€€€€É•ÑÕÉ¸‘•ÍÐì(€€€ô((€€€E¥±”™¥±•¥±”¡Í½ÕÉ•A…Ñ ¤ì(€€€‰½½°½Áä€ô™¥±•¥±”¹½Áä¡‘•ÍÐ¤ì(€€€Å•‰Õœ ¤€ðð€‰½Áäˆ€ðð‘•ÍÐ€ðð½Áä€ðð™¥±•¥±”¹•á¥ÍÑÌ ¤€ðð™¥±•¥±”¹¥ÍI•…‘…‰±” ¤ì(€€€É•ÑÕÉ¸½Áä€ü‘•ÍÐ€èEMÑÉ¥¹œ ¤ì(•¹‘¥˜(€€€É•ÑÕÉ¸™¥±”¹Ñ½MÑÉ¥¹œ ¤ì)ô()Ù½¥¡½µ•™½É´èéÁÉ½™¥±•}½Á•¹}±¥­•¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(¥™‘•˜E}=M}9I=%(€€€½¹ÍÐEMÑÉ¥¹œ½Á¥•‘¥±”€ô½Áå¹‘É½¥‘½¹Ñ•¹ÑÍUI$¡™¥±•9…µ”°€‰ÁÉ½™¥±•Ìˆ¤ì(€€€¥˜€ …½Á¥•‘¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€±½…‘M•ÑÑ¥¹Ì¡EUÉ°èé™É½µ1½…±¥±”¡½Á¥•‘¥±”¤¤ì(€€€ô(•±Í”(€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•9…µ”¤¤ì(€€€E¥±•%¹™¼™¥±•%¹™¼¡™¥±”¤ì(€€€‰½½°È€ô™¥±”¹½Áä¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬€‰ÁÉ½™¥±•Ì¼ˆ€¬™¥±•%¹™¼¹™¥±•9…µ” ¤¤ì(€€€Å•‰Õœ ¤€ðð€‰ÁÉ½™¥±”½Áäˆ€ððÈ€ðð•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬€‰ÁÉ½™¥±•Ì¼ˆ€¬™¥±•%¹™¼¹™¥±•9…µ” ¤ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èéÑÉ…¥¹ÁÉ½É…µ}½Á•¹}½Ñ¡•É}™½±‘•È¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€½¹ÍÐEMÑÉ¥¹œ½Á¥•‘¥±”€ô½Áå¹‘É½¥‘½¹Ñ•¹ÑÍUI$¡™¥±•9…µ”°€‰ÑÉ…¥¹¥¹œˆ¤ì(€€€¥˜€ …½Á¥•‘¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€ÑÉ…¥¹ÁÉ½É…µ}½Á•¹}±¥­•¡EUÉ°èé™É½µ1½…±¥±”¡½Á¥•‘¥±”¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÁá}½Á•¹}½Ñ¡•É}™½±‘•È¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€½¹ÍÐEMÑÉ¥¹œ½Á¥•‘¥±”€ô½Áå¹‘É½¥‘½¹Ñ•¹ÑÍUI$¡™¥±•9…µ”°€‰Áàˆ¤ì(€€€¥˜€ …½Á¥•‘¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Áá}½Á•¹}±¥­•¡EUÉ°èé™É½µ1½…±¥±”¡½Á¥•‘¥±”¤¤ì(€€€ô)ô()‰½½°¡½µ•™½É´èéÍÑ…ÉÑQÉ…¥¹¥¹AÉ½É…µÉ½µ¥±”¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•A…Ñ ¤ì(€€€¥˜€¡™¥±•A…Ñ ¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€EUÉ°ÕÉ°¡™¥±•A…Ñ ¤ì(€€€¥˜€ …ÕÉ°¹¥ÍY…±¥ ¤ñð€ …ÕÉ°¹¥Í1½…±¥±” ¤€˜˜ÕÉ°¹Í¡•µ” ¤¹¥ÍµÁÑä ¤¤¤ì(€€€€€€€ÕÉ°€ôEUÉ°èé™É½µ1½…±¥±”¡™¥±•A…Ñ ¤ì(€€€ô(€€€EMÑÉ¥¹œ±½…±A…Ñ €ôEEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡ÕÉ°¤ì(€€€¥˜€¡±½…±A…Ñ ¹¥ÍµÁÑä ¤ñð€…E¥±”èé•á¥ÍÑÌ¡±½…±A…Ñ ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€ÑÉ…¥¹ÁÉ½É…µ}½Á•¹}±¥­•¡EUÉ°èé™É½µ1½…±¥±”¡±½…±A…Ñ ¤¤ì(€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥Í¥Ñ]½É­½ÕÐ¤(€€€€€€€É•ÑÕÉ¸€…ÑÉ…¥¹AÉ½É…´´ù±½…‘•‘I½ÝÌ¹¥ÍµÁÑä ¤€˜˜ÑÉ…¥¹AÉ½É…´´ù™¥Ñ]½É­½ÕÑ5…Ñ¡•Í•Ù¥” ¤ì(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()Ù½¥¡½µ•™½É´èé½Á•¹¹‘É½¥‘½Õµ•¹ÑA¥­•È¡½¹ÍÐEMÑÉ¥¹œ€™­¥¹¤ì(¥™‘•˜E}=M}9I=%(€€€¥¹ÐÉ•ÅÕ•ÍÑ½‘”€ô€Àì(€€€EMÑÉ¥¹œµ¥µ•QåÁ”€ôEMÑÉ¥¹1¥Ñ•É…° ˆ¨¼¨ˆ¤ì(€€€EMÑÉ¥¹œ‘•ÍÑ¥¹…Ñ¥½¹¥Èì(€€€¥˜€¡­¥¹€ôôEMÑÉ¥¹1¥Ñ•É…° ‰ÁÉ½™¥±”ˆ¤¤ì(€€€€€€€É•ÅÕ•ÍÑ½‘”€ô¹‘É½¥‘½Õµ•¹ÑA¥­•ÉAÉ½™¥±•I•ÅÕ•ÍÑ½‘”ì(€€€€€€€‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÁÉ½™¥±•Ì¼ˆ¤ì(€€€ô•±Í”¥˜€¡­¥¹€ôôEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œˆ¤¤ì(€€€€€€€É•ÅÕ•ÍÑ½‘”€ô¹‘É½¥‘½Õµ•¹ÑA¥­•ÉQÉ…¥¹¥¹I•ÅÕ•ÍÑ½‘”ì(€€€€€€€µ¥µ•QåÁ”€ôEMÑÉ¥¹1¥Ñ•É…° ˆ¨¼¨ˆ¤ì(€€€€€€€‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œ¼ˆ¤ì(€€€ô•±Í”¥˜€¡­¥¹€ôôEMÑÉ¥¹1¥Ñ•É…° ‰Áàˆ¤¤ì(€€€€€€€É•ÅÕ•ÍÑ½‘”€ô¹‘É½¥‘½Õµ•¹ÑA¥­•ÉÁáI•ÅÕ•ÍÑ½‘”ì(€€€€€€€µ¥µ•QåÁ”€ôEMÑÉ¥¹1¥Ñ•É…° ˆ¨¼¨ˆ¤ì(€€€€€€€‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰Áà¼ˆ¤ì(€€€ô•±Í”¥˜€¡­¥¹€ôôEMÑÉ¥¹1¥Ñ•É…° ‰Í•ÑÑ¥¹Ìˆ¤¤ì(€€€€€€€É•ÅÕ•ÍÑ½‘”€ô¹‘É½¥‘½Õµ•¹ÑA¥­•ÉM•ÑÑ¥¹ÍI•ÅÕ•ÍÑ½‘”ì(€€€€€€€‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰Í•ÑÑ¥¹Ì¼ˆ¤ì(€€€ô•±Í”¥˜€¡­¥¹€ôôEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ðˆ¤¤ì(€€€€€€€É•ÅÕ•ÍÑ½‘”€ô¹‘É½¥‘½Õµ•¹ÑA¥­•É¥ÑI•ÅÕ•ÍÑ½‘”ì(€€€€€€€‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰™¥Ð¼ˆ¤ì(€€€ô•±Í”ì(€€€€€€€Å]…É¹¥¹œ ¤€ðð€‰U¹­¹½Ý¸¹‘É½¥‘½Õµ•¹ÐÁ¥­•È­¥¹ˆ€ðð­¥¹ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…5¥µ•QåÁ”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡µ¥µ•QåÁ”¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡‘•ÍÑ¥¹…Ñ¥½¹¥È¤ì(€€€EÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±5•Ñ¡½ñÙ½¥ø ‰½Á•¹½Õµ•¹ÑA¥­•Èˆ°€ˆ¡1©…Ù„½±…¹œ½MÑÉ¥¹œí%1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€©…Ù…5¥µ•QåÁ”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°É•ÅÕ•ÍÑ½‘”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰ÕÍÑ½µEÑÑ¥Ù¥Ñä¹½Á•¹½Õµ•¹ÑA¥­•Èˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(•±Í”(€€€E}U9UM¡­¥¹¤(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé¡…¹‘±•¹‘É½¥‘½Õµ•¹ÑA¥­•¡¥¹ÐÉ•ÅÕ•ÍÑ½‘”°½¹ÍÐEMÑÉ¥¹œ€™±½…±A…Ñ ¤ì(¥™‘•˜E}=M}9I=%(€€€€¼¼Ñ¡”)…Ù„Í¥‘”…±É•…‘ä½Á¥•Ñ¡”Ý½É­½ÕÑÌ¥¹Ñ¼Ñ¡”™¥Ð™½±‘•ÈìÑ¡”™½±‘•È¥µÁ½ÉÐ(€€€€¼¼Á…ÍÍ•Ì½¹”Á…Ñ Á•È±¥¹”(€€€¥˜€¡É•ÅÕ•ÍÑ½‘”€ôô¹‘É½¥‘½Õµ•¹ÑA¥­•É¥ÑI•ÅÕ•ÍÑ½‘”ñð(€€€€€€€É•ÅÕ•ÍÑ½‘”€ôô¹‘É½¥‘½Õµ•¹ÑA¥­•É¥Ñ½±‘•ÉI•ÅÕ•ÍÑ½‘”¤ì(€€€€€€€¥µÁ½ÉÑ¥Ñ¥±•ÍQ½!¥ÍÑ½Éä¡±½…±A…Ñ ¹ÍÁ±¥Ð¡E1…Ñ¥¸Å¡…È q¸œ¤°EÐèéM­¥ÁµÁÑåA…ÉÑÌ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€¥˜€¡É•ÅÕ•ÍÑ½‘”€ôô¹‘É½¥‘½Õµ•¹ÑA¥­•ÉI•ÍÑ½É•½±‘•ÉI•ÅÕ•ÍÑ½‘”¤ì(€€€€€€€€¼¼Ñ¡”Á…ÍÌ¥Ì½Ù•ÈèÑ¡”ÁÉ½É•ÍÌÑ¡”)…Ù„Í¥‘”Á…ÍÍ•‰•™½É”Ñ¡¥ÌÉ•ÍÕ±Ð½•Ì…Ý…ä(€€€€€€€Í•Ñ½±‘•ÉI•ÍÑ½É•AÉ½É•ÍÌ À°€À¤ì(€€€€€€€½¹ÍÐ¥¹ÐÉ•ÍÑ½É•€ôÉ•ÍÑ½É•‘¥±•½Õ¹Ð¡±½…±A…Ñ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰™¥±•Ì½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°É•ÍÑ½É•èˆ€ððÉ•ÍÑ½É•ì(€€€€€€€½¹ÍÐ‰½½°ÅÕ¥•Ð€ôµ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ðì(€€€€€€€µ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ð€ô™…±Í”ì(€€€€€€€€¼¼Ñ¡”Á¥­•Èµ…ä¡…Ù”Í…Ù•„É…¹Ð½¸Ñ¡”Eh™½±‘•ÈèÑ¡”É•ÍÑ½É”‰ÕÑÑ½¹Ì¼(€€€€€€€ÕÁ‘…Ñ•Eé½±‘•ÉÉ…¹ÑM…Ù• ¤ì(€€€€€€€¥˜€¡É•ÍÑ½É•€ø€À¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰¥±•Ì½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±±…Ñ¥½¸É•ÍÑ½É•è€”Ä¸ˆ¤¹…Éœ¡É•ÍÑ½É•¤¤ì(€€€€€€€ô•±Í”¥˜€ …ÅÕ¥•Ð¤ì(€€€€€€€€€€€€¼¼¹½Ñ¡¥¹œ½È½¹±ä‘•±•Ñ¥½¸µ…É­•ÉÌ€ ¹‘•±•Ñ•‘|¤É•ÍÑ½É•èÑ¡”ÕÍ•È…Í­•°Í¼Í…äÍ¼(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰9¼™¥±•Ì½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±±…Ñ¥½¸Ý•É”™½Õ¹¸ˆ¤¤ì(€€€€€€€ô•±Í”¥˜€¡ÅÕ¥•Ð€˜˜Åé½±‘•É!…Í1½­•‘¥±•Ì ¤¤ì(€€€€€€€€€€€€¼¼Ñ¡”Í…Ù•É…¹ÐÉ•ÍÑ½É•¹½Ñ¡¥¹œ€¡™½±‘•Èµ½Ù•½ÈÉ•¹…µ•¤èÑ¡”ÕÍ•ÈÁ¥­Ì¥Ð……¥¸(€€€€€€€€€€€•µ¥Ð™½±‘•ÉI•ÍÑ½É•=™™•ÉI•ÅÕ•ÍÑ• ¤ì(€€€€€€€ô(€€€€€€€€¼¼¹½Ñ¡¥¹œ¡…¹•¥¸Ñ¡”™½±‘•ÉÌèÑ¡”±¥ÍÑÌ­••ÀÑ¡•¥ÈÁ±…”(€€€€€€€¥˜€ …±½…±A…Ñ ¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€•µ¥Ð™½±‘•É¥±•ÍI•ÍÑ½É• ¤ì(€€€€€€€ô(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€¥˜€¡±½…±A…Ñ ¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å]…É¹¥¹œ ¤€ðð€‰¹‘É½¥‘½Õµ•¹ÐÁ¥­•ÈÉ•ÑÕÉ¹••µÁÑä±½…°Á…Ñ ™½ÈÉ•ÅÕ•ÍÐ½‘”ˆ€ððÉ•ÅÕ•ÍÑ½‘”ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡”™¥±”½Õ±¹½Ð‰”½Á¥•Ñ¼Ñ¡”Eh™½±‘•È¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€½¹ÍÐEUÉ°±½…±UÉ°€ôEUÉ°èé™É½µ1½…±¥±”¡±½…±A…Ñ ¤ì(€€€EMÑÉ¥¹œ­¥¹ì(€€€ÍÝ¥Ñ €¡É•ÅÕ•ÍÑ½‘”¤ì(€€€…Í”¹‘É½¥‘½Õµ•¹ÑA¥­•ÉAÉ½™¥±•I•ÅÕ•ÍÑ½‘”è(€€€€€€€­¥¹€ôEMÑÉ¥¹1¥Ñ•É…° ‰ÁÉ½™¥±”ˆ¤ì(€€€€€€€‰É•…¬ì(€€€…Í”¹‘É½¥‘½Õµ•¹ÑA¥­•ÉQÉ…¥¹¥¹I•ÅÕ•ÍÑ½‘”è(€€€€€€€­¥¹€ôEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œˆ¤ì(€€€€€€€‰É•…¬ì(€€€…Í”¹‘É½¥‘½Õµ•¹ÑA¥­•ÉÁáI•ÅÕ•ÍÑ½‘”è(€€€€€€€­¥¹€ôEMÑÉ¥¹1¥Ñ•É…° ‰Áàˆ¤ì(€€€€€€€‰É•…¬ì(€€€…Í”¹‘É½¥‘½Õµ•¹ÑA¥­•ÉM•ÑÑ¥¹ÍI•ÅÕ•ÍÑ½‘”è(€€€€€€€­¥¹€ôEMÑÉ¥¹1¥Ñ•É…° ‰Í•ÑÑ¥¹Ìˆ¤ì(€€€€€€€‰É•…¬ì(€€€‘•™…Õ±Ðè(€€€€€€€Å]…É¹¥¹œ ¤€ðð€‰U¹­¹½Ý¸¹‘É½¥‘½Õµ•¹ÐÁ¥­•ÈÉ•ÅÕ•ÍÐ½‘”ˆ€ððÉ•ÅÕ•ÍÑ½‘”€ðð±½…±A…Ñ ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€•µ¥Ð…¹‘É½¥‘½Õµ•¹ÑA¥­•¡­¥¹°±½…±UÉ°¤ì(•±Í”(€€€E}U9UM¡É•ÅÕ•ÍÑ½‘”¤(€€€E}U9UM¡±½…±A…Ñ ¤(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé¥µÁ½ÉÑ¥Ñ¥±”¡½¹ÍÐEUÉ°€™™¥±•UÉ°¤ì(€€€½¹ÍÐEMÑÉ¥¹œÍ½ÕÉ•A…Ñ €ôEEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•UÉ°¤ì(€€€½¹ÍÐE¥±•%¹™¼Í½ÕÉ”¡Í½ÕÉ•A…Ñ ¤ì(€€€¥˜€¡Í½ÕÉ•A…Ñ ¹¥ÍµÁÑä ¤ñð€…Í½ÕÉ”¹¥Í¥±” ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡”Ý½É­½ÕÐ™¥±”½Õ±¹½Ð‰”½Á•¹•¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€½¹ÍÐEMÑÉ¥¹œ‘•ÍÑ¥¹…Ñ¥½¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰™¥Ð¼ˆ¤ì(€€€E¥È ¤¹µ­Á…Ñ ¡‘•ÍÑ¥¹…Ñ¥½¹¥È¤ì(€€€¥˜€¡Í½ÕÉ”¹…‰Í½±ÕÑ•A…Ñ  ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¼ˆ¤€ôô‘•ÍÑ¥¹…Ñ¥½¹¥È¤ì(€€€€€€€¥µÁ½ÉÑ¥Ñ¥±•ÍQ½!¥ÍÑ½Éä¡EMÑÉ¥¹1¥ÍÐ ¤€ððÍ½ÕÉ•A…Ñ ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼­••À…¹äÝ½É­½ÕÐÝ¥Ñ Ñ¡”Í…µ”™¥±”¹…µ”èÍ…µ”¹…µ”…¹Í¥é”¥ÌÑ¡”Í…µ”Ý½É­½ÕÐ°(€€€€¼¼½Ñ¡•ÉÝ¥Í”Ñ¡”½Áä•ÑÌ„™É•”€‰}8ˆ¹…µ”(€€€EMÑÉ¥¹œ‘•ÍÑ¥¹…Ñ¥½¸ì(€€€™½È€¡¥¹Ð…ÑÑ•µÁÐ€ô€Àì…ÑÑ•µÁÐ€ð€ÄÀÀ€˜˜‘•ÍÑ¥¹…Ñ¥½¸¹¥ÍµÁÑä ¤ì…ÑÑ•µÁÐ¬¬¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œ…¹‘¥‘…Ñ”€ô‘•ÍÑ¥¹…Ñ¥½¹¥È€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¡…ÑÑ•µÁÐ€ôô€À€üÍ½ÕÉ”¹™¥±•9…µ” ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ˆ”Å|”È¸”Ìˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡Í½ÕÉ”¹½µÁ±•Ñ•	…Í•9…µ” ¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡…ÑÑ•µÁÐ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡Í½ÕÉ”¹ÍÕ™™¥à ¤¤¤ì(€€€€€€€¥˜€¡E¥±•%¹™¼èé•á¥ÍÑÌ¡…¹‘¥‘…Ñ”¤¤ì(€€€€€€€€€€€¥˜€¡E¥±•%¹™¼¡…¹‘¥‘…Ñ”¤¹Í¥é” ¤€ôôÍ½ÕÉ”¹Í¥é” ¤¤ì(€€€€€€€€€€€€€€€‘•ÍÑ¥¹…Ñ¥½¸€ô…¹‘¥‘…Ñ”ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€¡E¥±”èé½Áä¡Í½ÕÉ•A…Ñ °…¹‘¥‘…Ñ”¤¤ì(€€€€€€€€€€€‘•ÍÑ¥¹…Ñ¥½¸€ô…¹‘¥‘…Ñ”ì(€€€€€€€ô(€€€ô(€€€¥˜€¡‘•ÍÑ¥¹…Ñ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡”Ý½É­½ÕÐ™¥±”½Õ±¹½Ð‰”½Á¥•¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€¥µÁ½ÉÑ¥Ñ¥±•ÍQ½!¥ÍÑ½Éä¡EMÑÉ¥¹1¥ÍÐ ¤€ðð‘•ÍÑ¥¹…Ñ¥½¸¤ì)ô((¼¼Q¡”¡¥ÍÑ½Éä‘…Ñ…‰…Í”¥Ì½¹±ä„…¡”½˜Ñ¡”€¹™¥Ð™¥±•Ì¸™Ñ•ÈÑ¡”…ÁÀ¥ÌÉ•¥¹ÍÑ…±±•½¸(¼¼¹‘É½¥€ÄÐ¬°‘‘ˆ¹ÍÅ±¥Ñ”¥¸½Õµ•¹ÑÌ½Eh‰•±½¹ÌÑ¼Ñ¡”ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°è¥Ð…¸‰”¹•¥Ñ¡•È(¼¼½Á•¹•¹½ÈÉ•µ½Ù•¹½ÈÉ•Á±…•¸¹•Ü‘…Ñ…‰…Í”¥ÌÑ¡•¸­•ÁÐ¹•áÐÑ¼¥Ð€¡‘‘ˆ´Ä¹ÍÅ±¥Ñ”°€¸¸¸¤(¼¼…¹™¥±±•……¥¸™É½´Ñ¡”€¹™¥Ð™¥±•Ìì½¹”„™½±‘•È¥µÁ½ÉÐ¡…ÌÉ•µ½Ù•Ñ¡”½±‘‘ˆ¹ÍÅ±¥Ñ”°(¼¼Ñ¡”¹•áÐÍÑ…ÉÐ½•Ì‰…¬Ñ¼Ñ¡…Ð¹…µ”…¹‘É½ÁÌÑ¡”ÍÁ…É”½¹•Ì¸ÍÁ…É”±•™Ð‰ä…¸•…É±¥•È(¼¼¥¹ÍÑ…±°¥Ì±½­•Ñ¡”Í…µ”Ý…ä°Í¼Ý¥Ñ •Ù•Éä¹…µ”Ñ…­•¸Ñ¡”‘…Ñ…‰…Í”½•ÌÑ¼Ñ¡”ÁÉ¥Ù…Ñ”(¼¼™½±‘•È½˜Ñ¡”…ÁÀ¥¹ÍÑ•…¸)EMÑÉ¥¹œ¡½µ•™½É´èé¡¥ÍÑ½Éå…Ñ…‰…Í•A…Ñ  ¤ì(€€€½¹ÍÐEMÑÉ¥¹œ‘¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì(€€€½¹ÍÐEMÑÉ¥¹œµ…¥¹A…Ñ €ô‘¥È€¬EMÑÉ¥¹1¥Ñ•É…° ‰‘‘ˆ¹ÍÅ±¥Ñ”ˆ¤ì(€€€EMÑÉ¥¹œ¡½Í•¸ì(€€€™½È€¡¥¹Ð¤€ô€Àì¤€ð€ÈÀ€˜˜¡½Í•¸¹¥ÍµÁÑä ¤ì¤¬¬¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œÁ…Ñ €ô¤€ôô€À€üµ…¥¹A…Ñ €è‘¥È€¬EMÑÉ¥¹1¥Ñ•É…° ‰‘‘ˆ´”Ä¹ÍÅ±¥Ñ”ˆ¤¹…Éœ¡¤¤ì(€€€€€€€½¹ÍÐ‰½½°•á¥ÍÑ•€ôE¥±•%¹™¼¡Á…Ñ ¤¹Í¥é” ¤€ø€Àì(€€€€€€€E¥±”™¥±”¡Á…Ñ ¤ì(€€€€€€€¥˜€¡™¥±”¹½Á•¸¡E%=•Ù¥”èéI•…‘]É¥Ñ”¤¤ì(€€€€€€€€€€€™¥±”¹±½Í” ¤ì(€€€€€€€€€€€¡½Í•¸€ôÁ…Ñ ì(€€€€€€€€€€€µ}¡¥ÍÑ½Éå…Ñ…‰…Í•%Í9•Ü€ô€…•á¥ÍÑ•ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰¡¥ÍÑ½Éä‘…Ñ…‰…Í”¹½ÐÕÍ…‰±”èˆ€ððÁ…Ñ €ðð™¥±”¹•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€€€€€ô(€€€ô(€€€¥˜€¡¡½Í•¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œÁÉ¥Ù…Ñ•¥È€ôEMÑ…¹‘…É‘A…Ñ¡ÌèéÝÉ¥Ñ…‰±•1½…Ñ¥½¸¡EMÑ…¹‘…É‘A…Ñ¡ÌèéÁÁ…Ñ…1½…Ñ¥½¸¤ì(€€€€€€€E¥È ¤¹µ­Á…Ñ ¡ÁÉ¥Ù…Ñ•¥È¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œÁÉ¥Ù…Ñ•A…Ñ €ôÁÉ¥Ù…Ñ•¥È€¬EMÑÉ¥¹1¥Ñ•É…° ˆ½‘‘ˆ¹ÍÅ±¥Ñ”ˆ¤ì(€€€€€€€µ}¡¥ÍÑ½Éå…Ñ…‰…Í•%Í9•Ü€ôE¥±•%¹™¼¡ÁÉ¥Ù…Ñ•A…Ñ ¤¹Í¥é” ¤€ôô€Àì(€€€€€€€Å•‰Õœ ¤€ðð€‰¡¥ÍÑ½Éä‘…Ñ…‰…Í”èˆ€ððÁÉ¥Ù…Ñ•A…Ñ €ðð€‰¹•Üèˆ€ððµ}¡¥ÍÑ½Éå…Ñ…‰…Í•%Í9•Ü(€€€€€€€€€€€€€€€€€ðð€ˆ¡•Ù•Éä¹…µ”¥¸Ñ¡”Eh™½±‘•È¥ÌÑ…­•¸¤ˆì(€€€€€€€É•ÑÕÉ¸ÁÉ¥Ù…Ñ•A…Ñ ì(€€€ô(€€€¥˜€¡¡½Í•¸€ôôµ…¥¹A…Ñ ¤ì(€€€€€€€E¥É%Ñ•É…Ñ½ÈÍÁ…É”¡‘¥È°EMÑÉ¥¹1¥ÍÐ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰‘‘ˆ´¨¹ÍÅ±¥Ñ”¨ˆ¤°E¥Èèé¥±•Ì¤ì(€€€€€€€Ý¡¥±”€¡ÍÁ…É”¹¡…Í9•áÐ ¤¤ì(€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡ÍÁ…É”¹¹•áÐ ¤¤ì(€€€€€€€ô(€€€€€€€½¹ÍÐEMÑÉ¥¹œÁÉ¥Ù…Ñ•A…Ñ €ô(€€€€€€€€€€€EMÑ…¹‘…É‘A…Ñ¡ÌèéÝÉ¥Ñ…‰±•1½…Ñ¥½¸¡EMÑ…¹‘…É‘A…Ñ¡ÌèéÁÁ…Ñ…1½…Ñ¥½¸¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ½‘‘ˆ¹ÍÅ±¥Ñ”ˆ¤ì(€€€€€€€E¥±”èéÉ•µ½Ù”¡ÁÉ¥Ù…Ñ•A…Ñ €¬EMÑÉ¥¹1¥Ñ•É…° ˆµ©½ÕÉ¹…°ˆ¤¤ì(€€€€€€€E¥±”èéÉ•µ½Ù”¡ÁÉ¥Ù…Ñ•A…Ñ ¤ì(€€€ô(€€€Å•‰Õœ ¤€ðð€‰¡¥ÍÑ½Éä‘…Ñ…‰…Í”èˆ€ðð¡½Í•¸€ðð€‰¹•Üèˆ€ððµ}¡¥ÍÑ½Éå…Ñ…‰…Í•%Í9•Üì(€€€É•ÑÕÉ¸¡½Í•¸ì)ô((¼¼™Ñ•È„É•¥¹ÍÑ…±°€¡¹‘É½¥€ÄÐ¬¤Ñ¡”™¥±•Ì„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°±•™Ð¥¸Ñ¡”Eh™½±‘•ÈÍÑ¥±°(¼¼…¹ÍÝ•ÈÑ¼Ñ¡•¥È¹…µ•Ì‰ÕÐ…¹¹½Ð‰”½Á•¹•°…¹Ñ¡”™½±‘•È±¥ÍÑÌ±•…Ù”Ñ¡•´½ÕÐ¸Q¡”‰Õ¹‘±•(¼¼ÁÉ½É…µÌ…¹A`É½ÕÑ•Ì°…±Ý…åÌ½Á¥•…ÐÑ¡”™¥ÉÍÐÍÑ…ÉÐ°Í¡½Ü¥Ðè½¹”½˜Ñ¡•´€¡½È„(¼¼‘•±•Ñ¥½¸µ…É­•È½˜½¹”¤Ñ¡…Ð•á¥ÍÑÌ…¹‘½•Ì¹½Ð½Á•¸‰•±½¹ÌÑ¼„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°¸(¼¼M•ÑÑ¥¹Ì™¥±•Ì…¹ÁÉ½™¥±•Ì¡…Ù”¹¼‰Õ¹‘±•½¹•ÌìÑ¡”Í…µ”É•ÍÑ½É”Á…ÍÌÑ…­•ÌÑ¡•´…±½¹œ¸)‰½½°¡½µ•™½É´èéÅé½±‘•É!…Í1½­•‘¥±•Ì ¤ì(¥™‘•˜E}=M}9I=%(€€€½¹ÍÐEMÑÉ¥¹œÑÉ…¥¹¥¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œ¼ˆ¤ì(€€€EMÑÉ¥¹1¥ÍÐÁ…Ñ¡Ìì(€€€E¥É%Ñ•É…Ñ½È¥ÑiÝ¼¡EMÑÉ¥¹1¥Ñ•É…° ˆè½éÝ¼¼ˆ¤¤ì(€€€Ý¡¥±”€¡¥ÑiÝ¼¹¡…Í9•áÐ ¤¤ì(€€€€€€€¥ÑiÝ¼¹¹•áÐ ¤ì(€€€€€€€Á…Ñ¡Ì€ððÑÉ…¥¹¥¹¥È€¬¥ÑiÝ¼¹™¥±•9…µ” ¤€ððÑÉ…¥¹¥¹¥È€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¹‘•±•Ñ•‘|ˆ¤€¬¥ÑiÝ¼¹™¥±•9…µ” ¤ì(€€€ô(€€€½¹ÍÐEMÑÉ¥¹œÁá¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰Áà¼ˆ¤ì(€€€E¥É%Ñ•É…Ñ½È¥ÑÁà¡EMÑÉ¥¹1¥Ñ•É…° ˆè½Áà¼ˆ¤¤ì(€€€Ý¡¥±”€¡¥ÑÁà¹¡…Í9•áÐ ¤¤ì(€€€€€€€¥ÑÁà¹¹•áÐ ¤ì(€€€€€€€Á…Ñ¡Ì€ððÁá¥È€¬¥ÑÁà¹™¥±•9…µ” ¤€ððÁá¥È€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¹‘•±•Ñ•‘|ˆ¤€¬¥ÑÁà¹™¥±•9…µ” ¤ì(€€€ô(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™Á…Ñ €èÁ…Ñ¡Ì¤ì(€€€€€€€E¥±”™¥±”¡Á…Ñ ¤ì(€€€€€€€¥˜€¡™¥±”¹•á¥ÍÑÌ ¤€˜˜€…™¥±”¹½Á•¸¡E%=•Ù¥”èéI•…‘=¹±ä¤¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Eh™½±‘•Èè™¥±”½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°ˆ€ððÁ…Ñ ì(€€€€€€€€€€€É•ÑÕÉ¸ÑÉÕ”ì(€€€€€€€ô(€€€ô(•¹‘¥˜(€€€É•ÑÕÉ¸™…±Í”ì)ô()‰½½°¡½µ•™½É´èéÍÑ…ÉÑ½±‘•ÉI•ÍÑ½É”¡‰½½°…±±½ÝA¥­•È¤ì(¥™‘•˜E}=M}9I=%(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤¤ì(€€€½¹ÍÐ©‰½½±•…¸ÍÑ…ÉÑ•€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±5•Ñ¡½ñ©‰½½±•…¸ø (€€€€€€€€‰½Á•¹I•ÍÑ½É•½±‘•ÉA¥­•Èˆ°€ˆ¡%1©…Ù„½±…¹œ½MÑÉ¥¹œíh¥hˆ°¹‘É½¥‘½Õµ•¹ÑA¥­•ÉI•ÍÑ½É•½±‘•ÉI•ÅÕ•ÍÑ½‘”°(€€€€€€€©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°ÍÑ…Ñ¥}…ÍÐñ©‰½½±•…¸ø¡…±±½ÝA¥­•È¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰ÕÍÑ½µEÑÑ¥Ù¥Ñä¹½Á•¹I•ÍÑ½É•½±‘•ÉA¥­•Èˆ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€É•ÑÕÉ¸ÍÑ…ÉÑ•ì(•±Í”(€€€E}U9UM¡…±±½ÝA¥­•È¤(€€€É•ÑÕÉ¸™…±Í”ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èéÕÁ‘…Ñ•Eé½±‘•ÉÉ…¹ÑM…Ù• ¤ì(¥™‘•˜E}=M}9I=%(€€€½¹ÍÐ©‰½½±•…¸Í…Ù•€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±5•Ñ¡½ñ©‰½½±•…¸ø ‰¡…ÍEé½±‘•ÉÉ…¹Ðˆ°€ˆ ¥hˆ¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰ÕÍÑ½µEÑÑ¥Ù¥Ñä¹¡…ÍEé½±‘•ÉÉ…¹Ðˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€€¼¼Ñ¡”Í…µ”¡½¥”½˜™½±‘•È…Ì•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì‰•™½É”¹‘É½¥€ÄÄÑ¡”™¥±•Ì½˜„(€€€€¼¼ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°ÍÑ…äÉ•…‘…‰±”°…¹Ñ¡”™½±‘•È¥¸¹‘É½¥½‘…Ñ„½•Ì…Ý…äÝ¥Ñ Ñ¡”…ÁÀ(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€½¹ÍÐ‰½½°‘½Õµ•¹ÑÍ½±‘•È€ô(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}‘½Õµ•¹ÑÍ}™½±‘•È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}‘½Õµ•¹ÑÍ}™½±‘•È¤¹Ñ½	½½° ¤ñð(€€€€€€€E=Á•É…Ñ¥¹MåÍÑ•µY•ÉÍ¥½¸èéÕÉÉ•¹Ð ¤€øôE=Á•É…Ñ¥¹MåÍÑ•µY•ÉÍ¥½¸¡E=Á•É…Ñ¥¹MåÍÑ•µY•ÉÍ¥½¸èé¹‘É½¥°€ÄÐ¤ì(€€€½¹ÍÐ‰½½°É•ÍÑ½É…‰±”€ô‘½Õµ•¹ÑÍ½±‘•È€˜˜EÑ¹‘É½¥èé…¹‘É½¥‘M‘­Y•ÉÍ¥½¸ ¤€øô€ÌÀì(€€€¥˜€¡µ}Åé½±‘•ÉÉ…¹ÑM…Ù•€„ôÍÑ…Ñ¥}…ÍÐñ‰½½°ø¡Í…Ù•¤ñðµ}Åé½±‘•ÉI•ÍÑ½É…‰±”€„ôÉ•ÍÑ½É…‰±”¤ì(€€€€€€€µ}Åé½±‘•ÉÉ…¹ÑM…Ù•€ôÍ…Ù•ì(€€€€€€€µ}Åé½±‘•ÉI•ÍÑ½É…‰±”€ôÉ•ÍÑ½É…‰±”ì(€€€€€€€•µ¥ÐÅé½±‘•ÉÉ…¹ÑM…Ù•‘¡…¹• ¤ì(€€€ô(•¹‘¥˜)ô((¼¼É•ÍÑ½É•™¥±•Ì…µ½¹œÑ¡”Á…Ñ¡Ì°½¹”Á•È±¥¹”°Ñ¡…ÐÑ¡”)…Ù„Í¥‘”Á…ÍÍ•Ìì‘•±•Ñ¥½¸µ…É­•ÉÌ(¼¼½˜ÁÉ½É…µÌ€ ¹‘•±•Ñ•‘|ñ¹…µ”ø¤…É”É•ÍÑ½É•Ñ½¼°‰ÕÐ…É”¹½Ð™¥±•ÌÑ¡”ÕÍ•ÈÍ••Ì)¥¹Ð¡½µ•™½É´èéÉ•ÍÑ½É•‘¥±•½Õ¹Ð¡½¹ÍÐEMÑÉ¥¹œ€™Á…Ñ¡Ì¤ì(€€€¥¹ÐÉ•ÍÑ½É•€ô€Àì(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™Á…Ñ €èÁ…Ñ¡Ì¹ÍÁ±¥Ð¡E1…Ñ¥¸Å¡…È q¸œ¤°EÐèéM­¥ÁµÁÑåA…ÉÑÌ¤¤ì(€€€€€€€¥˜€ …E¥±•%¹™¼¡Á…Ñ ¤¹™¥±•9…µ” ¤¹ÍÑ…ÉÑÍ]¥Ñ ¡E1…Ñ¥¸Å¡…È œ¸œ¤¤¤ì(€€€€€€€€€€€É•ÍÑ½É•¬¬ì(€€€€€€€ô(€€€ô(€€€É•ÑÕÉ¸É•ÍÑ½É•ì)ô((¼¼½ÁäÑ¡…Ð…¸•…É±¥•ÈÉ•ÍÑ½É”±•™ÐÕ¹‘•È¥ÑÌÑ•µÁ½É…Éä¹…µ”€¡Ñ¡”½±™¥±”…±É•…‘äÉ•µ½Ù•¤(¼¼Ñ…­•Ì¥ÑÌÉ•…°¹…µ”ìÑ¡¥Ì¹••‘Ì¹¼™½±‘•ÈÉ…¹Ð°Í¼¥ÐÉÕ¹Ì½¸•Ù•ÉäÙ¥Í¥Ð½˜„±¥ÍÐ¸)Ù½¥¡½µ•™½É´èéÉ•½Ù•É½±‘•ÉI•ÍÑ½É•½Á¥•Ì ¤ì(¥™‘•˜E}=M}9I=%(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…¥É•Ñ½Éä€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤¤ì(€€€½¹ÍÐE¹‘É½¥‘)¹¥=‰©•ÐÉ•½Ù•É•€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±=‰©•Ñ5•Ñ¡½ (€€€€€€€€‰É•½Ù•É½±‘•ÉI•ÍÑ½É•½Á¥•Ìˆ°€ˆ¡1©…Ù„½±…¹œ½MÑÉ¥¹œì¥1©…Ù„½±…¹œ½MÑÉ¥¹œìˆ°©…Ù…¥É•Ñ½Éä¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰ÕÍÑ½µEÑÑ¥Ù¥Ñä¹É•½Ù•É½±‘•ÉI•ÍÑ½É•½Á¥•Ìˆ¤ñð€…É•½Ù•É•¹¥ÍY…±¥ ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€½¹ÍÐEMÑÉ¥¹œÁ…Ñ¡Ì€ôÉ•½Ù•É•¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€¡Á…Ñ¡Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€½¹ÍÐ¥¹ÐÉ•ÍÑ½É•€ôÉ•ÍÑ½É•‘¥±•½Õ¹Ð¡Á…Ñ¡Ì¤ì(€€€Å•‰Õœ ¤€ðð€‰™¥±•Ì½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°É•½Ù•É•™É½´Ñ•µÁ½É…Éä½Á¥•Ìèˆ€ððÉ•ÍÑ½É•ì(€€€¥˜€¡É•ÍÑ½É•€ø€À¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰¥±•Ì½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±±…Ñ¥½¸É•ÍÑ½É•è€”Ä¸ˆ¤¹…Éœ¡É•ÍÑ½É•¤¤ì(€€€ô(€€€•µ¥Ð™½±‘•É¥±•ÍI•ÍÑ½É• ¤ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé™½±‘•ÉA…•=Á•¹• ¤ì(€€€€¼¼Ñ¡”É…¹Ðµ…ä¡…Ù”½µ”½È½¹”Ý¥Ñ Ñ¡”Ý½É­½ÕÐ¡¥ÍÑ½ÉäÉ•½Ù•Éäè¥ÐÑ…­•ÌÑ¡”Í…µ”É…¹Ð°(€€€€¼¼…¹¥Ù•Ì¥Ð‰…¬Ý¡•¸…¸¥µÁ½ÉÐÑ¡É½Õ ¥Ð™¥¹‘Ì¹¼Ý½É­½ÕÐ¥¸Ñ¡”Eh™½±‘•È(€€€½¹ÍÐ‰½½°¡…‘É…¹Ð€ôµ}Åé½±‘•ÉÉ…¹ÑM…Ù•ì(€€€ÕÁ‘…Ñ•Eé½±‘•ÉÉ…¹ÑM…Ù• ¤ì(€€€É•½Ù•É½±‘•ÉI•ÍÑ½É•½Á¥•Ì ¤ì(€€€¥˜€ …µ}Åé½±‘•ÉI•ÍÑ½É…‰±”¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€€¼¼„É…¹Ð¥Ù•¸•±Í•Ý¡•É”Í¥¹”Ñ¡”±…ÍÐÙ¥Í¥Ð¡¥‘•ÌÑ¡”É•ÍÑ½É”‰ÕÑÑ½¸°Í¼Ñ¡”™½±‘•ÉÌ(€€€€¼¼…É”¡•­•½¹”µ½É”°ÅÕ¥•Ñ±äì„É…¹Ð™É½´Ñ¡¥ÌÉ•ÍÑ½É”¥Ì…±É•…‘ä­¹½Ý¸¡•É”(€€€½¹ÍÐ‰½½°É…¹Ñ9•Ü€ôµ}Åé½±‘•ÉÉ…¹ÑM…Ù•€˜˜€…¡…‘É…¹Ðì(€€€¥˜€¡µ}™½±‘•ÉI•ÍÑ½É•QÉ¥•€˜˜€…É…¹Ñ9•Ü¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ}™½±‘•ÉI•ÍÑ½É•QÉ¥•€ôÑÉÕ”ì(€€€½¹ÍÐ‰½½°±½­•‘¥±•Ì€ôÅé½±‘•É!…Í1½­•‘¥±•Ì ¤ì(€€€€¼¼Ý¥Ñ „Í…Ù•É…¹ÐÑ¡”™½±‘•ÉÌ…É”¡•­••Ù•¸Ý¡•¸¹¼‰Õ¹‘±•™¥±”Í¡½ÝÌ„ÁÉ•Ù¥½ÕÌ(€€€€¼¼¥¹ÍÑ…±°è™¥±•Ì½˜Ñ¡”ÕÍ•È…±½¹”…¹¹½Ð‰”Ñ½±™É½´Ñ¡”™¥±”A$(€€€µ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ð€ôÑÉÕ”ì(€€€¥˜€¡ÍÑ…ÉÑ½±‘•ÉI•ÍÑ½É”¡™…±Í”¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ð€ô™…±Í”ì(€€€¥˜€¡±½­•‘¥±•Ì¤ì(€€€€€€€•µ¥Ð™½±‘•ÉI•ÍÑ½É•=™™•ÉI•ÅÕ•ÍÑ• ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé½™™•É½±‘•ÉI•ÍÑ½É” ¤ì(€€€€¼¼Ñ¡”ÅÕ¥•ÐÉ•ÍÑ½É”½˜Ñ¡¥ÌÙ¥Í¥Ð¥ÌÍÑ¥±°ÉÕ¹¹¥¹œè¥ÐÉ•Á½ÉÑÌÝ¡…Ð¥ÐÉ•ÍÑ½É•¥ÑÍ•±˜(€€€¥˜€¡µ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ð¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰Eh™½±‘•Èè„É•ÍÑ½É”¥ÌÉÕ¹¹¥¹œ°¹¼ÅÕ•ÍÑ¥½¸ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€•µ¥Ð™½±‘•ÉI•ÍÑ½É•=™™•ÉI•ÅÕ•ÍÑ• ¤ì)ô()Ù½¥¡½µ•™½É´èéÉ•ÍÑ½É•½±‘•É¥±•Ì ¤ì(€€€µ}™½±‘•ÉI•ÍÑ½É•EÕ¥•Ð€ô™…±Í”ì(€€€ÍÑ…ÉÑ½±‘•ÉI•ÍÑ½É”¡ÑÉÕ”¤ì)ô()‰½½°¡½µ•™½É´èéÍÑ…ÉÑ¥Ñ½±‘•É%µÁ½ÉÐ¡‰½½°…±±½ÝA¥­•È¤ì(¥™‘•˜E}=M}9I=%(€€€€¼¼Ñ¡”½±‘…Ñ…‰…Í”…¸‰”É•µ½Ù•½¹±äÑ¡É½Õ Ñ¡”™½±‘•ÈÉ…¹Ð(€€€½¹ÍÐ‰½½°É•µ½Ù•=±‘…Ñ…‰…Í”€ôµ}¡¥ÍÑ½Éå…Ñ…‰…Í•A…Ñ €„ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰‘‘ˆ¹ÍÅ±¥Ñ”ˆ¤ì(€€€€¼¼Ñ¡”ÍÁ…É”‘…Ñ…‰…Í”¥¸ÕÍ”Í¥ÑÌ…µ½¹œÑ¡”½±½¹•Ì…¹µÕÍÐÍÕÉÙ¥Ù”Ñ¡•¥ÈÉ•µ½Ù…°(€€€½¹ÍÐE¥±•%¹™¼‘…Ñ…‰…Í”¡µ}¡¥ÍÑ½Éå…Ñ…‰…Í•A…Ñ ¤ì(€€€½¹ÍÐEMÑÉ¥¹œ­••Á…Ñ…‰…Í”€ô(€€€€€€€‘…Ñ…‰…Í”¹…‰Í½±ÕÑ•A…Ñ  ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¼ˆ¤€ôô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€ü‘…Ñ…‰…Í”¹™¥±•9…µ” ¤€èEMÑÉ¥¹œ ¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰™¥Ð¼ˆ¤¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…-••Á…Ñ…‰…Í”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡­••Á…Ñ…‰…Í”¤ì(€€€½¹ÍÐ©‰½½±•…¸ÍÑ…ÉÑ•€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±5•Ñ¡½ñ©‰½½±•…¸ø (€€€€€€€€‰½Á•¹¥Ñ½±‘•ÉA¥­•Èˆ°€ˆ¡%1©…Ù„½±…¹œ½MÑÉ¥¹œíi1©…Ù„½±…¹œ½MÑÉ¥¹œíh¥hˆ°¹‘É½¥‘½Õµ•¹ÑA¥­•É¥Ñ½±‘•ÉI•ÅÕ•ÍÑ½‘”°(€€€€€€€©…Ù…•ÍÑ¥¹…Ñ¥½¹¥È¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°ÍÑ…Ñ¥}…ÍÐñ©‰½½±•…¸ø¡É•µ½Ù•=±‘…Ñ…‰…Í”¤°(€€€€€€€©…Ù…-••Á…Ñ…‰…Í”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°ÍÑ…Ñ¥}…ÍÐñ©‰½½±•…¸ø¡…±±½ÝA¥­•È¤¤ì(€€€¥˜€¡±•…É¹‘É½¥‘)¹¥á•ÁÑ¥½¸ ‰ÕÍÑ½µEÑÑ¥Ù¥Ñä¹½Á•¹¥Ñ½±‘•ÉA¥­•Èˆ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€É•ÑÕÉ¸ÍÑ…ÉÑ•ì(•±Í”(€€€E}U9UM¡…±±½ÝA¥­•È¤(€€€É•ÑÕÉ¸™…±Í”ì(•¹‘¥˜)ô((¼¼¹•ÜÍÁ…É”¡¥ÍÑ½Éä‘…Ñ…‰…Í”µ•…¹Ì‘‘ˆ¹ÍÅ±¥Ñ”½˜„ÁÉ•Ù¥½ÕÌ¥¹ÍÑ…±°Í¥ÑÌ¥¸Ñ¡”Eh™½±‘•È(¼¼€¡¹‘É½¥€ÄÐ¬…™Ñ•È„É•¥¹ÍÑ…±°¤°Í¼¥ÑÌÝ½É­½ÕÑÌ…É”Ñ¡•É”Ñ½¼°¡¥‘‘•¸™É½´Ñ¡”…ÁÀ¸]¥Ñ „(¼¼Í…Ù•™½±‘•ÈÉ…¹ÐÑ¡•ä…É”¥µÁ½ÉÑ•É¥¡Ð…Ý…äìÝ¥Ñ¡½ÕÐ½¹”°Ñ¡”ÕÍ•È¥Ì…Í­•½¹”¸(¼¼™¥ÉÍÐ¥¹ÍÑ…±°°½È„‘…Ñ…‰…Í”É•µ½Ù•‰ä¡…¹°ÍÑ…ÉÑÌ½¸‘‘ˆ¹ÍÅ±¥Ñ”…¹¥Ì¹½Ð…Í­•¸(¼¼Ý½É­½ÕÑÌ¥¸Ñ¡”¡¥ÍÑ½Éä‘…Ñ…‰…Í”°É•…Ñ¡É½Õ Ñ¡”½¹¹•Ñ¥½¸½˜Ñ¡”Ý½É­½ÕÐµ½‘•°)¥¹Ð¡½µ•™½É´èé¡¥ÍÑ½Éå]½É­½ÕÑ½Õ¹Ð ¤ì(€€€EMÅ±…Ñ…‰…Í”‘ˆ€ôEMÅ±…Ñ…‰…Í”èé‘…Ñ…‰…Í”¡¥Ñ…Ñ…‰…Í•AÉ½•ÍÍ½Èèé	}=99Q%=9}95€¬EMÑÉ¥¹1¥Ñ•É…° ‰}µ…¥¸ˆ¤¤ì(€€€¥˜€ …‘ˆ¹¥Í=Á•¸ ¤¤ì(€€€€€€€É•ÑÕÉ¸€Àì(€€€ô(€€€EMÅ±EÕ•ÉäÅÕ•Éä¡‘ˆ¤ì(€€€¥˜€ …ÅÕ•Éä¹•á•Œ¡EMÑÉ¥¹1¥Ñ•É…° ‰M1P=U9P ¨¤I=4Ý½É­½ÕÑÌˆ¤¤ñð€…ÅÕ•Éä¹¹•áÐ ¤¤ì(€€€€€€€É•ÑÕÉ¸€Àì(€€€ô(€€€É•ÑÕÉ¸ÅÕ•Éä¹Ù…±Õ” À¤¹Ñ½%¹Ð ¤ì)ô()Ù½¥¡½µ•™½É´èé¡¥ÍÑ½ÉåA…•=Á•¹• ¤ì(€€€µ}¡¥ÍÑ½ÉåA…•=Á•¹•€ôÑÉÕ”ì(€€€µ…å‰•=™™•É!¥ÍÑ½ÉåI•½Ù•Éä ¤ì)ô((¼¼Ñ¡”½™™•ÈÝ…¥ÑÌ™½È‰½Ñ Ñ¡”•¹½˜Ñ¡”ÍÑ…ÉÐµÕÀÁÉ½•ÍÍ¥¹œ…¹Ñ¡”¡¥ÍÑ½ÉäÁ…”)Ù½¥¡½µ•™½É´èéµ…å‰•=™™•É!¥ÍÑ½ÉåI•½Ù•Éä ¤ì(€€€¥˜€ …µ}¡¥ÍÑ½ÉåI•½Ù•ÉåA•¹‘¥¹œñð€…µ}¡¥ÍÑ½ÉåA…•=Á•¹•¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ}¡¥ÍÑ½ÉåI•½Ù•ÉåA•¹‘¥¹œ€ô™…±Í”ì(€€€½™™•É!¥ÍÑ½ÉåI•½Ù•Éä ¤ì)ô()Ù½¥¡½µ•™½É´èé½™™•É!¥ÍÑ½ÉåI•½Ù•Éä ¤ì(¥™‘•˜E}=M}9I=%(€€€¥˜€¡µ}¡¥ÍÑ½Éå…Ñ…‰…Í•A…Ñ €ôô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰‘‘ˆ¹ÍÅ±¥Ñ”ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ}™¥Ñ%µÁ½ÉÑEÕ¥•Ð€ôÑÉÕ”ì(€€€¥˜€ …ÍÑ…ÉÑ¥Ñ½±‘•É%µÁ½ÉÐ¡™…±Í”¤¤ì(€€€€€€€µ}™¥Ñ%µÁ½ÉÑEÕ¥•Ð€ô™…±Í”ì(€€€€€€€•µ¥Ð¡¥ÍÑ½ÉåI•½Ù•Éå=™™•ÉI•ÅÕ•ÍÑ• ¤ì(€€€ô(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé¥µÁ½ÉÑ¥Ñ½±‘•È ¤ì(¥™‘•˜E}=M}9I=%(€€€ÍÑ…ÉÑ¥Ñ½±‘•É%µÁ½ÉÐ¡ÑÉÕ”¤ì(•±Í”(€€€€¼¼½Ñ¡•ÈÁ±…Ñ™½ÉµÌ…¸É•…Ñ¡•¥È½Ý¸™½±‘•ÈèÑ…­”•Ù•ÉäÝ½É­½ÕÐ™¥±”¥¸¥Ð……¥¸(€€€EMÑÉ¥¹1¥ÍÐ™¥±•Ìì(€€€E¥É%Ñ•É…Ñ½È¥Ð¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰™¥Ðˆ¤°EMÑÉ¥¹1¥ÍÐ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ˆ¨¹™¥Ðˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ˆ¨¹%Pˆ¤°(€€€€€€€€€€€€€€€€€€€E¥Èèé¥±•Ì¤ì(€€€Ý¡¥±”€¡¥Ð¹¡…Í9•áÐ ¤¤ì(€€€€€€€™¥±•Ì€ðð¥Ð¹¹•áÐ ¤ì(€€€ô(€€€¥µÁ½ÉÑ¥Ñ¥±•ÍQ½!¥ÍÑ½Éä¡™¥±•Ì¤ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé¥µÁ½ÉÑ¥Ñ¥±•ÍQ½!¥ÍÑ½Éä¡½¹ÍÐEMÑÉ¥¹1¥ÍÐ€™™¥±•Ì¤ì(€€€¥˜€ …™¥ÑAÉ½•ÍÍ½Èñð€…Ý½É­½ÕÑ5½‘•°¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€¥˜€¡™¥±•Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•Ñ¥Ñ%µÁ½ÉÑIÕ¹¹¥¹œ¡™…±Í”¤ì(€€€€€€€¥˜€¡µ}™¥Ñ%µÁ½ÉÑEÕ¥•Ð¤ì(€€€€€€€€€€€€¼¼…ÕÑ½µ…Ñ¥Œ¥µÁ½ÉÐ…ÐÍÑ…ÉÐèÑ¡”Í…Ù•É…¹Ð™½Õ¹¹½Ñ¡¥¹œ€¡™½±‘•È½¹”¤°Í¼…Í¬(€€€€€€€€€€€µ}™¥Ñ%µÁ½ÉÑEÕ¥•Ð€ô™…±Í”ì(€€€€€€€€€€€•µ¥Ð¡¥ÍÑ½ÉåI•½Ù•Éå=™™•ÉI•ÅÕ•ÍÑ• ¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰9¼Ý½É­½ÕÐ™¥±•Ì€ ¹™¥Ð¤™½Õ¹¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€Í•Ñ¥Ñ%µÁ½ÉÑIÕ¹¹¥¹œ¡ÑÉÕ”¤ì(€€€E5•Ñ…=‰©•Ðèé¥¹Ù½­•5•Ñ¡½¡™¥ÑAÉ½•ÍÍ½È°€‰¥µÁ½ÉÑ¥±•Ìˆ°EÐèéEÕ•Õ•‘½¹¹•Ñ¥½¸°E}I¡EMÑÉ¥¹1¥ÍÐ°™¥±•Ì¤¤ì)ô((¼¼=¸]¥¹‘½ÝÌ„±•…‘¥¹œ‘½Ð‘½•Ì¹½Ð¡¥‘”„™¥±”°½¹±äÑ¡”¡¥‘‘•¸…ÑÑÉ¥‰ÕÑ”‘½•ÌèÝ¥Ñ¡½ÕÐ¥ÐÑ¡”(¼¼±¥ÍÐ½˜ÁÉ½É…µÌÍ¡½ÝÌÑ¡”‘•±•Ñ¥½¸µ…É­•ÉÌ€ ¹‘•±•Ñ•‘|ñ¹…µ”ø¹éÝ¼µ…Ñ¡•Ì€¨¹éÝ¼¤)Ù½¥¡½µ•™½É´èé¡¥‘••±•Ñ¥½¹5…É­•È¡½¹ÍÐEMÑÉ¥¹œ€™µ…É­•ÉA…Ñ ¤ì(¥™‘•˜E}=M}]%8(€€€½¹ÍÐEMÑÉ¥¹œ¹…Ñ¥Ù•A…Ñ €ôE¥ÈèéÑ½9…Ñ¥Ù•M•Á…É…Ñ½ÉÌ¡µ…É­•ÉA…Ñ ¤ì(€€€½¹ÍÐÝ¡…É}Ð€©Á…Ñ €ôÉ•¥¹Ñ•ÉÁÉ•Ñ}…ÍÐñ½¹ÍÐÝ¡…É}Ð€¨ø¡¹…Ñ¥Ù•A…Ñ ¹ÕÑ˜ÄØ ¤¤ì(€€€½¹ÍÐ]=I…ÑÑÉ¥‰ÕÑ•Ì€ô•Ñ¥±•ÑÑÉ¥‰ÕÑ•Í\¡Á…Ñ ¤ì(€€€¥˜€¡…ÑÑÉ¥‰ÕÑ•Ì€„ô%9Y1%}%1}QQI%	UQL€˜˜€„¡…ÑÑÉ¥‰ÕÑ•Ì€˜%1}QQI%	UQ}!%8¤¤ì(€€€€€€€M•Ñ¥±•ÑÑÉ¥‰ÕÑ•Í\¡Á…Ñ °…ÑÑÉ¥‰ÕÑ•Ìð%1}QQI%	UQ}!%8¤ì(€€€ô(•±Í”(€€€E}U9UM¡µ…É­•ÉA…Ñ ¤(•¹‘¥˜)ô()‰½½°¡½µ•™½É´èé‘•±•Ñ•QÉ…¥¹¥¹AÉ½É…µ¥±”¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•UÉ°¤ì(€€€¥˜€¡™¥±•UÉ°¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€EUÉ°ÕÉ°¡™¥±•UÉ°¤ì(€€€¥˜€ …ÕÉ°¹¥ÍY…±¥ ¤ñð€ …ÕÉ°¹¥Í1½…±¥±” ¤€˜˜ÕÉ°¹Í¡•µ” ¤¹¥ÍµÁÑä ¤¤¤ì(€€€€€€€ÕÉ°€ôEUÉ°èé™É½µ1½…±¥±”¡™¥±•UÉ°¤ì(€€€ô((€€€½¹ÍÐEMÑÉ¥¹œ±½…±A…Ñ €ôEEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡ÕÉ°¤ì(€€€E¥±•%¹™¼™¥±•%¹™¼¡±½…±A…Ñ ¤ì(€€€¥˜€ …™¥±•%¹™¼¹•á¥ÍÑÌ ¤ñð€…™¥±•%¹™¼¹¥Í¥±” ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€½¹ÍÐEMÑÉ¥¹œÑÉ…¥¹¥¹I½½Ð€ôE¥È¡¡½µ•™½É´èé•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œˆ¤¤¹…¹½¹¥…±A…Ñ  ¤ì(€€€½¹ÍÐEMÑÉ¥¹œ…¹½¹¥…±¥±•A…Ñ €ô™¥±•%¹™¼¹…¹½¹¥…±¥±•A…Ñ  ¤ì(€€€¥˜€¡ÑÉ…¥¹¥¹I½½Ð¹¥ÍµÁÑä ¤ñð…¹½¹¥…±¥±•A…Ñ ¹¥ÍµÁÑä ¤ñð(€€€€€€€€……¹½¹¥…±¥±•A…Ñ ¹ÍÑ…ÉÑÍ]¥Ñ ¡ÑÉ…¥¹¥¹I½½Ð€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¼ˆ¤°EÐèé…Í•%¹Í•¹Í¥Ñ¥Ù”¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰‘•±•Ñ•QÉ…¥¹¥¹AÉ½É…µ¥±”èÉ•™ÕÍ¥¹œÑ¼‘•±•Ñ”½ÕÑÍ¥‘”ÑÉ…¥¹¥¹œ™½±‘•Èˆ€ðð±½…±A…Ñ ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€¥˜€ …E¥±”èéÉ•µ½Ù”¡…¹½¹¥…±¥±•A…Ñ ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€E¥±”µ…É­•É¥±”¡™¥±•%¹™¼¹…‰Í½±ÕÑ•A…Ñ  ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¼¹‘•±•Ñ•‘|ˆ¤€¬™¥±•%¹™¼¹™¥±•9…µ” ¤¤ì(€€€¥˜€¡µ…É­•É¥±”¹½Á•¸¡E%=•Ù¥”èé]É¥Ñ•=¹±ä¤¤ì(€€€€€€€µ…É­•É¥±”¹ÝÉ¥Ñ” ‰Q¡¥Ì™¥±”Ý…Ì¥¹Ñ•¹Ñ¥½¹…±±ä‘•±•Ñ•‰äÑ¡”ÕÍ•Èˆ¤ì(€€€€€€€µ…É­•É¥±”¹±½Í” ¤ì(€€€€€€€¡¥‘••±•Ñ¥½¹5…É­•È¡µ…É­•É¥±”¹™¥±•9…µ” ¤¤ì(€€€ô(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()Ù½¥¡½µ•™½É´èéÑÉ…¥¹ÁÉ½É…µ}½Á•¹}±¥­•¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹ÁÉ½É…µ}½Á•¹}±¥­•ˆ¤€ðð™¥±•9…µ”ì((€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•9…µ”¤¤ì((€€€¥˜€ …™¥±”¹™¥±•9…µ” ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€ì(€€€€€€€€€€€¥˜€¡ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€‘•±•Ñ”ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´ì(€€€€€€€€€€€€€€€ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´€ô€Àì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€‘•±•Ñ”ÑÉ…¥¹AÉ½É…´ì(€€€€€€€€€€€ô((€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´€ôÑÉ…¥¹ÁÉ½É…´èé±½…¡™¥±”¹™¥±•9…µ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È°™¥±”¹™¥±•9…µ” ¤¹É¥¡Ð Ì¤¹Ñ½UÁÁ•È ¤¤ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´´ù¥Í¥Ñ]½É­½ÕÐ¤ì(€€€€€€€€€€€€€€€½¹ÍÐ‰½½°µ…Ñ¡•Í•Ù¥”€ôÑÉ…¥¹AÉ½É…´´ù™¥Ñ]½É­½ÕÑ5…Ñ¡•Í•Ù¥” ¤ì(€€€€€€€€€€€€€€€€¼¼­¹½Ý¸¥¹½µÁ…Ñ¥‰±”ÍÁ½ÉÐ¥Ì½¹±ä•áÁ½Í•…™Ñ•È„ÍÕ•ÍÍ™Õ°‘•½‘”°Í¼­••À(€€€€€€€€€€€€€€€€¼¼Ñ¡…ÐÙ…±¥%PÑ½¼èÑ¡”•‘¥Ñ½È…¸É•…¥ÐÝ¥Ñ¡½ÕÐ½¹ÑÉ½±±¥¹œÑ¡”ÕÉÉ•¹Ð‘•Ù¥”¸(€€€€€€€€€€€€€€€¥˜€ …ÑÉ…¥¹AÉ½É…´´ù±½…‘•‘I½ÝÌ¹¥ÍµÁÑä ¤ñð€…µ…Ñ¡•Í•Ù¥”¤ì(€€€€€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œÍ…Ù•‘¥Ð€ôÝ½É­½ÕÑ¥µÁ½ÉÐèé­••Á¥Ñ%¹QÉ…¥¹¥¹½±‘•È (€€€€€€€€€€€€€€€€€€€€€€€™¥±”¹™¥±•9…µ” ¤°•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œ¼ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡Í…Ù•‘¥Ð¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡”Ý½É­½ÕÐÝ…Ì½Á•¹•‰ÕÐ½Õ±¹½Ð‰”Í…Ù•¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€•µ¥Ð™½±‘•É¥±•ÍI•ÍÑ½É• ¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€¥˜€ …µ…Ñ¡•Í•Ù¥”¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡¥ÌÝ½É­½ÕÐÍÁ½ÉÐ‘½•Ì¹½Ðµ…Ñ Ñ¡”½¹¹•Ñ•‘•Ù¥”¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô•±Í”¥˜€¡ÑÉ…¥¹AÉ½É…´´ù±½…‘•‘I½ÝÌ¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰Q¡”Ý½É­½ÕÐ™¥±”½Õ±¹½Ð‰”½Á•¹•¸ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô((€€€€€€€€€€€EMÑÉ¥¹œµ½Ù¥•9…µ”€ô™¥±”¹™¥±•9…µ” ¤¹±•™Ð¡™¥±”¹™¥±•9…µ” ¤¹±•¹Ñ  ¤€´€Ì¤€¬€‰µÀÐˆì(€€€€€€€€€€€¥˜€¡E¥±”èé•á¥ÍÑÌ¡µ½Ù¥•9…µ”¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððµ½Ù¥•9…µ”€ððEMÑÉ¥¹1¥Ñ•É…° ‰•á¥ÍÐ„ˆ¤ì(€€€€€€€€€€€€€€€µ½Ù¥•¥±•9…µ”€ôEUÉ°èé™É½µ1½…±¥±”¡µ½Ù¥•9…µ”¤ì(€€€€€€€€€€€€€€€•µ¥ÐÙ¥‘•½A…Ñ¡¡…¹•¡µ½Ù¥•¥±•9…µ”¤ì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½%½¹Y¥Í¥‰±”¡ÑÉÕ”¤ì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½I…Ñ” Ä¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹¥¹AÉ½É…´ ¤´ùÍ•ÑY¥‘•½Ù…¥±…‰±”¡ÑÉÕ”¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ððµ½Ù¥•9…µ”€ððEMÑÉ¥¹1¥Ñ•É…° ‰‘½•Í¸Ð•á¥ÍÐ„ˆ¤ì(€€€€€€€€€€€€€€€µ½Ù¥•¥±•9…µ”€ô€ˆˆì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½%½¹Y¥Í¥‰±”¡™…±Í”¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹¥¹AÉ½É…´ ¤´ùÍ•ÑY¥‘•½Ù…¥±…‰±”¡™…±Í”¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€ÍÑÉ…Ù…]½É­½ÕÑ9…µ”€ôE¥±•%¹™¼¡™¥±”¹™¥±•9…µ” ¤¤¹½µÁ±•Ñ•	…Í•9…µ” ¤ì(€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”€ôEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤ì(€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑ9…µ•¡…¹•¡Ý½É­½ÕÑ9…µ” ¤¤ì(€€€€€€€€€€€•µ¥Ð¥¹ÍÑÉÕÑ½É9…µ•¡…¹•¡¥¹ÍÑÉÕÑ½É9…µ” ¤¤ì((€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€µ}¥¹™¼€ôÝ½É­½ÕÑ9…µ” ¤ì(€€€€€€€€€€€€€€€µ}¥¹™½½Õ¹‘•Ù¥”¹±•…È ¤ì(€€€€€€€€€€€€€€€•µ¥Ð¥¹™½¡…¹•¡µ}¥¹™¼¤ì(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€ÑÉ…¥¹AÉ½É…µM¥¹…±Ì ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÑÉ…¥¹ÁÉ½É…µ}…ÕÑ½ÍÑ…ÉÑ}É•ÅÕ•ÍÑ• ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹ÁÉ½É…µ}…ÕÑ½ÍÑ…ÉÑ}É•ÅÕ•ÍÑ•ˆ¤ì(€€€€¼¼¼¹½Ð…ÕÑ½ÍÑ…ÉÐ„É•©•Ñ•%P½È½¹”™½È„‘¥™™•É•¹ÐÍÁ½ÉÐ¸(€€€€¼¼AÉ•Í•ÉÙ”Ñ¡”•á¥ÍÑ¥¹œ‰•¡…Ù¥½È™½È…±°½Ñ¡•ÈÝ½É­½ÕÐ™½Éµ…ÑÌ¸(€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ù¥Í¥Ñ]½É­½ÕÐ€˜˜(€€€€€€€€¡ÑÉ…¥¹AÉ½É…´´ù±½…‘•‘I½ÝÌ¹¥ÍµÁÑä ¤ñð€…ÑÉ…¥¹AÉ½É…´´ù™¥Ñ]½É­½ÕÑ5…Ñ¡•Í•Ù¥” ¤¤¤(€€€€€€€É•ÑÕÉ¸ì((€€€‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ø€ô¹Õ±±ÁÑÈì(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€€€€€‘•Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ì(€€€ô((€€€¥˜€¡‘•Ø€˜˜€…‘•Ø´ù¥ÍA…ÕÍ• ¤¤ì(€€€€€€€€¼¼A…ÕÍ”…¹É•ÍÕµ”EhÑ¼ÍÑ…ÉÐÑ¡”ÁÉ½É…´°Ý¥Ñ¡½ÕÐÍ•¹‘¥¹œMQ=@½MQIP(€€€€€€€€¼¼½µµ…¹‘ÌÑ¼Ñ¡”Á¡åÍ¥…°‘•Ù¥”€¡½µå½Ì•±±¥ÁÑ¥…±Ì±½Í”½¹Í½±”Ñ•±•µ•ÑÉä¤¸(€€€€€€€E5•Ñ…=‰©•Ðèé¥¹Ù½­•5•Ñ¡½¡Ñ¡¥Ì°mÑ¡¥Ít ¤ìMÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ìô°EÐèéEÕ•Õ•‘½¹¹•Ñ¥½¸¤ì(€€€€€€€EQ¡É•…èéµÍ±••À ÈÀÀ¤ì(€€€€€€€E5•Ñ…=‰©•Ðèé¥¹Ù½­•5•Ñ¡½¡Ñ¡¥Ì°mÑ¡¥Ít ¤ìMÑ…ÉÑ}¥¹¹•È¡™…±Í”¤ìô°EÐèéEÕ•Õ•‘½¹¹•Ñ¥½¸¤ì(€€€ô•±Í”ì(€€€€€€€€¼¼•Ù¥”¥ÌÁ…ÕÍ•½ÍÑ½ÁÁ•°…±°MÑ…ÉÐ ¤½¹”(€€€€€€€E5•Ñ…=‰©•Ðèé¥¹Ù½­•5•Ñ¡½¡Ñ¡¥Ì°€‰MÑ…ÉÐˆ°EÐèéEÕ•Õ•‘½¹¹•Ñ¥½¸¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé¡•­±¥Á‰½…É‘½É]½É­½ÕÐ ¤ì(€€€E±¥Á‰½…É€©±¥Á‰½…É€ôEÁÁ±¥…Ñ¥½¸èé±¥Á‰½…É ¤ì(€€€½¹ÍÐEMÑÉ¥¹œ±¥Á‰½…É‘Q•áÐ€ô±¥Á‰½…É€ü±¥Á‰½…É´ùÑ•áÐ ¤¹ÑÉ¥µµ• ¤€èEMÑÉ¥¹œ ¤ì(€€€½¹ÍÐE	åÑ•ÉÉ…äÕÉÉ•¹Ñ!…Í €ôEÉåÁÑ½É…Á¡¥!…Í èé¡…Í ¡±¥Á‰½…É‘Q•áÐ¹Ñ½UÑ˜à ¤°EÉåÁÑ½É…Á¡¥!…Í èéM¡„Ä¤ì((€€€¥˜€¡ÕÉÉ•¹Ñ!…Í €ôôµ}±…ÍÑ±¥Á‰½…É‘]½É­½ÕÑ!…Í ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€µ}±…ÍÑ±¥Á‰½…É‘]½É­½ÕÑ!…Í €ôÕÉÉ•¹Ñ!…Í ì(€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ¥±”¹±•…È ¤ì(€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”¹±•…È ¤ì(€€€•µ¥Ð±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì((€€€¥˜€¡±¥Á‰½…É‘Q•áÐ¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€½¹ÍÐEMÑÉ¥¹œÉ½½Ñ9…µ”€ô™¥ÉÍÑaµ±±•µ•¹Ñ9…µ”¡±¥Á‰½…É‘Q•áÐ¤ì(€€€¥˜€¡É½½Ñ9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€EMÑÉ¥¹œ‘¥ÍÁ±…å9…µ”ì(€€€EMÑÉ¥¹œ™¥±•A…Ñ ì(€€€E1¥ÍÐñÑÉ…¥¹É½ÜøÉ½ÝÌì(€€€½¹ÍÐ‰½½°±½½­Í1¥­•iÝ¼€ôÉ½½Ñ9…µ”¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý½É­½ÕÑ}™¥±”ˆ¤°EÐèé…Í•%¹Í•¹Í¥Ñ¥Ù”¤€ôô€Àñð(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€É½½Ñ9…µ”¹½µÁ…É”¡EMÑÉ¥¹1¥Ñ•É…° ‰]½É­½ÕÐˆ¤°EÐèé…Í•%¹Í•¹Í¥Ñ¥Ù”¤€ôô€Àì((€€€¥˜€¡±½½­Í1¥­•iÝ¼¤ì(€€€€€€€EMÑÉ¥¹œ‘•ÍÉ¥ÁÑ¥½¸ì(€€€€€€€EMÑÉ¥¹œÑ…Ìì(€€€€€€€É½ÝÌ€ôéÝ¥™ÑÝ½É­½ÕÐèé±½…¡±¥Á‰½…É‘Q•áÐ¹Ñ½UÑ˜à ¤°€™‘•ÍÉ¥ÁÑ¥½¸°€™Ñ…Ì¤ì(€€€€€€€¥˜€¡É½ÝÌ¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô(€€€€€€€™¥±•A…Ñ €ôÕ¹¥ÅÕ•±¥Á‰½…É‘]½É­½ÕÑA…Ñ ¡EMÑÉ¥¹1¥Ñ•É…° ‰éÝ¼ˆ¤°€™‘¥ÍÁ±…å9…µ”¤ì(€€€€€€€¥˜€ …ÝÉ¥Ñ•±¥Á‰½…É‘]½É­½ÕÑ¥±”¡™¥±•A…Ñ °±¥Á‰½…É‘Q•áÐ¤¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô(€€€ô•±Í”ì(€€€€€€€™¥±•A…Ñ €ôÕ¹¥ÅÕ•±¥Á‰½…É‘]½É­½ÕÑA…Ñ ¡EMÑÉ¥¹1¥Ñ•É…° ‰áµ°ˆ¤°€™‘¥ÍÁ±…å9…µ”¤ì(€€€€€€€¥˜€ …ÝÉ¥Ñ•±¥Á‰½…É‘]½É­½ÕÑ¥±”¡™¥±•A…Ñ °±¥Á‰½…É‘Q•áÐ¤¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô((€€€€€€€	1UQ==Q!}QeA‘ÑåÁ”€ô	1UQ==Q!}QeAèé	%-ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€‘ÑåÁ”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤ì(€€€€€€€ô(€€€€€€€É½ÝÌ€ôÑÉ…¥¹ÁÉ½É…´èé±½…‘a50¡™¥±•A…Ñ °‘ÑåÁ”¤ì(€€€€€€€¥˜€¡É½ÝÌ¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡™¥±•A…Ñ ¤ì(€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€ô(€€€ô((€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ¥±”€ô™¥±•A…Ñ ì(€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”€ô‘¥ÍÁ±…å9…µ”ì(€€€•µ¥Ð±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì)ô()Ù½¥¡½µ•™½É´èé±¥Á‰½…É‘}…•ÁÑ}Ý½É­½ÕÑ}ÁÉ½µÁÐ ¤ì(€€€µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”€ôµ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ¥±”ì(€€€±¥Á‰½…É‘}‘¥Íµ¥ÍÍ}Ý½É­½ÕÑ}ÁÉ½µÁÐ ¤ì)ô()Ù½¥¡½µ•™½É´èé±¥Á‰½…É‘}‘¥Íµ¥ÍÍ}Ý½É­½ÕÑ}ÁÉ½µÁÐ ¤ì(€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ¥±”¹±•…È ¤ì(€€€µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”¹±•…È ¤ì(€€€•µ¥Ð±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé±¥Á‰½…É‘}‘•±•Ñ•}™¥¹¥Í¡•‘}Ý½É­½ÕÐ ¤ì(€€€¥˜€ …µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€E¥±”èéÉ•µ½Ù”¡µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”¤ì(€€€€€€€µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”¹±•…È ¤ì(€€€ô(€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑ•±•Ñ•AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé±¥Á‰½…É‘}­••Á}™¥¹¥Í¡•‘}Ý½É­½ÕÐ ¤ì(€€€µ}…Ñ¥Ù•±¥Á‰½…É‘]½É­½ÕÑ¥±”¹±•…È ¤ì(€€€Í•Ñ±¥Á‰½…É‘]½É­½ÕÑ•±•Ñ•AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé¡…¹‘±•=ÕÑ¡…±±‰…­UÉ°¡½¹ÍÐEMÑÉ¥¹œ€™…±±‰…­UÉ°¤ì(€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èé¡…¹‘±•=ÕÑ¡…±±‰…­UÉ°É••¥Ù•ˆ€ððÍ…¹¥Ñ¥é•‘=ÕÑ¡…±±‰…­UÉ°¡…±±‰…­UÉ°¤ì(€€€½¹ÍÐEUÉ°ÕÉ°¡…±±‰…­UÉ°¤ì(€€€¥˜€ …ÕÉ°¹¥ÍY…±¥ ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹½É¥¹œ¥¹Ù…±¥=ÕÑ …±±‰…¬UI0ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èé¡…¹‘±•=ÕÑ¡…±±‰…­UÉ°É½ÕÑ¥¹œÑ¼A•±½Ñ½¸ˆì(€€€€€€€Á•±½Ñ½¹!…¹‘±•È´ù¡…¹‘±•=ÕÑ¡…±±‰…­UÉ°¡ÕÉ°¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé¡…¹‘±•=ÕÑ¡…±±‰…­É½µEµ°¡½¹ÍÐEMÑÉ¥¹œ€™…±±‰…­UÉ°¤ì(€€€¡…¹‘±•=ÕÑ¡…±±‰…­UÉ°¡…±±‰…­UÉ°¤ì)ô()Ù½¥¡½µ•™½É´èéÑÉ…¥¹ÁÉ½É…µ}ÁÉ•Ù¥•Ü¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹ÁÉ½É…µ}ÁÉ•Ù¥•Üˆ¤€ðð™¥±•9…µ”ì((€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•9…µ”¤¤ì(€€€EMÑÉ¥¹œ™¥±•9…µ•1½…°€ô•Ñ¥±•9…µ•É½µ½¹Ñ•¹ÑUÉ¤¡™¥±”¹™¥±•9…µ” ¤¤ì(€€€Å•‰Õœ ¤€ðð™¥±•9…µ•1½…°ì(€€€¥˜€ …™¥±•9…µ•1½…°¹¥ÍµÁÑä ¤¤ì(€€€€€€€ì(€€€€€€€€€€€¥˜€¡ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´¤ì(€€€€€€€€€€€€€€€‘•±•Ñ”ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´ì(€€€€€€€€€€€€€€€ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´€ô€Àì(€€€€€€€€€€€ô(€€€€€€€€€€€ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´€ôÑÉ…¥¹ÁÉ½É…´èé±½…¡™¥±”¹™¥±•9…µ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È°™¥±•9…µ•1½…°¹É¥¡Ð Ì¤¹Ñ½UÁÁ•È ¤¤ì(€€€€€€€€€€€•µ¥ÐÁÉ•Ù¥•Ý]½É­½ÕÑA½¥¹ÑÍ¡…¹•¡ÁÉ•Ù¥•Ý}Ý½É­½ÕÑ}Á½¥¹ÑÌ ¤¤ì(€€€€€€€€€€€•µ¥ÐÁÉ•Ù¥•Ý]½É­½ÕÑ•ÍÉ¥ÁÑ¥½¹¡…¹•¡ÁÉ•Ù¥•Ý]½É­½ÕÑ•ÍÉ¥ÁÑ¥½¸ ¤¤ì(€€€€€€€€€€€•µ¥ÐÁÉ•Ù¥•Ý]½É­½ÕÑQ…Í¡…¹•¡ÁÉ•Ù¥•Ý]½É­½ÕÑQ…Ì ¤¤ì(€€€€€€€ô(€€€ô)ô(()Ù½¥¡½µ•™½É´èéÑÉ…¥¹ÁÉ½É…µ}éÝ½}±½…‘•¡½¹ÍÐEMÑÉ¥¹œ€™Ì¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹ÁÉ½É…µ}éÝ½}±½…‘•ˆ¤€ððÌì(€€€ÑÉ…¥¹AÉ½É…´€ô¹•ÜÑÉ…¥¹ÁÉ½É…´¡éÝ¥™ÑÝ½É­½ÕÐèé±½…‘)M=8¡Ì¤°‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€E)Í½¹½Õµ•¹Ð‘½Œ€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡Ì¹Ñ½UÑ˜à ¤¤ì(€€€€€€€¥˜€¡‘½Œ¹¥Í=‰©•Ð ¤¤ì(€€€€€€€€€€€E)Í½¹=‰©•Ð½‰¨€ô‘½Œ¹½‰©•Ð ¤ì(€€€€€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰¹…µ”ˆ¤¤¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€ô½‰©mEMÑÉ¥¹1¥Ñ•É…° ‰¹…µ”ˆ¥t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”€ôEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤ì(€€€€€€€€€€€€€€€•µ¥ÐÝ½É­½ÕÑ9…µ•¡…¹•¡Ý½É­½ÕÑ9…µ” ¤¤ì(€€€€€€€€€€€€€€€•µ¥Ð¥¹ÍÑÉÕÑ½É9…µ•¡…¹•¡¥¹ÍÑÉÕÑ½É9…µ” ¤¤ì((€€€€€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑ½Á}‰…É}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ñ½Á}‰…É}•¹…‰±•¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€µ}¥¹™¼€ôÝ½É­½ÕÑ9…µ” ¤ì(€€€€€€€€€€€€€€€µ}¥¹™½½Õ¹‘•Ù¥”¹±•…È ¤ì(€€€€€€€€€€€€€€€•µ¥Ð¥¹™½¡…¹•¡µ}¥¹™¼¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô(€€€ÑÉ…¥¹AÉ½É…µM¥¹…±Ì ¤ì)ô()Ù½¥¡½µ•™½É´èéÁá}Í…Ù•}±¥­• ¤ì((€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€ÁàèéÍ…Ù”¡Á…Ñ €¬E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¹É•Á±…”¡EMÑÉ¥¹1¥Ñ•É…° ˆèˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ¹Áàˆ¤°(€€€€€€€€€€€€€€€€€M•ÍÍ¥½¸°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÍ…Ù•M•ÍÍ¥½¹ÍQÉ…¥¹¥¹AÉ½É…´ ¤ì(€€€¥˜€¡M•ÍÍ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì(€€€‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ì(€€€¥˜€ …‘•Ø¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼•Ñ•Éµ¥¹”ÍÕ‰‘¥É•Ñ½Éä‰…Í•½¸‘•Ù¥”ÑåÁ”(€€€EMÑÉ¥¹œÍÕ‰‘¥Èì(€€€¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€ÍÕ‰‘¥È€ô€‰É¥‘”¼ˆì(€€€ô•±Í”¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€ÍÕ‰‘¥È€ô€‰ÉÕ¸¼ˆì(€€€ô•±Í”¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€ÍÕ‰‘¥È€ô€‰É½Ü¼ˆì(€€€ô•±Í”ì(€€€€€€€ÍÕ‰‘¥È€ô€‰Ý½É­½ÕÐ¼ˆì(€€€ô((€€€€¼¼É•…Ñ”Ñ¡”ÍÕ‰‘¥É•Ñ½Éä¥˜¥Ð‘½•Í¸Ð•á¥ÍÐ(€€€E¥È‘¥È¡Á…Ñ €¬ÍÕ‰‘¥È¤ì(€€€¥˜€ …‘¥È¹•á¥ÍÑÌ ¤¤ì(€€€€€€€‘¥È¹µ­Á…Ñ  ˆ¸ˆ¤ì(€€€ô((€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôÁ…Ñ €¬ÍÕ‰‘¥È€¬€(€€€€€€€€€€€€€€€€€€€€€E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¹É•Á±…”¡EMÑÉ¥¹1¥Ñ•É…° ˆèˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰}Í•ÍÍ¥½¸¹áµ°ˆ¤ì((€€€€¼¼½¹Ù•ÉÐM•ÍÍ¥½¸‘…Ñ„Ñ¼ÑÉ…¥¹É½Ü™½Éµ…Ð(€€€E1¥ÍÐñÑÉ…¥¹É½ÜøÉ½ÝÌì(€€€™½È€¡¥¹Ð¤€ô€Àì¤€ðM•ÍÍ¥½¸¹Í¥é” ¤ì¤¬¬¤ì(€€€€€€€½¹ÍÐM•ÍÍ¥½¹1¥¹”€™Í•ÍÍ¥½¹1¥¹”€ôM•ÍÍ¥½¹m¥tì(€€€€€€€ÑÉ…¥¹É½ÜÉ½Üì(€€€€€€€€(€€€€€€€€¼¼M•Ð‘ÕÉ…Ñ¥½¸Ñ¼€ÄÍ•½¹Í¥¹”Ý”½±±•Ð‘…Ñ„•Ù•ÉäÍ•½¹(€€€€€€€É½Ü¹‘ÕÉ…Ñ¥½¸€ôEQ¥µ” À°€À°€Ä¤ì(€€€€€€€€(€€€€€€€€¼¼M•ÐÑ…É•ÐÙ…±Õ•Ì‰…Í•½¸‘•Ù¥”ÑåÁ”(€€€€€€€¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€¥˜€¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}Ý…ÑÐ€ø€À¤ì(€€€€€€€€€€€€€€€É½Ü¹Á½Ý•È€ôÍÑ…Ñ¥}…ÍÐñ¥¹ÐÌÉ}Ðø¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}Ý…ÑÐ¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}…‘•¹”€ø€À¤ì(€€€€€€€€€€€€€€€É½Ü¹…‘•¹”€ôÍÑ…Ñ¥}…ÍÐñ¥¹ÐÄÙ}Ðø¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}…‘•¹”¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}É•Í¥ÍÑ…¹”€øô€À¤ì(€€€€€€€€€€€€€€€É½Ü¹É•Í¥ÍÑ…¹”€ôÍ•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}É•Í¥ÍÑ…¹”ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”¥˜€¡‘•Ø´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€¥˜€¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}ÍÁ••€ø€À¤ì(€€€€€€€€€€€€€€€É½Ü¹ÍÁ••€ôÍ•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}ÍÁ••ì(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡Í•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}¥¹±¥¹…Ñ¥½¸€øô€´ÔÀ¤ì(€€€€€€€€€€€€€€€É½Ü¹¥¹±¥¹…Ñ¥½¸€ôÍ•ÍÍ¥½¹1¥¹”¹Ñ…É•Ñ}¥¹±¥¹…Ñ¥½¸ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€€€€€€(€€€€€€€É½ÝÌ¹…ÁÁ•¹¡É½Ü¤ì(€€€ô((€€€€¼¼M…Ù”Ñ¡”a50™¥±”(€€€¥˜€¡ÑÉ…¥¹ÁÉ½É…´èéÍ…Ù•a50¡™¥±•¹…µ”°É½ÝÌ°‘•Ø€ü‘•Ø´ù‘•Ù¥•QåÁ” ¤€èU9-9=]8¤¤ì(€€€€€€€±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•€ô™¥±•¹…µ”ì(€€€€€€€Å•‰Õœ ¤€ðð€‰M•ÍÍ¥½¸Í…Ù•…ÌÑÉ…¥¹¥¹œÁÉ½É…´èˆ€ðð™¥±•¹…µ”ì(€€€ô)ô((¥™‘•˜E}=M}9I=%)ÍÑ…Ñ¥ŒÙ½¥¡•…±Ñ¡½¹¹•Ñ]É¥Ñ•]½É­½ÕÐ¡½¹ÍÐE1¥ÍÐñM•ÍÍ¥½¹1¥¹”ø€™Í•ÍÍ¥½¸°‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ø°½¹ÍÐEMÑÉ¥¹œ€™Ý½É­½ÕÑ9…µ”¤ì(€€€¥˜€ …‘•ØñðÍ•ÍÍ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E)Í½¹ÉÉ…äÍ…µÁ±•Ìì(€€€™½È€¡½¹ÍÐM•ÍÍ¥½¹1¥¹”€™±¥¹”€èÍ•ÍÍ¥½¸¤ì(€€€€€€€¥˜€ …±¥¹”¹Ñ¥µ”¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€½¹Ñ¥¹Õ”ì(€€€€€€€ô((€€€€€€€E)Í½¹=‰©•ÐÍ…µÁ±”ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ¥µ”ˆ¤°ÍÑ…Ñ¥}…ÍÐñ‘½Õ‰±”ø¡±¥¹”¹Ñ¥µ”¹Ñ½5M•ÍM¥¹•Á½  ¤¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰ÍÁ••ˆ¤°±¥¹”¹ÍÁ••¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¥¹±¥¹…Ñ¥½¸ˆ¤°±¥¹”¹¥¹±¥¹…Ñ¥½¸¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰‘¥ÍÑ…¹”ˆ¤°±¥¹”¹‘¥ÍÑ…¹”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Ý…ÑÐˆ¤°ÍÑ…Ñ¥}…ÍÐñ¥¹Ðø¡±¥¹”¹Ý…ÑÐ¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰É•Í¥ÍÑ…¹”ˆ¤°±¥¹”¹É•Í¥ÍÑ…¹”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ˆ¤°±¥¹”¹Á•±½Ñ½¹}É•Í¥ÍÑ…¹”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¡•…ÉÐˆ¤°ÍÑ…Ñ¥}…ÍÐñ¥¹Ðø¡±¥¹”¹¡•…ÉÐ¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Á…”ˆ¤°±¥¹”¹Á…”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…‘•¹”ˆ¤°ÍÑ…Ñ¥}…ÍÐñ¥¹Ðø¡±¥¹”¹…‘•¹”¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…±½É¥•Ìˆ¤°±¥¹”¹…±½É¥•Ì¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰•±•Ù…Ñ¥½¹…¥¸ˆ¤°±¥¹”¹•±•Ù…Ñ¥½¹…¥¸¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸ˆ¤°±¥¹”¹¹•…Ñ¥Ù•±•Ù…Ñ¥½¹…¥¸¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰•±…ÁÍ•‘Q¥µ”ˆ¤°ÍÑ…Ñ¥}…ÍÐñ¥¹Ðø¡±¥¹”¹•±…ÁÍ•‘Q¥µ”¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ½Ñ…±MÑÉ½­•Ìˆ¤°ÍÑ…Ñ¥}…ÍÐñ¥¹Ðø¡±¥¹”¹Ñ½Ñ…±MÑÉ½­•Ì¤¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÙMÑÉ½­•ÍI…Ñ”ˆ¤°±¥¹”¹…ÙMÑÉ½­•ÍI…Ñ”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰µ…áMÑÉ½­•ÍI…Ñ”ˆ¤°±¥¹”¹µ…áMÑÉ½­•ÍI…Ñ”¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÙMÑÉ½­•Í1•¹Ñ ˆ¤°±¥¹”¹…ÙMÑÉ½­•Í1•¹Ñ ¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¥¹ÍÑ…¹Ñ…¹•½ÕÍMÑÉ¥‘•1•¹Ñ¡4ˆ¤°±¥¹”¹¥¹ÍÑ…¹Ñ…¹•½ÕÍMÑÉ¥‘•1•¹Ñ¡4¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰É½Õ¹‘½¹Ñ…Ñ5Lˆ¤°±¥¹”¹É½Õ¹‘½¹Ñ…Ñ5L¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¹54ˆ¤°±¥¹”¹Ù•ÉÑ¥…±=Í¥±±…Ñ¥½¹54¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰ÍÑ•Á½Õ¹Ðˆ¤°±¥¹”¹ÍÑ•Á½Õ¹Ð¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰½É•Q•µÀˆ¤°±¥¹”¹½É•Q•µÀ¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰‰½‘åQ•µÀˆ¤°±¥¹”¹‰½‘åQ•µÀ¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¡•…ÑMÑÉ…¥¹%¹‘•àˆ¤°±¥¹”¹¡•…ÑMÑÉ…¥¹%¹‘•à¤ì(€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÉØˆ¤°±¥¹”¹¡ÉØ¤ì((€€€€€€€¥˜€¡±¥¹”¹½½É‘¥¹…Ñ”¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰±…Ñ¥ÑÕ‘”ˆ¤°±¥¹”¹½½É‘¥¹…Ñ”¹±…Ñ¥ÑÕ‘” ¤¤ì(€€€€€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰±½¹¥ÑÕ‘”ˆ¤°±¥¹”¹½½É‘¥¹…Ñ”¹±½¹¥ÑÕ‘” ¤¤ì(€€€€€€€€€€€Í…µÁ±”¹¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…±Ñ¥ÑÕ‘”ˆ¤°±¥¹”¹½½É‘¥¹…Ñ”¹…±Ñ¥ÑÕ‘” ¤¤ì(€€€€€€€ô((€€€€€€€Í…µÁ±•Ì¹…ÁÁ•¹¡Í…µÁ±”¤ì(€€€ô((€€€¥˜€¡Í…µÁ±•Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E¹‘É½¥‘)¹¥=‰©•Ð…Ñ¥Ù¥Ñä€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ (€€€€€€€€‰½Éœ½ÅÑÁÉ½©•Ð½ÅÐÔ½…¹‘É½¥½EÑ9…Ñ¥Ù”ˆ°€‰…Ñ¥Ù¥Ñäˆ°€ˆ ¥1…¹‘É½¥½…ÁÀ½Ñ¥Ù¥Ñäìˆ¤ì(€€€¥˜€ ……Ñ¥Ù¥Ñä¹¥ÍY…±¥ ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰!•…±Ñ ½¹¹•ÐÕÁ±½…Í­¥ÁÁ•è¹‘É½¥…Ñ¥Ù¥Ñä¥Ì¹½Ð…Ù…¥±…‰±”ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€½¹ÍÐEMÑÉ¥¹œÑ¥Ñ±”€ôÝ½É­½ÕÑ9…µ”¹¥ÍµÁÑä ¤€üEMÑÉ¥¹1¥Ñ•É…° ‰EhÝ½É­½ÕÐˆ¤€èÝ½É­½ÕÑ9…µ”ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©Q¥Ñ±”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡Ñ¥Ñ±”¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©•Ù¥•9…µ”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡‘•Ø´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹¹…µ” ¤¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©M…µÁ±•Í)Í½¸€ô(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡EMÑÉ¥¹œèé™É½µUÑ˜à¡E)Í½¹½Õµ•¹Ð¡Í…µÁ±•Ì¤¹Ñ½)Í½¸¡E)Í½¹½Õµ•¹Ðèé½µÁ…Ð¤¤¤ì((€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø (€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½!•…±Ñ¡½¹¹•Ñ!•±Á•Èˆ°€‰ÝÉ¥Ñ•]½É­½ÕÑ)Í½¸ˆ°(€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1©…Ù„½±…¹œ½MÑÉ¥¹œí%1©…Ù„½±…¹œ½MÑÉ¥¹œí1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€…Ñ¥Ù¥Ñä¹½‰©•Ðñ©½‰©•Ðø ¤°©Q¥Ñ±”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°ÍÑ…Ñ¥}…ÍÐñ©¥¹Ðø¡‘•Ø´ù‘•Ù¥•QåÁ” ¤¤°(€€€€€€€©•Ù¥•9…µ”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°©M…µÁ±•Í)Í½¸¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì)ô(•¹‘¥˜()Ù½¥¡½µ•™½É´èé™¥Ñ}Í…Ù•}±¥­• ¤ì((€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì(€€€‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ø€ô‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ì(€€€¥˜€¡‘•Ø¤ì(€€€€€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôÁ…Ñ €¬€‰™¥Ð¼ˆ€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¹É•Á±…”¡EMÑÉ¥¹1¥Ñ•É…° ˆèˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ¹™¥Ðˆ¤ì((€€€€€€€EMÑÉ¥¹œÝ½É­½ÕÑ9…µ”€ô€ˆˆì(€€€€€€€¥˜€ …ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”¹¥ÍµÁÑä ¤€˜˜€…ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”¹¥ÍµÁÑä ¤¤(€€€€€€€€€€€Ý½É­½ÕÑ9…µ”€ôÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€¬€ˆ€´€ˆ€¬ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”ì((€€€€€€€€¼¼•Ñ•Éµ¥¹”Ý½É­½ÕÐÍ½ÕÉ”…¹µ•Ñ…‘…Ñ„(€€€€€€€EMÑÉ¥¹œÝ½É­½ÕÑM½ÕÉ”€ô€‰Ehˆì(€€€€€€€EMÑÉ¥¹œÁ•±½Ñ½¹]½É­½ÕÑ%€ô€ˆˆì(€€€€€€€EMÑÉ¥¹œÁ•±½Ñ½¹UÉ°€ô€ˆˆì(€€€€€€€EMÑÉ¥¹œÑÉ…¥¹¥¹AÉ½É…µ¥±”€ô€ˆˆì(€€€€€€€€(€€€€€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È€˜˜€…Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ý½É­½ÕÑM½ÕÉ”€ô€‰A1=Q=8ˆì(€€€€€€€€€€€Á•±½Ñ½¹]½É­½ÕÑ%€ôÁ•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥ì(€€€€€€€€€€€Á•±½Ñ½¹UÉ°€ôÁ•±½Ñ½¹!…¹‘±•È´ù•ÑA•±½Ñ½¹]½É­½ÕÑUÉ° ¤ì(€€€€€€€€€€€¥˜€ …±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹¥¹AÉ½É…µ¥±”€ô±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€€¼¼½È¹½¸µA•±½Ñ½¸Ý½É­½ÕÑÌ°ÕÍ”Ñ¡”Í•ÍÍ¥½¸a50™¥±”¥˜…Ù…¥±…‰±”(€€€€€€€€€€€¥˜€ …±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹¥¹AÉ½É…µ¥±”€ô±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€€€€€€(€€€€€€€Å™¥ÐèéÍ…Ù”¡™¥±•¹…µ”°M•ÍÍ¥½¸°‘•Ø´ù‘•Ù¥•QåÁ” ¤°(€€€€€€€€€€€€€€€€€€Å½‰©•Ñ}…ÍÐñ´Í¥‰¥­”€¨ø¡‘•Ø¤€üE%Q}AI=MM}%MQ99=%M€è(€€€€€€€€€€€€€€€€€€€¡Å½‰©•Ñ}…ÍÐñ™¥ÑÍ¡½ÝÉ½Ý•È€¨ø¡‘•Ø¤€üE%Q}AI=MM}MMM%=9}%MQ9€èE%Q}AI=MM}9=9¤°(€€€€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹]½É­½ÕÑQåÁ”°Ý½É­½ÕÑ9…µ”°‘•Ø´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹¹…µ” ¤°(€€€€€€€€€€€€€€€€€€Ý½É­½ÕÑM½ÕÉ”°Á•±½Ñ½¹]½É­½ÕÑ%°Á•±½Ñ½¹UÉ°°ÑÉ…¥¹¥¹AÉ½É…µ¥±”°(€€€€€€€€€€€€€€€€€€µ}Ý½É­½ÕÑIÁ”°µ}Ý½É­½ÕÑ••°¤ì(€€€€€€€±…ÍÑ¥Ñ¥±•M…Ù•€ô™¥±•¹…µ”ì((€€€€€€€€¼¼AÉ½•ÍÌÑ¡”¹•Ý±äÍ…Ù•™¥±”¥µµ•‘¥…Ñ•±ä…¹É•™É•Í Ý½É­½ÕÐµ½‘•°(€€€€€€€¥˜€¡™¥ÑAÉ½•ÍÍ½È€˜˜Ý½É­½ÕÑ5½‘•°¤ì(€€€€€€€€€€€™¥ÑAÉ½•ÍÍ½È´ùÁÉ½•ÍÍ¥±”¡™¥±•¹…µ”¤ì(€€€€€€€€€€€Ý½É­½ÕÑ5½‘•°´ùÉ•™É•Í  ¤ì(€€€€€€€ô((¥™‘•˜E}=M}9I=%(€€€€€€€¡•…±Ñ¡½¹¹•Ñ]É¥Ñ•]½É­½ÕÐ¡M•ÍÍ¥½¸°‘•Ø°Ý½É­½ÕÑ9…µ”¤ì(•¹‘¥˜((€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€€€€€€¼¼Q¡”™¥ÉÍÐÝ½É­½ÕÐÝ¥Ñ „µ¥¹ÕÑ”½˜‘…Ñ„•¹‘ÌÑ¡”™¥ÉÍÐµÍ•ÑÕÀ±½œ€¡ÍÑ…ÉÑ¥ÉÍÑM•ÑÕÁ1½œ ¤¤°™É½´Ñ¡”¹•áÐ(€€€€€€€€¼¼ÍÑ…ÉÐèÑ¡”±½œ¥ÌÍ•ÐÕÀ½¹”Á•ÈÉÕ¸¸M•ÍÍ¥½¸•ÑÌ„±¥¹”Á•ÈÍ•½¹(€€€€€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé±½}‘•‰Õ}™¥ÉÍÑ}Í•ÑÕÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}±½}‘•‰Õ}™¥ÉÍÑ}Í•ÑÕÀ¤¹Ñ½	½½° ¤¤ì(€€€€€€€€€€€¥¹ÐÍ•½¹‘Í]¥Ñ¡…Ñ„€ô€Àì(€€€€€€€€€€€™½È€¡½¹ÍÐM•ÍÍ¥½¹1¥¹”€™±¥¹”€èM•ÍÍ¥½¸¤ì(€€€€€€€€€€€€€€€¥˜€¡±¥¹”¹ÍÁ••€ø€Àñð±¥¹”¹Ý…ÑÐ€ø€Àñð±¥¹”¹…‘•¹”€ø€À¤ì(€€€€€€€€€€€€€€€€€€€Í•½¹‘Í]¥Ñ¡…Ñ„¬¬ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€€€€€¥˜€¡Í•½¹‘Í]¥Ñ¡…Ñ„€øô€ØÀ¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰™¥ÉÍÐµÍ•ÑÕÀ‘•‰Õœ±½œèÝ½É­½ÕÐÝ¥Ñ ‘…Ñ„Í…Ù•°½™˜™É½´Ñ¡”¹•áÐÍÑ…ÉÐˆì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé±½}‘•‰Õ}™¥ÉÍÑ}Í•ÑÕÀ°™…±Í”¤ì(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}…•ÍÍÑ½­•¸¤(€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€¹¥ÍµÁÑä ¤¤ì((€€€€€€€€€€€EMÑÉ¥¹œµ½‘”€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}ÕÁ±½…‘}µ½‘”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}ÕÁ±½…‘}µ½‘”¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€¥˜¡µ½‘”¹ÍÑ…ÉÑÍ]¥Ñ  ‰±Ý…åÌˆ¤¤ì€¼¼…±Ý…åÌ(€€€€€€€€€€€€€€€ÍÑÉ…Ù…}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€€€€€€€€€ô•±Í”¥˜¡µ½‘”¹ÍÑ…ÉÑÍ]¥Ñ  ‰I•ÅÕ•ÍÐˆ¤¤ì(€€€€€€€€€€€€€€€Í•ÑMÑÉ…Ù…UÁ±½…‘I•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì(€€€€€€€€€€€€€€€•µ¥ÐÍÑÉ…Ù…UÁ±½…‘I•ÅÕ•ÍÑ•‘¡…¹•¡ÑÉÕ”¤ì(€€€€€€€€€€€ô(€€€€€€€ô((€€€€€€€€¼¼…Éµ¥¸½¹¹•ÐÕÁ±½…€¡¥˜•¹…‰±•¤(€€€€€€€‰½½°…Éµ¥¹}•¹…‰±•€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•¤¹Ñ½	½½° ¤ì(€€€€€€€¥˜€¡…Éµ¥¹}•¹…‰±•€˜˜€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}•µ…¥°°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}•µ…¥°¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€…Éµ¥¹}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€€€€€ô((€€€€€€€€¼¼%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…€¡=ÕÑ ¤(€€€€€€€‰½½°¥¹Ñ•ÉÙ…±Í¥Õ}•¹…‰±•€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}•¹…‰±•¤¹Ñ½	½½° ¤ì((€€€€€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ}•¹…‰±•¤ì(€€€€€€€€€€€€¼¼¡•¬™½È…•ÍÌÑ½­•¸(€€€€€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èéÍÑÉ…Ù…}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€Å•‰Õœ ¤€ðð±…ÍÑ¥Ñ¥±•M…Ù•ì(€€€E¥±”˜¡±…ÍÑ¥Ñ¥±•M…Ù•¤ì(€€€˜¹½Á•¸¡E¥±”èé=Á•¹5½‘•±…œèéI•…‘=¹±ä¤ì(€€€E	åÑ•ÉÉ…ä™¥Ñ™¥±”€ô˜¹É•…‘±° ¤ì(€€€ÍÑÉ…Ù…}ÕÁ±½…‘}™¥±”¡™¥Ñ™¥±”°±…ÍÑ¥Ñ¥±•M…Ù•¤ì(€€€˜¹±½Í” ¤ì)ô()Ù½¥¡½µ•™½É´èéÁá}½Á•¹}±¥­•¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰Áá}½Á•¹}±¥­•ˆ¤€ðð™¥±•9…µ”ì((€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•9…µ”¤¤ì((€€€ÍÑÉ…Ù…]½É­½ÕÑ9…µ”€ôE¥±•%¹™¼¡™¥±”¹™¥±•9…µ” ¤¤¹½µÁ±•Ñ•	…Í•9…µ” ¤ì(€€€•µ¥ÐÝ½É­½ÕÑ9…µ•¡…¹•¡Ý½É­½ÕÑ9…µ” ¤¤ì(€€€¥˜€ …™¥±”¹™¥±•9…µ” ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€‰½½°¡…ÍI½ÕÑ•M•µ•¹ÑÌ€ô™…±Í”ì(€€€€€€€ì(€€€€€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì((€€€€€€€€€€€€€€€‘•±•Ñ”ÑÉ…¥¹AÉ½É…´ì(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼-50Ñ¼A`¡ÑÑÁÌè¼½ÝÝÜ¹ÁÍÙ¥ÍÕ…±¥é•È¹½´½•±•Ù…Ñ¥½¸(€€€€€€€€€€€Áàœì(€€€€€€€€€€€E1¥ÍÐñÑÉ…¥¹É½Üø±¥ÍÐì(€€€€€€€€€€€…ÕÑ¼}±¥ÍÐ€ôœ¹½Á•¸¡™¥±”¹™¥±•9…µ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€è	%-¤ì(€€€€€€€€€€€ÁáI½ÕÑ•¥±”€ô™¥±”¹™¥±•9…µ” ¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤(€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•ÑAa¥±”¡™¥±”¹™¥±•9…µ” ¤¤ì(€€€€€€€€€€€Áá}…±Ñ¥ÑÕ‘•}Á½¥¹Ñ}™½É}ÑÉ•…‘µ¥±°±…ÍÐì(€€€€€€€€€€€ÅÕ¥¹ÐÌÈ¤€ô€Àì(€€€€€€€€€€€±¥ÍÐ¹É•Í•ÉÙ”¡}±¥ÍÐ¹Í¥é” ¤€¬€Ä¤ì(€€€€€€€€€€€™½È€¡½¹ÍÐ…ÕÑ¼€™À€è}±¥ÍÐ¤ì(€€€€€€€€€€€€€€€ÑÉ…¥¹É½ÜÈì(€€€€€€€€€€€€€€€¥˜€¡À¹ÍÁ••€ø€À€˜˜¤€ø€À¤ì(€€€€€€€€€€€€€€€€€€€E•½½½É‘¥¹…Ñ”ÀÄ¡±…ÍÐ¹±…Ñ¥ÑÕ‘”°±…ÍÐ¹±½¹¥ÑÕ‘”¤ì(€€€€€€€€€€€€€€€€€€€E•½½½É‘¥¹…Ñ”ÀÈ¡À¹±…Ñ¥ÑÕ‘”°À¹±½¹¥ÑÕ‘”°À¹•±•Ù…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€€€€€È¹…é¥µÕÑ €ôÀÄ¹…é¥µÕÑ¡Q¼¡ÀÈ¤ì(€€€€€€€€€€€€€€€€€€€È¹ÍÁ••€ôÀ¹ÍÁ••ì(€€€€€€€€€€€€€€€€€€€È¹‘¥ÍÑ…¹”€ôÀ¹‘¥ÍÑ…¹”ì(€€€€€€€€€€€€€€€€€€€È¹‘ÕÉ…Ñ¥½¸€ôEQ¥µ” À°€À°€À°€À¤ì(€€€€€€€€€€€€€€€€€€€È¹‘ÕÉ…Ñ¥½¸€ôÈ¹‘ÕÉ…Ñ¥½¸¹…‘‘M•Ì¡À¹Í•½¹‘Ì¤ì(€€€€€€€€€€€€€€€€€€€È¹™½É•ÍÁ••€ôÑÉÕ”ì((€€€€€€€€€€€€€€€€€€€È¹…±Ñ¥ÑÕ‘”€ô±…ÍÐ¹•±•Ù…Ñ¥½¸ì(€€€€€€€€€€€€€€€€€€€È¹¥¹±¥¹…Ñ¥½¸€ôÀ¹¥¹±¥¹…Ñ¥½¸ì(€€€€€€€€€€€€€€€€€€€È¹±…Ñ¥ÑÕ‘”€ô±…ÍÐ¹±…Ñ¥ÑÕ‘”ì(€€€€€€€€€€€€€€€€€€€È¹±½¹¥ÑÕ‘”€ô±…ÍÐ¹±½¹¥ÑÕ‘”ì(€€€€€€€€€€€€€€€€€€€È¹Áá±…ÁÍ•€ôEQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡À¹Í•½¹‘Ì¤ì((€€€€€€€€€€€€€€€€€€€±¥ÍÐ¹…ÁÁ•¹¡È¤ì((€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€¥˜€¡¤€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€E•½½½É‘¥¹…Ñ”ÀÄ¡±…ÍÐ¹±…Ñ¥ÑÕ‘”°±…ÍÐ¹±½¹¥ÑÕ‘”¤ì(€€€€€€€€€€€€€€€€€€€€€€€E•½½½É‘¥¹…Ñ”ÀÈ¡À¹±…Ñ¥ÑÕ‘”°À¹±½¹¥ÑÕ‘”°À¹•±•Ù…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€€€€€€€€€È¹…é¥µÕÑ €ôÀÄ¹…é¥µÕÑ¡Q¼¡ÀÈ¤ì(€€€€€€€€€€€€€€€€€€€€€€€È¹‘¥ÍÑ…¹”€ôÀ¹‘¥ÍÑ…¹”ì(€€€€€€€€€€€€€€€€€€€€€€€È¹…±Ñ¥ÑÕ‘”€ô±…ÍÐ¹•±•Ù…Ñ¥½¸ì(€€€€€€€€€€€€€€€€€€€€€€€È¹¥¹±¥¹…Ñ¥½¸€ôÀ¹¥¹±¥¹…Ñ¥½¸ì(€€€€€€€€€€€€€€€€€€€€€€€È¹±…Ñ¥ÑÕ‘”€ô±…ÍÐ¹±…Ñ¥ÑÕ‘”ì(€€€€€€€€€€€€€€€€€€€€€€€È¹±½¹¥ÑÕ‘”€ô±…ÍÐ¹±½¹¥ÑÕ‘”ì(€€€€€€€€€€€€€€€€€€€€€€€È¹Áá±…ÁÍ•€ôEQ¥µ” À°€À°€À¤¹…‘‘M•Ì¡À¹Í•½¹‘Ì¤ì((€€€€€€€€€€€€€€€€€€€€€€€±¥ÍÐ¹…ÁÁ•¹¡È¤ì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€±…ÍÐ€ôÀì(€€€€€€€€€€€€€€€¤¬¬ì(€€€€€€€€€€€ô(€€€€€€€€€€€Í•Ñ5…ÁÍY¥Í¥‰±”¡ÑÉÕ”¤ì(€€€€€€€€€€€¥˜€¡œ¹•ÑY¥‘•½UI0 ¤¹¥ÍµÁÑä ¤€ôô™…±Í”¤ì(€€€€€€€€€€€€€€€µ½Ù¥•¥±•9…µ”€ôEUÉ°¡œ¹•ÑY¥‘•½UI0 ¤¤ì(€€€€€€€€€€€€€€€•µ¥ÐÙ¥‘•½A…Ñ¡¡…¹•¡µ½Ù¥•¥±•9…µ”¤ì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½%½¹Y¥Í¥‰±”¡ÑÉÕ”¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡E¥±”èé•á¥ÍÑÌ¡™¥±”¹™¥±•9…µ” ¤¹É•Á±…” ˆ¹Áàˆ°€ˆ¹µÀÐˆ¤¤¤ì(€€€€€€€€€€€€€€€µ½Ù¥•¥±•9…µ”€ôEUÉ°èé™É½µ1½…±¥±”¡™¥±”¹™¥±•9…µ” ¤¹É•Á±…” ˆ¹Áàˆ°€ˆ¹µÀÐˆ¤¤ì(€€€€€€€€€€€€€€€•µ¥ÐÙ¥‘•½A…Ñ¡¡…¹•¡µ½Ù¥•¥±•9…µ”¤ì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½%½¹Y¥Í¥‰±”¡ÑÉÕ”¤ì(€€€€€€€€€€€ô(€€€€€€€€€€€¡…ÍI½ÕÑ•M•µ•¹ÑÌ€ô€…±¥ÍÐ¹¥ÍµÁÑä ¤ì(€€€€€€€€€€€ÑÉ…¥¹AÉ½É…´€ô¹•ÜÑÉ…¥¹ÁÉ½É…´¡±¥ÍÐ°‰±Õ•Ñ½½Ñ¡5…¹…•È°¹Õ±±ÁÑÈ°¹Õ±±ÁÑÈ°Ù¥‘•½%½¹Y¥Í¥‰±” ¤¤ì(€€€€€€€ô((€€€€€€€ÑÉ…¥¹AÉ½É…µM¥¹…±Ì ¤ì(€€€€€€€¥˜€¡¡…ÍI½ÕÑ•M•µ•¹ÑÌ¤ì(€€€€€€€€€€€€¼¼UÍ”Ñ¡”Í…µ”Ehµ½¹±äÁ…ÕÍ”½É•ÍÕµ”…ÌMÑ…ÉÐ]½É­½ÕÐ°Ý¥Ñ¡½ÕÐÍÑ½ÁÁ¥¹œÑ¡”•ÅÕ¥Áµ•¹Ð¸(€€€€€€€€€€€ÑÉ…¥¹ÁÉ½É…µ}…ÕÑ½ÍÑ…ÉÑ}É•ÅÕ•ÍÑ• ¤ì(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èé™¥Ñ™¥±•}ÁÉ•Ù¥•Ý}±¥­•¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰™¥Ñ™¥±•}ÁÉ•Ù¥•Ý}±¥­•…±±•Ý¥Ñ UI0èˆ¤€ðð™¥±•9…µ”ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰UI0Ñ½MÑÉ¥¹œèˆ¤€ðð™¥±•9…µ”¹Ñ½MÑÉ¥¹œ ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰UI0Ñ½1½…±¥±”èˆ¤€ðð™¥±•9…µ”¹Ñ½1½…±¥±” ¤ì((€€€€¼¼UÍ”Ñ¡”™Õ±°™¥±”Á…Ñ ‘¥É•Ñ±ä¥¹ÍÑ•…½˜É•½¹ÍÑÉÕÑ¥¹œ¥Ð(€€€EMÑÉ¥¹œ™¥±•A…Ñ €ô™¥±•9…µ”¹Ñ½1½…±¥±” ¤ì(€€€E¥±”™¥±”¡™¥±•A…Ñ ¤ì(€€€Å•‰Õœ ¤€ðð€‰=Á•¹¥¹œ%P™¥±”èˆ€ðð™¥±•A…Ñ ì((€€€¥˜€¡™¥±”¹•á¥ÍÑÌ ¤¤ì(€€€€€€€E1¥ÍÐñM•ÍÍ¥½¹1¥¹”ø„ì(€€€€€€€%Q}MA=IPÍÁ½ÉÐì(€€€€€€€EMÑÉ¥¹œÝ½É­½ÕÑ9…µ”ì(€€€€€€€Å™¥Ðèé½Á•¸¡™¥±•A…Ñ °€™„°€™ÍÁ½ÉÐ°€™Ý½É­½ÕÑ9…µ”¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%P™¥±”É•…èˆ€ðð„¹Í¥é” ¤€ðð€‰É•½É‘Ì°ÍÁ½ÉÐèˆ€ððÍÁ½ÉÐ€ðð€‰Ý½É­½ÕÑ9…µ”èˆ€ððÝ½É­½ÕÑ9…µ”ì(€€€€€€€¥˜€ …„¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ñ¡¥Ì´ù¥¹¹•ÉQ•µÁ±…Ñ•5…¹…•È´ùÁÉ•Ù¥•ÝM•ÍÍ¥½¹=¹¡…ÉÐ ™„°ÍÁ½ÉÐ°Ý½É­½ÕÑ9…µ”¤ì(€€€€€€€€€€€•µ¥ÐÁÉ•Ù¥•Ý¥Ñ¥±”¡™¥±•A…Ñ °EQ¥µ” À°À°À°À¤¹…‘‘M•Ì¡„¹±…ÍÐ ¤¹•±…ÁÍ•‘Q¥µ”¤¹Ñ½MÑÉ¥¹œ ¤°Ý½É­½ÕÑ9…µ”¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9¼‘…Ñ„É•…™É½´%P™¥±”ˆì(€€€€€€€ô(€€€ô•±Í”ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%P™¥±”‘½•Ì¹½Ð•á¥ÍÐèˆ€ðð™¥±•A…Ñ ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÁáÁÉ•Ù¥•Ý}½Á•¹}±¥­•¡½¹ÍÐEUÉ°€™™¥±•9…µ”¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÁáÁÉ•Ù¥•Ý}½Á•¹}±¥­•ˆ¤€ðð™¥±•9…µ”ì((€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•9…µ”¤¤ì(€€€Å•‰Õœ ¤€ðð™¥±”¹™¥±•9…µ” ¤ì((€€€¥˜€ …™¥±”¹™¥±•9…µ” ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€Áàœì(€€€€€€€€¼¼½É”¹¼±½½À™½ÈÁÉ•Ù¥•ÜÑ¼Í¡½Ü…ÑÕ…°A`‘¥ÍÑ…¹”(€€€€€€€…ÕÑ¼}±¥ÍÐ€ôœ¹½Á•¸¡™¥±”¹™¥±•9…µ” ¤°‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€è	%-°ÑÉÕ”¤ì(€€€€€€€Áá}ÁÉ•Ù¥•Ü¹±•…ÉA…Ñ  ¤ì(€€€€€€€™½È€¡½¹ÍÐ…ÕÑ¼€™À€è}±¥ÍÐ¤ì(€€€€€€€€€€€Áá}ÁÉ•Ù¥•Ü¹…‘‘½½É‘¥¹…Ñ”¡E•½½½É‘¥¹…Ñ”¡À¹±…Ñ¥ÑÕ‘”°À¹±½¹¥ÑÕ‘”°À¹•±•Ù…Ñ¥½¸¤¤ì(€€€€€€€ô(€€€€€€€€¼¼M•Ð‘¥ÍÑ…¹”	=IÍ•Ñ•½A…Ñ Ñ¼•¹ÍÕÉ”E50½¹•½Á…Ñ¡¡…¹•¡…Ì½ÉÉ•ÐÙ…±Õ”(€€€€€€€Á…Ñ¡½¹ÑÉ½±±•È¹Í•Ñ¥ÍÑ…¹”¡œ¹•ÑQ½Ñ…±¥ÍÑ…¹” ¤¤ì(€€€€€€€Á…Ñ¡½¹ÑÉ½±±•È¹Í•Ñ•½A…Ñ ¡Áá}ÁÉ•Ù¥•Ü¤ì(€€€€€€€Á…Ñ¡½¹ÑÉ½±±•È¹Í•Ñ•¹Ñ•È¡Áá}ÁÉ•Ù¥•Ü¹•¹Ñ•È ¤¤ì(€€€ô)ô()EMÑÉ¥¹1¥ÍÐ¡½µ•™½É´èé‰±Õ•Ñ½½Ñ¡•Ù¥•Ì ¤ì((€€€EMÑÉ¥¹1¥ÍÐÈì(€€€È¹…ÁÁ•¹¡EMÑÉ¥¹1¥Ñ•É…° ‰¥Í…‰±•ˆ¤¤ì(€€€È¹…ÁÁ•¹¡EMÑÉ¥¹1¥Ñ•É…° ‰]¥™¤ˆ¤¤ì((€€€€¼¼%¹±Õ‘”¹•ÑÝ½É¬µ‘¥Í½Ù•É•%I=8•ÅÕ¥Áµ•¹Ð…±½¹Í¥‘”	±Õ•Ñ½½Ñ ‘•Ù¥•Ì¸(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€€€€€™½È€¡½¹ÍÐ¥É½¹•Ù¥•%¹™¼€™‘•Ø€è‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘¥É½¹•Ù¥•Ì ¤¤(€€€€€€€€€€€È¹…ÁÁ•¹¡‘•Ø¹‘¥ÍÁ±…å9…µ”¤ì(€€€ô((€€€€¼¼½±±•Ð¹…µ•‘•Ù¥•Ì…¹Í½ÉÐ‰äIMM$‘•Í•¹‘¥¹œ€¡ÍÑÉ½¹•ÍÐÍ¥¹…°™¥ÉÍÐ¤(€€€E1¥ÍÐñE	±Õ•Ñ½½Ñ¡•Ù¥•%¹™¼øÍ½ÉÑ•ì(€€€™½È€¡½¹ÍÐE	±Õ•Ñ½½Ñ¡•Ù¥•%¹™¼€™ˆ€èÅÍ½¹ÍÐ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥•Ì¤¤ì(€€€€€€€¥˜€ …ˆ¹¹…µ” ¤¹ÑÉ¥µµ• ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Í½ÉÑ•¹…ÁÁ•¹¡ˆ¤ì(€€€€€€€ô(€€€ô(€€€ÍÑèéÍ½ÉÐ¡Í½ÉÑ•¹‰•¥¸ ¤°Í½ÉÑ•¹•¹ ¤°mt¡½¹ÍÐE	±Õ•Ñ½½Ñ¡•Ù¥•%¹™¼€™„°½¹ÍÐE	±Õ•Ñ½½Ñ¡•Ù¥•%¹™¼€™ˆ¤ì(€€€€€€€É•ÑÕÉ¸„¹ÉÍÍ¤ ¤€øˆ¹ÉÍÍ¤ ¤ì(€€€ô¤ì((€€€™½È€¡½¹ÍÐE	±Õ•Ñ½½Ñ¡•Ù¥•%¹™¼€™ˆ€èÅÍ½¹ÍÐ¡Í½ÉÑ•¤¤ì(€€€€€€€€¼¼½¹Ù•ÉÐIMM$Ñ¼ÁÉ½á¥µ¥Ñä€”è€´ÐÀ‘	´€ô€ÄÀÀ”°€´ÄÀÀ‘	´€ô€À”(€€€€€€€¥¹ÐÁÉ½á¥µ¥Ñä€ôÅ	½Õ¹ À°€¡¥¹Ð¤ ¡ˆ¹ÉÍÍ¤ ¤€¬€ÄÀÀ¤€¨€ÄÀÀ€¼€ØÀ¤°€ÄÀÀ¤ì(€€€€€€€È¹…ÁÁ•¹¡EMÑÉ¥¹œ ˆ”Ä€ ”È”¤ˆ¤¹…Éœ¡ˆ¹¹…µ” ¤¤¹…Éœ¡ÁÉ½á¥µ¥Ñä¤¤ì(€€€ô(€€€É•ÑÕÉ¸Èì)ô()EMÑÉ¥¹1¥ÍÐ¡½µ•™½É´èéµ•ÑÉ¥Ì ¤ìÉ•ÑÕÉ¸‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéµ•ÑÉ¥Ì ¤ìô()E‰ÍÑÉ…Ñ=ÕÑ èé5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸)¡½µ•™½É´èé‰Õ¥±‘5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸¡½¹ÍÐEUÉ°€™±¥•¹Ñ%‘•¹Ñ¥™¥•È°½¹ÍÐEUÉ°€™±¥•¹Ñ%‘•¹Ñ¥™¥•ÉM¡…É•‘-•ä¤ì(€€€É•ÑÕÉ¸m±¥•¹Ñ%‘•¹Ñ¥™¥•È°±¥•¹Ñ%‘•¹Ñ¥™¥•ÉM¡…É•‘-•åt¡E‰ÍÑÉ…Ñ=ÕÑ èéMÑ…”ÍÑ…”°EY…É¥…¹Ñ5…À€©Á…É…µ•Ñ•ÉÌ¤ì(€€€€€€€¥˜€¡ÍÑ…”€ôôE‰ÍÑÉ…Ñ=ÕÑ èéMÑ…”èéI•ÅÕ•ÍÑ¥¹ÕÑ¡½É¥é…Ñ¥½¸¤ì(€€€€€€€€€€€Á…É…µ•Ñ•ÉÌ´ù¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰É•ÍÁ½¹Í•QåÁ”ˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰½‘”ˆ¤¤ì€¼¨I•ÅÕ•ÍÐÉ•™É•Í Ñ½­•¸¨¼(€€€€€€€€€€€Á…É…µ•Ñ•ÉÌ´ù¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁÉ½Ù…±}ÁÉ½µÁÐˆ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰™½É”ˆ¤¤ì€¼¨™½É”ÕÍ•È¡•¬Í½Á”……¥¸€¨¼(€€€€€€€€€€€E	åÑ•ÉÉ…ä½‘”€ôÁ…É…µ•Ñ•ÉÌ´ùÙ…±Õ”¡EMÑÉ¥¹1¥Ñ•É…° ‰½‘”ˆ¤¤¹Ñ½	åÑ•ÉÉ…ä ¤ì(€€€€€€€€€€€€¼¼=8PQ=U Q!%L1%9°Q!9-LI½‰•ÉÑ¼Y¥½±„(€€€€€€€€€€€€ ©Á…É…µ•Ñ•ÉÌ¥mEMÑÉ¥¹1¥Ñ•É…° ‰½‘”ˆ¥t€ôEUÉ°èé™É½µA•É•¹Ñ¹½‘¥¹œ¡½‘”¤ì€¼¼9=Qè=±½‘”É•Á±…•‰ä(€€€€€€€ô(€€€€€€€¥˜€¡ÍÑ…”€ôôE‰ÍÑÉ…Ñ=ÕÑ èéMÑ…”èéI•™É•Í¡¥¹•ÍÍQ½­•¸¤ì(€€€€€€€€€€€Á…É…µ•Ñ•ÉÌ´ù¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}¥ˆ¤°±¥•¹Ñ%‘•¹Ñ¥™¥•È¤ì(€€€€€€€€€€€Á…É…µ•Ñ•ÉÌ´ù¥¹Í•ÉÐ¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}Í•É•Ðˆ¤°±¥•¹Ñ%‘•¹Ñ¥™¥•ÉM¡…É•‘-•ä¤ì(€€€€€€€ô(€€€ôì)ô()Ù½¥¡½µ•™½É´èéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€¼¼EUÉ±EÕ•ÉäÁ…É…µÌì€¼½9=Qè±…éäµÕ¹ÕÍ”µ¹½¸µÑ¥É¥…°µÙ…É¥…‰±”((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì((€€€€€€€ÍÑÉ…Ù…}½¹¹•Ð ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½½…ÕÑ ½Ñ½­•¸üˆ¤¤¤ì(€€€É•ÅÕ•ÍÐ¹Í•ÑI…Ý!•…‘•È ‰½¹Ñ•¹ÐµQåÁ”ˆ°€‰…ÁÁ±¥…Ñ¥½¸½àµÝÝÜµ™½É´µÕÉ±•¹½‘•ˆ¤ì((€€€€¼¼Í•ÐÁ…É…µÌ(€€€EMÑÉ¥¹œ‘…Ñ„ì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}¥ôˆMQIY}1%9Q}%}L¤ì(¥™‘•˜MQIY}MIQ}-d(€€€‘…Ñ„€¬ô€ˆ™±¥•¹Ñ}Í•É•Ðôˆì(€€€‘…Ñ„€¬ôMQI%9%d¡MQIY}MIQ}-d¤ì(•¹‘¥˜(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ™É•™É•Í¡}Ñ½­•¸ôˆ¤€¬Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ™É…¹Ñ}ÑåÁ”õÉ•™É•Í¡}Ñ½­•¸ˆ¤ì((€€€€¼¼µ…­”É•ÅÕ•ÍÐ(€€€¥˜€¡µ…¹…•È¤ì((€€€€€€€‘•±•Ñ”µ…¹…•Èì(€€€€€€€µ…¹…•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€µ…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ôµ…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°‘…Ñ„¹Ñ½1…Ñ¥¸Ä ¤¤ì((€€€€¼¼‰±½­¥¹œÉ•ÅÕ•ÍÐ(€€€EÙ•¹Ñ1½½À±½½Àì(€€€½¹¹•Ð¡É•Á±ä°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°€™±½½À°€™EÙ•¹Ñ1½½ÀèéÅÕ¥Ð¤ì(€€€±½½À¹•á•Œ ¤ì((€€€¥¹ÐÍÑ…ÑÕÍ½‘”€ôÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰!QQ@É•ÍÁ½¹Í”½‘”è€ˆ¤€ððÍÑ…ÑÕÍ½‘”ì((€€€€¼¼½½ÁÌ°¹¼‘¥”(€€€¥˜€¡É•Á±ä´ù•ÉÉ½È ¤€„ô€À¤ì(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰½Ð•ÉÉ½Èˆ¤€ððÅUÑ˜áAÉ¥¹Ñ…‰±”¡É•Á±ä´ù•ÉÉ½ÉMÑÉ¥¹œ ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„ÕÑ …¥±•„ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼±•ÑÌ•áÑÉ…ÐÑ¡”…•ÍÌÑ½­•¸°…¹Á½ÍÍ¥‰±ä„¹•ÜÉ•™É•Í Ñ½­•¸(€€€E	åÑ•ÉÉ…äÈ€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€€¼¼Ñ¡”‰½‘ä¡…ÌÑ¡”…•ÍÌ…¹É•™É•Í Ñ½­•¹ÌìÕÍ•ÉÌµ…ä…ÑÑ… ±½ÌÑ¼ÁÕ‰±¥Œ¥ÍÍÕ•Ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰½ÐÉ•ÍÁ½¹Í”èˆ¤€ððÈ¹Í¥é” ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰‰åÑ•Ìˆ¤ì((€€€E)Í½¹A…ÉÍ•ÉÉ½ÈÁ…ÉÍ•ÉÉ½Èì(€€€E)Í½¹½Õµ•¹Ð‘½Õµ•¹Ð€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡È°€™Á…ÉÍ•ÉÉ½È¤ì((€€€€¼¼™…¥±•Ñ¼Á…ÉÍ”É•ÍÕ±Ð€„ü(€€€¥˜€¡Á…ÉÍ•ÉÉ½È¹•ÉÉ½È€„ôE)Í½¹A…ÉÍ•ÉÉ½Èèé9½ÉÉ½È¤ì(€€€€€€€Å•‰Õœ ¤€ððÑÈ ‰)M=8Á…ÉÍ•È•ÉÉ½Èˆ¤€ððÁ…ÉÍ•ÉÉ½È¹•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€ô((€€€EMÑÉ¥¹œ…•ÍÍ}Ñ½­•¸€ô‘½Õµ•¹ÑmEMÑÉ¥¹1¥Ñ•É…° ‰…•ÍÍ}Ñ½­•¸ˆ¥t¹Ñ½MÑÉ¥¹œ ¤ì(€€€EMÑÉ¥¹œÉ•™É•Í¡}Ñ½­•¸€ô‘½Õµ•¹ÑmEMÑÉ¥¹1¥Ñ•É…° ‰É•™É•Í¡}Ñ½­•¸ˆ¥t¹Ñ½MÑÉ¥¹œ ¤ì((€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°…•ÍÍ}Ñ½­•¸¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸°É•™É•Í¡}Ñ½­•¸¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}±…ÍÑÉ•™É•Í °E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤ì((€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„1½¥¸=,„ˆ¤¤ì)ô()‰½½°¡½µ•™½É´èéÍÑÉ…Ù…}ÕÁ±½…‘}™¥±”¡½¹ÍÐE	åÑ•ÉÉ…ä€™‘…Ñ„°½¹ÍÐEMÑÉ¥¹œ€™É•µ½Ñ•¹…µ”¤ì((€€€ÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œÑ½­•¸€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€Å•‰Õœ ¤€ðð€‰¥±”Í¥é”Ñ¼ÕÁ±½…èˆ€ðð‘…Ñ„¹Í¥é” ¤€ðð€‰‰åÑ•Ìˆì(€€€Å•‰Õœ ¤€ðð€‰I•µ½Ñ”™¥±•¹…µ”èˆ€ððÉ•µ½Ñ•¹…µ”ì((€€€€¼¼Q¡”XÌA$‘½ŒÍ…¥€‰¡ÑÑÁÌè¼½…Á¤¹ÍÑÉ…Ù„¹½´ˆ‰ÕÐ¥Ð¥Ì¹½ÐÝ½É­¥¹œå•Ð(€€€EUÉ°ÕÉ°€ôEUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½…Á¤½ØÌ½ÕÁ±½…‘Ìˆ¤¤ì(€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ€ôE9•ÑÝ½É­I•ÅÕ•ÍÐ¡ÕÉ°¤ì((€€€€¼¼EMÑÉ¥¹œ‰½Õ¹‘…Éä€ôEMÑÉ¥¹œèé¹Õµ‰•È¡ÅÉ…¹ ¤€¨€ äÀÀÀÀÀÀÀÀÀÀ¤€¼€¡I9}5`€¬€Ä¤€¬€ÄÀÀÀÀÀÀÀÀÀÀ°€ÄØ¤ì(€€€EMÑÉ¥¹œ‰½Õ¹‘…Éä€ôEY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤ì€¼¼9=QèÅÉ…¹¥Ì‘•ÁÉ•…Ñ•((€€€€¼¼5U1Q%AIP€¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨((€€€E!ÑÑÁ5Õ±Ñ¥A…ÉÐ€©µÕ±Ñ¥A…ÉÐ€ô¹•ÜE!ÑÑÁ5Õ±Ñ¥A…ÉÐ¡E!ÑÑÁ5Õ±Ñ¥A…ÉÐèé½Éµ…Ñ…QåÁ”¤ì(€€€µÕ±Ñ¥A…ÉÐ´ùÍ•Ñ	½Õ¹‘…Éä¡‰½Õ¹‘…Éä¹Ñ½1…Ñ¥¸Ä ¤¤ì((€€€E!ÑÑÁA…ÉÐ…•ÍÍQ½­•¹A…ÉÐì(€€€…•ÍÍQ½­•¹A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰…•ÍÍ}Ñ½­•¹pˆˆ¤¤¤ì(€€€…•ÍÍQ½­•¹A…ÉÐ¹Í•Ñ	½‘ä¡Ñ½­•¸¹Ñ½1…Ñ¥¸Ä ¤¤ì(€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡…•ÍÍQ½­•¹A…ÉÐ¤ì((€€€E!ÑÑÁA…ÉÐ…Ñ¥Ù¥Ñå9…µ•A…ÉÐì(€€€…Ñ¥Ù¥Ñå9…µ•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰¹…µ•pˆˆ¤¤¤ì((€€€EMÑÉ¥¹œÁÉ•™¥à€ôEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤ì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}‘…Ñ•}ÁÉ•™¥à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}‘…Ñ•}ÁÉ•™¥à¤¹Ñ½	½½° ¤¤(€€€€€€€ÁÉ•™¥à€ô€ˆ€ˆ€¬E…Ñ”èéÕÉÉ•¹Ñ…Ñ” ¤¹Ñ½MÑÉ¥¹œ¡EÐèéQ•áÑ…Ñ”¤ì((€€€€¼¼ÕÍ”µ•Ñ…‘…Ñ„½¹™¥œ¥˜Ñ¡”ÕÍ•ÈÍ•±•Ñ•¥Ð(€€€EMÑÉ¥¹œ…Ñ¥Ù¥Ñå9…µ”€ô(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}ÍÕ™™¥à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}ÍÕ™™¥à¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€ …ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€´€ˆ¤€¬ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”€¬…Ñ¥Ù¥Ñå9…µ”ì(€€€€€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È€˜˜(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ•±½Ñ½¹}‘•ÍÉ¥ÁÑ¥½¹}±¥¹¬°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á•±½Ñ½¹}‘•ÍÉ¥ÁÑ¥½¹}±¥¹¬¤¹Ñ½	½½° ¤¤(€€€€€€€€€€€…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¸€ô(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½µ•µ‰•ÉÌ¹½¹•Á•±½Ñ½¸¹½´½±…ÍÍ•Ì½å±¥¹œýµ½‘…°õ±…ÍÍ•Ñ…¥±Í5½‘…°™±…ÍÍ%ôˆ¤€¬(€€€€€€€€€€€€€€€Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥ì(€€€ô•±Í”ì(€€€€€€€EMÑÉ¥¹œ…Ñ¥Ù¥Ñå1…‰•°€ôEMÑÉ¥¹1¥Ñ•É…° ‰I¥‘”ˆ¤ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€€€€€…Ñ¥Ù¥Ñå1…‰•°€ôEMÑÉ¥¹1¥Ñ•É…° ‰IÕ¸ˆ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€…Ñ¥Ù¥Ñå1…‰•°€ôEMÑÉ¥¹1¥Ñ•É…° ‰I½Üˆ¤ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€…Ñ¥Ù¥Ñå1…‰•°€ôÕÁ±½…‘Ñ¥Ù¥Ñå1…‰•±É½µ¥Ñ¥±”¡É•µ½Ñ•¹…µ”¤ì(€€€€€€€ô(€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÁÉ•™¥à€¬…Ñ¥Ù¥Ñå1…‰•°€¬…Ñ¥Ù¥Ñå9…µ”ì(€€€ô(€€€…Ñ¥Ù¥Ñå9…µ•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ•áÐ½Á±…¥¸í¡…ÉÍ•ÐõÕÑ˜´àˆ¤¤¤ì(€€€…Ñ¥Ù¥Ñå9…µ•A…ÉÐ¹Í•Ñ	½‘ä¡…Ñ¥Ù¥Ñå9…µ”¹Ñ½UÑ˜à ¤¤ì(€€€¥˜€¡…Ñ¥Ù¥Ñå9…µ”€„ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤ì(€€€€€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡…Ñ¥Ù¥Ñå9…µ•A…ÉÐ¤ì(€€€ô((€€€E!ÑÑÁA…ÉÐ…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¹A…ÉÐì(€€€…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¹A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰‘•ÍÉ¥ÁÑ¥½¹pˆˆ¤¤¤ì(€€€…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¹A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ•áÐ½Á±…¥¸í¡…ÉÍ•ÐõÕÑ˜´àˆ¤¤¤ì(€€€…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¹A…ÉÐ¹Í•Ñ	½‘ä¡…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¸¹Ñ½UÑ˜à ¤¤ì(€€€¥˜€¡…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¸€„ôE1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤ì(€€€€€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¹A…ÉÐ¤ì(€€€ô((€€€€¼¼ÕÁ±½…™¥±”‘…Ñ„(€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôE¥±•%¹™¼¡É•µ½Ñ•¹…µ”¤¹‰…Í•9…µ” ¤ì((€€€E!ÑÑÁA…ÉÐ‘…Ñ…QåÁ•A…ÉÐì(€€€‘…Ñ…QåÁ•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰‘…Ñ…}ÑåÁ•pˆˆ¤¤¤ì(€€€‘…Ñ…QåÁ•A…ÉÐ¹Í•Ñ	½‘ä ‰™¥Ðˆ¤ì(€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡‘…Ñ…QåÁ•A…ÉÐ¤ì((€€€E!ÑÑÁA…ÉÐ•áÑ•É¹…±%‘A…ÉÐì(€€€•áÑ•É¹…±%‘A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰•áÑ•É¹…±}¥‘pˆˆ¤¤¤ì(€€€•áÑ•É¹…±%‘A…ÉÐ¹Í•Ñ	½‘ä¡™¥±•¹…µ”¹Ñ½UÑ˜à ¤¤ì(€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡•áÑ•É¹…±%‘A…ÉÐ¤ì((€€€E!ÑÑÁA…ÉÐ™¥±•A…ÉÐì(€€€™¥±•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½½Ñ•ÐµÍÑÉ•…´ˆ¤¤¤ì(€€€™¥±•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰™¥±•pˆì™¥±•¹…µ”õpˆˆ¤€¬É•µ½Ñ•¹…µ”€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰pˆìÑåÁ”õp‰…ÁÁ±¥…Ñ¥½¸½½Ñ•ÐµÍÑÉ•…µpˆˆ¤¤¤ì(€€€™¥±•A…ÉÐ¹Í•Ñ	½‘ä¡‘…Ñ„¤ì(€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡™¥±•A…ÉÐ¤ì((€€€€¼¼Ñ¡¥ÌµÕÍÐ‰”Á•É™½Éµ•…Íå¹¡É½¹½ÕÍ±ä…¹…±°µ…‘”(€€€€¼¼Ñ¼¹½Ñ¥™å]É¥Ñ•½µÁ±•Ñ•¡EMÑÉ¥¹œÉ•µ½Ñ•¹…µ”°EMÑÉ¥¹œµ•ÍÍ…”¤Ý¡•¸‘½¹”(€€€¥˜€¡µ…¹…•È¤ì((€€€€€€€‘•±•Ñ”µ…¹…•Èì(€€€€€€€µ…¹…•È€ô€Àì(€€€ô(€€€µ…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€É•Á±åMÑÉ…Ù„€ôµ…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°µÕ±Ñ¥A…ÉÐ¤ì((€€½¹¹•Ð¡É•Á±åMÑÉ…Ù„°€™E9•ÑÝ½É­I•Á±äèéÕÁ±½…‘AÉ½É•ÍÌ°(€€€€€€€€€€€mt¡Å¥¹ÐØÐ‰åÑ•ÍM•¹Ð°Å¥¹ÐØÐ‰åÑ•ÍQ½Ñ…°¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰UÁ±½…ÁÉ½É•ÍÌèˆ€ðð‰åÑ•ÍM•¹Ð€ðð€ˆ¼ˆ€ðð‰åÑ•ÍQ½Ñ…°ì(€€€€€€€€€€€ô¤ì€€€€((€€€€¼¼…Ñ ™¥¹¥Í¡•Í¥¹…°(€€€½¹¹•Ð¡É•Á±åMÑÉ…Ù„°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°Ñ¡¥Ì°€™¡½µ•™½É´èéÝÉ¥Ñ•¥±•½µÁ±•Ñ•¤ì(¥˜€¡EQ}YIM%=8€øôEQ}YIM%=9}!, Ô°€ÄÌ°€À¤¤(€€€½¹¹•Ð¡É•Á±åMÑÉ…Ù„°€™E9•ÑÝ½É­I•Á±äèé•ÉÉ½É=ÕÉÉ•°Ñ¡¥Ì°€™¡½µ•™½É´èé•ÉÉ½É=ÕÉÉ•‘UÁ±½…‘MÑÉ…Ù„¤ì(•¹‘¥˜(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()Ù½¥¡½µ•™½É´èé•ÉÉ½É=ÕÉÉ•‘UÁ±½…‘MÑÉ…Ù„¡E9•ÑÝ½É­I•Á±äèé9•ÑÝ½É­ÉÉ½È½‘”¤ì(€€€Å•‰Õœ ¤€ðð€‰MÑÉ…Ù„ÕÁ±½…•ÉÉ½È‘•Ñ…¥±Ìèˆì(€€€Å•‰Õœ ¤€ðð€‰ÉÉ½È½‘”èˆ€ðð½‘”ì(€€€¥˜¡É•Á±åMÑÉ…Ù„¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰ÉÉ½ÈÍÑÉ¥¹œèˆ€ððÉ•Á±åMÑÉ…Ù„´ù•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰!QQ@ÍÑ…ÑÕÌ½‘”èˆ€ððÉ•Á±åMÑÉ…Ù„´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì((€€€€€€€E	åÑ•ÉÉ…ä•ÉÉ½É…Ñ„€ôÉ•Á±åMÑÉ…Ù„´ùÉ•…‘±° ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰ÉÉ½ÈÉ•ÍÁ½¹Í”‰½‘äèˆ€ððEMÑÉ¥¹œ¡•ÉÉ½É…Ñ„¤ì(€€€€€€€€(€€€€€€€E)Í½¹½Õµ•¹Ð©Í½¹I•ÍÁ½¹Í”€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡•ÉÉ½É…Ñ„¤ì(€€€€€€€¥˜€ …©Í½¹I•ÍÁ½¹Í”¹¥Í9Õ±° ¤¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰)M=8•ÉÉ½Èµ•ÍÍ…”èˆ€ðð©Í½¹I•ÍÁ½¹Í”¹Ñ½)Í½¸ ¤ì(€€€€€€€ô(€€€€€€€€(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„UÁ±½……¥±•è€”Äˆ¤¹…Éœ¡É•Á±åMÑÉ…Ù„´ù•ÉÉ½ÉMÑÉ¥¹œ ¤¤¤ì€€€€€€€€(€€€ô•±Í”ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„UÁ±½……¥±•ˆ¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÝÉ¥Ñ•¥±•½µÁ±•Ñ• ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÍÑÉ…Ù„ÕÁ±½…½µÁ±•Ñ•„ˆ¤ì((€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ôÍÑ…Ñ¥}…ÍÐñE9•ÑÝ½É­I•Á±ä€¨ø¡E=‰©•ÐèéÍ•¹‘•È ¤¤ì((€€€EMÑÉ¥¹œÉ•ÍÁ½¹Í”€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€€¼¼EMÑÉ¥¹œÕÁ±½…‘ÉÉ½È€ôEMÑÉ¥¹1¥Ñ•É…° ‰¥¹Ù…±¥É•ÍÁ½¹Í”½ÈÁ…ÉÍ•È•ÉÉ½Èˆ¤ì(€€€€¼¼9=Qè±…éäµÕ¹ÕÍ•µ¹½¸µÑÉ¥Ù¥…°µÙ…É¥…‰±”((€€€Å•‰Õœ ¤€ðð€‰É•Á±äèˆ€ððÉ•ÍÁ½¹Í”ì((€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„UÁ±½…½µÁ±•Ñ•„ˆ¤¤ì)ô()Ù½¥¡½µ•™½É´èé½¹MÑÉ…Ù…É…¹Ñ• ¤ì((€€€ÍÑÉ…Ù…ÕÑ¡]•‰Y¥Í¥‰±”€ô™…±Í”ì(€€€ÍÑÉ…Ù…]•‰Y¥Í¥‰±•¡…¹•¡ÍÑÉ…Ù…ÕÑ¡]•‰Y¥Í¥‰±”¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°ÍÑÉ…Ù„´ùÑ½­•¸ ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸°ÍÑÉ…Ù„´ùÉ•™É•Í¡Q½­•¸ ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}±…ÍÑÉ•™É•Í °E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰ÍÑÉ…Ù„…ÕÑ¡•¹Ñ¥…Ñ•ÍÕ•ÍÍ™Õ±±äˆ¤ì(€€€ÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸ ¤ì(€€€Í•Ñ•¹•É…±A½ÁÕÁY¥Í¥‰±”¡ÑÉÕ”¤ì)ô()Ù½¥¡½µ•™½É´èé½¹MÑÉ…Ù…ÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È¡½¹ÍÐEUÉ°€™ÕÉ°¤ì((€€€€¼¼Õ¤´ùÑ•áÑ	É½ÝÍ•È´ù…ÁÁ•¹¡ÑÈ ‰=Á•¸Ý¥Ñ ‰É½ÝÍ•Èèˆ¤€¬ÕÉ°¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€‰½½°ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È€ô(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È¤(€€€€€€€€€€€€¹Ñ½	½½° ¤ì(¥˜‘•™¥¹•¡E}=M}]%8¤ñð€¡‘•™¥¹•¡E}=M}5¤€˜˜€…‘•™¥¹•¡E}=M}%=L¤¤(€€€ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È€ôÑÉÕ”ì(•¹‘¥˜(€€€ÍÑÉ…Ù…ÕÑ¡UÉ°€ôÕÉ°¹Ñ½MÑÉ¥¹œ ¤ì(€€€•µ¥ÐÍÑÉ…Ù…ÕÑ¡UÉ±¡…¹•¡ÍÑÉ…Ù…ÕÑ¡UÉ°¤ì((€€€¥˜€¡ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È¤(€€€€€€€E•Í­Ñ½ÁM•ÉÙ¥•Ìèé½Á•¹UÉ°¡ÕÉ°¤ì(€€€•±Í”ì(€€€€€€€ÍÑÉ…Ù…ÕÑ¡]•‰Y¥Í¥‰±”€ôÑÉÕ”ì(€€€€€€€ÍÑÉ…Ù…]•‰Y¥Í¥‰±•¡…¹•¡ÍÑÉ…Ù…ÕÑ¡]•‰Y¥Í¥‰±”¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÉ•Á±å…Ñ…I••¥Ù•¡½¹ÍÐE	åÑ•ÉÉ…ä€™Ø¤ì((€€€€¼¼Q¡”=ÕÑ ‰½‘ä½¹Ñ…¥¹Ì…•ÍÌ…¹É•™É•Í Ñ½­•¹Ìì…Ù½¥±½¥¹œ¥Ð¸(€€€¥˜€¡Ø¹½¹Ñ…¥¹Ì ‰}Ñ½­•¸ˆ¤¤(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰MÑÉ…Ù„É•Á±äÉ••¥Ù•èˆ¤€ððØ¹Í¥é” ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰‰åÑ•Ìˆ¤ì(€€€•±Í”(€€€€€€€Å•‰Õœ ¤€ððØì((€€€E	åÑ•ÉÉ…ä‘…Ñ„ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œÌ¡Ø¤ì(€€€E)Í½¹½Õµ•¹Ð©Í½¹I•ÍÁ½¹Í”€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡Ì¹Ñ½UÑ˜à ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°©Í½¹I•ÍÁ½¹Í•mEMÑÉ¥¹1¥Ñ•É…° ‰…•ÍÍ}Ñ½­•¸ˆ¥t¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸°©Í½¹I•ÍÁ½¹Í•mEMÑÉ¥¹1¥Ñ•É…° ‰É•™É•Í¡}Ñ½­•¸ˆ¥t¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}•áÁ¥É•Ì°©Í½¹I•ÍÁ½¹Í•mEMÑÉ¥¹1¥Ñ•É…° ‰•áÁ¥É•Í}…Ðˆ¥t¤ì((€€€Å•‰Õœ ¤€ðð€‰MÑÉ…Ù„Ñ½­•¹ÌÉ••¥Ù•ÍÕ•ÍÍ™Õ±±ä°•áÁ¥É•Ì…Ðèˆ€ðð©Í½¹I•ÍÁ½¹Í•mEMÑÉ¥¹1¥Ñ•É…° ‰•áÁ¥É•Í}…Ðˆ¥tì((€€€EMÑÉ¥¹œÕÉ±ÍÑÈ€ôEMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½½…ÕÑ ½Ñ½­•¸üˆ¤ì(€€€EUÉ±EÕ•ÉäÁ…É…µÌì(€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}¥ˆ¤°EMÑÉ¥¹1¥Ñ•É…°¡MQIY}1%9Q}%}L¤¤ì(¥™‘•˜MQIY}MIQ}-d(‘•™¥¹”}MQH¡à¤€à(‘•™¥¹”MQI%9%d¡à¤}MQH¡à¤(€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´ ‰±¥•¹Ñ}Í•É•Ðˆ°MQI%9%d¡MQIY}MIQ}-d¤¤ì(•¹‘¥˜((€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰½‘”ˆ¤°ÍÑÉ…Ù…}½‘”¤ì(€€€‘…Ñ„¹…ÁÁ•¹¡Á…É…µÌ¹ÅÕ•Éä¡EUÉ°èéÕ±±å¹½‘•¤¹Ñ½UÑ˜à ¤¤ì((€€€€¼¼ÑÉ…‘”µ¥¸Ñ¡”Ñ•µÁ½É…Éä…•ÍÌ½‘”É•ÑÉ¥•Ù•‰äÑ¡”…±°µ	…¬UI0™½ÈÑ¡”™¥¹…±”Ñ½­•¸(€€€EUÉ°ÕÉ°€ôEUÉ°¡ÕÉ±ÍÑÈ¤ì((€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ€ôE9•ÑÝ½É­I•ÅÕ•ÍÐ¡ÕÉ°¤ì(€€€É•ÅÕ•ÍÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½àµÝÝÜµ™½É´µÕÉ±•¹½‘•ˆ¤¤ì((€€€€¼¼¹½Ü•ÐÑ¡”™¥¹…°Ñ½­•¸€´‰ÕÐ¥¹½É”•ÉÉ½ÉÌ(€€€¥˜€¡µ…¹…•È¤ì((€€€€€€€‘•±•Ñ”µ…¹…•Èì(€€€€€€€µ…¹…•È€ô€Àì(€€€ô(€€€µ…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€€¼¼½¹¹•Ð¡µ…¹…•È°M%90¡ÍÍ±ÉÉ½ÉÌ¡E9•ÑÝ½É­I•Á±ä¨°½¹ÍÐE1¥ÍÐñEMÍ±ÉÉ½Èø€˜€¤¤°Ñ¡¥Ì°(€€€€¼¼M1=P¡½¹MÍ±ÉÉ½ÉÌ¡E9•ÑÝ½É­I•Á±ä¨°½¹ÍÐE1¥ÍÐñEMÍ±ÉÉ½Èø€˜€¤¤¤ì½¹¹•Ð¡µ…¹…•È°(€€€€¼¼M%90¡™¥¹¥Í¡•¡E9•ÑÝ½É­I•Á±ä¨¤¤°Ñ¡¥Ì°M1=P¡¹•ÑÝ½É­I•ÅÕ•ÍÑ¥¹¥Í¡•¡E9•ÑÝ½É­I•Á±ä¨¤¤¤ì(€€€µ…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°‘…Ñ„¤ì)ô()Ù½¥¡½µ•™½É´èé½¹MÍ±ÉÉ½ÉÌ¡E9•ÑÝ½É­I•Á±ä€©É•Á±ä°½¹ÍÐE1¥ÍÐñEMÍ±ÉÉ½Èø€™•ÉÉ½È¤ì((€€€É•Á±ä´ù¥¹½É•MÍ±ÉÉ½ÉÌ ¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰¡½µ•™½É´èé½¹MÍ±ÉÉ½ÉÌˆ¤€ðð•ÉÉ½Èì)ô()Ù½¥¡½µ•™½É´èé¹•ÑÝ½É­I•ÅÕ•ÍÑ¥¹¥Í¡•¡E9•ÑÝ½É­I•Á±ä€©É•Á±ä¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€€¼¼Ý”…¸¡…¹‘±”MM0¡…¹‘Í¡…­”•ÉÉ½ÉÌ°¥˜Ý”½Ð¡•É”Ñ¡•¸Í½µ”­¥¹½˜ÁÉ½Ñ½½°Ý…Ì…É••(€€€¥˜€¡É•Á±ä´ù•ÉÉ½È ¤€ôôE9•ÑÝ½É­I•Á±äèé9½ÉÉ½ÈñðÉ•Á±ä´ù•ÉÉ½È ¤€ôôE9•ÑÝ½É­I•Á±äèéMÍ±!…¹‘Í¡…­•…¥±•‘ÉÉ½È¤ì((€€€€€€€E	åÑ•ÉÉ…äÁ…å±½…€ôÉ•Á±ä´ùÉ•…‘±° ¤ì€¼¼)M=8(€€€€€€€EMÑÉ¥¹œÉ•™É•Í¡}Ñ½­•¸ì(€€€€€€€EMÑÉ¥¹œ…•ÍÍ}Ñ½­•¸ì((€€€€€€€€¼¼Á…ÉÍ”Ñ¡”É•ÍÁ½¹Í”…¹•áÑÉ…ÐÑ¡”Ñ½­•¹Ì°ÁÉ•ÑÑäµÕ Ñ¡”Í…µ”™½È…±°Í•ÉÙ¥•Ì(€€€€€€€€¼¼…±Ñ¡½Õ Á½±…È¡½½Í”Ñ¼…±Í¼Á…ÍÌ„ÕÍ•È¥°Ý¡¥ ¥Ì¹••‘•™½È™ÕÑÕÉ”…±±Ì(€€€€€€€E)Í½¹A…ÉÍ•ÉÉ½ÈÁ…ÉÍ•ÉÉ½Èì(€€€€€€€E)Í½¹½Õµ•¹Ð‘½Õµ•¹Ð€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡Á…å±½…°€™Á…ÉÍ•ÉÉ½È¤ì(€€€€€€€¥˜€¡Á…ÉÍ•ÉÉ½È¹•ÉÉ½È€ôôE)Í½¹A…ÉÍ•ÉÉ½Èèé9½ÉÉ½È¤ì(€€€€€€€€€€€É•™É•Í¡}Ñ½­•¸€ô‘½Õµ•¹ÑmEMÑÉ¥¹1¥Ñ•É…° ‰É•™É•Í¡}Ñ½­•¸ˆ¥t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€…•ÍÍ}Ñ½­•¸€ô‘½Õµ•¹ÑmEMÑÉ¥¹1¥Ñ•É…° ‰…•ÍÍ}Ñ½­•¸ˆ¥t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€ô((€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°…•ÍÍ}Ñ½­•¸¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸°É•™É•Í¡}Ñ½­•¸¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}±…ÍÑÉ•™É•Í °E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¤ì((€€€€€€€Å•‰Õœ ¤€ðð€‰MÑÉ…Ù„Ñ½­•¹ÌÉ•™É•Í¡•ÍÕ•ÍÍ™Õ±±äˆì((€€€ô•±Í”ì((€€€€€€€€¼¼•¹•É…°•ÉÉ½È•ÑÑ¥¹œÉ•ÍÁ½¹Í”(€€€€€€€EMÑÉ¥¹œ•ÉÉ½È€ô(€€€€€€€€€€€EMÑÉ¥¹œ¡ÑÈ ‰ÉÉ½ÈÉ•ÑÉ¥•Ù¥¹œ…•ÍÌÑ½­•¸°€”Ä€ ”È¤ˆ¤¤¹…Éœ¡É•Á±ä´ù•ÉÉ½ÉMÑÉ¥¹œ ¤¤¹…Éœ¡É•Á±ä´ù•ÉÉ½È ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð•ÉÉ½È€ððÉ•Á±ä´ùÕÉ° ¤€ððÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé…±±‰…­I••¥Ù•¡½¹ÍÐEY…É¥…¹Ñ5…À€™Ù…±Õ•Ì¤ì(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰¡½µ•™½É´èé…±±‰…­I••¥Ù•ˆ¤€ððÙ…±Õ•Ìì(€€€¥˜€ …Ù…±Õ•Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé½‘”¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€ÍÑÉ…Ù…}½‘”€ôÙ…±Õ•Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé½‘”¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€€€€€Å•‰Õœ ¤€ððÍÑÉ…Ù…}½‘”ì(€€€ô)ô()E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Ü€©¡½µ•™½É´èéÍÑÉ…Ù…}½¹¹•Ð ¤ì(€€€¥˜€¡µ…¹…•È¤ì((€€€€€€€‘•±•Ñ”µ…¹…•Èì(€€€€€€€µ…¹…•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€¥˜€¡ÍÑÉ…Ù„¤ì((€€€€€€€‘•±•Ñ”ÍÑÉ…Ù„ì(€€€€€€€ÍÑÉ…Ù„€ô¹Õ±±ÁÑÈì(€€€ô(€€€¥˜€¡ÍÑÉ…Ù…I•Á±å!…¹‘±•È¤ì((€€€€€€€‘•±•Ñ”ÍÑÉ…Ù…I•Á±å!…¹‘±•Èì(€€€€€€€ÍÑÉ…Ù…I•Á±å!…¹‘±•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€µ…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€=ÕÑ ÉA…É…µ•Ñ•ÈÁ…É…µ•Ñ•Èì(€€€ÍÑÉ…Ù„€ô¹•ÜE=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Ü¡µ…¹…•È°Ñ¡¥Ì¤ì(€€€ÍÑÉ…Ù„´ùÍ•ÑM½Á”¡EMÑÉ¥¹1¥Ñ•É…° ‰…Ñ¥Ù¥ÑäéÉ•…‘}…±°±…Ñ¥Ù¥ÑäéÝÉ¥Ñ”ˆ¤¤ì(€€€ÍÑÉ…Ù„´ùÍ•Ñ±¥•¹Ñ%‘•¹Ñ¥™¥•È¡EMÑÉ¥¹1¥Ñ•É…°¡MQIY}1%9Q}%}L¤¤ì(€€€ÍÑÉ…Ù„´ùÍ•ÑÕÑ¡½É¥é…Ñ¥½¹UÉ°¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½½…ÕÑ ½…ÕÑ¡½É¥é”ˆ¤¤¤ì(€€€ÍÑÉ…Ù„´ùÍ•Ñ•ÍÍQ½­•¹UÉ°¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½½…ÕÑ ½Ñ½­•¸ˆ¤¤¤ì(¥™‘•˜MQIY}MIQ}-d(‘•™¥¹”}MQH¡à¤€à(‘•™¥¹”MQI%9%d¡à¤}MQH¡à¤(€€€ÍÑÉ…Ù„´ùÍ•Ñ±¥•¹Ñ%‘•¹Ñ¥™¥•ÉM¡…É•‘-•ä¡MQI%9%d¡MQIY}MIQ}-d¤¤ì(•±¥˜‘•™¥¹•¡]%8ÌÈ¤(ÁÉ…µ„µ•ÍÍ…” ‰%9MQIY}MIQ}-d„„„ˆ¤(•±Í”(ÁÉ…µ„µ•ÍÍ…”€‰%9MQIY}MIQ}-d„„„ˆ(•¹‘¥˜(€€€ÍÑÉ…Ù„´ùÍ•Ñ5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸ (€€€€€€€‰Õ¥±‘5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸¡EUÉ°¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤°EUÉ°¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤¤¤ì(€€€ÍÑÉ…Ù…I•Á±å!…¹‘±•È€ô¹•ÜE=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•È¡E!½ÍÑ‘‘É•ÍÌ¡EMÑÉ¥¹1¥Ñ•É…° ˆÄÈÜ¸À¸À¸Äˆ¤¤°€àÀäÄ°Ñ¡¥Ì¤ì(€€€½¹¹•Ð¡ÍÑÉ…Ù…I•Á±å!…¹‘±•È°€™E=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•ÈèéÉ•Á±å…Ñ…I••¥Ù•°Ñ¡¥Ì°€™¡½µ•™½É´èéÉ•Á±å…Ñ…I••¥Ù•¤ì(€€€½¹¹•Ð¡ÍÑÉ…Ù…I•Á±å!…¹‘±•È°€™E=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•Èèé…±±‰…­I••¥Ù•°Ñ¡¥Ì°€™¡½µ•™½É´èé…±±‰…­I••¥Ù•¤ì((€€€ÍÑÉ…Ù„´ùÍ•ÑI•Á±å!…¹‘±•È¡ÍÑÉ…Ù…I•Á±å!…¹‘±•È¤ì((€€€É•ÑÕÉ¸ÍÑÉ…Ù„ì)ô()Ù½¥¡½µ•™½É´èéÍÑÉ…Ù…}½¹¹•Ñ}±¥­• ¤ì(€€€E1½¥¹…Ñ•½ÉäèéÍ•Ñ¥±Ñ•ÉIÕ±•Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰ÅÐ¹¹•ÑÝ½É­…ÕÑ ¸¨õÑÉÕ”ˆ¤¤ì((€€€ÍÑÉ…Ù…}½¹¹•Ð ¤ì(€€€½¹¹•Ð¡ÍÑÉ…Ù„°€™E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Üèé…ÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È°Ñ¡¥Ì°€™¡½µ•™½É´èé½¹MÑÉ…Ù…ÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È¤ì(€€€½¹¹•Ð¡ÍÑÉ…Ù„°€™E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½ÜèéÉ…¹Ñ•°Ñ¡¥Ì°€™¡½µ•™½É´èé½¹MÑÉ…Ù…É…¹Ñ•¤ì((€€€ÍÑÉ…Ù„´ùÉ…¹Ð ¤ì(€€€€¼¼Å•‰Õœ ¤€ðð(€€€€¼¼E‰ÍÑÉ…Ñ=ÕÑ ÈèéÁ½ÍÐ ‰¡ÑÑÁÌè¼½ÝÝÜ¹ÍÑÉ…Ù„¹½´½½…ÕÑ ½…ÕÑ¡½É¥é”ý±¥•¹Ñ}¥ôÜäÜØ™Í½Á”õ…Ñ¥Ù¥ÑäéÉ•…‘}…±°±…Ñ¥Ù¥ÑäéÝÉ¥Ñ”™É•‘¥É•Ñ}ÕÉ¤õ¡ÑÑÀè¼¼ÄÈÜ¸À¸À¸Ä™É•ÍÁ½¹Í•}ÑåÁ”õ½‘”™…ÁÁÉ½Ù…±}ÁÉ½µÁÐõ™½É”ˆ¤ì)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}½¹¹•Ñ}±½¥¸ ¤ì(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ð±½¥¸É•ÅÕ•ÍÑ•ˆì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œ•µ…¥°€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}•µ…¥°°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}•µ…¥°¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€EMÑÉ¥¹œÁ…ÍÍÝ½É€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}Á…ÍÍÝ½É°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}Á…ÍÍÝ½É¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€¥˜€¡•µ…¥°¹¥ÍµÁÑä ¤ñðÁ…ÍÍÝ½É¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸É•‘•¹Ñ¥…±Ì¹½Ð½¹™¥ÕÉ•¸A±•…Í”Í•Ð•µ…¥°…¹Á…ÍÍÝ½É¥¸Í•ÑÑ¥¹Ì¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼%¹¥Ñ¥…±¥é”…Éµ¥¹½¹¹•Ð¥˜¹½Ð…±É•…‘ä‘½¹”(€€€¥˜€ ……Éµ¥¹½¹¹•Ð¤ì(€€€€€€€…Éµ¥¹½¹¹•Ð€ô¹•Ü…Éµ¥¹½¹¹•Ð¡Ñ¡¥Ì¤ì((€€€€€€€€¼¼½¹¹•ÐÍ¥¹…±Ì(€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•Ðèé…ÕÑ¡•¹Ñ¥…Ñ•°Ñ¡¥Ì°mÑ¡¥Ít ¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•ÐèÕÑ¡•¹Ñ¥…Ñ¥½¸ÍÕ•ÍÍ™Õ°„ˆ¤¤ì(€€€€€€€€€€€…Éµ¥¹½¹¹•Ð´ù¡•­ÑÁUÁ‘…Ñ•Ì ¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•Ðèé…ÕÑ¡•¹Ñ¥…Ñ¥½¹…¥±•°Ñ¡¥Ì°mÑ¡¥Ít¡½¹ÍÐEMÑÉ¥¹œ€™•ÉÉ½È¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•Ð1½¥¸…¥±•è€”Äˆ¤¹…Éœ¡•ÉÉ½È¤¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•ÐèéÕÁ±½…‘MÕ••‘•°Ñ¡¥Ì°mÑ¡¥Ít ¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•ÐèUÁ±½…ÍÕ•ÍÍ™Õ°„ˆ¤¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•ÐèéÕÁ±½…‘…¥±•°Ñ¡¥Ì°mÑ¡¥Ít¡½¹ÍÐEMÑÉ¥¹œ€™•ÉÉ½È¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•ÐUÁ±½……¥±•è€”Äˆ¤¹…Éœ¡•ÉÉ½È¤¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•Ðèéµ™…I•ÅÕ¥É•°Ñ¡¥Ì°mÑ¡¥Ít ¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ðè5½‘”É•ÅÕ¥É•€´Í¡½Ý¥¹œ‘¥…±½œˆì(€€€€€€€€€€€Í•Ñ…Éµ¥¹5™…I•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•ÐèéÝ½É­½ÕÑ½Ý¹±½…‘•°Ñ¡¥Ì°(€€€€€€€€€€€€€€€mÑ¡¥Ít¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•¹…µ”°½¹ÍÐEMÑÉ¥¹œ€™Ý½É­½ÕÑ9…µ”¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸Ý½É­½ÕÐÍ…Ù•è€”Äˆ¤¹…Éœ¡Ý½É­½ÕÑ9…µ”¤¤ì(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œÝ½É­½ÕÑ…Ñ”ì(€€€€€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ‰…Í•9…µ”€ôE¥±•%¹™¼¡™¥±•¹…µ”¤¹½µÁ±•Ñ•	…Í•9…µ” ¤ì(€€€€€€€€€€€€€€€€€€€½¹ÍÐ¥¹ÐÍ•Á…É…Ñ½ÉA½Ì€ô‰…Í•9…µ”¹¥¹‘•á=˜¡EMÑÉ¥¹1¥Ñ•É…° ˆ€´€ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡Í•Á…É…Ñ½ÉA½Ì€ø€À¤ì(€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ…¹‘¥‘…Ñ•…Ñ”€ô‰…Í•9…µ”¹±•™Ð¡Í•Á…É…Ñ½ÉA½Ì¤¹ÑÉ¥µµ• ¤ì(€€€€€€€€€€€€€€€€€€€€€€€ÍÑ…Ñ¥Œ½¹ÍÐEI•Õ±…ÉáÁÉ•ÍÍ¥½¸¥Í½…Ñ•A…ÑÑ•É¸¡EMÑÉ¥¹1¥Ñ•É…° ‰yqq‘ìÑôµqq‘ìÉôµqq‘ìÉôˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥˜€¡¥Í½…Ñ•A…ÑÑ•É¸¹µ…Ñ ¡…¹‘¥‘…Ñ•…Ñ”¤¹¡…Í5…Ñ  ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ý½É­½ÕÑ…Ñ”€ô…¹‘¥‘…Ñ•…Ñ”ì(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±•Ì¹…ÁÁ•¹¡™¥±•¹…µ”¤ì(€€€€€€€€€€€€€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•Ì¹…ÁÁ•¹¡Ý½É­½ÕÑ9…µ”¤ì(€€€€€€€€€€€€€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•Ì¹…ÁÁ•¹¡Ý½É­½ÕÑ…Ñ”¤ì(€€€€€€€€€€€€€€€€€€€Í¡½Ý9•áÑ…Éµ¥¹]½É­½ÕÑAÉ½µÁÐ ¤ì(€€€€€€€€€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•ÐèéÝ½É­½ÕÑ½Ý¹±½…‘…¥±•°Ñ¡¥Ì°(€€€€€€€€€€€€€€€mÑ¡¥Ít¡½¹ÍÐEMÑÉ¥¹œ€™•ÉÉ½È¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸è]½É­½ÕÐ‘½Ý¹±½…™…¥±•èˆ€ðð•ÉÉ½Èì(€€€€€€€€€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡…Éµ¥¹½¹¹•Ð°€™…Éµ¥¹½¹¹•Ðèé™ÑÁY…±Õ•ÍÙ…¥±…‰±”°Ñ¡¥Ì°(€€€€€€€€€€€€€€€mÑ¡¥Ít¡¥¹Ðå±¥¹ÑÀ°½¹ÍÐEMÑÉ¥¹œ€™å±¥¹É•…Ñ•Q¥µ”°(€€€€€€€€€€€€€€€€€€€€€€¥¹ÐÉÕ¹¹¥¹ÑÀ°½¹ÍÐEMÑÉ¥¹œ€™ÉÕ¹¹¥¹É•…Ñ•Q¥µ”¤ì(€€€€€€€€€€€€€€€€€€€¡…¹‘±•…Éµ¥¹ÑÁY…±Õ•Ì¡å±¥¹ÑÀ°å±¥¹É•…Ñ•Q¥µ”°ÉÕ¹¹¥¹ÑÀ°ÉÕ¹¹¥¹É•…Ñ•Q¥µ”¤ì(€€€€€€€€€€€€€€€ô¤ì(€€€ô((€€€€¼¼±Ý…åÌÑÉäÑ¼É•™É•Í Ñ½­•¸½¸ÍÑ…ÉÑÕÀ™½Èµ…á¥µÕ´Ñ½­•¸™É•Í¡¹•ÍÌ(€€€€¼¼ÑÉåI•™É•Í¡Q½­•¸ ¤¡…¹‘±•Ì…±°…Í•ÌèÙ…±¥Ñ½­•¹Ì°•áÁ¥É•…•ÍÍ}Ñ½­•¸°•ÑŒ¸(€€€¥˜€¡…Éµ¥¹½¹¹•Ð´ùÑÉåI•™É•Í¡Q½­•¸ ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•ÐèQ½­•¸É•™É•Í ÍÕ•ÍÍ™Õ°°…ÕÑ¡•¹Ñ¥…Ñ•ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•ÐèÕÑ¡•¹Ñ¥…Ñ•„ˆ¤¤ì(€€€€€€€•µ¥Ð…Éµ¥¹½¹¹•Ð´ù…ÕÑ¡•¹Ñ¥…Ñ• ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼%˜…±É•…‘ä…ÕÑ¡•¹Ñ¥…Ñ•€¡É•™É•Í Ý…ÌÍ­¥ÁÁ•½È¹½Ð¹••‘•¤(€€€¥˜€¡…Éµ¥¹½¹¹•Ð´ù¥ÍÕÑ¡•¹Ñ¥…Ñ• ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ðè±É•…‘ä…ÕÑ¡•¹Ñ¥…Ñ•ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•ÐèÕÑ¡•¹Ñ¥…Ñ•„ˆ¤¤ì(€€€€€€€•µ¥Ð…Éµ¥¹½¹¹•Ð´ù…ÕÑ¡•¹Ñ¥…Ñ• ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼Õ±°±½¥¸É•ÅÕ¥É•€¡¹¼Ù…±¥Ñ½­•¹Ì…Ù…¥±…‰±”¤(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ðè9¼Ù…±¥Ñ½­•¹Ì°Á•É™½Éµ¥¹œ™Õ±°±½¥¸ˆì(€€€‰½½°ÍÕ•ÍÌ€ô…Éµ¥¹½¹¹•Ð´ù±½¥¸¡•µ…¥°°Á…ÍÍÝ½É¤ì(€€€¥˜€ …ÍÕ•ÍÌ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸±½¥¸™…¥±•èˆ€ðð…Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤ì(€€€€€€€€¼¼=¹±äÍ¡½Ü•ÉÉ½ÈÑ½…ÍÐ¥˜¥ÐÌ¹½Ð5É•ÅÕ¥É•€¡5¡…Ì¥ÑÌ½Ý¸‘¥…±½œ¤(€€€€€€€¥˜€ ……Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤¹½¹Ñ…¥¹Ì ‰5ˆ°EÐèé…Í•%¹Í•¹Í¥Ñ¥Ù”¤¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•Ðè1½¥¸™…¥±•€´€”Äˆ¤¹…Éœ¡…Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤¤¤ì(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}ÍÕ‰µ¥Ñ}µ™…}½‘”¡½¹ÍÐEMÑÉ¥¹œ€™µ™…½‘”¤ì(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸5½‘”ÍÕ‰µ¥ÍÍ¥½¸É•ÅÕ•ÍÑ•ˆì((€€€¥˜€ ……Éµ¥¹½¹¹•Ð¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•Ð¹½Ð¥¹¥Ñ¥…±¥é•ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡µ™…½‘”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰A±•…Í”•¹Ñ•È„Ù…±¥5½‘”ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼±½Í”Ñ¡”5‘¥…±½œ(€€€Í•Ñ…Éµ¥¹5™…I•ÅÕ•ÍÑ•¡™…±Í”¤ì((€€€€¼¼MÕ‰µ¥Ð5½‘”Ñ¼½¹Ñ¥¹Õ”…ÕÑ¡•¹Ñ¥…Ñ¥½¸€¡¹¼¹••Ñ¼É•ÍÑ…ÉÐ±½¥¸™±½Ü¤(€€€€¼¼9½Ñ”èQ¡¥Ì¥Ì…Íå¹Œ€´É•ÍÕ±ÑÌÝ¥±°‰”Í¥¹…±•Ù¥„…ÕÑ¡•¹Ñ¥…Ñ• ¤½È…ÕÑ¡•¹Ñ¥…Ñ¥½¹…¥±• ¤(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÕ‰µ¥ÑÑ¥¹œ5½‘”¸¸¸ˆ¤¤ì(€€€…Éµ¥¹½¹¹•Ð´ùÍÕ‰µ¥Ñ5™…½‘”¡µ™…½‘”¤ì)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}½¹¹•Ñ}±½½ÕÐ ¤ì(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ð±½½ÕÐÉ•ÅÕ•ÍÑ•ˆì((€€€¥˜€¡…Éµ¥¹½¹¹•Ð¤ì(€€€€€€€…Éµ¥¹½¹¹•Ð´ù±½½ÕÐ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ðè1½•½ÕÐ…¹Ñ½­•¹Ì±•…É•ˆì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÍ¡½Ý9•áÑ…Éµ¥¹]½É­½ÕÑAÉ½µÁÐ ¤ì(€€€¥˜€¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•ñðµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±•Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±”€ôµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±•Ì¹Ñ…­•¥ÉÍÐ ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”€ôµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•Ì¹¥ÍµÁÑä ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€üEMÑÉ¥¹1¥Ñ•É…° ‰]½É­½ÕÐˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•Ì¹Ñ…­•¥ÉÍÐ ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”€ôµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•Ì¹¥ÍµÁÑä ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€üEMÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èµ}Á•¹‘¥¹…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•Ì¹Ñ…­•¥ÉÍÐ ¤ì((€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”¤ì(€€€Í•Ñ…Éµ¥¹]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}ÍÑ…ÉÑ}‘½Ý¹±½…‘•‘}Ý½É­½ÕÐ ¤ì(€€€½¹ÍÐEMÑÉ¥¹œÝ½É­½ÕÑ¥±”€ôµ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±”ì(€€€½¹ÍÐEMÑÉ¥¹œÝ½É­½ÕÑ9…µ”€ôµ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±”¹±•…È ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”¹±•…È ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”¹±•…È ¤ì(€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”¤ì(€€€Í•Ñ…Éµ¥¹]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì(€€€Í¡½Ý9•áÑ…Éµ¥¹]½É­½ÕÑAÉ½µÁÐ ¤ì((€€€¥˜€¡Ý½É­½ÕÑ¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰9¼…Éµ¥¸Ý½É­½ÕÐ™¥±”…Ù…¥±…‰±”ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€ …ÍÑ…ÉÑQÉ…¥¹¥¹AÉ½É…µÉ½µ¥±”¡Ý½É­½ÕÑ¥±”¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…¥±•Ñ¼±½……Éµ¥¸Ý½É­½ÕÐè€”Äˆ¤¹…Éœ¡Ý½É­½ÕÑ9…µ”¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€ÑÉ…¥¹ÁÉ½É…µ}…ÕÑ½ÍÑ…ÉÑ}É•ÅÕ•ÍÑ• ¤ì(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑ…ÉÑ¥¹œ…Éµ¥¸Ý½É­½ÕÐè€”Äˆ¤¹…Éœ¡Ý½É­½ÕÑ9…µ”¤¤ì)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}‘¥Íµ¥ÍÍ}‘½Ý¹±½…‘•‘}Ý½É­½ÕÑ}ÁÉ½µÁÐ ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ¥±”¹±•…È ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”¹±•…È ¤ì(€€€µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”¹±•…È ¤ì(€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ9…µ”¤ì(€€€•µ¥Ð…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ•¡…¹•¡µ}…Éµ¥¹]½É­½ÕÑAÉ½µÁÑ…Ñ”¤ì(€€€Í•Ñ…Éµ¥¹]½É­½ÕÑAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì(€€€Í¡½Ý9•áÑ…Éµ¥¹]½É­½ÕÑAÉ½µÁÐ ¤ì)ô()Ù½¥¡½µ•™½É´èé¡…¹‘±•…Éµ¥¹ÑÁY…±Õ•Ì¡¥¹Ðå±¥¹ÑÀ°½¹ÍÐEMÑÉ¥¹œ€™å±¥¹É•…Ñ•Q¥µ”°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥¹ÐÉÕ¹¹¥¹ÑÀ°½¹ÍÐEMÑÉ¥¹œ€™ÉÕ¹¹¥¹É•…Ñ•Q¥µ”¤ì(€€€¥˜€¡µ}…Éµ¥¹ÑÁAÉ½µÁÑI•ÅÕ•ÍÑ•¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹1¥ÍÐÕÁ‘…Ñ•Ìì((€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì((€€€½¹ÍÐ¥¹ÐÕÉÉ•¹Ñå±¥¹ÑÀ€ô(€€€€€€€ÅI½Õ¹¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™ÑÀ¤¹Ñ½½Õ‰±” ¤¤ì(€€€½¹ÍÐEMÑÉ¥¹œÍ••¹å±¥¹É•…Ñ•Q¥µ”€ô(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}±…ÍÑ}Í••¹}å±¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”°(€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}±…ÍÑ}Í••¹}å±¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€¡å±¥¹ÑÀ€ø€À€˜˜å±¥¹ÑÀ€„ôÕÉÉ•¹Ñå±¥¹ÑÀ€˜˜(€€€€€€€€…å±¥¹É•…Ñ•Q¥µ”¹¥ÍµÁÑä ¤€˜˜å±¥¹É•…Ñ•Q¥µ”€„ôÍ••¹å±¥¹É•…Ñ•Q¥µ”¤ì(€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ€ôå±¥¹ÑÀì(€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”€ôå±¥¹É•…Ñ•Q¥µ”ì(€€€€€€€ÕÁ‘…Ñ•Ì€ððE=‰©•ÐèéÑÈ ‰å±¥¹œQ@è€”Ä€´ø€”È\ˆ¤¹…Éœ¡ÕÉÉ•¹Ñå±¥¹ÑÀ¤¹…Éœ¡å±¥¹ÑÀ¤ì(€€€ô((€€€½¹ÍÐ¥¹ÐÕÉÉ•¹ÑIÕ¹¹¥¹ÑÀ€ô(€€€€€€€ÅI½Õ¹¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÁ}ÉÕ¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™ÑÁ}ÉÕ¸¤¹Ñ½½Õ‰±” ¤¤ì(€€€½¹ÍÐEMÑÉ¥¹œÍ••¹IÕ¹¹¥¹É•…Ñ•Q¥µ”€ô(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}±…ÍÑ}Í••¹}ÉÕ¹¹¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”°(€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}±…ÍÑ}Í••¹}ÉÕ¹¹¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€¡ÉÕ¹¹¥¹ÑÀ€ø€À€˜˜ÉÕ¹¹¥¹ÑÀ€„ôÕÉÉ•¹ÑIÕ¹¹¥¹ÑÀ€˜˜(€€€€€€€€…ÉÕ¹¹¥¹É•…Ñ•Q¥µ”¹¥ÍµÁÑä ¤€˜˜ÉÕ¹¹¥¹É•…Ñ•Q¥µ”€„ôÍ••¹IÕ¹¹¥¹É•…Ñ•Q¥µ”¤ì(€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ€ôÉÕ¹¹¥¹ÑÀì(€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”€ôÉÕ¹¹¥¹É•…Ñ•Q¥µ”ì(€€€€€€€ÕÁ‘…Ñ•Ì€ððE=‰©•ÐèéÑÈ ‰IÕ¹¹¥¹œQ@è€”Ä€´ø€”È\ˆ¤¹…Éœ¡ÕÉÉ•¹ÑIÕ¹¹¥¹ÑÀ¤¹…Éœ¡ÉÕ¹¹¥¹ÑÀ¤ì(€€€ô((€€€¥˜€¡ÕÁ‘…Ñ•Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”€ô(€€€€€€€E=‰©•ÐèéÑÈ ‰…Éµ¥¸½¹¹•Ð¡…Ì¹•Ý•ÈQ@Ù…±Õ•Ìéq¹q¸”Åq¹q¹¼å½ÔÝ…¹ÐÑ¼ÕÁ‘…Ñ”EhÍ•ÑÑ¥¹Ìüˆ¤(€€€€€€€€€€€€¹…Éœ¡ÕÁ‘…Ñ•Ì¹©½¥¸¡EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤¤¤ì(€€€•µ¥Ð…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…•¡…¹•¡µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”¤ì(€€€Í•Ñ…Éµ¥¹ÑÁAÉ½µÁÑI•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì)ô()Ù½¥¡½µ•™½É´èéµ…É­A•¹‘¥¹…Éµ¥¹ÑÁM••¸ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€ …µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}±…ÍÑ}Í••¹}å±¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”°(€€€€€€€€€€€€€€€€€€€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”¤ì(€€€ô(€€€¥˜€ …µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}±…ÍÑ}Í••¹}ÉÕ¹¹¥¹}™ÑÁ}É•…Ñ•}Ñ¥µ”°(€€€€€€€€€€€€€€€€€€€€€€€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}…•ÁÑ}™ÑÁ}ÕÁ‘…Ñ” ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹1¥ÍÐÕÁ‘…Ñ•ì((€€€¥˜€¡µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ€ø€À¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÀ°µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ¤ì(€€€€€€€ÕÁ‘…Ñ•€ððE=‰©•ÐèéÑÈ ‰å±¥¹œQ@ˆ¤ì(€€€ô(€€€¥˜€¡µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ€ø€À¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÁ}ÉÕ¸°µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ¤ì(€€€€€€€ÕÁ‘…Ñ•€ððE=‰©•ÐèéÑÈ ‰ÉÕ¹¹¥¹œQ@ˆ¤ì(€€€ô((€€€µ…É­A•¹‘¥¹…Éµ¥¹ÑÁM••¸ ¤ì(€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì(€€€µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”¹±•…È ¤ì(€€€•µ¥Ð…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…•¡…¹•¡µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”¤ì(€€€Í•Ñ…Éµ¥¹ÑÁAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì((€€€¥˜€ …ÕÁ‘…Ñ•¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰UÁ‘…Ñ•…Éµ¥¸€”Äˆ¤¹…Éœ¡ÕÁ‘…Ñ•¹©½¥¸¡E=‰©•ÐèéÑÈ ˆ…¹€ˆ¤¤¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}‘¥Íµ¥ÍÍ}™ÑÁ}ÕÁ‘…Ñ” ¤ì(€€€µ…É­A•¹‘¥¹…Éµ¥¹ÑÁM••¸ ¤ì(€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÀ€ô€Àì(€€€µ}Á•¹‘¥¹…Éµ¥¹å±¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì(€€€µ}Á•¹‘¥¹…Éµ¥¹IÕ¹¹¥¹ÑÁÉ•…Ñ•Q¥µ”¹±•…È ¤ì(€€€µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”¹±•…È ¤ì(€€€•µ¥Ð…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…•¡…¹•¡µ}…Éµ¥¹ÑÁAÉ½µÁÑ5•ÍÍ…”¤ì(€€€Í•Ñ…Éµ¥¹ÑÁAÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé•¡•±½¹}ÍÝ¥Ñ¡}Ñ½}±…ÍÍ¥}‰É¥‘” ¤ì(€€€Í•Ñ¡•±½¹	É¥‘•MÝ¥Ñ¡AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì((€€€¥˜€ …‰±Õ•Ñ½½Ñ¡5…¹…•Èñð€…‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰9¼…Ñ¥Ù”¡•±½¸‘•Ù¥”™½Õ¹ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡…ÕÑ¼€©•¡•±½¹	¥­”€ô‘å¹…µ¥}…ÍÐñ•¡•±½¹½¹¹•ÑÍÁ½ÉÐ€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤ì(€€€€€€€•¡•±½¹	¥­”´ùÍÝ¥Ñ¡Q½±…ÍÍ¥Y¥ÉÑÕ…±	¥­•	É¥‘” ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡…ÕÑ¼€©Ñ•ÍÑ	¥­”€ô‘å¹…µ¥}…ÍÐñ™…­•‰¥­”€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤ì(€€€€€€€Ñ•ÍÑ	¥­”´ùÍÝ¥Ñ¡Q½±…ÍÍ¥Y¥ÉÑÕ…±	¥­•	É¥‘” ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰Q¡”½¹¹•Ñ•‘•Ù¥”¥Ì¹•¥Ñ¡•È…¸¡•±½¸½¹¹•ÐMÁ½ÉÐ¹½È„™…­•‰¥­”ˆ¤¤ì)ô()Ù½¥¡½µ•™½É´èé•¡•±½¹}‘¥Íµ¥ÍÍ}‰É¥‘•}ÍÝ¥Ñ¡}ÁÉ½µÁÐ ¤ì(€€€Í•Ñ¡•±½¹	É¥‘•MÝ¥Ñ¡AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé•¡•±½¹}•¹…‰±•}Ù¥ÉÑÕ…±}‰É¥‘” ¤ì(€€€Í•Ñ¡•±½¹¹…‰±•AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì((€€€¥˜€ …‰±Õ•Ñ½½Ñ¡5…¹…•Èñð€…‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰9¼…Ñ¥Ù”¡•±½¸‘•Ù¥”™½Õ¹ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡…ÕÑ¼€©•¡•±½¹	¥­”€ô‘å¹…µ¥}…ÍÐñ•¡•±½¹½¹¹•ÑÍÁ½ÉÐ€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤¤ì(€€€€€€€•¡•±½¹	¥­”´ù•¹…‰±•Y¥ÉÑÕ…±¡•±½¹	É¥‘” ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰Q¡”½¹¹•Ñ•‘•Ù¥”¥Ì¹½Ð…¸¡•±½¸½¹¹•ÐMÁ½ÉÐˆ¤¤ì)ô()Ù½¥¡½µ•™½É´èé•¡•±½¹}‘¥Íµ¥ÍÍ}•¹…‰±•}ÁÉ½µÁÐ ¤ì(€€€Í•Ñ¡•±½¹¹…‰±•AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì)ô()Ù½¥¡½µ•™½É´èé‰…­É½Õ¹‘9•ÑÝ½É­1½ÍÐ ¤ì(¥™‘•˜E}=M}9I=%(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ØÈ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ØÈ¤¹Ñ½	½½° ¤ñð(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ÁÉ½µÁÑ}‘¥Í…‰±•°(€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ÁÉ½µÁÑ}‘¥Í…‰±•¤(€€€€€€€€€€€€¹Ñ½	½½° ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€Å•‰Õœ ¤€ðð€‰‰…­É½Õ¹‘9•ÑÝ½É­1½ÍÐè¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸ÁÉ½µÁÐ½¸É•ÍÕµ”ˆì(€€€¥˜€¡EÕ¥ÁÁ±¥…Ñ¥½¸èé…ÁÁ±¥…Ñ¥½¹MÑ…Ñ” ¤€ôôEÐèéÁÁ±¥…Ñ¥½¹Ñ¥Ù”¤ì(€€€€€€€Í•Ñ¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹AÉ½µÁÑI•ÅÕ•ÍÑ•¡ÑÉÕ”¤ì(€€€ô•±Í”ì(€€€€€€€µ}…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹AÉ½µÁÑA•¹‘¥¹œ€ôÑÉÕ”ì(€€€ô(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ÁÉ½µÁÑ}•¹…‰±” ¤ì(€€€Í•Ñ¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì(¥™‘•˜E}=M}9I=%(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ØÈ°ÑÉÕ”¤ì(€€€…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}…ÁÁ±ä¡ÑÉÕ”¤ì(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸•¹…‰±•ˆ¤¤ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}…ÁÁ±ä¡‰½½°•¹…‰±•¤ì(¥™‘•˜E}=M}9I=%(€€€¥˜€¡•¹…‰±•¤ì(€€€€€€€€¼¼Í…µ”…±°‰±Õ•Ñ½½Ñ ¹ÁÀµ…­•Ì…ÐÍÑ…ÉÑÕÀèEh¥Ì¥¸Ñ¡”™½É•É½Õ¹¹½Ü°Í¼Ñ¡”Í•ÉÙ¥”…¸(€€€€€€€€¼¼ÍÑ…ÉÐÉ¥¡Ð…Ý…ä…¹Ñ¡”ÉÕ¹¹¥¹œÝ½É­½ÕÐ‘½•Í¸Ð¹••„É•ÍÑ…ÉÐ(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÑ¥Ñ±”Í¡½Ý¸Ý¡¥±”EhÝ½É­Ì¥¸Ñ¡”‰…­É½Õ¹¸(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…9½Ñ¥™¥…Ñ¥½¸€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡ÑÈ ‰Eh¥ÌÉÕ¹¹¥¹œˆ¤¤ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø (€€€€€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½9½Ñ¥™¥…Ñ¥½¹±¥•¹Ðˆ°€‰¹½Ñ¥™äˆ°€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°©…Ù…9½Ñ¥™¥…Ñ¥½¸¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€ô•±Í”ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø ‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½9½Ñ¥™¥…Ñ¥½¹±¥•¹Ðˆ°€‰¡¥‘”ˆ°€ˆ ¥Xˆ¤ì(€€€ô(•±Í”(€€€E}U9UM¡•¹…‰±•¤ì(•¹‘¥˜)ô((¼¼¹‘É½¥€ÄØ…¹¹•Ý•ÈèÑ¡”Ñ•áÐ½˜Ñ¡”1¥Ù”UÁ‘…Ñ”¡¥À™½È„µ•ÑÉ¥Œ½˜‰±Õ•Ñ½½Ñ¡‘•Ù¥”èéµ•ÑÉ¥Ì ¤€´Ñ¡”¹Õµ‰•È(¼¼…¹„Í¡½ÉÐÕ¹¥Ð°½¹±äÑ¡”¹Õµ‰•ÈÝ¡•¸‰½Ñ ‘¼¹½Ð™¥Ð¥¸Ñ¡”€Ü¡…É…Ñ•ÉÌÍÕ•ÍÑ•™½ÈÑ¡”¡¥ÀÑ•áÐ¸Q¡”Ñ¥µ”(¼¼µ•ÑÉ¥Ì…Ì€‰µ´éÍÌˆ½È€‰ éµ´éÍÌˆì¹¼Ù…±Õ”€¡¹¼¡•…ÉÐÉ…Ñ”Í•¹Í½È°ÍÁ••€À¤€´Ñ¡”Ý½É­½ÕÐÑ¥µ”¸9•Ù•È•µÁÑäèÝ¥Ñ¡½ÕÐ„(¼¼Ñ•áÐ=M@Í¡½ÝÌÑ¡”ÍÑ½ÁÝ…Ñ °‰ÕÐ=áå•¹=L€¡1¥Ù”±•ÉÑÌ¤Í¡½ÝÌÑ¡”¹½Ñ¥™¥…Ñ¥½¸Ñ¥Ñ±”°ÕÐ)EMÑÉ¥¹œ¡½µ•™½É´èé…¹‘É½¥‘1¥Ù•UÁ‘…Ñ•¡¥ÁQ•áÐ¡‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ù¥”°½¹ÍÐEMÑÉ¥¹œ€™µ•ÑÉ¥Œ°‰½½°µ¥±•Ì¤ì(€€€½¹ÍÐ¥¹Ð¡¥Á1•¹Ñ €ô€Üì(€€€½¹ÍÐ‘½Õ‰±”Õ¹¥Ñ½¹Ù•ÉÍ¥½¸€ôµ¥±•Ì€ü€À¸ØÈÄÌÜÄ€è€Ä¸Àì(€€€…ÕÑ¼Ñ¥µ•Q•áÐ€ômt¡½¹ÍÐEQ¥µ”€™Ñ¥µ”¤ì(€€€€€€€É•ÑÕÉ¸Ñ¥µ”¹Ñ½MÑÉ¥¹œ¡Ñ¥µ”¹¡½ÕÈ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰µ´éÍÌˆ¤¤ì(€€€ôì(€€€EMÑÉ¥¹œ¹Õµ‰•Èì(€€€EMÑÉ¥¹œÝ¥Ñ¡U¹¥Ðì(€€€¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰±…ÁÍ•ˆ¤¤ì(€€€€€€€¹Õµ‰•È€ôÑ¥µ•Q•áÐ¡‘•Ù¥”´ù•±…ÁÍ•‘Q¥µ” ¤¤ì(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰5½Ù¥¹œQ¥µ”ˆ¤¤ì(€€€€€€€¹Õµ‰•È€ôÑ¥µ•Q•áÐ¡‘•Ù¥”´ùµ½Ù¥¹Q¥µ” ¤¤ì(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰1…À±…ÁÍ•ˆ¤¤ì(€€€€€€€¹Õµ‰•È€ôÑ¥µ•Q•áÐ¡‘•Ù¥”´ù±…Á±…ÁÍ•‘Q¥µ” ¤¤ì(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰…Ñ”Q¥µ”ˆ¤¤ì(€€€€€€€¹Õµ‰•È€ôEQ¥µ”èéÕÉÉ•¹ÑQ¥µ” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰! éµ´ˆ¤¤ì(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰!•…ÉÐI…Ñ”ˆ¤¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”¡•…ÉÐ€ô‘•Ù¥”´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤ì(€€€€€€€¥˜€¡¡•…ÉÐ€ø€À¤ì(€€€€€€€€€€€¹Õµ‰•È€ôEMÑÉ¥¹œèé¹Õµ‰•È¡¡•…ÉÐ°€˜œ°€À¤ì(€€€€€€€€€€€Ý¥Ñ¡U¹¥Ð€ôÑÈ ˆ”Ä‰Á´ˆ¤¹…Éœ¡¹Õµ‰•È¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰]…ÑÐˆ¤ñðµ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Y]…ÑÐˆ¤¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”Ý…ÑÑÌ€ô(€€€€€€€€€€€µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰]…ÑÐˆ¤€ü‘•Ù¥”´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹Ù…±Õ” ¤€è‘•Ù¥”´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹…Ù•É…” ¤ì(€€€€€€€¥˜€¡Ý…ÑÑÌ€ø€À¤ì(€€€€€€€€€€€¹Õµ‰•È€ôEMÑÉ¥¹œèé¹Õµ‰•È¡Ý…ÑÑÌ°€˜œ°€À¤ì(€€€€€€€€€€€Ý¥Ñ¡U¹¥Ð€ôÑÈ ˆ”Ä\ˆ¤¹…Éœ¡¹Õµ‰•È¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰MÁ••ˆ¤¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”ÍÁ••€ô‘•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ½¹Ù•ÉÍ¥½¸ì(€€€€€€€¥˜€¡ÍÁ••€ø€À¤ì(€€€€€€€€€€€¹Õµ‰•È€ôEMÑÉ¥¹œèé¹Õµ‰•È¡ÍÁ••°€˜œ°€Ä¤ì(€€€€€€€€€€€Ý¥Ñ¡U¹¥Ð€ôµ¥±•Ì€üÑÈ ˆ”ÄµÁ ˆ¤¹…Éœ¡¹Õµ‰•È¤€èÑÈ ˆ”Ä­´½ ˆ¤¹…Éœ¡¹Õµ‰•È¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰=‘½µ•Ñ•Èˆ¤¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”‘¥ÍÑ…¹”€ô‘•Ù¥”´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ½¹Ù•ÉÍ¥½¸ì(€€€€€€€¥˜€¡‘¥ÍÑ…¹”€ø€À¤ì(€€€€€€€€€€€¹Õµ‰•È€ôEMÑÉ¥¹œèé¹Õµ‰•È¡‘¥ÍÑ…¹”°€˜œ°€È¤ì(€€€€€€€€€€€Ý¥Ñ¡U¹¥Ð€ôµ¥±•Ì€üÑÈ ˆ”Äµ¤ˆ¤¹…Éœ¡¹Õµ‰•È¤€èÑÈ ˆ”Ä­´ˆ¤¹…Éœ¡¹Õµ‰•È¤ì(€€€€€€€ô(€€€ô•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰A…”ˆ¤¤ì(€€€€€€€¥˜€¡‘•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€ø€À¤ì(€€€€€€€€€€€½¹ÍÐEQ¥µ”Á…”€ô‘•Ù¥”´ùÕÉÉ•¹ÑA…” ¤ì(€€€€€€€€€€€¹Õµ‰•È€ôÁ…”¹Ñ½MÑÉ¥¹œ¡Á…”¹¡½ÕÈ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤€èEMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤ì(€€€€€€€ô(€€€ô•±Í”ì(€€€€€€€€¼¼Ñ¡”É•ÍÐ…ÌÑ¡•¥ÈÑ¥±•ÌÍ¡½ÜÑ¡•´€¡™¥±±•™½È•… ­¥¹½˜µ…¡¥¹”‰äÕÁ‘…Ñ” ¤°„Í•½¹‰•¡¥¹¤èÑ¡”(€€€€€€€€¼¼µ…¡¥¹”Ì½Ý¸Ù…±Õ”€¡µ•ÑÉ¥Y…±Õ•½ÉM•ÑÑ¥¹œ ¤¥Ì€À™½Èµ½ÍÐ½˜Ñ¡•´½¸„ÑÉ•…‘µ¥±°½È„É½Ý•È¤(€€€€€€€…Ñ…=‰©•Ð€©Ñ¥±”€ô¹Õ±±ÁÑÈì(€€€€€€€¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰%¹±¥¹…Ñ¥½¸ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô¥¹±¥¹…Ñ¥½¸ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰…‘•¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô…‘•¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰±•Ù…Ñ¥½¸ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô•±•Ù…Ñ¥½¸ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰…±½É¥•Ìˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô…±½É¥•Ìì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰I•Í¥ÍÑ…¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÉ•Í¥ÍÑ…¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰]•¥¡Ð1½ÍÌˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÝ•¥¡Ñ1½ÍÌì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Q@ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô™ÑÀì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰…¸ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô™…¸ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰)½Õ±Ìˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô©½Õ±Ìì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰A•±½Ñ½¸=™™Í•Ðˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÁ•±½Ñ½¹}½™™Í•Ðì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰A•±½Ñ½¸I•Í¥ÍÑ…¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÁ•±½Ñ½¹}É•Í¥ÍÑ…¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Q…É•ÐI•Í¥ÍÑ…¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÑ…É•Ñ}É•Í¥ÍÑ…¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Q…É•ÐA•±½Ñ½¸I•Í¥ÍÑ…¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÑ…É•Ñ}Á•±½Ñ½¹}É•Í¥ÍÑ…¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Q…É•Ð…‘•¹”ˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÑ…É•Ñ}…‘•¹”ì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰Q…É•ÐA½Ý•Èˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÑ…É•Ñ}Á½Ý•Èì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰•…Èˆ¤¤(€€€€€€€€€€€Ñ¥±”€ô•…ÉÌì(€€€€€€€•±Í”¥˜€¡µ•ÑÉ¥Œ€ôôE1…Ñ¥¸ÅMÑÉ¥¹œ ‰]…ÑÐ½-œˆ¤¤(€€€€€€€€€€€Ñ¥±”€ôÝ…ÑÑ-œì(€€€€€€€¥˜€¡Ñ¥±”¤ì(€€€€€€€€€€€€¼¼Ñ¡”Ñ¥±”Ñ•áÐ°¥ÑÌ¹Õµ‰•ÈÑ¡”Á…ÉÐ‰•™½É”Ñ¡”™¥ÉÍÐÍÁ…”€ ˆÄÈÍ•Œ¸ˆ¤ì€À½È¹¼¹Õµ‰•È€´¹¼Ù…±Õ”(€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œÑ•áÐ€ôÑ¥±”´ùÙ…±Õ” ¤¹ÑÉ¥µµ• ¤ì(€€€€€€€€€€€½¹ÍÐ¥¹ÐÍÁ…”€ôÑ•áÐ¹¥¹‘•á=˜¡E1…Ñ¥¸Å¡…È œ€œ¤¤ì(€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ™¥ÉÍÐ€ôÍÁ…”€ø€À€üÑ•áÐ¹±•™Ð¡ÍÁ…”¤€èÑ•áÐì(€€€€€€€€€€€‰½½°¥Í9Õµ‰•È€ô™…±Í”ì(€€€€€€€€€€€½¹ÍÐ‘½Õ‰±”Ù…±Õ”€ô™¥ÉÍÐ¹Ñ½½Õ‰±” ™¥Í9Õµ‰•È¤ì(€€€€€€€€€€€¥˜€¡¥Í9Õµ‰•È€˜˜Ù…±Õ”€„ô€À¤ì(€€€€€€€€€€€€€€€¹Õµ‰•È€ô™¥ÉÍÐì(€€€€€€€€€€€€€€€Ý¥Ñ¡U¹¥Ð€ôÑ•áÐì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô(€€€¥˜€ …Ý¥Ñ¡U¹¥Ð¹¥ÍµÁÑä ¤€˜˜Ý¥Ñ¡U¹¥Ð¹±•¹Ñ  ¤€ðô¡¥Á1•¹Ñ ¤(€€€€€€€É•ÑÕÉ¸Ý¥Ñ¡U¹¥Ðì(€€€¥˜€¡¹Õµ‰•È¹¥ÍµÁÑä ¤¤(€€€€€€€É•ÑÕÉ¸Ñ¥µ•Q•áÐ¡‘•Ù¥”´ù•±…ÁÍ•‘Q¥µ” ¤¤ì(€€€É•ÑÕÉ¸¹Õµ‰•Èì)ô()Ù½¥¡½µ•™½É´èéÕÁ‘…Ñ•¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¸¡EM•ÑÑ¥¹Ì€™Í•ÑÑ¥¹Ì¤ì(¥™‘•˜E}=M}9I=%(€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ØÈ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ØÈ¤¹Ñ½	½½° ¤¤(€€€€€€€É•ÑÕÉ¸ì(€€€€¼¼Ñ¡”±¥Ù”±¥¹”É•Á±…•Ì€‰Eh¥ÌÉÕ¹¹¥¹œˆ½¹±äÝ¡¥±”„µ…¡¥¹”¥Ì­¹½Ý¸ìÝ¡•¸¥Ð½•Ì…Ý…ä°Ñ¡”Á±…¥¸Ñ¥Ñ±”(€€€€¼¼½µ•Ì‰…¬¥¹ÍÑ•…½˜Ñ¡”±…ÍÐÙ…±Õ•Ì(€€€‰±Õ•Ñ½½Ñ¡‘•Ù¥”€©‘•Ù¥”€ô‰±Õ•Ñ½½Ñ¡5…¹…•È€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤€è¹Õ±±ÁÑÈì(€€€¥˜€ …‘•Ù¥”¤ì(€€€€€€€¥˜€ ……¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ¥Ñ±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ¥Ñ±”¹±•…È ¤ì(€€€€€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ•áÐ¹±•…È ¤ì(€€€€€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑ¡¥À¹±•…È ¤ì(€€€€€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÑ¥Ñ±”Í¡½Ý¸Ý¡¥±”EhÝ½É­Ì¥¸Ñ¡”‰…­É½Õ¹¸(€€€€€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…Q¥Ñ±”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡ÑÈ ‰Eh¥ÌÉÕ¹¹¥¹œˆ¤¤ì(€€€€€€€€€€€€¼¼¹¼µ…¡¥¹”°¹¼Ý½É­½ÕÐè¹¼1¥Ù”UÁ‘…Ñ”¡¥À€¡¹Õ±°¤(€€€€€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø (€€€€€€€€€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½9½Ñ¥™¥…Ñ¥½¹±¥•¹Ðˆ°€‰ÕÁ‘…Ñ”ˆ°(€€€€€€€€€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1©…Ù„½±…¹œ½MÑÉ¥¹œí1©…Ù„½±…¹œ½MÑÉ¥¹œí)i1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€€€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°©…Ù…Q¥Ñ±”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°©…Ù…Q¥Ñ±”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°(€€€€€€€€€€€€€€€ÍÑ…Ñ¥}…ÍÐñ©±½¹œø À¤°ÍÑ…Ñ¥}…ÍÐñ©‰½½±•…¸ø¡™…±Í”¤°ÍÑ…Ñ¥}…ÍÐñ©ÍÑÉ¥¹œø¡¹Õ±±ÁÑÈ¤¤ì(€€€€€€€ô(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€½¹ÍÐE…Ñ•Q¥µ”¹½Ü€ôE…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤ì(€€€½¹ÍÐEQ¥µ”•±…ÁÍ•‘Q¥µ”€ô‘•Ù¥”´ù•±…ÁÍ•‘Q¥µ” ¤ì(€€€½¹ÍÐ¥¹Ð•±…ÁÍ•‘M•½¹‘Ì€ôEQ¥µ” À°€À¤¹Í•ÍQ¼¡•±…ÁÍ•‘Q¥µ”¤ì(€€€¥˜€¡•±…ÁÍ•‘M•½¹‘Ì€„ô…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹±…ÁÍ•‘M••¸¤ì(€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹±…ÁÍ•‘M••¸€ô•±…ÁÍ•‘M•½¹‘Ìì(€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹±…ÁÍ•‘¡…¹•€ô¹½Üì(€€€ô((€€€€¼¼…±±••Ù•ÉäÍ•½¹‰äÕÁ‘…Ñ” ¤ìÑ¡”Ù…±Õ•Ì…É”•¹½Õ •Ù•Éä½Ñ¡•ÈÍ•½¹(€€€¥˜€¡…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑA½ÍÐ¹¥ÍY…±¥ ¤€˜˜…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑA½ÍÐ¹µÍ•ÍQ¼¡¹½Ü¤€ð€ÄäÀÀ¤(€€€€€€€É•ÑÕÉ¸ì((€€€€¼¼Ñ¡”Ý½É­½ÕÐÑ¥µ”…¸ÍÑ…¹ÍÑ¥±°Ý¡¥±”Ñ¡”Ý½É­½ÕÐ½•Ì½¸€¡ÍÁ••€ÀÝ¥Ñ¡½ÕÐ½¹Ñ¥¹Õ½ÕÍ}µ½Ù¥¹œ°Ñ¡”(€€€€¼¼µ…¡¥¹”Ý•¹ÐÍ¥±•¹Ð¤èÑ¡”ÍåÍÑ•´ÍÑ½ÁÝ…Ñ Ý½Õ±ÉÕ¸½¸°Í¼Ñ¡•¸Ñ¡”Ñ¥Ñ±”Í¡½ÝÌÑ¡”Ñ¥µ”¥¹ÍÑ•…(€€€½¹ÍÐ‰½½°±½­IÕ¹Ì€ô€…Á…ÕÍ•€˜˜€…ÍÑ½ÁÁ•€˜˜…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹±…ÁÍ•‘¡…¹•¹¥ÍY…±¥ ¤€˜˜(€€€€€€€€€€€€€€€€€€€€€€€€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹±…ÁÍ•‘¡…¹•¹µÍ•ÍQ¼¡¹½Ü¤€ð€ÌÀÀÀì(€€€½¹ÍÐEMÑÉ¥¹œÍ•Á…É…Ñ½È€ôEMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬E¡…È ÁàÀÁÜ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤ì(€€€EMÑÉ¥¹œ¹…µ”€ô‘•Ù¥”´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹¹…µ” ¤¹ÑÉ¥µµ• ¤ì(€€€¥˜€¡¹…µ”¹¥ÍµÁÑä ¤¤(€€€€€€€¹…µ”€ôEMÑÉ¥¹1¥Ñ•É…° ‰Ehˆ¤ì(€€€EMÑÉ¥¹œÑ¥Ñ±”€ô¹…µ”€¬Í•Á…É…Ñ½Èì(€€€€¼¼ÍÑ½ÁÁ•™¥ÉÍÐèÁ…ÕÍ•}½¹}ÍÑ…ÉÐÍ•ÑÌ‰½Ñ Á…ÕÍ•…¹ÍÑ½ÁÁ•‰•™½É”Ñ¡”™¥ÉÍÐMÑ…ÉÐ(€€€¥˜€¡ÍÑ½ÁÁ•¤ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÑ¡”Ý½É­½ÕÐ¥ÌÍÑ½ÁÁ•€¡Ñ¥Ñ±”èµ…¡¥¹”¹…µ”°ÍÑ…Ñ”°Ñ¥µ”¤(€€€€€€€Ñ¥Ñ±”€¬ôÑÈ ‰ÍÑ½ÁÁ•ˆ¤ì(€€€ô•±Í”¥˜€¡Á…ÕÍ•¤ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÑ¡”Ý½É­½ÕÐ¥ÌÁ…ÕÍ•€¡Ñ¥Ñ±”èµ…¡¥¹”¹…µ”°ÍÑ…Ñ”°Ñ¥µ”¤(€€€€€€€Ñ¥Ñ±”€¬ôÑÈ ‰Á…ÕÍ•ˆ¤ì(€€€ô•±Í”ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÑ¡”Ý½É­½ÕÐ¥Ì½¥¹œ½¸€¡Ñ¥Ñ±”èµ…¡¥¹”¹…µ”°ÍÑ…Ñ”ìÑ¡”ÍåÍÑ•´Í¡½ÝÌÑ¡”Ñ¥µ”¤(€€€€€€€Ñ¥Ñ±”€¬ôÑÈ ‰¥¸ÁÉ½É•ÍÌˆ¤ì(€€€ô(€€€¥˜€ …±½­IÕ¹Ì¤(€€€€€€€Ñ¥Ñ±”€¬ôÍ•Á…É…Ñ½È€¬•±…ÁÍ•‘Q¥µ”¹Ñ½MÑÉ¥¹œ¡•±…ÁÍ•‘Q¥µ”¹¡½ÕÈ ¤€ø€À€üEMÑÉ¥¹1¥Ñ•É…° ‰ éµ´éÍÌˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEMÑÉ¥¹1¥Ñ•É…° ‰µ´éÍÌˆ¤¤ì((€€€½¹ÍÐ‰½½°µ¥±•Ì€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèéµ¥±•Í}Õ¹¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}µ¥±•Í}Õ¹¥Ð¤¹Ñ½	½½° ¤ì(€€€½¹ÍÐ‘½Õ‰±”Õ¹¥Ñ½¹Ù•ÉÍ¥½¸€ôµ¥±•Ì€ü€À¸ØÈÄÌÜÄ€è€Ä¸Àì(€€€EMÑÉ¥¹1¥ÍÐÙ…±Õ•Ìì(€€€½¹ÍÐ	1UQ==Q!}QeAÑåÁ”€ô‘•Ù¥”´ù‘•Ù¥•QåÁ” ¤ì(€€€½¹ÍÐ‘½Õ‰±”Ý…ÑÑÌ€ô‘•Ù¥”´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹Ù…±Õ” ¤ì(€€€€¼¼µ…¡¥¹•ÌÑ¡…Ðµ•…ÍÕÉ”Á½Ý•ÈÍ¡½Ü¥Ð…±Í¼…Ð€À€¡Á…ÕÍ•¤ì„ÑÉ•…‘µ¥±°½¹±äÝ¡•¸¥ÐÉ•Á½ÉÑÌÁ½Ý•È(€€€¥˜€¡ÑåÁ”€ôô	%-ñðÑåÁ”€ôôI=]%9ñðÑåÁ”€ôô11%AQ%0ñðÝ…ÑÑÌ€ø€À¤ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÁ½Ý•È°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”Ä\ˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Ý…ÑÑÌ°€˜œ°€À¤¤ì(€€€ô(€€€½¹ÍÐ‘½Õ‰±”¡•…ÉÐ€ô‘•Ù¥”´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹Ù…±Õ” ¤ì(€€€¥˜€¡¡•…ÉÐ€ø€À¤ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸è¡•…ÉÐÉ…Ñ”°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”Ä‰Á´ˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡¡•…ÉÐ°€˜œ°€À¤¤ì(€€€ô(€€€½¹ÍÐ‘½Õ‰±”ÍÁ••€ô‘•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤€¨Õ¹¥Ñ½¹Ù•ÉÍ¥½¸ì(€€€¥˜€¡ÍÁ••€ø€À¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œÍÁ••‘Q•áÐ€ôEMÑÉ¥¹œèé¹Õµ‰•È¡ÍÁ••°€˜œ°€Ä¤ì(€€€€€€€¥˜€¡µ¥±•Ì¤ì(€€€€€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÍÁ••¥¸µ¥±•ÌÁ•È¡½ÕÈ°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”ÄµÁ ˆ¤¹…Éœ¡ÍÁ••‘Q•áÐ¤ì(€€€€€€€ô•±Í”ì(€€€€€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸èÍÁ••¥¸­¥±½µ•Ñ•ÉÌÁ•È¡½ÕÈ°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”Ä­´½ ˆ¤¹…Éœ¡ÍÁ••‘Q•áÐ¤ì(€€€€€€€ô(€€€ô(€€€½¹ÍÐEMÑÉ¥¹œ‘¥ÍÑ…¹•Q•áÐ€ôEMÑÉ¥¹œèé¹Õµ‰•È¡‘•Ù¥”´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ½¹Ù•ÉÍ¥½¸°€˜œ°€È¤ì(€€€¥˜€¡µ¥±•Ì¤ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸è‘¥ÍÑ…¹”¥¸µ¥±•Ì°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”Äµ¤ˆ¤¹…Éœ¡‘¥ÍÑ…¹•Q•áÐ¤ì(€€€ô•±Í”ì(€€€€€€€€¼¼è¹‘É½¥¹½Ñ¥™¥…Ñ¥½¸è‘¥ÍÑ…¹”¥¸­¥±½µ•Ñ•ÉÌ°€”Ä¥ÌÑ¡”¹Õµ‰•È(€€€€€€€Ù…±Õ•Ì€ððÑÈ ˆ”Ä­´ˆ¤¹…Éœ¡‘¥ÍÑ…¹•Q•áÐ¤ì(€€€ô(€€€½¹ÍÐEMÑÉ¥¹œÑ•áÐ€ôÙ…±Õ•Ì¹©½¥¸¡Í•Á…É…Ñ½È¤ì((€€€€¼¼¹‘É½¥€ÄØ…¹¹•Ý•Èè„1¥Ù”UÁ‘…Ñ”¡¥À¥¸Ñ¡”ÍÑ…ÑÕÌ‰…È‘ÕÉ¥¹œ„Ý½É­½ÕÐ°¹½Ð‰•™½É”MÑ…ÉÐ½È…™Ñ•ÈMÑ½À¸(€€€€¼¼%ÑÌÑ•áÐè½¸Á…ÕÍ”Ñ¡”Ý½É°•±Í”Ñ¡”¡½Í•¸µ•ÑÉ¥Œ°½ÈÑ¡”Ý½É­½ÕÐÑ¥µ”Ý¥Ñ¡½ÕÐ„Ù…±Õ”(€€€½¹ÍÐ‰½½°±¥Ù•UÁ‘…Ñ”€ô€…ÍÑ½ÁÁ•ì(€€€EMÑÉ¥¹œ¡¥Àì(€€€¥˜€¡ÍÑ½ÁÁ•ñðEÑ¹‘É½¥èé…¹‘É½¥‘M‘­Y•ÉÍ¥½¸ ¤€ð€ÌØ¤ì(€€€€€€€€¼¼¹¼¡¥ÀÑ•áÐè¹½Ñ¡¥¹œÑ¼½µÁ…É”€´‰•™½É”¹‘É½¥€ÄØÑ¡”¡¥À‘½•Ì¹½Ð•á¥ÍÐ°…¹„¡…¹¥¹œµ•ÑÉ¥Œ€¡Ñ¡”(€€€€€€€€¼¼Ý½É­½ÕÐÑ¥µ”Ý¥Ñ¡½ÕÐ„Ù…±Õ”¤Ý½Õ±É•Á½ÍÐÑ¡”Í…µ”¹½Ñ¥™¥…Ñ¥½¸•Ù•ÉäÕÁ‘…Ñ”(€€€ô•±Í”¥˜€¡Á…ÕÍ•¤ì(€€€€€€€€¼¼è¹‘É½¥€ÄØ1¥Ù”UÁ‘…Ñ”èÑ¡”ÍÑ…ÑÕÌ‰…È¡¥ÀÝ¡¥±”Ñ¡”Ý½É­½ÕÐ¥ÌÁ…ÕÍ•¸Ðµ½ÍÐ€Ü¡…É…Ñ•ÉÌ°•±Í”Ñ¡”(€€€€€€€€¼¼è¡¥ÀÍ¡½ÝÌ½¹±äÑ¡”¥½¸(€€€€€€€¡¥À€ôÑÈ ‰A…ÕÍ•ˆ¤ì(€€€€€€€¥˜€¡¡¥À¹±•¹Ñ  ¤€ø€Ü¤(€€€€€€€€€€€¡¥À¹±•…È ¤ì(€€€ô•±Í”ì(€€€€€€€€¼¼„ÑÉ•…‘µ¥±°¡…Ì¥ÑÌ½Ý¸µ•ÑÉ¥Œè¥ÑÌÝ…ÑÑÌ…É”½¹±ä…¸•ÍÑ¥µ…Ñ”°Í¼Ñ¡”‘¥ÍÑ…¹”‰ä‘•™…Õ±Ð(€€€€€€€½¹ÍÐEMÑÉ¥¹œµ•ÑÉ¥Œ€ô(€€€€€€€€€€€‘•Ù¥”´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10(€€€€€€€€€€€€€€€€üÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}±¥Ù•}ÕÁ‘…Ñ•}¡¥Á}µ•ÑÉ¥}ÑÉ•…‘µ¥±°°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}±¥Ù•}ÕÁ‘…Ñ•}¡¥Á}µ•ÑÉ¥}ÑÉ•…‘µ¥±°¤(€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤(€€€€€€€€€€€€€€€€èÍ•ÑÑ¥¹Ì(€€€€€€€€€€€€€€€€€€€€€€¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}±¥Ù•}ÕÁ‘…Ñ•}¡¥Á}µ•ÑÉ¥Œ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…¹‘É½¥‘}±¥Ù•}ÕÁ‘…Ñ•}¡¥Á}µ•ÑÉ¥Œ¤(€€€€€€€€€€€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€¡¥À€ô…¹‘É½¥‘1¥Ù•UÁ‘…Ñ•¡¥ÁQ•áÐ¡‘•Ù¥”°µ•ÑÉ¥Œ°µ¥±•Ì¤ì(€€€ô((€€€€¼¼Ñ¡”ÍÑ½ÁÝ…Ñ ½Õ¹ÑÌ‰ä¥ÑÍ•±˜°…¹„Á…ÕÍ•±¥¹”‘½•Ì¹½Ð¡…¹”èÁ½ÍÐ½¹±äÝ¡•¸Ñ¡”Ñ•áÐ¡…¹•Ì€¡Ñ¡”Ñ¥Ñ±”(€€€€¼¼Ñ•±±ÌÍÑ½ÁÁ•™É½´Ñ¡”Ý½É­½ÕÐ°Í¼¥Ð½Ù•ÉÌÑ¡”¡¥À½µ¥¹œ…¹½¥¹œ¤(€€€¥˜€¡Ñ¥Ñ±”€ôô…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ¥Ñ±”€˜˜Ñ•áÐ€ôô…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ•áÐ€˜˜(€€€€€€€¡¥À€ôô…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑ¡¥À¤(€€€€€€€É•ÑÕÉ¸ì(€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑA½ÍÐ€ô¹½Üì(€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ¥Ñ±”€ôÑ¥Ñ±”ì(€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑQ•áÐ€ôÑ•áÐì(€€€…¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹1…ÍÑ¡¥À€ô¡¥Àì((€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…Q¥Ñ±”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡Ñ¥Ñ±”¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…Q•áÐ€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡Ñ•áÐ¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…Ù…¡¥À€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡¡¥À¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø (€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½9½Ñ¥™¥…Ñ¥½¹±¥•¹Ðˆ°€‰ÕÁ‘…Ñ”ˆ°(€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1©…Ù„½±…¹œ½MÑÉ¥¹œí1©…Ù„½±…¹œ½MÑÉ¥¹œí)i1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°©…Ù…Q¥Ñ±”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°©…Ù…Q•áÐ¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°(€€€€€€€ÍÑ…Ñ¥}…ÍÐñ©±½¹œø¡EQ¥µ” À°€À¤¹µÍ•ÍQ¼¡•±…ÁÍ•‘Q¥µ”¤¤°ÍÑ…Ñ¥}…ÍÐñ©‰½½±•…¸ø¡±½­IÕ¹Ì¤°(€€€€€€€±¥Ù•UÁ‘…Ñ”€ü©…Ù…¡¥À¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤€èÍÑ…Ñ¥}…ÍÐñ©ÍÑÉ¥¹œø¡¹Õ±±ÁÑÈ¤¤ì(•±Í”(€€€E}U9UM¡Í•ÑÑ¥¹Ì¤ì(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ÁÉ½µÁÑ}‘¥Íµ¥ÍÌ¡‰½½°‘½¹ÑÍ­…¥¸¤ì(€€€Í•Ñ¹‘É½¥‘9½Ñ¥™¥…Ñ¥½¹AÉ½µÁÑI•ÅÕ•ÍÑ•¡™…±Í”¤ì(€€€¥˜€¡‘½¹ÑÍ­…¥¸¤ì(€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé…¹‘É½¥‘}¹½Ñ¥™¥…Ñ¥½¹}ÁÉ½µÁÑ}‘¥Í…‰±•°ÑÉÕ”¤ì(€€€ô)ô()‰½½°¡½µ•™½É´èé¥ÍMÑÉ…Ù…1½•‘%¸ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€É•ÑÕÉ¸€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤ì)ô()‰½½°¡½µ•™½É´èé¥Í…Éµ¥¹UÁ±½…‘½¹™¥ÕÉ• ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€É•ÑÕÉ¸Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•¤¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}•µ…¥°°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}•µ…¥°¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤€˜˜(€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}Á…ÍÍÝ½É°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}Á…ÍÍÝ½É¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤ì)ô()‰½½°¡½µ•™½É´èé¥ÍA•±½Ñ½¹1½•‘%¸ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œÕÍ•É%€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ•±½Ñ½¹}ÕÉÉ•¹Ñ}ÕÍ•É}¥°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á•±½Ñ½¹}ÕÉÉ•¹Ñ}ÕÍ•É}¥¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€ …ÕÍ•É%¹¥ÍµÁÑä ¤¤ì(€€€€€€€EMÑÉ¥¹œ­•ä€ôEMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}…•ÍÍÑ½­•¹|ˆ¤€¬ÕÍ•É%ì(€€€€€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡­•ä¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤(€€€€€€€€€€€É•ÑÕÉ¸ÑÉÕ”ì(€€€ô(€€€É•ÑÕÉ¸€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁ•±½Ñ½¹}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Á•±½Ñ½¹}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤ì)ô()‰½½°¡½µ•™½É´èé¥Í%¹Ñ•ÉÙ…±Í%U1½•‘%¸ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€É•ÑÕÉ¸€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤ì)ô()‰½½°¡½µ•™½É´èé¥Í%¹Ñ•ÉÙ…±Í%UUÁ±½…‘½¹™¥ÕÉ• ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€É•ÑÕÉ¸Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}•¹…‰±•¤¹Ñ½	½½° ¤€˜˜(€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤€˜˜(€€€€€€€€€€€…Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤ì)ô()Ù½¥¡½µ•™½É´èéÍ¡…É•]½É­½ÕÑ¥±”¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•A…Ñ ¤ì(€€€Å•‰Õœ ¤€ðð€‰Í¡…É•]½É­½ÕÑ¥±”ˆ€ðð™¥±•A…Ñ ì(€€€½¹ÍÐEMÑÉ¥¹œ™…¥±•€ôÑÈ ‰Q¡”%P™¥±”½˜Ñ¡¥ÌÝ½É­½ÕÐ½Õ±¹½Ð‰”Í¡…É•ˆ¤ì(¥˜‘•™¥¹•¡E}=M}9I=%¤(€€€€¼¼¥ÑM¡…É”¡•­ÌÑ¡”™¥±”…¹Í…åÌ„™…¥±ÕÉ”Ý¥Ñ „Ñ½…ÍÐ½˜¹‘É½¥èÑ¡”Ý½É­½ÕÐÁ…”¥Ì„(€€€€¼¼]•‰Y¥•Ü°Ý¡¥ ½Ù•ÉÌÑ¡”Ñ½…ÍÐ½˜E50Ñ¡•É”(€€€E¹‘É½¥‘)¹¥=‰©•Ð©A…Ñ €ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡™¥±•A…Ñ ¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©Q¥Ñ±”€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡ÑÈ ‰M¡…É”%P™¥±”ˆ¤¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð©…¥±•€ôE¹‘É½¥‘)¹¥=‰©•Ðèé™É½µMÑÉ¥¹œ¡™…¥±•¤ì(€€€E¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñÙ½¥ø (€€€€€€€€‰½Éœ½…¹Õ±•¸½Å‘½µå½ÍéÝ¥™Ð½¥ÑM¡…É”ˆ°€‰Í¡…É”ˆ°(€€€€€€€€ˆ¡1…¹‘É½¥½½¹Ñ•¹Ð½½¹Ñ•áÐí1©…Ù„½±…¹œ½MÑÉ¥¹œí1©…Ù„½±…¹œ½MÑÉ¥¹œí1©…Ù„½±…¹œ½MÑÉ¥¹œì¥Xˆ°(€€€€€€€EÑ¹‘É½¥èé…¹‘É½¥‘½¹Ñ•áÐ ¤¹½‰©•Ð ¤°©A…Ñ ¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°©Q¥Ñ±”¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤°(€€€€€€€©…¥±•¹½‰©•Ðñ©ÍÑÉ¥¹œø ¤¤ì(€€€E¹‘É½¥‘)¹¥¹Ù¥É½¹µ•¹Ð•¹Øì(€€€¥˜€¡•¹Ø´ùá•ÁÑ¥½¹¡•¬ ¤¤ì(€€€€€€€•¹Ø´ùá•ÁÑ¥½¹•ÍÉ¥‰” ¤ì(€€€€€€€•¹Ø´ùá•ÁÑ¥½¹±•…È ¤ì(€€€ô(•±Í”(€€€¥˜€¡™¥±•A…Ñ ¹¥ÍµÁÑä ¤ñð€…E¥±”èé•á¥ÍÑÌ¡™¥±•A…Ñ ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰Í¡…É•]½É­½ÕÑ¥±”è¹¼ÍÕ ™¥±”ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡™…¥±•¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(¥˜‘•™¥¹•¡E}=M}%=L¤(¥™¹‘•˜%=}U9I}EP(€€€±½­ÍÉ••¸èéÍ¡…É•¥±”¡™¥±•A…Ñ ¹Ñ½UÑ˜à ¤¹½¹ÍÑ…Ñ„ ¤¤ì(•¹‘¥˜(•±Í”(€€€€¼¼¹¼Í¡…É”Í¡••Ð½¸„½µÁÕÑ•ÈèÑ¡”™½±‘•È½˜Ñ¡”™¥±”°Ñ¼Í•¹¥Ð™É½´Ñ¡•É”(€€€E•Í­Ñ½ÁM•ÉÙ¥•Ìèé½Á•¹UÉ°¡EUÉ°èé™É½µ1½…±¥±”¡E¥±•%¹™¼¡™¥±•A…Ñ ¤¹…‰Í½±ÕÑ•A…Ñ  ¤¤¤ì(•¹‘¥˜(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èéÕÁ±½…‘!¥ÍÑ½É¥…±]½É­½ÕÑQ½MÑÉ…Ù„¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•A…Ñ ¤ì(€€€E¥±”˜¡™¥±•A…Ñ ¤ì(€€€¥˜€ …˜¹½Á•¸¡E¥±”èé=Á•¹5½‘•±…œèéI•…‘=¹±ä¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰MÑÉ…Ù„èÕ¹…‰±”Ñ¼½Á•¸%P™¥±”ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€ÍÑÉ…Ù…}ÕÁ±½…‘}™¥±”¡˜¹É•…‘±° ¤°™¥±•A…Ñ ¤ì)ô()Ù½¥¡½µ•™½É´èéÕÁ±½…‘!¥ÍÑ½É¥…±]½É­½ÕÑQ½…Éµ¥¸¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•A…Ñ ¤ì(€€€¥˜€¡™¥±•A…Ñ ¹¥ÍµÁÑä ¤ñð€…E¥±”èé•á¥ÍÑÌ¡™¥±•A…Ñ ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸è%P™¥±”¹½Ð™½Õ¹ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€ …¥Í…Éµ¥¹UÁ±½…‘½¹™¥ÕÉ• ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸¥Ì¹½Ð½¹™¥ÕÉ•ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€ ……Éµ¥¹½¹¹•Ðñð€……Éµ¥¹½¹¹•Ð´ù¥ÍÕÑ¡•¹Ñ¥…Ñ• ¤¤ì(€€€€€€€…Éµ¥¹}½¹¹•Ñ}±½¥¸ ¤ì(€€€ô((€€€¥˜€ ……Éµ¥¹½¹¹•Ðñð€……Éµ¥¹½¹¹•Ð´ù¥ÍÕÑ¡•¹Ñ¥…Ñ• ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸è9½Ð…ÕÑ¡•¹Ñ¥…Ñ•¸A±•…Í”±½¥¸™¥ÉÍÐ¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰UÁ±½…‘¥¹œÑ¼…Éµ¥¸½¹¹•Ð¸¸¸ˆ¤¤ì(€€€¥˜€ ……Éµ¥¹½¹¹•Ð´ùÕÁ±½…‘¥Ñ¥±”¡™¥±•A…Ñ ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸èUÁ±½…™…¥±•€´€”Äˆ¤¹…Éœ¡…Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÕÁ±½…‘!¥ÍÑ½É¥…±]½É­½ÕÑQ½%¹Ñ•ÉÙ…±Í%T¡½¹ÍÐEMÑÉ¥¹œ€™™¥±•A…Ñ ¤ì(€€€E¥±”˜¡™¥±•A…Ñ ¤ì(€€€¥˜€ …˜¹½Á•¸¡E¥±”èé=Á•¹5½‘•±…œèéI•…‘=¹±ä¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÕ¹…‰±”Ñ¼½Á•¸%P™¥±”ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}™¥±”¡˜¹É•…‘±° ¤°™¥±•A…Ñ ¤ì)ô()Ù½¥¡½µ•™½É´èéÍÑÉ…Ù…}±½½ÕÐ ¤ì(€€€Å•‰Õœ ¤€ðð€‰MÑÉ…Ù„±½½ÕÐÉ•ÅÕ•ÍÑ•ˆì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…•ÍÍÑ½­•¸°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}É•™É•Í¡Ñ½­•¸°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}±…ÍÑÉ•™É•Í °EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}•áÁ¥É•Ì°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€¥˜€¡ÍÑÉ…Ù„¤ì(€€€€€€€ÍÑÉ…Ù„´ùÍ•ÑQ½­•¸¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€ÍÑÉ…Ù„´ùÍ•ÑI•™É•Í¡Q½­•¸¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€ô(€€€¥˜€¡µ…¹…•È¤ì(€€€€€€€µ…¹…•È´ùÍ•Ñ½½­¥•)…È¡¹•ÜE9•ÑÝ½É­½½­¥•)…È¡µ…¹…•È¤¤ì(€€€ô(€€€±•…É]•‰Y¥•Ý…¡” ¤ì(€€€Å•‰Õœ ¤€ðð€‰MÑÉ…Ù„èÑ½­•¹Ì±•…É•ˆì)ô()Ù½¥¡½µ•™½É´èéÁ•±½Ñ½¹}±½½ÕÐ ¤ì(€€€Å•‰Õœ ¤€ðð€‰A•±½Ñ½¸±½½ÕÐÉ•ÅÕ•ÍÑ•ˆì(€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È¤ì(€€€€€€€Á•±½Ñ½¹!…¹‘±•È´ùÁ•±½Ñ½¹}±½½ÕÐ ¤ì(€€€ô(€€€±•…É]•‰Y¥•Ý…¡” ¤ì)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}±½½ÕÐ ¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ô±½½ÕÐÉ•ÅÕ•ÍÑ•ˆì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥°EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Ô¤ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•ÑQ½­•¸¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•ÑI•™É•Í¡Q½­•¸¡EMÑÉ¥¹1¥Ñ•É…° ˆˆ¤¤ì(€€€ô(€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È´ùÍ•Ñ½½­¥•)…È¡¹•ÜE9•ÑÝ½É­½½­¥•)…È¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤¤ì(€€€ô(€€€±•…É]•‰Y¥•Ý…¡” ¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÑ½­•¹Ì±•…É•ˆì)ô()Ù½¥¡½µ•™½É´èé±•…É]•‰Y¥•Ý…¡” ¤ì(¥™‘•˜E}=M}9I=%(€€€EÑ¹‘É½¥èéÉÕ¹=¹¹‘É½¥‘Q¡É•…¡mtì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð½½­¥•5…¹…•È€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ (€€€€€€€€€€€€‰…¹‘É½¥½Ý•‰­¥Ð½½½­¥•5…¹…•Èˆ°(€€€€€€€€€€€€‰•Ñ%¹ÍÑ…¹”ˆ°(€€€€€€€€€€€€ˆ ¥1…¹‘É½¥½Ý•‰­¥Ð½½½­¥•5…¹…•Èìˆ¤ì(€€€€€€€¥˜€¡½½­¥•5…¹…•È¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€½½­¥•5…¹…•È¹…±±5•Ñ¡½ñÙ½¥ø ‰É•µ½Ù•±±½½­¥•Ìˆ°€ˆ¡1…¹‘É½¥½Ý•‰­¥Ð½Y…±Õ•…±±‰…¬ì¥Xˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€ÍÑ…Ñ¥}…ÍÐñ©½‰©•Ðø¡¹Õ±±ÁÑÈ¤¤ì(€€€€€€€€€€€½½­¥•5…¹…•È¹…±±5•Ñ¡½ñÙ½¥ø ‰™±ÕÍ ˆ°€ˆ ¥Xˆ¤ì(€€€€€€€ô(€€€€€€€E¹‘É½¥‘)¹¥¹Ù¥É½¹µ•¹Ð•¹Øì(€€€€€€€¥˜€¡•¹Ø´ùá•ÁÑ¥½¹¡•¬ ¤¤ì(€€€€€€€€€€€•¹Ø´ùá•ÁÑ¥½¹±•…È ¤ì(€€€€€€€ô(€€€€€€€Å•‰Õœ ¤€ðð€‰¹‘É½¥è]•‰Y¥•Ü½½­¥•Ì±•…É•ˆì(€€€ô¤ì(•¹‘¥˜(¥™‘•˜E}=M}%=L(¥™¹‘•˜%=}U9I}EP(€€€±½­ÍÉ••¸èé±•…É]•‰Y¥•Ý…¡” ¤ì(€€€Å•‰Õœ ¤€ðð€‰¥=Lè]•‰Y¥•Ü…¡”±•…É•ˆì(•¹‘¥˜(•¹‘¥˜)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸ÕÁ±½…™¥±”ÁÉ•Á…É”ˆ€ðð±…ÍÑ¥Ñ¥±•M…Ù•ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€‰½½°ÕÁ±½…‘¹…‰±•€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…Éµ¥¹}ÕÁ±½…‘}•¹…‰±•¤¹Ñ½	½½° ¤ì((€€€¥˜€ …ÕÁ±½…‘¹…‰±•¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸ÕÁ±½…¥Ì‘¥Í…‰±•¥¸Í•ÑÑ¥¹Ìˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼¡•¬¥˜…Éµ¥¸½¹¹•Ð¥Ì¥¹¥Ñ¥…±¥é•…¹…ÕÑ¡•¹Ñ¥…Ñ•(€€€¥˜€ ……Éµ¥¹½¹¹•Ð¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ð¹½Ð¥¹¥Ñ¥…±¥é•°…ÑÑ•µÁÑ¥¹œ±½¥¸™¥ÉÍÐ¸¸¸ˆì(€€€€€€€…Éµ¥¹}½¹¹•Ñ}±½¥¸ ¤ì((€€€€€€€€¼¼¥Ù”¥Ð„µ½µ•¹ÐÑ¼…ÕÑ¡•¹Ñ¥…Ñ”(€€€€€€€EÙ•¹Ñ1½½À±½½Àì(€€€€€€€EQ¥µ•ÈèéÍ¥¹±•M¡½Ð ÈÀÀÀ°€™±½½À°€™EÙ•¹Ñ1½½ÀèéÅÕ¥Ð¤ì(€€€€€€€±½½À¹•á•Œ ¤ì(€€€ô•±Í”¥˜€ ……Éµ¥¹½¹¹•Ð´ù¥ÍÕÑ¡•¹Ñ¥…Ñ• ¤¤ì(€€€€€€€€¼¼±É•…‘ä¥¹¥Ñ¥…±¥é•‰ÕÐ¹½Ð…ÕÑ¡•¹Ñ¥…Ñ•€´…ÑÑ•µÁÐ±½¥¸(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸½¹¹•Ð¹½Ð…ÕÑ¡•¹Ñ¥…Ñ•°…ÑÑ•µÁÑ¥¹œ±½¥¸¸¸¸ˆì(€€€€€€€…Éµ¥¹}½¹¹•Ñ}±½¥¸ ¤ì((€€€€€€€€¼¼¥Ù”¥Ð„µ½µ•¹ÐÑ¼…ÕÑ¡•¹Ñ¥…Ñ”(€€€€€€€EÙ•¹Ñ1½½À±½½Àì(€€€€€€€EQ¥µ•ÈèéÍ¥¹±•M¡½Ð ÈÀÀÀ°€™±½½À°€™EÙ•¹Ñ1½½ÀèéÅÕ¥Ð¤ì(€€€€€€€±½½À¹•á•Œ ¤ì(€€€ô((€€€€¼¼¥¹…°¡•¬‰•™½É”ÕÁ±½…(€€€¥˜€ ……Éµ¥¹½¹¹•Ðñð€……Éµ¥¹½¹¹•Ð´ù¥ÍÕÑ¡•¹Ñ¥…Ñ• ¤¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸è9½Ð…ÕÑ¡•¹Ñ¥…Ñ•¸A±•…Í”±½¥¸™¥ÉÍÐ¸ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼UÁ±½…Ñ¼…Éµ¥¸½¹¹•ÐÕÍ¥¹œ¹•ÜÕÁ±½…‘¥Ñ¥±”µ•Ñ¡½(€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸èMÑ…ÉÑ¥¹œÕÁ±½…½˜ˆ€ðð±…ÍÑ¥Ñ¥±•M…Ù•ì(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰UÁ±½…‘¥¹œÑ¼…Éµ¥¸½¹¹•Ð¸¸¸ˆ¤¤ì((€€€‰½½°ÍÕ•ÍÌ€ô…Éµ¥¹½¹¹•Ð´ùÕÁ±½…‘¥Ñ¥±”¡±…ÍÑ¥Ñ¥±•M…Ù•¤ì(€€€¥˜€¡ÍÕ•ÍÌ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸èUÁ±½…ÍÕ•ÍÍ™Õ°ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸èUÁ±½…ÍÕ•ÍÍ™Õ°„ˆ¤¤ì(€€€ô•±Í”ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸èUÁ±½…™…¥±•èˆ€ðð…Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…Éµ¥¸èUÁ±½…™…¥±•€´€”Äˆ¤¹…Éœ¡…Éµ¥¹½¹¹•Ð´ù±…ÍÑÉÉ½È ¤¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé…Éµ¥¹}‘½Ý¹±½…‘}Ñ½‘…åÍ}Ý½É­½ÕÐ ¤ì(€€€¥˜€ ……Éµ¥¹½¹¹•Ð¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…Éµ¥¸è9½Ð¥¹¥Ñ¥…±¥é•°Í­¥ÁÁ¥¹œÝ½É­½ÕÐ‘½Ý¹±½…ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€EMÑÉ¥¹œÑÉ…¥¹¥¹¥È€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œˆ¤ì(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰½Ý¹±½…‘¥¹œ…Éµ¥¸‘…¥±äÝ½É­½ÕÐ¸¸¸ˆ¤¤ì(€€€…Éµ¥¹½¹¹•Ð´ù‘½Ý¹±½…‘Q½‘…åÍ]½É­½ÕÐ¡ÑÉ…¥¹¥¹¥È¤ì)ô()‰½½°¡½µ•™½É´èé•¹•É…±A½ÁÕÁY¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}•¹•É…±A½ÁÕÁY¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•Ñ•¹•É…±A½ÁÕÁY¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}•¹•É…±A½ÁÕÁY¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥Ð•¹•É…±A½ÁÕÁY¥Í¥‰±•¡…¹•¡µ}•¹•É…±A½ÁÕÁY¥Í¥‰±”¤ì)ô()‰½½°¡½µ•™½É´èéÁ•±½Ñ½¹A½ÁÕÁY¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}Á•±½Ñ½¹A½ÁÕÁY¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•ÑA•±½Ñ½¹A½ÁÕÁY¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}Á•±½Ñ½¹A½ÁÕÁY¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥ÐÁ•±½Ñ½¹A½ÁÕÁY¥Í¥‰±•¡…¹•¡µ}Á•±½Ñ½¹A½ÁÕÁY¥Í¥‰±”¤ì)ô()‰½½°¡½µ•™½É´èé±¥•¹Í•A½ÁÕÁY¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}1¥•¹Í•A½ÁÕÁY¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•Ñ1¥•¹Í•A½ÁÕÁY¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}1¥•¹Í•A½ÁÕÁY¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥Ð±¥•¹Í•A½ÁÕÁY¥Í¥‰±•¡…¹•¡µ}1¥•¹Í•A½ÁÕÁY¥Í¥‰±”¤ì)ô()‰½½°¡½µ•™½É´èéµ…ÁÍY¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}5…ÁÍY¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•Ñ5…ÁÍY¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}5…ÁÍY¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥Ðµ…ÁÍY¥Í¥‰±•¡…¹•¡µ}5…ÁÍY¥Í¥‰±”¤ì)ô()‰½½°¡½µ•™½É´èéÙ¥‘•½%½¹Y¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}Y¥‘•½%½¹Y¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•ÑY¥‘•½%½¹Y¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}Y¥‘•½%½¹Y¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥ÐÙ¥‘•½%½¹Y¥Í¥‰±•¡…¹•¡µ}Y¥‘•½%½¹Y¥Í¥‰±”¤ì)ô()‰½½°¡½µ•™½É´èé¡…ÉÑ%½¹Y¥Í¥‰±” ¤ìÉ•ÑÕÉ¸µ}¡…ÉÑ%½¹Y¥Í¥‰±”ìô()Ù½¥¡½µ•™½É´èéÍ•Ñ¡…ÉÑ%½¹Y¥Í¥‰±”¡‰½½°Ù…±Õ”¤ì((€€€µ}¡…ÉÑ%½¹Y¥Í¥‰±”€ôÙ…±Õ”ì(€€€•µ¥Ð¡…ÉÑ%½¹Y¥Í¥‰±•¡…¹•¡µ}¡…ÉÑ%½¹Y¥Í¥‰±”¤ì)ô()¥¹Ð¡½µ•™½É´èéÙ¥‘•½A½Í¥Ñ¥½¸ ¤ìÉ•ÑÕÉ¸µ}Y¥‘•½A½Í¥Ñ¥½¸ìô()Ù½¥¡½µ•™½É´èéÍ•ÑY¥‘•½A½Í¥Ñ¥½¸¡¥¹ÐÙ…±Õ”¤ì((€€€µ}Y¥‘•½A½Í¥Ñ¥½¸€ôÙ…±Õ”ì(€€€•µ¥ÐÙ¥‘•½A½Í¥Ñ¥½¹¡…¹•¡µ}Y¥‘•½A½Í¥Ñ¥½¸¤ì)ô()‘½Õ‰±”¡½µ•™½É´èéÙ¥‘•½I…Ñ” ¤ìÉ•ÑÕÉ¸µ}Y¥‘•½I…Ñ”ìô()Ù½¥¡½µ•™½É´èéÍ•ÑY¥‘•½I…Ñ”¡‘½Õ‰±”Ù…±Õ”¤ì((€€€µ}Y¥‘•½I…Ñ”€ôÙ…±Õ”ì(€€€•µ¥ÐÙ¥‘•½I…Ñ•¡…¹•¡µ}Y¥‘•½I…Ñ”¤ì)ô()Ù½¥¡½µ•™½É´èéÍµÑÁÉÉ½È¡MµÑÁ±¥•¹ÐèéMµÑÁÉÉ½È”¤ìÅ•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰M5Q@II=Hˆ¤€ðð”ìô()E	åÑ•ÉÉ…ä¡½µ•™½É´èéÕÉÉ•¹ÑA•±½Ñ½¹%µ…” ¤ì(€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È€˜˜Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•€˜˜(€€€€€€€€…Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•´ù‘½Ý¹±½…‘•‘…Ñ„ ¤¹¥ÍµÁÑä ¤¤(€€€€€€€É•ÑÕÉ¸Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•´ù‘½Ý¹±½…‘•‘…Ñ„ ¤ì(€€€É•ÑÕÉ¸E	åÑ•ÉÉ…ä ¤ì)ô()Ù½¥¡½µ•™½É´èéÍ•¹‘5…¥° ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€‰½½°µ¥±•Ì€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèéµ¥±•Í}Õ¹¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}µ¥±•Í}Õ¹¥Ð¤¹Ñ½	½½° ¤ì(€€€‰½½°Ý•¥¡Ñ}­}Õ¹¥Ð€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ•¥¡Ñ}­}Õ¹¥Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý•¥¡Ñ}­}Õ¹¥Ð¤¹Ñ½	½½° ¤ì(€€€‘½Õ‰±”Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸€ô€Ä¸Àì(€€€‘½Õ‰±”µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸€ô€Ä¸Àì(€€€EMÑÉ¥¹œµ•Ñ•É}™••Ñ}Õ¹¥Ð€ôÑÈ ‰µ•Ñ•ÉÌˆ¤ì(€€€EMÑÉ¥¹œÝ•¥¡Ñ1½ÍÍU¹¥Ð€ôÑÈ ‰-œˆ¤ì(€€€‘½Õ‰±”]•¥¡Ñ1½ÍÌ€ô€Àì((€€€€¼¼Q=<è…‘„½¹‘¥Ñ¥½¸Ñ¼…Ù½¥Í•¹‘¥¹œµ…¥°Ý¡•¸Ñ¡”ÕÍ•È±½½¬…ÐÑ¡”¡…ÉÐÝ¡¥±”¥ÌÉ¥‘¥¹œ(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÕÍ•É}•µ…¥°°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÕÍ•É}•µ…¥°¤¹Ñ½MÑÉ¥¹œ ¤¹±•¹Ñ  ¤€ôô€Àñð(€€€€€€€€…‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€¥˜€¡µ…¥±M•¹Ð¤ì(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰Í•¹‘5…¥°…±É•…‘äÉ•ÅÕ•ÍÑ•°¥¹½É¥¹œ‘ÕÁ±¥…Ñ”ˆ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€µ…¥±M•¹Ð€ôÑÉÕ”ì((€€€¥˜€¡µ¥±•Ì¤ì(€€€€€€€Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸€ô€À¸ØÈÄÌÜÄì€¼¼±…¹œ°‘½¸ÐÑ½Õ ¥Ð„(€€€€€€€µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸€ô€Ì¸ÈàÀàÐì(€€€€€€€µ•Ñ•É}™••Ñ}Õ¹¥Ð€ôÑÈ ‰™••Ðˆ¤ì(€€€ô(€€€€¼¼Í…µ”ÉÕ±”…ÌÑ¡”]•¥¡Ð1½ÍÌÑ¥±”è½Õ¹•Ì½¹±äÝ¡•¸Ñ¡”Ý•¥¡Ð¥Ì¹½ÐÍ¡½Ý¸¥¸­œ(€€€¥˜€¡µ¥±•Ì€˜˜€…Ý•¥¡Ñ}­}Õ¹¥Ð¤ì(€€€€€€€Ý•¥¡Ñ1½ÍÍU¹¥Ð€ôÑÈ ‰=èˆ¤ì(€€€ô(€€€]•¥¡Ñ1½ÍÌ€ô€ ¡µ¥±•Ì€˜˜€…Ý•¥¡Ñ}­}Õ¹¥Ð¤€ü‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ•¥¡Ñ1½ÍÌ ¤€¨€ÌÔ¸ÈÜÐ(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€è‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ•¥¡Ñ1½ÍÌ ¤¤ì((€€€€¼¼9½ÜÝ”É•…Ñ”„5¥µ•5•ÍÍ…”½‰©•Ð¸Q¡¥ÌÝ¥±°‰”Ñ¡”•µ…¥°¸((€€€5¥µ•5•ÍÍ…”€©µ•ÍÍ…”€ô¹•Ü5¥µ•5•ÍÍ…”ì((€€€µ•ÍÍ…”´ùÍ•ÑM•¹‘•È¡¹•Üµ…¥±‘‘É•ÍÌ¡EMÑÉ¥¹1¥Ñ•É…° ‰¹¼µÉ•Á±åÅé…ÁÀ¹¥Ðˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰Ehˆ¤¤¤ì(€€€µ•ÍÍ…”´ù…‘‘I•¥Á¥•¹Ð¡¹•Üµ…¥±‘‘É•ÍÌ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÕÍ•É}•µ…¥°°E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤¹Ñ½MÑÉ¥¹œ ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÕÍ•É}•µ…¥°°E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤¹Ñ½MÑÉ¥¹œ ¤¤¤ì(€€€¥˜€ …M•ÍÍ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€EMÑÉ¥¹œÑ¥Ñ±”€ôM•ÍÍ¥½¸¹½¹ÍÑ¥ÉÍÐ ¤¹Ñ¥µ”¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€¥˜€ …ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ñ¥Ñ±”€¬ô(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€´€ˆ¤€¬ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”ì(€€€€€€€ô(€€€€€€€µ•ÍÍ…”´ùÍ•ÑMÕ‰©•Ð¡Ñ¥Ñ±”¤ì(€€€ô•±Í”ì(€€€€€€€µ•ÍÍ…”´ùÍ•ÑMÕ‰©•Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰Q•ÍÐˆ¤¤ì(€€€ô((€€€€¼¼9½Ü…‘Í½µ”Ñ•áÐÑ¼Ñ¡”•µ…¥°¸(€€€€¼¼¥ÉÍÐÝ”É•…Ñ”„5¥µ•Q•áÐ½‰©•Ð¸((€€€5¥µ•Q•áÐ€©Ñ•áÐ€ô¹•Ü5¥µ•Q•áÐì((€€€EMÑÉ¥¹œÑ•áÑ5•ÍÍ…”€ôÑÈ ‰É•…ÐÝ½É­½ÕÐ„ˆ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¹q¸ˆ¤ì((€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È¤ì(€€€€€€€¥˜€ …Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€€€€€ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€´€ˆ¤€¬ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”€¬(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ¡ÑÑÁÌè¼½µ•µ‰•ÉÌ¹½¹•Á•±½Ñ½¸¹½´½±…ÍÍ•Ì½å±¥¹œýµ½‘…°õ±…ÍÍ•Ñ…¥±Í5½‘…°™±…ÍÍ%ôˆ¤€¬(€€€€€€€€€€€€€€€Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}É¥‘•}¥ì(€€€€€€€ô(€€€€€€€¥˜€ …Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}ÍÁ½Ñ¥™å}ÑÉ…­Ì¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤€¬ÑÈ ‰MÁ½Ñ¥™äÍ½¹Ìèˆ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€€€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™ÑÉ…¬€èÅÍ½¹ÍÐ¡Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}ÍÁ½Ñ¥™å}ÑÉ…­Ì¤¤ì(€€€€€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ´€ˆ¤€¬ÑÉ…¬€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô((€€€Ñ•áÑ5•ÍÍ…”€¬ô€q¸œì(€€€€¼¼]½É­½ÕÐÍÕµµ…Éä™½ÈÑ¡”ÕÍ•È°¥¸Ñ¡”…ÁÀ±…¹Õ…”¸Q¡”Ñ•¡¹¥…°±¥¹•Ì‰•±½Ü€¡EhÙ•ÉÍ¥½¸°‘•Ù¥•Ì°(€€€€¼¼‘•‰Õœ±½œ¤ÍÑ…ä¥¸¹±¥Í èÕÍ•ÉÌ™½ÉÝ…ÉÑ¡¥Ìµ…¥°Ý¡•¸Ñ¡•ä…Í¬™½ÈÍÕÁÁ½ÉÐ¸(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰Ù•É…”MÁ••è€”Äˆ¤(€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹…Ù•É…” ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰5…àMÁ••è€”Äˆ¤(€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹µ…à ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰…±½É¥•Ì‰ÕÉ¹•è€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù…±½É¥•Ì ¤¹Ù…±Õ” ¤°€˜œ°€À¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰¥ÍÑ…¹”è€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù½‘½µ•Ñ•È ¤€¨Õ¹¥Ñ}½¹Ù•ÉÍ¥½¸°€˜œ°€Ä¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰±•Ù…Ñ¥½¸…¥¸€ ”Ä¤è€”Èˆ¤(€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡µ•Ñ•É}™••Ñ}Õ¹¥Ð°(€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±•Ù…Ñ¥½¹…¥¸ ¤¹Ù…±Õ” ¤€¨µ•Ñ•É}™••Ñ}½¹Ù•ÉÍ¥½¸°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€˜œ°€¡µ¥±•Ì€ü€À€è€Ä¤¤¤€¬(€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰Ù•É…”]…ÑÐè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰5…à]…ÑÐè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑÍ5•ÑÉ¥Œ ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰Ù•É…”]…ÑÐ½-œè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹…Ù•É…” ¤°€˜œ°€Ä¤¤€¬€‰q¸ˆì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰5…à]…ÑÐ½-œè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÝ…ÑÑ-œ ¤¹µ…à ¤°€˜œ°€Ä¤¤€¬€‰q¸ˆì(€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰Ù•É…”!•…ÉÐI…Ñ”è€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰5…à!•…ÉÐI…Ñ”è€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ!•…ÉÐ ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì((€€€™½È¡¥¹Ð¤ôÀì¤ñ‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùµ…á!•…ÉÑi½¹” ¤ì¤¬¬¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰!•…ÉÐI…Ñ”h”Äè€”Èˆ¤(€€€€€€€€€€€€€€€€¹…Éœ (€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡¤€¬€Ä¤°(€€€€€€€€€€€€€€€€€€€EQ¥µ” À°€À°€À°€À¤¹…‘‘M•Ì¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÍ•½¹‘Í½É!•…ÉÑi½¹”¡¤¤¤¹Ñ½MÑÉ¥¹œ ‰ éµ´éÍÌˆ¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô((€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰Q½Ñ…°=ÕÑÁÕÐè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù©½Õ±Ì ¤¹µ…à ¤€¼€ÄÀÀÀ¸À°€˜œ°€À¤¤€¬(€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰±…ÁÍ•Q¥µ”è€”Äˆ¤¹…Éœ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù•±…ÁÍ•‘Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰5½Ù¥¹œQ¥µ”è€”Äˆ¤¹…Éœ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùµ½Ù¥¹Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€ÑÈ ‰]•¥¡Ð1½ÍÌ€ ”Ä¤è€”Èˆ¤¹…Éœ¡Ý•¥¡Ñ1½ÍÍU¹¥Ð°EMÑÉ¥¹œèé¹Õµ‰•È¡]•¥¡Ñ1½ÍÌ°€˜œ°€È¤¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€‘½Õ‰±”Ù¼Éµ…à€ôµ•ÑÉ¥Œèé…±Õ±…Ñ•Y<É5…à ™M•ÍÍ¥½¸¤ì(€€€¥˜¡Ù¼Éµ…à¤(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰ÍÑ¥µ…Ñ•Y<É5…àè€”Äˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Ù¼Éµ…à°€˜œ°€À¤¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€¥˜¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	1UQ==Q!}QeAèéQI5%10¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰IÕ¹¹¥¹œMÑÉ•ÍÌM½É”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡ÑÉ•…‘µ¥±°€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÉÕ¹¹¥¹MÑÉ•ÍÍM½É” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô(€€€€¼¼Á½Ý•ÉA•…¬ ¤É•ÑÕÉ¹Ì€´ÄÝ¡•¸Ñ¡”Ý½É­½ÕÐ¥ÌÍ¡½ÉÑ•ÈÑ¡…¸Ñ¡”Ý¥¹‘½ÜèÍÕ ±¥¹•Ì…É”±•™Ð½ÕÐ(€€€‘½Õ‰±”Á•…¬€ôµ•ÑÉ¥ŒèéÁ½Ý•ÉA•…¬ ™M•ÍÍ¥½¸°€Ô¤ì(€€€‘½Õ‰±”Ý•¥¡Ñ-œ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÝ•¥¡Ð°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}Ý•¥¡Ð¤¹Ñ½±½…Ð ¤ì(€€€¥˜€¡Á•…¬€øô€À¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ˆÔM•½¹‘ÌA½Ý•Èè€”Å\€”É\½-œˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬°€˜œ°€À¤°EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬€¼Ý•¥¡Ñ-œ°€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô(€€€Á•…¬€ôµ•ÑÉ¥ŒèéÁ½Ý•ÉA•…¬ ™M•ÍÍ¥½¸°€ØÀ¤ì(€€€¥˜€¡Á•…¬€øô€À¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ˆÄ5¥¹ÕÑ”A½Ý•Èè€”Å\€”É\½-œˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬°€˜œ°€À¤°EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬€¼Ý•¥¡Ñ-œ°€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô(€€€Á•…¬€ôµ•ÑÉ¥ŒèéÁ½Ý•ÉA•…¬ ™M•ÍÍ¥½¸°€Ô€¨€ØÀ¤ì(€€€¥˜€¡Á•…¬€øô€À¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ˆÔ5¥¹ÕÑ•ÌA½Ý•Èè€”Å\€”É\½-œˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬°€˜œ°€À¤°EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬€¼Ý•¥¡Ñ-œ°€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô((€€€€¼¼Q@(€€€‘½Õ‰±”™ÑÁM•ÑÑ¥¹œ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé™ÑÀ°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}™ÑÀ¤¹Ñ½½Õ‰±” ¤ì(€€€Á•…¬€ôµ•ÑÉ¥ŒèéÁ½Ý•ÉA•…¬ ™M•ÍÍ¥½¸°€ÈÀ€¨€ØÀ¤ì(€€€¥˜€¡Á•…¬€øô€À¤ì(€€€€€€€Á•…¬€ô€¡Á•…¬€¨€À¸äÔ¤€¨€À¸äÔì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰ÍÑ¥µ…Ñ•Q@è€”Å\ˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬°€˜œ°€À¤¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤ì(€€€€€€€¥˜€¡Á•…¬€ø™ÑÁM•ÑÑ¥¹œ¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ˆ¤€¬ÑÈ ‰Q@%5AI=Y€¬”Å\„ˆ¤¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È¡Á•…¬€´™ÑÁM•ÑÑ¥¹œ°€˜œ°€À¤¤ì(€€€€€€€ô(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô((€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰5…à…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àI•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”A•±½Ñ½¸I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àA•±½Ñ½¸I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…à…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àI•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑI•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”A•±½Ñ½¸I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àA•±½Ñ½¸I•Í¥ÍÑ…¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÁ•±½Ñ½¹I•Í¥ÍÑ…¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰Ù•É…”A…”è€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àA…”è€”Äˆ¤¹…Éœ  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”MÑÉ½­•Ì1•¹Ñ è€”Äˆ¤(€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È  ¡É½Ý•È€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹ÑMÑÉ½­•Í1•¹Ñ  ¤¹…Ù•É…” ¤°€˜œ°€Ä¤¤€¬(€€€€€€€€€€€€‰q¸ˆì(€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10ñð‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô11%AQ%0¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰Ù•É…”A…”è€”Äˆ¤¹…Éœ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ù…Ù•É…•A…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€ÑÈ ‰5…àA…”è€”Äˆ¤¹…Éœ ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùµ…áA…” ¤¹Ñ½MÑÉ¥¹œ¡EMÑÉ¥¹1¥Ñ•É…° ‰´éÍÌˆ¤¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€€¼¼™½ÈÍÑÉå…¹Í¥µ¥±…ÉÌ(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤€ø€À¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰Ù•É…”…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹…Ù•É…” ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôÑÈ ‰5…à…‘•¹”è€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡EMÑÉ¥¹œèé¹Õµ‰•È ¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤´ùÕÉÉ•¹Ñ…‘•¹” ¤¹µ…à ¤°€˜œ°€À¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¸ˆ¤ì(€€€€€€€ô(€€€ô(€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹q¹EhÙ•ÉÍ¥½¸è€ˆ¤€¬EÁÁ±¥…Ñ¥½¸èé…ÁÁ±¥…Ñ¥½¹Y•ÉÍ¥½¸ ¤ì(¥™‘•˜E}=M}9I=%(€€€Ñ•áÑ5•ÍÍ…”€¬ô€ˆ€´¹‘É½¥ˆì(•¹‘¥˜(¥™‘•˜E}=M}%=L(€€€Ñ•áÑ5•ÍÍ…”€¬ô€ˆ€´¥=Lˆì(•¹‘¥˜(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È¤ì(€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹•Ù¥”è€ˆ¤€¬‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹¹…µ” ¤ì((€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù¡•…ÉÑI…Ñ••Ù¥” ¤¤ì(€€€€€€€€€€€Ñ•áÑ5•ÍÍ…”€¬ô(€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¹!H•Ù¥”è€ˆ¤€¬‰±Õ•Ñ½½Ñ¡5…¹…•È´ù¡•…ÉÑI…Ñ••Ù¥” ¤´ù‰±Õ•Ñ½½Ñ¡•Ù¥”¹¹…µ” ¤ì(€€€€€€€ô(€€€ô((¥™‘•˜M5QA}MIYH(‘•™¥¹”}MQH¡à¤€à(‘•™¥¹”MQI%9%d¡à¤}MQH¡à¤(€€€Ñ•áÑ5•ÍÍ…”€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹q¹M5Q@Í•ÉÙ•Èè€ˆ¤€¬EMÑÉ¥¹œ¡MQI%9%d¡M5QA}MIYH¤¤ì(•¹‘¥˜((€€€EMÑÉ¥¹1¥ÍÐÑ•µÁ½É…Éå¥±•Í½É5…¥°ì(€€€EMÑÉ¥¹œ½µÁÉ•ÍÍ•‘•‰Õ1½½É5…¥°ì(€€€EMÑÉ¥¹œ‘•‰Õ1½5…¥±9½Ñ”ì(€€€½¹ÍÑ•áÁÈÅ¥¹ÐØÐµ…á•‰Õ1½ÑÑ…¡µ•¹Ñ	åÑ•Ì€ô€ÄÀ€¨€ÄÀÈÐ€¨€ÄÀÈÐì(€€€½¹ÍÐEMÑÉ¥¹1¥ÍÐ±½…¹‘¥‘…Ñ•Ì€ô(€€€€€€€E¥È¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤¤¹•¹ÑÉå1¥ÍÐ¡EMÑÉ¥¹1¥ÍÐ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰‘•‰Õœ´¨¹±½œˆ¤°E¥Èèé¥±•Ì°E¥ÈèéQ¥µ”¤ì(€€€½¹ÍÐEMÑÉ¥¹œ±½™¥±•¹…µ”€ô±½…¹‘¥‘…Ñ•Ì¹¥ÍµÁÑä ¤€üEMÑÉ¥¹œ ¤€è±½…¹‘¥‘…Ñ•Ì¹™¥ÉÍÐ ¤ì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé±½}‘•‰Õœ¤¹Ñ½	½½° ¤€˜˜€…±½™¥±•¹…µ”¹¥ÍµÁÑä ¤€˜˜(€€€€€€€E¥±”èé•á¥ÍÑÌ¡•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬±½™¥±•¹…µ”¤¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œ‘•‰Õ1½¥±•9…µ”€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬±½™¥±•¹…µ”ì(€€€€€€€E¥±”‘•‰Õ1½¥±”¡‘•‰Õ1½¥±•9…µ”¤ì(€€€€€€€¥˜€¡‘•‰Õ1½¥±”¹½Á•¸¡E%=•Ù¥”èéI•…‘=¹±ä¤¤ì(€€€€€€€€€€€‰½½°é¥Á=¬€ô™…±Í”ì(€€€€€€€€€€€½¹ÍÐE	åÑ•ÉÉ…ä½µÁÉ•ÍÍ•‘•‰Õ1½œ€ôé¥Á½µÁÉ•ÍÌ¡‘•‰Õ1½¥±”¹É•…‘±° ¤°€™é¥Á=¬¤ì(€€€€€€€€€€€‘•‰Õ1½¥±”¹±½Í” ¤ì((€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”€ô(€€€€€€€€€€€€€€€•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EUÕ¥èéÉ•…Ñ•UÕ¥ ¤¹Ñ½MÑÉ¥¹œ¡EUÕ¥èé]¥Ñ¡½ÕÑ	É…•Ì¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤€¬(€€€€€€€€€€€€€€€E¥±•%¹™¼¡‘•‰Õ1½¥±•9…µ”¤¹™¥±•9…µ” ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¹èˆ¤ì(€€€€€€€€€€€E¥±”½µÁÉ•ÍÍ•‘•‰Õ1½¥±”¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”¤ì(€€€€€€€€€€€¥˜€ …é¥Á=¬¤ì(€€€€€€€€€€€€€€€‘•‰Õ1½5…¥±9½Ñ”€ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹•‰Õœ±½œ¹½Ð…ÑÑ…¡•èÕ¹…‰±”Ñ¼é¥À±½œ™¥±”¸ˆ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±”¹½Á•¸¡E%=•Ù¥”èé]É¥Ñ•=¹±ä¤¤ì(€€€€€€€€€€€€€€€½µÁÉ•ÍÍ•‘•‰Õ1½¥±”¹ÝÉ¥Ñ”¡½µÁÉ•ÍÍ•‘•‰Õ1½œ¤ì(€€€€€€€€€€€€€€€½µÁÉ•ÍÍ•‘•‰Õ1½¥±”¹±½Í” ¤ì((€€€€€€€€€€€€€€€½¹ÍÐÅ¥¹ÐØÐ½µÁÉ•ÍÍ•‘•‰Õ1½M¥é”€ôE¥±•%¹™¼¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”¤¹Í¥é” ¤ì(€€€€€€€€€€€€€€€¥˜€¡½µÁÉ•ÍÍ•‘•‰Õ1½M¥é”€ðôµ…á•‰Õ1½ÑÑ…¡µ•¹Ñ	åÑ•Ì¤ì(€€€€€€€€€€€€€€€€€€€½µÁÉ•ÍÍ•‘•‰Õ1½½É5…¥°€ô½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”ì(€€€€€€€€€€€€€€€€€€€Ñ•µÁ½É…Éå¥±•Í½É5…¥°¹…ÁÁ•¹¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”¤ì(€€€€€€€€€€€€€€€€€€€‘•‰Õ1½5…¥±9½Ñ”€ô(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¹•‰Õœ±½œ…ÑÑ…¡•è€ˆ¤€¬E¥±•%¹™¼¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”¤¹™¥±•9…µ” ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ€ ˆ¤€¬EMÑÉ¥¹œèé¹Õµ‰•È¡½µÁÉ•ÍÍ•‘•‰Õ1½M¥é”€¼€ÄÀÈÐ¸À€¼€ÄÀÈÐ¸À°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ5é¥À½µÁÉ•ÍÍ•¤ˆ¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡½µÁÉ•ÍÍ•‘•‰Õ1½¥±•9…µ”¤ì(€€€€€€€€€€€€€€€€€€€‘•‰Õ1½5…¥±9½Ñ”€ô(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰q¹•‰Õœ±½œ¹½Ð…ÑÑ…¡•è½µÁÉ•ÍÍ•™¥±”¥Ì€ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œèé¹Õµ‰•È¡½µÁÉ•ÍÍ•‘•‰Õ1½M¥é”€¼€ÄÀÈÐ¸À€¼€ÄÀÈÐ¸À°€˜œ°€Ä¤€¬(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ˆ5°…‰½Ù”Ñ¡”€ÄÀ¸À5µ…¥°±¥µ¥Ð¸ˆ¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€‘•‰Õ1½5…¥±9½Ñ”€ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹•‰Õœ±½œ¹½Ð…ÑÑ…¡•èÕ¹…‰±”Ñ¼ÝÉ¥Ñ”½µÁÉ•ÍÍ•±½œ™¥±”¸ˆ¤ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€‘•‰Õ1½5…¥±9½Ñ”€ôEMÑÉ¥¹1¥Ñ•É…° ‰q¹•‰Õœ±½œ¹½Ð…ÑÑ…¡•èÕ¹…‰±”Ñ¼É•…±½œ™¥±”¸ˆ¤ì(€€€€€€€ô(€€€ô(€€€Ñ•áÑ5•ÍÍ…”€¬ô‘•‰Õ1½5…¥±9½Ñ”ì((€€€Ñ•áÐ´ùÍ•ÑQ•áÐ¡Ñ•áÑ5•ÍÍ…”¤ì(€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡Ñ•áÐ¤ì((€€€E1¥ÍÐñEMÑÉ¥¹œø¡…ÉÑ%µ…•Í¥±•¹…µ•Í½É5…¥°ì(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™˜€èÅÍ½¹ÍÐ¡¡…ÉÑ%µ…•Í¥±•¹…µ•Ì¤¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œÑ•µÁ¡…ÉÑ%µ…”€ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EUÕ¥èéÉ•…Ñ•UÕ¥ ¤¹Ñ½MÑÉ¥¹œ¡EUÕ¥èé]¥Ñ¡½ÕÑ	É…•Ì¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰}µ…¥°¹©Áœˆ¤ì(€€€€€€€¥˜€¡E¥±”èé½Áä¡˜°Ñ•µÁ¡…ÉÑ%µ…”¤¤ì(€€€€€€€€€€€¡…ÉÑ%µ…•Í¥±•¹…µ•Í½É5…¥°¹…ÁÁ•¹¡Ñ•µÁ¡…ÉÑ%µ…”¤ì(€€€€€€€ô(€€€ô((€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™˜€èÅÍ½¹ÍÐ¡¡…ÉÑ%µ…•Í¥±•¹…µ•Í½É5…¥°¤¤ì((€€€€€€€€¼¼É•…Ñ”„5¥µ•%¹±¥¹•¥±”½‰©•Ð™½È•… ¥µ…”(€€€€€€€5¥µ•%¹±¥¹•¥±”€©¥µ…”€ô¹•Ü5¥µ•%¹±¥¹•¥±” ¡¹•ÜE¥±”¡˜¤¤¤ì((€€€€€€€€¼¼¸Õ¹¥ÅÕ”½¹Ñ•¹Ð¥µÕÍÐ‰”Í•ÑÑ•(€€€€€€€¥µ…”´ùÍ•Ñ½¹Ñ•¹Ñ%¡˜¤ì(€€€€€€€¥µ…”´ùÍ•Ñ½¹Ñ•¹ÑQåÁ”¡EMÑÉ¥¹1¥Ñ•É…° ‰¥µ…”½©Áœˆ¤¤ì(€€€€€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡¥µ…”¤ì(€€€ô((€€€¥˜€ …±…ÍÑ¥Ñ¥±•M…Ù•¹¥ÍµÁÑä ¤¤ì((€€€€€€€€¼¼É•…Ñ”„5¥µ•%¹±¥¹•¥±”½‰©•Ð™½È•… ¥µ…”(€€€€€€€5¥µ•%¹±¥¹•¥±”€©™¥Ð€ô¹•Ü5¥µ•%¹±¥¹•¥±” ¡¹•ÜE¥±”¡±…ÍÑ¥Ñ¥±•M…Ù•¤¤¤ì((€€€€€€€€¼¼¸Õ¹¥ÅÕ”½¹Ñ•¹Ð¥µÕÍÐ‰”Í•ÑÑ•(€€€€€€€™¥Ð´ùÍ•Ñ½¹Ñ•¹Ñ%¡±…ÍÑ¥Ñ¥±•M…Ù•¤ì(€€€€€€€™¥Ð´ùÍ•Ñ½¹Ñ•¹ÑQåÁ”¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½½Ñ•ÐµÍÑÉ•…´ˆ¤¤ì(€€€€€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡™¥Ð¤ì(€€€ô((€€€¥˜€ …±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•¹¥ÍµÁÑä ¤¤ì((€€€€€€€€¼¼É•…Ñ”„5¥µ•%¹±¥¹•¥±”½‰©•Ð™½È•… ¥µ…”(€€€€€€€5¥µ•%¹±¥¹•¥±”€©áµ°€ô¹•Ü5¥µ•%¹±¥¹•¥±” ¡¹•ÜE¥±”¡±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•¤¤¤ì((€€€€€€€€¼¼¸Õ¹¥ÅÕ”½¹Ñ•¹Ð¥µÕÍÐ‰”Í•ÑÑ•(€€€€€€€áµ°´ùÍ•Ñ½¹Ñ•¹Ñ%¡±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•¤ì(€€€€€€€áµ°´ùÍ•Ñ½¹Ñ•¹ÑQåÁ”¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½½Ñ•ÐµÍÑÉ•…´ˆ¤¤ì(€€€€€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡áµ°¤ì(€€€€€€€±…ÍÑQÉ…¥¹AÉ½É…µ¥±•M…Ù•€ô€ˆˆì(€€€ô((€€€EMÑÉ¥¹œ™¥±•¹…µ•)A€ôEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤ì(€€€¥˜€¡Á•±½Ñ½¹!…¹‘±•È€˜˜Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•€˜˜(€€€€€€€€…Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•´ù‘½Ý¹±½…‘•‘…Ñ„ ¤¹¥ÍµÁÑä ¤¤ì((€€€€€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì(€€€€€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôÁ…Ñ €¬(€€€€€€€€€€€€€€€€€€€€€€€€€€E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¹É•Á±…”¡EMÑÉ¥¹1¥Ñ•É…° ˆèˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰}Á•±½Ñ½¹}¥µ…”¹Á¹œˆ¤ì(€€€€€€€™¥±•¹…µ•)A€ô(€€€€€€€€€€€Á…Ñ €¬E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ¤¹É•Á±…”¡EMÑÉ¥¹1¥Ñ•É…° ˆèˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤¤€¬(€€€€€€€€€€€EMÑÉ¥¹1¥Ñ•É…° ‰}Á•±½Ñ½¹}¥µ…”¹©Áœˆ¤ì(€€€€€€€E¥±”™¥±”¡™¥±•¹…µ”¤ì(€€€€€€€™¥±”¹½Á•¸¡E%=•Ù¥”èé]É¥Ñ•=¹±ä¤ì(€€€€€€€™¥±”¹ÝÉ¥Ñ”¡Á•±½Ñ½¹!…¹‘±•È´ùÕÉÉ•¹Ñ}¥µ…•}‘½Ý¹±½…‘•´ù‘½Ý¹±½…‘•‘…Ñ„ ¤¤ì(€€€€€€€™¥±”¹±½Í” ¤ì(€€€€€€€E%µ…”¥µ…”¡™¥±•¹…µ”¤ì(€€€€€€€E%µ…•]É¥Ñ•ÈÝÉ¥Ñ•È¡™¥±•¹…µ”°€‰Á¹œˆ¤ì(€€€€€€€ÝÉ¥Ñ•È¹Í•Ñ¥±•9…µ”¡™¥±•¹…µ•)A¤ì(€€€€€€€ÝÉ¥Ñ•È¹Í•Ñ½Éµ…Ð ‰©Áœˆ¤ì(€€€€€€€ÝÉ¥Ñ•È¹Í•ÑEÕ…±¥Ñä ÌÀ¤ì(€€€€€€€ÝÉ¥Ñ•È¹ÝÉ¥Ñ”¡¥µ…”¤ì(€€€€€€€E¥±”èéÉ•µ½Ù”¡™¥±•¹…µ”¤ì€€€€€€€€((€€€€€€€€¼¼É•…Ñ”„5¥µ•%¹±¥¹•¥±”½‰©•Ð™½È•… ¥µ…”(€€€€€€€5¥µ•%¹±¥¹•¥±”€©Á•±½Ñ½¹%µ…”€ô¹•Ü5¥µ•%¹±¥¹•¥±” ¡¹•ÜE¥±”¡™¥±•¹…µ•)A¤¤¤ì((€€€€€€€€¼¼¸Õ¹¥ÅÕ”½¹Ñ•¹Ð¥µÕÍÐ‰”Í•ÑÑ•(€€€€€€€Á•±½Ñ½¹%µ…”´ùÍ•Ñ½¹Ñ•¹Ñ%¡™¥±•¹…µ•)A¤ì(€€€€€€€Á•±½Ñ½¹%µ…”´ùÍ•Ñ½¹Ñ•¹ÑQåÁ”¡EMÑÉ¥¹1¥Ñ•É…° ‰¥µ…”½©Áœˆ¤¤ì(€€€€€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡Á•±½Ñ½¹%µ…”¤ì(€€€ô((€€€¥˜€ …½µÁÉ•ÍÍ•‘•‰Õ1½½É5…¥°¹¥ÍµÁÑä ¤¤ì(€€€€€€€5¥µ•ÑÑ…¡µ•¹Ð€©±½œ€ô¹•Ü5¥µ•ÑÑ…¡µ•¹Ð¡¹•ÜE¥±”¡½µÁÉ•ÍÍ•‘•‰Õ1½½É5…¥°¤¤ì(€€€€€€€±½œ´ùÍ•Ñ½¹Ñ•¹Ñ%¡½µÁÉ•ÍÍ•‘•‰Õ1½½É5…¥°¤ì(€€€€€€€±½œ´ùÍ•Ñ½¹Ñ•¹ÑQåÁ”¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½é¥Àˆ¤¤ì(€€€€€€€µ•ÍÍ…”´ù…‘‘A…ÉÐ¡±½œ¤ì(€€€ô((€€€5…¥±M•¹‘•ÉQ¡É•…€©µ…¥±Q¡É•…€ô¹•Ü5…¥±M•¹‘•ÉQ¡É•…¡µ•ÍÍ…”°™¥±•¹…µ•)A°¡…ÉÑ%µ…•Í¥±•¹…µ•Í½É5…¥°°Ñ•µÁ½É…Éå¥±•Í½É5…¥°°Ñ¡¥Ì¤ì(€€€E=‰©•Ðèé½¹¹•Ð¡µ…¥±Q¡É•…°€™EQ¡É•…èé™¥¹¥Í¡•°µ…¥±Q¡É•…°€™E=‰©•Ðèé‘•±•Ñ•1…Ñ•È¤ì(€€€µ…¥±Q¡É•…´ùÍÑ…ÉÐ ¤ì)ô((¥˜‘•™¥¹•¡E}=M}9I=%¤()EMÑÉ¥¹œ¡½µ•™½É´èé•Ñ	±Õ•Ñ½½Ñ¡9…µ” ¤)ì(€€€E¹‘É½¥‘)¹¥=‰©•Ð‰±Õ•Ñ½½Ñ¡‘…ÁÑ•È€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥=‰©•Ñ5•Ñ¡½ (€€€€€€€€‰…¹‘É½¥½‰±Õ•Ñ½½Ñ ½	±Õ•Ñ½½Ñ¡‘…ÁÑ•Èˆ°(€€€€€€€€‰•Ñ•™…Õ±Ñ‘…ÁÑ•Èˆ°(€€€€€€€€ˆ ¥1…¹‘É½¥½‰±Õ•Ñ½½Ñ ½	±Õ•Ñ½½Ñ¡‘…ÁÑ•Èìˆ¤ì(€€€€(€€€¥˜€¡‰±Õ•Ñ½½Ñ¡‘…ÁÑ•È¹¥ÍY…±¥ ¤¤ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð¹…µ”€ô‰±Õ•Ñ½½Ñ¡‘…ÁÑ•È¹…±±=‰©•Ñ5•Ñ¡½ (€€€€€€€€€€€€‰•Ñ9…µ”ˆ°(€€€€€€€€€€€€ˆ ¥1©…Ù„½±…¹œ½MÑÉ¥¹œìˆ¤ì(€€€€€€€€(€€€€€€€¥˜€¡¹…µ”¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€É•ÑÕÉ¸¹…µ”¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€ô(€€€ô(€€€€(€€€É•ÑÕÉ¸EMÑÉ¥¹œ ¤ì)ô()EMÑÉ¥¹œ¡½µ•™½É´èé•Ñ¹‘É½¥‘…Ñ…ÁÁ¥È ¤ì(€€€ÍÑ…Ñ¥ŒEMÑÉ¥¹œÁ…Ñ €ô€ˆˆì((€€€¥˜€¡Á…Ñ ¹±•¹Ñ  ¤¤ì(€€€€€€€É•ÑÕÉ¸Á…Ñ ì(€€€ô((€€€E¹‘É½¥‘)¹¥=‰©•Ð™¥±•ÍÉÈ€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±=‰©•Ñ5•Ñ¡½ (€€€€€€€€‰•ÑáÑ•É¹…±¥±•Í¥ÉÌˆ°€ˆ¡1©…Ù„½±…¹œ½MÑÉ¥¹œì¥m1©…Ù„½¥¼½¥±”ìˆ°¹Õ±±ÁÑÈ¤ì(€€€©½‰©•ÑÉÉ…ä‘…Ñ…ÉÉ…ä€ô™¥±•ÍÉÈ¹½‰©•Ðñ©½‰©•ÑÉÉ…äø ¤ì(€€€EMÑÉ¥¹œ½ÕÐì(€€€¥˜€¡‘…Ñ…ÉÉ…ä¤ì(€€€€€€€E¹‘É½¥‘)¹¥¹Ù¥É½¹µ•¹Ð•¹Øì(€€€€€€€©Í¥é”‘…Ñ…M¥é”€ô•¹Ø´ù•ÑÉÉ…å1•¹Ñ ¡‘…Ñ…ÉÉ…ä¤ì(€€€€€€€¥˜€¡‘…Ñ…M¥é”¤ì(€€€€€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ðµ•‘¥…A…Ñ ì(€€€€€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð™¥±”ì(€€€€€€€€€€€™½È€¡¥¹Ð¤€ô€Àì¤€ð‘…Ñ…M¥é”ì¤¬¬¤ì(€€€€€€€€€€€€€€€™¥±”€ô•¹Ø´ù•Ñ=‰©•ÑÉÉ…å±•µ•¹Ð¡‘…Ñ…ÉÉ…ä°¤¤ì(€€€€€€€€€€€€€€€¥˜€ …™¥±”¹¥ÍY…±¥ ¤¤(€€€€€€€€€€€€€€€€€€€½¹Ñ¥¹Õ”ì(€€€€€€€€€€€€€€€€¼¼¥ÍáÑ•É¹…±MÑ½É…•I•µ½Ù…‰±”Ñ¡É½ÝÌ%±±•…±ÉÕµ•¹Ñá•ÁÑ¥½¸½¸]…å‘É½¥½•µÕ±…Ñ½ÉÌ(€€€€€€€€€€€€€€€€¼¼Ý¡•É”Ù½±…¸ÐÉ•Í½±Ù”Ñ¡”ÍÑ½É…”Ù½±Õµ”ƒŠP±•…È…¹äÁ•¹‘¥¹œ•á•ÁÑ¥½¸¸(€€€€€€€€€€€€€€€©‰½½±•…¸Ù…°€ôE¹‘É½¥‘)¹¥=‰©•Ðèé…±±MÑ…Ñ¥5•Ñ¡½ñ©‰½½±•…¸ø (€€€€€€€€€€€€€€€€€€€€‰…¹‘É½¥½½Ì½¹Ù¥É½¹µ•¹Ðˆ°€‰¥ÍáÑ•É¹…±MÑ½É…•I•µ½Ù…‰±”ˆ°€ˆ¡1©…Ù„½¥¼½¥±”ì¥hˆ°™¥±”¹½‰©•Ð ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡•¹Ø´ùá•ÁÑ¥½¹¡•¬ ¤¤ì(€€€€€€€€€€€€€€€€€€€•¹Ø´ùá•ÁÑ¥½¹±•…È ¤ì(€€€€€€€€€€€€€€€€€€€Ù…°€ô)9%}1Mì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€µ•‘¥…A…Ñ €ô™¥±”¹…±±=‰©•Ñ5•Ñ¡½ ‰•Ñ‰Í½±ÕÑ•A…Ñ ˆ°€ˆ ¥1©…Ù„½±…¹œ½MÑÉ¥¹œìˆ¤ì(€€€€€€€€€€€€€€€½ÕÐ€ôµ•‘¥…A…Ñ ¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€¥˜€ …Ù…°¤(€€€€€€€€€€€€€€€€€€€‰É•…¬ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô(€€€€¼¼…±±‰…¬Ñ¼¥¹Ñ•É¹…°ÍÑ½É…”Ý¡•¸•áÑ•É¹…°ÍÑ½É…”¥ÌÕ¹…Ù…¥±…‰±”€¡”¹œ¸]…å‘É½¥¤(€€€¥˜€¡½ÕÐ¹¥ÍµÁÑä ¤¤ì(€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð¥¹Ñ•É¹…±¥È€ôEÑ¹‘É½¥èé…¹‘É½¥‘Ñ¥Ù¥Ñä ¤¹…±±=‰©•Ñ5•Ñ¡½ (€€€€€€€€€€€€‰•Ñ¥±•Í¥Èˆ°€ˆ ¥1©…Ù„½¥¼½¥±”ìˆ¤ì(€€€€€€€¥˜€¡¥¹Ñ•É¹…±¥È¹¥ÍY…±¥ ¤¤ì(€€€€€€€€€€€E¹‘É½¥‘)¹¥=‰©•Ð¥¹Ñ•É¹…±A…Ñ €ô¥¹Ñ•É¹…±¥È¹…±±=‰©•Ñ5•Ñ¡½ ‰•Ñ‰Í½±ÕÑ•A…Ñ ˆ°€ˆ ¥1©…Ù„½±…¹œ½MÑÉ¥¹œìˆ¤ì(€€€€€€€€€€€½ÕÐ€ô¥¹Ñ•É¹…±A…Ñ ¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€ô(€€€ô(€€€Á…Ñ €ô½ÕÐì(€€€É•ÑÕÉ¸½ÕÐì)ô(•¹‘¥˜()ÅÕ¥¹ÐØÐ¡½µ•™½É´èéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€ÅÕ¥¹ÐØÐØ€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì¤(€€€€€€€€€€€€€€€€€€€€¹Ñ½U1½¹1½¹œ ¤ì(€€€¥˜€ …Ø¤ì(€€€€€€€EI…¹‘½µ•¹•É…Ñ½ÈÈ€ôEI…¹‘½µ•¹•É…Ñ½È ¤ì(€€€€€€€È¹Í••¡E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ5M•ÍM¥¹•Á½  ¤¤ì(€€€€€€€Ø€ôÈ¹•¹•É…Ñ”ØÐ ¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì°Ø¤ì(€€€ô(€€€É•ÑÕÉ¸Øì)ô()Ù½¥¡½µ•™½É´èéÍ…Ù•M•ÑÑ¥¹Ì¡½¹ÍÐEUÉ°€™™¥±•¹…µ”¤ì(€€€E}U9UM¡™¥±•¹…µ”¤(€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì((€€€E¥È ¤¹µ­‘¥È¡Á…Ñ €¬EMÑÉ¥¹1¥Ñ•É…° ‰Í•ÑÑ¥¹Ì¼ˆ¤¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹ÌÉM…Ù”¡Á…Ñ €¬EMÑÉ¥¹1¥Ñ•É…° ‰Í•ÑÑ¥¹Ì½Í•ÑÑ¥¹Í|ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÁÉ½™¥±•}¹…µ”¤¹Ñ½MÑÉ¥¹œ ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰|ˆ¤€¬(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€E…Ñ•Q¥µ”èéÕÉÉ•¹Ñ…Ñ•Q¥µ” ¤¹Ñ½MÑÉ¥¹œ ‰åååå55‘‘¡¡µµÍÌˆ¤€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¹ÅéÌˆ¤°(€€€€€€€€€€€€€€€€€€€€€€€€€€€EM•ÑÑ¥¹Ìèé%¹¥½Éµ…Ð¤ì(€€€…ÕÑ¼Í•ÑÑ¥Í±±-•åÌ€ôÍ•ÑÑ¥¹Ì¹…±±-•åÌ ¤ì(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™Ì€èÅÍ½¹ÍÐ¡Í•ÑÑ¥Í±±-•åÌ¤¤ì(€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹ÌèéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì¤¤ì(€€€€€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á…ÍÍÝ½Éˆ¤¤€˜˜€…Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ½­•¸ˆ¤¤¤ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹ÌÉM…Ù”¹Í•ÑY…±Õ”¡Ì°Í•ÑÑ¥¹Ì¹Ù…±Õ”¡Ì¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€M¥µÁ±•ÉåÁÐÉåÁÐì(€€€€€€€€€€€€€€€ÉåÁÐ¹Í•Ñ-•ä¡ÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì ¤¤ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹ÌÉM…Ù”¹Í•ÑY…±Õ”¡Ì°ÉåÁÐ¹•¹ÉåÁÑQ½MÑÉ¥¹œ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡Ì¤¹Ñ½MÑÉ¥¹œ ¤¤¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èé±½…‘M•ÑÑ¥¹Ì¡½¹ÍÐEUÉ°€™™¥±•¹…µ”¤ì((€€€E¥±”™¥±”¡EEµ±¥±”èéÕÉ±Q½1½…±¥±•=ÉEÉŒ¡™¥±•¹…µ”¤¤ì(€€€EMÑÉ¥¹œÍ•ÑÑ¥¹Í¥±”€ô™¥±”¹™¥±•9…µ” ¤ì(¥™‘•˜E}=M}9I=%(€€€½¹ÍÐEMÑÉ¥¹œ½Á¥•‘M•ÑÑ¥¹Í¥±”€ô½Áå¹‘É½¥‘½¹Ñ•¹ÑÍUI$¡™¥±•¹…µ”°€‰Í•ÑÑ¥¹Ìˆ¤ì(€€€¥˜€ …½Á¥•‘M•ÑÑ¥¹Í¥±”¹¥ÍµÁÑä ¤¤ì(€€€€€€€Í•ÑÑ¥¹Í¥±”€ô½Á¥•‘M•ÑÑ¥¹Í¥±”ì(€€€ô(•¹‘¥˜((€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èé±½…‘M•ÑÑ¥¹Ìˆ€ðð™¥±”¹™¥±•9…µ” ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹ÌÉ1½…¡Í•ÑÑ¥¹Í¥±”°EM•ÑÑ¥¹Ìèé%¹¥½Éµ…Ð¤ì(€€€…ÕÑ¼Í•ÑÑ¥¹ÌÉ1½…‘±±-•åÌ€ôÍ•ÑÑ¥¹ÌÉ1½…¹…±±-•åÌ ¤ì(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™Ì€èÅÍ½¹ÍÐ¡Í•ÑÑ¥¹ÌÉ1½…‘±±-•åÌ¤¤ì(€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹ÌèéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì¤¤ì(€€€€€€€€€€€€¼¼Á•±½Ñ½¸É•™É•Í Ñ½­•¸µÕÍÐ¹½Ð‰”¡…¹•‰•…ÕÍ”¥Ð¡…Ì½¹”É•™É•Í Ñ½­•¸™½ÈÁ•±½Ñ½¸ÕÍ•ÈÍ…Ù•±½…±±ä½¸Ñ¡”‘•Ù¥”(€€€€€€€€€€€¥˜ …Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á•±½Ñ½¹}É•™É•Í¡Ñ½­•¸ˆ¤¤¤ì(€€€€€€€€€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á…ÍÍÝ½Éˆ¤¤€˜˜€…Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ½­•¸ˆ¤¤¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡Ì°Í•ÑÑ¥¹ÌÉ1½…¹Ù…±Õ”¡Ì¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€M¥µÁ±•ÉåÁÐÉåÁÐì(€€€€€€€€€€€€€€€€€€€ÉåÁÐ¹Í•Ñ-•ä¡ÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì ¤¤ì(€€€€€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œÙ…±Õ”€ôÉåÁÐ¹‘•ÉåÁÑQ½MÑÉ¥¹œ¡Í•ÑÑ¥¹ÌÉ1½…¹Ù…±Õ”¡Ì¤¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€€€€€€€€€€€€€€¼¼™¥±”•¹ÉåÁÑ•Ý¥Ñ …¹½Ñ¡•È­•ä€¡…¹½Ñ¡•È¥¹ÍÑ…±±…Ñ¥½¸¤‘½•Ì¹½Ð‘•ÉåÁÐèM¥µÁ±•ÉåÁÐ(€€€€€€€€€€€€€€€€€€€€¼¼É•ÑÕÉ¹Ì…¸•µÁÑäÍÑÉ¥¹œ°Ý¡¥ Ý½Õ±É•Á±…”Ñ¡”ÕÉÉ•¹ÐÙ…±Õ”€¡…¸•µÁÑäÁ•±½Ñ½¹}Á…ÍÍÝ½É(€€€€€€€€€€€€€€€€€€€€¼¼½Á•¹ÌÑ¡”A•±½Ñ½¸…ÕÑ¡•¹Ñ¥…Ñ¥½¸ÅÕ•ÍÑ¥½¸…ÐÑ¡”ÍÑ…ÉÐ¤¸-••ÀÑ¡”ÕÉÉ•¹ÐÙ…±Õ”¥¹ÍÑ•…(€€€€€€€€€€€€€€€€€€€¥˜€¡ÉåÁÐ¹±…ÍÑÉÉ½È ¤€ôôM¥µÁ±•ÉåÁÐèéÉÉ½É9½ÉÉ½È¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡Ì°Ù…±Õ”¤ì(€€€€€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èé±½…‘M•ÑÑ¥¹Ìˆ€ððÌ€ðð€‰¹½Ð‘•ÉåÁÑ•°ÕÉÉ•¹ÐÙ…±Õ”­•ÁÐˆì(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô(¥™‘•˜E}=M}9I=%(€€€€¼¼ÁÉ½™¥±”Í…Ù•‰ä„Ù•ÉÍ¥½¸Ý¥Ñ¡½ÕÐÑ¡”™±½…Ñ¥¹œÝ¥¹‘½ÜÍ¥é”¥¸‘À¡…Ì½¹±äÑ¡”½±Í¥é”¥¸Á¥á•±ÌèÑ¡”(€€€€¼¼Í¥é”½˜Ñ¡…ÐÁÉ½™¥±”°½¹Ù•ÉÑ•…Ì…ÐÑ¡”™¥ÉÍÐÍÑ…ÉÐ°É…Ñ¡•ÈÑ¡…¸Ñ¡”Í¥é”­•ÁÐ™É½´Ñ¡”ÁÉ½™¥±”‰•™½É”(€€€‰½½°½¹Ù•ÉÑM¥é”€ô™…±Í”ì(€€€¥˜€¡Í•ÑÑ¥¹ÌÉ1½…¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}Ý¥‘Ñ ¤€˜˜€…Í•ÑÑ¥¹ÌÉ1½…¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}Ý¥‘Ñ¡}ØÈ¤¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹É•µ½Ù”¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}Ý¥‘Ñ¡}ØÈ¤ì(€€€€€€€½¹Ù•ÉÑM¥é”€ôÑÉÕ”ì(€€€ô(€€€¥˜€¡Í•ÑÑ¥¹ÌÉ1½…¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}¡•¥¡Ð¤€˜˜(€€€€€€€€…Í•ÑÑ¥¹ÌÉ1½…¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}¡•¥¡Ñ}ØÈ¤¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹É•µ½Ù”¡EiM•ÑÑ¥¹Ìèé™±½…Ñ¥¹}¡•¥¡Ñ}ØÈ¤ì(€€€€€€€½¹Ù•ÉÑM¥é”€ôÑÉÕ”ì(€€€ô(€€€¥˜€¡½¹Ù•ÉÑM¥é”¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Íå¹Œ ¤ì(€€€€€€€µ¥É…Ñ•±½…Ñ¥¹M¥é” ¤ì(€€€ô(•¹‘¥˜((€€€€¼¼µ¥ÐÍ¥¹…°Ý¡•¸Í•ÑÑ¥¹Ì…É”±½…‘•…ÌÑ¡•äµ¥¡Ð½¹Ñ…¥¸ÕÍ•ÈÁÉ½™¥±”¡…¹•Ì(€€€¥˜€¡¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤¤ì(€€€€€€€•µ¥Ð¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ùÕÍ•ÉAÉ½™¥±•¡…¹• ¤ì(€€€€€€€€¼¼Ñ¡”™¥±”¡…Ì¥ÑÌ½Ý¸ÁÉ½™¥±•}¹…µ”(€€€€€€€•µ¥Ð¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ùÁÉ½™¥±•9…µ•¡…¹• ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé‘•±•Ñ•M•ÑÑ¥¹Ì¡½¹ÍÐEUÉ°€™™¥±•¹…µ”¤ìE¥±”¡™¥±•¹…µ”¹Ñ½1½…±¥±” ¤¤¹É•µ½Ù” ¤ìô)Ù½¥¡½µ•™½É´èéÉ•ÍÑ½É•M•ÑÑ¥¹Ì ¤ì€(€€€EiM•ÑÑ¥¹ÌèéÉ•ÍÑ½É•±° ¤ì€(€€€€¼¼µ¥ÐÍ¥¹…°Ý¡•¸Í•ÑÑ¥¹Ì…É”É•ÍÑ½É•…ÌÑ¡¥Ìµ¥¡Ð…™™•ÐÕÍ•ÈÁÉ½™¥±•Ì(€€€•µ¥ÐÕÍ•ÉAÉ½™¥±•¡…¹• ¤ì(€€€€¼¼É•ÍÑ½É•±°ÁÕÑÌ‰…¬Ñ¡”‘•™…Õ±ÐÁÉ½™¥±•}¹…µ”(€€€•µ¥ÐÁÉ½™¥±•9…µ•¡…¹• ¤ì)ô()EMÑÉ¥¹œ¡½µ•™½É´èé•ÑAÉ½™¥±•¥È ¤ì(€€€EMÑÉ¥¹œÁ…Ñ €ô•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬€‰ÁÉ½™¥±•Ìˆì(€€€E¥È ¤¹µ­‘¥È¡Á…Ñ ¤ì(€€€É•ÑÕÉ¸Á…Ñ ì)ô()Ù½¥¡½µ•™½É´èéÍ…Ù•AÉ½™¥±”¡EMÑÉ¥¹œÁÉ½™¥±•¹…µ”¤ì(€€€Å•‰Õœ ¤€ðð€‰¡½µ•™½É´èéÍ…Ù•AÉ½™¥±”ˆì(€€€EMÑÉ¥¹œÁ…Ñ €ô•ÑAÉ½™¥±•¥È ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹ÌèéÁÉ½™¥±•}¹…µ”°ÁÉ½™¥±•¹…µ”¤ì(€€€•µ¥ÐÁÉ½™¥±•9…µ•¡…¹• ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹ÌÉM…Ù”¡Á…Ñ €¬€ˆ¼ˆ€¬ÁÉ½™¥±•¹…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ˆ¹ÅéÌˆ¤°EM•ÑÑ¥¹Ìèé%¹¥½Éµ…Ð¤ì(€€€…ÕÑ¼Í•ÑÑ¥Í±±-•åÌ€ôÍ•ÑÑ¥¹Ì¹…±±-•åÌ ¤ì(€€€™½È€¡½¹ÍÐEMÑÉ¥¹œ€™Ì€èÅÍ½¹ÍÐ¡Í•ÑÑ¥Í±±-•åÌ¤¤ì(€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EiM•ÑÑ¥¹ÌèéÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì¤¤ì(€€€€€€€€€€€¥˜€ …Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Á…ÍÍÝ½Éˆ¤¤€˜˜€…Ì¹½¹Ñ…¥¹Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰Ñ½­•¸ˆ¤¤¤ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹ÌÉM…Ù”¹Í•ÑY…±Õ”¡Ì°Í•ÑÑ¥¹Ì¹Ù…±Õ”¡Ì¤¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€M¥µÁ±•ÉåÁÐÉåÁÐì(€€€€€€€€€€€€€€€ÉåÁÐ¹Í•Ñ-•ä¡ÉåÁÑ½-•åM•ÑÑ¥¹ÍAÉ½™¥±•Ì ¤¤ì(€€€€€€€€€€€€€€€Í•ÑÑ¥¹ÌÉM…Ù”¹Í•ÑY…±Õ”¡Ì°ÉåÁÐ¹•¹ÉåÁÑQ½MÑÉ¥¹œ¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡Ì¤¹Ñ½MÑÉ¥¹œ ¤¤¤ì(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èéÉ•ÍÑ…ÉÐ ¤ì(€€€ÅÁÀ´ùÅÕ¥Ð ¤ì(¥˜€…‘•™¥¹•¡E}=M}I]%8¤€˜˜€…‘•™¥¹•¡E}=M}%=L¤€˜˜€…‘•™¥¹•¡E}=M}]%9IP¤(€€€EAÉ½•ÍÌèéÍÑ…ÉÑ•Ñ…¡•¡ÅÁÀ´ù…ÉÕµ•¹ÑÌ ¥lÁt°ÅÁÀ´ù…ÉÕµ•¹ÑÌ ¤¤ì(•¹‘¥˜)ô()‰½½°¡½µ•™½É´èé…‘©ÕÍÑQÉ•…‘µ¥±±A¥‘!•…ÉÑI…Ñ”¡‰½½°¥¹É•…Í•1½…°‘½Õ‰±”µ¥¹MÁ••°‘½Õ‰±”µ…áMÁ••°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œ€™É•…Í½¸¤ì(€€€¥˜€ …‰±Õ•Ñ½½Ñ¡5…¹…•Èñð€…‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ñð(€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€„ôQI5%10¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€ÑÉ•…‘µ¥±°€©‘•Ù¥”€ôÍÑ…Ñ¥}…ÍÐñÑÉ•…‘µ¥±°€¨ø¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€ÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”±½‰…±5½‘”€ôÑÉ…¥¹ÁÉ½É…´èéÁ¥‘!É5½‘•É½µMÑÉ¥¹œ (€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°°(€€€€€€€€€€€€€€€€€€€€€€EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}Á¥‘}¡•…ÉÑ}½¹ÑÉ½°¤(€€€€€€€€€€€€¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€ÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”µ½‘”€ô±½‰…±5½‘”ì(€€€¥˜€¡ÑÉ…¥¹AÉ½É…´¤ì(€€€€€€€µ½‘”€ôÑÉ…¥¹ÁÉ½É…´èé•™™•Ñ¥Ù•A¥‘!É5½‘”¡ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤°±½‰…±5½‘”¤ì(€€€ô((€€€¥˜€¡µ½‘”€ôôÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”èé%¹±¥¹…Ñ¥½¸€˜˜‘•Ù¥”´ù…¹!…¹‘±•%¹±¥¹•¡…¹” ¤¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”µ¥¹%¹±¥¹…Ñ¥½¸€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}¥¹±¥¹•}µ¥¸°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}¥¹±¥¹•}µ¥¸¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€‘½Õ‰±”µ…á%¹±¥¹…Ñ¥½¸€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÑÉ•…‘µ¥±±}¥¹±¥¹•}µ…à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÑÉ•…‘µ¥±±}¥¹±¥¹•}µ…à¤¹Ñ½½Õ‰±” ¤ì(€€€€€€€¥˜€¡ÑÉ…¥¹AÉ½É…´€˜˜ÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…á%¹±¥¹…Ñ¥½¸€øô€À¤ì(€€€€€€€€€€€µ…á%¹±¥¹…Ñ¥½¸€ôÑÉ…¥¹AÉ½É…´´ùÕÉÉ•¹ÑI½Ü ¤¹µ…á%¹±¥¹…Ñ¥½¸ì(€€€€€€€ô(€€€€€€€µ…á%¹±¥¹…Ñ¥½¸€ôÍÑèéµ…à¡µ…á%¹±¥¹…Ñ¥½¸°µ¥¹%¹±¥¹…Ñ¥½¸¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ô‘•Ù¥”´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”ÍÑ•À€ô‘•Ù¥”´ùµ¥¹MÑ•Á%¹±¥¹…Ñ¥½¸ ¤ì(€€€€€€€½¹ÍÐ‘½Õ‰±”¹•Ý%¹±¥¹…Ñ¥½¸€ô¥¹É•…Í•1½…(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€üÍÑèéµ¥¸¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬ÍÑ•À°µ…á%¹±¥¹…Ñ¥½¸¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èÍÑèéµ…à¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€´ÍÑ•À°µ¥¹%¹±¥¹…Ñ¥½¸¤ì(€€€€€€€¥˜€¡ÅÕééå½µÁ…É”¡ÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€¬€Ä¸À°¹•Ý%¹±¥¹…Ñ¥½¸€¬€Ä¸À¤¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´¥¹±¥¹…Ñ¥½¸…Ð±¥µ¥Ðˆ¤€ððÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸(€€€€€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰É•…Í½¸èˆ¤€ððÉ•…Í½¸ì(€€€€€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€€€€€ô(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´…ÑÕ…Ñ½Èè¥¹±¥¹…Ñ¥½¸°É•…Í½¸èˆ¤€ððÉ•…Í½¸(€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰™É½´ˆ¤€ððÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð¹•Ý%¹±¥¹…Ñ¥½¸ì(€€€€€€€‘•Ù¥”´ù¡…¹•%¹±¥¹…Ñ¥½¸¡¹•Ý%¹±¥¹…Ñ¥½¸°¹•Ý%¹±¥¹…Ñ¥½¸¤ì(€€€€€€€É•ÑÕÉ¸ÑÉÕ”ì(€€€ô((€€€¥˜€¡µ½‘”€ôôÑÉ•…‘µ¥±±}Á¥‘}¡É}µ½‘”èé%¹±¥¹…Ñ¥½¸¤ì(€€€€€€€Å]…É¹¥¹œ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´¥¹±¥¹…Ñ¥½¸É•ÅÕ•ÍÑ•‰ÕÐÕ¹ÍÕÁÁ½ÉÑ•ì™…±±¥¹œ‰…¬Ñ¼ÍÁ••ˆ¤ì(€€€ô((€€€½¹ÍÐ‘½Õ‰±”ÕÉÉ•¹ÑMÁ••€ô‘•Ù¥”´ùÕÉÉ•¹ÑMÁ•• ¤¹Ù…±Õ” ¤ì(€€€½¹ÍÐ‘½Õ‰±”ÍÑ•À€ô€À¸Èì(€€€½¹ÍÐ‘½Õ‰±”¹•ÝMÁ••€ô¥¹É•…Í•1½…€üÍÑèéµ¥¸¡ÕÉÉ•¹ÑMÁ••€¬ÍÑ•À°µ…áMÁ••¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èÍÑèéµ…à¡ÕÉÉ•¹ÑMÁ••€´ÍÑ•À°µ¥¹MÁ••¤ì(€€€¥˜€¡ÅÕééå½µÁ…É”¡ÕÉÉ•¹ÑMÁ••€¬€Ä¸À°¹•ÝMÁ••€¬€Ä¸À¤¤ì(€€€€€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´ÍÁ••…Ð±¥µ¥Ðˆ¤€ððÕÉÉ•¹ÑMÁ••(€€€€€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰É•…Í½¸èˆ¤€ððÉ•…Í½¸ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô(€€€Å•‰Õœ ¤€ððEMÑÉ¥¹1¥Ñ•É…° ‰QI5%10A%!H€´…ÑÕ…Ñ½ÈèÍÁ••°É•…Í½¸èˆ¤€ððÉ•…Í½¸(€€€€€€€€€€€€€ððEMÑÉ¥¹1¥Ñ•É…° ‰™É½´ˆ¤€ððÕÉÉ•¹ÑMÁ••€ððEMÑÉ¥¹1¥Ñ•É…° ‰Ñ¼ˆ¤€ðð¹•ÝMÁ••ì(€€€‘•Ù¥”´ù¡…¹•MÁ••‘¹‘%¹±¥¹…Ñ¥½¸¡¹•ÝMÁ••°‘•Ù¥”´ùÕÉÉ•¹Ñ%¹±¥¹…Ñ¥½¸ ¤¹Ù…±Õ” ¤¤ì(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()‘½Õ‰±”¡½µ•™½É´èé¡•…ÉÑI…Ñ•5…à ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€‘½Õ‰±”µ…á!•…ÉÑI…Ñ”€ô€ÈÈÀ¸À€´Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé…”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}…”¤¹Ñ½½Õ‰±” ¤ì((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}µ…á}½Ù•ÉÉ¥‘•}•¹…‰±”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}µ…á}½Ù•ÉÉ¥‘•}•¹…‰±”¤¹Ñ½	½½° ¤¤(€€€€€€€µ…á!•…ÉÑI…Ñ”€ô(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¡•…ÉÑ}µ…á}½Ù•ÉÉ¥‘•}Ù…±Õ”°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¡•…ÉÑ}µ…á}½Ù•ÉÉ¥‘•}Ù…±Õ”¤(€€€€€€€€€€€€€€€€¹Ñ½½Õ‰±” ¤ì(€€€¥˜€¡µ…á!•…ÉÑI…Ñ”€ôô€À¤ì(€€€€€€€µ…á!•…ÉÑI…Ñ”€ô€ÄäÀ¸Àì(€€€ô(€€€É•ÑÕÉ¸µ…á!•…ÉÑI…Ñ”ì)ô()Ù½¥¡½µ•™½É´èé±•…É¥±•Ì ¤ì(€€€EMÑÉ¥¹œÁ…Ñ €ô¡½µ•™½É´èé•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤ì(€€€E¥È‘¥È¡Á…Ñ ¤ì(€€€E¥±•%¹™½1¥ÍÐ±¥ÍÐ€ô‘¥È¹•¹ÑÉå%¹™½1¥ÍÐ¡E¥Èèé¥±•Ì¤ì(€€€™½É•… €¡E¥±•%¹™¼˜°±¥ÍÐ¤ì(€€€€€€€¥˜€ …˜¹ÍÕ™™¥à ¤¹Ñ½1½Ý•È ¤¹½µÁ…É” ‰±½œˆ¤ñð€…˜¹ÍÕ™™¥à ¤¹Ñ½1½Ý•È ¤¹½µÁ…É” ‰©Áœˆ¤ñð(€€€€€€€€€€€€…˜¹ÍÕ™™¥à ¤¹Ñ½1½Ý•È ¤¹½µÁ…É” ‰™¥Ðˆ¤ñð€…˜¹ÍÕ™™¥à ¤¹Ñ½1½Ý•È ¤¹½µÁ…É” ‰Á¹œˆ¤¤ì(€€€€€€€€€€€E¥±”èéÉ•µ½Ù”¡˜¹™¥±•A…Ñ  ¤¤ì(€€€€€€€ô(€€€ô)ô()¥¹Ð¡½µ•™½É´èéÁÉ•Ù¥•Ý}Ý½É­½ÕÑ}Á½¥¹ÑÌ ¤ì(€€€¥¹ÐÑ½Ñ…°€ô€Àì(€€€¥˜€¡ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´¤ì(€€€€€€€™½È€¡½¹ÍÐÑÉ…¥¹É½Ü€™É½Ü€èÅÍ½¹ÍÐ¡ÁÉ•Ù¥•ÝQÉ…¥¹AÉ½É…´´ù±½…‘•‘I½ÝÌ¤¤(€€€€€€€€€€€Ñ½Ñ…°€¬ôÑÉ…¥¹ÁÉ½É…´èéÁÉ•Ù¥•ÝI½ÝÕÉ…Ñ¥½¹M•½¹‘Ì¡É½Ü¤ì(€€€ô(€€€É•ÑÕÉ¸Ñ½Ñ…°ì)ô((¥˜‘•™¥¹•¡E}=M}]%8¤ñð€¡‘•™¥¹•¡E}=M}5¤€˜˜€…‘•™¥¹•¡E}=M}%=L¤¤ñð€¡‘•™¥¹•¡E}=M}9I=%¤€˜˜‘•™¥¹•¡1%9M¤¤)Ù½¥¡½µ•™½É´èé±¥•¹Í•I•Á±ä¡E9•ÑÝ½É­I•Á±ä€©É•Á±ä¤ì(€€€EMÑÉ¥¹œÈ€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€Å•‰Õœ ¤€ððÈì(€€€ÍÑ…Ñ¥ŒÍÑèé¡É½¹¼èéÍÑ•…‘å}±½¬èéÑ¥µ•}Á½¥¹Ð±…ÍÑ9½­Q½…ÍÐì(€€€¥˜€¡È¹½¹Ñ…¥¹Ì ‰=,ˆ¤¤ì(€€€€€€€Ñ1¥•¹Í”¹ÍÑ½À ¤ì(€€€€€€€±…ÍÑ9½­Q½…ÍÐ€ôÍÑèé¡É½¹¼èéÍÑ•…‘å}±½¬èéÑ¥µ•}Á½¥¹Ñíôì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰1¥•¹Í”ÁÁÉ½Ù•„ˆ¤¤ì(€€€ô•±Í”ì(€€€€€€€½¹ÍÐ…ÕÑ¼¹½Ü€ôÍÑèé¡É½¹¼èéÍÑ•…‘å}±½¬èé¹½Ü ¤ì(€€€€€€€¥˜€¡±…ÍÑ9½­Q½…ÍÐ€ôôÍÑèé¡É½¹¼èéÍÑ•…‘å}±½¬èéÑ¥µ•}Á½¥¹Ñíôñð(€€€€€€€€€€€¹½Ü€´±…ÍÑ9½­Q½…ÍÐ€øôÍÑèé¡É½¹¼èéµ¥¹ÕÑ•Ì Ô¤¤ì(€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡ÑÈ ‰1¥•¹Í”¹½Ð™½Õ¹ˆ¤¤ì(€€€€€€€€€€€±…ÍÑ9½­Q½…ÍÐ€ô¹½Üì(€€€€€€€ô(€€€€€€€±¥•¹Í•I•ÅÕ•ÍÐ ¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé±¥•¹Í•I•ÅÕ•ÍÐ ¤ì(€€€EQ¥µ•ÈèéÍ¥¹±•M¡½Ð ÌÀÀÀÀ°Ñ¡¥Ì°mÑ¡¥Ít ¤ì(€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€¥˜€ …µÈ¤ì(€€€€€€€€€€€µÈ€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€€€€€€€€€½¹¹•Ð¡µÈ°€™E9•ÑÝ½É­•ÍÍ5…¹…•Èèé™¥¹¥Í¡•°Ñ¡¥Ì°€™¡½µ•™½É´èé±¥•¹Í•I•Á±ä¤ì(€€€€€€€ô(€€€€€€€EUÉ°ÕÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÀè¼½É½‰•ÉÑ½Ù¥½±„¹±½ÕèÐÀÄÀ¼ýÍÕÁÁ½ÉÑ•Èôˆ¤€¬(€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÕÍ•É}•µ…¥°°€ˆˆ¤¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡ÕÉ°¤ì(€€€€€€€µÈ´ù•Ð¡É•ÅÕ•ÍÐ¤ì(€€€ô¤ì)ô()Ù½¥¡½µ•™½É´èé±¥•¹Í•Q¥µ•½ÕÐ ¤ìÍ•Ñ1¥•¹Í•A½ÁÕÁY¥Í¥‰±”¡ÑÉÕ”¤ìô(•¹‘¥˜()Ù½¥¡½µ•™½É´èé¡…¹•Q¥µ•ÍÑ…µÀ¡EQ¥µ”Í½ÕÉ”°EQ¥µ”…ÑÕ…°¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€¼¼½¹±ä¹••‘•¥˜„Áà¥Ì±½…‘•…¹Ñ¡”Ù¥‘•¼¥ÌÙ¥Í¥‰±”°½Ñ¡•ÉÝ¥Í”‘¼¹½Ñ¡¥¹œ¸(€€€¥˜€ ¡ÑÉ…¥¹AÉ½É…´¤€˜˜€¡Ù¥‘•½Y¥Í¥‰±” ¤€ôôÑÉÕ”¤¤ì(€€€€€€€E=‰©•Ð€©É½½Ñ=‰©•Ð€ô•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤ì(€€€€€€€…ÕÑ¼€©Ù¥‘•½A±…å‰…­!…±˜€ôÉ½½Ñ=‰©•Ð´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù¥‘•½Á±…å‰…­¡…±˜ˆ¤¤ì(€€€€€€€…ÕÑ¼Ù¥‘•½A±…å‰…­!…±™A±…å•È€ôÅÙ…É¥…¹Ñ}…ÍÐñE5•‘¥…A±…å•È€¨ø¡Ù¥‘•½A±…å‰…­!…±˜´ùÁÉ½Á•ÉÑä ‰µ•‘¥…=‰©•Ðˆ¤¤ì(€€€€€€€‘½Õ‰±”Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€¡‘½Õ‰±”¥Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÁ½Í¥Ñ¥½¸ ¤€¼€ÄÀÀÀ¸Àì(€€€€€€€€¼¼¡•¬™½ÈÑ¥µ”‘¥™™•É•¹•Ì‰•ÑÝ••¸Y¥‘•¼…¹Áà…Ñ„(€€€€€€€¥˜€¡Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€„ô€À¸À¤ì(€€€€€€€€€€€‘½Õ‰±”Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€ô€ ¡‘½Õ‰±”¤¡Ù¥‘•½A±…å‰…­!…±™A±…å•È´ù‘ÕÉ…Ñ¥½¸ ¤€¼€ÄÀÀÀ¸À¤¤ì(€€€€€€€€€€€‘½Õ‰±”ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì€ô€ ¡‘½Õ‰±”¤¡ÑÉ…¥¹AÉ½É…´´ùQ½Ñ…±AaM•Ì ¤¤¤ì(€€€€€€€€€€€¥¹ÐÉ•½É‘¥¹…Ñ½È€ô€Äì((€€€€€€€€€€€€¼¼¥˜Y¥‘•¼¥Ì€ø€ØÀÍ•ÌM¡½ÉÑ•È¥ÐÝ¥±°‰”„ÍÁ••…‘©ÕÍÑ•½¹”(€€€€€€€€€€€¥˜€ ¡ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì€´Ù¥‘•½1•¹Ñ¡M•½¹‘Ì¤€øô€ØÀ¸À¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”É•™…Œ€ô€ ¡ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì€¼Ù¥‘•½1•¹Ñ¡M•½¹‘Ì¤€¬€À¸Ô¤ì(€€€€€€€€€€€€€€€É•½É‘¥¹…Ñ½È€ô€ ¡¥¹Ð¤¡É•™…Œ¤¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Y¥‘•¼I•½É‘¥¹œ…Ñ½Èˆ€ððÉ•½É‘¥¹…Ñ½È€ððÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì(€€€€€€€€€€€€€€€€€€€€€€€€€ððÙ¥‘•½1•¹Ñ¡M•½¹‘Ì€ðð€¡Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€¨€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤¤(€€€€€€€€€€€€€€€€€€€€€€€€€ððÙ¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ðð€¡Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€¨€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤¤ì(€€€€€€€€€€€€€€€Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€ô€¡Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€¨€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤¤ì(€€€€€€€€€€€€€€€Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€¡Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€¨€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€€¼¼¡•¬¥˜Ñ¡•É”¥Ì„‘¥™™•É•¹”€øô€ÄÍ•½¹(€€€€€€€€€€€¥˜€ ¡™…‰Ì¡Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€´ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì¤¤€øô€Ä¸À¤ì(€€€€€€€€€€€€€€€€¼¼½ÉÉ•ÐY¥‘•¼Q¥µ•MÑ…µÀ‰ä‘¥™™•É•¹”(€€€€€€€€€€€€€€€Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€¡Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€´Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€¬ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€Å•‰Õœ ¤€ððÙ¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ìì(€€€€€€€€€€€€¼¼Y¥‘•¼Ý…Ì©ÕÍÐ‘¥ÍÁ±…å•°Í•ÐÑ¡”ÍÑ…ÉÐA½Í¥Ñ¥½¸(€€€€€€€€€€€¥˜€¡Ù¥‘•½5ÕÍÑ	•I•Í•Ð¤ì(€€€€€€€€€€€€€€€‘½Õ‰±”Ù¥‘•½MÑ…ÉÑA½Ì€ô(€€€€€€€€€€€€€€€€€€€€ ¡‘½Õ‰±”¤¡EQ¥µ” À°€À°€À¤¹Í•ÍQ¼¡Í½ÕÉ”¤¤€¬Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€´ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì¤ì(€€€€€€€€€€€€€€€€¼¼¥˜Ù¥‘•½MÑ…ÉÑA½Ì¥Ì¹•…Ñ¥ØÑ¡”Y¥‘•¼¥ÌÍ¡½ÉÑ•ÈÑ¡•¸Ñ¡”A`¸]…¥Ð™½ÈÑ¡”ÁàÑ¼É•… „Á½¥¹Ð(€€€€€€€€€€€€€€€€¼¼Ý¡•É”Ñ¡”Y¥‘•¼…¸‰”Á±…å•(€€€€€€€€€€€€€€€¥˜€¡Ù¥‘•½MÑ…ÉÑA½Ì€øô€À¸À¤ì(€€€€€€€€€€€€€€€€€€€Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€¡Ù¥‘•½MÑ…ÉÑA½Ì€´Ù¥‘•½1•¹Ñ¡M•½¹‘Ì€¬ÑÉ…¥¹AÉ½É…µ1•¹Ñ¡M•½¹‘Ì¤ì(€€€€€€€€€€€€€€€€€€€Ù¥‘•½MÑ…ÉÑA½Ì€ôÙ¥‘•½MÑ…ÉÑA½Ì€¼€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰M•ÑY¥‘•½MÑ…ÉÑA½Í¥Ñ¥½¸ˆ€ðð€¡Ù¥‘•½MÑ…ÉÑA½Ì€¨€ÄÀÀÀ¸À¤ì(€€€€€€€€€€€€€€€€€€€Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÍ•ÑA½Í¥Ñ¥½¸¡Ù¥‘•½MÑ…ÉÑA½Ì€¨€ÄÀÀÀ¸À¤ì(€€€€€€€€€€€€€€€€€€€Ù¥‘•½5ÕÍÑ	•I•Í•Ð€ô™…±Í”ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€€€€€€¼¼Y¥‘•¼¥ÌÍÑ…ÉÑ•¹½Ü°…±Õ±…Ñ”…¹Í•ÐÑ¡”I…Ñ”(€€€€€€€€€€€¥˜€ …Ù¥‘•½5ÕÍÑ	•I•Í•Ð¤ì(€€€€€€€€€€€€€€€€¼¼…±Õ±…Ñ”…¹Í•ÐÑ¡”¹•ÜY¥‘•¼I…Ñ”(€€€€€€€€€€€€€€€‘½Õ‰±”É…Ñ”€ôÑÉ…¥¹AÉ½É…´´ùQ¥µ•I…Ñ•É½µA` (€€€€€€€€€€€€€€€€€€€€ ¡‘½Õ‰±”¥EQ¥µ” À°€À°€À¤¹µÍ•ÍQ¼¡Í½ÕÉ”¤¤€¼€ÄÀÀÀ¸À°Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì°(€€€€€€€€€€€€€€€€€€€‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ùÕÉÉ•¹ÑMÁ•• ¤¹…Ù•É…”ÕÌ ¤°É•½É‘¥¹…Ñ½È¤ì(€€€€€€€€€€€€€€€É…Ñ”€ôÉ…Ñ”€¼€ ¡‘½Õ‰±”¤¡É•½É‘¥¹…Ñ½È¤¤ì(€€€€€€€€€€€€€€€Í•ÑY¥‘•½I…Ñ”¡É…Ñ”¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Ù¥‘•½5ÕÍÑ	•I•Í•Ð€ôQÉÕ”ˆì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰Ù¥‘•½Q¥µ•MÑ…µÁM•½¹‘Ì€ô€Àˆì(€€€€€€€ô(€€€ô((€€€¥˜€ …Ù¥‘•½Y¥Í¥‰±” ¤¤ì(€€€€€€€€¼¼Í•ÐÑ¡”µ…á¥µÕ´MÁ••Ñ¡…ÐÑ¡”Á±…å•È…¸É•…¡•‰…Í•½¸Ñ¡”Y¥‘•¼ÍÁ••¸(€€€€€€€€¼¼]¡•¸Y¥‘•¼¥Ì¹½Ð‘¥ÍÁ±…å•€¡½È¹½Ð‘¥ÍÁ±…å•…¹ä±½¹•È¤É•µ½Ù”Ñ¡”1¥µ¥Ð(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôô	%-¤ì(€€€€€€€€€€€‰¥­”€©‘•Ø€ô€¡‰¥­”€¨¥‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤ì(€€€€€€€€€€€‘•Ø´ùÍ•ÑMÁ••‘1¥µ¥Ð À¤ì(€€€€€€€ô(€€€€€€€€¼¼AÉ•Á…É”™½È„Á½ÍÍ¥‰±”Y¥‘•¼Á±…ä¸M•ÐÑ¡”MÑ…ÉÐA½Í¥Ñ¥½¸Ñ¼€Ä…¹„I…Ñ”Í¼±½ÜÑ¡…Ð½¹±ä„™•Ü™É…µ•Ì(€€€€€€€€¼¼…É”Á±…å•(€€€€€€€Í•ÑY¥‘•½A½Í¥Ñ¥½¸ Ä¤ì(€€€€€€€Í•ÑY¥‘•½I…Ñ” À¸ÀÄ¤ì(€€€€€€€Ù¥‘•½5ÕÍÑ	•I•Í•Ð€ôÑÉÕ”ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÙ¥‘•½M••­A½Í¥Ñ¥½¸¡¥¹ÐµÌ¤ì(€€€E=‰©•Ð€©É½½Ñ=‰©•Ð€ô•¹¥¹”´ùÉ½½Ñ=‰©•ÑÌ ¤¹½¹ÍÑ¥ÉÍÐ ¤ì(€€€…ÕÑ¼€©Ù¥‘•½A±…å‰…­!…±˜€ôÉ½½Ñ=‰©•Ð´ù™¥¹‘¡¥±ñE=‰©•Ð€¨ø¡EMÑÉ¥¹1¥Ñ•É…° ‰Ù¥‘•½Á±…å‰…­¡…±˜ˆ¤¤ì(€€€…ÕÑ¼Ù¥‘•½A±…å‰…­!…±™A±…å•È€ôÅÙ…É¥…¹Ñ}…ÍÐñE5•‘¥…A±…å•È€¨ø¡Ù¥‘•½A±…å‰…­!…±˜´ùÁÉ½Á•ÉÑä ‰µ•‘¥…=‰©•Ðˆ¤¤ì(€€€Ù¥‘•½A±…å‰…­!…±™A±…å•È´ùÍ•ÑA½Í¥Ñ¥½¸¡µÌ¤ì)ô((¼¼€ôôôôôôôôôô%¹Ñ•ÉÙ…±Ì¹¥Ô%µÁ±•µ•¹Ñ…Ñ¥½¸€ôôôôôôôôôô((¥™¹‘•˜%9QIY1M%U}1%9Q}%(‘•™¥¹”%9QIY1M%U}1%9Q}%€‰e=UI}1%9Q}%ˆ(ÁÉ…µ„µ•ÍÍ…” ‰%9%9QIY1M%U}1%9Q}%„„„ˆ¤(•¹‘¥˜(‘•™¥¹”%9QIY1M%U}1%9Q}%}LMQI%9%d¡%9QIY1M%U}1%9Q}%¤((¥™¹‘•˜%9QIY1M%U}1%9Q}MIP(‘•™¥¹”%9QIY1M%U}1%9Q}MIP€‰e=UI}1%9Q}MIPˆ(ÁÉ…µ„µ•ÍÍ…” ‰%9%9QIY1M%U}1%9Q}MIP„„„ˆ¤(•¹‘¥˜(‘•™¥¹”%9QIY1M%U}1%9Q}MIQ}LMQI%9%d¡%9QIY1M%U}1%9Q}MIP¤()ÍÑ…Ñ¥ŒEMÑÉ¥¹œ¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡½¹ÍÐEMÑÉ¥¹œ€™Ù…±Õ”¤ì(€€€EMÑÉ¥¹œ¹½Éµ…±¥é•€ôÙ…±Õ”ì(€€€¥˜€¡¹½Éµ…±¥é•¹Í¥é” ¤€øô€È€˜˜¹½Éµ…±¥é•¹ÍÑ…ÉÑÍ]¥Ñ  pˆœ¤€˜˜¹½Éµ…±¥é•¹•¹‘Í]¥Ñ  pˆœ¤¤ì(€€€€€€€¹½Éµ…±¥é•€ô¹½Éµ…±¥é•¹µ¥ Ä°¹½Éµ…±¥é•¹Í¥é” ¤€´€È¤ì(€€€ô(€€€É•ÑÕÉ¸¹½Éµ…±¥é•ì)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}½¹¹•Ñ}±¥­• ¤ì(€€€E1½¥¹…Ñ•½ÉäèéÍ•Ñ¥±Ñ•ÉIÕ±•Ì¡EMÑÉ¥¹1¥Ñ•É…° ‰ÅÐ¹¹•ÑÝ½É­…ÕÑ ¸¨õÑÉÕ”ˆ¤¤ì((€€€€¼¼UÍ”=ÕÑ ™±½Ü(€€€E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Ü€©½…ÕÑ €ô¥¹Ñ•ÉÙ…±Í¥Õ}½¹¹•Ð ¤ì(€€€¥˜€¡½…ÕÑ ¤ì(€€€€€€€½¹¹•Ð¡½…ÕÑ °€™E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½ÜèéÉ…¹Ñ•°(€€€€€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èé½¹%¹Ñ•ÉÙ…±Í%UÉ…¹Ñ•°EÐèéU¹¥ÅÕ•½¹¹•Ñ¥½¸¤ì(€€€€€€€½¹¹•Ð¡½…ÕÑ °€™E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Üèé…ÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È°(€€€€€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èé½¹%¹Ñ•ÉÙ…±Í%UÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È°EÐèéU¹¥ÅÕ•½¹¹•Ñ¥½¸¤ì(€€€€€€€½…ÕÑ ´ùÉ…¹Ð ¤ì(€€€ô)ô()E=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Ü€©¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}½¹¹•Ð ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€¥˜€ …Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ô…±É•…‘ä…ÕÑ¡•¹Ñ¥…Ñ•ˆì(€€€€€€€Í•Ñ•¹•É…±A½ÁÕÁY¥Í¥‰±”¡ÑÉÕ”¤ì(€€€€€€€É•ÑÕÉ¸¹Õ±±ÁÑÈì(€€€ô((€€€¥˜€ …¥¹Ñ•ÉÙ…±Í¥Ô¤ì(€€€€€€€€¼¼É•…Ñ”E9•ÑÝ½É­•ÍÍ5…¹…•È±¥­”MÑÉ…Ù„‘½•Ì€´¹••‘•™½ÈÁÉ½Á•ÈMM0½Q1L¥¹¥Ñ¥…±¥é…Ñ¥½¸(€€€€€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€€€€€‘•±•Ñ”¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•Èì(€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹Õ±±ÁÑÈì(€€€€€€€ô(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì((€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô€ô¹•ÜE=ÕÑ ÉÕÑ¡½É¥é…Ñ¥½¹½‘•±½Ü¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È°Ñ¡¥Ì¤ì((€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•ÑÕÑ¡½É¥é…Ñ¥½¹UÉ°¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½½…ÕÑ ½…ÕÑ¡½É¥é”ˆ¤¤¤ì(€€€€€€€€¼¼½¸ÐÍ•ÐÑ½­•¸UI0€´Ý”¡…¹‘±”Ñ½­•¸•á¡…¹”µ…¹Õ…±±ä¥¸…±±‰…­I••¥Ù•‘%¹Ñ•ÉÙ…±Í%T(€€€€€€€€¼¼‰•…ÕÍ”EÐÌ…ÕÑ½µ…Ñ¥Œ™±½Ü‘½•Í¸ÐÝ½É¬½ÉÉ•Ñ±äÝ¥Ñ %¹Ñ•ÉÙ…±Ì¹¥ÔA$(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•Ñ•ÍÍQ½­•¹UÉ°¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½½…ÕÑ ½Ñ½­•¸ˆ¤¤¤ì((€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•Ñ±¥•¹Ñ%‘•¹Ñ¥™¥•È¡¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}%}L¤¤¤ì(¥™‘•˜%9QIY1M%U}1%9Q}MIQ}L(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•Ñ±¥•¹Ñ%‘•¹Ñ¥™¥•ÉM¡…É•‘-•ä¡¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}MIQ}L¤¤¤ì(•¹‘¥˜(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•ÑM½Á”¡EMÑÉ¥¹1¥Ñ•É…° ‰Q%Y%Qdé]I%Q±19HéIˆ¤¤ì((€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•Ñ5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸ (€€€€€€€€€€€‰Õ¥±‘5½‘¥™åA…É…µ•Ñ•ÉÍÕ¹Ñ¥½¸¡EUÉ°¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤°EUÉ°¡E1…Ñ¥¸ÅMÑÉ¥¹œ ˆˆ¤¤¤(€€€€€€€€¤ì((€€€€€€€¥˜€ …¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È¤ì(€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È€ô¹•ÜE=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•È¡E!½ÍÑ‘‘É•ÍÌ¡EMÑÉ¥¹1¥Ñ•É…° ˆÄÈÜ¸À¸À¸Äˆ¤¤°€àÐàÔ°Ñ¡¥Ì¤ì(€€€€€€€€€€€½¹¹•Ð¡¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È°€™E=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•ÈèéÉ•Á±å…Ñ…I••¥Ù•°(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èéÉ•Á±å…Ñ…I••¥Ù•‘%¹Ñ•ÉÙ…±Í%T¤ì(€€€€€€€€€€€½¹¹•Ð¡¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È°€™E=ÕÑ¡!ÑÑÁM•ÉÙ•ÉI•Á±å!…¹‘±•Èèé…±±‰…­I••¥Ù•°(€€€€€€€€€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èé…±±‰…­I••¥Ù•‘%¹Ñ•ÉÙ…±Í%T¤ì(€€€€€€€ô(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Ô´ùÍ•ÑI•Á±å!…¹‘±•È¡¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È¤ì(€€€ô((€€€É•ÑÕÉ¸¥¹Ñ•ÉÙ…±Í¥Ôì)ô()Ù½¥¡½µ•™½É´èé½¹%¹Ñ•ÉÙ…±Í%UÉ…¹Ñ• ¤ì(€€€¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”€ô™…±Í”ì(€€€¥¹Ñ•ÉÙ…±Í¥Õ]•‰Y¥Í¥‰±•¡…¹•¡¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°¥¹Ñ•ÉÙ…±Í¥Ô´ùÑ½­•¸ ¤¤ì(€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸°¥¹Ñ•ÉÙ…±Í¥Ô´ùÉ•™É•Í¡Q½­•¸ ¤¤ì((€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ô…ÕÑ¡•¹Ñ¥…Ñ•ÍÕ•ÍÍ™Õ±±äˆì((€€€€¼¼QÉäÑ¼•áÑÉ…Ð…Ñ¡±•Ñ”%™É½´Ñ½­•¸É•ÍÁ½¹Í”(€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ôÅ½‰©•Ñ}…ÍÐñE9•ÑÝ½É­I•Á±ä¨ø¡Í•¹‘•È ¤¤ì(€€€¥˜€¡É•Á±ä¤ì(€€€€€€€E	åÑ•ÉÉ…ä‘…Ñ„€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€€€€€E)Í½¹½Õµ•¹Ð©Í½¸€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡‘…Ñ„¤ì(€€€€€€€E)Í½¹=‰©•Ð½‰¨€ô©Í½¸¹½‰©•Ð ¤ì((€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…Ñ¡±•Ñ”ˆ¤¤ì(€€€€€€€€€€€E)Í½¹=‰©•Ð…Ñ¡±•Ñ”€ô½‰©l‰…Ñ¡±•Ñ”‰t¹Ñ½=‰©•Ð ¤ì(€€€€€€€€€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ô…Ñ¡±•Ñ•l‰¥‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥°…Ñ¡±•Ñ•%¤ì(€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕÑ¡±•Ñ•%€ô…Ñ¡±•Ñ•%ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ô…Ñ¡±•Ñ”%èˆ€ðð…Ñ¡±•Ñ•%ì(€€€€€€€ô(€€€ô((€€€Í•Ñ•¹•É…±A½ÁÕÁY¥Í¥‰±”¡ÑÉÕ”¤ì)ô()Ù½¥¡½µ•™½É´èé½¹%¹Ñ•ÉÙ…±Í%UÕÑ¡½É¥é•]¥Ñ¡	É½ÝÍ•È¡½¹ÍÐEUÉ°€™ÕÉ°¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€‰½½°ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È€ô(€€€€€€€Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹ÌèéÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È¤(€€€€€€€€€€€€¹Ñ½	½½° ¤ì(¥˜‘•™¥¹•¡E}=M}]%8¤ñð€¡‘•™¥¹•¡E}=M}5¤€˜˜€…‘•™¥¹•¡E}=M}%=L¤¤(€€€ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È€ôÑÉÕ”ì(•¹‘¥˜(€€€¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡UÉ°€ôÕÉ°¹Ñ½MÑÉ¥¹œ ¤ì(€€€•µ¥Ð¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡UÉ±¡…¹•¡¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡UÉ°¤ì((€€€¥˜€¡ÍÑÉ…Ù…}…ÕÑ¡}•áÑ•É¹…±}Ý•‰‰É½ÝÍ•È¤(€€€€€€€E•Í­Ñ½ÁM•ÉÙ¥•Ìèé½Á•¹UÉ°¡ÕÉ°¤ì(€€€•±Í”ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”€ôÑÉÕ”ì(€€€€€€€•µ¥Ð¥¹Ñ•ÉÙ…±Í¥Õ]•‰Y¥Í¥‰±•¡…¹•¡¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé…±±‰…­I••¥Ù•‘%¹Ñ•ÉÙ…±Í%T¡½¹ÍÐEY…É¥…¹Ñ5…À€™Ù…±Õ•Ì¤ì(€€€¥˜€¡Ù…±Õ•Ì¹½¹Ñ…¥¹Ì ‰½‘”ˆ¤¤ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡½‘”€ôÙ…±Õ•Ì¹Ù…±Õ” ‰½‘”ˆ¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÕÑ¡½É¥é…Ñ¥½¸½‘”É••¥Ù•ˆì((€€€€€€€½¹ÍÐEMÑÉ¥¹œ¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%€ô¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}%}L¤¤ì(€€€€€€€½¹ÍÐEMÑÉ¥¹œ¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ð€ô¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}MIQ}L¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè=ÕÑ ±¥•¹Ð‘¥…¹½ÍÑ¥Ìˆ(€€€€€€€€€€€€€€€€€ðð€‰±¥•¹Ñ}¥ôˆ€ðð¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%(€€€€€€€€€€€€€€€€€ðð€‰Í•É•Ñ}±•¹Ñ ôˆ€ðð¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ð¹±•¹Ñ  ¤(€€€€€€€€€€€€€€€€€ðð€‰±¥•¹Ñ}¥‘}¥Í}‘•™…Õ±Ðôˆ€ðð€¡¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%€ôôEMÑÉ¥¹1¥Ñ•É…° ‰e=UI}1%9Q}%ˆ¤¤(€€€€€€€€€€€€€€€€€ðð€‰Í•É•Ñ}¥Í}‘•™…Õ±Ðôˆ€ðð€¡¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ð€ôôEMÑÉ¥¹1¥Ñ•É…° ‰e=UI}1%9Q}MIPˆ¤¤ì((€€€€€€€€¼¼¼µ…¹Õ…°Ñ½­•¸•á¡…¹”±¥­”MÑÉ…Ù„‘½•Ì¥¸É•Á±å…Ñ…I••¥Ù•(€€€€€€€€¼¼UÍ”Ñ¡”•á¥ÍÑ¥¹œ¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€¡…±É•…‘äÉ•…Ñ•Ý¥Ñ MM0½¹™¥ÕÉ•¤(€€€€€€€EMÑÉ¥¹œÕÉ±ÍÑÈ€ôEMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½½…ÕÑ ½Ñ½­•¸ˆ¤ì((¥™¹‘•˜MQI%9%d(‘•™¥¹”}MQH¡à¤€à(‘•™¥¹”MQI%9%d¡à¤}MQH¡à¤(•¹‘¥˜((€€€€€€€EUÉ±EÕ•ÉäÁ…É…µÌì(€€€€€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}¥ˆ¤°¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%¤ì(¥™‘•˜%9QIY1M%U}1%9Q}MIQ}L(€€€€€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}Í•É•Ðˆ¤°¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ð¤ì(•¹‘¥˜(€€€€€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰½‘”ˆ¤°¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡½‘”¤ì(€€€€€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰É…¹Ñ}ÑåÁ”ˆ¤°EMÑÉ¥¹1¥Ñ•É…° ‰…ÕÑ¡½É¥é…Ñ¥½¹}½‘”ˆ¤¤ì((€€€€€€€€¼¼áÁ±¥¥ÐÉ•‘¥É•Ñ}ÕÉ¤É•ÅÕ¥É•‰ä%¹Ñ•ÉÙ…±Ì¹¥ÔÑ½­•¸•¹‘Á½¥¹Ð(€€€€€€€½¹ÍÐEUÉ°É•‘¥É•ÑUÉ¤€ô¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È€ü¥¹Ñ•ÉÙ…±Í¥ÕI•Á±å!…¹‘±•È´ù…±±‰…¬ ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€èEUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÀè¼¼ÄÈÜ¸À¸À¸ÄèàÐàÔ¼ˆ¤¤ì(€€€€€€€Á…É…µÌ¹…‘‘EÕ•Éå%Ñ•´¡EMÑÉ¥¹1¥Ñ•É…° ‰É•‘¥É•Ñ}ÕÉ¤ˆ¤°É•‘¥É•ÑUÉ¤¹Ñ½MÑÉ¥¹œ ¤¤ì((€€€€€€€E	åÑ•ÉÉ…ä‘…Ñ„€ôÁ…É…µÌ¹ÅÕ•Éä¡EUÉ°èéÕ±±å¹½‘•¤¹Ñ½UÑ˜à ¤ì(€€€€€€€EUÉ°ÕÉ°¡ÕÉ±ÍÑÈ¤ì(€€€€€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡ÕÉ°¤ì(€€€€€€€É•ÅÕ•ÍÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½àµÝÝÜµ™½É´µÕÉ±•¹½‘•ˆ¤¤ì((€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèM•¹‘¥¹œÑ½­•¸•á¡…¹”É•ÅÕ•ÍÐˆì((€€€€€€€€¼¼UÍ”•á¥ÍÑ¥¹œ¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•ÈÝ¡¥ ¥Ì…±É•…‘ä½¹™¥ÕÉ•Ý¥Ñ MM0½Q1L(€€€€€€€¥˜€ …¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€€€€€ô(€€€€€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ô¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°‘…Ñ„¤ì((€€€€€€€€¼¼!…¹‘±”MM0•ÉÉ½ÉÌ€´¥¹½É”Ñ¡•´±¥­”MÑÉ…Ù„‘½•Ì(€€€€€€€½¹¹•Ð¡É•Á±ä°€™E9•ÑÝ½É­I•Á±äèéÍÍ±ÉÉ½ÉÌ°Ñ¡¥Ì°mÉ•Á±åt¡½¹ÍÐE1¥ÍÐñEMÍ±ÉÉ½Èø€™•ÉÉ½ÉÌ¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèMM0•ÉÉ½ÉÌ€´¥¹½É¥¹œèˆ€ðð•ÉÉ½ÉÌ¹Í¥é” ¤€ðð€‰•ÉÉ½È¡Ì¤ˆì(€€€€€€€€€€€É•Á±ä´ù¥¹½É•MÍ±ÉÉ½ÉÌ ¤ì(€€€€€€€ô¤ì((€€€€€€€½¹¹•Ð¡É•Á±ä°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°Ñ¡¥Ì°mÑ¡¥Ì°É•Á±åt ¤ì(€€€€€€€€€€€E	åÑ•ÉÉ…äÉ•ÍÁ½¹Í”€ôÉ•Á±ä´ùÉ•…‘±° ¤ì((€€€€€€€€€€€¥˜€¡É•Á±ä´ù•ÉÉ½È ¤€„ôE9•ÑÝ½É­I•Á±äèé9½ÉÉ½È¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9•ÑÝ½É¬•ÉÉ½Èèˆ€ððÉ•Á±ä´ù•ÉÉ½È ¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÉÉ½ÈÍÑÉ¥¹œèˆ€ððÉ•Á±ä´ù•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè!QQ@ÍÑ…ÑÕÌèˆ€ððÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÉÉ½ÈÉ•ÍÁ½¹Í”‰½‘äèˆ€ððEMÑÉ¥¹œèé™É½µUÑ˜à¡É•ÍÁ½¹Í”¤ì(€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÕÑ¡•¹Ñ¥…Ñ¥½¸™…¥±•ˆ¤¤ì(€€€€€€€€€€€€€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€€€€€€€€€É•ÑÕÉ¸ì(€€€€€€€€€€€ô((€€€€€€€€€€€¥¹ÐÍÑ…ÑÕÍ½‘”€ôÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèQ½­•¸•á¡…¹”ÍÑ…ÑÕÌ½‘”èˆ€ððÍÑ…ÑÕÍ½‘”ì((€€€€€€€€€€€¥˜€¡ÍÑ…ÑÕÍ½‘”€ôô€ÈÀÀ¤ì(€€€€€€€€€€€€€€€E)Í½¹½Õµ•¹Ð©Í½¹I•ÍÁ½¹Í”€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡É•ÍÁ½¹Í”¤ì(€€€€€€€€€€€€€€€E)Í½¹=‰©•Ð½‰¨€ô©Í½¹I•ÍÁ½¹Í”¹½‰©•Ð ¤ì((€€€€€€€€€€€€€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€€€€€€€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…•ÍÍ}Ñ½­•¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œ…•ÍÍQ½­•¸€ô½‰©l‰…•ÍÍ}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°…•ÍÍQ½­•¸¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè•ÍÌÑ½­•¸Í…Ù•ˆì((€€€€€€€€€€€€€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰É•™É•Í¡}Ñ½­•¸ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œÉ•™É•Í¡Q½­•¸€ô½‰©l‰É•™É•Í¡}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸°É•™É•Í¡Q½­•¸¤ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèI•™É•Í Ñ½­•¸Í…Ù•ˆì(€€€€€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…Ñ¡±•Ñ”ˆ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€E)Í½¹=‰©•Ð…Ñ¡±•Ñ”€ô½‰©l‰…Ñ¡±•Ñ”‰t¹Ñ½=‰©•Ð ¤ì(€€€€€€€€€€€€€€€€€€€€€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ô…Ñ¡±•Ñ•l‰¥‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€€€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥°…Ñ¡±•Ñ•%¤ì(€€€€€€€€€€€€€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕÑ¡±•Ñ•%€ô…Ñ¡±•Ñ•%ì(€€€€€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÑ¡±•Ñ”%Í…Ù•ˆì(€€€€€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€€€€€€¼¼±½Í”]•‰Y¥•Ü…¹Í¡½ÜÍÕ•ÍÌÁ½ÁÕÀ(€€€€€€€€€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”€ô™…±Í”ì(€€€€€€€€€€€€€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ]•‰Y¥Í¥‰±•¡…¹•¡¥¹Ñ•ÉÙ…±Í¥ÕÕÑ¡]•‰Y¥Í¥‰±”¤ì(€€€€€€€€€€€€€€€€€€€Í•Ñ•¹•É…±A½ÁÕÁY¥Í¥‰±”¡ÑÉÕ”¤ì((€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÕÑ¡•¹Ñ¥…Ñ¥½¸½µÁ±•Ñ•ÍÕ•ÍÍ™Õ±±äˆì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…•ÍÍ}Ñ½­•¸¥¸É•ÍÁ½¹Í”ˆì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÕÑ¡•¹Ñ¥…Ñ¥½¸™…¥±•ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèQ½­•¸•á¡…¹”™…¥±•Ý¥Ñ ÍÑ…ÑÕÌˆ€ððÍÑ…ÑÕÍ½‘”ì(€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÉÉ½È€”Äˆ¤¹…Éœ¡ÍÑ…ÑÕÍ½‘”¤¤ì(€€€€€€€€€€€ô((€€€€€€€€€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€ô¤ì(€€€ô((€€€¥˜€¡Ù…±Õ•Ì¹½¹Ñ…¥¹Ì ‰•ÉÉ½Èˆ¤¤ì(€€€€€€€EMÑÉ¥¹œ•ÉÉ½È€ôÙ…±Õ•Ì¹Ù…±Õ” ‰•ÉÉ½Èˆ¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€EMÑÉ¥¹œ•ÉÉ½É•ÍŒ€ôÙ…±Õ•Ì¹Ù…±Õ” ‰•ÉÉ½É}‘•ÍÉ¥ÁÑ¥½¸ˆ¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè=ÕÑ •ÉÉ½È½ÕÉÉ•ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ô•ÉÉ½Èè€”Äˆ¤¹…Éœ¡•ÉÉ½È¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èéÉ•Á±å…Ñ…I••¥Ù•‘%¹Ñ•ÉÙ…±Í%T¡½¹ÍÐE	åÑ•ÉÉ…ä€™Ø¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÉ•Á±å…Ñ…I••¥Ù•ˆì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€E)Í½¹½Õµ•¹Ð©Í½¹I•ÍÁ½¹Í”€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡Ø¤ì(€€€E)Í½¹=‰©•Ð½‰¨€ô©Í½¹I•ÍÁ½¹Í”¹½‰©•Ð ¤ì((€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…•ÍÍ}Ñ½­•¸ˆ¤¤ì(€€€€€€€EMÑÉ¥¹œ…•ÍÍQ½­•¸€ô½‰©l‰…•ÍÍ}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°…•ÍÍQ½­•¸¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè•ÍÌÑ½­•¸Í…Ù•ˆì((€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰É•™É•Í¡}Ñ½­•¸ˆ¤¤ì(€€€€€€€€€€€EMÑÉ¥¹œÉ•™É•Í¡Q½­•¸€ô½‰©l‰É•™É•Í¡}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸°É•™É•Í¡Q½­•¸¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèI•™É•Í Ñ½­•¸Í…Ù•ˆì(€€€€€€€ô((€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…Ñ¡±•Ñ”ˆ¤¤ì(€€€€€€€€€€€E)Í½¹=‰©•Ð…Ñ¡±•Ñ”€ô½‰©l‰…Ñ¡±•Ñ”‰t¹Ñ½=‰©•Ð ¤ì(€€€€€€€€€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ô…Ñ¡±•Ñ•l‰¥‰t¹Ñ½MÑÉ¥¹œ ¤ì(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥°…Ñ¡±•Ñ•%¤ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÑ¡±•Ñ”%Í…Ù•èˆ€ðð…Ñ¡±•Ñ•%ì(€€€€€€€ô(€€€ô)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì((€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰9¼%¹Ñ•ÉÙ…±Ì¹¥ÔÉ•™É•Í Ñ½­•¸…Ù…¥±…‰±”ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡EUÉ°¡EMÑÉ¥¹1¥Ñ•É…° ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½½…ÕÑ ½Ñ½­•¸ˆ¤¤¤ì(€€€É•ÅÕ•ÍÐ¹Í•ÑI…Ý!•…‘•È ‰½¹Ñ•¹ÐµQåÁ”ˆ°€‰…ÁÁ±¥…Ñ¥½¸½àµÝÝÜµ™½É´µÕÉ±•¹½‘•ˆ¤ì((€€€½¹ÍÐEMÑÉ¥¹œ¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%€ô¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}%}L¤¤ì(€€€½¹ÍÐEMÑÉ¥¹œ¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ð€ô¹½Éµ…±¥é•=ÕÑ¡5…É½Y…±Õ”¡EMÑÉ¥¹1¥Ñ•É…°¡%9QIY1M%U}1%9Q}MIQ}L¤¤ì((€€€EMÑÉ¥¹œ‘…Ñ„ì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ‰±¥•¹Ñ}¥ôˆ¤€¬¥¹Ñ•ÉÙ…±Í±¥•¹Ñ%ì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ™±¥•¹Ñ}Í•É•Ðôˆ¤€¬¥¹Ñ•ÉÙ…±Í±¥•¹ÑM•É•Ðì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ™É•™É•Í¡}Ñ½­•¸ôˆ¤€¬Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€‘…Ñ„€¬ôEMÑÉ¥¹1¥Ñ•É…° ˆ™É…¹Ñ}ÑåÁ”õÉ•™É•Í¡}Ñ½­•¸ˆ¤ì((€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€‘•±•Ñ”¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•Èì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ô¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°‘…Ñ„¹Ñ½1…Ñ¥¸Ä ¤¤ì((€€€EÙ•¹Ñ1½½À±½½Àì(€€€½¹¹•Ð¡É•Á±ä°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°€™±½½À°€™EÙ•¹Ñ1½½ÀèéÅÕ¥Ð¤ì(€€€±½½À¹•á•Œ ¤ì((€€€E	åÑ•ÉÉ…äÉ•ÍÁ½¹Í”€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€E)Í½¹½Õµ•¹Ð©Í½¹I•ÍÁ½¹Í”€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡É•ÍÁ½¹Í”¤ì(€€€E)Í½¹=‰©•Ð½‰¨€ô©Í½¹I•ÍÁ½¹Í”¹½‰©•Ð ¤ì((€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰…•ÍÍ}Ñ½­•¸ˆ¤¤ì(€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸°½‰©l‰…•ÍÍ}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€¥˜€¡½‰¨¹½¹Ñ…¥¹Ì ‰É•™É•Í¡}Ñ½­•¸ˆ¤¤ì(€€€€€€€€€€€Í•ÑÑ¥¹Ì¹Í•ÑY…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸°½‰©l‰É•™É•Í¡}Ñ½­•¸‰t¹Ñ½MÑÉ¥¹œ ¤¤ì(€€€€€€€ô(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÑ½­•¸É•™É•Í¡•ÍÕ•ÍÍ™Õ±±äˆì(€€€ô•±Í”ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÉ•™É•Í !QQ@ÍÑ…ÑÕÌèˆ(€€€€€€€€€€€€€€€€€ððÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÉ•™É•Í •ÉÉ½ÈÍÑÉ¥¹œèˆ€ððÉ•Á±ä´ù•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÉ•™É•Í É•ÍÁ½¹Í”‰½‘äèˆ€ððEMÑÉ¥¹œèé™É½µUÑ˜à¡É•ÍÁ½¹Í”¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÑ½­•¸É•™É•Í ™…¥±•ˆì(€€€ô)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}™¥±•}ÁÉ•Á…É” ¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…ÁÉ•Á…É”èˆ€ðð±…ÍÑ¥Ñ¥±•M…Ù•ì(€€€E¥±”˜¡±…ÍÑ¥Ñ¥±•M…Ù•¤ì(€€€¥˜€ …˜¹½Á•¸¡E¥±”èé=Á•¹5½‘•±…œèéI•…‘=¹±ä¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰…¥±•Ñ¼½Á•¸%P™¥±”™½È%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…ˆì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E	åÑ•ÉÉ…ä™¥Ñ™¥±”€ô˜¹É•…‘±° ¤ì(€€€˜¹±½Í” ¤ì((€€€¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}™¥±”¡™¥Ñ™¥±”°±…ÍÑ¥Ñ¥±•M…Ù•¤ì)ô()‰½½°¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}ÕÁ±½…‘}™¥±”¡½¹ÍÐE	åÑ•ÉÉ…ä€™‘…Ñ„°½¹ÍÐEMÑÉ¥¹œ€™É•µ½Ñ•¹…µ”¤ì(€€€¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸ ¤ì((€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œÑ½­•¸€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€¥˜€¡Ñ½­•¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…•ÍÌÑ½­•¸…Ù…¥±…‰±”ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9½Ð…ÕÑ¡•¹Ñ¥…Ñ•ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€¥˜€¡…Ñ¡±•Ñ•%¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…Ñ¡±•Ñ”%…Ù…¥±…‰±”ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…Ñ¡±•Ñ”%½¹™¥ÕÉ•ˆ¤¤ì(€€€€€€€É•ÑÕÉ¸™…±Í”ì(€€€ô((€€€EUÉ°ÕÉ°¡EMÑÉ¥¹œ ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½ØÄ½…Ñ¡±•Ñ”¼”Ä½…Ñ¥Ù¥Ñ¥•Ìˆ¤¹…Éœ¡…Ñ¡±•Ñ•%¤¤ì(€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡ÕÉ°¤ì(€€€É•ÅÕ•ÍÐ¹Í•ÑI…Ý!•…‘•È ‰ÕÑ¡½É¥é…Ñ¥½¸ˆ°EMÑÉ¥¹œ ‰	•…É•È€”Äˆ¤¹…Éœ¡Ñ½­•¸¤¹Ñ½UÑ˜à ¤¤ì((€€€EMÑÉ¥¹œ‰½Õ¹‘…Éä€ôEY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤€¬(€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EI…¹‘½µ•¹•É…Ñ½Èèé±½‰…° ¤´ù•¹•É…Ñ” ¤¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€E!ÑÑÁ5Õ±Ñ¥A…ÉÐ€©µÕ±Ñ¥A…ÉÐ€ô¹•ÜE!ÑÑÁ5Õ±Ñ¥A…ÉÐ¡E!ÑÑÁ5Õ±Ñ¥A…ÉÐèé½Éµ…Ñ…QåÁ”¤ì(€€€µÕ±Ñ¥A…ÉÐ´ùÍ•Ñ	½Õ¹‘…Éä¡‰½Õ¹‘…Éä¹Ñ½1…Ñ¥¸Ä ¤¤ì((€€€€¼¼	Õ¥±…Ñ¥Ù¥Ñä¹…µ”(€€€EMÑÉ¥¹œÁÉ•™¥à€ôEMÑÉ¥¹1¥Ñ•É…° ˆˆ¤ì(€€€¥˜€¡Í•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}‘…Ñ•}ÁÉ•™¥à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}‘…Ñ•}ÁÉ•™¥à¤¹Ñ½	½½° ¤¤ì(€€€€€€€ÁÉ•™¥à€ôE…Ñ”èéÕÉÉ•¹Ñ…Ñ” ¤¹Ñ½MÑÉ¥¹œ¡EÐèéQ•áÑ…Ñ”¤€¬€ˆ€ˆì(€€€ô((€€€EMÑÉ¥¹œ…Ñ¥Ù¥Ñå9…µ”ì(€€€¥˜€ …ÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÍÑÉ…Ù…A•±½Ñ½¹Ñ¥Ù¥Ñå9…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ˆ€´€ˆ¤€¬ÍÑÉ…Ù…A•±½Ñ½¹%¹ÍÑÉÕÑ½É9…µ”ì(€€€ô•±Í”ì(€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôQI5%10¤ì(€€€€€€€€€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÁÉ•™¥à€¬EMÑÉ¥¹1¥Ñ•É…° ‰IÕ¸ˆ¤ì(€€€€€€€€€€€ô•±Í”¥˜€¡‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤€ôôI=]%9¤ì(€€€€€€€€€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÁÉ•™¥à€¬EMÑÉ¥¹1¥Ñ•É…° ‰I½Üˆ¤ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÁÉ•™¥à€¬EMÑÉ¥¹1¥Ñ•É…° ‰I¥‘”ˆ¤ì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€…Ñ¥Ù¥Ñå9…µ”€ôÁÉ•™¥à€¬ÕÁ±½…‘Ñ¥Ù¥Ñå1…‰•±É½µ¥Ñ¥±”¡É•µ½Ñ•¹…µ”¤ì(€€€€€€€ô(€€€ô((€€€EMÑÉ¥¹œÍÕ™™¥à€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}ÍÕ™™¥à°EiM•ÑÑ¥¹Ìèé‘•™…Õ±Ñ}¥¹Ñ•ÉÙ…±Í¥Õ}ÍÕ™™¥à¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€ …ÍÕ™™¥à¹¥ÍµÁÑä ¤¤ì(€€€€€€€…Ñ¥Ù¥Ñå9…µ”€¬ô€ˆ€ˆ€¬ÍÕ™™¥àì(€€€ô((€€€€¼¼‘…Ñ¥Ù¥Ñä¹…µ”(€€€¥˜€ ……Ñ¥Ù¥Ñå9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€E!ÑÑÁA…ÉÐ¹…µ•A…ÉÐì(€€€€€€€¹…µ•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰¹…µ•pˆˆ¤¤¤ì(€€€€€€€¹…µ•A…ÉÐ¹Í•Ñ	½‘ä¡…Ñ¥Ù¥Ñå9…µ”¹Ñ½UÑ˜à ¤¤ì(€€€€€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡¹…µ•A…ÉÐ¤ì(€€€ô((€€€€¼¼‘‘•ÍÉ¥ÁÑ¥½¸¥˜…Ù…¥±…‰±”(€€€¥˜€ ……Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€E!ÑÑÁA…ÉÐ‘•ÍA…ÉÐì(€€€€€€€‘•ÍA…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰‘•ÍÉ¥ÁÑ¥½¹pˆˆ¤¤¤ì(€€€€€€€‘•ÍA…ÉÐ¹Í•Ñ	½‘ä¡…Ñ¥Ù¥Ñå•ÍÉ¥ÁÑ¥½¸¹Ñ½UÑ˜à ¤¤ì(€€€€€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡‘•ÍA…ÉÐ¤ì(€€€ô((€€€€¼¼‘™¥±”(€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôE¥±•%¹™¼¡É•µ½Ñ•¹…µ”¤¹™¥±•9…µ” ¤ì(€€€E!ÑÑÁA…ÉÐ™¥±•A…ÉÐì(€€€™¥±•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹ÑQåÁ•!•…‘•È°EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰…ÁÁ±¥…Ñ¥½¸½½Ñ•ÐµÍÑÉ•…´ˆ¤¤¤ì(€€€™¥±•A…ÉÐ¹Í•Ñ!•…‘•È¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé½¹Ñ•¹Ñ¥ÍÁ½Í¥Ñ¥½¹!•…‘•È°(€€€€€€€€€€€€€€€€€€€€€EY…É¥…¹Ð¡EMÑÉ¥¹1¥Ñ•É…° ‰™½É´µ‘…Ñ„ì¹…µ”õp‰™¥±•pˆì™¥±•¹…µ”õpˆˆ¤€¬™¥±•¹…µ”€¬EMÑÉ¥¹1¥Ñ•É…° ‰pˆˆ¤¤¤ì(€€€™¥±•A…ÉÐ¹Í•Ñ	½‘ä¡‘…Ñ„¤ì(€€€µÕ±Ñ¥A…ÉÐ´ù…ÁÁ•¹¡™¥±•A…ÉÐ¤ì((€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€‘•±•Ñ”¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•Èì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€É•Á±å%¹Ñ•ÉÙ…±Í%T€ô¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È´ùÁ½ÍÐ¡É•ÅÕ•ÍÐ°µÕ±Ñ¥A…ÉÐ¤ì((€€€½¹¹•Ð¡É•Á±å%¹Ñ•ÉÙ…±Í%T°€™E9•ÑÝ½É­I•Á±äèéÕÁ±½…‘AÉ½É•ÍÌ°(€€€€€€€€€€€mt¡Å¥¹ÐØÐ‰åÑ•ÍM•¹Ð°Å¥¹ÐØÐ‰åÑ•ÍQ½Ñ…°¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…ÁÉ½É•ÍÌèˆ€ðð‰åÑ•ÍM•¹Ð€ðð€ˆ¼ˆ€ðð‰åÑ•ÍQ½Ñ…°ì(€€€€€€€€€€€ô¤ì((€€€½¹¹•Ð¡É•Á±å%¹Ñ•ÉÙ…±Í%T°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°(€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èéÝÉ¥Ñ•¥±•½µÁ±•Ñ•‘%¹Ñ•ÉÙ…±Í%T¤ì(¥˜€¡EQ}YIM%=8€øôEQ}YIM%=9}!, Ô°€ÄÌ°€À¤¤(€€€½¹¹•Ð¡É•Á±å%¹Ñ•ÉÙ…±Í%T°€™E9•ÑÝ½É­I•Á±äèé•ÉÉ½É=ÕÉÉ•°(€€€€€€€€€€€Ñ¡¥Ì°€™¡½µ•™½É´èé•ÉÉ½É=ÕÉÉ•‘UÁ±½…‘%¹Ñ•ÉÙ…±Í%T¤ì(•¹‘¥˜((€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…ÍÑ…ÉÑ•€¡=ÕÑ ¤ˆì(€€€É•ÑÕÉ¸ÑÉÕ”ì)ô()Ù½¥¡½µ•™½É´èéÝÉ¥Ñ•¥±•½µÁ±•Ñ•‘%¹Ñ•ÉÙ…±Í%T ¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…½µÁ±•Ñ•„ˆì((€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ôÍÑ…Ñ¥}…ÍÐñE9•ÑÝ½É­I•Á±ä€¨ø¡E=‰©•ÐèéÍ•¹‘•È ¤¤ì(€€€E	åÑ•ÉÉ…äÉ•ÍÁ½¹Í”€ôÉ•Á±ä´ùÉ•…‘±° ¤ì((€€€¥¹ÐÍÑ…ÑÕÍ½‘”€ôÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì(€€€¥˜€¡ÍÑ…ÑÕÍ½‘”€øô€ÈÀÀ€˜˜ÍÑ…ÑÕÍ½‘”€ð€ÌÀÀ¤ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…ÍÕ•ÍÍ™Õ°„ˆ¤¤ì(€€€ô•±Í”ì(€€€€€€€€¼¼-••ÀÑ¡”‘•‰Õœ±½œ¥¸¹±¥Í è¥Ð¥ÌÉ•…‰ä„¡Õµ…¸Ý¡•¸„ÕÍ•ÈÍ•¹‘Ì¥Ð€ ŒÔÄàà¤¸QÉ…¹Í±…Ñ”½¹±äÑ¡”Ñ½…ÍÐ¸(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…™…¥±•€¡!QQ@ˆ€ððÍÑ…ÑÕÍ½‘”€ðð€ˆ¤ˆ€ððÉ•ÍÁ½¹Í”ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…™…¥±•€¡!QQ@€”Ä¤ˆ¤¹…Éœ¡ÍÑ…ÑÕÍ½‘”¤¤ì(€€€ô((€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì)ô()Ù½¥¡½µ•™½É´èé•ÉÉ½É=ÕÉÉ•‘UÁ±½…‘%¹Ñ•ÉÙ…±Í%T¡E9•ÑÝ½É­I•Á±äèé9•ÑÝ½É­ÉÉ½È½‘”¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…•ÉÉ½È‘•Ñ…¥±Ìèˆì(€€€Å•‰Õœ ¤€ðð€‰ÉÉ½È½‘”èˆ€ðð½‘”ì((€€€¥˜€¡É•Á±å%¹Ñ•ÉÙ…±Í%T¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰ÉÉ½ÈÍÑÉ¥¹œèˆ€ððÉ•Á±å%¹Ñ•ÉÙ…±Í%T´ù•ÉÉ½ÉMÑÉ¥¹œ ¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰!QQ@ÍÑ…ÑÕÌ½‘”èˆ€ððÉ•Á±å%¹Ñ•ÉÙ…±Í%T´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì((€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…™…¥±•è€”Äˆ¤¹…Éœ¡É•Á±å%¹Ñ•ÉÙ…±Í%T´ù•ÉÉ½ÉMÑÉ¥¹œ ¤¤¤ì(€€€ô•±Í”ì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔÕÁ±½…™…¥±•ˆ¤¤ì(€€€ô)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}‘½Ý¹±½…‘}Ñ½‘…åÍ}Ý½É­½ÕÑ}±¥­• ¤ì(€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè½Ý¹±½…Ñ½‘…äÌÝ½É­½ÕÐÉ•ÅÕ•ÍÑ•ˆì(€€€¥¹Ñ•ÉÙ…±Í¥Õ}‘½Ý¹±½…‘}Ñ½‘…åÍ}Ý½É­½ÕÐ ¤ì)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}‘½Ý¹±½…‘}Ñ½‘…åÍ}Ý½É­½ÕÐ ¤ì(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€¥˜€¡…Ñ¡±•Ñ•%¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…Ñ¡±•Ñ”%½¹™¥ÕÉ•ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ôè½¹™¥ÕÉ”…Ñ¡±•Ñ”%™¥ÉÍÐˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼•ÐÑ½‘…äÌ‘…Ñ”¥¸%M<™½Éµ…Ð€¡eeedµ54µ¤(€€€EMÑÉ¥¹œÑ½‘…ä€ôE…Ñ”èéÕÉÉ•¹Ñ…Ñ” ¤¹Ñ½MÑÉ¥¹œ¡EÐèé%M=…Ñ”¤ì((€€€€¼¼	Õ¥±A$UI0Ñ¼•ÐÑ½‘…äÌ•Ù•¹ÑÌ(€€€€¼¼A$èP€½…Á¤½ØÄ½…Ñ¡±•Ñ”½í¥‘ô½•Ù•¹ÑÌý½±‘•ÍÐõí‘…Ñ•ô™¹•Ý•ÍÐõí‘…Ñ•ô™…Ñ•½Éäõ]=I-=UP(€€€EMÑÉ¥¹œÕÉ±MÑÉ¥¹œ€ôEMÑÉ¥¹œ ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½ØÄ½…Ñ¡±•Ñ”¼”Ä½•Ù•¹ÑÌý½±‘•ÍÐô”È™¹•Ý•ÍÐô”È™…Ñ•½Éäõ]=I-=UPˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡…Ñ¡±•Ñ•%¤(€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡Ñ½‘…ä¤ì((€€€EUÉ°ÕÉ°¡ÕÉ±MÑÉ¥¹œ¤ì(€€€E9•ÑÝ½É­I•ÅÕ•ÍÐÉ•ÅÕ•ÍÐ¡ÕÉ°¤ì((€€€€¼¼M•Ð=ÕÑ …ÕÑ¡•¹Ñ¥…Ñ¥½¸(€€€¥¹Ñ•ÉÙ…±Í¥Õ}É•™É•Í¡Ñ½­•¸ ¤ì(€€€EMÑÉ¥¹œÑ½­•¸€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€¥˜€¡Ñ½­•¸¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼…•ÍÌÑ½­•¸…Ù…¥±…‰±”ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥ÔèA±•…Í”…ÕÑ¡•¹Ñ¥…Ñ”™¥ÉÍÐˆ¤¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô(€€€É•ÅÕ•ÍÐ¹Í•ÑI…Ý!•…‘•È ‰ÕÑ¡½É¥é…Ñ¥½¸ˆ°EMÑÉ¥¹œ ‰	•…É•È€”Äˆ¤¹…Éœ¡Ñ½­•¸¤¹Ñ½UÑ˜à ¤¤ì((€€€¥˜€¡¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È¤ì(€€€€€€€‘•±•Ñ”¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•Èì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹Õ±±ÁÑÈì(€€€ô(€€€¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì((€€€E9•ÑÝ½É­I•Á±ä€©É•Á±ä€ô¥¹Ñ•ÉÙ…±Í¥Õ5…¹…•È´ù•Ð¡É•ÅÕ•ÍÐ¤ì(€€€½¹¹•Ð¡É•Á±ä°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°Ñ¡¥Ì°mÑ¡¥Ì°É•Á±ä°…Ñ¡±•Ñ•%‘t ¤ì(€€€€€€€¥¹Ñ•ÉÙ…±Í¥Õ}‘½Ý¹±½…‘}Ý½É­½ÕÑ}½µÁ±•Ñ•¡É•Á±ä¤ì(€€€ô¤ì((€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèI•ÅÕ•ÍÑ¥¹œÝ½É­½ÕÑÌ™½Èˆ€ððÑ½‘…äì(€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰½Ý¹±½…‘¥¹œÝ½É­½ÕÐ™É½´%¹Ñ•ÉÙ…±Ì¹¥Ô¸¸¸ˆ¤¤ì)ô()Ù½¥¡½µ•™½É´èé¥¹Ñ•ÉÙ…±Í¥Õ}‘½Ý¹±½…‘}Ý½É­½ÕÑ}½µÁ±•Ñ•¡E9•ÑÝ½É­I•Á±ä€©É•Á±ä¤ì(€€€E	åÑ•ÉÉ…äÉ•ÍÁ½¹Í”€ôÉ•Á±ä´ùÉ•…‘±° ¤ì(€€€¥¹ÐÍÑ…ÑÕÍ½‘”€ôÉ•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì((€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè½Ý¹±½…É•ÍÁ½¹Í”ÍÑ…ÑÕÌèˆ€ððÍÑ…ÑÕÍ½‘”ì((€€€¥˜€¡ÍÑ…ÑÕÍ½‘”€„ô€ÈÀÀ¤ì(€€€€€€€€¼¼-••ÀÑ¡”‘•‰Õœ±½œ¥¸¹±¥Í è¥Ð¥ÌÉ•…‰ä„¡Õµ…¸Ý¡•¸„ÕÍ•ÈÍ•¹‘Ì¥Ð€ ŒÔÄàà¤¸QÉ…¹Í±…Ñ”½¹±äÑ¡”Ñ½…ÍÐ¸(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè™…¥±•Ñ¼•ÐÝ½É­½ÕÑÌ€¡!QQ@ˆ€ððÍÑ…ÑÕÍ½‘”€ðð€ˆ¤ˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ôè€”Äˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡E=‰©•ÐèéÑÈ ‰…¥±•Ñ¼•ÐÝ½É­½ÕÑÌ€¡!QQ@€”Ä¤ˆ¤¹…Éœ¡ÍÑ…ÑÕÍ½‘”¤¤¤ì(€€€€€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€€¼¼A…ÉÍ”)M=8É•ÍÁ½¹Í”(€€€E)Í½¹½Õµ•¹Ð©Í½¹½Œ€ôE)Í½¹½Õµ•¹Ðèé™É½µ)Í½¸¡É•ÍÁ½¹Í”¤ì(€€€¥˜€ …©Í½¹½Œ¹¥ÍÉÉ…ä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè%¹Ù…±¥É•ÍÁ½¹Í”™½Éµ…Ðˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰%¹Ñ•ÉÙ…±Ì¹¥Ôè%¹Ù…±¥É•ÍÁ½¹Í”ˆ¤¤ì(€€€€€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€E)Í½¹ÉÉ…ä•Ù•¹ÑÌ€ô©Í½¹½Œ¹…ÉÉ…ä ¤ì(€€€¥˜€¡•Ù•¹ÑÌ¹¥ÍµÁÑä ¤¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè9¼Ý½É­½ÕÑÌÁ±…¹¹•™½ÈÑ½‘…äˆì(€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰9¼Ý½É­½ÕÑÌÁ±…¹¹•™½ÈÑ½‘…ä½¸%¹Ñ•ÉÙ…±Ì¹¥Ôˆ¤¤ì(€€€€€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€ô((€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè½Õ¹ˆ€ðð•Ù•¹ÑÌ¹Í¥é” ¤€ðð€‰Ý½É­½ÕÐ¡Ì¤™½ÈÑ½‘…äˆì((€€€€¼¼AÉ½•ÍÌ•… Ý½É­½ÕÐ(€€€EM•ÑÑ¥¹ÌÍ•ÑÑ¥¹Ìì(€€€EMÑÉ¥¹œ…Ñ¡±•Ñ•%€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…Ñ¡±•Ñ•}¥¤¹Ñ½MÑÉ¥¹œ ¤ì(€€€EMÑÉ¥¹œÑ½­•¸€ôÍ•ÑÑ¥¹Ì¹Ù…±Õ”¡EiM•ÑÑ¥¹Ìèé¥¹Ñ•ÉÙ…±Í¥Õ}…•ÍÍÑ½­•¸¤¹Ñ½MÑÉ¥¹œ ¤ì((€€€¥¹Ð‘½Ý¹±½…‘½Õ¹Ð€ô€Àì(€€€™½È€¡½¹ÍÐE)Í½¹Y…±Õ”€™•Ù•¹ÑY…±Õ”€è•Ù•¹ÑÌ¤ì(€€€€€€€E)Í½¹=‰©•Ð•Ù•¹Ð€ô•Ù•¹ÑY…±Õ”¹Ñ½=‰©•Ð ¤ì((€€€€€€€€¼¼•Ð•Ù•¹Ð%…¹¹…µ”(€€€€€€€¥¹Ð•Ù•¹Ñ%€ô•Ù•¹Ñl‰¥‰t¹Ñ½%¹Ð ¤ì(€€€€€€€EMÑÉ¥¹œÝ½É­½ÕÑ9…µ”€ô•Ù•¹Ñl‰¹…µ”‰t¹Ñ½MÑÉ¥¹œ ¤ì((€€€€€€€¥˜€¡Ý½É­½ÕÑ9…µ”¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ý½É­½ÕÑ9…µ”€ôEMÑÉ¥¹œ ‰]½É­½ÕÑ|”Äˆ¤¹…Éœ¡•Ù•¹Ñ%¤ì(€€€€€€€ô((€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè½Ý¹±½…‘¥¹œÝ½É­½ÕÐˆ€ðð•Ù•¹Ñ%€ðð€ˆ´ˆ€ððÝ½É­½ÕÑ9…µ”ì((€€€€€€€€¼¼	Õ¥±‘½Ý¹±½…UI0™½Èi]<™½Éµ…Ð(€€€€€€€EMÑÉ¥¹œ‘½Ý¹±½…‘UÉ°€ôEMÑÉ¥¹œ ‰¡ÑÑÁÌè¼½¥¹Ñ•ÉÙ…±Ì¹¥Ô½…Á¤½ØÄ½…Ñ¡±•Ñ”¼”Ä½•Ù•¹ÑÌ¼”È½‘½Ý¹±½…¹éÝ¼ˆ¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡…Ñ¡±•Ñ•%¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¹…Éœ¡•Ù•¹Ñ%¤ì((€€€€€€€EUÉ°‘½Ý¹±½…‘UÉ±=‰¨¡‘½Ý¹±½…‘UÉ°¤ì(€€€€€€€E9•ÑÝ½É­I•ÅÕ•ÍÐ‘½Ý¹±½…‘I•ÅÕ•ÍÐ¡‘½Ý¹±½…‘UÉ±=‰¨¤ì((€€€€€€€€¼¼M•Ð=ÕÑ …ÕÑ¡•¹Ñ¥…Ñ¥½¸(€€€€€€€‘½Ý¹±½…‘I•ÅÕ•ÍÐ¹Í•ÑI…Ý!•…‘•È ‰ÕÑ¡½É¥é…Ñ¥½¸ˆ°EMÑÉ¥¹œ ‰	•…É•È€”Äˆ¤¹…Éœ¡Ñ½­•¸¤¹Ñ½UÑ˜à ¤¤ì((€€€€€€€E9•ÑÝ½É­•ÍÍ5…¹…•È€©‘½Ý¹±½…‘5…¹…•È€ô¹•ÜE9•ÑÝ½É­•ÍÍ5…¹…•È¡Ñ¡¥Ì¤ì(€€€€€€€E9•ÑÝ½É­I•Á±ä€©‘½Ý¹±½…‘I•Á±ä€ô‘½Ý¹±½…‘5…¹…•È´ù•Ð¡‘½Ý¹±½…‘I•ÅÕ•ÍÐ¤ì((€€€€€€€½¹¹•Ð¡‘½Ý¹±½…‘I•Á±ä°€™E9•ÑÝ½É­I•Á±äèé™¥¹¥Í¡•°Ñ¡¥Ì°mÑ¡¥Ì°‘½Ý¹±½…‘I•Á±ä°Ý½É­½ÕÑ9…µ”°•Ù•¹Ð°•Ù•¹Ñ%‘t ¤ì(€€€€€€€€€€€E	åÑ•ÉÉ…äéÝ½½¹Ñ•¹Ð€ô‘½Ý¹±½…‘I•Á±ä´ùÉ•…‘±° ¤ì(€€€€€€€€€€€¥¹ÐÍÑ…ÑÕÍ½‘”€ô‘½Ý¹±½…‘I•Á±ä´ù…ÑÑÉ¥‰ÕÑ”¡E9•ÑÝ½É­I•ÅÕ•ÍÐèé!ÑÑÁMÑ…ÑÕÍ½‘•ÑÑÉ¥‰ÕÑ”¤¹Ñ½%¹Ð ¤ì((€€€€€€€€€€€¥˜€¡ÍÑ…ÑÕÍ½‘”€ôô€ÈÀÀ€˜˜€…éÝ½½¹Ñ•¹Ð¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€€€€€€¼¼É•…Ñ”¥¹Ñ•ÉÙ…±Ìµ¥ÔÍÕ‰‘¥É•Ñ½Éä¥¸ÑÉ…¥¹¥¹œ™½±‘•È(€€€€€€€€€€€€€€€EMÑÉ¥¹œÑÉ…¥¹¥¹¥È€ô¡½µ•™½É´èé•Ñ]É¥Ñ…‰±•ÁÁ¥È ¤€¬EMÑÉ¥¹1¥Ñ•É…° ‰ÑÉ…¥¹¥¹œˆ¤ì(€€€€€€€€€€€€€€€EMÑÉ¥¹œ¥¹Ñ•ÉÙ…±Í¥È€ôÑÉ…¥¹¥¹¥È€¬EMÑÉ¥¹1¥Ñ•É…° ˆ½¥¹Ñ•ÉÙ…±Ìµ¥Ôˆ¤ì((€€€€€€€€€€€€€€€E¥È‘¥Èì(€€€€€€€€€€€€€€€¥˜€ …‘¥È¹•á¥ÍÑÌ¡¥¹Ñ•ÉÙ…±Í¥È¤¤ì(€€€€€€€€€€€€€€€€€€€‘¥È¹µ­Á…Ñ ¡¥¹Ñ•ÉÙ…±Í¥È¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥ÔèÉ•…Ñ•‘¥É•Ñ½Éäˆ€ðð¥¹Ñ•ÉÙ…±Í¥Èì(€€€€€€€€€€€€€€€ô((€€€€€€€€€€€€€€€€¼¼M…¹¥Ñ¥é”™¥±•¹…µ”(€€€€€€€€€€€€€€€EMÑÉ¥¹œÍ…™•9…µ”€ôÍ…™•¥±•9…µ”¡Ý½É­½ÕÑ9…µ”°EMÑÉ¥¹1¥Ñ•É…° ‰]½É­½ÕÐˆ¤¤ì((€€€€€€€€€€€€€€€€¼¼‘‘…Ñ”ÁÉ•™¥à(€€€€€€€€€€€€€€€EMÑÉ¥¹œÑ½‘…ä€ôE…Ñ”èéÕÉÉ•¹Ñ…Ñ” ¤¹Ñ½MÑÉ¥¹œ ‰åååäµ54µ‘ˆ¤ì(€€€€€€€€€€€€€€€½¹ÍÐEMÑÉ¥¹œÍÁ½ÉÑMÕ™™¥à€ô¥¹Ñ•ÉÙ…±Í]½É­½ÕÑ¥±•MÕ™™¥à¡•Ù•¹Ð°éÝ½½¹Ñ•¹Ð¤ì(€€€€€€€€€€€€€€€EMÑÉ¥¹œ™¥±•¹…µ”€ôEMÑÉ¥¹œ ˆ”Ä¼”É|”Í|”Ð¹éÝ¼ˆ¤¹…Éœ¡¥¹Ñ•ÉÙ…±Í¥È¤¹…Éœ¡Ñ½‘…ä¤¹…Éœ¡Í…™•9…µ”¤¹…Éœ¡ÍÁ½ÉÑMÕ™™¥à¤ì((€€€€€€€€€€€€€€€€¼¼M…Ù”i]<™¥±”(€€€€€€€€€€€€€€€E¥±”™¥±”¡™¥±•¹…µ”¤ì(€€€€€€€€€€€€€€€¥˜€¡™¥±”¹½Á•¸¡E%=•Ù¥”èé]É¥Ñ•=¹±ä¤¤ì(€€€€€€€€€€€€€€€€€€€™¥±”¹ÝÉ¥Ñ”¡éÝ½½¹Ñ•¹Ð¤ì(€€€€€€€€€€€€€€€€€€€™¥±”¹±½Í” ¤ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè]½É­½ÕÐÍ…Ù•Ñ¼ˆ€ðð™¥±•¹…µ”ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰]½É­½ÕÐÍ…Ù•è€”Äˆ¤¹…Éœ¡Í…™•9…µ”¤¤ì(€€€€€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè…¥±•Ñ¼Í…Ù”Ý½É­½ÕÐÑ¼ˆ€ðð™¥±•¹…µ”ì(€€€€€€€€€€€€€€€€€€€Í•ÑQ½…ÍÑI•ÅÕ•ÍÑ•¡E=‰©•ÐèéÑÈ ‰…¥±•Ñ¼Í…Ù”Ý½É­½ÕÐ™¥±”ˆ¤¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôè…¥±•Ñ¼‘½Ý¹±½…Ý½É­½ÕÐˆ€ðð•Ù•¹Ñ%€ðð€ˆ´!QQ@ˆ€ððÍÑ…ÑÕÍ½‘”ì(€€€€€€€€€€€ô((€€€€€€€€€€€‘½Ý¹±½…‘I•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì(€€€€€€€ô¤ì((€€€€€€€‘½Ý¹±½…‘½Õ¹Ð¬¬ì(€€€ô((€€€¥˜€¡‘½Ý¹±½…‘½Õ¹Ð€ø€À¤ì(€€€€€€€EMÑÉ¥¹œµÍœ€ôEMÑÉ¥¹œ ‰½Ý¹±½…‘¥¹œ€”ÄÝ½É­½ÕÐ¡Ì¤¸¸¸ˆ¤¹…Éœ¡‘½Ý¹±½…‘½Õ¹Ð¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰%¹Ñ•ÉÙ…±Ì¹¥Ôèˆ€ððµÍœì(€€€ô((€€€É•Á±ä´ù‘•±•Ñ•1…Ñ•È ¤ì)ô((¼¼€ôôôôôôôôôô¹%¹Ñ•ÉÙ…±Ì¹¥Ô%µÁ±•µ•¹Ñ…Ñ¥½¸€ôôôôôôôôôô((¥™‘•˜E}=M}9I=%)•áÑ•É¸€‰ˆì(€€€)9%aA=IPÙ½¥)9%10(€€€)…Ù…}½É}…¹Õ±•¹}Å‘½µå½ÍéÝ¥™Ñ}¡…¹¹•±M•ÉÙ¥•}¹…Ñ¥Ù•M•ÑI•Í¥ÍÑ…¹”¡)9%¹Ø€©•¹Ø°©±…ÍÌ±…éè°©¥¹ÐÉ•Í¥ÍÑ…¹”¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰9…Ñ¥Ù”è9P¬M•ÑÑ¥¹œÉ•Í¥ÍÑ…¹”Ñ¼èˆ€ððÉ•Í¥ÍÑ…¹”ì(€€€€€€€€(€€€€€€€¥˜€¡¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€	1UQ==Q!}QeA‘•Ù¥•QåÁ”€ô¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤ì(€€€€€€€€€€€€(€€€€€€€€€€€¥˜€¡‘•Ù¥•QåÁ”€ôô	%-ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôôI=]%9ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€‰¥­”¨ˆ€ô‘å¹…µ¥}…ÍÐñ‰¥­”¨ø¡¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€€€€€¥˜€¡ˆ¤ì(€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}Ðµ…áI•Ì€ôˆ´ùµ…áI•Í¥ÍÑ…¹” ¤ì(€€€€€€€€€€€€€€€€€€€É•Í¥ÍÑ…¹•}ÐÍ…±•‘I•Í¥ÍÑ…¹”€ô€¡É•Í¥ÍÑ…¹•}Ð¤ ¡É•Í¥ÍÑ…¹”€¼€ÄÀÀ¸À¤€¨µ…áI•Ì¤ì(€€€€€€€€€€€€€€€€€€€¥˜€¡Í…±•‘I•Í¥ÍÑ…¹”€ð€Ä¤Í…±•‘I•Í¥ÍÑ…¹”€ô€Äì(€€€€€€€€€€€€€€€€€€€¥˜€¡Í…±•‘I•Í¥ÍÑ…¹”€øµ…áI•Ì¤Í…±•‘I•Í¥ÍÑ…¹”€ôµ…áI•Ìì((€€€€€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9…Ñ¥Ù”è9P¬5…àÉ•Í¥ÍÑ…¹”èˆ€ððµ…áI•Ì€ðð€‰M…±•É•Í¥ÍÑ…¹”èˆ€ððÍ…±•‘I•Í¥ÍÑ…¹”ì((€€€€€€€€€€€€€€€€€€€ˆ´ù¡…¹•I•Í¥ÍÑ…¹”¡Í…±•‘I•Í¥ÍÑ…¹”¤ì(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÁÁ±¥•9P¬É•Í¥ÍÑ…¹”¡…¹”èˆ€ððÉ•Í¥ÍÑ…¹”ì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰•Ù¥”ÑåÁ”‘½•Ì¹½ÐÍÕÁÁ½ÉÐÉ•Í¥ÍÑ…¹”¡…¹”ˆì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9¼‰±Õ•Ñ½½Ñ ‘•Ù¥”½¹¹•Ñ•ˆì(€€€€€€€ô(€€€ô((€€€)9%aA=IPÙ½¥)9%10(€€€)…Ù…}½É}…¹Õ±•¹}Å‘½µå½ÍéÝ¥™Ñ}¡…¹¹•±M•ÉÙ¥•}¹…Ñ¥Ù•M•ÑA½Ý•È¡)9%¹Ø€©•¹Ø°©±…ÍÌ±…éè°©¥¹ÐÁ½Ý•È¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰9…Ñ¥Ù”è9P¬M•ÑÑ¥¹œÁ½Ý•ÈÑ¼èˆ€ððÁ½Ý•È€ðð€‰\ˆì(€€€€€€€€(€€€€€€€¥˜€¡¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€	1UQ==Q!}QeA‘•Ù¥•QåÁ”€ô¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤ì(€€€€€€€€€€€€(€€€€€€€€€€€¥˜€¡‘•Ù¥•QåÁ”€ôô	%-ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôôI=]%9ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôô11%AQ%0ñð(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôôQI5%10¤ì(€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•A½Ý•È¡Á½Ý•È¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÁÁ±¥•9P¬Á½Ý•È¡…¹”èˆ€ððÁ½Ý•È€ðð€‰\ˆì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰•Ù¥”ÑåÁ”‘½•Ì¹½ÐÍÕÁÁ½ÉÐÁ½Ý•È¡…¹”ˆì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9¼‰±Õ•Ñ½½Ñ ‘•Ù¥”½¹¹•Ñ•ˆì(€€€€€€€ô(€€€ô((€€€)9%aA=IPÙ½¥)9%10(€€€)…Ù…}½É}…¹Õ±•¹}Å‘½µå½ÍéÝ¥™Ñ}¡…¹¹•±M•ÉÙ¥•}¹…Ñ¥Ù•M•Ñ%¹±¥¹…Ñ¥½¸¡)9%¹Ø€©•¹Ø°©±…ÍÌ±…éè°©‘½Õ‰±”¥¹±¥¹…Ñ¥½¸¤ì(€€€€€€€Å•‰Õœ ¤€ðð€‰9…Ñ¥Ù”è9P¬M•ÑÑ¥¹œ¥¹±¥¹…Ñ¥½¸Ñ¼èˆ€ðð¥¹±¥¹…Ñ¥½¸€ðð€ˆ”ˆì(€€€€€€€€(€€€€€€€¥˜€¡¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È€˜˜¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤¤ì(€€€€€€€€€€€	1UQ==Q!}QeA‘•Ù¥•QåÁ”€ô¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù‘•Ù¥•QåÁ” ¤ì(€€€€€€€€€€€€(€€€€€€€€€€€¥˜€¡‘•Ù¥•QåÁ”€ôô	%-ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôôQI5%10ñð€(€€€€€€€€€€€€€€€‘•Ù¥•QåÁ”€ôô11%AQ%0¤ì(€€€€€€€€€€€€€€€€(€€€€€€€€€€€€€€€¡½µ•™½É´èéÍ¥¹±•Ñ½¸ ¤´ù‰±Õ•Ñ½½Ñ¡5…¹…•È´ù‘•Ù¥” ¤´ù¡…¹•%¹±¥¹…Ñ¥½¸¡¥¹±¥¹…Ñ¥½¸°¥¹±¥¹…Ñ¥½¸¤ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰ÁÁ±¥•9P¬¥¹±¥¹…Ñ¥½¸¡…¹”èˆ€ðð¥¹±¥¹…Ñ¥½¸€ðð€ˆ”ˆì(€€€€€€€€€€€ô•±Í”ì(€€€€€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰•Ù¥”ÑåÁ”‘½•Ì¹½ÐÍÕÁÁ½ÉÐ¥¹±¥¹…Ñ¥½¸¡…¹”ˆì(€€€€€€€€€€€ô(€€€€€€€ô•±Í”ì(€€€€€€€€€€€Å•‰Õœ ¤€ðð€‰9¼‰±Õ•Ñ½½Ñ ‘•Ù¥”½¹¹•Ñ•ˆì(€€€€€€€ô(€€€ô)ô(•¹‘¥˜(¼¼½É”É•‰Õ¥±™½ÈE}%9Y=-	1¡…¹•Ì(

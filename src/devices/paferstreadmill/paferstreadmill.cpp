@@ -107,8 +107,29 @@ void paferstreadmill::changeInclinationRequested(double grade, double percentage
     changeInclination(grade, percentage);
 }
 
+bool paferstreadmill::zx20TelemetryFresh() const {
+    if (firstCharacteristicChanged)
+        return false;
+    const qint64 age = lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime());
+    return age >= 0 && age <= 3000;
+}
+
+void paferstreadmill::armZx20ManualStart() {
+    if (bhZx20DualKit && initDone && zx20TelemetryFresh() && Speed.value() == 0.0 &&
+        m_control->state() == QLowEnergyController::DiscoveredState)
+        zx20ManualStartArmed = true;
+}
+
 void paferstreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
+        if (bhZx20DualKit) {
+            requestStart = requestStop = requestPause = -1;
+            requestSpeed = -1;
+            requestInclination = -100;
+            zx20ManualStartArmed = zx20Polling = false;
+            zx20StartPhase = 0;
+            firstCharacteristicChanged = true;
+        }
         emit disconnected();
         return;
     }
@@ -141,10 +162,58 @@ void paferstreadmill::update() {
         update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
 
         if (bhZx20DualKit) {
-            // The complete stationary FitConsole capture has no writes after
-            // initialization. Do not turn QZ session resume, virtual-device or
-            // workout requests into unverified physical commands on this adapter.
-            requestStart = requestStop = requestPause = -1;
+            // A requestStart can originate from workout autostart or other
+            // internal paths. Only the explicit home button arms this profile.
+            if (requestStop != -1 || requestPause != -1) {
+                zx20StartPhase = 0;
+                zx20ManualStartArmed = false;
+                zx20Polling = false;
+                requestStart = -1;
+                if (requestStop != -1) {
+                    uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+                    writeCharacteristic(stop, sizeof(stop), QStringLiteral("ZX20 stop"));
+                }
+                requestStop = requestPause = -1;
+            } else if (requestStart != -1) {
+                requestStart = -1;
+                if (zx20ManualStartArmed && zx20StartPhase == 0) {
+                    zx20StartPhase = 1;
+                    zx20Polling = false;
+                }
+                zx20ManualStartArmed = false;
+            } else if (zx20StartPhase != 0 && (!zx20TelemetryFresh() || Speed.value() != 0.0)) {
+                // Never start after telemetry stops or the belt starts moving.
+                zx20StartPhase = 0;
+            } else if (zx20StartPhase != 0) {
+                // One write per update, so Stop/disconnect can cancel between
+                // steps. Values are from the observed FitConsole start trace.
+                uint8_t begin[] = {0x55, 0x29, 0x04, 0x00, 0x00, 0x00, 0x00};
+                uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+                uint8_t setup[] = {0x55, 0x01, 0x06, 0x20, 0x00, 0xb0, 0x00, 0xb0, 0x00};
+                uint8_t mode[] = {0x55, 0x15, 0x01, 0x00};
+                uint8_t speed[] = {0x55, 0x0f, 0x02, 0x01, 0x00};
+                uint8_t incline[] = {0x55, 0x11, 0x01, 0x00};
+                uint8_t control[] = {0x55, 0x08, 0x01, 0x01};
+                uint8_t start[] = {0x55, 0x0a, 0x01, 0x01};
+                switch (zx20StartPhase++) {
+                case 1: writeCharacteristic(begin, sizeof(begin), "ZX20 begin"); break;
+                case 2: writeCharacteristic(stop, sizeof(stop), "ZX20 prepare stop"); break;
+                case 3: writeCharacteristic(setup, sizeof(setup), "ZX20 setup"); break;
+                case 4: writeCharacteristic(mode, sizeof(mode), "ZX20 mode"); break;
+                case 5: writeCharacteristic(speed, sizeof(speed), "ZX20 initial speed"); break;
+                case 6: writeCharacteristic(incline, sizeof(incline), "ZX20 initial incline"); break;
+                case 7: writeCharacteristic(control, sizeof(control), "ZX20 control mode"); break;
+                case 8:
+                    writeCharacteristic(start, sizeof(start), "ZX20 start");
+                    zx20StartPhase = 0;
+                    zx20Polling = true;
+                    sec1Update = 0;
+                    break;
+                }
+            } else if (zx20Polling && ++sec1Update >= 2) {
+                updateDisplay(elapsed.value());
+                sec1Update = 0;
+            }
             requestSpeed = -1;
             requestInclination = -100;
             return;
@@ -497,6 +566,12 @@ void paferstreadmill::controllerStateChanged(QLowEnergyController::ControllerSta
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (bhZx20DualKit) {
+            requestStart = requestStop = requestPause = -1;
+            zx20ManualStartArmed = zx20Polling = false;
+            zx20StartPhase = 0;
+            firstCharacteristicChanged = true;
+        }
         initDone = false;
         connectBackLater();
     }
