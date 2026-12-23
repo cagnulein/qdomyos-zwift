@@ -28,6 +28,16 @@ class WorkoutImageOcrTest(unittest.TestCase):
                 image = np.array(Image.open(Path(__file__).parent / "fixtures" / name).convert("RGB"))
                 words = detected_words(self.ocr.ocr(image, cls=False, det=True, rec=True))
                 actual = parse_workout_targets(" ".join(words))
+                if actual != expected:
+                    # Report alternate recognitions without changing the assertion
+                    # or sending any result to a physical device.
+                    gray = Image.fromarray(image).convert("L")
+                    scaled = Image.fromarray(image).resize((image.shape[1] * 2, image.shape[0] * 2))
+                    binary = gray.point(lambda pixel: 255 if pixel >= 128 else 0).convert("RGB")
+                    for label, variant in (("2x", scaled), ("gray", gray.convert("RGB")),
+                                           ("threshold", binary)):
+                        alt_words = detected_words(self.ocr.ocr(np.array(variant), cls=False, det=True, rec=True))
+                        print(name, label, repr(alt_words), flush=True)
                 self.assertEqual(actual, expected, msg="OCR words: " + repr(words))
 
 
