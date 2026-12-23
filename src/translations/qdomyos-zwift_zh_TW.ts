@@ -8305,6 +8305,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>啟用後，虛擬划船機會使用 Concept2 PM5 協定而非 FTMS，以相容 MyWhoosh 等只支援 PM5 划船機的應用程式。預設為關閉。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>「%1」開啟時，此設定不起作用。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>一律使用虛擬跑步機</translation>
     </message>
@@ -8515,6 +8519,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>要划船，請在「資訊磚選項」中開啟「目標功率」資訊磚，然後在主畫面的「目標功率（W）」資訊磚上按 +。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>「%1」關閉時，其他應用程式會將 QZ 辨識為健身車。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

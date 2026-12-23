@@ -8305,6 +8305,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Όταν είναι ενεργοποιημένο, το εικονικό κωπηλατικό χρησιμοποιεί το πρωτόκολλο Concept2 PM5 αντί για FTMS. Έτσι εξασφαλίζεται συμβατότητα με εφαρμογές όπως το MyWhoosh, που υποστηρίζουν μόνο κωπηλατικά PM5. Προεπιλογή: απενεργοποιημένο.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Δεν λειτουργεί όσο η επιλογή «%1» είναι ενεργοποιημένη.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Επιβολή εικονικού διαδρόμου</translation>
     </message>
@@ -8515,6 +8519,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Για κωπηλασία, ενεργοποιήστε το πλακίδιο Στόχος ισχύος στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο Στόχος ισχύος (W) της κύριας οθόνης.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Οι άλλες εφαρμογές βλέπουν το QZ ως ποδήλατο όσο η επιλογή «%1» είναι απενεργοποιημένη.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

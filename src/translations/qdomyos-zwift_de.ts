@@ -9094,6 +9094,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Wenn aktiviert, verwendet der virtuelle Ruderergometer das Concept2 PM5 Protokoll anstelle von FTMS. Dies gewährleistet die Kompatibilität mit Apps wie Mywhoosh, die nur PM5 Ruderergometer unterstützen. Standardmäßig ist es deaktiviert.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Funktioniert nicht, solange „%1“ aktiviert ist.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Virtuelles Laufband erzwingen</translation>
     </message>
@@ -9312,6 +9316,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Zum Rudern schalten Sie in den Kacheloptionen die Kachel „Zielleistung“ ein und drücken auf dem Hauptbildschirm + auf der Kachel „Ziel-Leistung(W)“.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andere Apps sehen QZ als Fahrrad, solange „%1“ deaktiviert ist.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

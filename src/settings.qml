@@ -20779,6 +20779,7 @@ import AndroidStatusBar 1.0
                                         leftPadding: 0
                                         clip: false
                                         checked: settings.virtual_device_rower_pm5
+                                        enabled: !settings.virtual_device_onlyheart
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
@@ -20797,6 +20798,21 @@ import AndroidStatusBar 1.0
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
+                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    Label {
+                                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
+                                        font.bold: !window.ui.modern
+                                        font.italic: !window.ui.modern
+                                        font.pixelSize: window.fontHint
+                                        bottomPadding: window.hintGap
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.WordWrap
+                                        verticalAlignment: Text.AlignVCenter
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                                     }
 
@@ -21719,6 +21735,8 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_treadmill
+                        // one fake device runs at a time: bike, elliptical, rower, treadmill (bluetooth.cpp)
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical && !settings.fakedevice_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_treadmill = checked; window.settings_restart_to_apply = true; }
@@ -21735,6 +21753,21 @@ import AndroidStatusBar 1.0
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
@@ -21777,6 +21810,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_elliptical
+                        enabled: !settings.applewatch_fakedevice
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_elliptical = checked; window.settings_restart_to_apply = true; }
@@ -21796,6 +21830,21 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     IndicatorOnlySwitch {
                         text: qsTr("Fake Rower")
                         spacing: 0
@@ -21805,6 +21854,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_rower
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_rower = checked; window.settings_restart_to_apply = true; }
@@ -21821,6 +21871,38 @@ import AndroidStatusBar 1.0
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        // only while QZ does show other apps a bike, over Bluetooth or Wahoo direct connect (fakerower.cpp, virtualbike.cpp)
+                        visible: settings.fakedevice_rower && !settings.virtual_device_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
+                                 settings.virtual_device_enabled && (settings.dircon_yes || (settings.virtual_device_bluetooth && !settings.virtual_device_onlyheart))
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 

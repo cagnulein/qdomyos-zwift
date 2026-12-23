@@ -8525,6 +8525,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Açıldığında sanal kürek makinesi FTMS yerine Concept2 PM5 protokolünü kullanır. Bu, yalnızca PM5 kürek makinelerini destekleyen MyWhoosh gibi uygulamalarla uyumluluk sağlar. Varsayılan: kapalı.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>&quot;%1&quot; açıkken çalışmaz.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Her zaman sanal koşu bandı</translation>
     </message>
@@ -8735,6 +8739,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Kürek çekmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>&quot;%1&quot; kapalıyken diğer uygulamalar QZ&apos;yi bisiklet olarak görür.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

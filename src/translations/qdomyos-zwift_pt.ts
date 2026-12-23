@@ -9098,6 +9098,10 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Quando ativado, o remo virtual usará o protocolo Concept2 PM5 em vez de FTMS. Isso garante compatibilidade com aplicativos como Mywhoosh que suportam apenas remos PM5. Padrão é desligado.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Não funciona enquanto a opção “%1” estiver ativada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Forçar esteira virtual</translation>
     </message>
@@ -9316,6 +9320,10 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Para remar, ligue o bloco Potência Alvo em Opções de Blocos e toque em + no bloco Potência alvo (W) da tela principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Os outros aplicativos veem o QZ como uma bicicleta enquanto a opção “%1” estiver desativada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

@@ -8477,6 +8477,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Når dette er aktiveret, bruger den virtuelle romaskine Concept2 PM5-protokollen i stedet for FTMS. Det giver kompatibilitet med apps som MyWhoosh, der kun understøtter PM5-romaskiner. Standard: fra.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Virker ikke, så længe &quot;%1&quot; er slået til.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Altid virtuelt løbebånd</translation>
     </message>
@@ -8687,6 +8691,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>For at ro skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andre apps ser QZ som en cykel, så længe &quot;%1&quot; er slået fra.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

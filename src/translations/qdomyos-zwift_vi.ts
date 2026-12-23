@@ -8305,6 +8305,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Khi bật, máy chèo thuyền ảo sẽ dùng giao thức Concept2 PM5 thay cho FTMS, để tương thích với các ứng dụng như MyWhoosh chỉ hỗ trợ máy chèo thuyền PM5. Mặc định: tắt.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Không hoạt động khi “%1” đang bật.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Luôn dùng máy chạy bộ ảo</translation>
     </message>
@@ -8515,6 +8519,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Để chèo, hãy bật ô Công suất mục tiêu trong Tùy chọn các ô rồi nhấn + trên ô Công suất mục tiêu (W) ở màn hình chính.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Các ứng dụng khác nhận dạng QZ là xe đạp khi “%1” đang tắt.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

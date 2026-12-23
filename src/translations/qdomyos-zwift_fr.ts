@@ -9114,6 +9114,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Lorsque activé, le rameur virtuel utilisera le protocole Concept2 PM5 au lieu de FTMS. Cela assure la compatibilité avec des applications comme Mywhoosh qui ne prennent en charge que les rameurs PM5. Par défaut, désactivé.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Ne fonctionne pas tant que le paramètre « %1 » est activé.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Forcer le tapis roulant virtuel</translation>
     </message>
@@ -9332,6 +9336,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pour ramer, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l&apos;écran principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Les autres applications voient QZ comme un vélo tant que le paramètre « %1 » est désactivé.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
