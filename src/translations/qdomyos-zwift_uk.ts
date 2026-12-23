@@ -4268,7 +4268,7 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>Наст. рядки</translation>
+        <translation>Наст. інтервали</translation>
     </message>
     <message>
         <source>METS</source>
@@ -4527,7 +4527,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation>Потужність</translation>
+        <translation>Швидкий</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -4540,7 +4540,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Hard</source>
-        <translation>Важко</translation>
+        <translation>Важкий</translation>
     </message>
     <message>
         <source>V.Hard</source>
@@ -10860,7 +10860,7 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>Наст. рядки</translation>
+        <translation>Наст. інтервали</translation>
     </message>
     <message>
         <source>Displays the next Peloton interval with duration and FTP Zone (in Power Zone classes) or Peloton Resistance (non–Power Zone classes).</source>
