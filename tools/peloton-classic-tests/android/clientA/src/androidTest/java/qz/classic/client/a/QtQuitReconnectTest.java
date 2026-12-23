@@ -20,6 +20,7 @@ public class QtQuitReconnectTest {
     private final UiDevice ui = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private final List<ServiceConnection> bindings = new ArrayList<>();
     private IProbe a, b;
+    private boolean initialNoticeDismissed;
     private interface Condition { boolean ready() throws Exception; }
     private void waitFor(Condition condition, String reason) throws Exception {
         long end = SystemClock.elapsedRealtime() + 60000;
@@ -54,6 +55,18 @@ public class QtQuitReconnectTest {
     private boolean dashboardReady() throws Exception {
         if (menu() != null) return true;
         String foreground = ui.getCurrentPackageName();
+        UiObject2 initialOk = labeled("OK");
+        if (!initialNoticeDismissed && QZ.equals(foreground) && initialOk != null
+                && ui.hasObject(By.descStartsWith("Speed (")) && labeled("Contact QZ support") != null) {
+            // A fresh Classic installation shows the existing offline notice over
+            // its dashboard. Use the actual UI once; preserve visual evidence.
+            ui.dumpWindowHierarchy(new java.io.File(app.getExternalFilesDir(null), "startup-notice.xml"));
+            ui.takeScreenshot(new java.io.File(app.getExternalFilesDir(null), "startup-notice.png"));
+            initialNoticeDismissed = true;
+            android.util.Log.i("QtQuitReconnectTest", "Acknowledging the initial QZ notice through its real OK control");
+            initialOk.click();
+            return false;
+        }
         // First-install Health Connect/onboarding and Android permission screens can
         // cover the real Qt dashboard. Decline those unrelated requests, as a user
         // can; never press Back on QZ itself or replace its Quit action with Back.
