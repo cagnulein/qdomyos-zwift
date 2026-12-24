@@ -186,6 +186,27 @@ const std::vector<Case> cases{
     {"rower, native iOS code",
      [](Snapshot &s) { virtualDevice(s, CurrentSetup::VirtualRower, "PM5", "PM5 430000000", CurrentSetup::Unknown); },
      "virtual", {"Rower (PM5) | PM5 430000000 | Connection unknown | unknown | virtual_device_enabled"}},
+    {"the Bluetooth of the phone is off, whatever was known about an app",
+     [](Snapshot &s) {
+         virtualDevice(s, CurrentSetup::VirtualTreadmill, "FTMS", "PHONE", CurrentSetup::Connected);
+         s.virtualBluetoothOff = true;
+         s.virtualStopped = true;
+     },
+     "virtual", {"Treadmill (FTMS) | PHONE | Bluetooth is off | bad | virtual_device_enabled"}},
+    {"its Bluetooth services are not open",
+     [](Snapshot &s) {
+         virtualDevice(s, CurrentSetup::VirtualTreadmill, "FTMS", "PHONE", CurrentSetup::NotConnected);
+         s.virtualStopped = true;
+     },
+     "virtual", {"Treadmill (FTMS) | PHONE | Not running | bad | virtual_device_enabled"}},
+    {"its Bluetooth was not used: the phone does not matter",
+     [](Snapshot &s) {
+         virtualDevice(s, CurrentSetup::VirtualBike, "", "", CurrentSetup::NotConnected);
+         s.dircon = server("Wahoo KICKR 0000", true, 0);
+         s.virtualBluetoothOff = true;
+         s.virtualStopped = true;
+     },
+     "virtual", {"Bike |  | Only over Wi-Fi | wait | virtual_device_enabled"}},
     {"native iOS virtual bike without an object",
      [](Snapshot &s) { virtualDevice(s, CurrentSetup::UnknownVirtual, "", "", CurrentSetup::NotConnected); }, "virtual",
      {"Virtual device |  | Connection unknown | unknown | virtual_device_enabled"}},
@@ -243,6 +264,32 @@ std::string look(const Snapshot &setup, const char *section) {
 }
 
 } // namespace
+
+// Android: T is the trainer, which QZ connected to, A and B are apps, W is a watch of another app
+TEST(CurrentSetupTests, AndroidAppLink) {
+    const QString T = QStringLiteral("T"), A = QStringLiteral("A"), B = QStringLiteral("B"), W = QStringLiteral("W");
+    struct AppCase {
+        const char *what;
+        QStringList then;
+        QStringList now;
+        CurrentSetup::Link link;
+    };
+    const std::vector<AppCase> appCases{
+        {"nobody subscribed", {}, {T, W}, CurrentSetup::NotConnected},
+        {"an app", {T, A}, {T, A}, CurrentSetup::Connected},
+        {"an app, the trainer is lost, a watch came", {T, A}, {A, W}, CurrentSetup::Connected},
+        {"the app left", {T, A}, {T}, CurrentSetup::NotConnected},
+        {"the app left, a watch came", {T, A}, {T, W}, CurrentSetup::NotConnected},
+        {"an app next to a watch", {W, A}, {W, A}, CurrentSetup::Connected},
+        {"one of them left: which one?", {W, A}, {W}, CurrentSetup::Unknown},
+        {"two apps, both left", {T, A, B}, {T}, CurrentSetup::NotConnected},
+        {"the phone did not list the client", {T}, {T}, CurrentSetup::Unknown},
+    };
+    for (const AppCase &c : appCases) {
+        SCOPED_TRACE(c.what);
+        EXPECT_EQ(c.link, CurrentSetup::appLink(c.then, c.now, {T}));
+    }
+}
 
 TEST(CurrentSetupTests, SensorKinds) {
     const std::vector<std::pair<CurrentSetup::SensorKind, std::string>> kinds{

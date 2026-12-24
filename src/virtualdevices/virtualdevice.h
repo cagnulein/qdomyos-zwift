@@ -3,8 +3,10 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 class DirconManager;
+class QLowEnergyService;
 
 class virtualdevice : public QObject
 {
@@ -24,17 +26,31 @@ public:
     QString advertisedName() const { return m_advertisedName; }
     // False when only the native iOS code knows whether an app is connected
     bool appConnectionKnown() const { return m_appConnectionKnown; }
-    // An app connected over Bluetooth
+    // An app connected over Bluetooth. Not for Android, see appLinks()
     virtual bool appConnected() { return connected(); }
     // The Wi-Fi side (Wahoo direct connect), nullptr when it is off
     virtual const DirconManager *dircon() const { return nullptr; }
+#ifdef Q_OS_ANDROID
+    // The Bluetooth LE links of the phone when an app last subscribed: connected() says there only that the GATT
+    // server was opened (qt-patches/android/5.15.0/0002)
+    QStringList appLinks() const { return m_appLinks; }
+    static QStringList linkedDevices();
+    static bool bluetoothOff();
+#endif
 
 protected:
     // Android advertises the Bluetooth name of the phone, whatever name is asked for
     static QString nameOnAir(const QString &name);
+    // Call it with the services just added (nullptr: not used), for appLinks()
+    void followApps(const QList<QLowEnergyService *> &services);
     QString m_protocol;
     QString m_advertisedName;
     bool m_appConnectionKnown = true;
+
+private:
+#ifdef Q_OS_ANDROID
+    QStringList m_appLinks;
+#endif
 
 signals:
 

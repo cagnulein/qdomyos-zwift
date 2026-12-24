@@ -726,6 +726,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         if (!this->noHeartService || heart_only) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                    serviceZwiftPlayBike, serviceBattery, serviceHR});
 
         if (!echelon && !ifit) {
             if (!heart_only) {
@@ -1949,6 +1951,8 @@ void virtualbike::reconnect() {
 
     if (!this->noHeartService || heart_only)
         serviceHR = leController->addService(serviceDataHR);
+    followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                serviceZwiftPlayBike, serviceBattery, serviceHR});
 #endif
 
     QLowEnergyAdvertisingParameters pars;

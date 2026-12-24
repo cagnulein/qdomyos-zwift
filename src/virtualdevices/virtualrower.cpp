@@ -421,6 +421,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         if (!this->noHeartService || heart_only) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFIT, servicePM5Control, servicePM5Rowing, serviceEchelon, serviceEchelonDFU, serviceHR});
 
         if (!pm5Mode && !echelon && serviceFIT) {
             QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
@@ -770,6 +771,7 @@ void virtualrower::reconnect() {
 
     if (!this->noHeartService || heart_only)
         serviceHR = leController->addService(serviceDataHR);
+    followApps({serviceFIT, servicePM5Control, servicePM5Rowing, serviceEchelon, serviceEchelonDFU, serviceHR});
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);

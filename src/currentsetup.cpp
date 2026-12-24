@@ -48,6 +48,23 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
     return list;
 }
 
+CurrentSetup::Link CurrentSetup::appLink(const QStringList &then, const QStringList &now,
+                                         const QStringList &ownLinks) {
+    int before = 0;
+    int left = 0;
+    for (const QString &address : then) {
+        if (ownLinks.contains(address))
+            continue;
+        before++;
+        if (now.contains(address))
+            left++;
+    }
+    if (then.isEmpty() || (before && !left))
+        return NotConnected;
+    // some of them gone: maybe the app, maybe a watch that another app is connected to
+    return before && left == before ? Connected : Unknown;
+}
+
 QString CurrentSetup::trainerRole(BLUETOOTH_TYPE type) {
     switch (type) {
     case BIKE:
@@ -239,6 +256,10 @@ QVariantMap CurrentSetup::virtualRow(const Snapshot &setup) {
                    setup.dircon.used ? tr("Only over Wi-Fi") : tr("Not running"), "wait", key);
 
     role += QStringLiteral(" (") + setup.virtualProtocol + QStringLiteral(")");
+    if (setup.virtualBluetoothOff)
+        return row("virtual", "live_tv", role, setup.virtualName, tr("Bluetooth is off"), "bad", key);
+    if (setup.virtualStopped)
+        return row("virtual", "live_tv", role, setup.virtualName, tr("Not running"), "bad", key);
     if (setup.virtualLink == Unknown)
         return row("virtual", "live_tv", role, setup.virtualName, tr("Connection unknown"), "unknown", key);
     if (setup.virtualLink == Connected)

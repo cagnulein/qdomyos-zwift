@@ -2991,9 +2991,23 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
                                                                               : CurrentSetup::UnknownVirtual;
         setup.virtualProtocol = virtualDevice->protocol();
         setup.virtualName = virtualDevice->advertisedName();
+#ifdef Q_OS_WIN
+        // Qt, 6 too, cannot advertise on Windows (qlowenergycontroller_winrt.cpp, startAdvertising)
+        setup.virtualProtocol.clear();
+#endif
+#ifdef Q_OS_ANDROID
+        setup.virtualBluetoothOff = virtualdevice::bluetoothOff();
+        // the GATT server could not be opened, or bluetooth_relaxed stopped the data
+        setup.virtualStopped = !virtualDevice->connected();
+        QStringList ownLinks{device->bluetoothDevice.address().toString()};
+        for (const auto &accessory : accessories)
+            ownLinks << accessory.second->bluetoothDevice.address().toString();
+        setup.virtualLink = CurrentSetup::appLink(virtualDevice->appLinks(), virtualdevice::linkedDevices(), ownLinks);
+#else
         setup.virtualLink = !virtualDevice->appConnectionKnown() ? CurrentSetup::Unknown
                             : virtualDevice->appConnected()      ? CurrentSetup::Connected
                                                                  : CurrentSetup::NotConnected;
+#endif
         if (const DirconManager *dircon = virtualDevice->dircon()) {
             setup.dircon.used = true;
             if (const DirconProcessor *service = dircon->serviceInUse()) {

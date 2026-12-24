@@ -496,6 +496,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         if (noHeartService == false) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
         if (serviceFTMS)
             QObject::connect(serviceFTMS, &QLowEnergyService::characteristicChanged, this,
@@ -879,6 +880,7 @@ void virtualtreadmill::reconnect() {
     if (noHeartService == false) {
         serviceHR = leController->addService(serviceDataHR);
     }
+    followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);

@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QVariantList>
 
 // The "Current setup" page: what QZ uses now. homeform reads the live objects into a Snapshot (plain values),
@@ -40,6 +41,10 @@ class CurrentSetup {
     };
     enum VirtualKind { NoVirtual, VirtualBike, VirtualTreadmill, VirtualRower, UnknownVirtual };
 
+    // Android names neither the client that subscribed nor the one that left, so the Bluetooth LE links of the phone
+    // are compared: then, when a client last subscribed (empty: never), and now. ownLinks: made by QZ
+    static Link appLink(const QStringList &then, const QStringList &now, const QStringList &ownLinks);
+
     struct Sensor {
         SensorKind kind = HeartRate;
         QString name;
@@ -71,6 +76,8 @@ class CurrentSetup {
         QString virtualProtocol; // empty: its Bluetooth is not running
         QString virtualName;
         Link virtualLink = NotConnected; // of an app over Bluetooth
+        bool virtualBluetoothOff = false;
+        bool virtualStopped = false; // its Bluetooth services are not open, although it was started
 
         Server dircon;
         Server openBikeControl;
