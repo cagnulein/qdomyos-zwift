@@ -51,6 +51,9 @@ class peloton : public QObject {
   public:
     explicit peloton(bluetooth *bl, QObject *parent = nullptr);
     QList<trainrow> trainrows;
+    static int rowingLevelStep(int level, int delta);
+    static void applyRowingPace(trainrow &row, double slowSpeed, double fastSpeed);
+    bool updateRowingLevel(QList<trainrow> &rows, int level);
 
     enum _PELOTON_API { peloton_api = 0, powerzonepack_api = 1, homefitnessbuddy_api = 2, no_metrics = 3 };
 

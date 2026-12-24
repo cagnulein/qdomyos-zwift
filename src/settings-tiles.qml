@@ -1350,6 +1350,30 @@ ScrollView {
 
 
         AccordionCheckElement {
+            id: rowerPaceLevelAccordion
+            title: qsTr("Peloton Rowing Pace Level")
+            linkedBoolSetting: "tile_rower_pace_level_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Adjust the Peloton rowing pace level during a workout.")
+            accordionContent: RowLayout {
+                Label { text: qsTr("order index:"); Layout.fillWidth: true }
+                UiComboBox {
+                    id: rowerPaceLevelOrder
+                    Accessible.name: rowerPaceLevelAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_rower_pace_level_order
+                    onActivated: displayText = currentValue
+                }
+                UiButton {
+                    text: qsTr("OK")
+                    enabled: rowerPaceLevelOrder.dirty
+                    onClicked: { settings.tile_rower_pace_level_order = rowerPaceLevelOrder.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: targetZoneEnabledAccordion
             title: qsTr("Target Power Zone")
             linkedBoolSetting: "tile_target_zone_enabled"

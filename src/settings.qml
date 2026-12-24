@@ -3179,6 +3179,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool dkn_h2o_ar_tc174: false
             property double gears_max: 999.0
             property double gears_min: -999.0
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
 
         }
 
