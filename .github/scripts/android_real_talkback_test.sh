@@ -208,10 +208,10 @@ adb push a11y-test.jar /data/local/tmp/a11y-test.jar >/dev/null
 
 # The reported issue includes unlabeled controls in QZ's top toolbar. Check
 # the labels a blind user needs to identify the visible toolbar buttons before
-# entering the drawer. The stateful buttons have two legitimate names.
+# entering the drawer. The stateful button has two legitimate names. The floating
+# window and the lock of the tiles are items of the More options menu.
 require_named_node Main_menu
-require_named_node Floating_window
-require_named_node_either Lock_tiles Unlock_tiles
+require_named_node More_options
 require_named_node_either Enable_auto_resistance Disable_auto_resistance
 
 # ADB's shell swipe is not reliably recognized by TalkBack's gesture detector,

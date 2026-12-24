@@ -19212,7 +19212,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             IndicatorOnlySwitch {
                                 id: speedSensorAsBikeDelegate
                                 text: qsTr("Speed Sensor as a Bike")
-                                Accessible.onPressAction: { toggle(); clicked(); }
                                 spacing: 0
                                 bottomPadding: 0
                                 topPadding: 0

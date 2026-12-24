@@ -643,11 +643,14 @@ HomeForm {
 
                 Button {
                     text: qsTr("Continue")
+                    // VoiceOver: a button of Qt 5 has no press of its own (UiButton.qml), and nothing else closes this
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.answerUnfinishedWorkout(true)
                 }
 
                 Button {
                     text: qsTr("Save to history")
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.answerUnfinishedWorkout(false)
                 }
             }
