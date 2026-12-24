@@ -16,7 +16,7 @@ class CurrentSetup {
   public:
     // Unknown: the source gives no connection state, so the page says neither connected nor not connected
     enum Link { Connected, NotConnected, Unknown, Simulated };
-    enum Search { Searching, SearchStopped, BluetoothOff };
+    enum Search { Searching, SearchStopped, BluetoothOff, NoPermission };
     enum SensorKind {
         HeartRate,
         Cadence,

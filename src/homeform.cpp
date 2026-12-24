@@ -2894,7 +2894,9 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         setup.trainerLink = linkOf(device);
     } else {
         setup.trainerName = bluetoothManager->gymModeDevice();
-        if (bluetoothManager->bluetoothOff())
+        if (bluetoothManager->startedWithoutPermission())
+            setup.search = CurrentSetup::NoPermission;
+        else if (bluetoothManager->bluetoothOff())
             setup.search = CurrentSetup::BluetoothOff;
         else if (bluetoothManager->isSearching() || bluetoothManager->nextSearchMs())
             setup.search = CurrentSetup::Searching;

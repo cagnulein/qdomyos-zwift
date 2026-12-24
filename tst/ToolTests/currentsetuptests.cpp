@@ -91,6 +91,8 @@ const std::vector<Case> cases{
      {"No trainer |  | Search stopped | bad | filter_device"}},
     {"Bluetooth off", [](Snapshot &s) { s.search = CurrentSetup::BluetoothOff; }, "trainer",
      {"No trainer |  | Bluetooth is off | bad | filter_device"}},
+    {"Nearby devices denied", [](Snapshot &s) { s.search = CurrentSetup::NoPermission; }, "trainer",
+     {"No trainer |  | Allow \"Nearby devices\" and restart QZ | bad | filter_device"}},
     {"connected", [](Snapshot &s) { trainer(s, BIKE, "BIKE-1", CurrentSetup::Connected); }, "trainer",
      {"Bike | BIKE-1 | Connected | ok | filter_device"}},
     {"connection lost: the object stays", [](Snapshot &s) { trainer(s, TREADMILL, "RUN-1", CurrentSetup::NotConnected); },

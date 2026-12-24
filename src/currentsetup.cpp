@@ -1,4 +1,5 @@
 #include "currentsetup.h"
+#include <QCoreApplication>
 
 QVariantList CurrentSetup::rows(const Snapshot &setup) {
     QVariantList list;
@@ -13,9 +14,14 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
         list << linkRow("trainer", icon, trainerRole(setup.trainerType), setup.trainerName, setup.trainerLink, 0,
                         "filter_device");
     } else {
-        const QString state = setup.search == BluetoothOff ? tr("Bluetooth is off")
-                              : setup.search == Searching  ? tr("Searching for the device...")
-                                                           : tr("Search stopped");
+        const QString state =
+            setup.search == BluetoothOff ? tr("Bluetooth is off")
+            : setup.search == Searching  ? tr("Searching for the device...")
+            // the words of the home page, there in two lines
+            : setup.search == NoPermission
+                ? QCoreApplication::translate("homeform", "Allow \"Nearby devices\"\nand restart QZ")
+                      .replace(QLatin1Char('\n'), QLatin1Char(' '))
+                : tr("Search stopped");
         list << row("trainer", "bluetooth_searching", tr("No trainer"), setup.trainerName, state,
                     setup.search == Searching ? "wait" : "bad", "filter_device");
     }
