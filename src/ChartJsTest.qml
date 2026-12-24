@@ -27,6 +27,24 @@ ColumnLayout {
     // A chart spread over the page (chartfullscreen.js): the page tells it to QZ in a message. The
     // app header folds away then (main.qml, headerToolbar.folded) and the page takes its room too
     property bool chartFullscreen: false
+    // The summary after Stop on a PC (Home.qml). The page sends the workout email once its charts are
+    // saved, 10 s after it opened at the latest (sendMailFallback). The page a PC had before sent it
+    // within a second, so a PC does not wait when the page is left (closed, or another page opened over
+    // it) or a new workout is about to clear the data: the email goes with the pictures there are
+    property bool mailOnLeave: false
+    function finishMail() {
+        if (!sendMailFallback.running)
+            return
+        sendMailFallback.stop()
+        if (mailOnLeave)
+            rootItem.sendMail()
+    }
+    StackView.onDeactivating: if (mailOnLeave) finishMail()
+    Connections {
+        target: rootItem
+        // Without the flag too: the timer would send the email of the new workout, at its beginning
+        function onNewWorkoutStarting() { column1.finishMail() }
+    }
 
     // Not from the page title: the iOS web view of Qt 5.15 sends titleChanged only when a load ends
     // (fixed in Qt 6.5.2, QTBUG-114495). The message does not say which page sent it: only the page

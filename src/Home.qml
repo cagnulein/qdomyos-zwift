@@ -788,11 +788,21 @@ HomeForm {
         }
     }
 
+    // A new workout has started since Stop, while the RPE question was still open: the data of the
+    // stopped one is gone, and its summary would show, and email, the new one
+    property bool startedSinceStop: false
+    Connections {
+        target: typeof rootItem !== "undefined" ? rootItem : null
+        function onNewWorkoutStarting() { startedSinceStop = true }
+    }
+
     // Every Stop with a summary comes here: the button, its confirmation, the console of the treadmill
     // (homeform::StopFromDevice()), the web page and the shortcuts (checkStartStopFromWeb).
     // The confirmation still open is answered by that Stop: left open, it was in the screenshot, and its
     // late answer finished the same workout again (with the RPE popup on: a second FIT file, the uploads repeated)
     function inner_stop() {
+        // this Stop ends the workout started since the last one
+        startedSinceStop = false;
         // not in the screenshot of the workout
         chartPanelTile = null
         if (rpeFeelPopup.visible)
@@ -821,9 +831,11 @@ HomeForm {
     }
 
     function finish_stop() {
+        if (startedSinceStop)
+            return;
         rootItem.save_screenshot();
         if(CHARTJS)
-            stackView.push("ChartJsTest.qml")
+            stackView.push("ChartJsTest.qml", { mailOnLeave: OS_VERSION === "Other" })
         else
             stackView.push("ChartsEndWorkout.qml")
     }
