@@ -550,6 +550,19 @@ static void qzScrollIntoView(QQuickItem *item) {
     }
 }
 
+// The popup (its item in the overlay of the window) that the item is in
+static QQuickItem *qzPopupOf(QQuickItem *item) {
+    for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
+        if (up->parentItem()->inherits("QQuickOverlay"))
+            return up;
+    return nullptr;
+}
+
+// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
+static BOOL qzUnderPopup(QQuickItem *item) {
+    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
+}
+
 // The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it (takeFrame)
 static QAccessible::Id qzFocusedId = 0;
 
@@ -562,7 +575,9 @@ static QAccessible::Id qzFocusedId = 0;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
     // VoiceOver to the Back button at the top instead of into the list (the combo box log in UiComboBox.qml)
     qDebug() << "QZ VoiceOver focus:" << item << (iface && iface->isValid() ? iface->text(QAccessible::Name) : QString());
-    if (item && item->isVisible())
+    // not the page under an open popup: VoiceOver can touch an element there for a moment when the popup ends the editing
+    // of a native field, and the scroll took that field out of sight, so VoiceOver could not come back to it
+    if (item && item->isVisible() && !qzUnderPopup(item))
         qzScrollIntoView(item);
 }
 
@@ -678,19 +693,6 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
         rect &= flickable->mapRectToScene(QRectF(0, top, flickable->width(), flickable->height() - top));
     }
     return rect;
-}
-
-// The popup (its item in the overlay of the window) that the item is in
-static QQuickItem *qzPopupOf(QQuickItem *item) {
-    for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
-        if (up->parentItem()->inherits("QQuickOverlay"))
-            return up;
-    return nullptr;
-}
-
-// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
-static BOOL qzUnderPopup(QQuickItem *item) {
-    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
 }
 
 @implementation QZNativeTextEditor {
