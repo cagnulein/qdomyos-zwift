@@ -65,6 +65,7 @@
 - A proprietary console may show live values through its own application while QZ cannot read the shared USB-HID or serial interface. FitPro and gRPC builds have **opposite iFIT-state requirements**, so confirming the build and whether iFIT reclaims control is essential.
 - Physical controls, QZ commands, and telemetry are separate paths; testing them independently avoids mistaking a port-ownership conflict for an external training-app problem.
 - A startup log and the manufacturer's app state distinguish serial access contention from missing decoding or control support.
+- A NordicTrack S22i Gen 5 (console part 392570, Android 7.1.2) owner confirmed installing and launching the direct FitPro bike build, but all live readings stayed at zero despite working physical resistance/incline buttons and the main iFIT workout services being stopped. This is not the previously confirmed older Android 5.1.1 configuration. Check the console-specific TDF Companion IP setting (`localhost` for the intended local-console path), the selected APK and complete USB permission/initialization log before stopping additional services. The proposed setting comparison did not yet establish telemetry or control; a trial interruption is a separate issue.
 
 ## No QZ debug file appears on an embedded Android console
 

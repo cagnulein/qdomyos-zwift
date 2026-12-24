@@ -23,6 +23,7 @@
 - The receiving app seeing the physical sensor under Speed Sensor is not evidence that it can discover QZ's virtual trainer under Power Source.
 - The selected virtual modes determine which protocol the receiving application can discover.
 - A receiving-device scan separates Bluetooth advertising issues from the training application's device filters.
+- A BH Artic Dual owner confirmed the PC app Incyclist discovered and connected to QZ's virtual Bluetooth bike under the Android phone's name even though Windows' own Bluetooth device list did not show it. Verify the receiving application's sensor/trainer scan before diagnosing advertising failure solely from the operating-system pairing UI. Delayed discovery remained possible; sustained physical or virtual connection reliability was not established.
 
 ## Physical bike disconnects only while QZ advertises a virtual Bluetooth device
 

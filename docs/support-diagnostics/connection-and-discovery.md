@@ -27,6 +27,7 @@
 - Platform and OS information helps separate device/protocol problems from platform-specific Bluetooth behavior.
 - A debug log is most useful after the basic topology and advertised device identity are known, so it should not be the first request in a simple discovery case.
 - A BH Artic Dual owner confirmed working speed, cadence and watts after enabling the two BH SPADA settings, but reported some very slow connections and some connected sessions without metrics. Support's analysis reported quick discovery followed by approximately two and a half minutes of service discovery in one successful session. The virtual-advertising comparison remained pending; finding the device quickly did not establish that the service was ready.
+- An Adidas C-1 Android report described a repeated first-run wizard and a device selection that did not persist despite confirmation. A newer Play Store beta restored connection and live cadence, power and resistance, followed by a working MyWhoosh connection. Check the installed build and persisted selection after restart before repeatedly clearing app data. This does not isolate which beta change resolved the symptom or establish that all displayed speed and incline values match the receiving app.
 
 
 ## The machine is not visible in QZ on iPhone or iPad
@@ -79,6 +80,7 @@
 - In an Echelon iOS support case, the user explicitly confirmed that clearing the forced FTMS Bike selection and restarting restored both resistance and metrics. The symptom alone did not establish a hardware or Bluetooth failure.
 - In a reviewed Echelon Sport Android case, the manufacturer app showed metrics but QZ still received none after clearing a forced FTMS selection and disabling conflicting sensor options. Updating to a newer QZ store beta restored live data. Preserve the exact build and QZ-only result when the physical machine works in its own app; the report did not isolate which beta change restored telemetry.
 - In a Kettler Racer S Android report, the support log review found that communication began but a console identification response never arrived and QZ closed the connection after waiting. Record the last completed initialization step and any timeout, distinguishing a connected console with no telemetry from failed discovery. A candidate retry/continue-initialization change was supplied; live cadence, power and speed after it remain unverified. Identify the actual BLE or legacy Bluetooth Classic handler before generalizing this handshake to another Racer S revision.
+- An iOS Echelon Stride 4S report described a brief connection followed by intermittent metrics in a 2.22 beta, while 2.21.6 worked on the same treadmill. The user supplied comparison logs and a candidate correction was prepared. Record the last working and first failing exact builds, host/OS, active profile, advertised name and whether the same host/settings were used; distinguish an initialization regression from a global radio or firmware fault. The correction's hardware result was pending.
 
 ## BLE device advertises FTMS but QZ connects without usable metrics
 

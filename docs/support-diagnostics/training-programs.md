@@ -166,6 +166,7 @@
 - Compare the log's parsed row targets and program-running state with resistance commands **actually sent** to the bike before investigating a rejected command.
 
 - For an imported ZWO as well as XML on Android, record whether **Other folders** returns directly to the dashboard or opens the workout preview, whether **Start Workout** was pressed, and whether Pause/Resume is needed before countdown and target changes begin. Compare the same file via the usual preview path rather than editing valid intervals.
+- If the tables show zero target/time-to-next values or the program appears to exceed its intended duration, check the parsed row count and total duration, then the actual running/paused state and advancing elapsed time. Check the original XML declaration and file contents only if parsing failed or the wrong file was opened (an XML declaration must be at the start of the document). A recorded session XML or an older log is not evidence of the current program's playback.
 
 ### Why it matters
 
@@ -173,6 +174,7 @@
 - In a confirmed bike case, the XML contained alternating resistance targets but no commands were issued until the session was restarted; a subsequent log showed both targets sent and acknowledged by the bike.
 - This intake distinguishes a program start-state problem from malformed XML, disabled auto-resistance, and a physical bike-control failure. See the [XML playback FAQ](../faq/training-programs.md) for the known workaround.
 - A reviewed Android ZWO import reached the dashboard without the expected program-start flow; a test build was prepared to restore the preview/start path. Validation was still pending, so do not generalize the behavior to all file imports.
+- A Peloton-console XML report was investigated using a simple known-valid test program; support reported that all five timed rows loaded, but the session remained paused and the interval timer did not progress. Support also identified a leading blank line before the original XML declaration, but the later log concerned the different test file. Verify Start/Resume and advancing target/countdown first; a corrected original file alone does not establish that playback, the heart-rate sensor or charts are fixed.
 
 ## ERG intervals work, but resistance or virtual gears stop responding in Free Ride blocks
 
@@ -190,11 +192,13 @@
 - Run a short, low-intensity workout containing both transitions. Note the approximate timestamps when ERG ends, Free Ride begins, a gear button is pressed, and ERG resumes.
 - Provide one QZ debug log that spans the entire ERG → Free Ride → ERG sequence, rather than a log captured only during a working ERG interval.
 - Compare whether QZ switches its requested control mode at the transition and whether the trainer responds to the first Free Ride gear/resistance command. Test a newer build only if support provides one, keeping the same workout and settings.
+- For a free ride where the rider toggles Watt Lock rather than a structured workout, record who initiated each mode transition, the incoming power/simulation and gear requests, Trainer Difficulty, gear gain/offset and both apps' power/cadence sources. Separate requested road grade, gear-adjusted grade actually sent to the trainer, reported/calculated resistance and physical effort. Reuse an existing log if load became excessive; do not reproduce abrupt resistance changes to obtain more data.
 
 ### Why it matters
 
 - ERG target-power control and Free Ride simulation/gear control can use different command paths; a working ERG interval does not prove that the trainer exits ERG mode correctly.
 - In a confirmed short retest after a mode-transition correction, Free Ride gear changes affected resistance and ERG resumed in the following block. The **transition timing**, not merely the final gear number, was the decisive diagnostic evidence.
+- In a ThinkRider XXPRO report, the owner confirmed manually toggling Watt Lock in a free ride, and the support analysis found externally requested downshifts and a negative simulated gradient after returning to simulation on a nearly flat road. A gear-induced grade correction can differ from course grade; it is not proof of autonomous shifts or a trainer firmware defect. The owner also reported instability at the same gear and non-finite calculated resistance values. Inspect whether those values are derived telemetry or inputs to actual outgoing commands before assigning causality; the mode-transition/root-cause investigation remained open.
 
 ## A structured treadmill workout changes speed and incline, but a target is skipped or delayed
 
@@ -322,8 +326,10 @@
 - First compare a known valid local GPX with the affected route. If the map/route cannot be loaded or grade remains zero, investigate file selection, route parsing and distance-based progression before adjusting resistance.
 - If the position and grade do change, compare the initial simulation request with subsequent grade updates and the bike's responses. Separately compare the timed interval mode and physical resistance with QZ alone. Use a short comfortable route test without changing calibration or pairing.
 - For an older build, preserve the current route and settings externally before testing a newer supported build; verify that the same route really loads after the update. If debug logging itself appears to disrupt the connection, use an existing capture if available and report that observation.
+- If an AUTO-mode bike remains at its minimum target on descents but reaches excessive targets on climbs, record Auto Resistance and Gears separately, including the displayed grade, speed, target watts, actual watts and console mode across a few existing observations. A speed-dependent grade-to-power calculation may change as speed responds to load; compare final-target scaling separately from a gear offset applied to the grade. Do not sweep through many gears or sustain excessive effort to test the limits.
 
 ### Why it matters
 
 - A Kettler Tour 600 report distinguished a working interval/AUTO path from GPX playback in MANU at a low brake level. In the older-build log analysis, the FTMS bike accepted the initial simulation request, but no subsequent grade updates were reported. After updating, the owner reported that route, elevation gain and grade display were restored on a retest, yet resistance did not follow. A controlled comparison confirmed that timed intervals selected AUTO and changed the power target while a GPX with changing displayed grade stayed in MANU at fixed brake level. This isolates control mode from route advancement.
 - After a candidate grade-to-power-target build was supplied, the owner reported restoring the dedicated Kettler Bike selection, AUTO mode and changing grade, but also brief excessive power/effort spikes. The exact installed revision was not independently established. Confirm the installed build and handler, compare displayed grade, calculated power target, console mode and physical response using existing evidence before further testing. Stop if resistance is excessive; do not regard AUTO mode or a changing target as proof of correct scaling. A stable and appropriately scaled GPX control result is not yet confirmed.
+- Follow-up Tour 600 reports confirmed AUTO and changing power on GPX, but very light downhill effort, high/maximum targets on climbs, and initially ineffective downshifts at the minimum target. After finding and enabling Auto Resistance, the rider reported suitable gears in a brief test. The next candidate in [PR #6440](https://github.com/cagnulein/qdomyos-zwift/pull/6440) applies gears to the final power target instead of modifying route grade in the affected SIM-to-ERG paths; that revision still needs physical validation. The owner also explained that an earlier Bluetooth loss followed deliberately closing QZ, so this event is not evidence of a spontaneous radio failure. Separate the remaining reports of repeated Stop before route selection, trial expiry and incorrect FIT position from target scaling.
