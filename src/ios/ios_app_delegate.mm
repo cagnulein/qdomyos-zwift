@@ -13,6 +13,11 @@
 #include "qzsettings.h"
 #include <QSettings>
 #include <QAccessible>
+#include <QColor>
+#include <QCoreApplication>
+#include <QFont>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
 #include <QPointer>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -592,8 +597,515 @@ static void qzScrollIntoView(QQuickItem *item) {
 
 @end
 
+// Text editing with VoiceOver. Qt draws a TextInput itself, and the keyboard types into an object that is no view
+// (QIOSTextInputResponder, qiostextresponder.mm of v5.15.2), so VoiceOver gave no echo of the typed characters, and
+// the rotor went through the name of the field instead of its text. While VoiceOver runs, its double tap on a text
+// field puts a UITextField of UIKit over the QML one for the time of the editing. The QML field stays the owner of
+// the value: each change is given to it as input of an input method, so its validator, maximumLength and
+// onTextEdited work as with the keyboard of Qt, and what it kept is read back. Without VoiceOver nothing here runs.
+@interface QZNativeTextEditor : NSObject <UITextFieldDelegate>
++ (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
++ (void)endBeforeOtherElement;
+@end
+
+// The two-finger scrub ends the editing, as it closes the modal Popup below
+@interface QZNativeTextField : UITextField
+@end
+
+@implementation QZNativeTextField
+- (BOOL)accessibilityPerformEscape {
+    return [self resignFirstResponder];
+}
+@end
+
+// QQuickTextInput::EchoMode
+static const int qzPassword = 2;
+static const int qzPasswordEchoOnEdit = 3;
+
+// The part of rect, in the scene, that the lists and pages the item is in show: not past their edges and not under a
+// header drawn over their top (qzCoveredTop)
+static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
+    for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
+        if (!flickable->inherits("QQuickFlickable"))
+            continue;
+        QQuickItem *content = flickable->property("contentItem").value<QQuickItem *>();
+        if (!content || !content->isAncestorOf(item))
+            continue;
+        const qreal top = qzCoveredTop(flickable, content);
+        rect &= flickable->mapRectToScene(QRectF(0, top, flickable->width(), flickable->height() - top));
+    }
+    return rect;
+}
+
+// The popup (its item in the overlay of the window) that the item is in
+static QQuickItem *qzPopupOf(QQuickItem *item) {
+    for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
+        if (up->parentItem()->inherits("QQuickOverlay"))
+            return up;
+    return nullptr;
+}
+
+// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
+static BOOL qzUnderPopup(QQuickItem *item) {
+    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
+}
+
+@implementation QZNativeTextEditor {
+    QZNativeTextField *_field;
+    UIView *_clip; // holds the field and cuts off what the page has scrolled out of sight
+    CADisplayLink *_link;
+    QPointer<QQuickItem> _item;
+    QPointer<QQuickItem> _interrupted; // the item whose editing a popup has ended, until VoiceOver is back on it
+    BOOL _popupOpen;                   // the popup is still open
+    CFTimeInterval _popupSince;        // when it was opened or closed, 0 when VoiceOver has been sent there
+    QPointer<QQuickWindow> _window; // outlives a field whose page is closed
+    QAccessible::Id _axid;
+    BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
+    BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
+    BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
+    QPointer<QQuickItem> _page; // has room added under its content for this field
+    qreal _pageMargin;          // its bottomMargin without that room
+}
+
+// One editor and one field for the life of the app: the file is built without ARC
++ (QZNativeTextEditor *)shared {
+    static QZNativeTextEditor *editor = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        editor = [[QZNativeTextEditor alloc] init];
+    });
+    return editor;
+}
+
+- (instancetype)init {
+    if ((self = [super init])) {
+        _field = [[QZNativeTextField alloc] initWithFrame:CGRectZero];
+        _field.delegate = self;
+        _field.borderStyle = UITextBorderStyleNone;
+        [_field addTarget:self action:@selector(textChanged) forControlEvents:UIControlEventEditingChanged];
+        _clip = [[UIView alloc] initWithFrame:CGRectZero];
+        _clip.clipsToBounds = YES;
+        [_clip addSubview:_field];
+        [self keepFirstResponder];
+    }
+    return self;
+}
+
+// VoiceOver sometimes gives the touch of its swipe to the app first and cancels it 0.3 s later. Qt activates its window
+// at the first touch (-[QUIView touchesBegan:withEvent:], quiview.mm:495-501 of v5.15.2), which took the keyboard from
+// the native field: the editing ended at a swipe between the characters. It does not do that for a view that cannot
+// become the first responder (QIOSWindow::shouldAutoActivateWindow)
+- (void)keepFirstResponder {
+    const SEL selector = @selector(canBecomeFirstResponder);
+    Method method = class_getInstanceMethod(NSClassFromString(@"QUIView"), selector);
+    if (!method)
+        return;
+    BOOL (*own)(id, SEL) = reinterpret_cast<BOOL (*)(id, SEL)>(method_getImplementation(method));
+    method_setImplementation(method, imp_implementationWithBlock(^BOOL(UIView *view) {
+        return !(UIAccessibilityIsVoiceOverRunning() && [self->_field isFirstResponder]) && own(view, selector);
+    }));
+}
+
++ (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
+    if (!UIAccessibilityIsVoiceOverRunning() || !item || !item->window() || !item->inherits("QQuickTextInput") ||
+        !item->isEnabled() || item->property("readOnly").toBool() || qzUnderPopup(item))
+        return NO;
+    return [[self shared] openForItem:item element:element];
+}
+
++ (void)endBeforeOtherElement {
+    QZNativeTextEditor *editor = [self shared];
+    if (![editor->_field isFirstResponder])
+        return;
+    editor->_quiet = YES;
+    [editor->_field resignFirstResponder];
+    editor->_quiet = NO;
+    // the window of Qt lost its focus to the native field (-[QUIView resignFirstResponder], quiview.mm:314-328 of
+    // v5.15.2): it has it again before the other element is activated
+    if (![editor->_field isFirstResponder])
+        [[editor qtView] becomeFirstResponder];
+}
+
+- (UIView *)qtView {
+    return _window ? (__bridge UIView *)reinterpret_cast<void *>(_window->winId()) : nil;
+}
+
+- (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
+    if (_item == item) {
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+        return YES;
+    }
+    QPointer<QQuickItem> target(item);
+    const QAccessible::Id axid = element.axid;
+    NSString *label = [element accessibilityLabel];
+    NSString *hint = [element accessibilityHint];
+    [QZNativeTextEditor endBeforeOtherElement];
+    if (!target) // the handler of the field edited before has closed the page
+        return NO;
+    [self stopLink]; // of a popup that has ended an editing before
+    _interrupted = nullptr;
+    _item = item;
+    _window = item->window();
+    _axid = axid;
+    _returned = NO;
+    UIView *qtView = [self qtView];
+    if (!qtView.superview) {
+        _item = nullptr;
+        return NO;
+    }
+    [self scrollAboveKeyboard];
+
+    // A text field with the focus of Qt would take the keyboard back at the first change of its text
+    // (QIOSInputContext::update, qiosinputcontext.mm:661-697 of v5.15.2)
+    if (QQuickItem *focused = _window->activeFocusItem())
+        if (focused->inherits("QQuickTextInput"))
+            focused->setFocus(false);
+    if (!_item) { // the handlers of the page ran above
+        [self leavePage];
+        return NO;
+    }
+    [self takeLook];
+    [self takeKeyboard];
+    // PasswordEchoOnEdit shows the typed text from the first change on, and the element of Qt, still there for
+    // VoiceOver, has it as its value
+    _echoOnEdit = item->property("echoMode").toInt() == qzPasswordEchoOnEdit;
+    if (_echoOnEdit)
+        item->setProperty("echoMode", qzPassword);
+    // Qt has no name for a password field, its name is the hint (passwordName in UiTextField.qml)
+    _field.accessibilityLabel = label.length ? label : hint;
+    _field.accessibilityHint = label.length ? hint : nil;
+    _field.text = item->property("text").toString().toNSString();
+    // the number of the inclination steps has no role, and its label still ends with the value (QZValueOnce)
+    NSString *tail = [@": " stringByAppendingString:_field.text];
+    if (_field.text.length && [_field.accessibilityLabel hasSuffix:tail])
+        _field.accessibilityLabel =
+            [_field.accessibilityLabel substringToIndex:_field.accessibilityLabel.length - tail.length];
+    [self takeFrame];
+    // Next to the view of Qt, not in it: the list of elements of that view holds the elements of Qt and the web views
+    // (qtbase-qz-a11y-native-subviews.patch), a field inside it would not be there for VoiceOver
+    [qtView.superview insertSubview:_clip aboveSubview:qtView];
+    // The keyboard comes only for the key window. Qt makes its window that one when it activates it
+    // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
+    // yet (qios-uiscene.patch), and then at the first touch, which VoiceOver may never give
+    [qtView.window makeKeyWindow];
+    if (![_field becomeFirstResponder]) {
+        qDebug() << "QZ VoiceOver native field: no keyboard for" << item;
+        if (_echoOnEdit)
+            item->setProperty("echoMode", qzPasswordEchoOnEdit);
+        [_clip removeFromSuperview];
+        _item = nullptr;
+        [self leavePage];
+        return NO;
+    }
+    // the page can still move under the field: a turn of the phone, a scroll
+    _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(takeFrame)];
+    [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+    UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+    qDebug() << "QZ VoiceOver native field: open for" << item << "secure" << (_field.secureTextEntry ? 1 : 0);
+    return YES;
+}
+
+// Into the upper half of the page, above the keyboard, as scrollOnScreen() of UiTextField.qml does it, but for every
+// text field and with room under the content for the last ones. Nothing moves when the field is there already
+- (void)scrollAboveKeyboard {
+    [self leavePage]; // of the field edited before
+    QQuickItem *page = nullptr;
+    for (QQuickItem *up = _item->parentItem(); up; up = up->parentItem()) {
+        if (!up->inherits("QQuickFlickable") || !up->property("interactive").toBool() ||
+            up->property("flickableDirection").toInt() == 1) // HorizontalFlick
+            continue;
+        QQuickItem *content = up->property("contentItem").value<QQuickItem *>();
+        if (!content || !content->isAncestorOf(_item))
+            continue;
+        page = up;
+        if (up->property("contentHeight").toReal() > up->height() + 1)
+            break; // a list that shows all of its rows does not scroll, the page around it does
+    }
+    if (!page)
+        return;
+    const qreal top = _item->mapToItem(page, QPointF(0, 0)).y();
+    const qreal height = page->height();
+    if (top >= 0 && top + _item->height() <= height / 2)
+        return;
+    const qreal origin = page->property("originY").toReal();
+    const qreal to = qMax(origin, page->property("contentY").toReal() + top - height / 4);
+    const qreal margin = page->property("bottomMargin").toReal();
+    const qreal needed = to + height - origin - page->property("contentHeight").toReal();
+    QMetaObject::invokeMethod(page, "cancelFlick");
+    if (needed > margin) {
+        _page = page;
+        _pageMargin = margin;
+        page->setProperty("bottomMargin", needed);
+    }
+    page->setProperty("contentY", to);
+}
+
+// Without that room the page goes back to the end of its content by itself (QQuickFlickable::setBottomMargin)
+- (void)leavePage {
+    if (_page)
+        _page->setProperty("bottomMargin", _pageMargin);
+    _page = nullptr;
+}
+
+static UIColor *qzColor(const QColor &color) {
+    return [UIColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
+}
+
+// The ring of a field with the focus in the modern look (UiTextField.qml). A value that is not valid has a red one in both
+// looks: the native field covers the red line of the classic one
+- (void)takeRing {
+    const BOOL invalid = _item->property("invalid").toBool();
+    _field.layer.borderWidth = invalid || _item->property("modern").toBool() ? 2 : 0;
+    if (QObject *ui = _window->property("ui").value<QObject *>())
+        _field.layer.borderColor = qzColor(ui->property(invalid ? "danger" : "accent").value<QColor>()).CGColor;
+}
+
+- (void)takeLook {
+    const QFont font = _item->property("font").value<QFont>();
+    _field.font = [UIFont systemFontOfSize:font.pixelSize() > 0 ? font.pixelSize() : 16];
+    const QColor text = _item->property("color").value<QColor>();
+    _field.textColor = qzColor(text);
+    _field.tintColor = _field.textColor;
+    // the field of QML is behind this one and must not show through
+    QObject *ui = _item->property("modern").toBool() ? _window->property("ui").value<QObject *>() : nullptr;
+    _field.backgroundColor = ui                      ? qzColor(ui->property("surfaceHighest").value<QColor>())
+                             : text.lightnessF() > 0.5 ? [UIColor colorWithWhite:0.17 alpha:1]
+                                                       : [UIColor whiteColor];
+    _field.layer.cornerRadius = ui ? 12 : 0;
+    _field.layer.masksToBounds = YES;
+    [self takeRing];
+    const int alignment = _item->property("effectiveHorizontalAlignment").toInt();
+    _field.textAlignment = alignment == Qt::AlignRight     ? NSTextAlignmentRight
+                           : alignment == Qt::AlignHCenter ? NSTextAlignmentCenter
+                                                           : NSTextAlignmentNatural;
+    UIView *left = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _item->property("leftPadding").toReal(), 1)];
+    _field.leftView = left;
+    _field.leftViewMode = UITextFieldViewModeAlways;
+    UIView *right = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _item->property("rightPadding").toReal(), 1)];
+    _field.rightView = right;
+    _field.rightViewMode = UITextFieldViewModeAlways;
+#if !__has_feature(objc_arc)
+    [left release];
+    [right release];
+#endif
+}
+
+// The keyboard for the input method hints of the field, as Qt takes it from them, but always one with a Return key
+- (void)takeKeyboard {
+    QInputMethodQueryEvent query(Qt::ImHints);
+    QCoreApplication::sendEvent(_item, &query);
+    const Qt::InputMethodHints hints(query.value(Qt::ImHints).toInt());
+    // TextInput.Normal is 0; every other echo mode is a password. Set before the text, which is never logged
+    const bool password = _item->property("echoMode").toInt() != 0;
+    _field.secureTextEntry = password;
+    // An address, a name of a device or of a serial port must stay as typed: with the autocorrection iOS changed the end
+    // of an email address at the Return key
+    _field.autocorrectionType = UITextAutocorrectionTypeNo;
+    _field.spellCheckingType = UITextSpellCheckingTypeNo;
+    _field.smartDashesType = UITextSmartDashesTypeNo;
+    _field.smartQuotesType = UITextSmartQuotesTypeNo;
+    _field.autocapitalizationType = password || (hints & Qt::ImhNoAutoUppercase) ? UITextAutocapitalizationTypeNone
+                                                                                 : UITextAutocapitalizationTypeSentences;
+    if (hints & Qt::ImhEmailCharactersOnly)
+        _field.keyboardType = UIKeyboardTypeEmailAddress;
+    else if (hints & Qt::ImhUrlCharactersOnly)
+        _field.keyboardType = UIKeyboardTypeURL;
+    else if (hints & (Qt::ImhDigitsOnly | Qt::ImhFormattedNumbersOnly | Qt::ImhPreferNumbers))
+        _field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
+    else
+        _field.keyboardType = UIKeyboardTypeDefault;
+    _field.returnKeyType = UIReturnKeyDone;
+}
+
+- (void)stopLink {
+    [_link invalidate];
+    _link = nil;
+}
+
+- (void)takeFrame {
+    UIView *qtView = [self qtView];
+    // a popup that opens by itself (a question of QZ) is drawn by Qt, under the native field: the editing ends
+    if (!qtView || !_item || !_item->isVisible() || !_item->isEnabled() || qzUnderPopup(_item)) {
+        if ([_field isFirstResponder])
+            [_field resignFirstResponder];
+        else if (_link) // it lost the keyboard without the end of the editing
+            [self textFieldDidEndEditing:_field];
+        return;
+    }
+    // without the insets of the control: the reason of a wrong value stays in sight under the field
+    const QRectF r = _item->mapRectToScene(
+        QRectF(0, 0, _item->width(), _item->height())
+            .adjusted(_item->property("leftInset").toReal(), _item->property("topInset").toReal(),
+                      -_item->property("rightInset").toReal(), -_item->property("bottomInset").toReal()));
+    const QRectF shown = qzShownRect(_item, r);
+    const CGRect clip = shown.isEmpty() ? CGRectZero : [qtView convertRect:shown.toCGRect() toView:qtView.superview];
+    if (!CGRectEqualToRect(clip, _clip.frame))
+        _clip.frame = clip;
+    // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
+    const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
+    if (!CGRectEqualToRect(frame, _field.frame))
+        _field.frame = frame;
+}
+
+// The change goes to the field of QML as a commit that replaces the whole text (QQuickTextInput::inputMethodEvent):
+// a value its validator refuses is undone there, and onTextEdited may shorten it
+- (void)textChanged {
+    if (!_item || _field.markedTextRange) // a word still composed (Chinese, Japanese) is not the text yet
+        return;
+    const QString typed = QString::fromNSString(_field.text ?: @"");
+    // Qt sends textEdited for a replacement by the same text too, and SettingsNumberField would then cut the
+    // decimals of a value nobody has edited
+    if (typed == _item->property("text").toString())
+        return;
+    UITextRange *selected = _field.selectedTextRange;
+    const int caret = selected ? int([_field offsetFromPosition:_field.beginningOfDocument toPosition:selected.end])
+                               : typed.length();
+    QMetaObject::invokeMethod(_item, "deselect");
+    QInputMethodEvent event(QString(), {QInputMethodEvent::Attribute(QInputMethodEvent::Selection, caret, 0)});
+    event.setCommitString(typed, -_item->property("cursorPosition").toInt(), _item->property("text").toString().length());
+    QCoreApplication::sendEvent(_item, &event);
+    if (!_item)
+        return;
+    [self takeRing];
+    const QString kept = _item->property("text").toString();
+    if (kept == typed)
+        return;
+    qDebug() << "QZ VoiceOver native field: typed" << typed.length() << "characters, kept" << kept.length();
+    _field.text = kept.toNSString();
+    UITextPosition *position = [_field positionFromPosition:_field.beginningOfDocument
+                                                     offset:_item->property("cursorPosition").toInt()];
+    if (position)
+        _field.selectedTextRange = [_field textRangeFromPosition:position toPosition:position];
+}
+
+- (BOOL)textFieldShouldReturn:(UITextField *)textField {
+    [self textChanged];
+    // as in QQuickTextInput: Return does nothing while the value is not acceptable
+    if (_item && !_item->property("acceptableInput").toBool())
+        return NO;
+    _returned = YES;
+    [textField resignFirstResponder];
+    return NO;
+}
+
+// VoiceOver into the popup that has ended the editing, and back to the field when it is closed. Qt does both itself
+// (qtbase-qz-a11y-dialog-focus.patch), but the native field goes away right after the first, and Qt does not know that
+// VoiceOver was on it. In the simulator VoiceOver then stayed on the page under the popup and came back to another
+// element. Not at once: UIKit and Qt post their own changes while the keyboard goes away and the popup closes.
+- (void)followPopup:(QQuickItem *)item {
+    _interrupted = item;
+    _popupOpen = YES;
+    _popupSince = CACurrentMediaTime();
+    [self stopLink];
+    _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(takePopup)];
+    [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+}
+
+- (void)takePopup {
+    UIView *view = [self qtView];
+    if (!view || !_interrupted) {
+        [self stopLink];
+        return;
+    }
+    const BOOL open = qzUnderPopup(_interrupted);
+    if (open != _popupOpen) {
+        _popupOpen = open;
+        _popupSince = open ? 0 : CACurrentMediaTime(); // into the next popup Qt sends VoiceOver itself
+    }
+    if (_popupSince == 0 || CACurrentMediaTime() - _popupSince < 0.4)
+        return;
+    _popupSince = 0;
+    id target = nil;
+    QQuickItem *top = nullptr;
+    for (id element in [view accessibilityElements]) {
+        if (![element isKindOfClass:[QMacAccessibilityElement class]])
+            continue;
+        const QAccessible::Id axid = [(QMacAccessibilityElement *)element axid];
+        if (!open) {
+            if (axid == _axid)
+                target = element;
+            continue;
+        }
+        // the first element of the last modal popup: a notice can be shown at the same time
+        QAccessibleInterface *iface = QAccessible::accessibleInterface(axid);
+        QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+        QQuickItem *popup = item && item->isVisible() ? qzPopupOf(item) : nullptr;
+        if (popup && popup != top && popup->parent() && popup->parent()->property("modal").toBool()) {
+            top = popup;
+            target = element;
+        }
+    }
+    if (!open) {
+        [self stopLink];
+        _interrupted = nullptr;
+    }
+    if (target)
+        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, target);
+}
+
+- (void)textFieldDidEndEditing:(UITextField *)textField {
+    [self stopLink];
+    [_field unmarkText]; // a word still composed is taken as it is
+    [self textChanged];
+    QPointer<QQuickItem> item = _item;
+    const QAccessible::Id axid = _axid;
+    const BOOL returned = _returned;
+    _item = nullptr;
+    [_clip removeFromSuperview];
+    _field.text = @"";
+    [_field.undoManager removeAllActions];
+    qDebug() << "QZ VoiceOver native field: closed for" << item.data() << "return" << (returned ? 1 : 0);
+    if (item) {
+        if (_echoOnEdit)
+            item->setProperty("echoMode", qzPasswordEchoOnEdit);
+        // the input above turned the cursor on, and without the focus nothing turns it off
+        item->setProperty("cursorVisible", false);
+        // what the field of QML sends when it loses the focus, and on Return
+        if (item->property("acceptableInput").toBool())
+            QMetaObject::invokeMethod(item, "editingFinished");
+        if (returned && item) {
+            QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QCoreApplication::sendEvent(item, &press);
+        }
+    }
+    if (_quiet) { // endBeforeOtherElement does the rest
+        [self leavePage];
+        return;
+    }
+    // not inside the change of the first responder that UIKit is in
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIView *view = [self qtView];
+        if (self->_item || !view)
+            return; // another field is edited already
+        // The page goes back when the keyboard is gone and VoiceOver is on the field: it does not go to an element that
+        // is still under the keyboard, but to the first one of the screen
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            if (!self->_item)
+                [self leavePage];
+        });
+        if (![view isFirstResponder])
+            [view becomeFirstResponder];
+        if (!item)
+            return;
+        if (qzUnderPopup(item)) {
+            [self followPopup:item];
+            return;
+        }
+        // the elements of Qt may be made again meanwhile: the one of the field by its id
+        for (id element in [view accessibilityElements]) {
+            if ([element respondsToSelector:@selector(axid)] && [(QMacAccessibilityElement *)element axid] == axid) {
+                UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
+                break;
+            }
+        }
+    });
+}
+
+@end
+
 // The VoiceOver double tap in the debug log, with the actions Qt offers and its answer: NO makes VoiceOver touch the
-// middle of the element instead. Only logs, Qt's own accessibilityActivate does the rest (the same swap of
+// middle of the element instead. A text field is edited in a native one (above); for the other elements this only
+// logs, Qt's own accessibilityActivate does the rest (the same swap of
 // implementations as accessibilityScroll: above)
 @implementation QMacAccessibilityElement (QZActivateLog)
 
@@ -613,6 +1125,11 @@ static void qzScrollIntoView(QQuickItem *item) {
     QAccessibleActionInterface *action = valid ? iface->actionInterface() : nullptr;
     qDebug() << "QZ VoiceOver activate:" << (valid ? iface->text(QAccessible::Name) : QString())
              << "actions" << (action ? action->actionNames() : QStringList());
+    // by the type of the item, not by its role: the number of the inclination steps has none
+    if (valid &&
+        [QZNativeTextEditor openForItem:qobject_cast<QQuickItem *>(iface->object()) element:self])
+        return YES;
+    [QZNativeTextEditor endBeforeOtherElement]; // OK next to the field saves what was typed
     const BOOL done = [self qz_accessibilityActivate]; // Qt's own, after the swap
     qDebug() << "QZ VoiceOver activate done:" << (done ? "YES" : "NO");
     return done;
