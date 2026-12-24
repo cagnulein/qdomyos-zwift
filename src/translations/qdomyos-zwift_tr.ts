@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>bisiklet olarak tanındı</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>koşu bandı olarak tanındı</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>eliptik bisiklet olarak tanındı</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>kürek makinesi olarak tanındı</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>merdiven makinesi olarak tanındı</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>atlama ipi olarak tanındı</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Bulunan diğer tüm Bluetooth cihazları</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -225,6 +256,10 @@
         <translation>QZ şu anda direnci değiştirmiyor. “Uygula”: Direnç, Hedef dir. ve ön ayar kutucuklarındaki seviyeler otomatik direnç kapalı kaldığı sürece geçerli olur. Uygulamalardan gelen komutlar (örneğin Zwift) yine yok sayılır.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ şu anda hızı ve eğimi değiştirmiyor. “Uygula”: Ön ayarlar dahil hız ve eğim kutucukları, otomatik direnç kapalı kaldığı sürece çalışır. Uygulamalardan gelen komutlar (örneğin Zwift) yine yok sayılır.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Uygula</translation>
     </message>
@@ -273,6 +308,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ&apos;nin ana ekranı, yan menüsü, ayarları ve sihirbazı yeni bir görünüme kavuştu. İstediğiniz zaman Ayarlar &gt; Genel arayüz seçenekleri bölümünden eskisine dönebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Yarım kalan antrenman</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Devam et</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Geçmişe kaydet</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Devam edilsin mi?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4592,6 +4643,19 @@ This may take a few moments on first startup.</source>
         <translation>Antrenman verisi olmayan: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Yarım kalan antrenman geçmişe kaydedildi.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 tarihli antrenman yarıda kesildi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Ekipman bağlanınca antrenman devam edecek.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Antrenman dosyası açılamadı.</translation>
     </message>
@@ -5106,6 +5170,10 @@ This may take a few moments on first startup.</source>
         <translation>Program yüklendi. Başlamak için &quot;Başlat&quot; düğmesine basın.</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Rota başladı</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton kimlik doğrulama değişikliği</translation>
     </message>
@@ -5280,6 +5348,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
         <translation>Intervals.icu&apos;ya zaten bağlısınız. Çıkış yapılsın mı?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Haritayı görmek için cihazınızı bağlayın ve bir GPX rotası açın.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Geri</translation>
     </message>
@@ -5298,10 +5370,6 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Floating window</source>
         <translation>Kayan pencere</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Kayan antrenman ekranını açar</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5336,44 +5404,24 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
         <translation>Harita</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Rota haritasını açar</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Antrenman videosunu gösterir veya gizler</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Grafik</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Antrenman grafiğini gösterir veya gizler</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>FIT dosyasını paylaş</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Kutucukların kilidini aç</translation>
+        <source>Edit tiles</source>
+        <translation>Kutucukları düzenle</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Kutucukları kilitle</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Antrenman kutucuklarının taşınmasını engeller</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Antrenman kutucuklarının taşınmasına izin verir</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5386,6 +5434,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Otomatik direnç kontrolünü açar veya kapatır</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Diğer seçenekler</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5742,6 +5794,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Black screen</source>
         <translation>Siyah ekran</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Derleme %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Derleme %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10236,6 +10296,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Açıldığında sanal kürek makinesi FTMS yerine Concept2 PM5 protokolünü kullanır. Bu, yalnızca PM5 kürek makinelerini destekleyen MyWhoosh gibi uygulamalarla uyumluluk sağlar. Varsayılan: kapalı.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>&quot;%1&quot; açıkken çalışmaz.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Her zaman sanal koşu bandı</translation>
     </message>
@@ -10449,7 +10513,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simüle cihaz</translation>
+        <translation type="vanished">Simüle cihaz</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10510,6 +10574,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Kürek çekmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>&quot;%1&quot; kapalıyken diğer uygulamalar QZ&apos;yi bisiklet olarak görür.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11460,6 +11528,30 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Tekere takılı Bluetooth CSC hız sensörünü seçin. Tekerlek çevresi vites ayarlarından alınır. Watt değeri bir tahmindir ve antrenman cihazında doğrulanmalıdır.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Harici güç ölçer ERG sapma telafisi</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Yerleşik ERG moduna ve harici güç ölçere sahip bisikletlerde, antrenman cihazı ile güç ölçer arasındaki ölçüm farkını telafi eder. Watt artırma ve azaltma filtreleri her yöndeki düzeltmeyi sınırlar. Varsayılan olarak kapalıdır (önceki telafi yöntemi).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB bisiklet seçenekleri</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>Minimum dirençte ADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>Maksimum dirençte ADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12283,6 +12375,26 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Antrenman sırasında QZ&apos;yi siyah bir katmanla kaplayan düğme kutucuğu; OLED ekranlar için. Kaldırmak için herhangi bir yere 1.5 saniye uzun basın; Durdur&apos;a basıldığında ve antrenman programı sona erdiğinde de kaybolur.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Hız ön ayarı 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Hız ön ayarı 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Hız ön ayarı 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Hız ön ayarı 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Hız ön ayarı 10</translation>
     </message>
 </context>
 <context>

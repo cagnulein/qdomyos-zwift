@@ -2612,6 +2612,12 @@ class QZSettings {
     static const QString gears_offset;
     static constexpr double default_gears_offset = 0.0;
 
+    static const QString gears_max;
+    static constexpr double default_gears_max = 999.0;
+
+    static const QString gears_min;
+    static constexpr double default_gears_min = -999.0;
+
     static const QString peloton_accesstoken;
     static const QString default_peloton_accesstoken;
 
@@ -3751,6 +3757,8 @@ class QZSettings {
      */
     static const QString tile_black_screen_order;
     static constexpr int default_tile_black_screen_order = 85;
+    static const QString dkn_h2o_ar_tc174;
+    static constexpr bool default_dkn_h2o_ar_tc174 = false;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
@@ -3759,9 +3767,11 @@ class QZSettings {
     static void qDebugAllSettings(bool showDefaults = false);
 
     /**
-     * @brief Restore the default value to all the settings
+     * @brief Restore the default value to all the settings, except cryptoKeySettingsProfiles: the profiles saved
+     * before keep being decrypted with it
      */
     static void restoreAll();
 };
 
 #endif
+

@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -384,6 +415,10 @@ Would you like to enable the required services?</source>
         <translation>لا يغيّر QZ المقاومة الآن. تطبيق: تسري المستويات من مربعات المقاومة والمقاومة المستهدفة والإعدادات المسبقة مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>لا يغيّر QZ السرعة والميل الآن. تطبيق: تسري مربعات السرعة والميل، بما فيها الإعدادات المسبقة، مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>تطبيق</translation>
     </message>
@@ -398,6 +433,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>لدى QZ مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. يمكنك العودة في أي وقت من الإعدادات &gt; خيارات الواجهة العامة.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>تمرين غير مكتمل</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>متابعة</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>حفظ في السجل</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>هل تريد متابعته؟</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4508,6 +4559,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>تم حفظ التمرين غير المكتمل في السجل.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>توقف تمرين %1 قبل اكتماله: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>سيستمر التمرين عند اتصال الجهاز.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5014,6 +5078,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>بدأ المسار</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5159,6 +5227,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>لعرض الخريطة، صِل جهازك وافتح مسار GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5422,10 +5494,6 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>نافذة عائمة</translation>
     </message>
     <message>
-        <source>Open the floating workout display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Load settings</source>
         <translation>تحميل الإعدادات</translation>
     </message>
@@ -5446,40 +5514,20 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>الخريطة</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>فيديو</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>الرسم البياني</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Lock tiles</source>
         <translation type="vanished">قفل المربعات</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>إلغاء قفل المربعات</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation type="unfinished"></translation>
+        <source>Edit tiles</source>
+        <translation>تعديل المربعات</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5492,6 +5540,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Toggle automatic resistance control</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات إضافية</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5592,6 +5644,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>شاشة سوداء</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9919,6 +9979,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>لا يعمل ما دام الإعداد «%1» مفعّلاً.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10131,10 +10195,6 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Fake Device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Fake Device (Bike)</source>
         <translation>Fake Device (دراجة)</translation>
     </message>
@@ -10193,6 +10253,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>للتجديف، فعّل مربع القدرة المستهدفة في خيارات المربعات واضغط + على مربع T.Power(W) في الشاشة الرئيسية.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>ترى التطبيقات الأخرى QZ كدراجة ما دام الإعداد «%1» معطّلاً.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11267,6 +11331,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>اختر مستشعر سرعة Bluetooth CSC المثبت على العجلة. يؤخذ محيط العجلة من إعدادات التروس. القدرة بالواط تقديرية ويجب التحقق منها على جهاز التدريب.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12090,6 +12178,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>مربع على شكل زر يغطي QZ بطبقة سوداء أثناء التمرين، لشاشات OLED. اضغط مطولًا في أي مكان لمدة 1.5 ثانية لإزالتها؛ وتختفي أيضًا عند الضغط على إيقاف وعند انتهاء برنامج التدريب.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

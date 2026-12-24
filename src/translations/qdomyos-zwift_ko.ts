@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>자전거로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>트레드밀로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>일립티컬로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>로잉 머신으로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>스텝퍼로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>줄넘기로 인식됨</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>발견된 기타 모든 Bluetooth 기기</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -225,6 +256,10 @@
         <translation>지금은 QZ가 저항을 바꾸지 않습니다. &apos;적용&apos;: 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>지금은 QZ가 속도와 경사도를 바꾸지 않습니다. &apos;적용&apos;: 속도 및 경사도 타일(프리셋 포함)이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>적용</translation>
     </message>
@@ -273,6 +308,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ의 메인 화면, 사이드 메뉴, 설정, 마법사가 새로운 모습으로 바뀌었습니다. 설정 &gt; 일반 UI 옵션에서 언제든지 되돌릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>끝나지 않은 운동</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>계속하기</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>기록에 저장</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>계속할까요?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4592,6 +4643,19 @@ This may take a few moments on first startup.</source>
         <translation>운동 데이터 없음: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>끝나지 않은 운동을 기록에 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1에 시작한 운동이 중단되었습니다: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>기기가 연결되면 운동이 계속됩니다.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>운동 파일을 열 수 없습니다.</translation>
     </message>
@@ -5106,6 +5170,10 @@ This may take a few moments on first startup.</source>
         <translation>프로그램을 불러왔습니다. [시작]을 눌러 시작하세요!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>경로가 시작되었습니다</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Peloton 인증 방식 변경</translation>
     </message>
@@ -5280,6 +5348,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>이미 Intervals.icu에 연결되어 있습니다. 로그아웃하시겠습니까?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>지도를 보려면 운동 기구를 연결하고 GPX 경로를 여세요.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>뒤로</translation>
     </message>
@@ -5298,10 +5370,6 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Floating window</source>
         <translation>플로팅 창</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>플로팅 운동 화면을 엽니다</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5336,44 +5404,24 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>지도</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>경로 지도를 엽니다</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>동영상</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>운동 동영상을 표시하거나 숨깁니다</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>그래프</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>운동 그래프를 표시하거나 숨깁니다</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>FIT 파일 공유</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>타일 고정 해제</translation>
+        <source>Edit tiles</source>
+        <translation>타일 편집</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">타일 고정</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>운동 타일을 옮길 수 없게 합니다</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>운동 타일을 옮길 수 있게 합니다</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5386,6 +5434,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>자동 저항 조절을 켜거나 끕니다</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>옵션 더보기</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5742,6 +5794,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Black screen</source>
         <translation>검은 화면</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>빌드 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>빌드 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10236,6 +10296,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>켜면 가상 로잉 머신이 FTMS 대신 Concept2 PM5 프로토콜을 사용합니다. PM5 로잉 머신만 지원하는 MyWhoosh 같은 앱과 호환됩니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1”이(가) 켜져 있는 동안에는 작동하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>항상 가상 트레드밀</translation>
     </message>
@@ -10449,7 +10513,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>시뮬레이션 기기</translation>
+        <translation type="vanished">시뮬레이션 기기</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10510,6 +10574,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>로잉하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1”이(가) 꺼져 있는 동안 다른 앱은 QZ를 자전거로 인식합니다.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11460,6 +11528,30 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>휠에 장착된 Bluetooth CSC 속도 센서를 선택하세요. 휠 둘레는 기어 설정에서 가져옵니다. 와트 단위의 파워는 추정값이며 트레이너에서 검증해야 합니다.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>외부 파워 미터 ERG 편차 보정</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>기본 ERG 모드와 외부 파워 미터를 사용하는 자전거에서 트레이너와 파워 미터 측정값의 차이를 보정합니다. 와트 증가 및 감소 필터는 각 방향의 보정량을 제한합니다. 기본값은 꺼짐(기존 보정 방식)입니다.</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 자전거 옵션</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>최소 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>최대 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12283,6 +12375,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>운동 중 QZ를 검은 레이어로 덮는 버튼 타일로, OLED 화면용입니다. 아무 곳이나 1.5초 동안 길게 누르면 해제되며, [중지]를 누르거나 훈련 프로그램이 끝날 때도 사라집니다.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>속도 프리셋 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>속도 프리셋 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>속도 프리셋 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>속도 프리셋 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>속도 프리셋 10</translation>
     </message>
 </context>
 <context>

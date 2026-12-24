@@ -62,12 +62,16 @@
 - Compare the installed build with the current machine-specific nightly artifact for that hardware variant. For the original Bike, the workflow publishes `android-debug-peloton-bike.apk`; Bike+ uses a separate build. Do not substitute the generic Android APK.
 - After installing the correct current build, reproduce the initial startup once and provide a **fresh** QZ log only if the failure persists.
 - Record whether the console runs OpenPelo and which startup step remains incomplete.
+- If QZ launches but every live tile remains at zero, compare the console's native Just Ride mode with QZ and record whether the console refuses the live-data request in the QZ log. Ask for the exact console software version and whether the failure began after an update; do not repeatedly reinstall a known-matching APK or infer a hardware failure when native readings work.
 
 ### Why it matters
 
 - Peloton class/account integration and the console's live bike-data path are different layers. Establishing live metrics in QZ first prevents a downstream watch-pairing investigation from hiding an upstream acquisition problem; it does not establish that a particular watch accepts those metrics.
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
+- For a previously working original Bike that loses live power and resistance after a console software update, record the last working console/QZ versions and first failing versions. A candidate embedded alternative sensor provider was supplied for that scenario, including sensor sharing with compatible apps; successful acquisition, manual knob readback and coexistence on actual hardware were initially unverified. Verify QZ-only power, cadence and resistance readback during pedaling and normal manual knob changes, then check zero/rest and resume before testing the receiving app or additional providers; do not assume the update caused the failure merely from its timing.
+- Follow-up identified the original Bike variant in the native-Just-Ride/zero-metrics report. A separate original-Bike owner reported an untrusted-caller error in a failing build and confirmed that an earlier experimental provider build from [PR #6403](https://github.com/cagnulein/qdomyos-zwift/pull/6403) restored bike data and SmartSpin2k automatic resistance during short tests. That is hardware evidence for the tested revision, not the current draft HEAD, release readiness, coexistence or long rides. The specific console-update timing in the other reports remained uncertain.
+- The same short test reported that SmartSpin2k failed to connect without the HR strap but worked with it. Compare two otherwise identical startup logs, one with the strap absent and one with it connected; inspect both physical acquisition/connection paths rather than requiring an unrelated accessory as a workaround. A live HR tile and saved HR also coexisted with an empty HR chart. Check live source data, recorded samples and chart rendering separately. The cause of either issue was not established.
 
 ## A trial/test build works briefly, but longer workouts may be interrupted
 
@@ -81,6 +85,7 @@
 
 - After support confirms access is enabled, save the authorized email and fully restart QZ. Report the new startup banner and whether the issue persists. Share the configured email privately only if support needs to compare it with the authorized account.
 - If the banner confirms access but the app still exits, report the exact elapsed time and any trial-expiry message, and distinguish this from an ordinary crash or device disconnection. Do not reinstall or buy another license merely to check the status.
+- If access is enabled but the license remains missing after entering the authorized email via autofill, manually re-enter the exact lowercase email privately in the QZ setting, save it and confirm that it persists after restart. A test-build user reported the license began working after manual entry; it does not prove autofill caused the earlier failure. Do not share screenshots containing credentials.
 
 ### Why it matters
 

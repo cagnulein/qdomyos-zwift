@@ -48,6 +48,7 @@ class DeviceRegistry {
         // Settings, with the names of deviceDiscovered()'s locals.
         QString ftmsAccessoryName;
         QString cscName;
+        QString speedSensorName;
         QString powerSensorName;
         QString ftms_rower;
         QString ftms_bike;
@@ -62,6 +63,7 @@ class DeviceRegistry {
         bool fitshow_rower = false;
         bool bh_spada_2 = false;
         bool csc_as_bike = false;
+        bool speed_sensor_as_bike = false;
         bool csc_as_treadmill = false;
         bool power_as_bike = false;
         bool power_as_treadmill = false;

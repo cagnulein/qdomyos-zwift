@@ -537,6 +537,21 @@ jobs:
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
+      - name: Verify virtual FTMS treadmill control regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/virtual-ftms-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsTreadmillControlTest.*:YpooTreadmillTest.*'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/virtual-ftms-stop.xml").getroot()
+          for name in ("FtmsTreadmillControlTest", "YpooTreadmillTest"):
+              cases = [case for suite in root.findall("testsuite") if suite.get("name") == name
+                       for case in suite.findall("testcase")]
+              assert cases, f"No tests executed for {name}"
+              assert all(case.get("status") == "run" and case.get("result") == "completed"
+                         and case.find("failure") is None for case in cases), name
+          PY
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
@@ -900,6 +915,7 @@ jobs:
           # stock Qt install; keep the stock Linux host tools (bin/) since the custom Qt's
           # host tools were built on macOS (Mach-O, not usable on this Linux runner).
           rsync -a --exclude='bin/' "/tmp/qt-page16k/qt5.15.0-android-page16/usr/local/Qt-5.15.0/" "$QT_DIR/"
+          cp "$QT_DIR/jar/QtAndroidBluetooth.jar" "$RUNNER_TEMP/QtAndroidBluetooth-base.jar"
           # qdevice.pri comes from the overlay carrying the macOS origin's NDK host value;
           # fix it back to linux so qmake resolves the NDK toolchain path correctly.
           sed -i 's/darwin-x86_64/linux-x86_64/' "$QT_DIR/mkspecs/qdevice.pri"
@@ -911,8 +927,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -933,8 +952,14 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
+          QT_BT_PATCHES="${{ github.workspace }}/qt-patches/android/5.15.0"
+          QT_CONNECTIVITY_SOURCE="$RUNNER_TEMP/qtconnectivity-5.15.0.tar.gz"
+          curl -fsSL --retry 3 -o "$QT_CONNECTIVITY_SOURCE" \
+            https://codeload.github.com/qt/qtconnectivity/tar.gz/refs/tags/v5.15.0
+          printf '%s  %s\n' 537e6ffaeff829c7ef0ec86d12b4ccefee073ab708e221eb83544cbbbfdb9a03 "$QT_CONNECTIVITY_SOURCE" | sha256sum --check
+          bash "$QT_BT_PATCHES/build_qtandroid_bluetooth_jar.sh" \
+            "$RUNNER_TEMP/QtAndroidBluetooth-base.jar" "$SDK_ROOT/platforms/android-37.0/android.jar" \
+            "$QT_CONNECTIVITY_SOURCE" "$QT_BT_PATCHES/jar/QtAndroidBluetooth.jar" --verify
           python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
 
       - name: Setup ccache
@@ -1025,22 +1050,21 @@ jobs:
       - name: Build QZ for Android (4 ABIs)
         run: |
           lrelease src/qdomyos-zwift.pri
-          # CONFIG+=debug matches the real reference build validated against the Mac-built
-          # APK: it keeps .so unstripped (matching the reference almost byte-for-byte) and,
-          # with this custom Qt, naturally leaves android-extra-libs unset - the bundled
-          # android_openssl libs are not 16K-page-aligned, so we must NOT inject them (see
-          # below); Qt's own QtNetwork already has openssl linked in.
+          # Keep the validated 16K Qt overlay and build order, but optimize QZ's native code.
+          # Keep full qDebug source/function context and Qt assertions as in the old debug build.
+          # Never reintroduce the non-16K android_openssl libraries; QtNetwork provides OpenSSL.
           # The ABIs are built one after another: with Qt 5.15.0 every ABI writes the same
           # src/qdomyos-zwift_metatypes.json, qdomyos-zwift.qmltypes and
           # qdomyos-zwift_qmltyperegistrations.cpp, and with a plain make -j4 two ABIs can
           # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
-          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG+=debug'
+          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
           make qmake_all
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             make -j4 -C src -f Makefile.qdomyos-zwift "$abi-all"
           done
           make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
           cat src/android-qdomyos-zwift-deployment-settings.json
+          python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -1077,7 +1101,36 @@ jobs:
             curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
+          EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
+          mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+          PINNED_JAR="${{ github.workspace }}/qt-patches/android/5.15.0/jar/QtAndroidBluetooth.jar"
+          cmp "$PINNED_JAR" "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar"
+          cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
+          DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
+          if [ -f "$DEPLOYED_JAR" ]; then
+            cmp "$PINNED_JAR" "$DEPLOYED_JAR"
+            cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
+          fi
+          (
+            cd "$EVIDENCE_DIR"
+            find qt-sdk deployed -name QtAndroidBluetooth.jar -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            {
+              printf 'commit=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+              java -version
+              javac -version
+              sha256sum "$SDK_ROOT/platforms/android-37.0/android.jar"
+            } > build-inputs.txt 2>&1
+          )
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android testDebugUnitTest --tests org.cagnulen.qdomyoszwift.GarminIncomingMessageCompatibilityTest --tests org.cagnulen.qdomyoszwift.HealthConnectHelperTest
+
+      - name: Archive Qt Bluetooth inputs to Gradle
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-bluetooth-gradle-inputs
+          path: ${{ runner.temp }}/qt-bluetooth-evidence/
+          if-no-files-found: error
 
       - name: Re-sign APK for stable App Links fingerprint
         run: |
@@ -1118,6 +1171,41 @@ jobs:
         with:
           name: android-debug-bundle
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
+          if-no-files-found: error
+
+      # Opt-in validation for Android packaging PRs: reuse the same four native
+      # libraries and Gradle project, never publish or use Play credentials here.
+      - name: Build unsigned Play release candidate and measure split download sizes
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="${{ github.workspace }}/.gradle-android"
+          export GRADLE_OPTS="-Dgradle.user.home=$GRADLE_USER_HOME"
+          export QT_ANDROID_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
+          GRADLE_DIST_DIR="${{ github.workspace }}/gradle-9.3.1"
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p "${{ github.workspace }}/output/android" assembleRelease bundleRelease
+          AAB="${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab"
+          APK="${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk"
+          mkdir -p android-release-validation
+          NDK_BIN=/usr/local/lib/android/sdk/ndk/21.1.6352462/toolchains/llvm/prebuilt/linux-x86_64/bin
+          python3 .github/scripts/android_native_package_report.py "$NDK_BIN/llvm-readelf" "$AAB" "$APK" | tee android-release-validation/native-sizes.txt
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          curl -fL --retry 3 -o "$WORK/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar "$WORK/bundletool.jar" validate --bundle="$AAB"
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 2 -alias test -keystore "$WORK/test.keystore" -storepass changeit -keypass changeit -dname "CN=QZ CI Size Test" -noprompt
+          java -jar "$WORK/bundletool.jar" build-apks --bundle="$AAB" --output="$WORK/qz.apks" --ks="$WORK/test.keystore" --ks-key-alias=test --ks-pass=pass:changeit --key-pass=pass:changeit
+          java -jar "$WORK/bundletool.jar" get-size total --apks="$WORK/qz.apks" --dimensions=ABI | tee android-release-validation/download-sizes.csv
+
+      - name: Archive unsigned Play release validation
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-validation
+          path: |
+            android-release-validation/
+            ${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab
+            ${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk
           if-no-files-found: error
 
   # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
@@ -1297,6 +1385,10 @@ jobs:
             # First test real split APKs with no Location permission, then uninstall.
             if [ "${{ matrix.api-level }}" -ge 30 ]; then bash .github/scripts/android_split_bluetooth_test.sh; fi
 
+            # Native release qDebug must still write the real support log when enabled.
+            # Run on fresh, isolated installs; the normal emulator scenarios remain unchanged.
+            if [ "${{ matrix.api-level }}" = "31" ] || [ "${{ matrix.api-level }}" = "36" ]; then bash .github/scripts/android_debug_log_test.sh apk-debug/android-debug.apk; fi
+
             # Install the APK. Not streamed: on API 24 the stream through the adbd pty sometimes loses a few bytes
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
@@ -1446,6 +1538,7 @@ jobs:
             support_email_evidence/**
             split_bluetooth_evidence/**
             training_import_evidence/**
+            debug_log_evidence/**
           if-no-files-found: warn                
 
   ios-build:
@@ -2479,7 +2572,8 @@ jobs:
           git fetch --no-tags origin \
             "+refs/heads/${{ github.base_ref }}:${BASE_REF}" \
             "+refs/pull/${{ github.event.pull_request.number }}/head:${PR_REF}"
-          git diff --binary "${BASE_REF}...${PR_REF}" -- . ':(exclude).github/workflows/**' > pr.patch
+          git diff --binary "${BASE_REF}...${PR_REF}" -- . \
+            ':(exclude).github/workflows/**' ':(exclude)qt-patches/android/5.15.0/**' > pr.patch
           if [ ! -s pr.patch ]; then
             echo "No non-workflow PR patch to apply on top of qt6."
             exit 0
@@ -2716,8 +2810,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2735,8 +2832,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2929,8 +3024,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
 
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2948,8 +3046,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3145,8 +3241,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3164,8 +3263,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3315,8 +3412,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3334,8 +3434,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src

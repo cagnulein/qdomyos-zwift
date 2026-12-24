@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconhecido como bicicleta</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconhecido como passadeira</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconhecido como elíptica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconhecido como máquina de remo</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconhecido como máquina de escadas</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconhecido como corda de saltar</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Todos os outros dispositivos Bluetooth encontrados</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -227,6 +258,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>O QZ não está a alterar a resistência agora. «Aplicar»: os níveis dos mosaicos Resistência, Resist. alvo e das predefinições aplicam-se enquanto a resistência automática estiver desligada. Os comandos das apps (por exemplo, Zwift) continuam a ser ignorados.</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>O QZ não está a alterar a velocidade nem a inclinação agora. «Aplicar»: os mosaicos de velocidade e inclinação, incluindo as predefinições, funcionam enquanto a resistência automática estiver desligada. Os comandos das apps (por exemplo, Zwift) continuam a ser ignorados.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -365,6 +400,22 @@ Deseja fazer isso agora?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>O QZ tem um novo visual na tela principal, no menu lateral, nas configurações e no assistente. Você pode voltar ao anterior a qualquer momento em Configurações &gt; Opções gerais da interface.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Treino inacabado</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvar no histórico</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Continuar o treino?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4722,6 +4773,19 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Sem dados de treino: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>O treino inacabado foi salvo no histórico.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>O treino de %1 foi interrompido: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>O treino continuará quando o equipamento estiver conectado.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Não foi possível abrir o banco de dados do histórico de treinos.</translation>
     </message>
@@ -5122,6 +5186,10 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Programa carregado corretamente. Pressione iniciar para começar!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Percurso iniciado</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Mudança de Autenticação Peloton</translation>
     </message>
@@ -5382,6 +5450,10 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
         <translation>Você já está conectado ao Intervals.icu. Deseja sair?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Para ver o mapa, conecte seu equipamento e abra um percurso GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Voltar</translation>
     </message>
@@ -5400,10 +5472,6 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
     <message>
         <source>Floating window</source>
         <translation>Janela flutuante</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Abre a janela flutuante do treino</translation>
     </message>
     <message>
         <source>Auto Resistance enabled</source>
@@ -5446,44 +5514,24 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
         <translation>Mapa</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Abre o mapa do percurso</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Vídeo</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Mostra ou oculta o vídeo do treino</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Gráfico</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Mostra ou oculta o gráfico do treino</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>Compartilhar arquivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear blocos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar blocos</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Bloquear blocos</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Impede que os blocos do treino sejam movidos</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Permite mover os blocos do treino</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5496,6 +5544,10 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Ativa ou desativa o controle automático de resistência</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Mais opções</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5750,6 +5802,14 @@ Permitir que o QZ altere esse valor?
     <message>
         <source>Black screen</source>
         <translation>Tela preta</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Compilação %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Compilação %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10805,6 +10865,10 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Quando ativado, o remo virtual usará o protocolo Concept2 PM5 em vez de FTMS. Isso garante compatibilidade com aplicativos como Mywhoosh que suportam apenas remos PM5. Padrão é desligado.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Não funciona enquanto a opção “%1” estiver ativada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Forçar esteira virtual</translation>
     </message>
@@ -11026,7 +11090,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo simulado</translation>
+        <translation type="vanished">Dispositivo simulado</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -11087,6 +11151,10 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Para remar, ligue o bloco Potência Alvo em Opções de Blocos e toque em + no bloco Potência alvo (W) da tela principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Os outros aplicativos veem o QZ como uma bicicleta enquanto a opção “%1” estiver desativada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11479,6 +11547,30 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas definições das mudanças. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensação do desvio ERG do medidor de potência externo</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Para bicicletas com ERG nativo e um medidor de potência externo, compensa a diferença entre as leituras do treinador e do medidor de potência. Os filtros de watts de subida e descida limitam a correção em cada direção. Desativado por predefinição (compensação anterior).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opções da bicicleta Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC na resistência mínima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC na resistência máxima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -12319,6 +12411,26 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Um bloco-botão que cobre o QZ com uma camada preta durante o treino, para telas OLED. Mantenha pressionado em qualquer lugar por 1.5 segundos para removê-la; ela também desaparece com Parar e no fim de um programa de treino.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocidade Pré-definida 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocidade Pré-definida 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocidade Pré-definida 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocidade Pré-definida 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocidade Pré-definida 10</translation>
     </message>
 </context>
 <context>

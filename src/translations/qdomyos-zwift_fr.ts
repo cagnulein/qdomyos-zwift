@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconnu comme un vélo</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconnu comme un tapis de course</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconnu comme un elliptique</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconnu comme un rameur</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconnu comme un appareil à escaliers</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconnu comme une corde à sauter</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tous les autres appareils Bluetooth détectés</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -227,6 +258,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>QZ ne modifie pas la résistance pour l’instant. « Appliquer » : les niveaux des tuiles Résistance, Cible R. et des préréglages s’appliquent tant que la résistance auto reste désactivée. Les commandes des applis (par exemple Zwift) restent ignorées.</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ne modifie ni la vitesse ni la pente pour l’instant. « Appliquer » : les tuiles de vitesse et de pente, préréglages compris, agissent tant que la résistance auto reste désactivée. Les commandes des applis (par exemple Zwift) restent ignorées.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -365,6 +400,22 @@ Voulez-vous le faire maintenant ?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ a un nouvel aspect pour l&apos;écran principal, le menu latéral, les paramètres et l&apos;assistant. Vous pouvez revenir à l&apos;ancien à tout moment dans Paramètres &gt; Options générales de l&apos;interface.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Entraînement inachevé</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Enregistrer dans l'historique</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Le continuer ?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4722,6 +4773,19 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Sans données d&apos;entraînement : %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>L'entraînement inachevé a été enregistré dans l'historique.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>L'entraînement du %1 a été interrompu : %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>L'entraînement continuera dès que l'équipement sera connecté.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Impossible d&apos;ouvrir la base de données de l&apos;historique des entraînements.</translation>
     </message>
@@ -5122,6 +5186,10 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Le programme a été chargé correctement. Appuyez sur Démarrer pour commencer !</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Parcours commencé</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Changement d&apos;authentification Peloton</translation>
     </message>
@@ -5382,6 +5450,10 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
         <translation>Vous êtes déjà connecté à Intervals.icu. Voulez-vous vous déconnecter ?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Pour voir la carte, connectez votre appareil et ouvrez un parcours GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
@@ -5400,10 +5472,6 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
     <message>
         <source>Floating window</source>
         <translation>Fenêtre flottante</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Ouvrir l&apos;affichage flottant de l&apos;entraînement</translation>
     </message>
     <message>
         <source>Auto Resistance enabled</source>
@@ -5446,44 +5514,24 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
         <translation>Carte</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Ouvrir la carte du parcours</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Vidéo</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Afficher ou masquer la vidéo de l&apos;entraînement</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Graphique</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Afficher ou masquer le graphique de l&apos;entraînement</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>Partager le fichier FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Déverrouiller les tuiles</translation>
+        <source>Edit tiles</source>
+        <translation>Modifier les tuiles</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Verrouiller les tuiles</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Empêcher le déplacement des tuiles d&apos;entraînement</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Autoriser le déplacement des tuiles d&apos;entraînement</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5496,6 +5544,10 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Activer ou désactiver le contrôle automatique de la résistance</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Plus d&apos;options</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5750,6 +5802,14 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Black screen</source>
         <translation>Écran noir</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Version %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Version %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10797,6 +10857,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Lorsque activé, le rameur virtuel utilisera le protocole Concept2 PM5 au lieu de FTMS. Cela assure la compatibilité avec des applications comme Mywhoosh qui ne prennent en charge que les rameurs PM5. Par défaut, désactivé.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Ne fonctionne pas tant que le paramètre « %1 » est activé.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Forcer le tapis roulant virtuel</translation>
     </message>
@@ -11018,7 +11082,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Périphérique factice</translation>
+        <translation type="vanished">Périphérique factice</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -11079,6 +11143,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pour ramer, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l&apos;écran principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Les autres applications voient QZ comme un vélo tant que le paramètre « %1 » est désactivé.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11466,7 +11534,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
-        <translation>Utilisez le modèle cycliste ACSM pour estimer les calories à partir de la puissance et du poids corporel. Désactivez pour utiliser l'ancienne formule. Les calories transmises par le vélo et celles calculées à partir de la fréquence cardiaque, si activées, restent prioritaires.</translation>
+        <translation>Utilisez le modèle cycliste ACSM pour estimer les calories à partir de la puissance et du poids corporel. Désactivez pour utiliser l&apos;ancienne formule. Les calories transmises par le vélo et celles calculées à partir de la fréquence cardiaque, si activées, restent prioritaires.</translation>
     </message>
     <message>
         <source>Native iOS Workout Session (Experimental)</source>
@@ -11495,6 +11563,30 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Sélectionnez le capteur de vitesse Bluetooth CSC monté sur la roue. La circonférence de la roue provient des paramètres des vitesses. La puissance en watts est une estimation à vérifier sur le home trainer.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensation de l’écart ERG du capteur de puissance externe</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Pour les vélos avec ERG natif et capteur de puissance externe, compense la différence entre les mesures du home trainer et du capteur. Les filtres de watts à la hausse et à la baisse limitent la correction dans chaque sens. Désactivé par défaut (compensation précédente).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Options du vélo Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC à la résistance minimale :</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC à la résistance maximale :</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -12331,6 +12423,26 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Une tuile bouton qui recouvre QZ d&apos;un calque noir pendant l&apos;entraînement, pour les écrans OLED. Maintenez appuyé n&apos;importe où pendant 1,5 seconde pour le retirer ; il disparaît aussi avec Arrêter et à la fin d&apos;un programme d&apos;entraînement.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Vitesse prédéfinie 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Vitesse prédéfinie 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Vitesse prédéfinie 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Vitesse prédéfinie 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Vitesse prédéfinie 10</translation>
     </message>
 </context>
 <context>

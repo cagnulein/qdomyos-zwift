@@ -31,7 +31,7 @@ The app purchase and your saved QZ configuration are separate. To move your sett
 
 If you are using QZ's **supporter/Patreon email-based unlock** on a compatible installation, open **Settings > General Options > Email** and enter the **same email address as the active subscription, entirely in lowercase**. Save the settings, fully close QZ, and reopen it so the license status can refresh.
 
-In a confirmed case, the email had an uppercase first letter; changing it to lowercase stopped QZ from closing after ten minutes. This is a **supporter-email unlock** troubleshooting step, not a way to transfer an Apple App Store purchase to Google Play or vice versa. If it still times out, check that the subscription is active and contact QZ support with the email configured in QZ.
+In a confirmed case, the email had an uppercase first letter; changing it to lowercase stopped QZ from closing after ten minutes. If the email already looks correct, try manually typing it instead of selecting an autofill suggestion, then save and restart QZ. Another Android test-build user reported that the previously missing license was recognized after re-entering the address manually; the exact reason for the earlier failure was not established. This is a **supporter-email unlock** troubleshooting step, not a way to transfer an Apple App Store purchase to Google Play or vice versa. If it still times out, check that the subscription is active and contact QZ support with the email configured in QZ.
 
 A previous Google Play purchase does not automatically unlock separately distributed console APKs. For the standalone Peloton installation, a Patreon subscription or a one-time standalone license is available; contact QZ support for the one-time license and manual activation. Once the license is active, use the same lowercase email in **General Options > Email**, save and fully restart QZ with an internet connection. This licensing email is separate from authentication for workout-upload services.
 
@@ -65,6 +65,8 @@ Yes, on builds with the new text-scaling controls. Open **Settings > General UI 
 To choose a separate size for QZ, turn **Use System Text Size** off, then set **Text size** to a value between 80% and 170% and confirm the change. Start at 100% if labels or switches do not fit comfortably on the screen. If the setting is missing, check whether your installed build includes the newer UI text-scaling controls.
 
 The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
+
+To change the size of the **metric tiles themselves**, use **Settings > General UI Options > Tile size** (formerly **UI Zoom**). The default is 100; use a larger value, such as 120, for larger tiles or a smaller value to fit more tiles. Enter the number without a percent sign and confirm the change. This is separate from changing the text size. A rower user confirmed that increasing the tile size made the metrics larger.
 
 ## Can I reset modified QZ settings without reinstalling the app?
 

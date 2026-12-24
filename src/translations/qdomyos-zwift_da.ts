@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>genkendt som en cykel</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>genkendt som et løbebånd</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>genkendt som en crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>genkendt som en romaskine</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>genkendt som en trappemaskine</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>genkendt som et sjippetov</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle andre fundne Bluetooth-enheder</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -225,6 +256,10 @@
         <translation>QZ ændrer ikke modstanden nu. »Anvend«: niveauer fra felterne Modstand, Mål mod. og forudindstillinger gælder, så længe automatisk modstand er slået fra. Kommandoer fra apps (f.eks. Zwift) ignoreres stadig.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ændrer ikke hastighed og hældning nu. »Anvend«: felterne for hastighed og hældning, også forudindstillinger, virker, så længe automatisk modstand er slået fra. Kommandoer fra apps (f.eks. Zwift) ignoreres stadig.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Anvend</translation>
     </message>
@@ -257,6 +292,22 @@ Vil du gøre det nu?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ har fået et nyt udseende på hovedskærmen, sidemenuen, indstillingerne og guiden. Du kan altid skifte tilbage under Indstillinger &gt; Generelle indstillinger for brugerflade.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Uafsluttet træningspas</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsæt</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Gem i historikken</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vil du fortsætte det?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -2826,7 +2877,7 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>Large tiles, as the main screen of QZ</source>
         <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
-        <translation>Store felter som på QZ's hovedskærm</translation>
+        <translation>Store felter som på QZ&apos;s hovedskærm</translation>
     </message>
     <message>
         <source>Compact</source>
@@ -4576,6 +4627,19 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Uden træningsdata: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Det uafsluttede træningspas er gemt i historikken.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Træningspasset fra %1 blev afbrudt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Træningspasset fortsætter, når udstyret er forbundet.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Træningsfilen kan ikke åbnes.</translation>
     </message>
@@ -5090,6 +5154,10 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Programmet er indlæst. Tryk på &quot;Start&quot; for at begynde!</translation>
     </message>
     <message>
+        <source>Route started</source>
+        <translation>Ruten er startet</translation>
+    </message>
+    <message>
         <source>Peloton Authentication Change</source>
         <translation>Ændring af Peloton-login</translation>
     </message>
@@ -5264,6 +5332,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
         <translation>Du er allerede tilsluttet Intervals.icu. Vil du logge ud?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Tilslut træningsudstyret, og åbn en GPX-rute for at se kortet.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Tilbage</translation>
     </message>
@@ -5282,10 +5354,6 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Floating window</source>
         <translation>Flydende vindue</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Åbn det flydende træningsvindue</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5320,44 +5388,24 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
         <translation>Kort</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Åbn rutekortet</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Vis eller skjul træningsvideoen</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Graf</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Vis eller skjul træningsgrafen</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås felterne op</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger felterne</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Lås felterne</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Lås felterne, så de ikke kan flyttes</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Tillad, at felterne flyttes</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5370,6 +5418,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Slå automatisk modstandsstyring til eller fra</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Flere muligheder</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5726,6 +5778,14 @@ Må QZ ændre værdien?
     <message>
         <source>Black screen</source>
         <translation>Sort skærm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10188,6 +10248,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Når dette er aktiveret, bruger den virtuelle romaskine Concept2 PM5-protokollen i stedet for FTMS. Det giver kompatibilitet med apps som MyWhoosh, der kun understøtter PM5-romaskiner. Standard: fra.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Virker ikke, så længe &quot;%1&quot; er slået til.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Altid virtuelt løbebånd</translation>
     </message>
@@ -10401,7 +10465,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simuleret enhed</translation>
+        <translation type="vanished">Simuleret enhed</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10462,6 +10526,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>For at ro skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andre apps ser QZ som en cykel, så længe &quot;%1&quot; er slået fra.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11406,7 +11474,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
-        <translation>Brug ACSM's cykelmodel til at estimere kalorier ud fra effekt og kropsvægt. Slå fra for at bruge den tidligere formel. Kalorier rapporteret af cyklen og pulsbaserede kalorier, når de er aktiveret, har prioritet.</translation>
+        <translation>Brug ACSM&apos;s cykelmodel til at estimere kalorier ud fra effekt og kropsvægt. Slå fra for at bruge den tidligere formel. Kalorier rapporteret af cyklen og pulsbaserede kalorier, når de er aktiveret, har prioritet.</translation>
     </message>
     <message>
         <source>Native iOS Workout Session (Experimental)</source>
@@ -11435,6 +11503,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Vælg Bluetooth CSC-hastighedssensoren monteret på hjulet. Hjulets omkreds hentes fra gearindstillingerne. Effekten i watt er et estimat, som bør kontrolleres på hometraineren.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-kompensation for afvigelse i ekstern wattmåler</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>For cykler med indbygget ERG og en ekstern wattmåler kompenseres forskellen mellem trænerens og wattmålerens aflæsninger. Wattfiltrene for op og ned begrænser korrektionen i hver retning. Som standard slået fra (tidligere kompensation).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-cykelindstillinger</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ved minimal modstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ved maksimal modstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -12259,6 +12351,26 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Et knapfelt, der dækker QZ med et sort lag under træningen, til OLED-skærme. Hold nede et vilkårligt sted i 1.5 sekunder for at fjerne det; det forsvinder også ved Stop, og når et træningsprogram slutter.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Forudindstillet hastighed 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Forudindstillet hastighed 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Forudindstillet hastighed 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Forudindstillet hastighed 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Forudindstillet hastighed 10</translation>
     </message>
 </context>
 <context>

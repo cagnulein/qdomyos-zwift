@@ -23,11 +23,14 @@ class lockscreen {
     bool canWriteHistoricalWorkoutToHealthKit(unsigned short sport);
     bool saveHistoricalWorkoutToHealthKit(unsigned short sport, double startTimestamp, double endTimestamp,
                                           double distanceMeters, double calories);
+    // Everything here is of this run of QZ, as Apple Health records it. The Live Activity shows the whole workout:
+    // interruptedDistance (metres) and interruptedCalories are those of the interrupted workout it continues
     void workoutTrackingUpdate(double speed, unsigned short cadence, unsigned short watt, unsigned short currentCalories,
                                unsigned long long currentSteps, unsigned char deviceType, double currentDistance,
                                double totalKcal, double elevationGain, bool useMiles, unsigned char heartRate,
                                int liveActivityHeartRate, const char *compactLeadingMetric, int compactLeadingValue,
-                               const char *compactTrailingMetric, int compactTrailingValue);
+                               const char *compactTrailingMetric, int compactTrailingValue,
+                               double interruptedDistance, double interruptedCalories);
     bool appleWatchAppInstalled();
 
     // virtualbike

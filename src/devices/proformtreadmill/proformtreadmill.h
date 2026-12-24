@@ -40,6 +40,15 @@ class proformtreadmill : public treadmill {
     proformtreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     double minStepSpeed() override { return 0.1; }
+    bool isGenericMode() const { return genericMode; }
+    // The 105 CST has a manually adjusted deck; this is user-entered, not telemetry.
+    bool hasManualInclination() const { return proform_treadmill_105_cst && !genericMode; }
+    bool setManual105CstInclination(double value) {
+        if (!hasManualInclination())
+            return false;
+        Inclination = qBound(0.0, value, 15.0);
+        return true;
+    }
 
   private:
     double GetDistanceFromPacket(QByteArray packet);
@@ -53,11 +62,15 @@ class proformtreadmill : public treadmill {
     void forceSpeed(double speed);
 
     enum class GenericStep { None, DeviceInfo, SupportedDevices, SupportedCommands,
-        SystemInfo, VersionInfo, Limits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
+        SystemInfo, VersionInfo, Limits, RequiredLimits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
         ToIdle, Start, Change, Stop, Pause, Release };
     bool genericMode=false, genericFailed=false, genericReady=false, genericArmed=false;
     bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
     bool genericPausing=false, genericAwaitRunning=false;
+    bool genericReducedTelemetry=false, genericReducedPulse=false, genericReducedControl=false;
+    bool genericAwaitChange=false, genericLegacyArm=false;
+    double genericTargetSpeed=0;
+    FitProProtocol::Fields genericExpectedSetpoints;
     int genericWorkoutMode=0;
     double genericMinSpeed=0, genericMaxSpeed=0, genericMinGrade=0, genericMaxGrade=0, genericActualSpeed=0;
     GenericStep genericPending=GenericStep::None, genericNext=GenericStep::None;
@@ -80,6 +93,9 @@ class proformtreadmill : public treadmill {
     bool genericSpeedAllowed(double speed) const;
     bool genericGradeAllowed(double grade) const;
     void genericStartBelt();
+    FitProProtocol::FieldIds genericPollFields() const;
+    bool genericRetryWithoutPulse(GenericStep step);
+    bool genericControlIdle() const;
 
     QTimer *refresh;
     uint8_t counterPoll = 0;

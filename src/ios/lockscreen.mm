@@ -375,7 +375,8 @@ void lockscreen::workoutTrackingUpdate(double speed, unsigned short cadence, uns
                                        unsigned char deviceType, double currentDistance, double totalKcal,
                                        double elevationGain, bool useMiles, unsigned char heartRate, int liveActivityHeartRate,
                                        const char *compactLeadingMetric, int compactLeadingValue, const char *compactTrailingMetric,
-                                       int compactTrailingValue) {
+                                       int compactTrailingValue, double interruptedDistance,
+                                       double interruptedCalories) {
     const double healthCadence = (deviceType == BIKE) ? cadence : cadence * 2.0;
     qDebug() << "Apple Health workout elevation gain:" << elevationGain;
     if(workoutTracking != nil && !appleWatchAppInstalled())
@@ -385,7 +386,8 @@ void lockscreen::workoutTrackingUpdate(double speed, unsigned short cadence, uns
     if (!ios_liveactivity::isLiveActivityRunning()) {
         ios_liveactivity::startLiveActivity("QZ", useMiles, compactLeadingMetric, compactTrailingMetric);
     }
-    ios_liveactivity::updateLiveActivity(speed, cadence, watt, liveActivityHeartRate, currentDistance, currentCalories, useMiles,
+    ios_liveactivity::updateLiveActivity(speed, cadence, watt, liveActivityHeartRate,
+                                         currentDistance + interruptedDistance, currentCalories + interruptedCalories, useMiles,
                                          compactLeadingMetric, compactLeadingValue, compactTrailingMetric,
                                          compactTrailingValue);
 }

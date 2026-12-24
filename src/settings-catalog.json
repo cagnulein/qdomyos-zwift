@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1124,
+  "settingCount": 1127,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -10204,6 +10204,34 @@
       "restartRequired": false
     },
     {
+      "key": "gears_max",
+      "name": "Gears Max",
+      "description": "Maximum gear value allowed. Default is 999.",
+      "parent": "Bike Options",
+      "type": "number",
+      "qmlType": "double",
+      "control": "text",
+      "visible": true,
+      "defaultValue": 999.0,
+      "defaultExpression": "999.0",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "gears_min",
+      "name": "Gears Min",
+      "description": "Minimum gear value allowed. Default is -999.",
+      "parent": "Bike Options",
+      "type": "number",
+      "qmlType": "double",
+      "control": "text",
+      "visible": true,
+      "defaultValue": -999.0,
+      "defaultExpression": "-999.0",
+      "options": null,
+      "restartRequired": false
+    },
+    {
       "key": "proform_carbon_tl_PFTL59720",
       "name": "Proform Carbon Tl Pftl59720",
       "description": null,
@@ -17731,6 +17759,20 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": true
+    },
+    {
+      "key": "dkn_h2o_ar_tc174",
+      "name": "DKN H2O AR (TC174, experimental)",
+      "description": "Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.",
+      "parent": "Rower Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
     }
   ],
   "legacyHierarchy": {
@@ -18473,6 +18515,8 @@
       "gears_from_bike": "echelonBikeOptionsAccordion",
       "gears_gain": "bikeOptionsAccordion",
       "gears_offset": "bikeOptionsAccordion",
+      "gears_max": "bikeOptionsAccordion",
+      "gears_min": "bikeOptionsAccordion",
       "gears_restore_value": "bikeOptionsAccordion",
       "gears_volume_debouncing": "zwiftDevPollTimeTextField",
       "gears_zwift_ratio": "zwiftDevPollTimeTextField",
@@ -18923,7 +18967,8 @@
       "history_chart_heart_distribution_order": "historyChartsAccordion",
       "history_chart_power_curve_order": "historyChartsAccordion",
       "history_chart_pace_order": "historyChartsAccordion",
-      "nordictrack_tseries8_treadmill": "proformTreadmillAccordion"
+      "nordictrack_tseries8_treadmill": "proformTreadmillAccordion",
+      "dkn_h2o_ar_tc174": "ftmsRowerTextField"
     },
     "virtualNodeByKey": {
       "nordictrack_bike_model": "proformBikeAccordion",
@@ -19147,6 +19192,8 @@
       "gears_from_bike": "settings.qml",
       "gears_gain": "settings.qml",
       "gears_offset": "settings.qml",
+      "gears_max": "settings.qml",
+      "gears_min": "settings.qml",
       "gears_restore_value": "settings.qml",
       "gears_volume_debouncing": "settings.qml",
       "gears_zwift_ratio": "settings.qml",
@@ -20028,7 +20075,8 @@
       "chart_smooth_lines": "settings.qml",
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
-      "history_chart_pace_order": "settings.qml"
+      "history_chart_pace_order": "settings.qml",
+      "dkn_h2o_ar_tc174": "settings.qml"
     },
     "itemOrderByKey": {
       "speed_sensor_name": 14614,
@@ -20207,6 +20255,8 @@
       "gears_from_bike": 5486,
       "gears_gain": 4757,
       "gears_offset": 4809,
+      "gears_max": 6076,
+      "gears_min": 6115,
       "gears_restore_value": 3993,
       "gears_volume_debouncing": 13858,
       "gears_zwift_ratio": 15953,
@@ -20965,7 +21015,8 @@
       "chart_smooth_lines": 7135,
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
-      "history_chart_pace_order": 7157
+      "history_chart_pace_order": 7157,
+      "dkn_h2o_ar_tc174": 16183
     },
     "externalEntryOrderByKey": {
       "tile_preset_speed_6_order": 3882,
@@ -21332,3 +21383,4 @@
     ]
   }
 }
+
