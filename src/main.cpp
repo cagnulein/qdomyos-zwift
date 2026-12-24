@@ -78,6 +78,7 @@
 #endif
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+#include "windowonscreen.h"
 #include <QScreen>
 #include <QSharedPointer>
 #include <QWindow>
@@ -1629,7 +1630,7 @@ static DesktopWindowState loadDesktopWindowState() {
     const QRect saved = settings.value(QStringLiteral("geometry")).toRect();
     if (!saved.isValid())
         return state;
-    // The screen may be gone or smaller since then: the whole window, with its title bar, has to be on a screen
+    // The screen may be gone or smaller since then
     QScreen *screen = QGuiApplication::screenAt(saved.center());
     if (!screen)
         screen = QGuiApplication::primaryScreen();
@@ -1637,11 +1638,7 @@ static DesktopWindowState loadDesktopWindowState() {
         return state;
     state.titleHeight = settings.value(QStringLiteral("titleHeight")).toInt();
     state.maximized = settings.value(QStringLiteral("maximized"), true).toBool();
-    const QRect available = screen->availableGeometry().adjusted(0, state.titleHeight, 0, 0);
-    const QSize size = saved.size().expandedTo(QSize(320, 240)).boundedTo(available.size());
-    state.geometry = QRect(QPoint(qBound(available.left(), saved.left(), available.right() + 1 - size.width()),
-                                  qBound(available.top(), saved.top(), available.bottom() + 1 - size.height())),
-                           size);
+    state.geometry = windowOnScreen(saved, state.titleHeight, screen->availableGeometry());
     return state;
 }
 
@@ -1673,13 +1670,9 @@ static void rememberDesktopWindow(QWindow *window, const DesktopWindowState &ope
             state->maximized = false;
         } else if (window->visibility() == QWindow::Maximized || window->visibility() == QWindow::FullScreen) {
             state->maximized = true;
-            // Maximized since the first start, or moved to another screen while maximized: next time on this screen
-            if (!state->geometry.isValid() || !screen->geometry().contains(state->geometry.center())) {
-                // the size in main.qml
-                const QSize size = state->geometry.isValid() ? state->geometry.size() : QSize(640, 480);
-                state->geometry = QRect(QPoint(0, 0), size);
+            // Moved to another screen while maximized: next time on that screen
+            if (state->geometry.isValid() && !screen->geometry().contains(state->geometry.center()))
                 state->geometry.moveCenter(available.center());
-            }
         }
     };
     QObject::connect(window, &QWindow::xChanged, window, update);
