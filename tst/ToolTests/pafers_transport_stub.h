@@ -4,16 +4,19 @@
 #include <cstdint>
 #include <cstdio>
 #include <initializer_list>
+#include <functional>
 #include <string>
 #include <vector>
 #define emit
 #define Q_UNUSED(x) (void)x;
 using qint64 = long long;
+using quint64 = unsigned long long;
 struct QString : std::string {
     using std::string::string;
     QString(std::string s):std::string(s){}
     static QString number(double x) { return std::to_string(x); }
     bool startsWith(const QString &s) const { return find(s)==0; }
+    QString arg(double) const { return *this; }
 };
 #define QStringLiteral(x) QString(x)
 struct Sink { template<class T> Sink &operator<<(const T&) { return *this; } };
@@ -58,6 +61,7 @@ struct Setting {
 struct QSettings { template<class T> Setting value(int key,T) {return {key};} };
 struct QLowEnergyController {
     enum State {UnconnectedState, DiscoveredState};
+    using ControllerState=State;
     enum Error {NoError};
     State current=DiscoveredState;
     State state(){return current;}
@@ -67,15 +71,19 @@ struct QLowEnergyController {
 struct Valid {bool isValid(){return true;}};
 struct QBluetoothUuid {enum {ClientCharacteristicConfiguration=0x2902};};
 struct QLowEnergyDescriptor {
+    int identity=1;
     QString name() const {return "CCCD";}
     int uuid() const {return QBluetoothUuid::ClientCharacteristicConfiguration;}
+    bool operator!=(const QLowEnergyDescriptor &other) const {return identity!=other.identity;}
 };
 struct QLowEnergyService {
     std::vector<QByteArray> writes;
     void writeDescriptor(QLowEnergyDescriptor,const QByteArray &v) {writes.push_back(v);}
 };
 struct QLowEnergyCharacteristic:Valid {
+    int identity=1;
     QLowEnergyDescriptor descriptor(int) {return {};}
+    bool operator!=(const QLowEnergyCharacteristic &other) const {return identity!=other.identity;}
 };
 struct QTimer {int interval(){return 500;}};
 struct QThread {static void msleep(int){}};
@@ -93,6 +101,7 @@ struct bluetoothdevice {
 };
 struct paferstreadmill : bluetoothdevice {
     bool bhZx20DualKit=false, initDone=false, initRequest=false;
+    quint64 zx20Generation=0;
     bool zx20ManualStartArmed=false, zx20Polling=false;
     uint8_t zx20StartPhase=0;
     bool noHeartService=false, firstCharacteristicChanged=true;
@@ -109,7 +118,13 @@ struct paferstreadmill : bluetoothdevice {
     QLowEnergyCharacteristic gattWriteCharacteristic, gattNotify1Characteristic;
     QTimer timer; QTimer *refresh=&timer;
     std::vector<std::vector<uint8_t>> writes;
-    void writeCharacteristic(uint8_t *p,uint8_t n,const QString&,bool=false,bool=false) {writes.emplace_back(p,p+n);}
+    std::function<void()> onWrite;
+    void *signalSender=nullptr;
+    void *sender(){return signalSender ? signalSender : &service;}
+    QString tr(const char *s){return s;}
+    int warnings=0;
+    void zx20ControlWarning(const QString &){++warnings;}
+    void writeCharacteristic(uint8_t *p,uint8_t n,const QString&,bool=false,bool=false) {writes.emplace_back(p,p+n); if(onWrite) onWrite();}
     void debug(QString){} void packetReceived(){} void disconnected(){}
     void tapeStarted(){} void speedChanged(double){} void inclinationChanged(double,double){}
     bool hasVirtualDevice(){return false;}
@@ -128,6 +143,8 @@ struct paferstreadmill : bluetoothdevice {
     void characteristicChanged(const QLowEnergyCharacteristic&,const QByteArray&);
     void descriptorWritten(const QLowEnergyDescriptor&,const QByteArray&);
     void connectedAndDiscovered(){}
+    void connectBackLater(){}
+    void controllerStateChanged(QLowEnergyController::State);
 };
 struct FakeManager { bluetoothdevice *dev; bluetoothdevice *device(){return dev;} };
 template<class T> T qobject_cast(bluetoothdevice *p) {return static_cast<T>(p);}

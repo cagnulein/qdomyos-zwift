@@ -49,13 +49,13 @@ void paferstreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const
                                           bool wait_for_response) {
     QEventLoop loop;
     QTimer timeout;
+    timeout.setSingleShot(true);
+    connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
 
     if (wait_for_response) {
         connect(this, &paferstreadmill::packetReceived, &loop, &QEventLoop::quit);
-        timeout.singleShot(400ms, &loop, &QEventLoop::quit);
     } else {
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(400ms, &loop, &QEventLoop::quit);
     }
 
     if (writeBuffer) {
@@ -72,6 +72,7 @@ void paferstreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const
 
     // packets sent from the characChanged event, i don't want to block everything
     if (wait_for_response) {
+        timeout.start(400ms);
         loop.exec();
 
         if (timeout.isActive() == false)
@@ -123,6 +124,8 @@ void paferstreadmill::armZx20ManualStart() {
 void paferstreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         if (bhZx20DualKit) {
+            if (requestSpeed != -1 || requestInclination != -100)
+                emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill disconnected."));
             requestStart = requestStop = requestPause = -1;
             requestSpeed = -1;
             requestInclination = -100;
@@ -132,6 +135,15 @@ void paferstreadmill::update() {
         }
         emit disconnected();
         return;
+    }
+
+    // Targets issued during discovery or reinitialization must never survive
+    // into the next connection and move the belt unexpectedly.
+    if (bhZx20DualKit && (!initDone || m_control->state() != QLowEnergyController::DiscoveredState) &&
+        (requestSpeed != -1 || requestInclination != -100)) {
+        requestSpeed = -1;
+        requestInclination = -100;
+        emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill is not ready."));
     }
 
     qDebug() << m_control->state() << bluetoothDevice.isValid() << gattCommunicationChannelService
@@ -222,8 +234,10 @@ void paferstreadmill::update() {
                     if (target >= 1 && target <= 22 && target == static_cast<int>(target) &&
                         target != Speed.value())
                         forceSpeed(target);
-                    else if (target != Speed.value())
+                    else if (target != Speed.value()) {
                         emit debug(QStringLiteral("ZX20 rejected speed target ") + QString::number(target));
+                        emit zx20ControlWarning(tr("ZX20: speed %1 km/h is not supported. Use whole numbers from 1 to 22.").arg(target));
+                    }
                     ++sec1Update;
                 } else if (requestInclination != -100) {
                     const double target = requestInclination;
@@ -231,8 +245,10 @@ void paferstreadmill::update() {
                     if (target >= 0 && target <= 15 && target == static_cast<int>(target) &&
                         target != Inclination.value())
                         forceIncline(target);
-                    else if (target != Inclination.value())
+                    else if (target != Inclination.value()) {
                         emit debug(QStringLiteral("ZX20 rejected incline target ") + QString::number(target));
+                        emit zx20ControlWarning(tr("ZX20: incline %1 is not supported. Use whole numbers from 0 to 15.").arg(target));
+                    }
                     ++sec1Update;
                 } else if (++sec1Update >= 2) {
                     updateDisplay(elapsed.value());
@@ -244,6 +260,8 @@ void paferstreadmill::update() {
                 sec1Update = 0;
             }
             if (!zx20Polling || !zx20TelemetryFresh() || Speed.value() <= 0.0) {
+                if (requestSpeed != -1 || requestInclination != -100)
+                    emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill is not ready. Check the connection and restart the interval manually."));
                 requestSpeed = -1;
                 requestInclination = -100;
             }
@@ -299,6 +317,8 @@ void paferstreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void paferstreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                             const QByteArray &newValue) {
+    if (bhZx20DualKit && (sender() != gattCommunicationChannelService || characteristic != gattNotify1Characteristic))
+        return;
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     QSettings settings;
     QString heartRateBeltName =
@@ -428,18 +448,28 @@ void paferstreadmill::btinit(bool startTape) {
             .value(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus)
             .toBool();
     if (bhZx20DualKit) {
+        const quint64 generation = zx20Generation;
+        QLowEnergyService *const service = gattCommunicationChannelService;
+        const auto sessionValid = [this, generation, service]() {
+            return generation == zx20Generation && service == gattCommunicationChannelService &&
+                   m_control && m_control->state() == QLowEnergyController::DiscoveredState;
+        };
         // FitConsole connection capture on BH ZX20 Dual / DualKit Smart:
         // Reproduce the observed bytes only; the capture does not establish
         // command success or the meaning of the C0 response status bytes.
         uint8_t queries[] = {0xbb, 0x0c, 0x25, 0x1f, 0xb5, 0xb6, 0xb7, 0xb8, 0x28, 0x0b};
         for (uint8_t command : queries) {
+            if (!sessionValid()) return;
             uint8_t query[] = {0x55, command, 0x01, 0xff};
             writeCharacteristic(query, sizeof(query), QStringLiteral("init query"), false, true);
         }
+        if (!sessionValid()) return;
         uint8_t consoleMode[] = {0x55, 0x08, 0x01, 0x00};
         uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
         writeCharacteristic(consoleMode, sizeof(consoleMode), QStringLiteral("init console mode"), false, true);
+        if (!sessionValid()) return;
         writeCharacteristic(stop, sizeof(stop), QStringLiteral("init stop"), false, true);
+        if (!sessionValid()) return;
         initDone = true;
         return;
     }
@@ -474,6 +504,8 @@ void paferstreadmill::btinit(bool startTape) {
 }
 
 void paferstreadmill::stateChanged(QLowEnergyService::ServiceState state) {
+    if (bhZx20DualKit && sender() != gattCommunicationChannelService)
+        return;
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
     if (state == QLowEnergyService::ServiceDiscovered) {
@@ -515,7 +547,9 @@ void paferstreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, 
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 
     if (bhZx20DualKit) {
-        if (descriptor.uuid() != QBluetoothUuid::ClientCharacteristicConfiguration || initRequest || initDone)
+        if (sender() != gattCommunicationChannelService ||
+            descriptor != gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration) ||
+            initRequest || initDone)
             return;
         if (newValue == QByteArray::fromHex("0000")) {
             gattCommunicationChannelService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
@@ -538,7 +572,16 @@ void paferstreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("72d70001-501f-46f7-95f9-23846ee1aba3"));
+    if (bhZx20DualKit) {
+        ++zx20Generation;
+        initRequest = initDone = false;
+        firstCharacteristicChanged = true;
+    }
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (!gattCommunicationChannelService) {
+        emit debug(QStringLiteral("PAFERS communication service unavailable"));
+        return;
+    }
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &paferstreadmill::stateChanged);
     gattCommunicationChannelService->discoverDetails();
 }
@@ -598,6 +641,12 @@ void paferstreadmill::controllerStateChanged(QLowEnergyController::ControllerSta
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         if (bhZx20DualKit) {
+            ++zx20Generation;
+            initRequest = false;
+            if (requestSpeed != -1 || requestInclination != -100)
+                emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill disconnected."));
+            requestSpeed = -1;
+            requestInclination = -100;
             requestStart = requestStop = requestPause = -1;
             zx20ManualStartArmed = zx20Polling = false;
             zx20StartPhase = 0;

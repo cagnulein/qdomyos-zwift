@@ -73,8 +73,10 @@ class paferstreadmill : public treadmill {
     bool zx20Polling = false;
     bool initDone = false;
     bool initRequest = false;
+    quint64 zx20Generation = 0;
 
   Q_SIGNALS:
+    void zx20ControlWarning(const QString &message);
     void disconnected();
     void debug(QString string);
     void speedChanged(double speed);

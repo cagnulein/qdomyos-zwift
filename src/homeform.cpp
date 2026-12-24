@@ -3020,6 +3020,8 @@ void homeform::aboutToQuit() {
 
 void homeform::trainProgramSignals() {
     if (bluetoothManager->device()) {
+        if (auto *pafers = qobject_cast<paferstreadmill *>(bluetoothManager->device()))
+            disconnect(pafers, &paferstreadmill::zx20ControlWarning, this, &homeform::onToastRequested);
         disconnect(trainProgram, &trainprogram::start, bluetoothManager->device(), &bluetoothdevice::start);
         disconnect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         disconnect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
@@ -3090,6 +3092,8 @@ void homeform::trainProgramSignals() {
         // the end of the program removes the black layer even when "Stop at the end" is off
         connect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
+        if (auto *pafers = qobject_cast<paferstreadmill *>(bluetoothManager->device()))
+            connect(pafers, &paferstreadmill::zx20ControlWarning, this, &homeform::onToastRequested);
         connect(trainProgram, &trainprogram::intervalTransitionApplied, this,
                 &homeform::onTrainingProgramIntervalTransition);
         // Connect training program speed changes to reset HR PID timer

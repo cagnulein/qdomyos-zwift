@@ -7,6 +7,7 @@ import json
 import subprocess
 import tempfile
 import sys
+import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[2]
 source_path = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'src/devices/paferstreadmill/paferstreadmill.cpp'
@@ -38,6 +39,7 @@ signatures = [
     'void paferstreadmill::forceIncline(', 'double paferstreadmill::GetSpeedFromPacket(',
     'double paferstreadmill::GetInclinationFromPacket(',
     'void paferstreadmill::characteristicChanged(', 'void paferstreadmill::descriptorWritten(',
+    'void paferstreadmill::controllerStateChanged(',
 ]
 program = Path(__file__).with_name('pafers_transport_stub.h').read_text()
 program += '\n' + '\n'.join(method(s) for s in signatures)
@@ -214,6 +216,33 @@ program += r'''
  auto initialWrites=initWrites;
  expected.insert(expected.end(), initialWrites.begin(), initialWrites.end());
  assert(d.writes==expected); d.update(); assert(d.writes==expected);
+ // Disconnect during each initialization write: the old stack frame must
+ // never send another command or mark the replacement session initialized.
+ for(int interrupted=1; interrupted<=12; ++interrupted) {
+  paferstreadmill z; z.bhZx20DualKit=true;
+  z.onWrite=[&]() { if(int(z.writes.size())==interrupted) {
+   z.control.current=QLowEnergyController::UnconnectedState;
+   z.controllerStateChanged(QLowEnergyController::UnconnectedState);
+   z.control.current=QLowEnergyController::DiscoveredState;
+  }};
+  z.btinit(false);
+  assert(int(z.writes.size())==interrupted && !z.initDone);
+ }
+ // Ignore callbacks from an old service and from an unrelated descriptor.
+ {
+  paferstreadmill z; z.bhZx20DualKit=true;
+  QLowEnergyService old; z.signalSender=&old;
+  z.descriptorWritten({},QByteArray::fromHex("0000"));
+  z.characteristicChanged({},QByteArray{char(0x55),char(0x1d),10,0,0,0,0,0,0,2,0,0,0});
+  assert(z.service.writes.empty() && z.firstCharacteristicChanged);
+  z.signalSender=nullptr;
+  QLowEnergyDescriptor unrelated; unrelated.identity=2;
+  z.descriptorWritten(unrelated,QByteArray::fromHex("0000"));
+  assert(z.service.writes.empty());
+  z.initDone=false; z.control.current=QLowEnergyController::DiscoveredState;
+  z.requestSpeed=2; z.update();
+  assert(z.requestSpeed==-1 && z.warnings==1 && z.writes.empty());
+ }
  // Preserve genuine 1.00 km/h on this model, and legacy behavior elsewhere.
  QByteArray telemetry{char(0x55),char(0x1d),10,0,0,0,0,0,0,1,0,0,0};
  assert(d.GetSpeedFromPacket(telemetry)==1.0);
@@ -242,6 +271,30 @@ program += r'''
  }
 }
 '''
+# Parse the customer's three-row XML and feed its interval targets to the
+# production ZX20 update method. Scheduler integration still needs Qt tests.
+xml = '<rows device="treadmill"><row duration="00:00:30" speed="1" forcespeed="1"/><row duration="00:00:30" speed="2" forcespeed="1"/><row duration="00:00:30" speed="1" forcespeed="1"/></rows>'
+rows = list(ET.fromstring(xml))
+assert [(int(r.attrib['speed']), r.attrib['duration'], r.attrib['forcespeed']) for r in rows] == [
+    (1, '00:00:30', '1'), (2, '00:00:30', '1'), (1, '00:00:30', '1')]
+sequence = '''
+ { paferstreadmill z; z.bhZx20DualKit=true; z.initDone=true;
+   z.firstCharacteristicChanged=false; z.zx20Polling=true; z.Speed=1;
+'''
+for row in rows:
+    target = int(row.attrib['speed'])
+    sequence += 'z.sec1Update=0; z.requestSpeed=%d; z.update(); z.Speed=%d;\n' % (target, target)
+sequence += '''
+   assert((z.writes==std::vector<std::vector<uint8_t>>{{0x55,0x0f,2,2,0},{0x55,0x0f,2,1,0}}));
+   z.sec1Update=0; z.requestSpeed=1.3; z.update(); assert(z.warnings==1 && z.writes.size()==2);
+   QDateTime::ageMs=3001; z.requestSpeed=2; z.update();
+   assert(z.warnings==2 && z.requestSpeed==-1); QDateTime::ageMs=500;
+   z.update();
+   for(size_t i=2;i<z.writes.size();++i) assert(z.writes[i][1]!=0x0f);
+ }
+'''
+position = program.rfind('\n}')
+program = program[:position] + sequence + program[position:]
 # Check the complete legacy init sequences independently, both resume states.
 legacy_generic = '55bb01ff 550c01ff 551f01ff 550a0102 55010639013219a532 55150100 550f020100 55110100 55080101'.split()
 legacy_ibox = '55bb01ff 550c01ff 551f01ff 550d0affffffffffffffffffff 550a0102 55010639013219a532 55150100 550f02000a 55110100 55080101'.split()
