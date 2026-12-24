@@ -40,6 +40,7 @@ class ypootreadmill : public treadmill {
                              uint8_t *data, uint8_t size, QString info);
     void processTelemetry(const QByteArray &data, qint64 now);
     friend class YpooTreadmillTestPeer;
+    friend class TreadmillCadenceTestAccess;
 
     QTimer refresh;
     QLowEnergyService *gattFTMSService = nullptr;

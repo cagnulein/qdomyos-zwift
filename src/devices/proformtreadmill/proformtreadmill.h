@@ -96,6 +96,7 @@ class proformtreadmill : public treadmill {
     FitProProtocol::FieldIds genericPollFields() const;
     bool genericRetryWithoutPulse(GenericStep step);
     bool genericControlIdle() const;
+    friend class TreadmillCadenceTestAccess;
 
     QTimer *refresh;
     uint8_t counterPoll = 0;
