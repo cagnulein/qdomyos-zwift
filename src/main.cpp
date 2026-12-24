@@ -77,6 +77,12 @@
 #endif
 #endif
 
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+#include <QScreen>
+#include <QSharedPointer>
+#include <QWindow>
+#endif
+
 #ifdef Q_OS_MACOS
 #include "macos/lockscreen.h"
 #endif
@@ -1604,6 +1610,89 @@ static void restoreLostAccessibility() {
 }
 #endif
 
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+// The main window on a PC opens as it was when QZ was closed: maximized or not, and with the place and size it has
+// when it is not maximized. Until there is something saved it opens as main.qml says, maximized.
+struct DesktopWindowState {
+    QRect geometry;      // when not maximized, without the frame, as QWindow::geometry()
+    int titleHeight = 0; // of the title bar, above geometry
+    bool maximized = true;
+};
+
+// Not in the settings of the app: all of those go into the saved settings and the profiles, which may be loaded on
+// another PC
+static const char desktopWindowSettings[] = "qDomyos-Zwift-window";
+
+static DesktopWindowState loadDesktopWindowState() {
+    QSettings settings(QCoreApplication::organizationName(), QLatin1String(desktopWindowSettings));
+    DesktopWindowState state;
+    const QRect saved = settings.value(QStringLiteral("geometry")).toRect();
+    if (!saved.isValid())
+        return state;
+    // The screen may be gone or smaller since then: the whole window, with its title bar, has to be on a screen
+    QScreen *screen = QGuiApplication::screenAt(saved.center());
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    if (!screen)
+        return state;
+    state.titleHeight = settings.value(QStringLiteral("titleHeight")).toInt();
+    state.maximized = settings.value(QStringLiteral("maximized"), true).toBool();
+    const QRect available = screen->availableGeometry().adjusted(0, state.titleHeight, 0, 0);
+    const QSize size = saved.size().expandedTo(QSize(320, 240)).boundedTo(available.size());
+    state.geometry = QRect(QPoint(qBound(available.left(), saved.left(), available.right() + 1 - size.width()),
+                                  qBound(available.top(), saved.top(), available.bottom() + 1 - size.height())),
+                           size);
+    return state;
+}
+
+static void saveDesktopWindowState(const DesktopWindowState &state) {
+    if (!state.geometry.isValid())
+        return;
+    QSettings settings(QCoreApplication::organizationName(), QLatin1String(desktopWindowSettings));
+    settings.setValue(QStringLiteral("geometry"), state.geometry);
+    settings.setValue(QStringLiteral("titleHeight"), state.titleHeight);
+    settings.setValue(QStringLiteral("maximized"), state.maximized);
+}
+
+// Follows the window while it is open: at the exit it may be closed already, and a maximized window does not tell what
+// place and size it goes back to
+static void rememberDesktopWindow(QWindow *window, const DesktopWindowState &opened) {
+    const auto state = QSharedPointer<DesktopWindowState>::create(opened);
+    const auto update = [window, state] {
+        const QScreen *screen = window->screen();
+        if (!screen)
+            return;
+        const QRect available = screen->availableGeometry();
+        // A window being minimized or closed (the other values) keeps what it was before that
+        if (window->visibility() == QWindow::Windowed) {
+            // On Windows a window being maximized or put on the full screen gets its new size before its state
+            if (window->frameGeometry().united(window->geometry()).contains(available))
+                return;
+            state->geometry = window->geometry();
+            state->titleHeight = window->frameMargins().top();
+            state->maximized = false;
+        } else if (window->visibility() == QWindow::Maximized || window->visibility() == QWindow::FullScreen) {
+            state->maximized = true;
+            // Maximized since the first start, or moved to another screen while maximized: next time on this screen
+            if (!state->geometry.isValid() || !screen->geometry().contains(state->geometry.center())) {
+                // the size in main.qml
+                const QSize size = state->geometry.isValid() ? state->geometry.size() : QSize(640, 480);
+                state->geometry = QRect(QPoint(0, 0), size);
+                state->geometry.moveCenter(available.center());
+            }
+        }
+    };
+    QObject::connect(window, &QWindow::xChanged, window, update);
+    QObject::connect(window, &QWindow::yChanged, window, update);
+    QObject::connect(window, &QWindow::widthChanged, window, update);
+    QObject::connect(window, &QWindow::heightChanged, window, update);
+    QObject::connect(window, &QWindow::screenChanged, window, update);
+    QObject::connect(window, &QWindow::visibilityChanged, window, update);
+    update();
+    QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [state] { saveDesktopWindowState(*state); });
+}
+#endif
+
 int main(int argc, char *argv[]) {
 #ifdef Q_OS_WIN32
     qputenv("QT_MULTIMEDIA_PREFERRED_PLUGINS", "windowsmediafoundation");
@@ -2119,7 +2208,26 @@ int main(int argc, char *argv[]) {
 #if defined(Q_OS_ANDROID) && QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
         androidAccessibility::registerOverQt();
 #endif
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+        // These replace the values of main.qml before the window is shown, so it does not jump
+        const DesktopWindowState windowState = loadDesktopWindowState();
+        if (windowState.geometry.isValid()) {
+            QVariantMap properties{{QStringLiteral("x"), windowState.geometry.x()},
+                                   {QStringLiteral("y"), windowState.geometry.y()},
+                                   {QStringLiteral("width"), windowState.geometry.width()},
+                                   {QStringLiteral("height"), windowState.geometry.height()}};
+            if (!windowState.maximized)
+                properties.insert(QStringLiteral("visibility"), int(QWindow::Windowed));
+            engine.setInitialProperties(properties);
+        }
+#endif
         engine.load(url);
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+        if (!engine.rootObjects().isEmpty()) {
+            if (QWindow *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst()))
+                rememberDesktopWindow(window, windowState);
+        }
+#endif
 #ifdef Q_OS_ANDROID
         QTimer::singleShot(0, [] { restoreLostAccessibility(); });
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
