@@ -564,7 +564,16 @@ static void qzScrollIntoView(QQuickItem *item) {
 // iOS plugin gives it from the text of the field, so it said the value twice: "Nickname: Bob Bob Text field". Here the
 // label of a text field loses the value at its end. Only after a colon or a comma and a space, as the pages write it
 // (the colon can be full-width in the Chinese and Japanese labels): a field named "Slot 3" with the value 3 keeps its
-// name
+// name.
+// A field with + and - (SpinBox) has the value in its name as well, and Qt gives VoiceOver the bare number of the
+// control, not the text it shows: the weight of the wizard counts in tenths, "Body weight: 75.0" with the value 750.
+// Its value here is displayText, that value as the field shows it, which VoiceOver also says after a swipe up or
+// down on the field; a number being typed is not in it until the field takes it
+static QString qzSpinBoxText(QAccessibleInterface *iface) {
+    QObject *spinBox = iface->role() == QAccessible::SpinBox ? iface->object() : nullptr;
+    return spinBox ? spinBox->property("displayText").toString() : QString();
+}
+
 @implementation QMacAccessibilityElement (QZValueOnce)
 
 + (void)load {
@@ -574,21 +583,37 @@ static void qzScrollIntoView(QQuickItem *item) {
         Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityLabel));
         if (originalMethod && swizzledMethod)
             method_exchangeImplementations(originalMethod, swizzledMethod);
+        originalMethod = class_getInstanceMethod(self, @selector(accessibilityValue));
+        swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityValue));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
     });
+}
+
+- (NSString *)qz_accessibilityValue {
+    QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+    const QString shown = iface && iface->isValid() ? qzSpinBoxText(iface) : QString();
+    return shown.isEmpty() ? [self qz_accessibilityValue] : shown.toNSString(); // Qt's own, after the swap
 }
 
 - (NSString *)qz_accessibilityLabel {
     NSString *label = [self qz_accessibilityLabel]; // Qt's own, after the swap
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
-    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText)
+    if (!iface || !iface->isValid() ||
+        (iface->role() != QAccessible::EditableText && iface->role() != QAccessible::SpinBox))
         return label;
-    NSString *value = [self accessibilityValue];
-    if (value.length == 0)
-        return label;
-    for (NSString *separator in @[ @": ", @"\uFF1A ", @", " ]) {
-        NSString *tail = [separator stringByAppendingString:value];
-        if (label.length > tail.length && [label hasSuffix:tail])
-            return [label substringToIndex:label.length - tail.length];
+    NSMutableArray<NSString *> *values = [NSMutableArray arrayWithObject:[self accessibilityValue] ?: @""];
+    // the name of a SpinBox can have the bare number where the field shows it with a group separator ("1,000")
+    if (iface->role() == QAccessible::SpinBox && iface->valueInterface())
+        [values addObject:iface->valueInterface()->currentValue().toString().toNSString()];
+    for (NSString *value in values) {
+        if (value.length == 0)
+            continue;
+        for (NSString *separator in @[ @": ", @"\uFF1A ", @", " ]) {
+            NSString *tail = [separator stringByAppendingString:value];
+            if (label.length > tail.length && [label hasSuffix:tail])
+                return [label substringToIndex:label.length - tail.length];
+        }
     }
     return label;
 }
