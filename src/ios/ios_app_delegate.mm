@@ -677,7 +677,8 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 // field puts a UITextField of UIKit over the QML one for the time of the editing. The QML field stays the owner of
 // the value: each change is given to it as input of an input method, so its validator, maximumLength and
 // onTextEdited work as with the keyboard of Qt, and what it kept is read back. Without VoiceOver nothing here runs.
-// A field of several lines (TextArea) gets a UITextView: Return is a new line there and does not end the editing.
+// A field of several lines (TextArea) gets a UITextView: Return is a new line there and does not end the editing, and
+// the text of the QML field is simply set.
 @interface QZNativeTextEditor : NSObject <UITextFieldDelegate, UITextViewDelegate>
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
 + (void)endBeforeOtherElement;
@@ -763,7 +764,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     qreal _pageMargin;          // its bottomMargin without that room
 }
 
-// One editor and one field for the life of the app: the file is built without ARC
+// One editor and its two fields for the life of the app: the file is built without ARC
 + (QZNativeTextEditor *)shared {
     static QZNativeTextEditor *editor = nil;
     static dispatch_once_t onceToken;
@@ -1208,8 +1209,8 @@ static UIColor *qzColor(const QColor &color) {
         [_textView scrollRangeToVisible:_textView.selectedRange];
 }
 
-// The change goes to the field of QML as a commit that replaces the whole text (QQuickTextInput::inputMethodEvent):
-// a value its validator refuses is undone there, and onTextEdited may shorten it
+// The change of a field of one line goes to the one of QML as a commit that replaces the whole text
+// (QQuickTextInput::inputMethodEvent): a value its validator refuses is undone there, and onTextEdited may shorten it
 - (void)textChanged {
     if (!_item || _field.markedTextRange) // a word still composed (Chinese, Japanese) is not the text yet
         return;
