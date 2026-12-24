@@ -203,6 +203,12 @@ void lockscreen::stopWorkout() {
         [workoutTracking stopWorkOut];
 }
 
+void lockscreen::recordHealthSegment() {
+    if (@available(iOS 17, *)) {
+        [workoutTracking recordHealthSegment];
+    }
+}
+
 bool lockscreen::canWriteHistoricalWorkoutToHealthKit(unsigned short sport) {
     if (![HKHealthStore isHealthDataAvailable]) {
         return false;

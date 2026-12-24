@@ -32,6 +32,25 @@ class WatchKitConnection: NSObject {
     static var cadence = 0.0
     static var steps = 0
     static var elevationGain = 0.0
+    private static let segmentLock = NSLock()
+    private static var segmentBoundaries: [Double] = []
+
+    static func recordSegmentBoundary(_ timestamp: Double) {
+        segmentLock.lock()
+        // Bound memory use without losing recent events when the Watch reconnects.
+        segmentBoundaries = segmentBoundaries.filter { $0 >= timestamp - 24 * 3600 }
+        segmentBoundaries.append(timestamp)
+        segmentLock.unlock()
+        shared.validReachableSession?.sendMessage(["qzSegmentBoundary": timestamp], replyHandler: nil) { error in
+            print("Watch segment delivery deferred: \(error)")
+        }
+    }
+
+    static func recordedSegmentBoundaries() -> [Double] {
+        segmentLock.lock()
+        defer { segmentLock.unlock() }
+        return segmentBoundaries
+    }
     
     private override init() {
         super.init()
@@ -129,7 +148,7 @@ extension WatchKitConnection: WCSessionDelegate {
     }
     
     func session(_ session: WCSession, didReceiveMessage message: [String : Any], replyHandler: @escaping ([String : Any]) -> Void) {
-        var replyValues = Dictionary<String, Double>()
+        var replyValues = Dictionary<String, Any>()
         
         print("didReceiveMessage with reply")
         print(message)
@@ -163,6 +182,7 @@ extension WatchKitConnection: WCSessionDelegate {
         replyValues["speed"] = WatchKitConnection.speed
         replyValues["steps"] = Double(WatchKitConnection.steps)
         replyValues["elevationGain"] = WatchKitConnection.elevationGain
+        replyValues["qzSegmentBoundaries"] = WatchKitConnection.recordedSegmentBoundaries()
 
         SwiftDebug.qtDebug(replyValues.debugDescription)
 

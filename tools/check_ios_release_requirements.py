@@ -195,7 +195,10 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         self.assertIn("!nativeWorkoutStopping && !nativeWorkoutFinishing", swift)
         self.assertIn("!nativeWorkoutFinishing else { return }", swift)
         finish = swift.split("private func finishNativeWorkout", 1)[1].split("func workoutSession(", 1)[0]
-        self.assertLess(finish.index("builder.endCollection"), finish.index("builder.finishWorkout"))
+        self.assertLess(finish.index("owner.endCollectionWithSegments"), finish.index("builder.finishWorkout"))
+        segments = swift.split("private func endCollectionWithSegments", 1)[1].split("override init()", 1)[0]
+        self.assertIn("builder.endCollection(withEnd: end, completion: completion)", segments)
+        self.assertLess(segments.index("builder.addWorkoutEvents(events)"), segments.rindex("builder.endCollection"))
         self.assertLess(finish.index("builder.finishWorkout"), finish.index("session.end()"))
 
 

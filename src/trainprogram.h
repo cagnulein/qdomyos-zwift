@@ -197,6 +197,7 @@ private slots:
     void start();
     void stop(bool paused);
     void lap();
+    void healthSegmentCompleted();
     void changeSpeed(double speed);
     bool changeFanSpeed(uint8_t speed);
     void changeInclination(double grade, double inclination);

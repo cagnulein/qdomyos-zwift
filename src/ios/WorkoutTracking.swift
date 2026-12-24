@@ -59,6 +59,25 @@ protocol WorkoutTrackingProtocol {
 
     weak var delegate: WorkoutTrackingDelegate?
 
+    @objc func recordHealthSegment() {
+        WatchKitConnection.recordSegmentBoundary(Date().timeIntervalSince1970)
+    }
+
+    private func endCollectionWithSegments(_ builder: HKWorkoutBuilder, end: Date,
+                                           completion: @escaping (Bool, Error?) -> Void) {
+        let start = builder.startDate ?? WorkoutTracking.sessionStartDate
+        let intervals = workoutSegmentIntervals(start: start, end: end, boundaries: WatchKitConnection.recordedSegmentBoundaries())
+        guard !intervals.isEmpty, WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1 else {
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let events = intervals.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) }
+        builder.addWorkoutEvents(events) { _, error in
+            if let error = error { SwiftDebug.qtDebug("WorkoutTracking segments: \(error)") }
+            builder.endCollection(withEnd: end, completion: completion)
+        }
+    }
+
     override init() {
         super.init()
     }
@@ -514,7 +533,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                 }
 
                 // End the data collection - only do this once
-                WorkoutTracking.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
+                self.endCollectionWithSegments(WorkoutTracking.workoutBuilder, end: Date()) { (success, error) in
                     if let error = error {
                         print(error)
                         SwiftDebug.qtDebug("WorkoutTracking: " + error.localizedDescription)
@@ -960,7 +979,8 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
 
         // Wait for pending summary writes before ending collection, then finish exactly once.
         let finishCollection: () -> Void = { [weak self] in
-            builder.endCollection(withEnd: date) { success, error in
+            guard let owner = self else { return }
+            owner.endCollectionWithSegments(builder, end: date) { success, error in
                 guard success else {
                     SwiftDebug.qtDebug("WorkoutTracking: Native end collection failed: \(String(describing: error))")
                     DispatchQueue.main.async { self?.abortNativeWorkout(session, builder: builder) }
