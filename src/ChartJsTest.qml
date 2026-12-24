@@ -101,8 +101,18 @@ ColumnLayout {
     BusyIndicator {
         parent: column1.parent
         anchors.centerIn: parent
-        running: !column1.pageShown && column1.visible
+        running: !column1.pageShown && !webNotice.missing && column1.visible
         visible: running
+    }
+
+    // On the item that holds the page, as the busy indicator
+    WebViewNotice {
+        id: webNotice
+        parent: column1.parent
+        page: column1
+        view: webView
+        // the classic look has the Close button below
+        showBack: window.ui.modern
     }
 
     // a new app language: the page asks for its texts again (no reload, it may be saving the charts)
@@ -151,5 +161,6 @@ ColumnLayout {
 	     sentTheme = JSON.stringify(pageTheme)
 	     webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/chartjs/chart.htm" +
 	                   window.ui.webThemeFragment()
+	     webNotice.check()
 	 }
 }
