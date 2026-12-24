@@ -656,6 +656,7 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 @interface QZNativeTextEditor : NSObject <UITextFieldDelegate>
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
 + (void)endBeforeOtherElement;
++ (void)voiceOverIsOnField;
 @end
 
 // The two-finger scrub ends the editing, as it closes the modal Popup below
@@ -663,6 +664,11 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 @end
 
 @implementation QZNativeTextField
+- (void)accessibilityElementDidBecomeFocused {
+    [super accessibilityElementDidBecomeFocused];
+    [QZNativeTextEditor voiceOverIsOnField];
+}
+
 - (BOOL)accessibilityPerformEscape {
     return [self resignFirstResponder];
 }
@@ -814,6 +820,13 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     // v5.15.2): it has it again before the other element is activated
     if (![editor->_field isFirstResponder])
         [[editor qtView] becomeFirstResponder];
+}
+
++ (void)voiceOverIsOnField {
+    QZNativeTextEditor *editor = [self shared];
+    qzFocusedId = 0;
+    if (!CGRectIsEmpty(editor->_clip.frame))
+        editor->_away = NO;
 }
 
 - (id)fieldOver:(id)element {
@@ -1054,16 +1067,14 @@ static UIColor *qzColor(const QColor &color) {
         _clip.frame = clip;
     // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left that
     // place in the list when the field was in sight again (standAmongElements): with VoiceOver, or before it, on the element
-    // next to the field. Only the first time: at the end of the page VoiceOver comes to that element too, and the next swipe
-    // goes to the keyboard
+    // next to the field. Only until VoiceOver is on the field: at the end of the page it comes to that element too, and the
+    // next swipe goes to the keyboard
     if (CGRectIsEmpty(clip)) {
         _away = YES;
     } else if (_away && qzFocusedId == _axid) {
         _away = NO;
         qzFocusedId = 0;
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
-    } else if (_away && UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier) == _field) {
-        _away = NO;
     }
     // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
     const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
