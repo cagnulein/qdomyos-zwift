@@ -353,3 +353,23 @@ TEST_F(HorizonTreadmillHeartRateTest, HealthKitSourceTrackingWithTheSameBpm) {
     EXPECT_DOUBLE_EQ(heart(), 120);
     EXPECT_TRUE(device.fromHealthKit());
 }
+
+TEST_F(HorizonTreadmillHeartRateTest, FtmsPhysicalStopIsOptInAndPauseNeverFinishes) {
+    int stops = 0;
+    QObject::connect(&device, &treadmill::buttonHWStop, [&stops]() { ++stops; });
+    const auto packet = [](const char *hex) { return QByteArray::fromHex(hex); };
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 0);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, true);
+    feed(0x2ADA, packet("0202")); // pause
+    feed(0x2ADA, packet("04"));   // start/resume
+    feed(0x2ADA, packet("02"));   // incomplete
+    feed(0x2ADA, packet("020100")); // malformed
+    feed(0x2AD9, packet("0201")); // wrong characteristic
+    EXPECT_EQ(stops, 0);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, false);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
+}

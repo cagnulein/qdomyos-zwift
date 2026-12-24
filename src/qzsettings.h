@@ -3236,6 +3236,9 @@ class QZSettings {
     /**
      * @brief Show a confirmation dialog before stopping a workout from the UI.
      */
+    static const QString treadmill_ftms_stop_saves_workout;
+    static constexpr bool default_treadmill_ftms_stop_saves_workout = false;
+
     static const QString confirm_stop_workout;
     static constexpr bool default_confirm_stop_workout = false;
 
