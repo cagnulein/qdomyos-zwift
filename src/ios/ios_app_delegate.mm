@@ -553,6 +553,11 @@ static void qzScrollIntoView(QQuickItem *item) {
     }
 }
 
+// TextEdit and TextArea; TextInput and TextField are QQuickTextInput
+static BOOL qzSeveralLines(QQuickItem *item) {
+    return item->inherits("QQuickTextEdit");
+}
+
 // The popup (its item in the overlay of the window) that the item is in
 static QQuickItem *qzPopupOf(QQuickItem *item) {
     for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
@@ -561,9 +566,28 @@ static QQuickItem *qzPopupOf(QQuickItem *item) {
     return nullptr;
 }
 
-// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
+// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself. The field of
+// several lines is in one, the support dialog, and a question of QZ can open over that dialog: a popup becomes the last
+// child of the overlay when it opens (qquickpopup.cpp:434 and 484 of v5.15.2)
 static BOOL qzUnderPopup(QQuickItem *item) {
-    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
+    if (!item || !item->window() || !item->window()->property("modalOpen").toBool())
+        return NO;
+    QQuickItem *own = qzPopupOf(item);
+    if (!own)
+        return YES;
+    if (!qzSeveralLines(item))
+        return NO;
+    const QList<QQuickItem *> popups = own->parentItem()->childItems();
+    for (int i = popups.indexOf(own) + 1; i < popups.size(); ++i) {
+        const QObject *popup = popups.at(i)->parent();
+        if (!popup || !popups.at(i)->isVisible() || !popup->property("modal").toBool())
+            continue;
+        // a notice does not count, as in popupOverNativeViewsShown() of main.qml
+        const QVariant moves = popup->property("movesNativeViews");
+        if (!moves.isValid() || moves.toBool())
+            return YES;
+    }
+    return NO;
 }
 
 // The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it
@@ -653,13 +677,24 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 // field puts a UITextField of UIKit over the QML one for the time of the editing. The QML field stays the owner of
 // the value: each change is given to it as input of an input method, so its validator, maximumLength and
 // onTextEdited work as with the keyboard of Qt, and what it kept is read back. Without VoiceOver nothing here runs.
-@interface QZNativeTextEditor : NSObject <UITextFieldDelegate>
+// A field of several lines (TextArea) gets a UITextView: Return is a new line there and does not end the editing.
+@interface QZNativeTextEditor : NSObject <UITextFieldDelegate, UITextViewDelegate>
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
 + (void)endBeforeOtherElement;
 @end
 
+// What UITextField and UITextView both have, but not in a type of their own
+@protocol QZNativeTextInput <UITextInput>
+- (NSString *)text;
+- (void)setText:(NSString *)text;
+- (UIColor *)textColor;
+- (void)setTextColor:(UIColor *)color;
+- (void)setFont:(UIFont *)font;
+- (void)setTextAlignment:(NSTextAlignment)alignment;
+@end
+
 // The two-finger scrub ends the editing, as it closes the modal Popup below
-@interface QZNativeTextField : UITextField
+@interface QZNativeTextField : UITextField <QZNativeTextInput>
 @end
 
 @implementation QZNativeTextField
@@ -676,6 +711,15 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 @implementation QZNativeClip
 - (UIResponder *)nextResponder {
     return self.superview.superview ?: [super nextResponder];
+}
+@end
+
+@interface QZNativeTextView : UITextView <QZNativeTextInput>
+@end
+
+@implementation QZNativeTextView
+- (BOOL)accessibilityPerformEscape {
+    return [self resignFirstResponder];
 }
 @end
 
@@ -699,7 +743,10 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
 }
 
 @implementation QZNativeTextEditor {
-    QZNativeTextField *_field;
+    UIView<QZNativeTextInput> *_field; // the one used now, or the last time, of these two
+    QZNativeTextField *_lineField;
+    QZNativeTextView *_textView;
+    CGRect _keyboard; // on the screen
     QZNativeClip *_clip;
     CADisplayLink *_link;
     QPointer<QQuickItem> _item;
@@ -728,10 +775,22 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
 
 - (instancetype)init {
     if ((self = [super init])) {
-        _field = [[QZNativeTextField alloc] initWithFrame:CGRectZero];
-        _field.delegate = self;
-        _field.borderStyle = UITextBorderStyleNone;
-        [_field addTarget:self action:@selector(textChanged) forControlEvents:UIControlEventEditingChanged];
+        _lineField = [[QZNativeTextField alloc] initWithFrame:CGRectZero];
+        _lineField.delegate = self;
+        _lineField.borderStyle = UITextBorderStyleNone;
+        [_lineField addTarget:self action:@selector(textChanged) forControlEvents:UIControlEventEditingChanged];
+        _textView = [[QZNativeTextView alloc] initWithFrame:CGRectZero];
+        _textView.delegate = self;
+        _textView.textContainer.lineFragmentPadding = 0;
+        _textView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+        // no grey end of a sentence, which iOS offers inside the text: it is not typed
+        if (@available(iOS 17.0, *))
+            _textView.inlinePredictionType = UITextInlinePredictionTypeNo;
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(keyboardMoves:)
+                                                     name:UIKeyboardWillChangeFrameNotification
+                                                   object:nil];
+        _field = _lineField;
         _clip = [[QZNativeClip alloc] initWithFrame:CGRectZero];
         _clip.clipsToBounds = YES;
         [_clip addSubview:_field];
@@ -803,8 +862,9 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     // the input of a SpinBox that is not editable can be not read-only (the gear table), but its number is never taken
     if (item && item->inherits("QQuickSpinBox"))
         item = item->property("editable").toBool() ? item->property("contentItem").value<QQuickItem *>() : nullptr;
-    if (!UIAccessibilityIsVoiceOverRunning() || !item || !item->window() || !item->inherits("QQuickTextInput") ||
-        !item->isEnabled() || item->property("readOnly").toBool() || qzUnderPopup(item))
+    if (!UIAccessibilityIsVoiceOverRunning() || !item || !item->window() ||
+        !(item->inherits("QQuickTextInput") || qzSeveralLines(item)) || !item->isEnabled() ||
+        item->property("readOnly").toBool() || qzUnderPopup(item))
         return NO;
     return [[self shared] openForItem:item element:element];
 }
@@ -876,12 +936,20 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         _item = nullptr;
         return NO;
     }
+    UIView<QZNativeTextInput> *field = _lineField;
+    if (qzSeveralLines(item))
+        field = _textView;
+    if (field != _field) {
+        [_field removeFromSuperview];
+        _field = field;
+        [_clip addSubview:_field];
+    }
     [self scrollAboveKeyboard];
 
     // A text field with the focus of Qt would take the keyboard back at the first change of its text
     // (QIOSInputContext::update, qiosinputcontext.mm:661-697 of v5.15.2)
     if (QQuickItem *focused = _window->activeFocusItem())
-        if (focused->inherits("QQuickTextInput"))
+        if (focused->inherits("QQuickTextInput") || qzSeveralLines(focused))
             focused->setFocus(false);
     if (!_item) { // the handlers of the page ran above
         [self leavePage];
@@ -904,6 +972,10 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         _field.accessibilityLabel =
             [_field.accessibilityLabel substringToIndex:_field.accessibilityLabel.length - tail.length];
     [self takeFrame];
+    if (_field == _textView) { // on from the end of the text, as in a UITextField
+        _textView.selectedRange = NSMakeRange(_textView.text.length, 0);
+        [_textView scrollRangeToVisible:_textView.selectedRange];
+    }
     [qtView addSubview:_clip]; // above the web views; its place for VoiceOver: standAmongElements
     // The keyboard comes only for the key window. Qt makes its window that one when it activates it
     // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
@@ -915,6 +987,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
             item->setProperty("echoMode", qzPasswordEchoOnEdit);
         [_clip removeFromSuperview];
         _item = nullptr;
+        [self giveKeyboardTop:-1];
         [self leavePage];
         return NO;
     }
@@ -1006,12 +1079,18 @@ static UIColor *qzColor(const QColor &color) {
     _field.textAlignment = alignment == Qt::AlignRight     ? NSTextAlignmentRight
                            : alignment == Qt::AlignHCenter ? NSTextAlignmentCenter
                                                            : NSTextAlignmentNatural;
+    if (_field == _textView) {
+        _textView.textContainerInset =
+            UIEdgeInsetsMake(_item->property("topPadding").toReal(), _item->property("leftPadding").toReal(),
+                             _item->property("bottomPadding").toReal(), _item->property("rightPadding").toReal());
+        return;
+    }
     UIView *left = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _item->property("leftPadding").toReal(), 1)];
-    _field.leftView = left;
-    _field.leftViewMode = UITextFieldViewModeAlways;
+    _lineField.leftView = left;
+    _lineField.leftViewMode = UITextFieldViewModeAlways;
     UIView *right = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _item->property("rightPadding").toReal(), 1)];
-    _field.rightView = right;
-    _field.rightViewMode = UITextFieldViewModeAlways;
+    _lineField.rightView = right;
+    _lineField.rightViewMode = UITextFieldViewModeAlways;
 #if !__has_feature(objc_arc)
     [left release];
     [right release];
@@ -1027,11 +1106,13 @@ static UIColor *qzColor(const QColor &color) {
     const bool password = _item->property("echoMode").toInt() != 0;
     _field.secureTextEntry = password;
     // An address, a name of a device or of a serial port must stay as typed: with the autocorrection iOS changed the end
-    // of an email address at the Return key
-    _field.autocorrectionType = UITextAutocorrectionTypeNo;
-    _field.spellCheckingType = UITextSpellCheckingTypeNo;
-    _field.smartDashesType = UITextSmartDashesTypeNo;
-    _field.smartQuotesType = UITextSmartQuotesTypeNo;
+    // of an email address at the Return key. Several lines are sentences: there it is as with the keyboard of Qt
+    // (qiostextresponder.mm:212-216 of v5.15.2)
+    const bool sentences = _field == _textView && !(hints & Qt::ImhNoPredictiveText);
+    _field.autocorrectionType = sentences ? UITextAutocorrectionTypeDefault : UITextAutocorrectionTypeNo;
+    _field.spellCheckingType = sentences ? UITextSpellCheckingTypeDefault : UITextSpellCheckingTypeNo;
+    _field.smartDashesType = sentences ? UITextSmartDashesTypeDefault : UITextSmartDashesTypeNo;
+    _field.smartQuotesType = sentences ? UITextSmartQuotesTypeDefault : UITextSmartQuotesTypeNo;
     _field.autocapitalizationType = password || (hints & Qt::ImhNoAutoUppercase) ? UITextAutocapitalizationTypeNone
                                                                                  : UITextAutocapitalizationTypeSentences;
     if (hints & Qt::ImhEmailCharactersOnly)
@@ -1042,12 +1123,36 @@ static UIColor *qzColor(const QColor &color) {
         _field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
     else
         _field.keyboardType = UIKeyboardTypeDefault;
-    _field.returnKeyType = UIReturnKeyDone;
+    _field.returnKeyType = _field == _textView ? UIReturnKeyDefault : UIReturnKeyDone;
+}
+
+- (void)keyboardMoves:(NSNotification *)notification {
+    _keyboard = [notification.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
 }
 
 - (void)stopLink {
     [_link invalidate];
     _link = nil;
+}
+
+// The keyboard in the view of Qt; empty when it is hidden, or floats or is split on an iPad: then it covers no edge
+- (CGRect)dockedKeyboard {
+    UIView *qtView = [self qtView];
+    if (!qtView.window)
+        return CGRectZero;
+    const CGRect keyboard = [qtView convertRect:_keyboard fromCoordinateSpace:qtView.window.screen.coordinateSpace];
+    const CGRect bounds = qtView.bounds;
+    if (CGRectGetMinY(keyboard) >= CGRectGetMaxY(bounds) || CGRectGetMaxY(keyboard) < CGRectGetMaxY(bounds) - 1 ||
+        CGRectGetWidth(keyboard) < CGRectGetWidth(bounds) - 1)
+        return CGRectZero;
+    return keyboard;
+}
+
+// The support dialog ends above the keyboard, with its buttons. For this keyboard Qt gives QML no rectangle: the window
+// of Qt has no focus now (qiosinputcontext.mm:429 of v5.15.2, the same in 6.8). -1: nothing to end above
+- (void)giveKeyboardTop:(qreal)top {
+    if (_window && _window->property("nativeKeyboardTop").toReal() != top)
+        _window->setProperty("nativeKeyboardTop", top);
 }
 
 - (void)takeFrame {
@@ -1057,16 +1162,25 @@ static UIColor *qzColor(const QColor &color) {
         if ([_field isFirstResponder])
             [_field resignFirstResponder];
         else if (_link) // it lost the keyboard without the end of the editing
-            [self textFieldDidEndEditing:_field];
+            [self editingEnded];
         return;
     }
+    const CGRect keyboard = _field == _textView ? [self dockedKeyboard] : CGRectZero;
+    if (_field == _textView)
+        [self giveKeyboardTop:CGRectIsEmpty(keyboard) ? -1 : CGRectGetMinY(keyboard)];
     // without the insets of the control: the reason of a wrong value stays in sight under the field
     const QRectF r = _item->mapRectToScene(
         QRectF(0, 0, _item->width(), _item->height())
             .adjusted(_item->property("leftInset").toReal(), _item->property("topInset").toReal(),
                       -_item->property("rightInset").toReal(), -_item->property("bottomInset").toReal()));
     const QRectF shown = qzShownRect(_item, r);
-    const CGRect clip = shown.isEmpty() ? CGRectZero : shown.toCGRect();
+    CGRect clip = shown.isEmpty() ? CGRectZero : shown.toCGRect();
+    // a page that does not get shorter for the keyboard: only the part of the field above it
+    if (!CGRectIsEmpty(keyboard)) {
+        const CGFloat top = CGRectGetMinY(keyboard);
+        if (CGRectGetMaxY(clip) > top)
+            clip.size.height = MAX(0, top - CGRectGetMinY(clip));
+    }
     const BOOL wasOut = CGRectIsEmpty(_clip.frame);
     if (!CGRectEqualToRect(clip, _clip.frame))
         _clip.frame = clip;
@@ -1083,9 +1197,15 @@ static UIColor *qzColor(const QColor &color) {
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
     }
     // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
-    const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
-    if (!CGRectEqualToRect(frame, _field.frame))
-        _field.frame = frame;
+    CGRect frame = r.translated(-shown.topLeft()).toCGRect();
+    // a UITextView keeps the caret in its own frame: that is only the part in sight, not one cut off by the clip
+    if (_field == _textView && !CGRectIsEmpty(clip))
+        frame = CGRectMake(0, 0, clip.size.width, clip.size.height);
+    if (CGRectEqualToRect(frame, _field.frame))
+        return;
+    _field.frame = frame;
+    if (_field == _textView)
+        [_textView scrollRangeToVisible:_textView.selectedRange];
 }
 
 // The change goes to the field of QML as a commit that replaces the whole text (QQuickTextInput::inputMethodEvent):
@@ -1101,10 +1221,20 @@ static UIColor *qzColor(const QColor &color) {
     UITextRange *selected = _field.selectedTextRange;
     const int caret = selected ? int([_field offsetFromPosition:_field.beginningOfDocument toPosition:selected.end])
                                : typed.length();
-    QMetaObject::invokeMethod(_item, "deselect");
-    QInputMethodEvent event(QString(), {QInputMethodEvent::Attribute(QInputMethodEvent::Selection, caret, 0)});
-    event.setCommitString(typed, -_item->property("cursorPosition").toInt(), _item->property("text").toString().length());
-    QCoreApplication::sendEvent(_item, &event);
+    if (_field == _textView) {
+        // TextEdit has no validator and no textEdited (Qt 6.9 adds it), so the text is simply set. An input method
+        // event places the cursor from the start of its paragraph, not of the text (qquicktextcontrol.cpp:1344 of
+        // v5.15.2). A new line in a pasted text can be two characters, it is one in the QML field
+        _item->setProperty("text", typed);
+        if (_item)
+            _item->setProperty("cursorPosition", caret - typed.left(caret).count(QStringLiteral("\r\n")));
+    } else {
+        QMetaObject::invokeMethod(_item, "deselect");
+        QInputMethodEvent event(QString(), {QInputMethodEvent::Attribute(QInputMethodEvent::Selection, caret, 0)});
+        event.setCommitString(typed, -_item->property("cursorPosition").toInt(),
+                              _item->property("text").toString().length());
+        QCoreApplication::sendEvent(_item, &event);
+    }
     if (!_item)
         return;
     [self takeRing];
@@ -1185,7 +1315,19 @@ static UIColor *qzColor(const QColor &color) {
         UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, target);
 }
 
+- (void)textViewDidChange:(UITextView *)textView {
+    [self textChanged];
+}
+
 - (void)textFieldDidEndEditing:(UITextField *)textField {
+    [self editingEnded];
+}
+
+- (void)textViewDidEndEditing:(UITextView *)textView {
+    [self editingEnded];
+}
+
+- (void)editingEnded {
     [self stopLink];
     [_field unmarkText]; // a word still composed is taken as it is
     [self textChanged];
@@ -1193,6 +1335,7 @@ static UIColor *qzColor(const QColor &color) {
     const QAccessible::Id axid = _axid;
     const BOOL returned = _returned;
     _item = nullptr;
+    [self giveKeyboardTop:-1];
     [_clip removeFromSuperview];
     _field.text = @"";
     [_field.undoManager removeAllActions];
@@ -1203,7 +1346,7 @@ static UIColor *qzColor(const QColor &color) {
         // the input above turned the cursor on, and without the focus nothing turns it off
         item->setProperty("cursorVisible", false);
         // what the field of QML sends when it loses the focus, and on Return
-        if (item->property("acceptableInput").toBool())
+        if (qzSeveralLines(item) || item->property("acceptableInput").toBool())
             QMetaObject::invokeMethod(item, "editingFinished");
         if (returned && item) {
             QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);

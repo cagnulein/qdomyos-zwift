@@ -243,6 +243,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // iOS with VoiceOver: the top of the keyboard while a native field of several lines is edited, -1 without it.
+    // Set in ios_app_delegate.mm, Qt.inputMethod.keyboardRectangle is empty for that keyboard
+    property real nativeKeyboardTop: -1
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
