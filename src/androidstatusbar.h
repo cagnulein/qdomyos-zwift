@@ -50,9 +50,12 @@ public:
     // Night mode of the system (Configuration.uiMode), for the modern look. Read on demand: QML asks
     // again when the app comes back to the foreground and on systemThemeChanged().
     // iOS: the dark appearance of the system (iOS 13+), read the same way.
+    // Windows: the app mode chosen in Settings > Personalization > Colors.
     // Android before 10 (API 29, no dark theme in the system), iOS before 13, the iOS qmake build
-    // (IO_UNDER_QT) and other systems: true (the app is dark by default).
+    // (IO_UNDER_QT), Windows without that choice and other systems: true (the app is dark by default).
     Q_INVOKABLE bool systemDarkMode() const;
+    // The answer for the AppsUseLightTheme value of the Windows registry: 1 light, 0 or no value dark
+    static bool darkFromAppsUseLightTheme(const QVariant &value) { return value.toInt() == 0; }
     // iOS: the window of Qt covers only the safe area, and the system paints the areas under the
     // status bar and the home indicator black, with light status bar text. This gives them a colour
     // and the status bar text for a dark (light text) or light page, and from then on keeps the
