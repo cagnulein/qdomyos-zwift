@@ -4694,6 +4694,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Το QZ εκτελείται</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Επιτρέψτε «Συσκευές σε κοντινή απόσταση»
+και επανεκκινήστε το QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Το Bluetooth είναι απενεργοποιημένο</translation>
     </message>

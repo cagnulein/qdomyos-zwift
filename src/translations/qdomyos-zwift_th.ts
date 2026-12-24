@@ -4694,6 +4694,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ กำลังทำงาน</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>อนุญาต &quot;อุปกรณ์ที่อยู่ใกล้เคียง&quot;
+แล้วเริ่ม QZ ใหม่</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ปิดอยู่</translation>
     </message>

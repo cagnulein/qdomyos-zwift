@@ -4679,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ قيد التشغيل</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>اسمح بإذن &quot;الأجهزة المجاورة&quot;
+ثم أعد تشغيل QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth مغلق</translation>
     </message>

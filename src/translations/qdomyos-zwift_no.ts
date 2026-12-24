@@ -4732,6 +4732,12 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>QZ kjører</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Tillat &quot;Enheter i nærheten&quot;
+og start QZ på nytt</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth er av</translation>
     </message>

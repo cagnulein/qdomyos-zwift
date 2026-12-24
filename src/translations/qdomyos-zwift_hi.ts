@@ -4679,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ चल रहा है</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&quot;आस-पास मौजूद डिवाइस&quot; की अनुमति दें
+और QZ को फिर से शुरू करें</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth बंद है</translation>
     </message>
