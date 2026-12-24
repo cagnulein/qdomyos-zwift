@@ -319,8 +319,10 @@ static bool qzTurnPage(QQuickItem *flickable, bool vertical, bool forward) {
     return true;
 }
 
-// The nearest interactive Flickable from item up that turns a page in the direction, or nullptr; *vertical - the
-// axis it turned along
+// The nearest Flickable from item up that turns a page in the direction, or nullptr; *vertical - the axis it turned
+// along. One that is not interactive is passed by, unless the page scrolls it itself and says so with
+// scrolledByPage: true (the grid of the home page while its tiles are moved), as in qzScrollIntoView below and on
+// Android (scrollsForScreenReader() in main.cpp)
 static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirection direction, bool *vertical) {
     const bool forward = direction == UIAccessibilityScrollDirectionDown ||
                          direction == UIAccessibilityScrollDirectionLeft ||
@@ -332,7 +334,8 @@ static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirect
     // the innermost Flickable first, both of its axes (vertical first for Next and Previous) before the ones above:
     // Next on a horizontal list inside a page turns the list, as a finger on it would
     for (QQuickItem *p = item; p; p = p->parentItem()) {
-        if (!p->inherits("QQuickFlickable") || !p->property("interactive").toBool())
+        if (!p->inherits("QQuickFlickable") ||
+            !(p->property("interactive").toBool() || p->property("scrolledByPage").toBool()))
             continue;
         // flickableDirection: HorizontalFlick 1, VerticalFlick 2; the automatic values follow the content size,
         // which qzTurnPage checks itself
