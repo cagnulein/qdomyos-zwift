@@ -128,7 +128,7 @@ On **Android**, open **QZ Settings > Bike Options > Toorx/iConsole Options** and
 
 An owner of a **BH Spada Dual with the Dual Kit module** explicitly confirmed that QZ connected after enabling this option. The setting is intended for older Bluetooth Classic-compatible bike discovery; it is not necessary for every BLE/FTMS bike. This is distinct from the [older Kettler Bluetooth Classic guidance](device-compatibility.md#my-older-kettler-bike-is-missing-from-nrf-connect-or-uses-bluetooth-20-how-can-qz-discover-it).
 
-A **BH Artic Dual** owner with a Pafers DualKit also confirmed successful connection and live speed, cadence and watts on Android QZ 2.20.29 after enabling **BH SPADA Compatibility** and **BH SPADA wattage** in Toorx/iConsole Options. Connection took a few minutes, and on other attempts no live data appeared despite the bike indicating connection. This confirms that telemetry is possible with that adapter, not reliable reconnection or automatic resistance/FTMS forwarding on that setup.
+A **BH Artic Dual** owner with a Pafers DualKit also confirmed successful connection and live speed, cadence and watts on Android QZ 2.20.29 after enabling **BH SPADA Compatibility** and **BH SPADA wattage** in Toorx/iConsole Options. Connection took a few minutes, and on other attempts no live data appeared despite the bike indicating connection. The same owner subsequently confirmed that the **Incyclist** application on a Windows PC could discover and connect to QZ's virtual Bluetooth bike when the virtual device was enabled on the Android phone. The advertised name was the phone's name, not a name beginning with QZ; the bike could be selected inside Incyclist even though it was not visible in Windows' general Bluetooth device list. This confirms telemetry in QZ and virtual-device discovery/connection in that setup, not reliable reconnection, all forwarded metrics or automatic resistance control.
 
 ## My older Kettler USB ergometer shows no data through QZ on Android. What should I check?
 
@@ -281,3 +281,9 @@ An iOS beta tester confirmed speed and incline control, including automatic chan
 ## Can QZ control the Horizon 5.0Ui exercise bike during its own workouts?
 
 A Horizon 5.0Ui owner on iPhone confirmed that QZ automatically adjusted resistance during custom interval workouts and synchronized workouts with Apple Health. This is a confirmed local QZ capability for that bike. MyWhoosh automatic terrain control on the same iPhone was not tested in that report; see the [same-device MyWhoosh setup](mywhoosh.md#can-qz-and-mywhoosh-run-on-the-same-phone-or-tablet) for the applicable beta requirements.
+
+## My Adidas C-1 exercise bike is detected but QZ stays on the connecting screen. What should I try?
+
+QZ has dedicated support for the Adidas C-1 bike (which advertises with an `ADIDAS` name followed by digits), distinct from the Adidas treadmill protocol. If QZ cannot complete the initial connection or the setup wizard does not retain the selected bike in your current Android store build, try the [QZ Google Play beta](https://play.google.com/apps/testing/org.cagnulen.qdomyoszwift) and update QZ through the Play Store. Restart QZ with the bike awake and select the bike if prompted.
+
+An Adidas C-1 owner confirmed that updating to the Android Play Store beta restored the connection and live cadence, power and resistance readings. The owner also confirmed using QZ with MyWhoosh afterward. The exact beta build number was not reported, and this result does not establish that the same change is present in an older stable release or that every resistance/terrain-control mode has been validated.
