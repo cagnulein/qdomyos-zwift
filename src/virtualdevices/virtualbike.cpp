@@ -80,6 +80,12 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         h = new lockscreen();
         h->virtualbike_zwift_ios(
                                  settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool(), garmin_bluetooth_compatibility, zwift_play_emulator, watt_bike_emulator, virtual_device_tacx);
+        // the same order and names as in virtualbike_zwift.swift
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Cycling Power")
+                     : virtual_device_tacx          ? QStringLiteral("Tacx")
+                                                    : QStringLiteral("FTMS");
+        m_advertisedName = virtual_device_tacx && !garmin_bluetooth_compatibility ? QStringLiteral("Tacx Neo 17867")
+                                                                                 : QStringLiteral("QZ");
     } else
 
 #endif
@@ -644,6 +650,27 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             serviceDataChanged.setUuid(QBluetoothUuid::ServiceClassUuid::GenericAttribute);
             serviceDataChanged.addCharacteristic(charData);
         }
+
+        if (ifit)
+            m_protocol = QStringLiteral("iFit");
+        else if (echelon)
+            m_protocol = QStringLiteral("Echelon");
+        else if (heart_only)
+            m_protocol = QStringLiteral("Heart Rate");
+        else if (virtual_device_tacx)
+            m_protocol = QStringLiteral("Tacx");
+        else if (power)
+            m_protocol = QStringLiteral("Cycling Power");
+        else if (cadence)
+            m_protocol = QStringLiteral("Speed and Cadence");
+        else
+            m_protocol = QStringLiteral("FTMS");
+        m_advertisedName = nameOnAir(advertisingData.localName());
+#ifdef Q_OS_ANDROID
+        // BleAdvertiser.java renames the phone for Echelon
+        if (echelon && !virtual_device_tacx)
+            m_advertisedName = echelonAdvertisingName;
+#endif
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();

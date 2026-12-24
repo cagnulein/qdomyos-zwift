@@ -2760,6 +2760,12 @@ ApplicationWindow {
             toolButtonSaveSettings.visible = true;
             stackView.push("settings.qml")
             break
+        case "currentsetup":
+            // A closing drawer still takes a second tap: of two pages the lower one, leaving, would then say
+            // that none is shown
+            if (!(stackView.currentItem && stackView.currentItem.isCurrentSetup))
+                stackView.push("CurrentSetup.qml")
+            break
         case "history":
             stackView.push("WorkoutsHistory.qml")
             stackView.currentItem.fitfile_preview_clicked.connect(fitfile_preview_clicked)
@@ -2956,6 +2962,13 @@ ApplicationWindow {
                     text: qsTr("Settings")
                     width: parent.width
                     onClicked: drawerAction("settings")
+                }
+                ItemDelegate {
+                    text: qsTr("Current setup")
+                    width: parent.width
+                    onClicked: drawerAction("currentsetup")
+                    // Qt 5.15: the double tap of the screen reader does not send clicked()
+                    Accessible.onPressAction: clicked()
                 }
 
                 // The question of the home page again (Home.qml), for those who said no. The only text
@@ -3341,6 +3354,7 @@ ApplicationWindow {
 
                 Loader { property string title: qsTr("App"); sourceComponent: drawerSectionHeader }
                 UiDrawerItem { text: qsTr("Settings"); iconName: "settings"; onClicked: drawerAction("settings") }
+                UiDrawerItem { text: qsTr("Current setup"); iconName: "devices_other"; onClicked: drawerAction("currentsetup") }
                 UiDrawerItem { text: qsTr("Wizard"); iconName: "rocket_launch"; onClicked: drawerAction("wizard") }
                 UiDrawerItem { text: qsTr("Swag Bag"); iconName: "redeem"; onClicked: drawerAction("swagbag") }
                 UiDrawerItem { text: qsTr("Help"); iconName: "help"; external: true; onClicked: drawerAction("help") }

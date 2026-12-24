@@ -28,6 +28,7 @@ public:
     void setHost(const QString& host);
     void setPort(quint16 port);
     bool isConnected() const;
+    QString host() const { return m_host; }
     void setDevice(bluetoothdevice* device);
     void subscribeToControlTopics();
     void publishDiscoveryConfig();

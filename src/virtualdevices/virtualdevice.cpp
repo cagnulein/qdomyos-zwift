@@ -41,3 +41,13 @@ bool virtualdevice::noBluetoothAdapter() {
     return false;
 #endif
 }
+
+QString virtualdevice::nameOnAir(const QString &name) {
+#ifdef Q_OS_ANDROID
+    Q_UNUSED(name)
+    const QList<QBluetoothHostInfo> adapters = QBluetoothLocalDevice::allDevices();
+    return adapters.isEmpty() ? QString() : adapters.first().name();
+#else
+    return name;
+#endif
+}

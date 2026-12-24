@@ -39,6 +39,10 @@ class virtualbike : public virtualdevice {
                 bool forceClassicMode = false, DirconManager *existingDirconManager = nullptr);
     ~virtualbike() override;
     bool connected() override;
+    const DirconManager *dircon() const override { return dirconManager; }
+#ifdef Q_OS_IOS
+    bool appConnected() override { return h ? iosAppConnected : connected(); }
+#endif
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     DirconManager *detachDirconManager();
     bool ftmsDeviceConnected() { return lastFTMSFrameReceived != 0 || lastDirconFTMSFrameReceived != 0; }

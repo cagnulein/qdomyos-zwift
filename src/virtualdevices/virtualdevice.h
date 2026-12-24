@@ -2,6 +2,9 @@
 #define VIRTUALDEVICE_H
 
 #include <QObject>
+#include <QString>
+
+class DirconManager;
 
 class virtualdevice : public QObject
 {
@@ -14,6 +17,24 @@ public:
     // Android 12 and newer: the user denied "Nearby devices" (BLUETOOTH_CONNECT)
     static bool bluetoothPermissionDenied();
     static bool noBluetoothAdapter();
+
+    // What this device became when it was created, for the Current setup page: the settings it was created from
+    // may have changed since. The protocol is empty while its Bluetooth is not running
+    QString protocol() const { return m_protocol; }
+    QString advertisedName() const { return m_advertisedName; }
+    // False when only the native iOS code knows whether an app is connected
+    bool appConnectionKnown() const { return m_appConnectionKnown; }
+    // An app connected over Bluetooth
+    virtual bool appConnected() { return connected(); }
+    // The Wi-Fi side (Wahoo direct connect), nullptr when it is off
+    virtual const DirconManager *dircon() const { return nullptr; }
+
+protected:
+    // Android advertises the Bluetooth name of the phone, whatever name is asked for
+    static QString nameOnAir(const QString &name);
+    QString m_protocol;
+    QString m_advertisedName;
+    bool m_appConnectionKnown = true;
 
 signals:
 

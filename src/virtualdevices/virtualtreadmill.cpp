@@ -89,6 +89,9 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         h->virtualtreadmill_zwift_ios(garmin_bluetooth_compatibility, bike_cadence_sensor, noHeartService);
         if (forwardControlPointWrites)
             h->virtualtreadmill_enableControlPointForwarding(control.speedRange, control.inclineRange);
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Speed and Cadence") : QStringLiteral("FTMS");
+        m_advertisedName = QStringLiteral("QZ");
+        m_appConnectionKnown = false;
     } else
 #endif
 #endif
@@ -448,6 +451,11 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                 serviceDataHR.setUuid(QBluetoothUuid::HeartRate);
                 serviceDataHR.addCharacteristic(charDataHR);
             }
+
+        m_protocol = echelon       ? QStringLiteral("Echelon")
+                     : RSCEnable() ? QStringLiteral("Speed and Cadence")
+                                   : QStringLiteral("FTMS");
+        m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();

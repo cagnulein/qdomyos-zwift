@@ -195,6 +195,9 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         } else {
             h->virtualrower_ios();
         }
+        m_protocol = pm5Mode ? QStringLiteral("PM5") : QStringLiteral("FTMS");
+        m_advertisedName = pm5Mode ? QStringLiteral("PM5 430000000") : QStringLiteral("QZ");
+        m_appConnectionKnown = false;
     } else
 
 #endif
@@ -374,6 +377,12 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
             serviceDataEchelonDFU.setUuid(QBluetoothUuid(QStringLiteral("0000fe59-0000-1000-8000-00805f9b34fb")));
             serviceDataEchelonDFU.addCharacteristic(dfuButtonless);
         }
+
+        m_protocol = echelon      ? QStringLiteral("Echelon")
+                     : pm5Mode    ? QStringLiteral("PM5")
+                     : heart_only ? QStringLiteral("Heart Rate")
+                                  : QStringLiteral("FTMS");
+        m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
