@@ -17,6 +17,7 @@
 - Provide screenshots of the relevant sensor and manual-device settings so the selected Bluetooth names can be compared.
 - Enable QZ Debug Log, restart QZ, reproduce the discovery/startup problem, stop the session, and provide the generated log.
 - For a power-sensor-only bike, verify the actual advertised device is selected and saved in Power Sensor Name, not just that Power Sensor as a Bike is enabled. If a separate cadence accessory is required, keep the power source as the primary bike and select the cadence accessory without Cadence Sensor as a Bike. Compare power, cadence and speed before opening another app; record whether each source is actually connected and whether speed-based-on-power is enabled. See the [power-sensor setup FAQ](../faq/integrations.md).
+- For a MYX sensor on a build with dedicated MYX recognition, identify the actual startup handler before enabling generic sensor-as-bike roles. If the log shows the same sensor selected in a generic role, compare a restart with only the unintended speed/cadence/power accessory selections and their as-a-bike flags cleared, keeping other settings intact. The support comparison proposed dedicated automatic recognition with Bike Power Sensor off and power-based speed on; verify cadence and watts separately before opening a receiving app. This is a model-specific comparison, not a rule for a cadence-only bike.
 
 ### Why it matters
 
