@@ -239,6 +239,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // Modern look: from Stop to the answer to "How was this workout?" (Home.qml), after which the screenshot of
+    // the workout is taken. The question about the clipboard workout waits: open under that card, it was in it
+    property bool workoutRatingPending: false
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -1657,7 +1660,7 @@ ApplicationWindow {
         onYesClicked: rootItem.clipboard_delete_finished_workout()
         onNoClicked: rootItem.clipboard_keep_finished_workout()
         backAnswersNo: window.ui.modern
-        visible: rootItem.clipboardWorkoutDeletePromptRequested
+        visible: rootItem.clipboardWorkoutDeletePromptRequested && !window.workoutRatingPending
     }
 
     UiMessageDialog {
