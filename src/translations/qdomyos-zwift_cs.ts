@@ -8562,6 +8562,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Po zapnutí bude virtuální veslovací trenažér používat protokol Concept2 PM5 místo FTMS. Zajistí kompatibilitu s aplikacemi jako MyWhoosh, které podporují jen veslovací trenažéry PM5. Výchozí: vypnuto.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nefunguje, dokud je zapnuté nastavení „%1“.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Vždy virtuální běžecký pás</translation>
     </message>
@@ -8772,6 +8776,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pro veslování zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Ostatní aplikace vidí QZ jako kolo, dokud je nastavení „%1“ vypnuté.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

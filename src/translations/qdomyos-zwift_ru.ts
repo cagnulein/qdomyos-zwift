@@ -9115,6 +9115,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Если включено, виртуальный гребной тренажёр использует протокол Concept2 PM5 вместо FTMS. Это нужно для совместимости с приложениями вроде MyWhoosh, которые поддерживают только гребные тренажёры PM5. По умолчанию выключено.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Не работает, пока включена настройка «%1».</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Всегда виртуальная беговая дорожка</translation>
     </message>
@@ -9333,6 +9337,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Чтобы грести, включите плитку «Целевая мощность» в «Параметрах плиток» и нажмите + на плитке «Ц.мощн. (Вт)» на главном экране.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Другие приложения видят QZ как велотренажёр, пока настройка «%1» выключена.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

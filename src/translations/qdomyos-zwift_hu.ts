@@ -8514,6 +8514,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Ha be van kapcsolva, a virtuális evezőgép az FTMS helyett a Concept2 PM5 protokollt használja. Ez kompatibilitást biztosít az olyan alkalmazásokkal, mint a MyWhoosh, amelyek csak a PM5-evezőgépeket támogatják. Alapértelmezett: ki.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nem működik, amíg ez be van kapcsolva: „%1”.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Mindig virtuális futópad</translation>
     </message>
@@ -8724,6 +8728,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Az evezéshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>A többi alkalmazás kerékpárnak látja a QZ-t, amíg ez ki van kapcsolva: „%1”.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

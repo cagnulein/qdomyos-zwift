@@ -95,6 +95,61 @@ enum PM5ErgMachineType {
 
 using namespace std::chrono_literals;
 
+bool virtualrower::pm5ModeInUse() {
+    QSettings settings;
+    return settings.value(QZSettings::virtual_device_rower_pm5, QZSettings::default_virtual_device_rower_pm5).toBool() &&
+           !settings.value(QZSettings::virtual_device_onlyheart, QZSettings::default_virtual_device_onlyheart).toBool();
+}
+
+QLowEnergyAdvertisingData virtualrower::advertisement(bool pm5Mode, bool heartOnly, bool echelon, bool heartService,
+                                                      const QString &echelonName) {
+    QLowEnergyAdvertisingData data;
+    data.setDiscoverability(QLowEnergyAdvertisingData::DiscoverabilityGeneral);
+    data.setIncludePowerLevel(true);
+
+    if (echelon) {
+        data.setLocalName(echelonName);
+    } else if (pm5Mode) {
+        // PM5 device name format: "PM5 XXXXXX" where XXXXXX is serial number
+        data.setLocalName(QStringLiteral("PM5 430000000"));
+        qDebug() << "Advertising as PM5 Concept2 rower";
+    } else {
+        data.setLocalName(QStringLiteral("PM5"));
+    }
+
+    QList<QBluetoothUuid> services;
+
+    if (!heartOnly && !echelon) {
+        if (pm5Mode) {
+            // PM5 uses Concept2 proprietary services
+            // Only advertise the discovery service UUID (128-bit UUIDs are large)
+            // The other services will be discovered after connection
+            services << PM5_DISCOVERY_SERVICE_UUID;
+        } else {
+            services << ((QBluetoothUuid::ServiceClassUuid)0x1826);
+        }
+    }
+
+    if (echelon) {
+        services << QBluetoothUuid(QStringLiteral("0bf669f0-45f2-11e7-9598-0800200c9a66"));
+    }
+
+    if (heartService || heartOnly) {
+        services << QBluetoothUuid::HeartRate;
+    }
+
+    if (!pm5Mode && !echelon) {
+        services << ((QBluetoothUuid::ServiceClassUuid)0xFF00);
+    }
+
+    data.setServices(services);
+    return data;
+}
+
+const char *virtualrower::androidAdvertisingMethod(bool pm5Mode) {
+    return pm5Mode ? "startAdvertisingRowerPM5" : "startAdvertisingRower";
+}
+
 virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHeartService) {
     Rower = t;
 
@@ -112,7 +167,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         !t->bluetoothDevice.name().isEmpty() ? t->bluetoothDevice.name() : QStringLiteral("ROW-S-015244");
 
     // Check if PM5 mode is enabled
-    pm5Mode = settings.value(QZSettings::virtual_device_rower_pm5, QZSettings::default_virtual_device_rower_pm5).toBool();
+    pm5Mode = pm5ModeInUse();
     virtualRowerCadenceGain =
         settings.value(QZSettings::virtual_device_rower_cadence_gain,
                        QZSettings::default_virtual_device_rower_cadence_gain)
@@ -146,45 +201,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
 #endif
     {
         //! [Advertising Data]
-        advertisingData.setDiscoverability(QLowEnergyAdvertisingData::DiscoverabilityGeneral);
-        advertisingData.setIncludePowerLevel(true);
-
-        if (echelon) {
-            advertisingData.setLocalName(echelonAdvertisingName);
-        } else if (pm5Mode) {
-            // PM5 device name format: "PM5 XXXXXX" where XXXXXX is serial number
-            advertisingData.setLocalName(QStringLiteral("PM5 430000000"));
-            qDebug() << "Advertising as PM5 Concept2 rower";
-        } else {
-            advertisingData.setLocalName(QStringLiteral("PM5"));
-        }
-
-        QList<QBluetoothUuid> services;
-
-        if (!heart_only && !echelon) {
-            if (pm5Mode) {
-                // PM5 uses Concept2 proprietary services
-                // Only advertise the discovery service UUID (128-bit UUIDs are large)
-                // The other services will be discovered after connection
-                services << PM5_DISCOVERY_SERVICE_UUID;
-            } else {
-                services << ((QBluetoothUuid::ServiceClassUuid)0x1826);
-            }
-        }
-
-        if (echelon) {
-            services << QBluetoothUuid(QStringLiteral("0bf669f0-45f2-11e7-9598-0800200c9a66"));
-        }
-
-        if (!this->noHeartService || heart_only) {
-            services << QBluetoothUuid::HeartRate;
-        }
-
-        if (!pm5Mode && !echelon) {
-            services << ((QBluetoothUuid::ServiceClassUuid)0xFF00);
-        }
-
-        advertisingData.setServices(services);
+        advertisingData = advertisement(pm5Mode, heart_only, echelon, !this->noHeartService, echelonAdvertisingName);
         //! [Advertising Data]
 
         if (!heart_only && !echelon) {
@@ -418,12 +435,10 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
                 "org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingEchelon",
                 "(Landroid/content/Context;Ljava/lang/String;)V", QtAndroid::androidContext().object(),
                 QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
-        } else if (pm5Mode) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingRowerPM5",
-                                                      "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
         } else {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingRower",
-                                                      "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+                                                      androidAdvertisingMethod(pm5Mode), "(Landroid/content/Context;)V",
+                                                      QtAndroid::androidContext().object());
         }
 #else
         leController->startAdvertising(pars, advertisingData, advertisingData);
@@ -757,12 +772,10 @@ void virtualrower::reconnect() {
             "org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingEchelon",
             "(Landroid/content/Context;Ljava/lang/String;)V", QtAndroid::androidContext().object(),
             QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
-    } else if (pm5Mode) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingRowerPM5",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
     } else {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingRower",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+                                                  androidAdvertisingMethod(pm5Mode), "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
     }
 #else
     leController->startAdvertising(pars, advertisingData, advertisingData);

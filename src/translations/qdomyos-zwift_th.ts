@@ -8342,6 +8342,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>เมื่อเปิดใช้ เครื่องกรรเชียงบก​เสมือนจะใช้​โปรโตคอล Concept2 PM5 แทน FTMS เพื่อให้ใช้ได้กับแอป​อย่าง MyWhoosh ที่รองรับเฉพาะ​เครื่องกรรเชียงบก PM5 ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>ไม่ทำงานขณะที่เปิด “%1” อยู่</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>บังคับลู่วิ่งเสมือน</translation>
     </message>
@@ -8552,6 +8556,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>หากต้องการพาย ให้เปิดไทล์ “กำลังเป้าหมาย” ใน “ตัวเลือกไทล์” แล้วกด + บนไทล์ “กำลังเป้า (W)” ที่หน้าจอหลัก</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>แอปอื่นจะเห็น QZ เป็นจักรยานขณะที่​ปิด “%1” อยู่</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

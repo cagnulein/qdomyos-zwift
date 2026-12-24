@@ -8562,6 +8562,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Po włączeniu wirtualny ergometr wioślarski korzysta z protokołu Concept2 PM5 zamiast FTMS. Zapewnia to zgodność z aplikacjami takimi jak Mywhoosh, które obsługują wyłącznie ergometry PM5. Domyślnie: wyłączone.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nie działa, gdy opcja „%1” jest włączona.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Wymuś wirtualną bieżnię</translation>
     </message>
@@ -8772,6 +8776,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Aby wiosłować, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Inne aplikacje widzą QZ jako rower, gdy opcja „%1” jest wyłączona.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
