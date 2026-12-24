@@ -76,7 +76,14 @@ unix:android: {
     QMAKE_CFLAGS_OPTIMIZE_FULL += -O3
 }
 macx: CONFIG += debug
-win32: CONFIG += debug
+mingw: CONFIG += debug
+msvc {
+    # a release build that keeps what a bug report needs: the .pdb, file and function names in the log, the asserts of Qt
+    CONFIG += force_debug_info
+    # no ltcg: with the .pdb and the defines below, lib.exe and link.exe of MSVC 14.29 crash (C1001, LNK1000)
+    CONFIG -= ltcg
+    DEFINES += QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS
+}
 macx: CONFIG += static
 macx {
     QMAKE_INFO_PLIST = macx/Info.plist
