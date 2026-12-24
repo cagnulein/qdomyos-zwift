@@ -2998,13 +2998,16 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         setup.virtualProtocol.clear();
 #endif
 #ifdef Q_OS_ANDROID
-        setup.virtualBluetoothOff = virtualdevice::bluetoothOff();
-        // the GATT server could not be opened, or bluetooth_relaxed stopped the data
-        setup.virtualStopped = !virtualDevice->connected();
-        QStringList ownLinks{device->bluetoothDevice.address().toString()};
-        for (const auto &accessory : accessories)
-            ownLinks << accessory.second->bluetoothDevice.address().toString();
-        setup.virtualLink = CurrentSetup::appLink(virtualDevice->appLinks(), virtualdevice::linkedDevices(), ownLinks);
+        if (!setup.virtualProtocol.isEmpty()) { // its Bluetooth is used
+            setup.virtualBluetoothOff = virtualdevice::bluetoothOff();
+            // the GATT server could not be opened, or bluetooth_relaxed stopped the data
+            setup.virtualStopped = !virtualDevice->connected();
+            QStringList ownLinks{device->bluetoothDevice.address().toString()};
+            for (const auto &accessory : accessories)
+                ownLinks << accessory.second->bluetoothDevice.address().toString();
+            setup.virtualLink =
+                CurrentSetup::appLink(virtualDevice->appLinks(), virtualdevice::linkedDevices(), ownLinks);
+        }
 #else
         setup.virtualLink = !virtualDevice->appConnectionKnown() ? CurrentSetup::Unknown
                             : virtualDevice->appConnected()      ? CurrentSetup::Connected
