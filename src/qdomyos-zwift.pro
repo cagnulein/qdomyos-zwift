@@ -1,3 +1,7 @@
+# No QMAKE_MANIFEST for MSVC: the linker makes a manifest of its own there, two of them do not link (CVT1100)
+msvc: QMAKE_LFLAGS += /MANIFESTINPUT:$$shell_quote($$shell_path($$PWD/windows/qdomyos-zwift.manifest))
+mingw: QMAKE_MANIFEST = $$PWD/windows/qdomyos-zwift.manifest
+
 include(qdomyos-zwift.pri)
 
 QMAKE_IOS_DEPLOYMENT_TARGET = 15.0

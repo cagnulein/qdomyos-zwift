@@ -328,11 +328,10 @@ int __cdecl CustomRTCErrorHandler(int errorType, const wchar_t* filename, int li
 
 // QZ is a console program, so that -h and -no-gui can print. Started from Explorer or a shortcut it gets a
 // console of its own, an empty window next to the one of QZ: close it. A console with other processes in it
-// (QZ was started from cmd or PowerShell) stays, with the log in it. So does one whose output is redirected to
-// a file or a pipe: without a console window Qt sends its messages to the debugger and not to stderr.
+// (QZ was started from cmd or PowerShell) stays, with the log in it.
 static void closeOwnConsole() {
     DWORD processes[2];
-    if (GetConsoleProcessList(processes, 2) != 1 || !_isatty(_fileno(stdout)) || !_isatty(_fileno(stderr)))
+    if (GetConsoleProcessList(processes, 2) != 1)
         return;
     const bool in = _isatty(_fileno(stdin));
     // This closes the console handles too, and Windows gives their numbers to the next files QZ opens: printf
@@ -343,12 +342,39 @@ static void closeOwnConsole() {
     freopen("NUL", "w", stdout);
     freopen("NUL", "w", stderr);
 }
+
+// The other way round for a start that needs one, see needsConsole(). From Windows 11 24H2 on, the manifest
+// (windows/qdomyos-zwift.manifest) keeps Windows from making a console, and this function of the same Windows makes
+// it, unless there is one already or the parent process asked for none. Older Windows has no such function and has
+// made the console before main()
+static void openConsole() {
+    typedef HRESULT(WINAPI * AllocConsoleWithOptionsFunction)(void *options, int *result);
+    const auto alloc = reinterpret_cast<AllocConsoleWithOptionsFunction>(reinterpret_cast<void *>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "AllocConsoleWithOptions")));
+    int result = 0;
+    if (!alloc || FAILED(alloc(nullptr, &result)) || result != 1) // 1 is ALLOC_CONSOLE_RESULT_NEW_CONSOLE
+        return;
+    // only the streams that go nowhere, not the ones redirected to a file or a pipe
+    if (_fileno(stdin) < 0)
+        freopen("CONIN$", "r", stdin);
+    if (_fileno(stdout) < 0)
+        freopen("CONOUT$", "w", stdout);
+    if (_fileno(stderr) < 0)
+        freopen("CONOUT$", "w", stderr);
+}
+
+static bool isRedirected(FILE *stream) { return _fileno(stream) >= 0 && !_isatty(_fileno(stream)); }
+
+// Without a window of QZ the console is the only thing to end it with. With the output redirected to a file or a pipe
+// the log has to get there: without a console window Qt sends its messages to the debugger and not to stderr
+static bool needsConsole(bool hasWindow) { return !hasWindow || isRedirected(stdout) || isRedirected(stderr); }
 #endif
 
 QCoreApplication *createApplication(int &argc, char *argv[]) {
 
     QSettings settings;
     bool nogui = false;
+    QString missingProfile;
 
     for (int i = 1; i < argc; ++i) {
         if (!qstrcmp(argv[i], "-h") || !qstrcmp(argv[i], "--help")) {
@@ -473,7 +499,7 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             if (QFile::exists(homeform::getProfileDir() + "/" + profileName + ".qzs")) {
                 profileToLoad = QUrl::fromLocalFile(homeform::getProfileDir() + "/" + profileName + ".qzs");
             } else {
-                qDebug() << homeform::getProfileDir() + "/" + profileName << "not found!";
+                missingProfile = homeform::getProfileDir() + "/" + profileName;
             }
         }
         if (!qstrcmp(argv[i], "-power-sensor-name")) {
@@ -501,9 +527,14 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
 
 #ifdef Q_OS_WIN
     // not with -noqml: some of its modes (-only-virtualbike, -test-peloton) have no window to end QZ with
-    if (!nogui && forceQml)
+    if (needsConsole(!nogui && forceQml))
+        openConsole();
+    else
         closeOwnConsole();
 #endif
+    // Only now: with its first message Qt decides for good if there is a console to write to
+    if (!missingProfile.isEmpty())
+        qDebug() << missingProfile << "not found!";
 
     if (nogui) {
         return new QCoreApplication(argc, argv);
