@@ -1771,6 +1771,16 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
     }
 
+    // Opt in only to a definitive FTMS Stop. Pause and speed zero never finish a session.
+    // RUN BT has its own existing Start/Pause/Stop handling above.
+    if (!run_bt_treadmill && uuid == QBluetoothUuid((quint16)0x2ADA) &&
+        newValue == QByteArray::fromHex("0201") &&
+        settings.value(QZSettings::treadmill_ftms_stop_saves_workout,
+                       QZSettings::default_treadmill_ftms_stop_saves_workout).toBool()) {
+        emit debug(QStringLiteral("FTMS console Stop: finish workout"));
+        emit buttonHWStop();
+    }
+
     const bool paragonOnly =
         settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() &&
         !settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();

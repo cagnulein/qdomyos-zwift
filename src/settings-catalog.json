@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1127,
+  "settingCount": 1128,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17124,9 +17124,9 @@
         ]
       },
       "restartRequired": false
-       },
-	{
-	  "key": "trixter_xdream_bike_enabled",
+    },
+    {
+      "key": "trixter_xdream_bike_enabled",
       "name": "Trixter X-Dream Enabled",
       "description": null,
       "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
@@ -17138,8 +17138,8 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": false
-	},
-	{
+    },
+    {
       "key": "trixter_xdream_bike_connection_timeout_ms",
       "name": "Initial connection timeout (ms)",
       "description": null,
@@ -17151,9 +17151,9 @@
       "defaultValue": 500,
       "defaultExpression": "500",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_heartrate_enabled",
       "name": "Heart Rate Signal Enabled",
       "description": null,
@@ -17165,9 +17165,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_enabled",
       "name": "Steering Enabled",
       "description": null,
@@ -17179,9 +17179,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_l",
       "name": "Unadjusted steering angle that is 100% left.",
       "description": null,
@@ -17193,9 +17193,9 @@
       "defaultValue": -45,
       "defaultExpression": "-45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cl",
       "name": "Leftmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17207,9 +17207,9 @@
       "defaultValue": -2,
       "defaultExpression": "-2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cr",
       "name": "Rightmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17221,9 +17221,9 @@
       "defaultValue": 2,
       "defaultExpression": "2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_r",
       "name": "Unadjusted steering angle that is 100% right.",
       "description": null,
@@ -17235,9 +17235,9 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_max",
       "name": "Maximum steering value.",
       "description": null,
@@ -17249,8 +17249,8 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
+      "restartRequired": false
+    },
     {
       "key": "proform_treadmill_cst_505_pftl59420_2026",
       "name": "ProForm 505 CST PFTL59420 (iFIT 2026)",
@@ -17773,6 +17773,20 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": true
+    },
+    {
+      "key": "treadmill_ftms_stop_saves_workout",
+      "name": "Save workout when treadmill stops",
+      "description": "Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.",
+      "parent": "Treadmill Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
     }
   ],
   "legacyHierarchy": {
@@ -18968,7 +18982,8 @@
       "history_chart_power_curve_order": "historyChartsAccordion",
       "history_chart_pace_order": "historyChartsAccordion",
       "nordictrack_tseries8_treadmill": "proformTreadmillAccordion",
-      "dkn_h2o_ar_tc174": "ftmsRowerTextField"
+      "dkn_h2o_ar_tc174": "ftmsRowerTextField",
+      "treadmill_ftms_stop_saves_workout": "treadmillAccordion"
     },
     "virtualNodeByKey": {
       "nordictrack_bike_model": "proformBikeAccordion",
@@ -20076,7 +20091,8 @@
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
       "history_chart_pace_order": "settings.qml",
-      "dkn_h2o_ar_tc174": "settings.qml"
+      "dkn_h2o_ar_tc174": "settings.qml",
+      "treadmill_ftms_stop_saves_workout": "settings.qml"
     },
     "itemOrderByKey": {
       "speed_sensor_name": 14614,
@@ -21016,7 +21032,8 @@
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
       "history_chart_pace_order": 7157,
-      "dkn_h2o_ar_tc174": 16183
+      "dkn_h2o_ar_tc174": 16183,
+      "treadmill_ftms_stop_saves_workout": 14010
     },
     "externalEntryOrderByKey": {
       "tile_preset_speed_6_order": 3882,
@@ -21383,4 +21400,3 @@
     ]
   }
 }
-
