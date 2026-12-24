@@ -46,6 +46,10 @@ class stagesbike : public bike {
     // Shared by bluetooth::deviceDiscovered() and DeviceRegistry.
     static bool isMyxSensorName(const QString &name);
 
+    // Elite simulation command (characteristic 347b0010). grade: percent, 1.0 is a 1% climb
+    static QByteArray setSimulationMode(double grade, double crr, double wrc, double windSpeedKPH,
+                                        double draftingFactor);
+
   private:
     friend class MyxBikeSensorReplayAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &rawValue);
@@ -61,7 +65,6 @@ class stagesbike : public bike {
     // Elite Methods
     QByteArray setTargetPower(quint16 watts);
     QByteArray setBrakeLevel(double level);
-    QByteArray setSimulationMode(double grade, double crr, double wrc, double windSpeedKPH, double draftingFactor);
 
     QTimer *refresh;
 
