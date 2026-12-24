@@ -710,7 +710,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     QAccessible::Id _axid;
     BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
-    BOOL _outOfSight; // the page has scrolled the field away
+    BOOL _away;       // the page has scrolled the field out of sight, and VoiceOver is not back on it yet
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -823,6 +823,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     [self takeFrame]; // the page has just moved
     if (!_item || CGRectIsEmpty(_clip.frame))
         return element;
+    _away = NO;
     qzFocusedId = 0;
     return _field;
 }
@@ -851,7 +852,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     _axid = axid;
     qzFocusedId = 0;
     _returned = NO;
-    _outOfSight = NO;
+    _away = NO;
     UIView *qtView = [self qtView];
     // without that method (a Qt without the patch) VoiceOver would not find the native field: then as Qt does it
     if (!qtView.superview || ![qtView respondsToSelector:NSSelectorFromString(@"qzAccessibilityElements")]) {
@@ -1052,16 +1053,17 @@ static UIColor *qzColor(const QColor &color) {
     if (!CGRectEqualToRect(clip, _clip.frame))
         _clip.frame = clip;
     // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left that
-    // place in the list when the field was in sight again (standAmongElements). Only then: at the end of the page VoiceOver
-    // comes to that element too, and the next swipe goes to the keyboard
+    // place in the list when the field was in sight again (standAmongElements): with VoiceOver, or before it, on the element
+    // next to the field. Only the first time: at the end of the page VoiceOver comes to that element too, and the next swipe
+    // goes to the keyboard
     if (CGRectIsEmpty(clip)) {
-        _outOfSight = YES;
-    } else if (_outOfSight) {
-        _outOfSight = NO;
-        if (qzFocusedId == _axid) {
-            qzFocusedId = 0;
-            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
-        }
+        _away = YES;
+    } else if (_away && qzFocusedId == _axid) {
+        _away = NO;
+        qzFocusedId = 0;
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+    } else if (_away && UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier) == _field) {
+        _away = NO;
     }
     // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
     const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
