@@ -734,7 +734,16 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     }));
 }
 
+// A field with + and - is one element for VoiceOver, the SpinBox; its number is the TextInput in it
+static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
+    QQuickItem *control = input ? input->parentItem() : nullptr;
+    return control && control->inherits("QQuickSpinBox") ? control : nullptr;
+}
+
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
+    // the input of a SpinBox that is not editable can be not read-only (the gear table), but its number is never taken
+    if (item && item->inherits("QQuickSpinBox"))
+        item = item->property("editable").toBool() ? item->property("contentItem").value<QQuickItem *>() : nullptr;
     if (!UIAccessibilityIsVoiceOverRunning() || !item || !item->window() || !item->inherits("QQuickTextInput") ||
         !item->isEnabled() || item->property("readOnly").toBool() || qzUnderPopup(item))
         return NO;
@@ -879,11 +888,18 @@ static UIColor *qzColor(const QColor &color) {
     return [UIColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
 }
 
+// The colours of the modern look, nullptr in the classic one. A number between + and - does not know the look itself
+- (QObject *)modernUi {
+    QObject *ui = _window->property("ui").value<QObject *>();
+    const QVariant own = _item->property("modern");
+    return ui && (own.isValid() ? own : ui->property("modern")).toBool() ? ui : nullptr;
+}
+
 // The ring of a field with the focus in the modern look (UiTextField.qml). A value that is not valid has a red one in both
 // looks: the native field covers the red line of the classic one
 - (void)takeRing {
     const BOOL invalid = _item->property("invalid").toBool();
-    _field.layer.borderWidth = invalid || _item->property("modern").toBool() ? 2 : 0;
+    _field.layer.borderWidth = invalid || [self modernUi] ? 2 : 0;
     if (QObject *ui = _window->property("ui").value<QObject *>())
         _field.layer.borderColor = qzColor(ui->property(invalid ? "danger" : "accent").value<QColor>()).CGColor;
 }
@@ -895,7 +911,7 @@ static UIColor *qzColor(const QColor &color) {
     _field.textColor = qzColor(text);
     _field.tintColor = _field.textColor;
     // the field of QML is behind this one and must not show through
-    QObject *ui = _item->property("modern").toBool() ? _window->property("ui").value<QObject *>() : nullptr;
+    QObject *ui = [self modernUi];
     _field.backgroundColor = ui                      ? qzColor(ui->property("surfaceHighest").value<QColor>())
                              : text.lightnessF() > 0.5 ? [UIColor colorWithWhite:0.17 alpha:1]
                                                        : [UIColor whiteColor];
@@ -1008,8 +1024,9 @@ static UIColor *qzColor(const QColor &color) {
 
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
     [self textChanged];
-    // as in QQuickTextInput: Return does nothing while the value is not acceptable
-    if (_item && !_item->property("acceptableInput").toBool())
+    // as in QQuickTextInput: Return does nothing while the value is not acceptable. A SpinBox takes it at Return and
+    // keeps it in its range itself; the whole-number validator never accepts the weight of the wizard, "75.0"
+    if (_item && !_item->property("acceptableInput").toBool() && !qzSpinBoxOf(_item))
         return NO;
     _returned = YES;
     [textField resignFirstResponder];
@@ -1095,6 +1112,12 @@ static UIColor *qzColor(const QColor &color) {
             QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
             QCoreApplication::sendEvent(item, &press);
         }
+        // a SpinBox takes the typed number only when it loses the focus or Return is released (qquickspinbox.cpp:955 and
+        // 1021 of v5.15.2), and it does not have the focus here
+        if (QQuickItem *spinBox = qzSpinBoxOf(item)) {
+            QKeyEvent release(QEvent::KeyRelease, Qt::Key_Return, Qt::NoModifier);
+            QCoreApplication::sendEvent(spinBox, &release);
+        }
     }
     if (_quiet) { // endBeforeOtherElement does the rest
         [self leavePage];
@@ -1144,7 +1167,27 @@ static UIColor *qzColor(const QColor &color) {
         Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityActivate));
         if (originalMethod && swizzledMethod)
             method_exchangeImplementations(originalMethod, swizzledMethod);
+        originalMethod = class_getInstanceMethod(self, @selector(accessibilityIncrement));
+        swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityIncrement));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
+        originalMethod = class_getInstanceMethod(self, @selector(accessibilityDecrement));
+        swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityDecrement));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
     });
+}
+
+// A step of a SpinBox while its number is typed is made from the typed number: the end of the editing would put that
+// number back over the step
+- (void)qz_accessibilityIncrement {
+    [QZNativeTextEditor endBeforeOtherElement];
+    [self qz_accessibilityIncrement]; // Qt's own, after the swap
+}
+
+- (void)qz_accessibilityDecrement {
+    [QZNativeTextEditor endBeforeOtherElement];
+    [self qz_accessibilityDecrement]; // Qt's own, after the swap
 }
 
 - (BOOL)qz_accessibilityActivate {
