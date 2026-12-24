@@ -336,7 +336,11 @@ function process_arr(arr) {
     let pelotonreqresistance = [];
     let distributionPowerZones = [];
     let maxEl = 0;
-    let saveScreenshot = [];
+    // Only the post-Stop QML page opts in to screenshots for the workout email.
+    // Manual Charts (including an external browser) must not send savechart messages,
+    // even if the workout stops while that page is still open.
+    const workoutMailRequested = !!window.location && /(?:^|[?&])workoutMail=1(?:&|$)/.test(window.location.search);
+    let saveScreenshot = Array(8).fill(!workoutMailRequested);
     let workoutName = '';
     let workoutStartDate = '';
     let instructorName = '';
@@ -352,14 +356,6 @@ function process_arr(arr) {
     let calories = 0;
     let distance = 0;
     let totalAscent = null;
-    saveScreenshot[0] = false;
-    saveScreenshot[1] = false;
-    saveScreenshot[2] = false;
-    saveScreenshot[3] = false;
-    saveScreenshot[4] = false;
-    saveScreenshot[5] = false;
-    saveScreenshot[6] = false;
-    saveScreenshot[7] = false;
     distributionPowerZones[0] = 0;
     distributionPowerZones[1] = 0;
     distributionPowerZones[2] = 0;

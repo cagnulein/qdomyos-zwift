@@ -16,6 +16,8 @@ ColumnLayout {
     // fragment of the first load and through runJavaScript when the theme changes later
     readonly property var pageTheme: window.ui.webTheme
     property bool pageLoaded: false
+    // Only the post-Stop summary owns the workout email; browsing Charts never does.
+    property bool sendWorkoutMail: false
     // Modern look: the native web view stays off the screen until the page has drawn once.
     // It is white before its first paint and lies over everything QML draws (on Android a native
     // view over the Qt surface), so it flashed white on the dark theme. Moved aside, not hidden:
@@ -121,7 +123,7 @@ ColumnLayout {
 
     Timer {
         id: sendMailFallback
-        interval: 10000; running: true; repeat: false
+        interval: 10000; running: column1.sendWorkoutMail; repeat: false
         onTriggered: rootItem.sendMail()
     }
 
@@ -149,7 +151,8 @@ ColumnLayout {
 	     // Set once, not bound: the fragment is for the first load, a later theme goes
 	     // through runJavaScript
 	     sentTheme = JSON.stringify(pageTheme)
+	     console.log("Workout charts opened; mail enabled: " + column1.sendWorkoutMail)
 	     webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/chartjs/chart.htm" +
-	                   window.ui.webThemeFragment()
+	                   (column1.sendWorkoutMail ? "?workoutMail=1" : "") + window.ui.webThemeFragment()
 	 }
 }
