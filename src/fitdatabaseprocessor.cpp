@@ -516,8 +516,8 @@ bool FitDatabaseProcessor::migrateOldPaths() {
         qint64 id = selectQuery.value(0).toLongLong();
         QString oldPath = selectQuery.value(1).toString();
 
-        // Check if path is already relative (doesn't start with /)
-        if (!oldPath.startsWith('/')) {
+        // Check if path is already relative (an absolute one starts with a drive letter on Windows)
+        if (QDir::isRelativePath(oldPath)) {
             continue; // Already relative, skip
         }
 

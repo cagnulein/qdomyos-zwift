@@ -1110,6 +1110,9 @@ public:
     static QString getAndroidDataAppDir();
 #endif
     Q_INVOKABLE static QString getWritableAppDir();
+#ifdef Q_OS_WIN
+    static QString dataFolderLog; // what the first getWritableAppDir() copied, for the debug log
+#endif
     Q_INVOKABLE static QUrl localFileUrl(const QString &path);
     static void hideDeletionMarker(const QString &markerPath);
     static QString safeFileName(const QString &name, const QString &fallback);
