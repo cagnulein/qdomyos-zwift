@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuální sestava</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Trenažér</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Senzory</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuální zařízení</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Připojení</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth je vypnuté</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Hledání zařízení…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Hledání zastaveno</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Žádný trenažér</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Žádné senzory</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Přímé připojení Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Přihlášeno</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nepřihlášeno</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Žádná připojení</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kolo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Běžecký pás</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptický trenažér</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Schodový trenažér</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Švihadlo</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Připojeno</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nepřipojeno</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulace</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Stav připojení neznámý, poslední hodnota %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Stav připojení neznámý</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Tep</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadence</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Výkon</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Čeká na trenažér</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Spustí se po připojení trenažéru</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Neběží</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Jen přes Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplikace připojena přes Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Žádná aplikace připojena přes Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Připojení aplikací: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplikace připojena</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Žádná aplikace připojena</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5042,6 +5197,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
     <message>
         <source>Settings</source>
         <translation>Nastavení</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuální sestava</translation>
     </message>
     <message>
         <source>Try the new interface</source>

@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configurazione attuale</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Attrezzo</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensori</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositivo virtuale</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connessioni</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth disattivato</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Ricerca del dispositivo...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Ricerca interrotta</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Nessun attrezzo</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Nessun sensore</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo connessione diretta</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Accesso effettuato</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Accesso non effettuato</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Nessuna connessione</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bici</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tapis roulant</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellittica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Vogatore</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Stepper</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Corda</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connesso</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Non connesso</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulato</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Stato della connessione sconosciuto, ultimo valore %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Stato della connessione sconosciuto</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Frequenza cardiaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadenza</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potenza</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventola</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>In attesa dell’attrezzo</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Si avvia quando un attrezzo è connesso</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Non in esecuzione</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Solo tramite Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>App connessa tramite Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Nessuna app connessa tramite Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Connessioni di app: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>App connessa</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Nessuna app connessa</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5148,6 +5303,10 @@ No: QZ lo mantiene come tapis roulant e non lo chiederà più (il vogatore si pu
     <message>
         <source>Settings</source>
         <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configurazione attuale</translation>
     </message>
     <message>
         <source>Try the new interface</source>

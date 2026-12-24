@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>การตั้งค่าที่ใช้อยู่</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>เครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>เซ็นเซอร์</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>อุปกรณ์เสมือน</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>การเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth ปิดอยู่</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>กำลังค้นหาอุปกรณ์...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>หยุดค้นหาแล้ว</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>ไม่มีเครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>ไม่มีเซ็นเซอร์</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>เชื่อมต่อ Wahoo โดยตรง</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>ลงชื่อเข้าใช้แล้ว</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>ยังไม่ได้ลงชื่อเข้า​ใช้</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>ไม่มีการเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>จักรยาน</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>เครื่องเดินวงรี</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>เครื่องก้าวขึ้นบันได</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>กระโดดเชือก</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>เชื่อมต่อแล้ว</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>ไม่ได้เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>จำลอง</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>ไม่ทราบสถานะการ​เชื่อมต่อ ค่าล่าสุด %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>ไม่ทราบสถานะการ​เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>อัตราการเต้นของ​หัวใจ</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>แคเดนซ์</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>กำลัง</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>พัดลม</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>กำลังรอเครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>จะเริ่มเมื่อเชื่อมต่อ​เครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>ไม่ได้ทำงาน</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>ผ่าน Wi-Fi เท่านั้น</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>แอปเชื่อมต่อผ่าน Bluetooth แล้ว</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>ไม่มีแอปที่เชื่อมต่อ​ผ่าน Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>การเชื่อมต่อของ​แอป: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>แอปเชื่อมต่อแล้ว</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>ไม่มีแอปที่เชื่อมต่อ</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5433,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>การตั้งค่าที่ใช้อยู่</translation>
     </message>
     <message>
         <source>Try the new interface</source>

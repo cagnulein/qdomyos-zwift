@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Máy tập</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Cảm biến</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Thiết bị ảo</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth đang tắt</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Đang tìm thiết bị...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Đã dừng tìm</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Không có máy tập</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Không có cảm biến</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Kết nối trực tiếp Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Đã đăng nhập</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Chưa đăng nhập</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Không có kết nối</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Xe đạp</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Máy elip</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Máy leo cầu thang</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Dây nhảy</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Đã kết nối</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Chưa kết nối</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Mô phỏng</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Không rõ trạng thái kết nối, giá trị cuối %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Không rõ trạng thái kết nối</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Nhịp tim</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Guồng chân</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Công suất</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Quạt</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Đang chờ máy tập</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Khởi động khi máy tập được kết nối</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Không chạy</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Chỉ qua Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Ứng dụng đã kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Không có ứng dụng kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Số kết nối ứng dụng: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Ứng dụng đã kết nối</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Không có ứng dụng kết nối</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5433,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Rower</source>
         <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
     </message>
     <message>
         <source>Try the new interface</source>

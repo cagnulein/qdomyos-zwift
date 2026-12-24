@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Nykyinen kokoonpano</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Harjoituslaite</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Anturit</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuaalilaite</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Yhteydet</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth on pois päältä</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Etsitään laitetta…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Haku pysäytetty</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ei harjoituslaitetta</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ei antureita</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Kirjautunut sisään</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Ei kirjautunut sisään</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ei yhteyksiä</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kuntopyörä</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Juoksumatto</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Soutulaite</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Porraskone</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Hyppynaru</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Yhdistetty</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Ei yhdistetty</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simuloitu</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Yhteyden tila tuntematon, viimeisin arvo %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Yhteyden tila tuntematon</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Syke</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadenssi</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Teho</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Tuuletin</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Odottaa harjoituslaitetta</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Käynnistyy, kun harjoituslaite on yhdistetty</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Ei käynnissä</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Vain Wi-Fin kautta</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Sovellus yhdistetty Bluetoothilla</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ei sovellusta yhdistettynä Bluetoothilla</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Sovellusyhteyksiä: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Sovellus yhdistetty</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ei yhdistettyä sovellusta</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5433,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Rower</source>
         <translation>Soutulaite</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Nykyinen kokoonpano</translation>
     </message>
     <message>
         <source>Try the new interface</source>

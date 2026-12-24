@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>الإعداد الحالي</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>المستشعرات</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>الجهاز الافتراضي</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>الاتصالات</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth مغلق</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>جارٍ البحث عن الجهاز...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>توقف البحث</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>لا يوجد جهاز تمرين</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>لا توجد مستشعرات</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>اتصال Wahoo المباشر</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>تم تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>لم يتم تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>لا توجد اتصالات</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>دراجة</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>جهاز التمارين البيضاوي</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>جهاز صعود الدرج</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>حبل القفز</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>متصل</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>غير متصل</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>محاكاة</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>حالة الاتصال غير معروفة، آخر قيمة %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>حالة الاتصال غير معروفة</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>معدل ضربات القلب</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>الإيقاع</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>القدرة</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>المروحة</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>في انتظار جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>يبدأ عند اتصال جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>لا يعمل</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>عبر Wi-Fi فقط</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>تطبيق متصل عبر Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>لا يوجد تطبيق متصل عبر Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>اتصالات التطبيقات: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>تطبيق متصل</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>لا يوجد تطبيق متصل</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5227,6 +5382,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>الإعداد الحالي</translation>
     </message>
     <message>
         <source>Try the new interface</source>

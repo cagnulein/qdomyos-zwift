@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configurația curentă</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Aparat de fitness</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Senzori</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispozitiv virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Conexiuni</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth este dezactivat</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Se caută dispozitivul...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Căutare oprită</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Niciun aparat de fitness</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Niciun senzor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Autentificat</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Neautentificat</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Nicio conexiune</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Aparat de urcat scări</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Coardă de sărit</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Conectat</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Neconectat</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulat</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Starea conexiunii necunoscută, ultima valoare %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Starea conexiunii necunoscută</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadență</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Putere</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilator</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Se așteaptă aparatul de fitness</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Pornește când este conectat un aparat de fitness</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Nu rulează</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Doar prin Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicație conectată prin Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Nicio aplicație conectată prin Bluetooth</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Conexiuni ale aplicațiilor: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicație conectată</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Nicio aplicație conectată</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5433,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Rower</source>
         <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configurația curentă</translation>
     </message>
     <message>
         <source>Try the new interface</source>

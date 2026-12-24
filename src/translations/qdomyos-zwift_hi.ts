@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>मौजूदा सेटअप</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>ट्रेनर</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>सेंसर</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>वर्चुअल डिवाइस</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>कनेक्शन</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth बंद है</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>डिवाइस खोजा जा रहा है...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>खोज रुक गई</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>कोई ट्रेनर नहीं</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>कोई सेंसर नहीं</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo डायरेक्ट कनेक्ट</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>साइन इन है</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>साइन इन नहीं है</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>कोई कनेक्शन नहीं</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>साइकिल</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ट्रेडमिल</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>एलिप्टिकल</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>रोइंग मशीन</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>स्टेयर क्लाइंबर</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>रस्सी कूद</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>कनेक्ट नहीं है</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>सिम्युलेटेड</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>कनेक्शन की स्थिति अज्ञात, अंतिम मान %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>कनेक्शन की स्थिति अज्ञात</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>हृदय गति</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>कैडेंस</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>पावर</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>पंखा</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>ट्रेनर की प्रतीक्षा है</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>ट्रेनर कनेक्ट होने पर शुरू होता है</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>चालू नहीं है</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>केवल Wi-Fi पर</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>ऐप Bluetooth से कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>कोई ऐप Bluetooth से कनेक्ट नहीं है</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>ऐप कनेक्शन: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>ऐप कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>कोई ऐप कनेक्ट नहीं है</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5227,6 +5382,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>रोइंग मशीन</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>मौजूदा सेटअप</translation>
     </message>
     <message>
         <source>Try the new interface</source>

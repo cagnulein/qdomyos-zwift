@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>トレーニング機器</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>センサー</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>バーチャルデバイス</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetoothがオフです</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>機器を検索しています...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>検索を停止しました</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>トレーニング機器なし</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>センサーなし</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect接続</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>サインイン済み</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未サインイン</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>接続なし</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>バイク</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>ステアクライマー</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>縄跳び</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>接続済み</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未接続</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>シミュレーション</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>接続状態不明、最後の値 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>接続状態不明</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心拍数</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>ケイデンス</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>パワー</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>トレーニング機器を待機中</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>トレーニング機器が接続されると開始します</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>停止中</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi経由のみ</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>アプリがBluetoothで接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetoothで接続中のアプリなし</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>アプリの接続数: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>アプリ接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>接続中のアプリなし</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5152,6 +5307,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
     </message>
     <message>
         <source>Try the new interface</source>

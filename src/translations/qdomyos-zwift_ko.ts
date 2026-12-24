@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>운동 기기</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>센서</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>가상 기기</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth가 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>기기를 검색하는 중…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>검색이 중지됨</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>운동 기기 없음</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>센서 없음</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 직접 연결</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>로그인됨</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>로그인되지 않음</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>연결 없음</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>러닝머신</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉머신</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>스텝퍼</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>줄넘기</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>연결됨</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>시뮬레이션</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>연결 상태 알 수 없음, 마지막 값 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>연결 상태 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>심박수</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>케이던스</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>파워</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>선풍기</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>운동 기기 대기 중</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>운동 기기가 연결되면 시작됩니다</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>실행 중이 아님</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi로만</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Bluetooth로 앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetooth로 연결된 앱 없음</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>앱 연결 수: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>연결된 앱 없음</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5042,6 +5197,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>설정</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
     </message>
     <message>
         <source>Try the new interface</source>

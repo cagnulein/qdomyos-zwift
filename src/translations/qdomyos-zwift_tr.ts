@@ -97,6 +97,161 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Geçerli yapılandırma</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Antrenman aleti</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensörler</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Sanal cihaz</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Bağlantılar</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth kapalı</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Cihaz aranıyor…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Arama durdu</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Antrenman aleti yok</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Sensör yok</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo doğrudan bağlantı</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Oturum açık</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Oturum açılmadı</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Bağlantı yok</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik bisiklet</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Merdiven makinesi</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Atlama ipi</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Bağlı</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Bağlı değil</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simülasyon</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Bağlantı durumu bilinmiyor, son değer %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Bağlantı durumu bilinmiyor</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Nabız</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadans</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Güç</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Fan</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Antrenman aleti bekleniyor</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Antrenman aleti bağlanınca başlar</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Çalışmıyor</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Yalnızca Wi-Fi üzerinden</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Uygulama Bluetooth ile bağlı</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetooth ile bağlı uygulama yok</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Uygulama bağlantıları: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Uygulama bağlı</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Bağlı uygulama yok</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5042,6 +5197,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Settings</source>
         <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Geçerli yapılandırma</translation>
     </message>
     <message>
         <source>Try the new interface</source>
