@@ -369,10 +369,10 @@ bool DirconProcessor::sendCharacteristicNotification(quint16 uuid, const QByteAr
     pkt.Identifier = DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION;
     pkt.ResponseCode = DPKT_RESPCODE_SUCCESS_REQUEST;
     pkt.uuid = uuid;
-    for (QHash<QTcpSocket *, DirconProcessorClient *>::iterator i = clientsMap.begin(); i != clientsMap.end(); ++i) {
+    for (auto i = clientsMap.cbegin(); i != clientsMap.cend(); ++i) {
         client = i.value();
         if (!wahoo_rgt_dircon || client->char_notify.indexOf(uuid) >= 0) {
-            socket = i.key();
+            socket = client->sock;
             rvs = socket->write(pkt.encode(0)) < 0;
             if (rvs)
                 rv = false;
@@ -385,65 +385,74 @@ bool DirconProcessor::sendCharacteristicNotification(quint16 uuid, const QByteAr
 }
 
 void DirconProcessor::tcpDataAvailable() {
-    QTcpSocket *socket = qobject_cast<QTcpSocket *>(sender());
-    DirconProcessorClient *client = clientsMap.value(socket);
-    QByteArray data = socket->readAll();
+    QObject *source = sender();
+    if (!source)
+        return;
+
+    // A queued readyRead callback can outlive tcpDisconnected() removing its client.
+    // Look up the sender by identity before accessing the socket.
+    auto clientIt = clientsMap.constFind(source);
+    if (clientIt == clientsMap.constEnd() || !clientIt.value()) {
+        qDebug() << "Ignoring stale Dircon data callback for" << serverName;
+        return;
+    }
+
+    DirconProcessorClient *client = clientIt.value();
+    QByteArray data = client->sock->readAll();
     qDebug() << "Data available for uuid " << serverName << ":" << data.toHex();
-    if (client) {
-        client->lastDataMs = QDateTime::currentMSecsSinceEpoch();
-        int buflimit, rembuf;
-        client->buffer.append(data);
-        while (1) {
-            DirconPacket pkt;
-            buflimit = pkt.parse(client->buffer, client->seq);
-            qDebug() << "Pkt for uuid" << serverName << "parsed rv=" << buflimit << " ->" << pkt;
-            if (buflimit > 0) {
-                rembuf = buflimit;
-                if (pkt.isRequest)
-                    client->seq = pkt.SequenceNumber;
-                else if (pkt.Identifier != DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION)
-                    client->seq += 1;
-            } else if (buflimit < DPKT_PARSE_ERROR) {
-                rembuf = -buflimit - DPKT_PARSE_ERROR;
-                qDebug() << "Unexpected packet" << client->buffer.mid(0, rembuf).toHex();
-            } else
-                rembuf = -1;
-            if (rembuf >= 0)
-                client->buffer = client->buffer.mid(rembuf);
-            if (buflimit > 0) {
-                DirconPacket resp = processPacket(client, pkt);
-                qDebug() << "Sending resp for uuid" << serverName << ":" << resp;
-                if (resp.Identifier != DPKT_MSGID_ERROR) {
-                    QByteArray byteout = resp.encode(pkt.SequenceNumber);
-                    if (byteout.size() && client && client->sock)
-                        client->sock->write(byteout);
-                }
-                if (pending2AD2Greeting) {
-                    pending2AD2Greeting = false;
-                    if (client && client->sock) {
-                        DirconPacket initPkt;
-                        initPkt.isRequest = false;
-                        initPkt.Identifier = DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION;
-                        initPkt.ResponseCode = DPKT_RESPCODE_SUCCESS_REQUEST;
-                        initPkt.uuid = 0x2AD2;
-                        initPkt.additional_data = last2AD2Notification;
-                        client->sock->write(initPkt.encode(0));
-                        client->sock->flush();
-                        qDebug() << "Sent initial notification for 0x2AD2 to"
-                                 << client->sock->peerAddress().toString()
-                                 << last2AD2Notification.toHex(' ');
-                    }
-                }
-            } else if (rembuf >= 0) {
-                DirconPacket resp;
-                resp.isRequest = false;
-                resp.ResponseCode = DPKT_RESPCODE_UNEXPECTED_ERROR;
-                resp.Identifier = pkt.Identifier;
+    client->lastDataMs = QDateTime::currentMSecsSinceEpoch();
+    int buflimit, rembuf;
+    client->buffer.append(data);
+    while (1) {
+        DirconPacket pkt;
+        buflimit = pkt.parse(client->buffer, client->seq);
+        qDebug() << "Pkt for uuid" << serverName << "parsed rv=" << buflimit << " ->" << pkt;
+        if (buflimit > 0) {
+            rembuf = buflimit;
+            if (pkt.isRequest)
+                client->seq = pkt.SequenceNumber;
+            else if (pkt.Identifier != DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION)
+                client->seq += 1;
+        } else if (buflimit < DPKT_PARSE_ERROR) {
+            rembuf = -buflimit - DPKT_PARSE_ERROR;
+            qDebug() << "Unexpected packet" << client->buffer.mid(0, rembuf).toHex();
+        } else
+            rembuf = -1;
+        if (rembuf >= 0)
+            client->buffer = client->buffer.mid(rembuf);
+        if (buflimit > 0) {
+            DirconPacket resp = processPacket(client, pkt);
+            qDebug() << "Sending resp for uuid" << serverName << ":" << resp;
+            if (resp.Identifier != DPKT_MSGID_ERROR) {
                 QByteArray byteout = resp.encode(pkt.SequenceNumber);
                 if (byteout.size() && client && client->sock)
                     client->sock->write(byteout);
-            } else
-                break;
-        }
+            }
+            if (pending2AD2Greeting) {
+                pending2AD2Greeting = false;
+                if (client && client->sock) {
+                    DirconPacket initPkt;
+                    initPkt.isRequest = false;
+                    initPkt.Identifier = DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION;
+                    initPkt.ResponseCode = DPKT_RESPCODE_SUCCESS_REQUEST;
+                    initPkt.uuid = 0x2AD2;
+                    initPkt.additional_data = last2AD2Notification;
+                    client->sock->write(initPkt.encode(0));
+                    client->sock->flush();
+                    qDebug() << "Sent initial notification for 0x2AD2 to"
+                             << client->sock->peerAddress().toString()
+                             << last2AD2Notification.toHex(' ');
+                }
+            }
+        } else if (rembuf >= 0) {
+            DirconPacket resp;
+            resp.isRequest = false;
+            resp.ResponseCode = DPKT_RESPCODE_UNEXPECTED_ERROR;
+            resp.Identifier = pkt.Identifier;
+            QByteArray byteout = resp.encode(pkt.SequenceNumber);
+            if (byteout.size() && client && client->sock)
+                client->sock->write(byteout);
+        } else
+            break;
     }
 }
