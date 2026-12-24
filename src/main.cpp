@@ -322,6 +322,29 @@ int __cdecl CustomRTCErrorHandler(int errorType, const wchar_t* filename, int li
 }
 #endif
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <io.h>
+
+// QZ is a console program, so that -h and -no-gui can print. Started from Explorer or a shortcut it gets a
+// console of its own, an empty window next to the one of QZ: close it. A console with other processes in it
+// (QZ was started from cmd or PowerShell) stays, with the log in it. So does one whose output is redirected to
+// a file or a pipe: without a console window Qt sends its messages to the debugger and not to stderr.
+static void closeOwnConsole() {
+    DWORD processes[2];
+    if (GetConsoleProcessList(processes, 2) != 1 || !_isatty(_fileno(stdout)) || !_isatty(_fileno(stderr)))
+        return;
+    const bool in = _isatty(_fileno(stdin));
+    // This closes the console handles too, and Windows gives their numbers to the next files QZ opens: printf
+    // and the log would write into those
+    FreeConsole();
+    if (in)
+        freopen("NUL", "r", stdin);
+    freopen("NUL", "w", stdout);
+    freopen("NUL", "w", stderr);
+}
+#endif
+
 QCoreApplication *createApplication(int &argc, char *argv[]) {
 
     QSettings settings;
@@ -475,6 +498,12 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             mqtt_deviceid = argv[++i];
         }
     }
+
+#ifdef Q_OS_WIN
+    // not with -noqml: some of its modes (-only-virtualbike, -test-peloton) have no window to end QZ with
+    if (!nogui && forceQml)
+        closeOwnConsole();
+#endif
 
     if (nogui) {
         return new QCoreApplication(argc, argv);
