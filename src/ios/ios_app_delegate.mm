@@ -550,9 +550,13 @@ static void qzScrollIntoView(QQuickItem *item) {
     }
 }
 
+// The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it (takeFrame)
+static QAccessible::Id qzFocusedId = 0;
+
 @implementation QMacAccessibilityElement (QZFocusIntoView)
 
 - (void)accessibilityElementDidBecomeFocused {
+    qzFocusedId = self.axid;
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
@@ -646,6 +650,17 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 }
 @end
 
+// Holds the native field and cuts off what the page has scrolled out of sight. It is in the view of Qt, but a touch that
+// the field does not take goes past that view: Qt would give it to the QML field under this one
+@interface QZNativeClip : UIView
+@end
+
+@implementation QZNativeClip
+- (UIResponder *)nextResponder {
+    return self.superview.superview ?: [super nextResponder];
+}
+@end
+
 // QQuickTextInput::EchoMode
 static const int qzPassword = 2;
 static const int qzPasswordEchoOnEdit = 3;
@@ -680,7 +695,7 @@ static BOOL qzUnderPopup(QQuickItem *item) {
 
 @implementation QZNativeTextEditor {
     QZNativeTextField *_field;
-    UIView *_clip; // holds the field and cuts off what the page has scrolled out of sight
+    QZNativeClip *_clip;
     CADisplayLink *_link;
     QPointer<QQuickItem> _item;
     QPointer<QQuickItem> _interrupted; // the item whose editing a popup has ended, until VoiceOver is back on it
@@ -711,10 +726,11 @@ static BOOL qzUnderPopup(QQuickItem *item) {
         _field.delegate = self;
         _field.borderStyle = UITextBorderStyleNone;
         [_field addTarget:self action:@selector(textChanged) forControlEvents:UIControlEventEditingChanged];
-        _clip = [[UIView alloc] initWithFrame:CGRectZero];
+        _clip = [[QZNativeClip alloc] initWithFrame:CGRectZero];
         _clip.clipsToBounds = YES;
         [_clip addSubview:_field];
         [self keepFirstResponder];
+        [self standAmongElements];
     }
     return self;
 }
@@ -731,6 +747,34 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     BOOL (*own)(id, SEL) = reinterpret_cast<BOOL (*)(id, SEL)>(method_getImplementation(method));
     method_setImplementation(method, imp_implementationWithBlock(^BOOL(UIView *view) {
         return !(UIAccessibilityIsVoiceOverRunning() && [self->_field isFirstResponder]) && own(view, selector);
+    }));
+}
+
+// VoiceOver takes the elements of the view of Qt from its list only: those of Qt and the web views in it
+// (qzAccessibilityElements of qtbase-qz-a11y-native-subviews.patch, which every method of the container asks). While a
+// field is edited, the clip with the native one is there in the place of its element of Qt. Next to the view of Qt it came
+// after all the elements of the page: a swipe to the right went from the field to the keyboard, not to the next element.
+// A field that the page has scrolled out of sight has its element of Qt again, which scrolls back to it
+- (void)standAmongElements {
+    const SEL selector = NSSelectorFromString(@"qzAccessibilityElements");
+    Method method = class_getInstanceMethod(NSClassFromString(@"QUIView"), selector);
+    if (!method)
+        return;
+    NSArray *(*own)(id, SEL) = reinterpret_cast<NSArray *(*)(id, SEL)>(method_getImplementation(method));
+    method_setImplementation(method, imp_implementationWithBlock(^NSArray *(UIView *view) {
+        NSArray *elements = own(view, selector);
+        if (!self->_item || !self->_clip.superview || CGRectIsEmpty(self->_clip.frame) || view != [self qtView])
+            return elements;
+        NSMutableArray *all = [NSMutableArray arrayWithArray:elements];
+        for (NSUInteger i = 0; i < all.count; ++i) {
+            if ([all[i] isKindOfClass:[QMacAccessibilityElement class]] &&
+                [(QMacAccessibilityElement *)all[i] axid] == self->_axid) {
+                all[i] = self->_clip;
+                return all;
+            }
+        }
+        [all addObject:self->_clip];
+        return all;
     }));
 }
 
@@ -784,9 +828,11 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     _item = item;
     _window = item->window();
     _axid = axid;
+    qzFocusedId = 0;
     _returned = NO;
     UIView *qtView = [self qtView];
-    if (!qtView.superview) {
+    // without that method (a Qt without the patch) VoiceOver would not find the native field: then as Qt does it
+    if (!qtView.superview || ![qtView respondsToSelector:NSSelectorFromString(@"qzAccessibilityElements")]) {
         _item = nullptr;
         return NO;
     }
@@ -803,8 +849,8 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     }
     [self takeLook];
     [self takeKeyboard];
-    // PasswordEchoOnEdit shows the typed text from the first change on, and the element of Qt, still there for
-    // VoiceOver, has it as its value
+    // PasswordEchoOnEdit shows the typed text from the first change on, and the element of Qt, which VoiceOver
+    // has again while the field is out of sight, has it as its value
     _echoOnEdit = item->property("echoMode").toInt() == qzPasswordEchoOnEdit;
     if (_echoOnEdit)
         item->setProperty("echoMode", qzPassword);
@@ -818,9 +864,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         _field.accessibilityLabel =
             [_field.accessibilityLabel substringToIndex:_field.accessibilityLabel.length - tail.length];
     [self takeFrame];
-    // Next to the view of Qt, not in it: the list of elements of that view holds the elements of Qt and the web views
-    // (qtbase-qz-a11y-native-subviews.patch), a field inside it would not be there for VoiceOver
-    [qtView.superview insertSubview:_clip aboveSubview:qtView];
+    [qtView addSubview:_clip]; // above the web views; its place for VoiceOver: standAmongElements
     // The keyboard comes only for the key window. Qt makes its window that one when it activates it
     // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
     // yet (qios-uiscene.patch), and then at the first touch, which VoiceOver may never give
@@ -982,9 +1026,15 @@ static UIColor *qzColor(const QColor &color) {
             .adjusted(_item->property("leftInset").toReal(), _item->property("topInset").toReal(),
                       -_item->property("rightInset").toReal(), -_item->property("bottomInset").toReal()));
     const QRectF shown = qzShownRect(_item, r);
-    const CGRect clip = shown.isEmpty() ? CGRectZero : [qtView convertRect:shown.toCGRect() toView:qtView.superview];
+    const CGRect clip = shown.isEmpty() ? CGRectZero : shown.toCGRect();
     if (!CGRectEqualToRect(clip, _clip.frame))
         _clip.frame = clip;
+    // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left the
+    // list when the field was in sight again (standAmongElements)
+    if (qzFocusedId == _axid && !CGRectIsEmpty(clip)) {
+        qzFocusedId = 0;
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+    }
     // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
     const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
     if (!CGRectEqualToRect(frame, _field.frame))
