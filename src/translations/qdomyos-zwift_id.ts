@@ -5057,6 +5057,12 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>QZ sedang berjalan</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Izinkan &quot;Perangkat di sekitar&quot;
+lalu mulai ulang QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth nonaktif</translation>
     </message>

@@ -5057,6 +5057,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ 正在執行</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>請允許「鄰近裝置」權限
+並重新啟動 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>藍牙已關閉</translation>
     </message>

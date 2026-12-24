@@ -5138,6 +5138,12 @@ This may take a few moments on first startup.</source>
         <translation>Не удалось открыть почтовое приложение</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Разрешите «Устройства поблизости»
+и перезапустите QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth выключен</translation>
     </message>

@@ -5138,6 +5138,12 @@ This may take a few moments on first startup.</source>
         <translation>Bir e-posta uygulaması açılamadı</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&quot;Yakındaki cihazlar&quot; iznini verin
+ve QZ&apos;yi yeniden başlatın</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth kapalı</translation>
     </message>

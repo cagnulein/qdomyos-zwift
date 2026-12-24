@@ -5057,6 +5057,12 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>QZ on käynnissä</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Salli &quot;Lähellä olevat laitteet&quot;
+ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth on pois päältä</translation>
     </message>

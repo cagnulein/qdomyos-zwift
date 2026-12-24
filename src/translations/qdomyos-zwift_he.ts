@@ -5042,6 +5042,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ פועל</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>יש לאשר &quot;מכשירים בקרבת מקום&quot;
+ולהפעיל מחדש את QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth כבוי</translation>
     </message>

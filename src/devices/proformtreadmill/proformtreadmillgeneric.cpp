@@ -217,7 +217,9 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         // Share the normal HR routing (selected belt, Ignore built-in HR,
         // recent device samples and external sources) with other drivers.
         updateHeartFromDeviceOrExternal(pulse<=240 ? pulse : 0u);
-        if (!cadenceFromAppleWatch() && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
+        // An external cadence sensor wins over the estimate while its last value is recent, as in the other profiles.
+        const bool sensorCadenceRecent=lastCadenceSensorMs>0 && QDateTime::currentMSecsSinceEpoch()-lastCadenceSensorMs<3000;
+        if (!cadenceFromAppleWatch() && !sensorCadenceRecent && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
             const double cadence=calculateCadenceFromSpeed(speed);
             if (cadence>0) { evaluateStepCount(); Cadence=cadence; }
         }

@@ -5122,6 +5122,12 @@ Det kan ta en stund vid första starten.</translation>
         <translation>QZ körs</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Tillåt &quot;Enheter i närheten&quot;
+och starta om QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth är av</translation>
     </message>

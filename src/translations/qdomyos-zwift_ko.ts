@@ -5138,6 +5138,12 @@ This may take a few moments on first startup.</source>
         <translation>이메일 앱을 열 수 없습니다</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&apos;근처 기기&apos; 권한을 허용하고
+QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth가 꺼져 있습니다</translation>
     </message>

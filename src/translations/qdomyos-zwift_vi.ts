@@ -5057,6 +5057,12 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>QZ đang chạy</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Cho phép &quot;Thiết bị ở gần&quot;
+rồi khởi động lại QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth đang tắt</translation>
     </message>

@@ -5150,6 +5150,12 @@ This may take a few moments on first startup.</source>
         <translation>无法打开电子邮件应用</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>请允许“附近的设备”权限
+并重新启动 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>蓝牙已关闭</translation>
     </message>

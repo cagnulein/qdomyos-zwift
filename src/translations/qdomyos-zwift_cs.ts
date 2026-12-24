@@ -5138,6 +5138,12 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Nepodařilo se otevřít e-mailovou aplikaci</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Povolte „Zařízení v okolí“
+a restartujte QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth je vypnuté</translation>
     </message>

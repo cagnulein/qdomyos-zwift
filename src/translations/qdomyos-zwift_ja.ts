@@ -5146,6 +5146,12 @@ This may take a few moments on first startup.</source>
         <translation>メールアプリを開けませんでした</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>「付近のデバイス」を許可して
+QZを再起動してください</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
