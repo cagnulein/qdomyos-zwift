@@ -289,6 +289,12 @@ In a confirmed support test, QZ had previously remained paused with an elapsed t
 
 For Runna to connect to QZ as a treadmill, QZ's **Virtual Device Bluetooth** must be enabled. If the incompatibility warning persists, capture a QZ debug log including the transition between workout steps.
 
+### Runna ends the workout but my Recoil treadmill keeps moving. Is there a fix?
+
+A Recoil owner confirmed that Stop worked on the Android test APK from [PR #6417](https://github.com/cagnulein/qdomyos-zwift/pull/6417) (build revision `4f94eb8`). The earlier symptom was that the belt continued at its minimum speed after Runna ended the workout. A general FTMS treadmill Stop/Pause forwarding change has subsequently been merged in [PR #6421](https://github.com/cagnulein/qdomyos-zwift/pull/6421). Use a build containing that change; the owner has not yet confirmed the equivalent master-based nightly on the Recoil or reported separate physical results for Pause.
+
+To check the updated behavior, run a short low-speed test with the belt unoccupied, press Pause and then Finish Workout in Runna, and verify that the belt actually stops. Keep the physical STOP button and safety key accessible and stop physically if the belt continues moving. An app acknowledging a Stop command is not an emergency stop or proof of a physical stop.
+
 ## My Yesoul T5 Max appears in Zwift but not in QZ. How can I select it?
 
 With Zwift and any other app that might connect to the treadmill **fully closed**, open **QZ Settings > Treadmill Options > FTMS Treadmill** and select the treadmill's advertised Bluetooth name. Scroll the device list if necessary, confirm the selection, then **fully close and restart QZ** while the treadmill is powered on and advertising. Check that live treadmill metrics appear in QZ before opening Zwift again.
