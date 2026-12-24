@@ -11,6 +11,7 @@ public:
     void test_wahoodirconbike_creates_virtual_bike_when_enabled();
     void test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients();
     void test_clients_skip_a_packet_they_do_not_accept();
+    void test_stopped_discovery_ignores_a_late_service();
 };
 
 TEST_F(DirconLoopbackTestSuite, FakeBikeDirconServerAcceptsWahooDirconBikeClient) {
@@ -35,6 +36,10 @@ TEST_F(DirconLoopbackTestSuite, TwoFakeBikeDirconServersAcceptTwoWahooDirconBike
 
 TEST_F(DirconLoopbackTestSuite, ClientsSkipAPacketTheyDoNotAccept) {
     this->test_clients_skip_a_packet_they_do_not_accept();
+}
+
+TEST_F(DirconLoopbackTestSuite, StoppedDiscoveryIgnoresALateService) {
+    this->test_stopped_discovery_ignores_a_late_service();
 }
 
 #endif // DIRCONLOOPBACKTESTSUITE_H
