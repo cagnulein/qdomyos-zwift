@@ -12,6 +12,9 @@ Item {
     property real zoom: 1
     // The edit mode has a round button in the top right corner of the card
     property bool badges: false
+    // The width the "i" of the edit mode takes in the bottom left corner of the card, 0 without it: AVG, MAX and the
+    // curve start after it
+    property real infoRoom: 0
     // A card of the tiles to add: the value is a sample there, in the secondary colour as on the other cards,
     // and there are no - and + buttons
     property bool sample: false
@@ -59,7 +62,8 @@ Item {
     readonly property var column: {
         var texts = [], a = averages
         var under = full && buttons     // under the - button
-        var left = under ? 50 : 10
+        var edge = infoRoom / zoom
+        var left = Math.max(edge, under ? 50 : 10)
         function put(text, x, y, size, bold, room) {
             size = fitted(text, size, bold, room)
             texts.push({ text: text, x: x, y: y, size: size, bold: bold })
@@ -67,22 +71,23 @@ Item {
         }
         if (a.maximum === undefined)
             return { texts: texts, left: left }
+        var start = Math.max(edge, under ? 8 : 12)
         if (full && !buttons) {
             // a label and its number under it, the zone of the heart rate above them
             var top = modern ? 38 : 8, first = top + (zone ? 19 : 10), step = zone ? 24.5 : 32
             if (zone)
-                put(zone, 12, top + 9, 13, true, 50)
-            put(a.averageLabel, 12, first, zone ? 9 : 10, false, 50)
-            put(a.average, 12, first + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
-            put(a.maximumLabel, 12, first + step, zone ? 9 : 10, false, 50)
-            put(a.maximum, 12, first + step + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
+                put(zone, start, top + 9, 13, true, 50)
+            put(a.averageLabel, start, first, zone ? 9 : 10, false, 50)
+            put(a.average, start, first + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
+            put(a.maximumLabel, start, first + step, zone ? 9 : 10, false, 50)
+            put(a.maximum, start, first + step + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
         } else {
             var lines = [a.averageLabel + " " + a.average, a.maximumLabel + " " + a.maximum]
             var room = under ? 56 : 84, base = under ? 10 : 11
             var size = Math.min(fitted(lines[0], base, false, room), fitted(lines[1], base, false, room))
             var y = under ? (modern ? 91 : 57) : (modern ? 93 : 57)
-            put(lines[0], under ? 8 : 12, y, size, false, room)
-            put(lines[1], under ? 8 : 12, y + (under ? 13 : modern ? 16 : 14), size, false, room)
+            put(lines[0], start, y, size, false, room)
+            put(lines[1], start, y + (under ? 13 : modern ? 16 : 14), size, false, room)
         }
         return { texts: texts, left: left }
     }
@@ -139,7 +144,7 @@ Item {
         id: canvas
         x: chart.column.left * chart.zoom
         y: (chart.full ? (chart.modern ? 38 : 8) : (chart.modern ? 78 : 47)) * chart.zoom
-        width: parent.width - x - (chart.full && chart.buttons ? 50 : 10) * chart.zoom
+        width: Math.max(0, parent.width - x - (chart.full && chart.buttons ? 50 : 10) * chart.zoom)
         height: (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 36 : 27)) * chart.zoom
         onWidthChanged: requestPaint()
 
@@ -269,8 +274,8 @@ Item {
             var top = Math.max(high + space, bottom + smallestRange())
 
             var stroke = 2 * chart.zoom
-            // no room yet: the dashes below would have no length
-            if (width <= stroke)
+            // no room yet, or only a sliver: the dashes below would have no length, or be thousands
+            if (width <= 4 * stroke)
                 return
             // the places of the seconds and of their values on the canvas
             var h = height, step = (width - stroke) / (chart.seconds - 1), scale = (h - stroke) / (top - bottom)

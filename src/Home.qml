@@ -1254,6 +1254,7 @@ HomeForm {
                                     zoom: hiddenTile.zoom
                                     badges: true
                                     sample: true
+                                    infoRoom: hiddenInfo.info !== null ? 38 * hiddenInfo.s : 0
                                 }
                             }
                             Text {
@@ -1732,6 +1733,8 @@ HomeForm {
                     tile: modelData
                     zoom: settings.ui_zoom / 100
                     badges: window.ui.modern && editMode
+                    // the "i" of the tile (modernInfo): its centre 20 from the edge, half of 28, 4 of air
+                    infoRoom: badges && tileInfo(modelData) !== null ? 38 * Math.min(1, Math.max(zoom, 0.75)) : 0
                 }
             }
 
