@@ -16,6 +16,7 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QFont>
+#include <QGuiApplication>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QPointer>
@@ -23,6 +24,8 @@
 #include <QQuickWindow>
 #include <QVector>
 #include <QWindow>
+// A private header of QtGui: by its path under include/QtGui, which the project has, not under a path of its own
+#include <5.15.2/QtGui/qpa/qwindowsysteminterface.h>
 
 // Qt defines QIOSApplicationDelegate internally as a UIResponder-backed
 // UIApplicationDelegate.  Keep the local declaration aligned with that shape
@@ -692,7 +695,7 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 // the text of the QML field is simply set.
 @interface QZNativeTextEditor : NSObject <UITextFieldDelegate, UITextViewDelegate>
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
-+ (void)endBeforeOtherElement;
++ (BOOL)endBeforeOtherElement; // whether a field was edited
 @end
 
 // What UITextField and UITextView both have, but not in a type of their own
@@ -891,10 +894,10 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     return [[self shared] openForItem:item element:element];
 }
 
-+ (void)endBeforeOtherElement {
++ (BOOL)endBeforeOtherElement {
     QZNativeTextEditor *editor = [self shared];
     if (![editor->_field isFirstResponder])
-        return;
+        return NO;
     editor->_quiet = YES;
     [editor->_field resignFirstResponder];
     editor->_quiet = NO;
@@ -902,6 +905,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     // v5.15.2): it has it again before the other element is activated
     if (![editor->_field isFirstResponder])
         [[editor qtView] becomeFirstResponder];
+    return YES;
 }
 
 // VoiceOver has come to an element that is not of Qt: the native field or a key of the keyboard
@@ -1620,18 +1624,36 @@ static QQuickItem *qzModalPopupItem(QWindow *window) {
 
 @end
 
-// VoiceOver's escape (a two-finger scrub) closes the modal Popup: the box under the list, which
-// closed it with a double tap, is out of VoiceOver's reach while the list is open. The scrub goes to
+// VoiceOver's escape (a two-finger scrub) closes the open popup, as the Escape key does: the page around a
+// menu or a list, where a tap closes it, is out of VoiceOver's reach while it is open. The scrub goes to
 // the focused element first; Qt 5.15 has no escape of its own (quiaccessibilityelement.mm). Qt 6.12 sends
-// Key_Escape to the focus window for it (qtbase 604c6ee584, QTBUG-139363); here only the open list closes
+// Key_Escape to the focus window for it (qtbase 604c6ee584, QTBUG-139363). Here only the shortcuts get it:
+// a popup takes Escape as one, the topmost one only and by its closePolicy (qquickpopupitem.cpp:182-232 and
+// qquickshortcutcontext.cpp:48-70 of v5.15.2), so a NoAutoClose popup stays. When nothing takes it the answer
+// is NO, as without this method
 @implementation QMacAccessibilityElement (QZModalPopupEscape)
 
 - (BOOL)accessibilityPerformEscape {
+    // An open list is all VoiceOver sees (qzModalPopupItem()), whatever has come up over it meanwhile
     QObject *popup = ios_accessibility_helper::accessibilityModalPopup();
-    if (!popup || !popup->property("visible").toBool())
-        return NO;
-    qDebug() << "QZ VoiceOver modal popup: escape closes" << popup;
-    return QMetaObject::invokeMethod(popup, "close") ? YES : NO;
+    if (popup && popup->property("visible").toBool()) {
+        qDebug() << "QZ VoiceOver modal popup: escape closes" << popup;
+        return QMetaObject::invokeMethod(popup, "close") ? YES : NO;
+    }
+    UIView *view = [self.accessibilityContainer isKindOfClass:[UIView class]] ? self.accessibilityContainer : nil;
+    const BOOL edited = [QZNativeTextEditor endBeforeOtherElement];
+    // The shortcuts are for the focus window only. Qt makes its window that one at the first touch when the app has
+    // started without a scene (qios-uiscene.patch), and VoiceOver may never give a touch
+    if (!QGuiApplication::focusWindow()) {
+        [view.window makeKeyWindow];
+        [view becomeFirstResponder];
+    }
+    QWindow *window = QGuiApplication::focusWindow();
+    const bool taken = window && QWindowSystemInterface::handleShortcutEvent(
+                                     window, ulong(NSProcessInfo.processInfo.systemUptime * 1000), Qt::Key_Escape,
+                                     Qt::NoModifier, 0, 0, 0);
+    qDebug() << "QZ VoiceOver escape: taken" << taken << "edited" << (edited ? 1 : 0) << "focus window" << window;
+    return taken || edited ? YES : NO;
 }
 
 @end
