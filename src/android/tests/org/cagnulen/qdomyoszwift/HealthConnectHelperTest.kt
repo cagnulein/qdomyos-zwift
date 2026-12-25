@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
 import java.time.Instant
 
 class HealthConnectHelperTest {
@@ -215,6 +216,76 @@ class HealthConnectHelperTest {
             assertEquals(Instant.ofEpochMilli(T0 + 3 * MIN), session.endTime)
             assertEquals(4, records.filterIsInstance<HeartRateRecord>().single().samples.size)
         }
+    }
+
+    // ── buildRecords: a workout continued after a crash or a restart of QZ ────
+
+    // activeMinutes of riding, then for each of the others an interruption of an hour and that many
+    // minutes more. A sample per second, as QZ records; the totals grow with every one
+    private fun continuedRide(marked: Boolean, vararg activeMinutes: Int) = JSONArray().apply {
+        var time = T0
+        var seconds = 0
+        activeMinutes.forEachIndexed { part, minutes ->
+            if (part > 0) time += 60 * MIN
+            for (i in 0 until minutes * 60) {
+                seconds++
+                put(makeSample(time, speed = 30.0, watt = 150.0, cadence = 80.0, heart = 120,
+                               elapsedTime = seconds.toLong(), distance = seconds / 120.0,
+                               calories = seconds / 6.0, elevationGain = seconds / 60.0, stepCount = seconds.toDouble())
+                    .apply { if (marked && part > 0 && i == 0) put("afterInterruption", true) })
+                time += 1000L
+            }
+        }
+    }
+
+    @Test
+    fun `an interruption is not exercise time, the totals are of the whole workout`() {
+        // 20 minutes, QZ closed for an hour, 10 minutes more
+        for (type in listOf(TREADMILL, BIKE, ROWING, ELLIPTICAL, STAIRCLIMBER)) {
+            val records = HealthConnectHelper.buildRecords(continuedRide(true, 20, 10), "t", type, null)
+            val session = sessionOf(records)
+            assertEquals(Instant.ofEpochMilli(T0), session.startTime)
+            assertEquals(30 * 60 - 1L, Duration.between(session.startTime, session.endTime).seconds)
+
+            val distance = records.filterIsInstance<DistanceRecord>().single()
+            assertEquals(15.0, distance.distance.inKilometers, 1e-9)
+            assertEquals(session.startTime, distance.startTime)
+            assertEquals(session.endTime, distance.endTime)
+            assertEquals(300.0, records.filterIsInstance<TotalCaloriesBurnedRecord>().single().energy.inKilocalories, 1e-9)
+            assertEquals(30.0, records.filterIsInstance<ElevationGainedRecord>().single().elevation.inMeters, 1e-9)
+            assertEquals(1800L, records.filterIsInstance<StepsRecord>().single().count)
+
+            // every sample is there, a second apart, inside the session
+            val heart = records.filterIsInstance<HeartRateRecord>().single().samples
+            assertEquals(1800, heart.size)
+            heart.forEachIndexed { i, sample -> assertEquals(Instant.ofEpochMilli(T0 + i * 1000L), sample.time) }
+            assertEquals(1800, records.filterIsInstance<PowerRecord>().single().samples.size)
+            assertEquals(session.endTime, records.filterIsInstance<SpeedRecord>().single().samples.last().time)
+        }
+    }
+
+    @Test
+    fun `every interruption is left out`() {
+        val session = sessionOf(HealthConnectHelper.buildRecords(continuedRide(true, 5, 10, 15), "t", BIKE, null))
+        assertEquals(30 * 60 - 1L, Duration.between(session.startTime, session.endTime).seconds)
+    }
+
+    @Test
+    fun `a pause without an interruption stays inside the session`() {
+        val session = sessionOf(HealthConnectHelper.buildRecords(continuedRide(false, 20, 10), "t", BIKE, null))
+        assertEquals(90 * 60 - 1L, Duration.between(session.startTime, session.endTime).seconds)
+    }
+
+    @Test
+    fun `an interruption before the first movement does not move the start`() {
+        val samples = JSONArray().apply {
+            put(makeSample(T0, heart = 70))
+            put(makeSample(T0 + 60 * MIN, speed = 3.0, distance = 0.05).put("afterInterruption", true))
+            put(makeSample(T0 + 61 * MIN, speed = 3.0, distance = 0.1))
+        }
+        val session = sessionOf(HealthConnectHelper.buildRecords(samples, "t", TREADMILL, null))
+        assertEquals(Instant.ofEpochMilli(T0 + 60 * MIN), session.startTime)
+        assertEquals(Instant.ofEpochMilli(T0 + 61 * MIN), session.endTime)
     }
 
     @Test

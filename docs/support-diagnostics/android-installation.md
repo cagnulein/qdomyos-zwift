@@ -29,18 +29,22 @@
 
 - Device model and Android version.
 - Installed QZ version and the source of both the installed version and the attempted test APK.
-- Exact installer error text or screenshot, and available **internal storage**, the APK filename and its size (not just the ZIP size). Record whether Android identifies it as an update and whether the failure occurs during extraction or installation.
+- Exact installer error text or screenshot, and available **internal storage**, the extracted file's exact filename, extension and size (not just the ZIP size). Include the GitHub Actions run and artifact name if applicable. Record whether Android identifies it as an update and whether the failure occurs during extraction or installation.
 
 ### If still unclear
 
+- If the extracted file is an Android App Bundle (.aab) rather than an .apk, verify the matching installable APK artifact from the same run/revision before troubleshooting the device. An AAB is not directly installable as a normal APK; do not recommend uninstalling QZ to resolve this mismatch.
 - If the error says insufficient memory/storage on an embedded console, check whether a smaller device-specific APK exists for the **same required driver and fix revision** before deleting apps or data. See the [console build variants](../faq/nordictrack-ifit.md). Compare the actual APK sizes and confirm that the replacement contains the requested fix.
-- If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch.
+- If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs, Android versionCodes and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch. For `INSTALL_FAILED_VERSION_DOWNGRADE`, compare numeric versionCodes rather than the displayed version name. Prefer a compatible test APK with an acceptable versionCode if one exists for the required revision; use the backup procedure below before a necessary clean installation.
 - Before any necessary clean installation, export QZ settings to a .qzs file and verify that it is readable outside app storage. Back up workout history and separate profiles, and retain the working installer if available. Do not remove iFIT or other console software to resolve a QZ package conflict. See the [Android FAQ](../faq/android.md) for installation guidance.
+
+- For `adb install` failures mentioning `/data/local/tmp` and **No space left on device**, collect the free space on the actual `/data` filesystem separately from shared/SD storage (for example `adb shell df`), the APK size, Android API level, ABI and console hardware revision. Also establish whether QZ is intended to run on the console at all or on an external host. Verify the candidate build's supported API/ABI before investigating smaller artifacts; moving the staging file does not establish that the package can install or run.
 
 ### Why it matters
 
 - Package installation errors occur before QZ starts and cannot be explained by QZ runtime logs.
-- Build source and installer error help distinguish signing, compatibility, and storage problems. A confirmed console case installed a smaller dedicated APK after a larger generic APK failed for insufficient memory. In a separate case, an invalid-package update was traced to differing signing certificates; neither symptom alone proves the same cause on another device.
+- Build source and installer error help distinguish signing, compatibility, and storage problems. A confirmed console case installed a smaller dedicated APK after a larger generic APK failed for insufficient memory. In a separate case, an invalid-package update was traced to differing signing certificates; neither symptom alone proves the same cause on another device. A separate verified test APK failed because its versionCode was lower than the installed Play Store build; that error was distinct from a signing mismatch.
+- An older console report had far less free internal `/data` space than the APK size despite substantial free shared storage. This establishes a staging-storage failure, not compatibility with that Android release or the feasibility of a stripped-down APK.
 
 ## QZ runs on an embedded Android treadmill console but receives no telemetry
 
@@ -61,6 +65,8 @@
 - A proprietary console may show live values through its own application while QZ cannot read the shared USB-HID or serial interface. FitPro and gRPC builds have **opposite iFIT-state requirements**, so confirming the build and whether iFIT reclaims control is essential.
 - Physical controls, QZ commands, and telemetry are separate paths; testing them independently avoids mistaking a port-ownership conflict for an external training-app problem.
 - A startup log and the manufacturer's app state distinguish serial access contention from missing decoding or control support.
+- A NordicTrack S22i Gen 5 (console part 392570, Android 7.1.2) owner confirmed installing and launching the direct FitPro bike build, but all live readings stayed at zero despite working physical resistance/incline buttons and the main iFIT workout services being stopped. This is not the previously confirmed older Android 5.1.1 configuration. Check the console-specific TDF Companion IP setting (`localhost` for the intended local-console path), the selected APK and complete USB permission/initialization log before stopping additional services. A follow-up confirmed live speed, cadence, power, resistance and incline and a working local WebSocket consumer on this console. Which setting or other change restored telemetry was not established; physical remote control was not tested. A trial interruption is a separate issue.
+- On an older NordicTrack S22i (NTEX02117, Android 5.1.1), readings initially appeared and then all dropped to zero while QZ stayed open. The owner reported that disabling Garmin Options restored cycling data. If telemetry initially works, compare the same local acquisition path with unused Garmin integration options disabled before diagnosing USB contention. Record which options differ and whether the drop recurs; the individual trigger and underlying mechanism were not established.
 
 ## No QZ debug file appears on an embedded Android console
 
@@ -85,6 +91,7 @@
 - Identify the console hardware, exact console APK variant and build, and the platform/build of the second QZ instance. Describe which instance connects to the physical machine and which is expected to connect to a published virtual device.
 - Confirm that cadence/power (bike) or speed/incline (treadmill) are already live on the console before attempting the second connection.
 - For NordicTrack/ProForm bike installations, report **TDF Companion IP** separately on the console and the receiving phone/computer; distinguish a local `localhost` value used by the FitPro console from a saved legacy Companion IP on the receiver. Screenshot the receiver's **Manual Device** selection and the actual virtual-device name it discovers.
+- Ask what the second device is intended to do (display metrics, control the workout, or relay watch HR). A full direct-console QZ installation can run local workouts without the obsolete treadmill Companion. Verify local telemetry and safe separate local actuator tests before troubleshooting a phone that may be needed only for HR.
 
 ### If still unclear
 
@@ -95,3 +102,22 @@
 
 - The legacy Companion IP can select a different connection path before discovery of the intended virtual device. In a confirmed console-to-Mac case, clearing the receiver's old IP and selecting the virtual device restored cadence and power without changing the console.
 - A working direct-console hardware link does not establish that its virtual-device client works; resolving those stages independently avoids changing a healthy USB connection. See the [NordicTrack/ProForm console FAQ](../faq/nordictrack-ifit.md) for the separate console setup requirements.
+- A reviewed NordicTrack 1250 console test obtained live speed/incline with the gRPC build after the direct USB build failed. The phone still showed zero; Apple Watch-to-phone-to-console HR delivery and automatic workout control were not yet confirmed. On that console, Home returned to Android's desktop and Recents listed QZ but not iFIT. Preserve the working gRPC configuration and running iFIT; the absence of an iFIT task in Recents is not proof that the service stopped, and a launcher replacement is not an appropriate diagnostic prerequisite.
+
+## An embedded console opens USB-HID but the FitPro session never starts
+
+### Provide first
+
+- Fitness machine type, exact machine/console revision, Android and iFIT versions, intended QZ transport and exact FitPro APK variant/build. Report whether the iFIT screen is visible or its service restarts after Force Stop.
+- Identify the first failing stage in the QZ startup log: USB enumeration or permission, transport open, initial FitPro query/subscription, or later metric decoding. Note the exact first error and which live QZ metrics remain zero.
+
+### If still unclear
+
+- With the equipment stationary, fully close QZ and perform a normal physical power cycle of the machine (not just an Android reboot). For a direct USB build that requires exclusive access, force-stop iFIT where supported, check whether it restarts, then open QZ and capture the entire connection and session initialization. Do not permanently disable system services or safety features.
+- If ADB is already available, collect `adb shell dumpsys usb` and a short `adb logcat` covering the failure. Share these privately, redacting identifiers. Compare the first failed USB operation after opening the transport; do not troubleshoot the downstream virtual Bluetooth device until physical telemetry works.
+- If considering a gRPC alternative, verify that the machine type and console support it and that iFIT remains running for that transport. A candidate alternative is not proof of compatibility.
+
+### Why it matters
+
+- In a reviewed elliptical report, the USB-HID transport opened but the initial FitPro V2 session failed with a USB write returning -1, before any metrics could be acquired. An opened transport does not establish a working protocol session; the cause of the write failure and any gRPC alternative remained unverified.
+- A FreeMotion CoachBike direct FitPro report similarly identified a startup USB write failure despite USB permission and discovery. After a normal power cycle and force-stop of the two relevant iFIT workout apps, QZ still showed Connecting with zero power/cadence. No visible iFIT relaunch was observed; background process or interface ownership remained unverified. Successful virtual LAN pairing in the same setup did not imply successful USB acquisition. Use the existing startup capture and process/interface evidence rather than repeatedly stopping or removing system services.

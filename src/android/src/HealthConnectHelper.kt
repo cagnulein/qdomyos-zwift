@@ -232,6 +232,23 @@ class HealthConnectHelper {
             return first..minOf(last + 1, samples.length() - 1)
         }
 
+        // The time of each sample in the export, in milliseconds. A workout continued after a crash or a
+        // restart of QZ (afterInterruption marks its first sample) goes on a second after the last
+        // sample before, as in the FIT file: QZ was not running in between, that is no exercise.
+        // Interruptions before the first active sample are outside the session and change nothing
+        @JvmStatic
+        fun exportTimes(samples: JSONArray, firstActive: Int): LongArray {
+            var interrupted = 0L
+            return LongArray(samples.length()) { i ->
+                val time = samples.getJSONObject(i).getLong("time")
+                if (i > firstActive && samples.getJSONObject(i).optBoolean("afterInterruption", false)) {
+                    val gap = time - samples.getJSONObject(i - 1).getLong("time") - 1000L
+                    interrupted += maxOf(gap, 0L)
+                }
+                time - interrupted
+            }
+        }
+
         // Visible for testing — grantedPermissions defaults to all permissions so existing tests pass unchanged.
         @JvmStatic
         fun buildRecords(
@@ -246,10 +263,10 @@ class HealthConnectHelper {
             val active = activeRange(samples, deviceType)
             val firstActive = active.first
             val lastActive = active.last
-            val first = samples.getJSONObject(firstActive)
+            val times = exportTimes(samples, firstActive)
             val last = samples.getJSONObject(samples.length() - 1)
-            val start = Instant.ofEpochMilli(first.getLong("time"))
-            var end = Instant.ofEpochMilli(samples.getJSONObject(lastActive).getLong("time"))
+            val start = Instant.ofEpochMilli(times[firstActive])
+            var end = Instant.ofEpochMilli(times[lastActive])
             if (!end.isAfter(start)) {
                 end = start.plusSeconds(1)
             }
@@ -340,7 +357,7 @@ class HealthConnectHelper {
 
             for (i in firstActive..lastActive) {
                 val sample = samples.getJSONObject(i)
-                val time = Instant.ofEpochMilli(sample.getLong("time"))
+                val time = Instant.ofEpochMilli(times[i])
                 val heart = sample.optInt("heart", 0)
                 val watts = sample.optDouble("watt", 0.0)
                 val speed = sample.optDouble("speed", 0.0)

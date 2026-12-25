@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1에서 트레드밀이 아니라 자전거 또는 일립티컬이라고 응답했습니다. 어느 쪽인가요?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1에서 트레드밀이 아니라 자전거라고 응답했습니다.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1에서 트레드밀이 아니라 자전거 데이터를 보내고 있습니다. 자전거라면 FTMS 자전거에서 선택하세요.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>자전거로 데이터가 없나요? 그러면 Toorx FTMS 자전거를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike를 사용해 보고, 그다음 Toorx FTMS 자전거를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>설정 열기</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>나중에</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>다시 묻지 않음</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>모든 개발자분들께&lt;br&gt;깊이 감사드립니다&lt;br&gt;(알파벳순):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>운동 기기</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>센서</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>가상 기기</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth가 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>기기를 검색하는 중…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>검색이 중지됨</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>운동 기기 없음</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>센서 없음</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 직접 연결</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>로그인됨</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>로그인되지 않음</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>연결 없음</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>러닝머신</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉머신</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>스텝퍼</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>줄넘기</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>연결됨</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>시뮬레이션</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>연결 상태 알 수 없음, 마지막 값 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>연결 상태 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>심박수</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>케이던스</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>파워</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>선풍기</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>운동 기기 대기 중</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>운동 기기가 연결되면 시작됩니다</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>실행 중이 아님</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi로만</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Bluetooth로 앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetooth로 연결된 앱 없음</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>운동 기기 데이터와 별도 서비스로 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>운동 기기 데이터로 전송됨, 별도 서비스는 알리지 않음</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>운동 기기 데이터로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>별도 서비스로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>별도 서비스로만 전송됨, 이 서비스는 알리지 않음</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>전송되지 않음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>시계가 QZ를 풋팟으로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>시계가 QZ를 파워미터로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>시계가 사용할 수 없음: %1 켜기</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>이 가상 기기에서는 사용되지 않음</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>앱 연결 수: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>연결된 앱 없음</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>자전거로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>트레드밀로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>일립티컬로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>로잉 머신으로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>스텝퍼로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>줄넘기로 인식됨</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>발견된 기타 모든 Bluetooth 기기</translation>
     </message>
 </context>
 <context>
@@ -178,6 +451,10 @@
         <translation>지금은 QZ가 저항을 바꾸지 않습니다. &apos;적용&apos;: 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>지금은 QZ가 속도와 경사도를 바꾸지 않습니다. &apos;적용&apos;: 속도 및 경사도 타일(프리셋 포함)이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>적용</translation>
     </message>
@@ -226,6 +503,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ의 메인 화면, 사이드 메뉴, 설정, 마법사가 새로운 모습으로 바뀌었습니다. 설정 &gt; 일반 UI 옵션에서 언제든지 되돌릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>끝나지 않은 운동</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>계속하기</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>기록에 저장</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>계속할까요?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -3574,6 +3867,18 @@ This may take a few moments on first startup.</source>
         <translation>속도 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>창 크기 조절</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>창 크게</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>창 작게</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>경사도 (%)</translation>
     </message>
@@ -4147,6 +4452,19 @@ This may take a few moments on first startup.</source>
         <translation>운동 데이터 없음: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>끝나지 않은 운동을 기록에 저장했습니다.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1에 시작한 운동이 중단되었습니다: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>기기가 연결되면 운동이 계속됩니다.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>운동 파일을 열 수 없습니다.</translation>
     </message>
@@ -4251,6 +4569,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>저항 %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4620,6 +4943,12 @@ This may take a few moments on first startup.</source>
         <translation>이메일 앱을 열 수 없습니다</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&apos;근처 기기&apos; 권한을 허용하고
+QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth가 꺼져 있습니다</translation>
     </message>
@@ -4630,6 +4959,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>이 운동의 종목이 연결된 기기와 일치하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>검은 화면</translation>
     </message>
 </context>
 <context>
@@ -4645,6 +4979,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>프로그램을 불러왔습니다. [시작]을 눌러 시작하세요!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>경로가 시작되었습니다</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4821,6 +5159,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>이미 Intervals.icu에 연결되어 있습니다. 로그아웃하시겠습니까?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>지도를 보려면 운동 기구를 연결하고 GPX 경로를 여세요.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>뒤로</translation>
     </message>
@@ -4869,8 +5211,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>FIT 파일 공유</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>타일 고정 해제</translation>
+        <source>Edit tiles</source>
+        <translation>타일 편집</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4885,12 +5227,20 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>자동 저항 켜기</translation>
     </message>
     <message>
+        <source>More options</source>
+        <translation>옵션 더보기</translation>
+    </message>
+    <message>
         <source>Profile: </source>
         <translation>프로필: </translation>
     </message>
     <message>
         <source>Settings</source>
         <translation>설정</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5207,6 +5557,18 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Done</source>
         <translation>완료</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>검은 화면</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>빌드 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>빌드 %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -7805,6 +8167,14 @@ Please enter it below:</source>
         <translation>Android 전용: 플로팅 창의 높이(dp, 밀도 독립 픽셀)입니다. 기본값: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>트레드밀 Live Update 지표 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>
@@ -8397,6 +8767,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>켜면 가상 로잉 머신이 FTMS 대신 Concept2 PM5 프로토콜을 사용합니다. PM5 로잉 머신만 지원하는 MyWhoosh 같은 앱과 호환됩니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1”이(가) 켜져 있는 동안에는 작동하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>항상 가상 트레드밀</translation>
     </message>
@@ -8546,11 +8920,23 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>시뮬레이션 기기</translation>
+        <translation type="vanished">시뮬레이션 기기</translation>
+    </message>
+    <message>
+        <source>Fake Device (Bike)</source>
+        <translation>시뮬레이션 기기(자전거)</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>주행하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>운동이 일시 정지되었거나 중지된 경우 먼저 시작을 누르세요.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8559,6 +8945,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 트레드밀을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>움직이려면 메인 화면의 속도 타일에서 +를 누르세요.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8577,12 +8967,24 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 일립티컬을 시뮬레이션합니다.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>스스로 움직이지 않습니다.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>시뮬레이션 로잉 머신</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 로잉 머신을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>로잉하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1”이(가) 꺼져 있는 동안 다른 앱은 QZ를 자전거로 인식합니다.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9497,6 +9899,66 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>실험적 BLE 프로토콜입니다. QZ를 다시 시작하세요. 처음 테스트할 때는 벨트 옆에 서서 안전 키를 장착하고, 통신에 실패하면 물리적 STOP 버튼을 사용하세요.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>사이클링 모델로 자전거 칼로리 계산</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>ACSM 사이클링 모델을 사용하여 파워와 체중으로 칼로리를 추정합니다. 끄면 기존 공식을 사용합니다. 자전거에서 보고한 칼로리와 활성화된 심박수 기반 칼로리 계산이 계속 우선합니다.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS 기본 운동 세션(실험적 기능)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone 화면이 꺼져 있거나 잠겨 있어도 지원되는 AirPods 또는 기타 HealthKit 소스의 심박수를 수신합니다. iOS 26 이상이 필요합니다. 요청 시 잠긴 상태에서 운동 데이터 접근을 허용하세요. 기본값은 꺼짐입니다. 설정을 변경한 후 QZ를 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>속도 센서 옵션</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>속도 센서를 자전거로 사용</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>휠 속도를 자전거의 기본 속도로 사용하고 이를 바탕으로 와트 단위의 파워를 추정합니다. 별도의 케이던스 센서는 액세서리로 연결된 상태를 유지할 수 있습니다. 기본값은 꺼짐입니다.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>속도 센서:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>휠에 장착된 Bluetooth CSC 속도 센서를 선택하세요. 휠 둘레는 기어 설정에서 가져옵니다. 와트 단위의 파워는 추정값이며 트레이너에서 검증해야 합니다.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>외부 파워 미터 ERG 편차 보정</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>기본 ERG 모드와 외부 파워 미터를 사용하는 자전거에서 트레이너와 파워 미터 측정값의 차이를 보정합니다. 와트 증가 및 감소 필터는 각 방향의 보정량을 제한합니다. 기본값은 꺼짐(기존 보정 방식)입니다.</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 자전거 옵션</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>최소 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>최대 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10312,6 +10774,42 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>검은 화면</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>운동 중 QZ를 검은 레이어로 덮는 버튼 타일로, OLED 화면용입니다. 아무 곳이나 1.5초 동안 길게 누르면 해제되며, [중지]를 누르거나 훈련 프로그램이 끝날 때도 사라집니다.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>속도 프리셋 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>속도 프리셋 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>속도 프리셋 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>속도 프리셋 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>속도 프리셋 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>자전거 속도로 계산한 마일 또는 킬로미터당 현재 페이스, 두 번째 줄에 평균 및 최고 페이스(자전거)</translation>
     </message>
 </context>
 <context>

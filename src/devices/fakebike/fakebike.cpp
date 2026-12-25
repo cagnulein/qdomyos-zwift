@@ -86,10 +86,9 @@ void fakebike::update() {
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                              // kg * 3.5) / 200 ) / 60
+                            QDateTime::currentDateTime()))));
     
     if (Cadence.value() > 0) {
         CrankRevs++;
@@ -168,7 +167,7 @@ void fakebike::update() {
         static double lastKcal = 0;
         if (KCal.value() < 0) // if the user pressed stop, the KCAL resets the accumulator
             lastKcal = abs(KCal.value());
-        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.value()) + lastKcal;
+        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.valueWithoutResumed()) + lastKcal;
     }
 
     if (requestResistance != -1 && requestResistance != currentResistance().value()) {

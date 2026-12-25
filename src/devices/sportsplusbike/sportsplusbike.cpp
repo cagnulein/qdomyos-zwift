@@ -237,11 +237,9 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
                 m_watt = watt;
             }
         }
-        kcal = KCal.value();
+        kcal = KCal.counter();
         if (m_watt.value() > 0 && lastRefreshCharacteristicChanged.msecsTo(now) > 0) {
-            kcal += ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+            kcal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(now))));
         }
     } else if (!sp_ht_9600ie && !carefitness_bike) {
@@ -306,9 +304,7 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
         }
         lastTimeCharChanged = now;
         kcal =
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
                             now))));
     } else if (carefitness_bike) {
@@ -349,12 +345,9 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
         lastTimeCharChanged = now;
         kcal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     } else {
         if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                 .toString()
@@ -448,7 +441,7 @@ double sportsplusbike::GetSpeedFromPacket(const QByteArray &packet) {
 
 double sportsplusbike::GetKcalFromPacket(const QByteArray &packet) {
     if (ht_variant_bike) {
-        return KCal.value();
+        return KCal.counter();
     }
     uint16_t convertedData = (packet.at(6) << 8) | ((uint8_t)packet.at(7));
     return (double)(convertedData);

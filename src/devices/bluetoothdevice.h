@@ -11,6 +11,7 @@
 #include <QBluetoothDeviceInfo>
 #include <QDateTime>
 #include <QGeoCoordinate>
+#include <QMap>
 #include <QObject>
 #include <QTimer>
 
@@ -212,6 +213,33 @@ class bluetoothdevice : public QObject {
     virtual double averageAzimuthNext300m() { return azimuthAvgNext300m; }
 
     /**
+     * @brief setMapStart Sets the position shown on the map until the training program sends the first one, which it
+     * does only when the equipment moves, unless continuous_moving is on. The map only: the video, the FIT file,
+     * MQTT, OSC and the workout message of the templates keep reading currentCordinate(). An invalid position
+     * removes it.
+     * @param p The coordinates.
+     * @param azimuth The azimuth. Units: degrees (? = North)
+     * @param avgAzimuthNext300Meters The average azimuth for the next 300m. Units: degrees (? = North)
+     */
+    void setMapStart(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters);
+
+    /**
+     * @brief mapCoordinate Gets the position for the map: the one of setMapStart(), or currentCordinate() without it.
+     */
+    QGeoCoordinate mapCoordinate();
+
+    /**
+     * @brief mapAzimuth Gets the azimuth that goes with mapCoordinate(). Units: degrees (? = North)
+     */
+    double mapAzimuth();
+
+    /**
+     * @brief mapAverageAzimuthNext300m Gets the average azimuth for the next 300m that goes with mapCoordinate().
+     * Units: degrees (? = North)
+     */
+    double mapAverageAzimuthNext300m();
+
+    /**
      * @brief setAverageAzimuthNext300m Sets the average azimuth for the next 300m.
      * @param azimuth The azimuth. Units: degrees (? = North)
      */
@@ -281,6 +309,40 @@ class bluetoothdevice : public QObject {
      * @brief clearStats Clear the statistics.
      */
     virtual void clearStats();
+
+    /**
+     * @brief workoutState The totals and averages of the workout, by name, to continue it after a restart of QZ.
+     */
+    virtual QMap<QString, metric::State> workoutState();
+
+    /**
+     * @brief workoutCounters The raw values of the totals now: the baseline for resumeWorkout().
+     */
+    QMap<QString, double> workoutCounters();
+
+    /**
+     * @brief resumeWorkout Adds the totals and averages of an interrupted workout to the one under way.
+     * @param state workoutState() of the interrupted workout.
+     * @param baseline workoutCounters() at the start of the one under way.
+     */
+    void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline);
+
+    /**
+     * @brief dropResumedWorkout Takes the interrupted workout out of the totals and averages: called before
+     * clearStats() when the next workout starts, clearStats() of some equipment keeps a few of them.
+     */
+    void dropResumedWorkout();
+
+    /**
+     * @brief isContinuedWorkout resumeWorkout() was called for the workout under way.
+     */
+    bool isContinuedWorkout() const { return continuesWorkout; }
+
+    /**
+     * @brief holdResumedWorkout Keeps the totals at those of the interrupted workout: called until it is started,
+     * the console may send its own totals meanwhile.
+     */
+    void holdResumedWorkout(const QMap<QString, metric::State> &state);
 
     /**
      * @brief bluetoothDevice The bluetooth device information.
@@ -598,6 +660,28 @@ class bluetoothdevice : public QObject {
      */
     void connectBackLater();
 
+    struct WorkoutMetric {
+        metric *m;
+        metric::ResumeKind kind;
+    };
+    /**
+     * @brief workoutMetrics The metrics a workout is continued with, by the name they have in the snapshot file.
+     * Not here: the values calculated from these (calories from the heart rate, active calories, weight loss).
+     */
+    virtual QMap<QString, WorkoutMetric> workoutMetrics();
+
+    /**
+     * @brief workoutResumed The metrics have just taken in the interrupted workout: for what is kept beside them.
+     */
+    virtual void workoutResumed(const QMap<QString, metric::State> &state) { Q_UNUSED(state); }
+
+    bool continuesWorkout = false;
+    // the average heart rate of the interrupted workout, 0 without one: for the part of hrKCal that is its own
+    double interruptedHeartRate = 0;
+
+    // activeKCal, and its part of the interrupted workout, from the total calories shown
+    void setActiveCalories(metric &total);
+
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
      */
@@ -763,6 +847,13 @@ class bluetoothdevice : public QObject {
      * @brief coordinateTS ???. Unit: ???
      */
     quint64 coordinateTS = 0;
+
+    /**
+     * @brief mapStart, mapStartAzimuth, mapStartAzimuthAvgNext300m See setMapStart(). Invalid when not in use.
+     */
+    QGeoCoordinate mapStart;
+    double mapStartAzimuth = 0;
+    double mapStartAzimuthAvgNext300m = 0;
 
     /**
      * @brief coordinateOdometer ???. Unit: ???

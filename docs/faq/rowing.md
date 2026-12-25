@@ -114,3 +114,57 @@ Under **Settings > Rower Options**, set **FTMS Rower** to **Disabled**, save the
 Close iFIT and Kinomap, fully restart QZ with the rower awake, and allow about 12–15 seconds for the proprietary connection to finish initializing. Look for the resistance reading and live rowing metrics rather than relying on the Bluetooth connected indicator. If the metrics remain at zero, fully close and reopen QZ once more.
 
 A Sport RL owner confirmed that this configuration and waiting for initialization restored telemetry on most attempts (about 90% in that setup), with a second launch usually recovering the remaining failures. This is a confirmed workaround for intermittent initialization, not a complete fix or confirmation of automatic resistance control.
+
+## Can I use a ProForm 550R rower with QZ without an iFIT subscription?
+
+QZ includes support for the ProForm 550R's Bluetooth telemetry. The model-specific correction in [PR #4585](https://github.com/cagnulein/qdomyos-zwift/pull/4585) remains in the current ProForm rower driver and filters invalid telemetry frames before interpreting cadence and speed.
+
+If your rower communicates directly with QZ, you can use QZ to record a standalone rowing session without an iFIT subscription. Wake the rower, close the manufacturer app, connect QZ and verify live stroke rate, pace/distance and any available power data before relying on the setup. You can try the Android, Windows or Mac trial before purchasing.
+
+This is verified driver support, not a new successful hardware test of the customer's particular 550R. Automatic resistance control and the availability of individual metrics should be tested separately; do not assume all console revisions support them.
+
+## Can I display stroke rate, total strokes and stroke length while rowing?
+
+Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Stroke Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
+
+These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
+
+## Can I use QZ as a local display for an Echelon ECH-ROW without an Echelon subscription?
+
+Yes, QZ has a dedicated Bluetooth driver for the **ECH-ROW**. It discovers the rower locally and reads stroke rate and resistance, calculating metrics such as distance from the local data. You do not need an Echelon cloud workout or a separate training app to display the metrics in QZ. The driver also implements resistance control; verify that this works with your particular firmware before relying on it.
+
+For a permanently mounted Android tablet, distinguish the paid Google Play app from the sideloaded GitHub trial/supporter APK, which can require online license activation. The local Bluetooth telemetry does not establish that the app can be licensed or restarted indefinitely without internet access: test the chosen installation offline after a restart before relying on it, and contact QZ support if an offline-only setup is essential. Cloud uploads still require connectivity.
+
+## My KingSmith WM10 rower shows cadence but zero watts in QZ or MyWhoosh. What should I try?
+
+The KingSmith WM10 can transmit rowing power over Bluetooth even if watts are not shown on its own console. Older QZ builds could clear the power reading when a subsequent FTMS packet contained other metrics but no power field.
+
+1. Use a newer QZ build containing the corrected FTMS rowing-data handling. Automatic WM10 detection was added in [PR #6193](https://github.com/cagnulein/qdomyos-zwift/pull/6193); if needed, select the advertised WM10 under **FTMS Rower** and restart QZ.
+2. Enable **Virtual Rower**, then verify live rowing metrics in QZ before pairing the QZ virtual rower in MyWhoosh. See the [MyWhoosh virtual rower setup above](#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try).
+3. Verify that MyWhoosh displays changing watts rather than relying on estimated power or the console's display.
+
+A WM10 owner using QZ on an Android phone and MyWhoosh on an iPad confirmed that power and other metrics worked after following the update guidance from QZ 2.20.29. The exact updated build number was not reported. This confirms live metric forwarding, not automatic resistance control.
+
+## My Sportstech PROwer OAK connects as a Horizon treadmill or shows no rowing data. What should I try?
+
+Use a QZ build containing the Sportstech FTMS rower discovery fixes ([#5584](https://github.com/cagnulein/qdomyos-zwift/pull/5584) and [#6081](https://github.com/cagnulein/qdomyos-zwift/pull/6081)). The rower advertises a Bluetooth name beginning with `FIT-RW-`. Older builds could match this as a Horizon treadmill instead of an FTMS rower.
+
+Close other apps connected to the rower, restart the updated QZ, and check that the rowing dashboard displays live data. A PROwer OAK owner confirmed rowing data worked with an updated iOS TestFlight build. The exact build number and the accuracy or availability of every rowing metric were not confirmed. For larger metric tiles, see [tile sizing](settings.md#can-i-change-qzs-text-size-independently-of-my-phones-text-size).
+
+## Can QZ read the DKN H2O AR TC174 rower, including distance and stroke metrics?
+
+Use a build containing the opt-in DKN support from [#6128](https://github.com/cagnulein/qdomyos-zwift/pull/6128), now merged into master. This model uses a proprietary connection rather than generic FTMS.
+
+1. In **Settings > Rower Options**, enable **DKN H2O AR (TC174, experimental)** and set **FTMS Rower** and **FTMS Bike** to Disabled. Fully close and restart QZ with the rower awake.
+2. If the distance exported to Strava is lower than the distance shown on QZ's dashboard, enable **Direct Distance from Treadmill** under **Treadmill Options**. Despite its name, this setting also makes QZ record the device odometer rather than integrating speed for this rower. Compare a new workout, not an already exported activity.
+3. Enable **Cadence**, **Strokes Count** and **Stroke Length** in **Settings > Tiles Options** as desired. If using a Bluetooth heart-rate strap, select it separately under **Heart Rate Options > Heart Rate Belt Name**.
+
+The DKN owner confirmed closer agreement between dashboard and Strava distance after enabling direct distance, working heart rate after selecting the strap, and visible stroke metrics in iOS TestFlight build **2.22 (1823)**. The user also confirmed the exported readings looked correct. The driver reads cadence, pace and distance, estimates watts from pace, estimates total strokes from cadence over time, and derives average metres per stroke from workout distance and stroke count. These estimates are not direct console counters or the physical handle travel; independent console accuracy and pause/reset behavior were not confirmed on hardware. The driver is experimental and read-only; it does not offer remote resistance control. The confirmed iOS test does not establish Android or store-release availability.
+
+## Can I adjust the Peloton rowing pace level during a workout from the QZ dashboard?
+
+**TestFlight preview:** The adjustable rowing **Pace Level** tile is implemented in [PR #6438](https://github.com/cagnulein/qdomyos-zwift/pull/6438). It was confirmed by an iPhone tester in the December 22, 2026 TestFlight version distributed for that change; the PR is not yet merged into master. Do not expect this feature in builds that do not contain the change.
+
+In a build containing the feature, enable **Peloton Rowing Pace Level** under **Settings > Tiles**. With a Peloton rowing workout loaded, use the **+ / -** controls on the **Pace Level** tile to change the personal pace level from 1 to 10. QZ recalculates the workout's target pace ranges, including the current interval. The tester confirmed that the T.Zone, T.Pace (set to Average) and pace color updated dynamically. These are workout target adjustments, not changes to the physical rower's resistance or measured pace.
+
+This was a local iOS preview test, not confirmation of Android hardware compatibility, Bluetooth pairing with the Peloton app, or equivalent treadmill pace controls.

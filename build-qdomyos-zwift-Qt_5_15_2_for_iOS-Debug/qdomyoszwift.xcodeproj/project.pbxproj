@@ -78,6 +78,7 @@
 		61EEC397DC8556BF8C4E36A7 /* ImageIO.framework in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = 3A8EF9C62A8D4790CBB89CEA /* ImageIO.framework */; };
 		62D26402BFE7552BD542F6DF /* echelonconnectsport.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 05E49719C55F36AF26811317 /* echelonconnectsport.cpp */; settings = {ATTRIBUTES = (); }; };
 		5358E0010000000000000001 /* echelonunlock.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 5358E0020000000000000002 /* echelonunlock.cpp */; settings = {ATTRIBUTES = (); }; };
+		DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = DE5ECE020000000000000002 /* deviceregistry.cpp */; settings = {ATTRIBUTES = (); }; };
 		6361329E515248BB41640C07 /* homeform.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 43B640BF6D577F6B03F84A64 /* homeform.cpp */; settings = {ATTRIBUTES = (); }; };
 		692540CF811B06A8710A0A52 /* moc_mainwindow.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = A406BF2677B8A6421FC836FE /* moc_mainwindow.cpp */; settings = {ATTRIBUTES = (); }; };
 		693874FE709E4AC66646624E /* Qt5Bluetooth in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = D53B44F1A36DBDF71393476C /* Qt5Bluetooth */; };
@@ -370,6 +371,8 @@
 		876BFCA027BE35D8001D7645 /* moc_proformelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876BFC9E27BE35D8001D7645 /* moc_proformelliptical.cpp */; };
 		876BFCA127BE35D8001D7645 /* moc_bowflext216treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876BFC9F27BE35D8001D7645 /* moc_bowflext216treadmill.cpp */; };
 		876C64712E74139F00F1BEC0 /* moc_fitbackupwriter.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */; };
+		87D1100A2F00000100D11003 /* workoutsnapshot.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87D1100A2F00000100D11002 /* workoutsnapshot.cpp */; };
+		87D1138A2F00000100D11003 /* currentsetup.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87D1138A2F00000100D11002 /* currentsetup.cpp */; };
 		876C64722E74139F00F1BEC0 /* fitbackupwriter.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */; };
 		876E4E142594748000BD5714 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 876E4E132594748000BD5714 /* Assets.xcassets */; };
 		876E4E1B2594748000BD5714 /* watchkit Extension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 876E4E1A2594748000BD5714 /* watchkit Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -544,6 +547,9 @@
 		E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000001 /* kettlerclassicbike.cpp */; };
 		E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000003 /* kettlerclassicprotocol.cpp */; };
 		E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */; };
+		BCB507EDDA85499E8BE291EA /* kettlerracersbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */; };
+		25B2E0C256F24F84BA002C8D /* kettlerhandshake.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */; };
+		BFF414302C2C415193769132 /* moc_kettlerracersbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */; };
 		E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000009 /* kettlerrun7treadmill.cpp */; };
 		E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */; };
 		87C5F0B926285E5F0067A1B5 /* mimehtml.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A026285E5C0067A1B5 /* mimehtml.cpp */; };
@@ -850,6 +856,9 @@
 		05E49719C55F36AF26811317 /* echelonconnectsport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = echelonconnectsport.cpp; path = "/Users/cagnulein/qdomyos-zwift/src/devices/echelonconnectsport/echelonconnectsport.cpp"; sourceTree = "<absolute>"; };
 		5358E0020000000000000002 /* echelonunlock.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = echelonunlock.cpp; path = ../src/devices/echelonconnectsport/echelonunlock.cpp; sourceTree = "<group>"; };
 		5358E0030000000000000003 /* echelonunlock.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = echelonunlock.h; path = ../src/devices/echelonconnectsport/echelonunlock.h; sourceTree = "<group>"; };
+		DE5ECE020000000000000002 /* deviceregistry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = deviceregistry.cpp; path = ../src/devices/deviceregistry.cpp; sourceTree = "<group>"; };
+		DE5ECE030000000000000003 /* deviceregistry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deviceregistry.h; path = ../src/devices/deviceregistry.h; sourceTree = "<group>"; };
+		D1AC09070000000000000001 /* dyacomodels.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = dyacomodels.h; path = ../src/devices/dyacomodels.h; sourceTree = "<group>"; };
 		065DDC58C9522E1543A947AA /* moc_homeform.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = moc_homeform.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/moc_homeform.cpp"; sourceTree = "<absolute>"; };
 		069A8AD683D05D500F8DEC03 /* Qt5QuickControls2 */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Qt5QuickControls2; path = "$(QZ_QT_ROOT)/lib/libQt5QuickControls2$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		06BE5EDC8785D846B747D8E0 /* fit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit.hpp"; sourceTree = "<absolute>"; };
@@ -1431,6 +1440,10 @@
 		876BFC9B27BE35C5001D7645 /* proformelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = proformelliptical.h; path = ../src/devices/proformelliptical/proformelliptical.h; sourceTree = "<group>"; };
 		876BFC9E27BE35D8001D7645 /* moc_proformelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_proformelliptical.cpp; sourceTree = "<group>"; };
 		876BFC9F27BE35D8001D7645 /* moc_bowflext216treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_bowflext216treadmill.cpp; sourceTree = "<group>"; };
+		87D1100A2F00000100D11001 /* workoutsnapshot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutsnapshot.h; path = ../src/workoutsnapshot.h; sourceTree = SOURCE_ROOT; };
+		87D1138A2F00000100D11001 /* currentsetup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = currentsetup.h; path = ../src/currentsetup.h; sourceTree = SOURCE_ROOT; };
+		87D1100A2F00000100D11002 /* workoutsnapshot.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = workoutsnapshot.cpp; path = ../src/workoutsnapshot.cpp; sourceTree = SOURCE_ROOT; };
+		87D1138A2F00000100D11002 /* currentsetup.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = currentsetup.cpp; path = ../src/currentsetup.cpp; sourceTree = SOURCE_ROOT; };
 		876C646E2E74139F00F1BEC0 /* fitbackupwriter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fitbackupwriter.h; path = ../src/fitbackupwriter.h; sourceTree = SOURCE_ROOT; };
 		876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = fitbackupwriter.cpp; path = ../src/fitbackupwriter.cpp; sourceTree = SOURCE_ROOT; };
 		876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_fitbackupwriter.cpp; sourceTree = "<group>"; };
@@ -1735,6 +1748,13 @@
 		E5147F000000000000000003 /* kettlerclassicprotocol.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerclassicprotocol.cpp; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000004 /* kettlerclassicprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerclassicprotocol.h; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.h; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerclassicbike.cpp; sourceTree = "<group>"; };
+		3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerracersbike.cpp; path = ../src/devices/kettlerracersbike/kettlerracersbike.cpp; sourceTree = SOURCE_ROOT; };
+		01A4FBB4188D410783EB7B64 /* kettlerracersbike.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerracersbike.h; path = ../src/devices/kettlerracersbike/kettlerracersbike.h; sourceTree = SOURCE_ROOT; };
+		B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerhandshake.cpp; path = ../src/devices/kettlerracersbike/kettlerhandshake.cpp; sourceTree = SOURCE_ROOT; };
+		53E107D9BA88424582167FCF /* kettlerhandshake.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerhandshake.h; path = ../src/devices/kettlerracersbike/kettlerhandshake.h; sourceTree = SOURCE_ROOT; };
+		0546A9836CA2455D90DD58F6 /* kettlercsctelemetry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlercsctelemetry.h; path = ../src/devices/kettlerracersbike/kettlercsctelemetry.h; sourceTree = SOURCE_ROOT; };
+		3F561B01994947AF8DAF2273 /* kettlersimcontrol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlersimcontrol.h; path = ../src/devices/kettlerracersbike/kettlersimcontrol.h; sourceTree = SOURCE_ROOT; };
+		992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerracersbike.cpp; sourceTree = "<group>"; };
 		E5147F000000000000000009 /* kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerrun7treadmill.cpp; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F00000000000000000A /* kettlerrun7treadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerrun7treadmill.h; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.h; sourceTree = SOURCE_ROOT; };
 		E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerrun7treadmill.cpp; sourceTree = "<group>"; };
@@ -2466,6 +2486,7 @@
 				87C5F0C626285E7D0067A1B5 /* moc_stagesbike.cpp */,
 				877486F12FA8E80000A02AFD /* moc_kettlerc12bike.cpp */,
 				E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */,
+				992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */,
 				E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */,
 				87A0C4BD262329B500121A76 /* moc_cscbike.cpp */,
 				87A0C4BE262329B500121A76 /* moc_npecablebike.cpp */,
@@ -2563,6 +2584,10 @@
 				87BA10022F0000010000BA02 /* ios_background_keepalive.mm */,
 				87BA10112F0000010000BA01 /* ios_floating_metrics.h */,
 				87BA10122F0000010000BA02 /* ios_floating_metrics.mm */,
+				87D1100A2F00000100D11001 /* workoutsnapshot.h */,
+				87D1138A2F00000100D11001 /* currentsetup.h */,
+				87D1100A2F00000100D11002 /* workoutsnapshot.cpp */,
+				87D1138A2F00000100D11002 /* currentsetup.cpp */,
 				876C646E2E74139F00F1BEC0 /* fitbackupwriter.h */,
 				876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */,
 				876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */,
@@ -3024,6 +3049,12 @@
 				E5147F000000000000000002 /* kettlerclassicbike.h */,
 				E5147F000000000000000003 /* kettlerclassicprotocol.cpp */,
 				E5147F000000000000000004 /* kettlerclassicprotocol.h */,
+				3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */,
+				01A4FBB4188D410783EB7B64 /* kettlerracersbike.h */,
+				B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */,
+				53E107D9BA88424582167FCF /* kettlerhandshake.h */,
+				0546A9836CA2455D90DD58F6 /* kettlercsctelemetry.h */,
+				3F561B01994947AF8DAF2273 /* kettlersimcontrol.h */,
 				E5147F000000000000000009 /* kettlerrun7treadmill.cpp */,
 				E5147F00000000000000000A /* kettlerrun7treadmill.h */,
 				87C5F09D26285E5B0067A1B5 /* stagesbike.h */,
@@ -3092,6 +3123,7 @@
 				5316C24095FFE9C3C9ECA922 /* bike.cpp */,
 				B0BE11FB9531A6AD480B20E7 /* bluetooth.cpp */,
 				4820A6CE9EED8109189EB2E7 /* bluetoothdevice.cpp */,
+				DE5ECE020000000000000002 /* deviceregistry.cpp */,
 				844F0603BC6EA83EF920104F /* domyostreadmill.cpp */,
 				05E49719C55F36AF26811317 /* echelonconnectsport.cpp */,
 				5358E0020000000000000002 /* echelonunlock.cpp */,
@@ -3115,6 +3147,8 @@
 				D1C9B603026AB12395E6AC08 /* bike.h */,
 				F87046DE0CFAC61EB6CFC66B /* bluetooth.h */,
 				A606E3B1B35A677B552BC3CA /* bluetoothdevice.h */,
+				DE5ECE030000000000000003 /* deviceregistry.h */,
+				D1AC09070000000000000001 /* dyacomodels.h */,
 				2F875FD21B3CE91076B48D2D /* domyostreadmill.h */,
 				D95B4E8B3F1AEB4D59A86FDE /* echelonconnectsport.h */,
 				5358E0030000000000000003 /* echelonunlock.h */,
@@ -3765,6 +3799,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6CC3B5D2136C7CD6A5CF5A59 /* Build configuration list for PBXNativeTarget "qdomyoszwift" */;
 			buildPhases = (
+				6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */,
 				F7E50F631C51CD5B5DC0BC43 /* Compile Sources */,
 				D1C883685E82D5676953459A /* Link Binary With Libraries */,
 				30414803F31797EB689AE508 /* Copy Bundle Resources */,
@@ -3947,6 +3982,23 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Generate Build Metadata";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/qz_build_info.h",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ncommit=$(git -C \"$PROJECT_DIR\" rev-parse --short=12 HEAD 2>/dev/null || true)\ntimestamp=$(date -u '+%Y-%m-%d %H:%M:%S')\nprintf '#define QZ_BUILD_COMMIT \"%s\"\\n#define QZ_BUILD_UTC \"%s\"\\n' \"$commit\" \"$timestamp\" > \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		876E4E162594748000BD5714 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -4026,6 +4078,7 @@
 				87DA62AA2D2305F5008ADA0F /* characteristicwriteprocessor0003.cpp in Compile Sources */,
 				87DA62AB2D2305F5008ADA0F /* characteristicnotifier0002.cpp in Compile Sources */,
 				20A50533946A39CBD2C89104 /* bluetoothdevice.cpp in Compile Sources */,
+				DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */,
 				87C5F0D126285E7E0067A1B5 /* moc_stagesbike.cpp in Compile Sources */,
 				877486F02FA8E80000A02AFD /* moc_kettlerc12bike.cpp in Compile Sources */,
 				873824E927E647A8004F1B46 /* mdns.cpp in Compile Sources */,
@@ -4379,6 +4432,8 @@
 				8738249727E646E3004F1B46 /* characteristicnotifier2a53.cpp in Compile Sources */,
 				876C64712E74139F00F1BEC0 /* moc_fitbackupwriter.cpp in Compile Sources */,
 				87EFC58F2E919DB7005BB573 /* QZWorkoutAttributes.swift in Compile Sources */,
+				87D1100A2F00000100D11003 /* workoutsnapshot.cpp in Compile Sources */,
+				87D1138A2F00000100D11003 /* currentsetup.cpp in Compile Sources */,
 				876C64722E74139F00F1BEC0 /* fitbackupwriter.cpp in Compile Sources */,
 				DF373364C5474D877506CB26 /* FitMesg.mm in Compile Sources */,
 				87FE06812D170D3C00CDAAF6 /* moc_trxappgateusbrower.cpp in Compile Sources */,
@@ -4549,6 +4604,9 @@
 				E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */,
 				E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */,
 				E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */,
+				BCB507EDDA85499E8BE291EA /* kettlerracersbike.cpp in Compile Sources */,
+				25B2E0C256F24F84BA002C8D /* kettlerhandshake.cpp in Compile Sources */,
+				BFF414302C2C415193769132 /* moc_kettlerracersbike.cpp in Compile Sources */,
 				E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */,
 				E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */,
 				87FC40BC2D2E74F9008BA736 /* cycleopsphantombike.cpp in Compile Sources */,
@@ -4919,6 +4977,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,
@@ -5128,6 +5187,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,
