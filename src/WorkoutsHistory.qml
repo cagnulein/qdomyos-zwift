@@ -1008,7 +1008,7 @@ Page {
 
                     // Push the ChartJsTest view
                     // the file goes along for the Share button of the toolbar
-                    stackView.push("PreviewChart.qml", { fitFilePath: details.filePath })
+                    window.openWebPage(stackView, "PreviewChart.qml", { fitFilePath: details.filePath })
                 }
 
                 onPressAndHold: {
