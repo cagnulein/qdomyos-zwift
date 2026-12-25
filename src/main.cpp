@@ -1655,7 +1655,12 @@ static void saveDesktopWindowState(const DesktopWindowState &state) {
 // place and size it goes back to
 static void rememberDesktopWindow(QWindow *window, const DesktopWindowState &opened) {
     const auto state = QSharedPointer<DesktopWindowState>::create(opened);
-    const auto update = [window, state] {
+    // Also saved a second after the last change: a crash or an ended task has no aboutToQuit
+    QTimer *const saveSoon = new QTimer(window);
+    saveSoon->setSingleShot(true);
+    saveSoon->setInterval(1000);
+    QObject::connect(saveSoon, &QTimer::timeout, window, [state] { saveDesktopWindowState(*state); });
+    const auto update = [window, state, saveSoon] {
         const QScreen *screen = window->screen();
         if (!screen)
             return;
@@ -1673,7 +1678,10 @@ static void rememberDesktopWindow(QWindow *window, const DesktopWindowState &ope
             // Moved to another screen while maximized: next time on that screen
             if (state->geometry.isValid() && !screen->geometry().contains(state->geometry.center()))
                 state->geometry.moveCenter(available.center());
+        } else {
+            return;
         }
+        saveSoon->start();
     };
     QObject::connect(window, &QWindow::xChanged, window, update);
     QObject::connect(window, &QWindow::yChanged, window, update);
