@@ -213,11 +213,6 @@ Item {
             return out
         }
 
-        // The place of a second and of a value on the canvas
-        readonly property real stroke: 2 * chart.zoom
-        function px(index, count) { return width - stroke / 2 - (count - 1 - index) * (width - stroke) / (chart.seconds - 1) }
-        function py(value, bottom, top) { return height - stroke / 2 - (Math.max(bottom, value) - bottom) * (height - stroke) / (top - bottom) }
-
         // The zone of each recorded second: the means of a long chart are in the zones between those of short intervals
         function zonesOf(list, zones) {
             var out = []
@@ -230,9 +225,9 @@ Item {
             return out
         }
 
-        // No functions inside onPaint: they give it a call context and a block context, and the code that the JIT of
-        // Qt 5.15.0 (Android) makes of the two leaves garbage on the JS stack, where the garbage collector takes it for
-        // an object: a crash after some minutes (QTBUG-83384, fixed in Qt 5.15.1)
+        // No functions inside onPaint: they give it a block context after its call context, and for the two the JIT of
+        // Qt 5.15.0 leaves garbage on the JS stack of an arm64 phone. The garbage collector takes it for an object: a
+        // crash after some minutes (QTBUG-111935, fixed in Qt 5.15.14 and 6.5.1)
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
@@ -273,9 +268,19 @@ Item {
             var bottom = low < 0 ? low - space : Math.max(0, low - space)
             var top = Math.max(high + space, bottom + smallestRange())
 
+            var stroke = 2 * chart.zoom
             // no room yet: the dashes below would have no length
             if (width <= stroke)
                 return
+            // the places of the seconds and of their values on the canvas
+            var h = height, step = (width - stroke) / (chart.seconds - 1), scale = (h - stroke) / (top - bottom)
+            var xs = [], ys = [], targetYs = []
+            for (i = 0; i < count; i++) {
+                xs.push(width - stroke / 2 - (count - 1 - i) * step)
+                ys.push(h - stroke / 2 - (Math.max(bottom, values[i]) - bottom) * scale)
+            }
+            for (i = 0; i < targets.length; i++)
+                targetYs.push(targets[i] === null ? null : h - stroke / 2 - (targets[i] - bottom) * scale)
 
             // one colour for the whole curve, one of its own for the target: both cross the fill of every zone
             var line = chart.modern && zones.length === 0 ? accent : main
@@ -286,14 +291,14 @@ Item {
             ctx.globalAlpha = zones.length > 0 ? 0.6 : 0.18
             for (var start = 0; start < count; start = i) {
                 ctx.beginPath()
-                ctx.moveTo(px(start, count), height)
-                ctx.lineTo(px(start, count), py(values[start], bottom, top))
+                ctx.moveTo(xs[start], h)
+                ctx.lineTo(xs[start], ys[start])
                 for (i = start + 1; i < count; i++) {
-                    ctx.lineTo(px(i, count), py(values[i], bottom, top))
+                    ctx.lineTo(xs[i], ys[i])
                     if (fills[i] !== fills[start])
                         break
                 }
-                ctx.lineTo(px(Math.min(i, count - 1), count), height)
+                ctx.lineTo(xs[Math.min(i, count - 1)], h)
                 ctx.closePath()
                 ctx.fillStyle = zones.length === 0 ? line : chart.modern && zones[fills[start]].color === "white"
                                                      ? window.ui.textMuted : zones[fills[start]].color
@@ -306,9 +311,9 @@ Item {
             ctx.lineJoin = "round"
             ctx.lineCap = "round"
             ctx.beginPath()
-            ctx.moveTo(px(0, count), py(values[0], bottom, top))
+            ctx.moveTo(xs[0], ys[0])
             for (i = 0; i < count; i++)
-                ctx.lineTo(px(i, count), py(values[i], bottom, top))
+                ctx.lineTo(xs[i], ys[i])
             ctx.stroke()
 
             // the target, where there is one: dashes as long as 2 seconds at least, measured along the line with its
@@ -316,12 +321,12 @@ Item {
             // target is steady, the dashes stand still and the curve moves on
             ctx.lineCap = "butt"
             ctx.beginPath()
-            var dash = Math.max(2, Math.round(chart.seconds / 50)) * (width - stroke) / (chart.seconds - 1)
+            var dash = Math.max(2, Math.round(chart.seconds / 50)) * step
             var left = dash, on = true, drawing = false
             for (i = targets.length - 1; i > 0; i--) {
                 var there = targets[i] !== null && targets[i - 1] !== null
-                var x = px(i, count), y = py(targets[i], bottom, top)
-                var dx = px(i - 1, count) - x, dy = there ? py(targets[i - 1], bottom, top) - y : 0
+                var x = xs[i], y = targetYs[i]
+                var dx = -step, dy = there ? targetYs[i - 1] - y : 0
                 var length = Math.sqrt(dx * dx + dy * dy), rest = length
                 if (!there)
                     drawing = false

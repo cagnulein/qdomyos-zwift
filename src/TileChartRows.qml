@@ -48,7 +48,7 @@ ColumnLayout {
             labels: rows.page ? rows.page.chartStyleLabels : ({})
             savedText: rows.style
             fitWidestItem: true
-            Layout.maximumWidth: rows.listMaxWidth(this, okStyleButton)
+            Layout.maximumWidth: rows.listMaxWidth(styleList, okStyleButton)
             Layout.fillHeight: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
         }
