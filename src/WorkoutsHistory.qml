@@ -173,6 +173,8 @@ Page {
                     implicitWidth: 24 + 2 * 18 + 2 * filterChipRow.spacing + filterChipText.implicitWidth
                     // 32 as an M3 chip, taller with a bigger text
                     height: Math.max(32, filterChipText.implicitHeight + 12)
+                    // VoiceOver: Qt 5.15 does nothing for a double tap on a button without it, here and below
+                    Accessible.onPressAction: clicked()
                     onClicked: workoutModel.clearDateFilter()
                     background: Rectangle {
                         radius: 16
@@ -327,6 +329,7 @@ Page {
             Button {
                 id: calendarButton
                 Accessible.name: qsTr("Filter by date")
+                Accessible.onPressAction: clicked()
                 Accessible.ignored: workoutHistoryPage.popupOpen
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
@@ -370,6 +373,7 @@ Page {
             Button {
                 id: clearFilterButton
                 Accessible.name: qsTr("Clear Filter")
+                Accessible.onPressAction: clicked()
                 Accessible.ignored: workoutHistoryPage.popupOpen
                 // next to the calendar that set the filter; small, so the title keeps its room
                 anchors.left: calendarButton.right
@@ -439,6 +443,7 @@ Page {
             Button {
                 id: importButton
                 Accessible.name: qsTr("Import workouts")
+                Accessible.onPressAction: if (enabled) clicked()
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.rightMargin: window.contentSideMargin
@@ -719,6 +724,7 @@ Page {
                         // Peloton URL button
                         Button {
                             Accessible.name: qsTr("Open on Peloton")
+                            Accessible.onPressAction: clicked()
                             Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
@@ -779,6 +785,7 @@ Page {
                         // Training Program button
                         Button {
                             Accessible.name: qsTr("Load training program")
+                            Accessible.onPressAction: clicked()
                             Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
@@ -1512,11 +1519,13 @@ Page {
             Button {
                 text: qsTranslate("QPlatformTheme", "Cancel")
                 flat: true
+                Accessible.onPressAction: clicked()
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             Button {
                 text: qsTranslate("QPlatformTheme", "OK")
                 flat: true
+                Accessible.onPressAction: clicked()
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
@@ -1593,7 +1602,15 @@ Page {
         property bool isSuccess: true
 
         modal: true
-        standardButtons: Dialog.Ok
+        // Dialog.Ok of standardButtons, declared for its press action
+        footer: DialogButtonBox {
+            Button {
+                text: qsTranslate("QPlatformTheme", "OK")
+                flat: true
+                Accessible.onPressAction: clicked()
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
 
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
