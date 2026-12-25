@@ -773,6 +773,8 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
     BOOL _away;       // VoiceOver is in the page, which has had the field out of sight, not on the field or a key
     int _endings;     // counts them: what is done a second after one is not for the next one
+    int _openings;    // the same for them
+    BOOL _reached;    // VoiceOver has been on the field or a key since the opening
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -911,6 +913,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         ++qzFocusMoves;
     qzFocusedId = 0;
     _away = NO;
+    _reached = YES;
 }
 
 - (id)fieldOver:(id)element {
@@ -950,8 +953,10 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     _window = item->window();
     _axid = axid;
     qzFocusedId = 0;
+    qzFocusMoves = 0;
     _returned = NO;
     _away = NO;
+    _reached = NO;
     UIView *qtView = [self qtView];
     // without that method (a Qt without the patch) VoiceOver would not find the native field: then as Qt does it
     if (!qtView.superview || ![qtView respondsToSelector:NSSelectorFromString(@"qzAccessibilityElements")]) {
@@ -1018,6 +1023,22 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(takeFrame)];
     [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+    // Seldom VoiceOver goes to another element of the page instead, which scrolls the field out of sight with the
+    // keyboard open. Once more then; not when it has been on the field, or moved on from there: that is the user
+    const int opening = ++_openings;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        if (!self->_item || opening != self->_openings || self->_reached || qzFocusMoves != 1 || !qzFocusedId ||
+            qzFocusedId == self->_axid || qzUnderPopup(self->_item))
+            return;
+        qDebug() << "QZ VoiceOver native field: not on it after the opening";
+        [self scrollAboveKeyboard];
+        [self takeFrame];
+        if (!self->_item)
+            return;
+        self->_away = YES;
+        qzFocusedId = 0;
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, self->_field);
+    });
     qDebug() << "QZ VoiceOver native field: open for" << item << "secure" << (_field.secureTextEntry ? 1 : 0);
     return YES;
 }
