@@ -463,6 +463,9 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         // Echelon has the heart rate in echelonWriteStatus(), and treadmillProvider() then leaves the service silent
         m_heartRoute.inData = echelon || (ftmsServiceEnable() && ftmsDataSent(t->deviceType()));
         m_heartRoute.service = !echelon && !noHeartService;
+#ifdef Q_OS_ANDROID
+        m_heartRoute.advertised = false; // BleAdvertiser.java leaves it out
+#endif
         if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
             m_garminUse = garminFootPod() ? CurrentSetup::GarminFootPod : CurrentSetup::GarminNotUsed;
 

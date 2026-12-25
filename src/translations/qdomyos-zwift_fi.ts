@@ -255,6 +255,10 @@
         <translation>Lähetetään vain erillisenä palveluna</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Lähetetään vain erillisenä palveluna, jota ei mainosteta</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Ei lähetetä</translation>
     </message>

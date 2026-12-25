@@ -255,6 +255,10 @@
         <translation>Αποστέλλονται μόνο ως ξεχωριστή υπηρεσία</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Αποστέλλονται μόνο ως ξεχωριστή υπηρεσία, που δεν ανακοινώνεται</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Δεν αποστέλλονται</translation>
     </message>

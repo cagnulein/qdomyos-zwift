@@ -255,6 +255,10 @@
         <translation>يُرسل كخدمة منفصلة فقط</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>يُرسل كخدمة منفصلة فقط، وهي غير معلنة</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>لا يُرسل</translation>
     </message>

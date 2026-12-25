@@ -283,9 +283,11 @@ QVariantMap CurrentSetup::virtualHeartRow(const HeartRoute &heart) {
     const QString state = heart.inData && heart.service
                               ? heart.advertised ? tr("Sent in the trainer data and as a separate service")
                                                  : tr("Sent in the trainer data, the separate service is not advertised")
-                          : heart.inData  ? tr("Sent only in the trainer data")
-                          : heart.service ? tr("Sent only as a separate service")
-                                          : tr("Not sent");
+                          : heart.inData ? tr("Sent only in the trainer data")
+                          : heart.service
+                              ? heart.advertised ? tr("Sent only as a separate service")
+                                                 : tr("Sent only as a separate service, which is not advertised")
+                              : tr("Not sent");
     return row("virtual", "favorite", tr("Heart Rate"), QString(), state, "wait", "bike_heartrate_service");
 }
 

@@ -255,6 +255,10 @@
         <translation>Dikirim hanya sebagai layanan terpisah</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Dikirim hanya sebagai layanan terpisah, yang tidak diiklankan</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Tidak dikirim</translation>
     </message>

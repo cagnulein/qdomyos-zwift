@@ -255,6 +255,10 @@
         <translation>Csak külön szolgáltatásként elküldve</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Csak külön szolgáltatásként elküldve, amely nincs meghirdetve</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Nincs elküldve</translation>
     </message>

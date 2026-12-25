@@ -255,6 +255,10 @@
         <translation>僅作為獨立的服務傳送</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>僅作為獨立的服務傳送，該服務不廣播</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>不傳送</translation>
     </message>

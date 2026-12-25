@@ -255,6 +255,10 @@
         <translation>Yalnızca ayrı bir servis olarak gönderiliyor</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Yalnızca duyurulmayan ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Gönderilmiyor</translation>
     </message>

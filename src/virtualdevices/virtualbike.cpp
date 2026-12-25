@@ -739,6 +739,10 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         m_heartRoute.inData = !ifit && (echelon || (!heart_only && (virtual_device_tacx || (!power && !cadence)) &&
                                                     ftmsDataSent(Bike->deviceType())));
         m_heartRoute.service = !this->noHeartService || heart_only;
+#ifdef Q_OS_ANDROID
+        // these modes are advertised by BleAdvertiser.java, without the heart rate service
+        m_heartRoute.advertised = !virtual_device_tacx && !echelon && !garminPowerMeter();
+#endif
         if (garmin_bluetooth_compatibility) {
             m_garminUse = garminPowerMeter() ? CurrentSetup::GarminPowerMeter : CurrentSetup::GarminNotUsed;
 #ifdef Q_OS_ANDROID

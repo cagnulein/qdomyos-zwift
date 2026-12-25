@@ -255,6 +255,10 @@
         <translation>Envoyée uniquement comme service séparé</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Envoyée uniquement comme service séparé, qui n’est pas annoncé</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Non envoyée</translation>
     </message>

@@ -255,6 +255,10 @@
         <translation>個別のサービスでのみ送信</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>個別のサービスでのみ送信(アドバタイズされません)</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>送信されません</translation>
     </message>

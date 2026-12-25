@@ -255,6 +255,10 @@
         <translation>별도 서비스로만 전송됨</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>별도 서비스로만 전송됨, 이 서비스는 알리지 않음</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>전송되지 않음</translation>
     </message>

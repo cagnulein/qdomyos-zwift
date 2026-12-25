@@ -255,6 +255,10 @@
         <translation>נשלח רק כשירות נפרד</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>נשלח רק כשירות נפרד, שאינו מפורסם</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>לא נשלח</translation>
     </message>

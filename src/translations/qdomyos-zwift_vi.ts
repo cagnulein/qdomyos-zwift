@@ -255,6 +255,10 @@
         <translation>Chỉ gửi qua dịch vụ riêng</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Chỉ gửi qua dịch vụ riêng, dịch vụ này không được quảng bá</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Không gửi</translation>
     </message>

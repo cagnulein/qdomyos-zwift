@@ -255,6 +255,10 @@
         <translation>Sendes bare som en egen tjeneste</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Sendes bare som en egen tjeneste, som ikke annonseres</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Sendes ikke</translation>
     </message>

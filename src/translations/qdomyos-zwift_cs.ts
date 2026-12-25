@@ -255,6 +255,10 @@
         <translation>Odesílá se jen jako samostatná služba</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Odesílá se jen jako samostatná služba, která se neinzeruje</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Neodesílá se</translation>
     </message>

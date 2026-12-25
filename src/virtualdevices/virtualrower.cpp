@@ -200,8 +200,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         m_protocol = pm5Mode ? QStringLiteral("PM5") : QStringLiteral("FTMS");
         m_advertisedName = pm5Mode ? QStringLiteral("PM5 430000000") : QStringLiteral("QZ");
         m_appConnectionKnown = false;
-        m_heartRoute.inData = m_heartRoute.service = true;
-        m_heartRoute.advertised = !pm5Mode;
+        m_heartRoute.inData = true;
+        m_heartRoute.service = !pm5Mode; // virtualrower.swift adds it for PM5 too, but never notifies it
     } else
 
 #endif
@@ -389,6 +389,9 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
         m_heartRoute.inData = !heart_only && !echelon;
         m_heartRoute.service = !this->noHeartService || heart_only;
+#ifdef Q_OS_ANDROID
+        m_heartRoute.advertised = false; // BleAdvertiser.java leaves it out
+#endif
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();

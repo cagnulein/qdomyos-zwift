@@ -255,6 +255,10 @@
         <translation>Alleen verzonden als aparte service</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Alleen verzonden als aparte service, die niet wordt aangekondigd</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Niet verzonden</translation>
     </message>

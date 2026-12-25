@@ -255,6 +255,10 @@
         <translation>ส่งเป็นบริการแยกเท่านั้น</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>ส่งเป็นบริการแยกเท่านั้น ซึ่งไม่มีการประกาศ</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>ไม่ส่ง</translation>
     </message>

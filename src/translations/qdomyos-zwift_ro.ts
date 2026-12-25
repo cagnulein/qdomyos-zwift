@@ -255,6 +255,10 @@
         <translation>Se trimite doar ca serviciu separat</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Se trimite doar ca serviciu separat, care nu este anunțat</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Nu se trimite</translation>
     </message>

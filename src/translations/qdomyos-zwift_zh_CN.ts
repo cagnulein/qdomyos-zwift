@@ -255,6 +255,10 @@
         <translation>仅作为单独的服务发送</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>仅作为单独的服务发送，该服务不广播</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>不发送</translation>
     </message>

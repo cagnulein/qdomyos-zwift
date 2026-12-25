@@ -255,6 +255,10 @@
         <translation>Передається лише окремою службою</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Передається лише окремою службою, яка не оголошується</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>Не передається</translation>
     </message>

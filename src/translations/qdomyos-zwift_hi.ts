@@ -255,6 +255,10 @@
         <translation>केवल अलग सेवा के रूप में भेजी जाती है</translation>
     </message>
     <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>केवल अलग सेवा के रूप में भेजी जाती है, जो विज्ञापित नहीं होती</translation>
+    </message>
+    <message>
         <source>Not sent</source>
         <translation>नहीं भेजी जाती</translation>
     </message>

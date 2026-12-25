@@ -285,6 +285,7 @@ TEST(CurrentSetupTests, VirtualDeviceDetails) {
         {true, true, false, "Sent in the trainer data, the separate service is not advertised"},
         {true, false, true, "Sent only in the trainer data"},
         {false, true, true, "Sent only as a separate service"},
+        {false, true, false, "Sent only as a separate service, which is not advertised"},
         {false, false, true, "Not sent"},
     };
     for (const HeartCase &c : hearts) {
