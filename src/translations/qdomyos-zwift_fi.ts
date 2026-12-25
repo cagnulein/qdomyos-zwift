@@ -239,6 +239,42 @@
         <translation>Ei sovellusta yhdistettynä Bluetoothilla</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Lähetetään harjoituslaitteen tiedoissa ja erillisenä palveluna</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Lähetetään harjoituslaitteen tiedoissa; erillistä palvelua ei mainosteta</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Lähetetään vain harjoituslaitteen tiedoissa</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Lähetetään vain erillisenä palveluna</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Ei lähetetä</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Kello voi käyttää QZ:aa jalka-anturina</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Kello voi käyttää QZ:aa tehomittarina</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Kello ei voi käyttää sitä: ota käyttöön %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tämä virtuaalilaite ei käytä sitä</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Sovellusyhteyksiä: %1</translation>
     </message>

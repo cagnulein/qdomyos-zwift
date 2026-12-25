@@ -92,6 +92,10 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Speed and Cadence") : QStringLiteral("FTMS");
         m_advertisedName = QStringLiteral("QZ");
         m_appConnectionKnown = false;
+        m_heartRoute.inData = !garmin_bluetooth_compatibility;
+        m_heartRoute.service = !garmin_bluetooth_compatibility && !noHeartService;
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminFootPod;
     } else
 #endif
 #endif
@@ -456,6 +460,11 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                      : RSCEnable() ? QStringLiteral("Speed and Cadence")
                                    : QStringLiteral("FTMS");
         m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
+        // Echelon has the heart rate in echelonWriteStatus(), and treadmillProvider() then leaves the service silent
+        m_heartRoute.inData = echelon || (ftmsServiceEnable() && ftmsDataSent(t->deviceType()));
+        m_heartRoute.service = !echelon && !noHeartService;
+        if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
+            m_garminUse = garminFootPod() ? CurrentSetup::GarminFootPod : CurrentSetup::GarminNotUsed;
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();

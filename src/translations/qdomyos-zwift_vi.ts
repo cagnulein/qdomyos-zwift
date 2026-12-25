@@ -239,6 +239,42 @@
         <translation>Không có ứng dụng kết nối qua Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Gửi trong dữ liệu của máy tập và qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Gửi trong dữ liệu của máy tập; dịch vụ riêng không được quảng bá</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Chỉ gửi trong dữ liệu của máy tập</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Chỉ gửi qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Không gửi</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Đồng hồ có thể dùng QZ làm cảm biến bước chân</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Đồng hồ có thể dùng QZ làm máy đo công suất</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Đồng hồ không dùng được: hãy bật %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Thiết bị ảo này không dùng</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Số kết nối ứng dụng: %1</translation>
     </message>

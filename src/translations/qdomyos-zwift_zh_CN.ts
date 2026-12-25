@@ -239,6 +239,42 @@
         <translation>没有应用通过蓝牙连接</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>随器材数据发送，并作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>随器材数据发送，单独的服务不广播</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>仅随器材数据发送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>仅作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>不发送</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>手表可以把 QZ 当作步频传感器</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>手表可以把 QZ 当作功率计</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>手表无法使用：请打开“%1”</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>此虚拟设备不使用</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>应用连接数：%1</translation>
     </message>

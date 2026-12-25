@@ -239,6 +239,42 @@
         <translation>Žádná aplikace připojena přes Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Odesílá se v datech trenažéru i jako samostatná služba</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Odesílá se v datech trenažéru, samostatná služba se neinzeruje</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Odesílá se jen v datech trenažéru</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Odesílá se jen jako samostatná služba</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Neodesílá se</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Hodinky mohou používat QZ jako krokoměr</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Hodinky mohou používat QZ jako snímač výkonu</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Hodinky ho nemohou používat: zapněte %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Toto virtuální zařízení ho nepoužívá</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Připojení aplikací: %1</translation>
     </message>

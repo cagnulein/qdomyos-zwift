@@ -239,6 +239,42 @@
         <translation>Bluetooth로 연결된 앱 없음</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>운동 기기 데이터와 별도 서비스로 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>운동 기기 데이터로 전송됨, 별도 서비스는 알리지 않음</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>운동 기기 데이터로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>별도 서비스로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>전송되지 않음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>시계가 QZ를 풋팟으로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>시계가 QZ를 파워미터로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>시계가 사용할 수 없음: %1 켜기</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>이 가상 기기에서는 사용되지 않음</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>앱 연결 수: %1</translation>
     </message>

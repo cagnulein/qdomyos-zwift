@@ -239,6 +239,42 @@
         <translation>Bluetooth ile bağlı uygulama yok</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Aletin verilerinde ve ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Aletin verilerinde gönderiliyor; ayrı servis duyurulmuyor</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Yalnızca aletin verilerinde gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Yalnızca ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Gönderilmiyor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Saat, QZ&apos;yi adım sensörü olarak kullanabilir</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Saat, QZ&apos;yi güç ölçer olarak kullanabilir</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Saat bunu kullanamaz: %1 ayarını açın</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Bu sanal cihaz tarafından kullanılmıyor</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Uygulama bağlantıları: %1</translation>
     </message>

@@ -179,18 +179,25 @@ const std::vector<Case> cases{
      {"Virtual device |  | Not running | wait | virtual_device_enabled"}},
     {"bike, no app",
      [](Snapshot &s) { virtualDevice(s, CurrentSetup::VirtualBike, "FTMS", "QZ", CurrentSetup::NotConnected); }, "virtual",
-     {"Bike (FTMS) | QZ | No app connected over Bluetooth | wait | virtual_device_enabled"}},
+     {"Bike (FTMS) | QZ | No app connected over Bluetooth | wait | virtual_device_enabled",
+      "Heart Rate |  | Not sent | wait | bike_heartrate_service"}},
     {"treadmill, an app",
      [](Snapshot &s) {
          virtualDevice(s, CurrentSetup::VirtualTreadmill, "FTMS", "DomyosBridge", CurrentSetup::Connected);
      },
-     "virtual", {"Treadmill (FTMS) | DomyosBridge | App connected over Bluetooth | ok | virtual_device_enabled"}},
+     "virtual",
+     {"Treadmill (FTMS) | DomyosBridge | App connected over Bluetooth | ok | virtual_device_enabled",
+      "Heart Rate |  | Not sent | wait | bike_heartrate_service"}},
     {"rower, native iOS code",
      [](Snapshot &s) { virtualDevice(s, CurrentSetup::VirtualRower, "PM5", "PM5 430000000", CurrentSetup::Unknown); },
-     "virtual", {"Rower (PM5) | PM5 430000000 | Connection unknown | unknown | virtual_device_enabled"}},
+     "virtual",
+     {"Rower (PM5) | PM5 430000000 | Connection unknown | unknown | virtual_device_enabled",
+      "Heart Rate |  | Not sent | wait | bike_heartrate_service"}},
     {"the Bluetooth of the phone is off, whatever was known about an app",
      [](Snapshot &s) {
          virtualDevice(s, CurrentSetup::VirtualTreadmill, "FTMS", "PHONE", CurrentSetup::Connected);
+         s.virtualHeart.inData = true;
+         s.virtualGarmin = CurrentSetup::GarminFootPod;
          s.virtualBluetoothOff = true;
          s.virtualStopped = true;
      },
@@ -266,6 +273,49 @@ std::string look(const Snapshot &setup, const char *section) {
 }
 
 } // namespace
+
+// The rows under the virtual device: how the heart rate leaves QZ, and the Garmin sensor
+TEST(CurrentSetupTests, VirtualDeviceDetails) {
+    struct HeartCase {
+        bool inData, service, advertised;
+        const char *state;
+    };
+    const std::vector<HeartCase> hearts{
+        {true, true, true, "Sent in the trainer data and as a separate service"},
+        {true, true, false, "Sent in the trainer data, the separate service is not advertised"},
+        {true, false, true, "Sent only in the trainer data"},
+        {false, true, true, "Sent only as a separate service"},
+        {false, false, true, "Not sent"},
+    };
+    for (const HeartCase &c : hearts) {
+        SCOPED_TRACE(c.state);
+        Snapshot setup;
+        virtualDevice(setup, CurrentSetup::VirtualBike, "FTMS", "QZ", CurrentSetup::NotConnected);
+        setup.virtualHeart.inData = c.inData;
+        setup.virtualHeart.service = c.service;
+        setup.virtualHeart.advertised = c.advertised;
+        const std::vector<std::string> rows = rowsOf(setup, "virtual");
+        ASSERT_EQ(2u, rows.size()); // no Garmin row while its setting is off
+        EXPECT_EQ("Heart Rate |  | " + std::string(c.state) + " | wait | bike_heartrate_service", rows[1]);
+    }
+
+    const std::vector<std::pair<CurrentSetup::Garmin, std::string>> garmins{
+        {CurrentSetup::GarminFootPod, "The watch can use QZ as a foot pod | wait | garmin_bluetooth_compatibility"},
+        {CurrentSetup::GarminPowerMeter, "The watch can use QZ as a power meter | wait | garmin_bluetooth_compatibility"},
+        {CurrentSetup::GarminNeedsPowerSensor,
+         "The watch cannot use it: turn on Bike Power Sensor | bad | bike_power_sensor"},
+        {CurrentSetup::GarminNotUsed, "Not used by this virtual device | bad | garmin_bluetooth_compatibility"},
+    };
+    for (const auto &garmin : garmins) {
+        SCOPED_TRACE(garmin.second);
+        Snapshot setup;
+        virtualDevice(setup, CurrentSetup::VirtualBike, "FTMS", "QZ", CurrentSetup::NotConnected);
+        setup.virtualGarmin = garmin.first;
+        const std::vector<std::string> rows = rowsOf(setup, "virtual");
+        ASSERT_EQ(3u, rows.size());
+        EXPECT_EQ("Garmin Bluetooth Sensor |  | " + garmin.second, rows[2]);
+    }
+}
 
 // Android: T is the trainer, which QZ connected to, A and B are apps, W is a watch of another app
 TEST(CurrentSetupTests, AndroidAppLink) {

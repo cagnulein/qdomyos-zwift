@@ -5,6 +5,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "currentsetup.h"
+
 class DirconManager;
 class QLowEnergyService;
 
@@ -24,6 +26,8 @@ public:
     // may have changed since. The protocol is empty while its Bluetooth is not running
     QString protocol() const { return m_protocol; }
     QString advertisedName() const { return m_advertisedName; }
+    CurrentSetup::HeartRoute heartRoute() const { return m_heartRoute; }
+    CurrentSetup::Garmin garminUse() const { return m_garminUse; }
     // False when only the native iOS code knows whether an app is connected
     bool appConnectionKnown() const { return m_appConnectionKnown; }
     // An app connected over Bluetooth. Not for Android, see appLinks()
@@ -43,8 +47,12 @@ protected:
     static QString nameOnAir(const QString &name);
     // Call it with the services just added (nullptr: not used), for appLinks()
     void followApps(const QList<QLowEnergyService *> &services);
+    // CharacteristicNotifier2AD2 and 2ACD send nothing for the other machines
+    static bool ftmsDataSent(BLUETOOTH_TYPE type) { return type != STAIRCLIMBER && type != JUMPROPE; }
     QString m_protocol;
     QString m_advertisedName;
+    CurrentSetup::HeartRoute m_heartRoute;
+    CurrentSetup::Garmin m_garminUse = CurrentSetup::GarminOff;
     bool m_appConnectionKnown = true;
 
 private:

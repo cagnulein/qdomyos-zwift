@@ -239,6 +239,42 @@
         <translation>कोई ऐप Bluetooth से कनेक्ट नहीं है</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>ट्रेनर के डेटा में और अलग सेवा के रूप में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>ट्रेनर के डेटा में भेजी जाती है, अलग सेवा विज्ञापित नहीं होती</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>केवल ट्रेनर के डेटा में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>केवल अलग सेवा के रूप में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>नहीं भेजी जाती</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>घड़ी QZ को फ़ुट पॉड के रूप में इस्तेमाल कर सकती है</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>घड़ी QZ को पावर मीटर के रूप में इस्तेमाल कर सकती है</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>घड़ी इसका इस्तेमाल नहीं कर सकती: %1 चालू करें</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>यह वर्चुअल डिवाइस इसका इस्तेमाल नहीं करता</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>ऐप कनेक्शन: %1</translation>
     </message>

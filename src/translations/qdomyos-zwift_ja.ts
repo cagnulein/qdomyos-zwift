@@ -239,6 +239,42 @@
         <translation>Bluetoothで接続中のアプリなし</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>トレーニング機器のデータと個別のサービスの両方で送信</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>トレーニング機器のデータで送信(個別のサービスはアドバタイズされません)</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>トレーニング機器のデータでのみ送信</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>個別のサービスでのみ送信</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>送信されません</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>ウォッチはQZをフットポッドとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>ウォッチはQZをパワーメーターとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>ウォッチでは使えません: 「%1」をオンにしてください</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>この仮想デバイスでは使われません</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>アプリの接続数: %1</translation>
     </message>

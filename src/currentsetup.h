@@ -40,6 +40,15 @@ class CurrentSetup {
         EliteSquare
     };
     enum VirtualKind { NoVirtual, VirtualBike, VirtualTreadmill, VirtualRower, UnknownVirtual };
+    // What garmin_bluetooth_compatibility gives with this virtual device
+    enum Garmin { GarminOff, GarminFootPod, GarminPowerMeter, GarminNeedsPowerSensor, GarminNotUsed };
+
+    // How an app gets the heart rate from the virtual device over Bluetooth
+    struct HeartRoute {
+        bool inData = false;    // next to the speed and the power, as FTMS does
+        bool service = false;   // the standard heart rate service
+        bool advertised = true; // false: the service is there, but a search for heart rate sensors does not find QZ
+    };
 
     // Android names neither the client that subscribed nor the one that left, so the Bluetooth LE links of the phone
     // are compared: then, when a client last subscribed (empty: never), and now. ownLinks: made by QZ
@@ -78,6 +87,8 @@ class CurrentSetup {
         Link virtualLink = NotConnected; // of an app over Bluetooth
         bool virtualBluetoothOff = false;
         bool virtualStopped = false; // its Bluetooth services are not open, although it was started
+        HeartRoute virtualHeart;
+        Garmin virtualGarmin = GarminOff;
 
         Server dircon;
         Server openBikeControl;
@@ -99,6 +110,8 @@ class CurrentSetup {
                                Link link, int lastValue, const char *key);
     static QVariantMap sensorRow(const Sensor &sensor, const Snapshot &setup);
     static QVariantMap virtualRow(const Snapshot &setup);
+    static QVariantMap virtualHeartRow(const HeartRoute &heart);
+    static QVariantMap virtualGarminRow(Garmin garmin);
     static QVariantMap serverRow(const char *icon, const QString &role, const Server &server, const char *key);
 };
 

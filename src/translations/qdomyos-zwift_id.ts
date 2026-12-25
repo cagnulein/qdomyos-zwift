@@ -239,6 +239,42 @@
         <translation>Tidak ada aplikasi terhubung lewat Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Dikirim dalam data alat latihan dan sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Dikirim dalam data alat latihan; layanan terpisah tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Dikirim hanya dalam data alat latihan</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Dikirim hanya sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Tidak dikirim</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Jam dapat menggunakan QZ sebagai footpod</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Jam dapat menggunakan QZ sebagai power meter</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Jam tidak dapat menggunakannya: aktifkan %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tidak digunakan oleh perangkat virtual ini</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Koneksi aplikasi: %1</translation>
     </message>

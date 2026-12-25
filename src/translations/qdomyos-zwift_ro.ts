@@ -239,6 +239,42 @@
         <translation>Nicio aplicație conectată prin Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Se trimite în datele aparatului și ca serviciu separat</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Se trimite în datele aparatului; serviciul separat nu este anunțat</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Se trimite doar în datele aparatului</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Se trimite doar ca serviciu separat</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Nu se trimite</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Ceasul poate folosi QZ ca senzor de pas</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Ceasul poate folosi QZ ca senzor de putere</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Ceasul nu îl poate folosi: activează %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Nu este folosit de acest dispozitiv virtual</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Conexiuni ale aplicațiilor: %1</translation>
     </message>

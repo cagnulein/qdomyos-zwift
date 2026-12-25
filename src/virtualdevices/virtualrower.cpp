@@ -180,6 +180,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
              << "cadence offset:" << virtualRowerCadenceOffset;
 
     Q_UNUSED(noWriteResistance)
+    if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
+        m_garminUse = CurrentSetup::GarminNotUsed;
 
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -198,6 +200,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         m_protocol = pm5Mode ? QStringLiteral("PM5") : QStringLiteral("FTMS");
         m_advertisedName = pm5Mode ? QStringLiteral("PM5 430000000") : QStringLiteral("QZ");
         m_appConnectionKnown = false;
+        m_heartRoute.inData = m_heartRoute.service = true;
+        m_heartRoute.advertised = !pm5Mode;
     } else
 
 #endif
@@ -383,6 +387,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
                      : heart_only ? QStringLiteral("Heart Rate")
                                   : QStringLiteral("FTMS");
         m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
+        m_heartRoute.inData = !heart_only && !echelon;
+        m_heartRoute.service = !this->noHeartService || heart_only;
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();

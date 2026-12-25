@@ -239,6 +239,42 @@
         <translation>Nincs Bluetoothon csatlakozó alkalmazás</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Elküldve az edzőgép adataiban és külön szolgáltatásként</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Elküldve az edzőgép adataiban; a külön szolgáltatás nincs meghirdetve</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Csak az edzőgép adataiban elküldve</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Csak külön szolgáltatásként elküldve</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Nincs elküldve</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Az óra lépésérzékelőként használhatja a QZ-t</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Az óra teljesítménymérőként használhatja a QZ-t</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Az óra nem tudja használni: kapcsolja be ezt: %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Ez a virtuális eszköz nem használja</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Alkalmazáskapcsolatok: %1</translation>
     </message>

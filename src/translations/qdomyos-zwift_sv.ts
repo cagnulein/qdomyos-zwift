@@ -239,6 +239,42 @@
         <translation>Ingen app ansluten via Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Skickas i träningsmaskinens data och som en separat tjänst</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Skickas i träningsmaskinens data; den separata tjänsten annonseras inte</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Skickas bara i träningsmaskinens data</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Skickas bara som en separat tjänst</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Skickas inte</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Klockan kan använda QZ som fotsensor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Klockan kan använda QZ som effektmätare</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Klockan kan inte använda den: slå på %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Används inte av den här virtuella enheten</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Appanslutningar: %1</translation>
     </message>

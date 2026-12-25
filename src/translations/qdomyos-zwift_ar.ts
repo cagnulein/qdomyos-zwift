@@ -239,6 +239,42 @@
         <translation>لا يوجد تطبيق متصل عبر Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين وكخدمة منفصلة</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين، والخدمة المنفصلة غير معلنة</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين فقط</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>يُرسل كخدمة منفصلة فقط</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>لا يُرسل</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>يمكن للساعة استخدام QZ كمستشعر خطوات</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>يمكن للساعة استخدام QZ كمقياس قدرة</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>لا يمكن للساعة استخدامه: فعّل %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>لا يستخدمه هذا الجهاز الافتراضي</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>اتصالات التطبيقات: %1</translation>
     </message>

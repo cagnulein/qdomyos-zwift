@@ -239,6 +239,42 @@
         <translation>Ingen app tilsluttet via Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Sendes i træningsmaskinens data og som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Sendes i træningsmaskinens data; den separate tjeneste annonceres ikke</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Sendes kun i træningsmaskinens data</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Sendes kun som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Sendes ikke</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Uret kan bruge QZ som skridtsensor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Uret kan bruge QZ som effektmåler</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Uret kan ikke bruge den: slå %1 til</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Bruges ikke af denne virtuelle enhed</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>App-forbindelser: %1</translation>
     </message>

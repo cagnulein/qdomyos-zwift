@@ -239,6 +239,42 @@
         <translation>沒有應用程式透過藍牙連線</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>隨器材資料傳送，並作為獨立的服務傳送</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>隨器材資料傳送，獨立的服務不廣播</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>僅隨器材資料傳送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>僅作為獨立的服務傳送</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>不傳送</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>手錶可以將 QZ 當作足部感測器</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>手錶可以將 QZ 當作功率計</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>手錶無法使用：請開啟「%1」</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>此虛擬裝置不使用</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>應用程式連線數：%1</translation>
     </message>

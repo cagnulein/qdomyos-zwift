@@ -239,6 +239,42 @@
         <translation>Немає застосунків, підключених через Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Передається в даних тренажера й окремою службою</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Передається в даних тренажера, окрема служба не оголошується</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Передається лише в даних тренажера</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Передається лише окремою службою</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Не передається</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Годинник може використовувати QZ як крокомір</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Годинник може використовувати QZ як датчик потужності</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Годинник не може його використовувати: увімкніть «%1»</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Цей віртуальний пристрій його не використовує</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Підключень застосунків: %1</translation>
     </message>

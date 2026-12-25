@@ -35,6 +35,12 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
         list << row("sensors", "favorite", tr("No sensors"), QString(), QString(), "wait", "");
 
     list << virtualRow(setup);
+    if (setup.virtualKind != NoVirtual && setup.virtualKind != UnknownVirtual && !setup.virtualProtocol.isEmpty() &&
+        !setup.virtualBluetoothOff && !setup.virtualStopped) {
+        list << virtualHeartRow(setup.virtualHeart);
+        if (setup.virtualGarmin != GarminOff)
+            list << virtualGarminRow(setup.virtualGarmin);
+    }
 
     const int beforeConnections = list.size();
     if (setup.dircon.used)
@@ -271,6 +277,32 @@ QVariantMap CurrentSetup::virtualRow(const Snapshot &setup) {
     if (setup.virtualLink == Connected)
         return row("virtual", "live_tv", role, setup.virtualName, tr("App connected over Bluetooth"), "ok", key);
     return row("virtual", "live_tv", role, setup.virtualName, tr("No app connected over Bluetooth"), "wait", key);
+}
+
+QVariantMap CurrentSetup::virtualHeartRow(const HeartRoute &heart) {
+    const QString state = heart.inData && heart.service
+                              ? heart.advertised ? tr("Sent in the trainer data and as a separate service")
+                                                 : tr("Sent in the trainer data, the separate service is not advertised")
+                          : heart.inData  ? tr("Sent only in the trainer data")
+                          : heart.service ? tr("Sent only as a separate service")
+                                          : tr("Not sent");
+    return row("virtual", "favorite", tr("Heart Rate"), QString(), state, "wait", "bike_heartrate_service");
+}
+
+QVariantMap CurrentSetup::virtualGarminRow(Garmin garmin) {
+    // the settings by the names they have on the settings page
+    const QString role = QCoreApplication::translate("settings", "Garmin Bluetooth Sensor");
+    const char *key = "garmin_bluetooth_compatibility";
+    if (garmin == GarminFootPod)
+        return row("virtual", "watch", role, QString(), tr("The watch can use QZ as a foot pod"), "wait", key);
+    if (garmin == GarminPowerMeter)
+        return row("virtual", "watch", role, QString(), tr("The watch can use QZ as a power meter"), "wait", key);
+    if (garmin == GarminNeedsPowerSensor)
+        return row("virtual", "watch", role, QString(),
+                   tr("The watch cannot use it: turn on %1")
+                       .arg(QCoreApplication::translate("settings", "Bike Power Sensor")),
+                   "bad", "bike_power_sensor");
+    return row("virtual", "watch", role, QString(), tr("Not used by this virtual device"), "bad", key);
 }
 
 QVariantMap CurrentSetup::serverRow(const char *icon, const QString &role, const Server &server, const char *key) {

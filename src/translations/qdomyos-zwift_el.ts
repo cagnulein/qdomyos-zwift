@@ -239,6 +239,42 @@
         <translation>Καμία εφαρμογή συνδεδεμένη μέσω Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Αποστέλλονται στα δεδομένα του οργάνου και ως ξεχωριστή υπηρεσία</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Αποστέλλονται στα δεδομένα του οργάνου· η ξεχωριστή υπηρεσία δεν ανακοινώνεται</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Αποστέλλονται μόνο στα δεδομένα του οργάνου</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Αποστέλλονται μόνο ως ξεχωριστή υπηρεσία</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Δεν αποστέλλονται</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Το ρολόι μπορεί να χρησιμοποιεί το QZ ως αισθητήρα βηματισμού</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Το ρολόι μπορεί να χρησιμοποιεί το QZ ως μετρητή ισχύος</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Το ρολόι δεν μπορεί να τον χρησιμοποιήσει: ενεργοποιήστε τη ρύθμιση %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Δεν χρησιμοποιείται από αυτήν την εικονική συσκευή</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Συνδέσεις εφαρμογών: %1</translation>
     </message>

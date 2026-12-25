@@ -239,6 +239,42 @@
         <translation>Nessuna app connessa tramite Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Inviata nei dati dell’attrezzo e come servizio separato</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Inviata nei dati dell’attrezzo; il servizio separato non è annunciato</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Inviata solo nei dati dell’attrezzo</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Inviata solo come servizio separato</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Non inviata</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>L’orologio può usare QZ come foot pod</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>L’orologio può usare QZ come misuratore di potenza</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>L’orologio non può usarlo: attiva %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Non usato da questo dispositivo virtuale</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>Connessioni di app: %1</translation>
     </message>

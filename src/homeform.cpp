@@ -3002,6 +3002,8 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
                                                                               : CurrentSetup::UnknownVirtual;
         setup.virtualProtocol = virtualDevice->protocol();
         setup.virtualName = virtualDevice->advertisedName();
+        setup.virtualHeart = virtualDevice->heartRoute();
+        setup.virtualGarmin = virtualDevice->garminUse();
 #ifdef Q_OS_WIN
         // Qt, 6 too, cannot advertise on Windows (qlowenergycontroller_winrt.cpp, startAdvertising)
         setup.virtualProtocol.clear();

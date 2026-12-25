@@ -239,6 +239,42 @@
         <translation>ไม่มีแอปที่เชื่อมต่อ​ผ่าน Bluetooth</translation>
     </message>
     <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>ส่งในข้อมูลของเครื่องและเป็นบริการแยก</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>ส่งในข้อมูลของเครื่อง แต่ไม่ประกาศบริการแยก</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>ส่งในข้อมูลของเครื่องเท่านั้น</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>ส่งเป็นบริการแยกเท่านั้น</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>ไม่ส่ง</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>นาฬิกาใช้ QZ เป็นฟุตพอดได้</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>นาฬิกาใช้ QZ เป็นเซ็นเซอร์วัดกำลังได้</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>นาฬิกาใช้ไม่ได้: เปิด %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>อุปกรณ์เสมือนนี้ไม่ได้ใช้</translation>
+    </message>
+    <message>
         <source>App connections: %1</source>
         <translation>การเชื่อมต่อของ​แอป: %1</translation>
     </message>

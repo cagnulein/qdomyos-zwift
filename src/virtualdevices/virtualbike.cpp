@@ -123,6 +123,12 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                                                     : QStringLiteral("FTMS");
         m_advertisedName = virtual_device_tacx && !garmin_bluetooth_compatibility ? QStringLiteral("Tacx Neo 17867")
                                                                                  : QStringLiteral("QZ");
+        m_heartRoute.inData = m_heartRoute.service = !garmin_bluetooth_compatibility;
+        m_heartRoute.advertised =
+            !virtual_device_tacx &&
+            !settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool();
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminPowerMeter;
     } else
 
 #endif
@@ -729,6 +735,17 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         else
             m_protocol = QStringLiteral("FTMS");
         m_advertisedName = nameOnAir(advertisingData.localName());
+        // the Tacx and FTMS modes send CharacteristicNotifier2AD2, Echelon has the heart rate in echelonWriteStatus()
+        m_heartRoute.inData = !ifit && (echelon || (!heart_only && (virtual_device_tacx || (!power && !cadence)) &&
+                                                    ftmsDataSent(Bike->deviceType())));
+        m_heartRoute.service = !this->noHeartService || heart_only;
+        if (garmin_bluetooth_compatibility) {
+            m_garminUse = garminPowerMeter() ? CurrentSetup::GarminPowerMeter : CurrentSetup::GarminNotUsed;
+#ifdef Q_OS_ANDROID
+            if (Bike->deviceType() == BIKE && !power && !echelon && !ifit && !heart_only)
+                m_garminUse = CurrentSetup::GarminNeedsPowerSensor;
+#endif
+        }
 #ifdef Q_OS_ANDROID
         // BleAdvertiser.java renames the phone for Echelon
         if (echelon && !virtual_device_tacx)
