@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ tìm thấy %1 nhưng không nhận ra thiết bị này. Đây là gì?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Lựa chọn của bạn sẽ mở cài đặt cần bật. QZ không tự thay đổi gì.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 đã kết nối nhưng không gửi dữ liệu. Nếu bạn đang tập, đây là gì?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 hiện đã hoạt động với QZ. Gửi nhật ký gỡ lỗi để QZ tự kết nối thiết bị này cho mọi người?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Bạn sẽ thấy email trước khi gửi.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Gửi nhật ký</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Trợ giúp</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 báo rằng đây là xe đạp hoặc máy elip, không phải máy chạy bộ. Đó là loại nào?</translation>
     </message>
@@ -7568,8 +7604,8 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Máy chèo thuyền FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Dùng để QZ luôn kết nối với máy chèo thuyền FTMS của bạn. Nếu không chắc, hãy để “Tắt” và gửi email cho bộ phận hỗ trợ QZ. Mặc định: “Tắt”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Chọn máy chèo thuyền của bạn tại đây nếu QZ không kết nối hoặc không hiển thị dữ liệu, trong khi máy hoạt động như máy chèo thuyền FTMS ở ứng dụng khác (ví dụ Kinomap). Nếu QZ đã hiển thị dữ liệu, hãy để Tắt. Mặc định là Tắt.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

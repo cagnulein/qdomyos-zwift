@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ 发现了 %1，但不认识它。这是什么？</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>您的选择会打开需要启用的设置。QZ 不会自行更改任何内容。</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 已连接，但没有发送数据。如果您已经在锻炼，这是什么？</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 现在可以与 QZ 配合使用了。是否发送调试日志，让 QZ 以后为所有人自动连接它？</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>发送前您会看到邮件内容。</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>发送日志</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步机</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船机</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 报告它是单车或椭圆机，而不是跑步机。它是哪一种？</translation>
     </message>
@@ -8121,8 +8157,8 @@ Please enter it below:</source>
         <translation>FTMS划船机:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>允许您强制 QZ 连接到您的 FTMS 划船机。如果您不确定，请保持此项禁用，并发送电子邮件给 QZ 支持。默认值是“禁用”。</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>如果 QZ 无法连接您的划船机或不显示数据，但它在其他应用（例如 Kinomap）中可作为 FTMS 划船机使用，请在此选择它。如果 QZ 已显示数据，请保持“已禁用”。默认为“已禁用”。</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

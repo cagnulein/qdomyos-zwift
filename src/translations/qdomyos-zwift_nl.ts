@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ heeft %1 gevonden, maar kent het niet. Wat is het?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Je keuze opent de instelling die je moet inschakelen. QZ verandert zelf niets.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 is verbonden, maar stuurt geen gegevens. Als je al traint: wat is het?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 werkt nu met QZ. Het debuglogboek sturen, zodat QZ het bij iedereen zelf verbindt?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Je ziet de e-mail voordat die wordt verstuurd.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Logboek sturen</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Loopband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roeitrainer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Help</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 meldt een fiets of crosstrainer te zijn, geen loopband. Welke is het?</translation>
     </message>
@@ -7788,8 +7824,8 @@ Voer de code hieronder in:</translation>
         <translation>FTMS-roeitrainer:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Hiermee dwing je QZ verbinding te maken met je FTMS-roeitrainer. Twijfel je, laat dit dan op ‘Uitgeschakeld’ staan en stuur een e-mail naar het supportteam van QZ. Standaard: ‘Uitgeschakeld’.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Kies hier je roeitrainer als QZ er geen verbinding mee maakt of geen gegevens toont, terwijl hij in andere apps als FTMS-roeitrainer werkt (bijvoorbeeld in Kinomap). Toont QZ je gegevens al, laat dan Uitgeschakeld staan. Standaard is Uitgeschakeld.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

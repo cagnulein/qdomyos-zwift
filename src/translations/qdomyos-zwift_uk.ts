@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ виявив %1, але не знає його. Що це?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Кнопка відкриє налаштування, яке потрібно ввімкнути. Сам QZ нічого не змінює.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 під’єднано, але даних немає. Якщо ви вже тренуєтеся – що це?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 тепер працює з QZ. Надіслати журнал налагодження, щоб QZ під’єднував його сам у всіх?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Ви побачите лист перед надсиланням.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Надіслати журнал</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Бігова доріжка</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребний тренажер</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Допомога</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 повідомляє, що це велотренажер або орбітрек, а не бігова доріжка. Що саме?</translation>
     </message>
@@ -8221,8 +8257,8 @@ Please enter it below:</source>
         <translation>Гребний тренажер FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Дає змогу примусово під’єднати QZ до вашого гребного тренажера FTMS. Якщо сумніваєтеся, залиште «Вимкнено» й напишіть до підтримки QZ. Типово – «Вимкнено».</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Виберіть тут свій гребний тренажер, якщо QZ не під’єднується до нього або не показує даних, а в інших застосунках він працює як гребний тренажер FTMS (наприклад, у Kinomap). Якщо QZ уже показує дані, залиште «Вимкнено». Типово – «Вимкнено».</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

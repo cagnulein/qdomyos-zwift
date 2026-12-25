@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ พบ %1 แต่ไม่รู้จัก อุปกรณ์นี้คืออะไร</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>ตัวเลือกของคุณจะเปิดการตั้งค่าที่ต้องเปิดใช้ QZ จะไม่เปลี่ยนอะไรเอง</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 เชื่อมต่ออยู่แต่ไม่ส่งข้อมูล หากคุณกำลังออกกำลังกายอยู่ อุปกรณ์นี้คืออะไร</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 ใช้งานกับ QZ ได้แล้ว ส่งบันทึกดีบักเพื่อให้ QZ เชื่อมต่ออุปกรณ์นี้เองสำหรับทุกคนหรือไม่</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>คุณจะเห็นอีเมลก่อนส่ง</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>ส่งบันทึก</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>ความช่วยเหลือ</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 แจ้งว่าเป็นจักรยาน​หรือเครื่องเดินวงรี ไม่ใช่ลู่วิ่ง เป็นแบบไหน?</translation>
     </message>
@@ -7568,8 +7604,8 @@ Please enter it below:</source>
         <translation>เครื่องกรรเชียงบก FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>ใช้บังคับให้ QZ เชื่อมต่อกับ​เครื่องกรรเชียงบก FTMS ของคุณ หากไม่แน่ใจ ให้ปล่อยไว้เป็นปิด​ใช้งานและส่งอีเมล​ถึงฝ่ายสนับสนุน QZ ค่าเริ่มต้นคือ “ปิดใช้งาน”</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>เลือกเครื่องกรรเชียงบกของคุณที่นี่ หาก QZ ไม่เชื่อมต่อหรือไม่แสดงข้อมูล แต่เครื่องทำงานเป็นเครื่องกรรเชียงบก FTMS ในแอปอื่น (เช่น Kinomap) หาก QZ แสดงข้อมูลอยู่แล้ว ให้คงไว้ที่ปิดใช้งาน ค่าเริ่มต้นคือปิดใช้งาน</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

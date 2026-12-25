@@ -3746,6 +3746,11 @@ class QZSettings {
     static const QString console_type_hint_dismissed;
     static const QString default_console_type_hint_dismissed;
 
+    // The FTMS machine whose type was chosen on the hint about a machine QZ doesn't know (homeform::ftmsHintChoose()):
+    // once it works, QZ offers to send the debug log (homeform::MachineWorksHint). Empty: none
+    static const QString ftms_hint_device;
+    static const QString default_ftms_hint_device;
+
     /**
      * @brief Enable the Black screen tile: a black layer over QZ during a workout (OLED), off by default
      */

@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ fant %1, men kjenner den ikke. Hva er det?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Valget ditt åpner innstillingen som må slås på. QZ endrer ingenting på egen hånd.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 er tilkoblet, men sender ingen data. Hvis du allerede trener, hva er det?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 fungerer nå med QZ. Vil du sende feilsøkingsloggen, slik at QZ kobler den til selv for alle?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Du ser e-posten før den sendes.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Send logg</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tredemølle</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Romaskin</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hjelp</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 melder at den er en sykkel eller ellipsemaskin, ikke en tredemølle. Hvilken er det?</translation>
     </message>
@@ -7740,8 +7776,8 @@ Skriv den inn nedenfor:</translation>
         <translation>FTMS-romaskin:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Får QZ til å koble til FTMS-romaskinen. Hvis du er i tvil, lar du dette være av og sender en e-post til brukerstøtten for QZ. Standard: av.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Velg romaskinen din her hvis QZ ikke kobler til den eller ikke viser data, men den fungerer som FTMS-romaskin i andre apper (for eksempel Kinomap). Hvis QZ allerede viser dataene dine, la den stå på Av. Standard er Av.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ znalazł %1, ale nie zna tego urządzenia. Co to jest?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Wybór otworzy ustawienie, które trzeba włączyć. QZ sam niczego nie zmienia.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Urządzenie %1 jest połączone, ale nie wysyła danych. Jeśli już ćwiczysz, co to jest?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 działa teraz z QZ. Wysłać dziennik debugowania, aby QZ łączył się z nim sam u wszystkich?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Zobaczysz wiadomość przed wysłaniem.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Wyślij dziennik</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bieżnia</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Ergometr wioślarski</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoc</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 zgłasza, że to rower lub orbitrek, a nie bieżnia. Co to jest?</translation>
     </message>
@@ -7788,8 +7824,8 @@ Wprowadź go poniżej:</translation>
         <translation>Ergometr wioślarski FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Pozwala wymusić połączenie QZ z ergometrem wioślarskim FTMS. W razie wątpliwości pozostaw ustawienie „Wyłączone” i skontaktuj się z pomocą techniczną QZ. Domyślnie: wyłączone.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Wybierz tu swój wioślarz, jeśli QZ się z nim nie łączy lub nie pokazuje danych, a w innych aplikacjach działa on jako wioślarz FTMS (na przykład w Kinomap). Jeśli QZ już pokazuje dane, pozostaw Wyłączone. Domyślnie: Wyłączone.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

@@ -3179,6 +3179,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool dkn_h2o_ar_tc174: false
             property double gears_max: 999.0
             property double gears_min: -999.0
+            property string ftms_hint_device: ""
 
         }
 
@@ -3204,6 +3205,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
             // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
             function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
+            function onFtmsHintDeviceSaved(name) { settings.ftms_hint_device = name }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -16507,7 +16509,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”")
+                        text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

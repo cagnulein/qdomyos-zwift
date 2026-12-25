@@ -41,6 +41,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ가 %1을(를) 찾았지만 알 수 없는 기기입니다. 무엇인가요?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>선택하면 켜야 할 설정이 열립니다. QZ가 스스로 변경하는 것은 없습니다.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1이(가) 연결되었지만 데이터를 보내지 않습니다. 이미 운동 중이라면 무엇인가요?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1이(가) 이제 QZ에서 작동합니다. 모든 사용자에게 QZ가 자동으로 연결하도록 디버그 로그를 보낼까요?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>보내기 전에 이메일을 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>로그 보내기</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>트레드밀</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉 머신</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>도움</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1에서 트레드밀이 아니라 자전거 또는 일립티컬이라고 응답했습니다. 어느 쪽인가요?</translation>
     </message>
@@ -7788,8 +7824,8 @@ Please enter it below:</source>
         <translation>FTMS 로잉 머신:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>QZ가 FTMS 로잉 머신에 강제로 연결하도록 합니다. 잘 모르겠으면 꺼 두고 QZ 지원팀에 이메일을 보내세요. 기본값: 꺼짐.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>QZ가 로잉 머신에 연결되지 않거나 데이터를 표시하지 않지만 다른 앱(예: Kinomap)에서는 FTMS 로잉 머신으로 작동하는 경우 여기에서 선택하세요. QZ가 이미 데이터를 표시하면 사용 안 함으로 두세요. 기본값은 사용 안 함입니다.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
