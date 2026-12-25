@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdint>
 
-// For the FS-E16457: QZ pauses the belt; the console's physical Start resumes
+// For FS- treadmills: QZ pauses the belt; the console's physical Start may resume
 // it at its minimum speed. Only restore after an acknowledged pause, a Start
 // status and new positive belt telemetry. Values are motor speeds in km/h.
 class PhysicalResumeSpeed {

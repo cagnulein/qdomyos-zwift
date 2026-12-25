@@ -1032,7 +1032,7 @@ void horizontreadmill::stop(bool pause) {
 }
 
 bool horizontreadmill::physicalResumeEnabled() const {
-    return bluetoothDevice.name().compare(QStringLiteral("FS-E16457"), Qt::CaseInsensitive) == 0;
+    return bluetoothDevice.name().startsWith(QStringLiteral("FS-"), Qt::CaseInsensitive);
 }
 
 void horizontreadmill::queueProgramSpeedAfterStart(double speed) {

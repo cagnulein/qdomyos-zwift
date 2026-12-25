@@ -103,20 +103,22 @@ public:
     }
 };
 
-TEST(HorizonPhysicalResume, DriverScopesRecoveryToExactMachineAndRealPause) {
+TEST(HorizonPhysicalResume, DriverScopesRecoveryToFsTreadmillsAndRealPause) {
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("PhysicalResume")};
     settings.activate();
-    for (const QString &name : {QStringLiteral("FS-E16457"), QStringLiteral("FS-OTHER"), QStringLiteral("TM11GY")}) {
+    for (const QString &name : {QStringLiteral("FS-E16457"), QStringLiteral("FS-OTHER"),
+                                QStringLiteral("fs-1234"), QStringLiteral("TM11GY"), QStringLiteral("FSOTHER")}) {
         horizontreadmill d(false, false);
         HorizonPhysicalResumeTestAccess::name(d, name);
         HorizonPhysicalResumeTestAccess::speed(d, 2.5);
         d.stop(true);
-        EXPECT_EQ(HorizonPhysicalResumeTestAccess::pending(d), name == QStringLiteral("FS-E16457"));
+        const bool isFs = name.startsWith(QStringLiteral("FS-"), Qt::CaseInsensitive);
+        EXPECT_EQ(HorizonPhysicalResumeTestAccess::pending(d), isFs);
         HorizonPhysicalResumeTestAccess::sentPause(d);
         HorizonPhysicalResumeTestAccess::status(d, "0202");
         HorizonPhysicalResumeTestAccess::status(d, "04");
         EXPECT_DOUBLE_EQ(HorizonPhysicalResumeTestAccess::motion(d),
-                         name == QStringLiteral("FS-E16457") ? 2.5 : -1);
+                         isFs ? 2.5 : -1);
     }
 }
 
