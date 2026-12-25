@@ -383,6 +383,10 @@
             <translation>Намерени са сензори за пулс: %1</translation>
         </message>
         <message>
+            <source>Use the machine</source>
+            <translation>Пулс от уреда</translation>
+        </message>
+        <message>
             <source>Connect</source>
             <translation>Свържи</translation>
         </message>
@@ -4592,6 +4596,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
             <translation>Android позволява 5 търсения чрез Bluetooth за 30 сек; следващото започва след %1 сек</translation>
+        </message>
+        <message>
+            <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+            <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+            <translation>%1 (сензор за пулс): няма пулс. Уредът изпраща пулс %2 уд./мин. Да се използва ли той? Можете отново да изберете сензора в „Опции за пулса“.</translation>
+        </message>
+    <message>
+            <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+            <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+            <translation>%1 (сензор за пулс) не е намерен. Уредът изпраща пулс %2 уд./мин. Да се използва ли той? Можете отново да изберете сензора в „Опции за пулса“.</translation>
         </message>
         <message>
             <source>paused</source>

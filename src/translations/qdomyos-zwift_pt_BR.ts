@@ -395,6 +395,10 @@
         <translation>Sensores de frequência cardíaca encontrados: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Usar a do equipamento</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
@@ -4529,6 +4533,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor cardíaco): sem frequência cardíaca. O equipamento envia uma frequência cardíaca de %2 bpm. Usar essa? Você pode escolher o sensor novamente em &quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor cardíaco) não encontrado. O equipamento envia uma frequência cardíaca de %2 bpm. Usar essa? Você pode escolher o sensor novamente em &quot;Heart Rate Options&quot;.</translation>
     </message>
     <message>
         <source>paused</source>

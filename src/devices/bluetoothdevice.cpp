@@ -414,6 +414,7 @@ void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
     if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
              .toString()
              .startsWith(QStringLiteral("Disabled"))) {
+        rememberUnusedDeviceHeart(deviceHeart);
         return;
     }
     bool ignoreBuiltin =
@@ -426,6 +427,22 @@ void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
         bool deviceHeartRecent = !ignoreBuiltin && lastDeviceHeartRateMs > 0 && nowMs - lastDeviceHeartRateMs < 3000;
         update_hr_from_external(!deviceHeartRecent);
     }
+}
+
+void bluetoothdevice::rememberUnusedDeviceHeart(double deviceHeart) {
+    // 0xFF: some consoles send it for "no heart rate"
+    if (deviceHeart <= 0 || deviceHeart >= 255)
+        return;
+    lastUnusedDeviceHeart = deviceHeart;
+    lastUnusedDeviceHeartMs = QDateTime::currentMSecsSinceEpoch();
+}
+
+int bluetoothdevice::unusedDeviceHeart(qint64 withinMs) const {
+    QSettings settings;
+    if (lastUnusedDeviceHeartMs == 0 || QDateTime::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool())
+        return 0;
+    return qRound(lastUnusedDeviceHeart);
 }
 
 bool bluetoothdevice::heartRateIsFromHealthKit() {

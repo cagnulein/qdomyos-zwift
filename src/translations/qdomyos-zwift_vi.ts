@@ -395,6 +395,10 @@
         <translation>Đã tìm thấy các cảm biến nhịp tim: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Dùng từ máy tập</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Kết nối</translation>
     </message>
@@ -4544,6 +4548,16 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android cho phép 5 lần tìm Bluetooth trong 30 s, lần tiếp theo bắt đầu sau %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (cảm biến nhịp tim): không có dữ liệu nhịp tim. Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Không tìm thấy %1 (cảm biến nhịp tim). Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
     </message>
     <message>
         <source>paused</source>

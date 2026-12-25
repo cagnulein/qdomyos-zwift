@@ -4969,8 +4969,16 @@ void bluetooth::connectHeartRateBelt(const QBluetoothDeviceInfo &b) {
         if (homeform::singleton())
             homeform::singleton()->setToastRequested(QObject::tr("%1 (HR sensor) connected!").arg(name));
     });
-    QTimer::singleShot(15000, belt, [belt, name]() {
-        if (!belt->lastHeartRateTime.isValid() && homeform::singleton())
+    // precise: a coarse timer may end before the 15 s reconnectHeartRateBelt() counts for "still connecting", and a
+    // tap in between would get no answer
+    QTimer::singleShot(15000, Qt::PreciseTimer, belt, [belt, name]() {
+        if (belt->lastHeartRateTime.isValid() || !homeform::singleton())
+            return;
+        // a sensor seen before the machine took its only connection ends here, not in "not found". With the bar
+        // already open ("not found", then the scan of the timer found it) its text is replaced, no toast over it
+        const bool offer =
+            belt->requestedByUser || !homeform::singleton()->machineHeartRateOffer().isEmpty();
+        if (!offer || !homeform::singleton()->offerMachineHeartRate(name, true))
             homeform::singleton()->setToastRequested(
                 QObject::tr("%1 (HR sensor): no heart rate. Make sure it is broadcasting heart rate.").arg(name));
     });
@@ -5034,6 +5042,7 @@ void bluetooth::reconnectHeartRateBelt(const QString &name, const QString &addre
         isChosen(heartRateBelt->bluetoothDevice) && !heartRateBelt->lastHeartRateTime.isValid() &&
         heartRateBelt->createdTime.msecsTo(QDateTime::currentDateTime()) < 15000) {
         qDebug() << "heart rate sensor still connecting";
+        heartRateBelt->requestedByUser = true;
         return;
     }
 
@@ -5071,6 +5080,7 @@ void bluetooth::reconnectHeartRateBelt(const QString &name, const QString &addre
     for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
         if (!silentSameSensor && isChosen(b)) {
             connectHeartRateBelt(b);
+            heartRateBelt->requestedByUser = true;
             return;
         }
     }
@@ -5084,10 +5094,13 @@ void bluetooth::reconnectHeartRateBelt(const QString &name, const QString &addre
                     return;
                 stopHeartRateBeltDiscovery();
                 connectHeartRateBelt(b);
+                heartRateBelt->requestedByUser = true;
             });
     auto notFound = [this, heartRateBeltName]() {
         stopHeartRateBeltDiscovery();
-        if (!heartRateBelt && homeform::singleton())
+        // the machine sends a heart rate (it may hold the only connection of the sensor): a bar offers it instead
+        if (!heartRateBelt && homeform::singleton() &&
+            !homeform::singleton()->offerMachineHeartRate(heartRateBeltName))
             homeform::singleton()->setToastRequested(
                 QObject::tr("%1 (HR sensor) not found. Make sure it is on and broadcasting heart rate.")
                     .arg(heartRateBeltName));

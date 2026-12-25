@@ -395,6 +395,10 @@
         <translation>发现心率传感器：%1 个</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>使用设备心率</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>连接</translation>
     </message>
@@ -4666,6 +4670,16 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android 允许 30 秒内进行 5 次蓝牙搜索，下一次将在 %1 秒后开始</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心率传感器）：没有心率。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>未找到 %1（心率传感器）。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
     </message>
     <message>
         <source>paused</source>

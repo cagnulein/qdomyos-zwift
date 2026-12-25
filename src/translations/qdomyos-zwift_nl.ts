@@ -395,6 +395,10 @@
         <translation>Hartslagsensoren gevonden: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Hartslag van apparaat</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Verbinden</translation>
     </message>
@@ -4590,6 +4594,16 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android staat 5 Bluetooth-zoekacties per 30 s toe, de volgende start over %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (hartslagsensor): geen hartslag. Het apparaat zendt een hartslag van %2 bpm uit. Die gebruiken? Je kunt de sensor weer kiezen bij ‘Hartslagopties’.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (hartslagsensor) niet gevonden. Het apparaat zendt een hartslag van %2 bpm uit. Die gebruiken? Je kunt de sensor weer kiezen bij ‘Hartslagopties’.</translation>
     </message>
     <message>
         <source>paused</source>

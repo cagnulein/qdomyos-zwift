@@ -64,6 +64,7 @@ template <class Device> class HeartRateTestTreadmill : public ConstructedDevice<
     bool fromHealthKit() { return this->heartRateIsFromHealthKit(); }
     // Moves the last treadmill heart rate back in time, instead of waiting for the 3 s window to expire.
     void ageDeviceHeart(qint64 ms) { this->lastDeviceHeartRateMs -= ms; }
+    void ageUnusedDeviceHeart(qint64 ms) { this->lastUnusedDeviceHeartMs -= ms; }
 
   protected:
     // Mirrors bluetoothdevice::update_hr_from_external() for each platform source.
@@ -400,6 +401,34 @@ TYPED_TEST(TreadmillHeartRateTest, SelectedBeltIsNotOverwrittenByTheTreadmill) {
         EXPECT_DOUBLE_EQ(this->heart(), 130) << channel.name;
         EXPECT_EQ(this->device->externalReads + this->device->externalKeeps, 0u) << channel.name;
     }
+}
+
+// --- A belt is selected: the treadmill value is only remembered, to be offered when the belt is not found ---
+
+TYPED_TEST(TreadmillHeartRateTest, UnusedTreadmillHeartRateIsRemembered) {
+    this->selectBelt(QStringLiteral("Polar H10 12345678"));
+    for (const HeartChannel &channel : TypeParam::channels()) {
+        this->fresh();
+        EXPECT_EQ(this->device->unusedDeviceHeart(), 0) << channel.name;
+        this->feed(channel.packet(140));
+        this->feedNoHeart(); // a packet without a heart rate doesn't forget it
+        this->feed(channel.packet(255)); // neither does 0xFF, "no heart rate"
+        EXPECT_EQ(this->device->unusedDeviceHeart(), 140) << channel.name;
+        EXPECT_DOUBLE_EQ(this->heart(), 0) << channel.name;
+        EXPECT_EQ(this->device->currentHeart().updateSequence(), 0u) << channel.name;
+        this->device->ageUnusedDeviceHeart(3001);
+        EXPECT_EQ(this->device->unusedDeviceHeart(), 0) << channel.name;
+        EXPECT_EQ(this->device->unusedDeviceHeart(10000), 140) << channel.name;
+    }
+}
+
+TYPED_TEST(TreadmillHeartRateTest, UsedOrIgnoredTreadmillHeartRateIsNotOffered) {
+    this->feedHeart(140);
+    EXPECT_EQ(this->device->unusedDeviceHeart(), 0); // no belt: it is the heart rate shown
+    this->selectBelt(QStringLiteral("Polar H10 12345678"));
+    this->settings.qsettings.setValue(QZSettings::heart_ignore_builtin, true);
+    this->feedHeart(141);
+    EXPECT_EQ(this->device->unusedDeviceHeart(), 0);
 }
 
 // --- Treadmill without heart rate: the external source keeps working as before ---

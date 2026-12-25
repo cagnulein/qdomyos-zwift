@@ -395,6 +395,10 @@
         <translation>Sensor detak jantung ditemukan: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Gunakan dari alat</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Hubungkan</translation>
     </message>
@@ -4544,6 +4548,16 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android mengizinkan 5 pencarian Bluetooth dalam 30 dtk, pencarian berikutnya dimulai dalam %1 dtk</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor detak jantung): tidak ada data detak jantung. Alat mengirim detak jantung %2 bpm. Gunakan itu saja? Sensor dapat dipilih lagi di &quot;Opsi detak jantung&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor detak jantung) tidak ditemukan. Alat mengirim detak jantung %2 bpm. Gunakan itu saja? Sensor dapat dipilih lagi di &quot;Opsi detak jantung&quot;.</translation>
     </message>
     <message>
         <source>paused</source>

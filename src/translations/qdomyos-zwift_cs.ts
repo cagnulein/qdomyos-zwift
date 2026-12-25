@@ -395,6 +395,10 @@
         <translation>Nalezené snímače tepu: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Použít tep z trenažéru</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Připojit</translation>
     </message>
@@ -4590,6 +4594,16 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android povoluje 5 hledání Bluetooth za 30 s, další začne za %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (snímač tepu): žádný tep. Trenažér posílá tep %2 bpm. Použít místo toho tento? Snímač můžete znovu vybrat v části „Možnosti tepu“.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Nenalezeno: %1 (snímač tepu). Trenažér posílá tep %2 bpm. Použít místo toho tento? Snímač můžete znovu vybrat v části „Možnosti tepu“.</translation>
     </message>
     <message>
         <source>paused</source>

@@ -264,6 +264,9 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
+    // the chosen sensor was not found or is silent and the machine sends a heart rate: {text, spoken} for the same
+    // bar, else empty. text has the heart rate of now, spoken the one of the moment the bar appeared
+    Q_PROPERTY(QVariantMap machineHeartRateOffer READ machineHeartRateOffer NOTIFY machineHeartRateOfferChanged)
     // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
     // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
     // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
@@ -364,6 +367,8 @@ class homeform : public QObject {
     Q_INVOKABLE void reconnectHeartRateBelt(const QString &name = QString()) {
         if (name.isEmpty() && bluetoothManager && bluetoothManager->device())
             heartRateSensorsDismissed.clear();
+        // another search or another choice: its own answer comes
+        withdrawMachineHeartRateOffer(QStringLiteral("the sensor is searched again"));
         if (bluetoothManager)
             bluetoothManager->reconnectHeartRateBelt(name);
         startWearHeart(name);
@@ -377,6 +382,15 @@ class homeform : public QObject {
     // "Not now" (dontAskAgain false): the sensors offered now are not offered again until QZ restarts;
     // "Don't ask again" (dontAskAgain true): heart_rate_belt_suggest off as well
     Q_INVOKABLE void heartRateSensorSuggestionDismiss(bool dontAskAgain);
+
+    QVariantMap machineHeartRateOffer() const { return m_machineHeartRateOffer; }
+    // The sensor chosen (sensorName) was not found or (found true) was connected and sends no heart rate: when the
+    // machine sends one, shows the bar that offers it and returns true; otherwise false, and the caller says so
+    bool offerMachineHeartRate(const QString &sensorName, bool found = false);
+    // "Use the machine": Disabled chosen instead of the sensor, without a restart
+    Q_INVOKABLE void machineHeartRateUse();
+    // "Not now": the next search that finds no sensor, or a silent one, offers it again
+    Q_INVOKABLE void machineHeartRateDismiss();
 
     QVariantList currentSetup() const { return m_currentSetup; }
     // The "Current setup" page is shown or left: update() reads the live state only for it
@@ -1543,6 +1557,14 @@ public:
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
     bool m_heartRateSensorOfferOnTap = false;
+    QVariantMap m_machineHeartRateOffer;
+    QString m_machineHeartRateOfferSensor;
+    bool m_machineHeartRateOfferFound = false; // connected but silent, not "not found"
+    int m_machineHeartRateOfferHeart = 0;
+    quint64 m_machineHeartRateOfferSequence = 0; // of the heart rate metric when the bar appeared
+    QString machineHeartRateOfferText(int heart) const;
+    void withdrawMachineHeartRateOffer(const QString &reason);
+    void updateMachineHeartRateOffer();
     QSet<QString> heartRateSensorsDismissed; // addresses
     QString m_garminWorkoutPromptName = QStringLiteral("");
     QString m_garminWorkoutPromptDate = QStringLiteral("");
@@ -1896,6 +1918,7 @@ public:
     void modernOfferRequestedChanged(bool value);
     void unfinishedWorkoutRequestedChanged();
     void heartRateSensorSuggestionsChanged();
+    void machineHeartRateOfferChanged();
     void consoleTypeHintChanged();
     void currentSetupChanged();
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own

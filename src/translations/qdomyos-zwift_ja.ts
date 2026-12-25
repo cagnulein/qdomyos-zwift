@@ -395,6 +395,10 @@
         <translation>心拍センサーが%1台見つかりました</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>マシンの心拍数を使用</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>接続</translation>
     </message>
@@ -4662,6 +4666,16 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）: 心拍数がありません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）が見つかりません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
     </message>
     <message>
         <source>paused</source>

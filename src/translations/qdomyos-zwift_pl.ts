@@ -395,6 +395,10 @@
         <translation>Znalezione pulsometry: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Użyj tętna z urządzenia</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Połącz</translation>
     </message>
@@ -4590,6 +4594,16 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android pozwala na 5 wyszukiwań Bluetooth w ciągu 30 s, następne rozpocznie się za %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulsometr): brak tętna. Urządzenie przesyła tętno %2 bpm. Użyć go zamiast pulsometru? Pulsometr można ponownie wybrać w sekcji „Opcje tętna”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Nie znaleziono: %1 (pulsometr). Urządzenie przesyła tętno %2 bpm. Użyć go zamiast pulsometru? Pulsometr można ponownie wybrać w sekcji „Opcje tętna”.</translation>
     </message>
     <message>
         <source>paused</source>
