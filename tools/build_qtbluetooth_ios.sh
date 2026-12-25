@@ -43,7 +43,8 @@ for config in release debug; do
 TEMPLATE = lib
 TARGET = qz_qtbluetooth_patch
 CONFIG -= debug release debug_and_release
-CONFIG += staticlib $config c++11
+# The Qt central manager uses return type deduction. Keep this at C++14 or later.
+CONFIG += staticlib $config c++14
 OBJECTS_DIR = objects
 QT = core-private bluetooth-private
 DEFINES += QT_IOS_BLUETOOTH QT_BUILD_BLUETOOTH_LIB QT_NO_FOREACH
