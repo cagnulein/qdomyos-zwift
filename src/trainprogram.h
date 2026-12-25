@@ -120,6 +120,9 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     void applyCurrentStepSettings();
+    // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
+    // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
+    void sendMapStart(bluetoothdevice *device);
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;
@@ -209,6 +212,12 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
+    void programFinished();
+
+  public:
+    // The odometer of the equipment jumped without a metre covered (homeform::resumeUnfinishedWorkout())
+    void odometerJumped(double km) { lastOdometer += km; }
 
   private:
     friend class HorizonCountdownTestAccess;

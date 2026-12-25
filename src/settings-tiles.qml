@@ -43,6 +43,12 @@ ScrollView {
     // page changed
     property var settings
 
+    // The chart of a tile (TileChartRows): the stored styles and their labels
+    readonly property string chartStyleLabel: qsTr("Chart style:")
+    readonly property var chartStyleLabels: ({ "off": qsTr("Off"), "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
+    readonly property string chartMinutesLabel: qsTr("Minutes shown (all chart tiles):")
+    readonly property var chartMinutes: ["3", "5", "10", "20"]
+
 
     ColumnLayout {
         id: tilesColumn
@@ -91,32 +97,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Speed in kilometers per hour. (To set your speed units to miles, go to Settings > General Options > Use Miles unit in UI).")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelSpeedOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelSpeedOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: speedOrderTextField
+                        Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_speed_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = speedOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okSpeedOrderButton
+                        text: qsTr("OK")
+                        enabled: speedOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: speedOrderTextField
-                    Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_speed_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = speedOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okSpeedOrderButton
-                    text: qsTr("OK")
-                    enabled: speedOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: speedEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "speed")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "speed", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -127,32 +144,43 @@ ScrollView {
             linkedBoolSetting: "tile_inclination_enabled"
             settings: settingsTilesPane.settings
             card: true
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelinclinationOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelinclinationOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: inclinationOrderTextField
+                        Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_inclination_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = inclinationOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okinclinationOrderButton
+                        text: qsTr("OK")
+                        enabled: inclinationOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: inclinationOrderTextField
-                    Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_inclination_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = inclinationOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okinclinationOrderButton
-                    text: qsTr("OK")
-                    enabled: inclinationOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: inclinationEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "inclination")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "inclination", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -233,6 +261,15 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_cadence_order = cadenceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: cadenceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "cadence")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "cadence", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -525,32 +562,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelresistanceOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelresistanceOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: resistanceOrderTextField
+                        Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_resistance_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = resistanceOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okresistanceOrderButton
+                        text: qsTr("OK")
+                        enabled: resistanceOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: resistanceOrderTextField
-                    Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_resistance_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = resistanceOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okresistanceOrderButton
-                    text: qsTr("OK")
-                    enabled: resistanceOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: resistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "resistance")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -614,6 +662,15 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_watt_order = wattOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: wattEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "watt")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -839,6 +896,15 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_heart_order = heartrateOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: heartEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "heart")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "heart", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1195,6 +1261,15 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_peloton_resistance_order = peloton_resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: pelotonResistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "peloton_resistance")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "peloton_resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1621,6 +1696,78 @@ ScrollView {
                     Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                     Layout.fillWidth: true
                     onClicked: settings.tile_biggears_swap = checked
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            title: qsTr("Steering Big Buttons")
+            linkedBoolSetting: "tile_steering_buttons_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: steeringButtonsOrderTextField
+                        Accessible.name: qsTr("Steering Big Buttons") + ", " + qsTr("order index:") + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_steering_buttons_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = steeringButtonsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        text: qsTr("OK")
+                        enabled: steeringButtonsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_steering_buttons_order = steeringButtonsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            title: qsTr("Navigation Big Buttons")
+            linkedBoolSetting: "tile_navigation_buttons_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: navigationButtonsOrderTextField
+                        Accessible.name: qsTr("Navigation Big Buttons") + ", " + qsTr("order index:") + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_navigation_buttons_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = navigationButtonsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        text: qsTr("OK")
+                        enabled: navigationButtonsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_navigation_buttons_order = navigationButtonsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
             }
         }
@@ -6137,6 +6284,80 @@ ScrollView {
                     enabled: hrvOrderTextField.dirty
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: {settings.tile_hrv_order = hrvOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            id: blackScreenEnabledAccordion
+            title: qsTr("Black screen")
+            linkedBoolSetting: "tile_black_screen_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelblackScreenOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: blackScreenOrderTextField
+                    Accessible.name: blackScreenEnabledAccordion.title + ", " + labelblackScreenOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_black_screen_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = blackScreenOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okblackScreenOrderButton
+                    text: qsTr("OK")
+                    enabled: blackScreenOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_black_screen_order = blackScreenOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            id: bikePaceEnabledAccordion
+            title: qsTr("Pace (Bike)")
+            linkedBoolSetting: "tile_bike_pace_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelbikePaceOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: bikePaceOrderTextField
+                    Accessible.name: bikePaceEnabledAccordion.title + ", " + labelbikePaceOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_bike_pace_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = bikePaceOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okbikePaceOrderButton
+                    text: qsTr("OK")
+                    enabled: bikePaceOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_bike_pace_order = bikePaceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }

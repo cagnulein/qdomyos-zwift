@@ -28,16 +28,24 @@ ListView {
     }
 
     /**
+      * @brief Height that the toasts on the screen take from the bottom of the page area, their margins
+      * included; 0 without a toast. For a page with a native web view, which is drawn over the toasts
+      */
+    readonly property real room: contentHeight > 0 ? contentHeight + 2 * edgeMargin : 0
+
+    /**
       * Private
       */
 
     id: root
 
+    readonly property real edgeMargin: 10
+
     z: Infinity
     spacing: 5
     anchors.fill: parent
     // Above the bottom system bar in any orientation (as the page stack in main.qml)
-    anchors.bottomMargin: window.getBottomPadding() + 10
+    anchors.bottomMargin: window.getBottomPadding() + edgeMargin
     verticalLayoutDirection: ListView.BottomToTop
 
     interactive: false

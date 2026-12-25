@@ -465,7 +465,7 @@ void kingsmithr2treadmill::characteristicChanged(const QLowEnergyCharacteristic 
 
         if (props.value("RunningTotalTime", -1) == 0 &&
             props.value("RunningSteps", -1) == 0 &&
-            Distance.value() > 0) {
+            Distance.valueWithoutResumed() > 0) {
             emit debug(QStringLiteral("stop button pressed on treadmill!"));
             emit buttonHWStop();
         }

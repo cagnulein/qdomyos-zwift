@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 phút</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>hiện tại</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -47,6 +58,10 @@
     <message>
         <source>%1 says it is a bike, not a treadmill.</source>
         <translation>%1 báo rằng đây là xe đạp, không phải máy chạy bộ.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 gửi dữ liệu xe đạp, không phải dữ liệu máy chạy bộ. Nếu đây là xe đạp, hãy chọn nó trong Xe đạp FTMS.</translation>
     </message>
     <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
@@ -90,6 +105,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Xin chân thành cảm ơn&lt;br&gt;tất cả nhà phát triển&lt;br&gt;(xếp theo bảng chữ cái):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Máy tập</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Cảm biến</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Thiết bị ảo</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth đang tắt</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Đang tìm thiết bị...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Đã dừng tìm</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Không có máy tập</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Không có cảm biến</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Kết nối trực tiếp Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Đã đăng nhập</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Chưa đăng nhập</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Không có kết nối</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Xe đạp</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Máy elip</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Máy leo cầu thang</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Dây nhảy</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Đã kết nối</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Chưa kết nối</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Mô phỏng</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Không rõ trạng thái kết nối, giá trị cuối %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Không rõ trạng thái kết nối</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Nhịp tim</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Guồng chân</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Công suất</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Quạt</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Đang chờ máy tập</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Khởi động khi máy tập được kết nối</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Không chạy</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Chỉ qua Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Ứng dụng đã kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Không có ứng dụng kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Gửi trong dữ liệu của máy tập và qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Gửi trong dữ liệu của máy tập; dịch vụ riêng không được quảng bá</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Chỉ gửi trong dữ liệu của máy tập</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Chỉ gửi qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Chỉ gửi qua dịch vụ riêng, dịch vụ này không được quảng bá</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Không gửi</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Đồng hồ có thể dùng QZ làm cảm biến bước chân</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Đồng hồ có thể dùng QZ làm máy đo công suất</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Đồng hồ không dùng được: hãy bật %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Thiết bị ảo này không dùng</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Số kết nối ứng dụng: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Ứng dụng đã kết nối</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Không có ứng dụng kết nối</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>được nhận dạng là xe đạp</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>được nhận dạng là máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>được nhận dạng là máy elip</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>được nhận dạng là máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>được nhận dạng là máy leo cầu thang</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>được nhận dạng là dây nhảy</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tất cả thiết bị Bluetooth khác được tìm thấy</translation>
     </message>
 </context>
 <context>
@@ -375,6 +616,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>QZ hiện không thay đổi lực cản. Áp dụng: các mức từ ô Lực cản, Lực cản mục tiêu và ô thiết lập sẵn sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ hiện không thay đổi tốc độ và độ dốc. Áp dụng: các ô tốc độ và độ dốc, kể cả ô thiết lập sẵn, sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Áp dụng</translation>
     </message>
@@ -389,6 +634,22 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ có diện mạo mới cho màn hình chính, menu bên, cài đặt và trình hướng dẫn. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt &gt; Tùy chọn giao diện chung.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Buổi tập chưa hoàn thành</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Lưu vào lịch sử</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Tiếp tục buổi tập này?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4160,6 +4421,19 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Không có dữ liệu buổi tập: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Buổi tập chưa hoàn thành đã được lưu vào lịch sử.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Buổi tập ngày %1 đã bị gián đoạn: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Buổi tập sẽ tiếp tục khi thiết bị được kết nối.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Không mở được tệp buổi tập.</translation>
     </message>
@@ -4626,6 +4900,12 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>QZ đang chạy</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Cho phép &quot;Thiết bị ở gần&quot;
+rồi khởi động lại QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth đang tắt</translation>
     </message>
@@ -4641,6 +4921,11 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <source>This workout sport does not match the connected device.</source>
         <translation>Môn thể thao của bài tập này không phù hợp với thiết bị đã kết nối.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MÀN HÌNH ĐEN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4655,6 +4940,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Đã tải chương trình. Chạm Bắt đầu để tập!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Đã bắt đầu lộ trình</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4817,6 +5106,10 @@ Không: QZ giữ thiết bị là máy chạy bộ và sẽ không hỏi lại (
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Bạn đã kết nối với Intervals.icu. Bạn có muốn đăng xuất không?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Để xem bản đồ, hãy kết nối thiết bị của bạn và mở một lộ trình GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5117,8 +5410,8 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation type="vanished">Khóa các ô</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Mở khóa các ô</translation>
+        <source>Edit tiles</source>
+        <translation>Chỉnh sửa các ô</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5420,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Enable auto resistance</source>
         <translation>Bật lực cản tự động</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Tùy chọn khác</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5189,12 +5486,28 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Máy chèo thuyền</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Thử giao diện mới</translation>
     </message>
     <message>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Bản dựng %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Bản dựng %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8245,6 +8558,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Khi bật, máy chèo thuyền ảo sẽ dùng giao thức Concept2 PM5 thay cho FTMS, để tương thích với các ứng dụng như MyWhoosh chỉ hỗ trợ máy chèo thuyền PM5. Mặc định: tắt.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Không hoạt động khi “%1” đang bật.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Luôn dùng máy chạy bộ ảo</translation>
     </message>
@@ -8394,7 +8711,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Thiết bị giả lập</translation>
+        <translation type="vanished">Thiết bị giả lập</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -8455,6 +8772,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Để chèo, hãy bật ô Công suất mục tiêu trong Tùy chọn các ô rồi nhấn + trên ô Công suất mục tiêu (W) ở màn hình chính.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Các ứng dụng khác nhận dạng QZ là xe đạp khi “%1” đang tắt.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9501,6 +9822,58 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Dùng mô hình đạp xe ACSM để ước tính calo từ công suất và trọng lượng cơ thể. Tắt để dùng công thức cũ. Calo do xe đạp báo cáo và calo tính theo nhịp tim khi được bật vẫn được ưu tiên.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Phiên tập luyện iOS gốc (thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Nhận nhịp tim từ AirPods được hỗ trợ hoặc các nguồn HealthKit khác ngay cả khi màn hình iPhone tắt hoặc bị khóa. Yêu cầu iOS 26 trở lên. Nếu được hỏi, hãy cho phép truy cập dữ liệu tập luyện khi thiết bị bị khóa. Mặc định tắt. Khởi động lại QZ sau khi thay đổi cài đặt.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Tùy chọn cảm biến tốc độ</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Cảm biến tốc độ làm xe đạp</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Dùng tốc độ bánh xe làm tốc độ chính của xe đạp và ước tính công suất theo watt từ tốc độ đó. Cảm biến nhịp đạp riêng có thể tiếp tục kết nối như phụ kiện. Mặc định tắt.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Cảm biến tốc độ:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Chọn cảm biến tốc độ Bluetooth CSC gắn trên bánh xe. Chu vi bánh xe được lấy từ cài đặt số truyền. Công suất tính bằng watt là giá trị ước tính và cần được kiểm chứng trên bộ tập.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Bù sai lệch ERG của đồng hồ đo công suất ngoài</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Đối với xe đạp có ERG tích hợp và đồng hồ đo công suất ngoài, bù chênh lệch giữa số đo của thiết bị tập và đồng hồ đo công suất. Bộ lọc watt tăng và giảm giới hạn mức hiệu chỉnh theo từng hướng. Mặc định tắt (cơ chế bù trước đây).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Tùy chọn xe đạp Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ở mức lực cản tối thiểu:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ở mức lực cản tối đa:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10689,62 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Tùy chọn các ô</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ô dạng nút phủ một lớp đen lên QZ trong buổi tập, dành cho màn hình OLED. Nhấn giữ ở bất kỳ đâu trong 1.5 giây để gỡ bỏ; lớp này cũng biến mất khi nhấn Dừng và khi chương trình tập luyện kết thúc.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Tốc độ thiết lập sẵn 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Tốc độ thiết lập sẵn 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Tốc độ thiết lập sẵn 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Tốc độ thiết lập sẵn 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Tốc độ thiết lập sẵn 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Nhịp độ (xe đạp)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nhịp độ hiện tại trên mỗi dặm hoặc km theo tốc độ xe đạp, dòng thứ hai là nhịp độ trung bình và cao nhất (xe đạp)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kiểu biểu đồ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Số phút hiển thị (mọi biểu đồ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Giá trị và đường cong</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Biểu đồ toàn ô</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
     </message>
 </context>
 <context>

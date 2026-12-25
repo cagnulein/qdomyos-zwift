@@ -73,8 +73,9 @@ ColumnLayout {
         anchors.rightMargin: column1.offScreen
         // Classic look: down to the Close button, not over it. On Android and iOS the web view is
         // a native view drawn over everything QML draws: it hid the button, and on iOS VoiceOver
-        // still read it and sent its double tap to the button, which did nothing
-        anchors.bottomMargin: closeButton.visible ? closeButton.height : 0
+        // still read it and sent its double tap to the button, which did nothing.
+        // Above the toasts too, in both looks, for the same reason
+        anchors.bottomMargin: Math.max(closeButton.visible ? closeButton.height : 0, toast.room)
         visible: true
         onLoadingChanged: {
             if (loadRequest.errorString) {

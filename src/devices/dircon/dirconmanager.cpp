@@ -285,6 +285,15 @@ void DirconManager::bikeProvider() {
     }
 }
 
+const DirconProcessor *DirconManager::serviceInUse() const {
+    const DirconProcessor *inUse = processors.value(0);
+    for (const DirconProcessor *processor : processors) {
+        if (processor->clientsCount() > inUse->clientsCount())
+            inUse = processor;
+    }
+    return inUse;
+}
+
 double DirconManager::currentGear() {
     QSettings settings;
     if(settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool() && writeP0003)

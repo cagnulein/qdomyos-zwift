@@ -23,6 +23,8 @@
 - The receiving app seeing the physical sensor under Speed Sensor is not evidence that it can discover QZ's virtual trainer under Power Source.
 - The selected virtual modes determine which protocol the receiving application can discover.
 - A receiving-device scan separates Bluetooth advertising issues from the training application's device filters.
+- A BH Artic Dual owner confirmed the PC app Incyclist discovered and connected to QZ's virtual Bluetooth bike under the Android phone's name even though Windows' own Bluetooth device list did not show it. Verify the receiving application's sensor/trainer scan before diagnosing advertising failure solely from the operating-system pairing UI. Delayed discovery remained possible; sustained physical or virtual connection reliability was not established.
+- A NordicTrack C960i owner confirmed that changing the Android host name restored MyWhoosh treadmill incline control. This supports checking the [Android Bluetooth name guidance in the legacy FAQ](../qz_faq_public.md) for virtual advertising/control compatibility; it does not establish a universal naming requirement for physical sensors. Local QZ Stop remained ineffective on that treadmill, and a dedicated Stop-command candidate was unverified. Keep the physical stop controls available and treat that as a separate driver symptom.
 
 ## Physical bike disconnects only while QZ advertises a virtual Bluetooth device
 
@@ -98,6 +100,7 @@
 - Confirm the network path separately from Bluetooth pairing; check whether the receiving app has a remembered/old trainer entry before interpreting a rejected connection.
 - Collect a QZ debug log spanning virtual-device startup and the network pairing attempt, with the approximate failure time and the receiving app's message. Avoid changing trainer resistance or gear settings during this comparison.
 - For a treadmill, distinguish the receiving app's running mode from its cycling mode. Check the actual advertised treadmill instance and port separately from the bike instance, with Local Network permission enabled where applicable. Compare the receiver's LAN-only scan against Bluetooth discovery (disable Bluetooth only on a separate receiving host). If a separate computer resolves and reaches the treadmill port, check whether the running app itself opens a DIRCON client connection before investigating missing FTMS characteristics. In a reviewed MyWhoosh comparison, cycling LAN discovery worked and the treadmill service was reachable, but running LAN discovery did not open a client connection. Bluetooth speed worked; automatic incline still required a separate command-path investigation. This does not establish a general lack of DIRCON support.
+- If DIRCON worked before a physical BLE interruption, record whether the receiving app retains its network pairing, whether each physical source (trainer, external power meter, HR strap) recovers in QZ, and whether live power returns in QZ versus the receiver. Compare a receiver-only reconnect against a full QZ restart. In the debug log, distinguish rebuilding the physical Bluetooth connections from destruction/recreation of the DIRCON server or loss of its existing client. Test deliberate radio recovery only with safe stationary equipment; do not interrupt a moving treadmill.
 
 ### Windows / Zwift: distinguish Bluetooth selection from Bonjour discovery
 
@@ -120,6 +123,8 @@
 - QZ's DIRCON manager is conditional on the **Wahoo DIRCON** setting; a working Bluetooth virtual trainer does not prove that the Wi-Fi trainer service is active.
 - In a reviewed support log, the network trainer appeared in the receiving app but pairing failed while DIRCON was disabled, making the option value a high-value first check.
 - Device discovery, pairing acceptance, and metric streaming are separate stages. See the [integration FAQ](../faq/integrations.md) for supported DIRCON use cases.
+- In a reviewed Android test after Bluetooth recovery, trainer and HR appeared to reconnect, external-power recovery was uncertain, and MyWhoosh showed no power until QZ was restarted; it did not need re-pairing afterward. The reported analysis identified recreation of the DIRCON server during BLE recovery. A candidate change preserves that server across the rebuild; uninterrupted client recovery and recovery of all sensors still require hardware validation. A stable advertised address alone is not proof of continuous metric streaming.
+
 
 ## Physical treadmill disconnects shortly after enabling QZ's virtual treadmill on iOS
 
@@ -143,6 +148,7 @@
 - In a reproduced comparison, the physical treadmill link was stable without virtual advertising and also stayed connected when its accessory connections were already occupied. This is useful evidence of an advertising/connection interaction, **not proof** that the treadmill connected to QZ's virtual heart-rate service.
 - Some compatibility settings alter the **advertised virtual services**, not merely the physical link. A test that stabilizes the physical treadmill but removes virtual FTMS may prevent the receiving app from controlling it; evaluate those outcomes separately.
 - Paired A/B logs and a single changed option distinguish a repeatable interaction from unrelated backgrounding, startup timing, or app pairing differences.
+- The [RUN 500 iOS FAQ](../faq/treadmill-troubleshooting.md#domyos-run-500-is-detected-on-iphone-but-qz-stays-at-zero-and-the-controls-do-not-respond-what-should-i-try) records a further confirmed Virtual Device-off connection recovery after manual selection failed. This single-option comparison is more informative than repeating a workout-start test while metrics are absent. It does not establish which virtual service caused the failure or that a receiving app will still discover QZ with virtual advertising disabled.
 
 ## Garmin watch sees QZ's virtual running sensor but pairing times out
 

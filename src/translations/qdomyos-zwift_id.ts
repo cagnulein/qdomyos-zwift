@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 mnt</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>kini</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -47,6 +58,10 @@
     <message>
         <source>%1 says it is a bike, not a treadmill.</source>
         <translation>%1 melaporkan bahwa ini sepeda, bukan treadmill.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 mengirim data sepeda, bukan data treadmill. Jika ini sepeda, pilih di Sepeda FTMS.</translation>
     </message>
     <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
@@ -90,6 +105,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Terima kasih banyak kepada&lt;br&gt;semua pengembang&lt;br&gt;(urut abjad):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Alat latihan</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensor</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Perangkat virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Koneksi</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth nonaktif</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Mencari perangkat...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Pencarian dihentikan</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Tidak ada alat latihan</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Tidak ada sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Koneksi langsung Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sudah masuk</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Belum masuk</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Tidak ada koneksi</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sepeda</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptikal</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Stair stepper</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Lompat tali</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Terhubung</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Tidak terhubung</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulasi</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Status koneksi tidak diketahui, nilai terakhir %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Status koneksi tidak diketahui</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Detak jantung</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadens</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Daya</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Kipas</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Menunggu alat latihan</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Dimulai saat alat latihan terhubung</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Tidak berjalan</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Hanya lewat Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Tidak ada aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Dikirim dalam data alat latihan dan sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Dikirim dalam data alat latihan; layanan terpisah tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Dikirim hanya dalam data alat latihan</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Dikirim hanya sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Dikirim hanya sebagai layanan terpisah, yang tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Tidak dikirim</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Jam dapat menggunakan QZ sebagai footpod</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Jam dapat menggunakan QZ sebagai power meter</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Jam tidak dapat menggunakannya: aktifkan %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tidak digunakan oleh perangkat virtual ini</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Koneksi aplikasi: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplikasi terhubung</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Tidak ada aplikasi terhubung</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>dikenali sebagai sepeda</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>dikenali sebagai treadmill</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>dikenali sebagai eliptikal</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>dikenali sebagai mesin dayung</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>dikenali sebagai stair stepper</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>dikenali sebagai lompat tali</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Semua perangkat Bluetooth lain yang ditemukan</translation>
     </message>
 </context>
 <context>
@@ -375,6 +616,10 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>QZ saat ini tidak mengubah resistansi. Terapkan: level dari ubin Resistansi, R. Target, dan prasetel berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ saat ini tidak mengubah kecepatan dan kemiringan. Terapkan: ubin kecepatan dan kemiringan, termasuk prasetel, berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Terapkan</translation>
     </message>
@@ -389,6 +634,22 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ memiliki tampilan baru untuk layar utama, menu samping, pengaturan, dan panduan. Anda dapat kembali kapan saja di Pengaturan &gt; Opsi UI Umum.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Latihan belum selesai</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Lanjutkan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Simpan ke riwayat</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Lanjutkan latihan ini?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4160,6 +4421,19 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Tanpa data latihan: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Latihan yang belum selesai telah disimpan ke riwayat.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Latihan %1 terputus: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Latihan akan dilanjutkan setelah alat terhubung.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Tidak dapat membuka file latihan.</translation>
     </message>
@@ -4626,6 +4900,12 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>QZ sedang berjalan</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Izinkan &quot;Perangkat di sekitar&quot;
+lalu mulai ulang QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth nonaktif</translation>
     </message>
@@ -4641,6 +4921,11 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <source>This workout sport does not match the connected device.</source>
         <translation>Jenis olahraga latihan ini tidak sesuai dengan perangkat yang terhubung.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>LAYAR HITAM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4655,6 +4940,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Program berhasil dimuat. Tekan Mulai untuk memulai!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Rute dimulai</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4817,6 +5106,10 @@ Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi 
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Anda sudah terhubung ke Intervals.icu. Keluar dari akun?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Untuk melihat peta, hubungkan perangkat Anda dan buka rute GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5117,8 +5410,8 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation type="vanished">Kunci ubin</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Buka kunci ubin</translation>
+        <source>Edit tiles</source>
+        <translation>Edit ubin</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5420,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Enable auto resistance</source>
         <translation>Aktifkan resistansi otomatis</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Opsi lainnya</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5189,12 +5486,28 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Mesin dayung</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Coba antarmuka baru</translation>
     </message>
     <message>
         <source>Done</source>
         <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8245,6 +8558,10 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Jika diaktifkan, mesin dayung virtual menggunakan protokol Concept2 PM5, bukan FTMS. Ini memberi kompatibilitas dengan aplikasi seperti MyWhoosh yang hanya mendukung mesin dayung PM5. Bawaan: nonaktif.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Tidak berfungsi selama “%1” aktif.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Selalu treadmill virtual</translation>
     </message>
@@ -8394,7 +8711,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Perangkat simulasi</translation>
+        <translation type="vanished">Perangkat simulasi</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -8455,6 +8772,10 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Untuk mendayung, aktifkan ubin Target daya di Opsi ubin lalu tekan + pada ubin T.daya (W) di layar utama.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Aplikasi lain mengenali QZ sebagai sepeda selama “%1” nonaktif.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9501,6 +9822,58 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Gunakan model bersepeda ACSM untuk memperkirakan kalori dari daya dan berat badan. Nonaktifkan untuk menggunakan rumus lama. Kalori yang dilaporkan sepeda dan kalori berdasarkan detak jantung jika diaktifkan tetap diprioritaskan.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesi latihan native iOS (eksperimental)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Terima detak jantung dari AirPods yang didukung atau sumber HealthKit lain meskipun layar iPhone mati atau terkunci. Memerlukan iOS 26 atau versi lebih baru. Jika diminta, izinkan akses ke data latihan saat perangkat terkunci. Nonaktif secara default. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opsi sensor kecepatan</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensor kecepatan sebagai sepeda</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Gunakan kecepatan roda sebagai kecepatan utama sepeda dan perkirakan daya dalam watt dari nilai tersebut. Sensor kadens terpisah dapat tetap terhubung sebagai aksesori. Nonaktif secara default.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensor kecepatan:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Pilih sensor kecepatan Bluetooth CSC yang terpasang pada roda. Keliling roda diambil dari pengaturan gigi. Daya dalam watt merupakan perkiraan dan harus diverifikasi pada trainer.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Kompensasi bias ERG pengukur daya eksternal</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Untuk sepeda dengan ERG bawaan dan pengukur daya eksternal, kompensasi selisih antara pembacaan trainer dan pengukur daya. Filter watt naik dan turun membatasi koreksi di setiap arah. Nonaktif secara default (kompensasi lama).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opsi sepeda Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC pada resistansi minimum:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC pada resistansi maksimum:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10316,6 +10689,62 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opsi ubin</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ubin tombol yang menutupi QZ dengan lapisan hitam selama latihan, untuk layar OLED. Tekan lama di mana saja selama 1.5 detik untuk menghilangkannya; lapisan ini juga hilang saat Hentikan ditekan dan di akhir program latihan.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Preset kecepatan 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Preset kecepatan 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Preset kecepatan 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Preset kecepatan 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Preset kecepatan 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Laju (sepeda)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Laju saat ini per mil atau kilometer dari kecepatan sepeda, dengan laju rata-rata dan maksimum di baris kedua (sepeda)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Gaya grafik:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Menit yang ditampilkan (semua grafik):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Nilai dan kurva</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Grafik sepenuh ubin</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Nonaktif</translation>
     </message>
 </context>
 <context>

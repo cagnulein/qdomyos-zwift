@@ -14,7 +14,7 @@ Then update the app from the Play Store as usual.
 
 Nightly debug builds are published here (replace the date with a recent one):
 https://github.com/cagnulein/qdomyos-zwift/releases/download/nightly-YYYY-MM-DD/android-debug.apk
-Normally you can install this over your existing app without losing your settings. If Android reports that the new APK conflicts with the existing package, see the [Android test-build installation FAQ](faq/android.md) before uninstalling: uninstalling may erase local QZ settings and workouts.
+When switching from an installed QZ app to a GitHub test APK, export your settings and copy the backup outside the app's data folder. Separately save any profiles and workouts you need. Verify the backup, uninstall the existing app, install the APK, restore your settings, and restart QZ. See the [Android test-build installation FAQ](faq/android.md) for details.
 
 ---
 
@@ -49,14 +49,16 @@ recognized, send a debug log so support for it can be added or fixed.
 ### 19. Kinomap-compatible bikes (Kettler, Merach, and others)
 **Q: Does QZ work with bikes that connect to Kinomap (e.g. Kettler Racer S, Merach S28)?**
 
-Yes - any indoor bike that supports the Kinomap BLE protocol can connect
-to QZ using that protocol, with working auto resistance. This includes
-Kettler bikes and other brands such as Merach that use the same Kinomap
-BLE stack. Once QZ is connected, apps like Zwift, MyWhoosh and Rouvy can
-control resistance automatically through QZ.
+QZ supports many bikes that use the Kinomap BLE protocol, but compatibility
+with Kinomap alone does not guarantee that QZ can read every metric or
+control resistance. The exact model, Bluetooth protocol and QZ build matter.
+For example, the Bluetooth Low Energy Kettler Racer S has different support
+requirements from the legacy Bluetooth Classic Racer S.
 
-Try the trial first; if your bike isn't detected or resistance doesn't
-behave correctly, send a debug log.
+See [device compatibility](faq/device-compatibility.md#does-the-bluetooth-low-energy-kettler-racer-s-work-with-qz)
+for the confirmed Kettler test-build results and platform limits. Try the
+appropriate QZ build first; if your bike is not detected or resistance does
+not behave correctly, contact support.
 
 ### 21. Speed shown in training app differs from bike console
 **Q: My bike console shows (e.g.) 25 km/h but the training app (Kinomap, Zwift, etc.) shows only 8 km/h - why?**
@@ -64,9 +66,11 @@ behave correctly, send a debug log.
 These are two different things. The console speed is the actual flywheel/wheel
 speed. The training app's speed is a virtual estimate calculated from power
 output (watts) — it represents how fast you'd go on a flat road at that effort.
-QZ passes through whatever the bike reports over BLE; the discrepancy isn't
-something QZ can correct because it comes from how each app converts power to
-virtual speed.
+On supported bikes, QZ normally displays the speed supplied by the bike.
+To use a power-based speed estimate in QZ instead, enable **Speed calculates on Power**
+(also referred to as **Speed Based on Power**) under **Settings > Bike Options**.
+This changes QZ's own speed calculation, not the training app's calculation;
+the two values may still differ. See the [MyWhoosh speed FAQ](faq/mywhoosh.md#why-does-my-mywhoosh-avatar-ride-much-slower-than-the-speed-shown-in-qz).
 
 ### 22. HR-linked speed control on treadmill
 **Q: Can QZ automatically adjust treadmill speed based on heart rate (e.g. reduce speed when HR is too high, restore it when HR drops)?**

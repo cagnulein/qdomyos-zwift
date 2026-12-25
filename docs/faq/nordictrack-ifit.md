@@ -98,6 +98,8 @@ Replace the APK filename with the gRPC or FitPro build appropriate for your mach
 
 If your console does not have the newer iFIT 3D interface, the gRPC build will not work. Use the FitPro USB build instead.
 
+**NordicTrack S10i:** An S10i owner explicitly confirmed that the gRPC bike build worked when installed on their console, including physical elevation control while following a GPX route. This is a confirmed result for that console and build path, not a guarantee for every S10i console generation, FitPro USB, or ERG/resistance control.
+
 ### NordicTrack X24 Gen 7: QZ receives metrics but cannot change resistance
 
 On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistance commands were rejected while the native workout was idle. Start a **Manual / Quick Start workout directly in iFIT**, then open QZ and keep that native workout active. With Zwift disconnected and ERG disabled, pedal gently and test a small resistance increase and decrease from QZ before connecting another training app.
@@ -114,7 +116,15 @@ If iFIT is running at the same time, it may keep control of the USB hardware and
 
 ### Older NordicTrack Commercial S22i (NTEX02117)
 
-An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. Automatic simultaneous resistance and incline changes from GPX routes were not yet tested on this model.
+An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. The same owner later confirmed importing a personal GPX route and following it using the 2D map. The 3D map did not work on that older console; use the 2D view as a fallback. Automatic simultaneous resistance and incline changes from GPX routes were not confirmed on this model.
+
+If live cycling metrics briefly appear and then drop to zero, and Garmin integration is not needed for this setup, try temporarily disabling the enabled options under **Garmin Options**. Another owner of the same NTEX02117 console, using QZ 2.22.0 FitPro USB, explicitly confirmed that live cycling data started working after turning off the Garmin options. The individual Garmin switch responsible was not isolated; this is a confirmed workaround, not a diagnosis of the cause or a requirement for every S22i.
+
+### NordicTrack Commercial S22i Gen 5 (NTEVEX18718.5)
+
+A Gen 5 S22i owner running Android 7.1.2 confirmed that the December 23, 2026 nightly **android-debug-fitpro-bike.apk**, installed directly on the console using its browser, received live speed, cadence, power, resistance and incline. The native workout player was stopped for the FitPro setup. The owner also confirmed connecting a computer to QZ's WebSocket API; see the [WebSocket API guide](../40_web_socket_api.md).
+
+This confirms telemetry and WebSocket connectivity on that console, not automatic resistance or incline control. Use the FitPro USB installation guidance above; the exact setting change that resolved the initial zero readings was not isolated.
 
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 
@@ -136,6 +146,8 @@ QZ Companion is not required with either of these direct-console methods. QZ its
 If QZ Companion was previously installed, **removing it is recommended but not strictly required**. The direct-console QZ builds do not use it anymore, so keeping it installed provides no benefit. Uninstalling it also keeps the setup simpler and avoids accidentally starting an obsolete bridge that is no longer needed.
 
 You may still use another device for Zwift, Rouvy, or another training application, depending on your setup.
+
+**Intervals.icu on older consoles:** An owner of a 2018 NordicTrack 2950 with an Android 5.1.1 console confirmed that Intervals.icu workouts ran as expected with the FitPro treadmill build installed directly on the console. No second QZ instance is required for this local workout use. The exact APK build and individual control modes were not reported; this does not establish Bluetooth accessory support or third-party login/upload compatibility on the older console.
 
 ## Can QZ FitPro USB control speed and incline on a NordicTrack T9 without running iFIT?
 

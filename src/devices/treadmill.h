@@ -26,6 +26,8 @@ class treadmill : public bluetoothdevice {
     virtual double minStepSpeed();
     VirtualTreadmillControl virtualTreadmillControl() const override;
     virtual bool canStartStop() { return true; }
+    // Queue an external Stop/Pause through the driver's normal stop path.
+    bool requestFtmsStop(bool pause);
     // Called when the UI ignores Stop because recording is already stopped or idle.
     virtual void stopWhenIdle() {}
     metric currentStrideLength() { return InstantaneousStrideLengthCM; }
@@ -46,6 +48,7 @@ class treadmill : public bluetoothdevice {
     metric totalCalories() override;
     BLUETOOTH_TYPE deviceType() override;
     void clearStats() override;
+    QMap<QString, metric::State> workoutState() override;
     void setLap() override;
     void setPaused(bool p) override;
     double lastRawSpeedRequested() {
@@ -65,6 +68,8 @@ class treadmill : public bluetoothdevice {
     double treadmillInclinationOverrideReverseMapped(double Inclination, double maxInclination = 15.0);
     bool cadenceFromAppleWatch();
     double calculateCadenceFromSpeed(double speed);
+    static double stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute = false);
     virtual bool canHandleSpeedChange() { return true; }
     virtual bool canHandleInclineChange() { return true; }
     double runningStressScore();
@@ -87,6 +92,9 @@ class treadmill : public bluetoothdevice {
     void verticalOscillationSensor(double verticalOscillation) override;
 
   protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
+    void workoutResumed(const QMap<QString, metric::State> &state) override;
+
     // Set by a driver when the console reports the calories: the energy model then leaves them
     // as they are
     bool caloriesFromConsole = false;
@@ -157,7 +165,7 @@ class treadmill : public bluetoothdevice {
     double treadmillInclinationOverrideForRawFeedback(double rawInclinationValue);
     void parseCadence(double cadence);
     bool areInclinationSettingsDefault();
-    void evaluateStepCount();
+    void evaluateStepCount(bool cadenceAlreadyInStepsPerMinute = false);
 
   private:
     bool simulateInclinationWithSpeed();

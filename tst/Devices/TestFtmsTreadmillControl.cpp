@@ -22,7 +22,14 @@ class ControlPointTestTreadmill : public treadmill {
     void changeSpeed(double value) override { receivedSpeed = value; }
     void changeInclination(double grade, double) override { receivedIncline = grade; }
     void start() override { ++startCalls; }
-    void stop(bool) override { ++stopCalls; }
+    void stop(bool pause) override { ++stopCalls; treadmill::stop(pause); }
+    bool canStartStop() override { return permitsStartStop; }
+    void queueStartForTest() { treadmill::start(); }
+    int queuedStart() const { return requestStart; }
+    int queuedStop() const { return requestStop; }
+    int queuedPause() const { return requestPause; }
+    void reportSpeed(double speed) { Speed = speed; }
+    bool permitsStartStop = true;
     void reportIncline(double value) { Inclination = value; }
     void setStepCountForTest(double steps) { StepCount = steps; }
     void addStepsForTest(double steps) { StepCount += steps; }
@@ -164,7 +171,7 @@ TEST_F(FtmsTreadmillControlTest, DecodesSignedInclineAndHighBitPositiveTargets) 
     }
 }
 
-TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWithoutStartingOtherModels) {
+TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartForwardingAndQueuesStopOnce) {
     QList<QByteArray> forwarded;
     QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &data) {
@@ -180,7 +187,60 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
     }
     EXPECT_EQ(forwarded.size(), 3);
     EXPECT_EQ(treadmill.startCalls, 0u);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
+    EXPECT_EQ(treadmill.queuedStop(), 1);
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+}
+
+TEST_F(FtmsTreadmillControlTest, PauseThenFinishCancelsPendingStartAtRestAndWhileMoving) {
+    for (double speed : {1.0, 0.0}) {
+        treadmill.reportSpeed(speed);
+        treadmill.queueStartForTest();
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0802"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStart(), -1);
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), 1);
+        reply.clear();
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), -1);
+    }
+    EXPECT_EQ(treadmill.stopCalls, 4u);
+    EXPECT_EQ(treadmill.startCalls, 0u);
+}
+
+TEST_F(FtmsTreadmillControlTest, RejectsMalformedStopAndUnsupportedControl) {
+    unsigned forwarded = 0;
+    QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                     [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &) { ++forwarded; });
+    treadmill.queueStartForTest();
+    for (const char *packet : {"08", "0800", "0803", "080100"}) {
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex(packet), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800803"));
+        EXPECT_EQ(treadmill.queuedStop(), -1);
+        EXPECT_EQ(treadmill.queuedStart(), 1);
+    }
+    treadmill.permitsStartStop = false;
+    QByteArray reply;
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800802"));
     EXPECT_EQ(treadmill.stopCalls, 0u);
+    EXPECT_EQ(forwarded, 0u);
+}
+
+TEST_F(FtmsTreadmillControlTest, DuplicateFinishLeavesSingleStopPending) {
+    for (int i = 0; i < 2; ++i) {
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), -1);
+        EXPECT_EQ(treadmill.queuedStart(), -1);
+    }
 }
 
 TEST_F(FtmsTreadmillControlTest, SharedDecoderPreservesEllipticalInclineRouting) {

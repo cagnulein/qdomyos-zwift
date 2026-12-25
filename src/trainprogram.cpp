@@ -1509,6 +1509,7 @@ void trainprogram::end() {
         restart();
     } else {
         started = false;
+        emit programFinished();
         if (settings
                 .value(QZSettings::trainprogram_stop_at_end, QZSettings::default_trainprogram_stop_at_end)
                 .toBool())
@@ -1850,6 +1851,18 @@ void trainprogram::applyCurrentStepSettings() {
         p.setAltitude(rows.at(currentStep).altitude);
         emit changeGeoPosition(p, rows.at(currentStep).azimuth, avgAzimuthNext300Meters());
     }
+}
+
+void trainprogram::sendMapStart(bluetoothdevice *device) {
+    if (!device || (ticks > 0 && device->currentCordinate().isValid()))
+        return;
+    if (currentStep >= rows.length()) {
+        device->setMapStart(QGeoCoordinate(), 0, 0);
+        return;
+    }
+    const trainrow &row = rows.at(currentStep);
+    device->setMapStart(QGeoCoordinate(row.latitude, row.longitude, row.altitude), row.azimuth,
+                        avgAzimuthNext300Meters());
 }
 
 void trainprogram::goToPreviousRow() {

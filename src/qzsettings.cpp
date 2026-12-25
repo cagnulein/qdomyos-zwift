@@ -100,6 +100,7 @@ const QString QZSettings::bike_resistance_gain_f = QStringLiteral("bike_resistan
 const QString QZSettings::zwift_erg = QStringLiteral("zwift_erg");
 const QString QZSettings::zwift_erg_filter = QStringLiteral("zwift_erg_filter");
 const QString QZSettings::zwift_erg_filter_down = QStringLiteral("zwift_erg_filter_down");
+const QString QZSettings::external_erg_bias_compensation = QStringLiteral("external_erg_bias_compensation");
 const QString QZSettings::zwift_negative_inclination_x2 = QStringLiteral("zwift_negative_inclination_x2");
 const QString QZSettings::zwift_inclination_offset = QStringLiteral("zwift_inclination_offset");
 const QString QZSettings::zwift_inclination_gain = QStringLiteral("zwift_inclination_gain");
@@ -383,6 +384,9 @@ const QString QZSettings::default_cadence_sensor_name = QStringLiteral("Disabled
 const QString QZSettings::cadence_sensor_as_bike = QStringLiteral("cadence_sensor_as_bike");
 const QString QZSettings::cadence_sensor_as_treadmill = QStringLiteral("cadence_sensor_as_treadmill");
 const QString QZSettings::cadence_sensor_speed_ratio = QStringLiteral("cadence_sensor_speed_ratio");
+const QString QZSettings::speed_sensor_name = QStringLiteral("speed_sensor_name");
+const QString QZSettings::default_speed_sensor_name = QStringLiteral("Disabled");
+const QString QZSettings::speed_sensor_as_bike = QStringLiteral("speed_sensor_as_bike");
 const QString QZSettings::cscbike_custom_resistance_power_table = QStringLiteral("cscbike_custom_resistance_power_table");
 const QString QZSettings::cscbike_custom_resistance_level_1 = QStringLiteral("cscbike_custom_resistance_level_1");
 const QString QZSettings::cscbike_custom_watt_1 = QStringLiteral("cscbike_custom_watt_1");
@@ -1004,11 +1008,17 @@ const QString QZSettings::domyosbike_notfmts = QStringLiteral("domyosbike_notfmt
 const QString QZSettings::gears_volume_debouncing = QStringLiteral("gears_volume_debouncing");
 const QString QZSettings::tile_biggears_enabled = QStringLiteral("tile_biggears_enabled");
 const QString QZSettings::tile_biggears_order = QStringLiteral("tile_biggears_order");
+const QString QZSettings::tile_steering_buttons_enabled = QStringLiteral("tile_steering_buttons_enabled");
+const QString QZSettings::tile_steering_buttons_order = QStringLiteral("tile_steering_buttons_order");
+const QString QZSettings::tile_navigation_buttons_enabled = QStringLiteral("tile_navigation_buttons_enabled");
+const QString QZSettings::tile_navigation_buttons_order = QStringLiteral("tile_navigation_buttons_order");
 const QString QZSettings::domyostreadmill_notfmts = QStringLiteral("domyostreadmill_notfmts");
 const QString QZSettings::zwiftplay_swap = QStringLiteral("zwiftplay_swap");
 const QString QZSettings::gears_zwift_ratio = QStringLiteral("gears_zwift_ratio");
 const QString QZSettings::domyos_bike_500_profile_v2 = QStringLiteral("domyos_bike_500_profile_v2");
 const QString QZSettings::gears_offset = QStringLiteral("gears_offset");
+const QString QZSettings::gears_max = QStringLiteral("gears_max");
+const QString QZSettings::gears_min = QStringLiteral("gears_min");
 const QString QZSettings::peloton_accesstoken = QStringLiteral("peloton_accesstoken");
 const QString QZSettings::default_peloton_accesstoken = QStringLiteral("");
 const QString QZSettings::peloton_refreshtoken = QStringLiteral("peloton_refreshtoken");
@@ -1282,6 +1292,7 @@ const QString QZSettings::zwiftplay_gear_lb = QStringLiteral("zwiftplay_gear_lb"
 const QString QZSettings::zwiftplay_gear_rb = QStringLiteral("zwiftplay_gear_rb");
 
 const QString QZSettings::ios_background_keepalive = QStringLiteral("ios_background_keepalive");
+const QString QZSettings::ios_native_workout_session = QStringLiteral("ios_native_workout_session");
 const QString QZSettings::renpho_bike_knob_gears = QStringLiteral("renpho_bike_knob_gears");
 
 // MyWhoosh Link settings
@@ -1497,6 +1508,15 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
+const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
+
+const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
+const QString QZSettings::tile_bike_pace_enabled = QStringLiteral("tile_bike_pace_enabled");
+const QString QZSettings::tile_bike_pace_order = QStringLiteral("tile_bike_pace_order");
+const QString QZSettings::tile_charts = QStringLiteral("tile_charts");
+const QString QZSettings::default_tile_charts = QLatin1String("");
+const QString QZSettings::tile_chart_minutes = QStringLiteral("tile_chart_minutes");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -1548,6 +1568,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwift_erg, QZSettings::default_zwift_erg},
     {QZSettings::zwift_erg_filter, QZSettings::default_zwift_erg_filter},
     {QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down},
+    {QZSettings::external_erg_bias_compensation, QZSettings::default_external_erg_bias_compensation},
     {QZSettings::zwift_negative_inclination_x2, QZSettings::default_zwift_negative_inclination_x2},
     {QZSettings::zwift_inclination_offset, QZSettings::default_zwift_inclination_offset},
     {QZSettings::zwift_inclination_gain, QZSettings::default_zwift_inclination_gain},
@@ -2305,6 +2326,10 @@ QVariant allSettings[][2] = {
     {QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing},
     {QZSettings::tile_biggears_enabled, QZSettings::default_tile_biggears_enabled},
     {QZSettings::tile_biggears_order, QZSettings::default_tile_biggears_order},
+    {QZSettings::tile_steering_buttons_enabled, QZSettings::default_tile_steering_buttons_enabled},
+    {QZSettings::tile_steering_buttons_order, QZSettings::default_tile_steering_buttons_order},
+    {QZSettings::tile_navigation_buttons_enabled, QZSettings::default_tile_navigation_buttons_enabled},
+    {QZSettings::tile_navigation_buttons_order, QZSettings::default_tile_navigation_buttons_order},
     {QZSettings::domyostreadmill_notfmts, QZSettings::default_domyostreadmill_notfmts},
     {QZSettings::zwiftplay_swap, QZSettings::default_zwiftplay_swap},
     {QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio},
@@ -2312,6 +2337,8 @@ QVariant allSettings[][2] = {
     {QZSettings::gears_custom_table, QZSettings::default_gears_custom_table},
     {QZSettings::domyos_bike_500_profile_v2, QZSettings::default_domyos_bike_500_profile_v2},
     {QZSettings::gears_offset, QZSettings::default_gears_offset},
+    {QZSettings::gears_max, QZSettings::default_gears_max},
+    {QZSettings::gears_min, QZSettings::default_gears_min},
     {QZSettings::peloton_accesstoken, QZSettings::default_peloton_accesstoken},
     {QZSettings::peloton_refreshtoken, QZSettings::default_peloton_refreshtoken},
     {QZSettings::peloton_lastrefresh, QZSettings::default_peloton_lastrefresh},
@@ -2692,6 +2719,16 @@ QVariant allSettings[][2] = {
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
     {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
+    {QZSettings::ios_native_workout_session, QZSettings::default_ios_native_workout_session},
+    {QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled},
+    {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
+    {QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name},
+    {QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike},
+    {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
+    {QZSettings::tile_bike_pace_enabled, QZSettings::default_tile_bike_pace_enabled},
+    {QZSettings::tile_bike_pace_order, QZSettings::default_tile_bike_pace_order},
+    {QZSettings::tile_charts, QZSettings::default_tile_charts},
+    {QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
@@ -2725,6 +2762,12 @@ void QZSettings::restoreAll() {
     qDebug() << QStringLiteral("RESTORING SETTINGS!");
     QSettings settings;
     for (uint32_t i = 0; i < allSettingsCount; i++) {
+        // The key of the profiles is kept: "New Profile" saves the current profile just before this, and a new
+        // key would leave the passwords of that profile impossible to decrypt
+        if (allSettings[i][0].toString() == cryptoKeySettingsProfiles) {
+            continue;
+        }
         settings.setValue(allSettings[i][0].toString(), allSettings[i][1]);
     }
 }
+

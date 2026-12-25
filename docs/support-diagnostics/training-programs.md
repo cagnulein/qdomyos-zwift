@@ -9,6 +9,8 @@
 - Report the current **Fetch Garmin Workouts on Startup** and Garmin integration enablement values, and whether login finished before or after QZ started.
 - Describe the first missing stage: no download notification, a workout saved but no playback prompt, or a program loaded but not controlling the machine. Quote any visible error without credentials or verification codes.
 
+- If the workout was fetched and the Load/Discard (Yes/No) prompt exists but cannot be activated with VoiceOver, report the selected QZ interface, whether the prompt is behind other content, the focus order and the actual activation result for each button. This is different from a missing download.
+
 ### If still unclear
 
 - With login completed and the workout scheduled, compare one fresh QZ launch, leaving other settings unchanged and allowing the startup download check to run. Report whether a saved-workout notification or playback prompt appears.
@@ -20,6 +22,7 @@
 - Authentication success alone does not establish that the startup download ran. The current startup check also requires the Garmin integration and workout-fetch option to be enabled and an authenticated connection when the check executes.
 - QZ queries today's calendar using the QZ device's local date; a library-only workout or a date mismatch is distinct from a login failure.
 - Calendar lookup, workout retrieval, XML saving, playback, and physical control are separate stages. A saved-workout notification narrows the next investigation to later stages rather than proving that the machine followed the workout.
+- A reviewed iOS beta report confirmed the scheduled-workout prompt was discoverable but its actions could not be activated in the Modern interface with VoiceOver. Further authentication tests would not isolate that reported presentation/activation failure.
 
 ## A GPX route appears to change treadmill speed unexpectedly
 
@@ -137,12 +140,14 @@
 - Compare how the same file renders after verifying its running/time-or-distance metadata, without connecting or commanding a treadmill. The [running ZWO FAQ](../faq/training-programs.md) explains the known `durationType` format requirement.
 - If the graph now renders but the calculated speed is wrong, compare one interval's configured pace and percentage with the displayed QZ target before requesting a Bluetooth log.
 - Request a QZ debug log only if the workout graph and targets are correct **but the connected treadmill does not follow the commands**; include the exact interval and approximate timestamp.
+- For an Intervals.icu calendar import, compare the planned workout's resolved speed (with units) against the ZWO actually downloaded by QZ, saved under `training/intervals-icu` in the app folder if accessible. Do not substitute a JSON export for the imported ZWO. Check the relative pace reference and corresponding QZ total-time setting using the [Intervals.icu pace FAQ](../faq/training-programs.md#why-are-treadmill-speed-targets-imported-from-intervalsicu-different-from-my-planned-speeds). A discrepancy near the mph/km/h factor is not by itself proof of a unit-conversion bug. Keep the original workout and treadmill calibration unchanged, and do not start a workout while its preview targets are wrong.
 
 ### Why it matters
 
 - The ZWO parser uses `sportType` and `durationType` to interpret running intervals. A confirmed import problem produced an empty graph until the time-based duration metadata was supplied.
 - QZ derives running speed from configured pace values and interval percentages, so an unexpected target can be a **pace-mapping issue** even when the file parses correctly.
 - Separating file parsing, target calculation, and physical treadmill control avoids collecting Bluetooth logs for an import-format problem.
+- A reviewed calendar-import case initially resembled a unit-conversion error. The planned speeds in a separate JSON export were correct, but the downloaded ZWO used relative pace targets without an absolute reference speed. Aligning the 10 km reference pace corrected the preview according to the owner; a new physical workout at those corrected targets remained unconfirmed. A negative sentinel displayed for an unspecified incline is a separate preview issue, not a physical grade.
 
 ## An XML resistance workout loads, but its interval stays on the first row
 
@@ -160,12 +165,16 @@
 - Provide a QZ debug log starting **before the XML is loaded** and ending after the expected transition. Include the visible row/timer and actual bike resistance at that time.
 - Compare the log's parsed row targets and program-running state with resistance commands **actually sent** to the bike before investigating a rejected command.
 
+- For an imported ZWO as well as XML on Android, record whether **Other folders** returns directly to the dashboard or opens the workout preview, whether **Start Workout** was pressed, and whether Pause/Resume is needed before countdown and target changes begin. Compare the same file via the usual preview path rather than editing valid intervals.
+- If the tables show zero target/time-to-next values or the program appears to exceed its intended duration, check the parsed row count and total duration, then the actual running/paused state and advancing elapsed time. Check the original XML declaration and file contents only if parsing failed or the wrong file was opened (an XML declaration must be at the start of the document). A recorded session XML or an older log is not evidence of the current program's playback.
+
 ### Why it matters
 
 - A valid imported program and an active general workout timer do not establish that the training-program playback has started.
 - In a confirmed bike case, the XML contained alternating resistance targets but no commands were issued until the session was restarted; a subsequent log showed both targets sent and acknowledged by the bike.
 - This intake distinguishes a program start-state problem from malformed XML, disabled auto-resistance, and a physical bike-control failure. See the [XML playback FAQ](../faq/training-programs.md) for the known workaround.
-
+- A reviewed Android ZWO import reached the dashboard without the expected program-start flow; a test build was prepared to restore the preview/start path. Validation was still pending, so do not generalize the behavior to all file imports.
+- A Peloton-console XML report was investigated using a simple known-valid test program; support reported that all five timed rows loaded, but the session remained paused and the interval timer did not progress. Support also identified a leading blank line before the original XML declaration, but the later log concerned the different test file. Verify Start/Resume and advancing target/countdown first; a corrected original file alone does not establish that playback, the heart-rate sensor or charts are fixed.
 
 ## ERG intervals work, but resistance or virtual gears stop responding in Free Ride blocks
 
@@ -176,16 +185,21 @@
 - During the Free Ride block, state whether the QZ **Gears** tile changes on each press and whether **physical resistance** changes. Confirm whether the next ERG block resumes control.
 - A screenshot of the workout's ERG and Free Ride blocks and the relevant QZ workout/ERG and virtual-gearing settings, without changing them between tests.
 
+- During a structured power interval, record both the Gear value and Target Power before and after each gear-button press; changing the target watts instead of the displayed gear may be intended during ERG. Record whether the behavior differs once a genuine Free Ride block begins.
+
 ### If still unclear
 
 - Run a short, low-intensity workout containing both transitions. Note the approximate timestamps when ERG ends, Free Ride begins, a gear button is pressed, and ERG resumes.
 - Provide one QZ debug log that spans the entire ERG → Free Ride → ERG sequence, rather than a log captured only during a working ERG interval.
 - Compare whether QZ switches its requested control mode at the transition and whether the trainer responds to the first Free Ride gear/resistance command. Test a newer build only if support provides one, keeping the same workout and settings.
+- For a free ride where the rider toggles Watt Lock rather than a structured workout, record who initiated each mode transition, the incoming power/simulation and gear requests, Trainer Difficulty, gear gain/offset and both apps' power/cadence sources. Separate requested road grade, gear-adjusted grade actually sent to the trainer, reported/calculated resistance and physical effort. Reuse an existing log if load became excessive; do not reproduce abrupt resistance changes to obtain more data.
 
 ### Why it matters
 
 - ERG target-power control and Free Ride simulation/gear control can use different command paths; a working ERG interval does not prove that the trainer exits ERG mode correctly.
 - In a confirmed short retest after a mode-transition correction, Free Ride gear changes affected resistance and ERG resumed in the following block. The **transition timing**, not merely the final gear number, was the decisive diagnostic evidence.
+- In a ThinkRider XXPRO report, the owner confirmed manually toggling Watt Lock in a free ride, and the support analysis found externally requested downshifts and a negative simulated gradient after returning to simulation on a nearly flat road. A gear-induced grade correction can differ from course grade; it is not proof of autonomous shifts or a trainer firmware defect. The owner also reported instability at the same gear and non-finite calculated resistance values. Inspect whether those values are derived telemetry or inputs to actual outgoing commands before assigning causality; the mode-transition/root-cause investigation remained open.
+- In a follow-up XXPRO report, a negative gear offset produced a satisfactory steady free-ride segment without erratic resistance. It shifts the entire simulated-grade range, including the lowest gears; Watt Gain is a different target-power calibration. High gears, sprints and Watt Lock transitions were not checked in that comparison. The supported physical grade range and whether out-of-range commands explain the original instability remain unknown; do not infer them from signed simulated grade or non-finite display-only resistance.
 
 ## A structured treadmill workout changes speed and incline, but a target is skipped or delayed
 
@@ -202,6 +216,8 @@
 - If a target is acknowledged but not sustained, compare the measured value against the requested target and the confirmation timeout. When validating a model-specific retry, check that a failed slowdown does not release a dependent uphill command and that pending commands are cancelled on Stop, console Pause, disconnect or a superseding row. Preserve any manufacturer no-load safety stop; do not bypass it to extend a test.
 - Report whether the symptom occurs when increasing or decreasing speed, or during negative-to-positive incline changes. For test builds that intentionally sequence commands, measure the delay between the confirmed first target and the next command; do not assume the same sequence or timeout applies to all treadmills.
 - If targets fail only after Pause/Resume, compare a short identical workout on the last known working revision and candidate revision: same nonzero incline, programmed speed and pause duration. Before pausing, verify that both physical targets actually settle and hold; if not, report the pre-Pause failure separately. Record the initial restart speed/incline, acknowledgment, sustained telemetry, QZ session state and whether the dependent speed write occurs. If the belt starts but QZ remains or becomes paused, preserve the first zero/nonzero speed notifications and the state transitions around the single Resume press. Keep manual controls untouched unless needed to stop safely.
+- For a machine that physically restarts at a default low speed after QZ Pause, test a single Resume in the middle of a row and compare the active programmed speed, actual restart speed, and whether a new speed target is issued after Start. A Vitalwalk report confirmed Pause physically stopped the belt and Start restarted it, but the active row's speed was not restored. A later countdown-delay test restored the active speed on Resume; see the hardware result and remaining first-row timing issue below.
+- For a countdown-equipped treadmill, distinguish release of the initial target from release of the local workout clock. Compare the first requested row with the actually executed row and its full duration, and check that Resume preserves elapsed time within the same row. Capture the start-status notifications together with the motor response; a transient speed during countdown is not a reliable completion marker.
 
 ### Why it matters
 
@@ -209,6 +225,9 @@
 - A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. A later refactored build completed normal transitions and Stop but did not restore a nonzero incline after Resume despite an acknowledgment, so the subsequent speed write was withheld. An additional retry did not resolve the reported symptom. A follow-up on the earlier build reproduced the same acknowledged incline followed by a return to zero, so the symptom was not exclusive to the refactor. One other test had not settled at its programmed targets before pausing; a later test reached both targets but required another Start to restore the QZ session. Distinguish pre-Pause target application, physical belt restart, QZ session state and sustained incline restoration rather than treating them as one defect.
 - A reviewed DD05 test completed an unsplit eight-row program and confirmed cancellation on Stop, physical Pause and disconnect. One speed target was acknowledged but never reached, and another was reported briefly then reverted. The follow-up retry was not yet validated. The reported automatic no-load stop was a separate machine safety behavior.
 - See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
+- A follow-up TM11GY report described two started-status events during startup, an acknowledged programmed speed and a transient near-target speed reading during the physical countdown, followed by sustained belt movement at the machine's default low speed. Pause still physically worked. Compare command and status timing against actual stable motion; a transient speed report or the first started status may not establish that the countdown finished. A subsequent test with a configured three-second countdown confirmed physical Start, speed, Pause, Resume and Stop, including sustained restoration of the active row speed after Resume. However, the local workout clock advanced during startup and skipped the first short XML interval.
+- A subsequent TM11GY candidate uses a qualifying second started-status notification to identify countdown completion, holds the local timed XML clock until the initial target is released and preserves row elapsed time on Resume. The second notification is model-specific. This revision had not yet been hardware-validated in the reviewed period; verify complete initial-row duration, Resume, cancellation and regression on other startup paths before treating it as resolved.
+- On the experimental BH ZX20 Dual/Pafers build 1836, manual whole-km/h speed control worked. The owner's review of saved logs identified at least one scheduler-issued integer speed target followed by matching treadmill readback; fractional speed and incline targets were rejected. A later integer XML was confirmed to contain speed forcing in each row, but the available log did not establish execution of its full sequence. The global Treadmill Speed Forcing option and the XML row's `forcespeed` flag are separate; inspect the scheduled target, calibrated value passed to the driver, accepted range/step, command and readback in order. An integer target in the file need not remain integer after calibration. The owner confirmed physical stop at program end after enabling the corresponding stop option. Full automatic speed sequencing, rounding/validation changes and the possible association with BLE disconnections remained unverified; use saved logs rather than requesting another treadmill test after an unsafe or unstable session.
 
 ## Telemetry resumes after a treadmill reconnect, but programmed speed and incline stop changing
 
@@ -228,6 +247,7 @@
 
 - Service rediscovery and resumed telemetry do not establish that the control initialization state has recovered. Pause/Resume/Stop may use different command paths from scheduled targets.
 - In a reviewed FIT3000 test, telemetry and program progression resumed after a BLE drop, but scheduled target writes did not; repeated controller errors and missing initialization were diagnostic clues. The Horizon driver has separate initialization flags and a virtual-device initialization condition. A model-specific correction was proposed. A subsequent uninterrupted long workout confirmed scheduled targets, nonzero incline/speed restoration after Resume, and normal Stop, but did not exercise successful link recovery. In a separate Bluetooth-off observation, the treadmill never reconnected and subsequent writes failed. Keep disconnect detection/recovery separate from post-rediscovery initialization and normal program sequencing.
+- A separate ZX20 session reportedly rediscovered its BLE service after timeouts and a disconnect, yet had no valid speed telemetry, no driver Start/target commands and no scheduler transitions, although the connection icon and selected workout were visible. This is an earlier failure stage than restored telemetry with missing control. Check fresh valid notifications from the current service connection, subscription/initialization completion and the local session's repeated zero-speed pause events before examining the workout definition. A proposed stale-initialization/reconnect race was based on offline analysis; simulations and the UI indicator do not validate the proposed fix on hardware.
 
 ## A distance-based treadmill workout executes correctly but its preview graph is wrong
 
@@ -278,3 +298,42 @@
 ### Why it matters
 
 - Route visualization and physical resistance scheduling are separate. A reviewed ProForm Sport RL XML test confirmed programmed resistance before a map was available; a subsequent test build displayed the route in both map modes while retaining the timed resistance changes. Distance-based progression was proposed for further testing, not yet validated in that report.
+
+## An XML workout updates Target Resistance but physical resistance follows only in one interface
+
+### Provide first
+
+- Machine, installed QZ build/platform, active Classic/Default or Modern interface, identical anonymized XML containing at least two resistance targets, and **Auto Resistance** state before starting.
+- During the same interval transition compare the program row/timer, Target Resistance tile, actual Resistance tile and physical console response. Separately test a small manual resistance change with the program stopped.
+- If safe and accessible, repeat the same program in the other interface without changing driver or resistance settings. Report whether the physical machine follows the same target in both.
+
+### If still unclear
+
+- Capture a short debug log from startup through one interval change and a manual resistance change. If screen-reader navigation makes logging difficult, ask first for the smallest reproducible comparison and then guide the user through the [debug log collection instructions](../qz_faq_public.md#9-getting-a-debug-log).
+- Compare program state, automatic-control state, calculated resistance, outbound control commands and actual machine response in both interfaces. Do not assume a UI-specific driver defect from the screen alone.
+
+### Why it matters
+
+- In a reported elliptical comparison, the Modern interface showed changing XML targets but physical resistance did not follow; manual resistance control worked and the same workout controlled the machine in the Default interface. This separates parsing and general control capability from automatic target application. The underlying difference remained unexplained without a matching log.
+
+## Resistance works in timed ERG intervals but GPX playback remains flat
+
+### Provide first
+
+- Exact bike model, advertised name, QZ build and active driver; confirm whether a native/manual workout and a QZ timed power or resistance interval physically change the effort. Report the console's control mode in each test.
+- For a GPX ride, state whether the route opens, the map renders, position advances, and QZ's displayed grade changes across a known climb. Report the physical resistance and console mode at the same points, not just speed or the final distance.
+- Record the original route definition and relevant resistance gain/offset, minimum/start resistance and gear configuration. Keep a backup of routes and settings; do not delete the app data or routes as an initial diagnostic step.
+
+### If still unclear
+
+- First compare a known valid local GPX with the affected route. If the map/route cannot be loaded or grade remains zero, investigate file selection, route parsing and distance-based progression before adjusting resistance.
+- If the position and grade do change, compare the initial simulation request with subsequent grade updates and the bike's responses. Separately compare the timed interval mode and physical resistance with QZ alone. Use a short comfortable route test without changing calibration or pairing.
+- For an older build, preserve the current route and settings externally before testing a newer supported build; verify that the same route really loads after the update. If debug logging itself appears to disrupt the connection, use an existing capture if available and report that observation.
+- If an AUTO-mode bike remains at its minimum target on descents but reaches excessive targets on climbs, record Auto Resistance and Gears separately, including the displayed grade, speed, target watts, actual watts and console mode across a few existing observations. A speed-dependent grade-to-power calculation may change as speed responds to load; compare final-target scaling separately from a gear offset applied to the grade. Do not sweep through many gears or sustain excessive effort to test the limits.
+
+### Why it matters
+
+- A Kettler Tour 600 report distinguished a working interval/AUTO path from GPX playback in MANU at a low brake level. In the older-build log analysis, the FTMS bike accepted the initial simulation request, but no subsequent grade updates were reported. After updating, the owner reported that route, elevation gain and grade display were restored on a retest, yet resistance did not follow. A controlled comparison confirmed that timed intervals selected AUTO and changed the power target while a GPX with changing displayed grade stayed in MANU at fixed brake level. This isolates control mode from route advancement.
+- After a candidate grade-to-power-target build was supplied, the owner reported restoring the dedicated Kettler Bike selection, AUTO mode and changing grade, but also brief excessive power/effort spikes. The exact installed revision was not independently established. Confirm the installed build and handler, compare displayed grade, calculated power target, console mode and physical response using existing evidence before further testing. Stop if resistance is excessive; do not regard AUTO mode or a changing target as proof of correct scaling. A stable and appropriately scaled GPX control result is not yet confirmed.
+- Follow-up Tour 600 reports confirmed AUTO and changing power on GPX, but very light downhill effort, high/maximum targets on climbs, and initially ineffective downshifts at the minimum target. After finding and enabling Auto Resistance, the rider reported suitable gears in a brief test. The next candidate in [PR #6440](https://github.com/cagnulein/qdomyos-zwift/pull/6440) applies gears to the final power target instead of modifying route grade in the affected SIM-to-ERG paths; that revision still needs physical validation. The owner also explained that an earlier Bluetooth loss followed deliberately closing QZ, so this event is not evidence of a spontaneous radio failure. Separate the remaining reports of repeated Stop before route selection, trial expiry and incorrect FIT position from target scaling.
+- A later Tour 600 test-build report described realistic gear steps with Auto Resistance off and correct exported FIT route lines on two activities. Switching from MANU to AUTO still required an intermediate Stop and created an additional activity, and a later ride ended with a spontaneous BLE loss and failed reconnect attempts reported by support. Distinguish that unplanned loss from the earlier deliberately closed-app case; identify the exact tested revision and preserve the original disconnect context. The report supports the tested manual-gear and route-export behavior, not full automatic GPX scaling, a reliable start sequence or a proven link-loss cause.
