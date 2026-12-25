@@ -4694,6 +4694,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ 正在執行</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>請允許「鄰近裝置」權限
+並重新啟動 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>藍牙已關閉</translation>
     </message>
@@ -8342,6 +8348,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>啟用後，虛擬划船機會使用 Concept2 PM5 協定而非 FTMS，以相容 MyWhoosh 等只支援 PM5 划船機的應用程式。預設為關閉。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>「%1」開啟時，此設定不起作用。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>一律使用虛擬跑步機</translation>
     </message>
@@ -8552,6 +8562,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>要划船，請在「資訊磚選項」中開啟「目標功率」資訊磚，然後在主畫面的「目標功率（W）」資訊磚上按 +。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>「%1」關閉時，其他應用程式會將 QZ 辨識為健身車。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Preset Speed 10</source>
         <translation>預設速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>配速（單車）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>依單車速度計算的目前每英里或每公里配速，第二行顯示平均配速與最快配速（單車）</translation>
     </message>
 </context>
 <context>

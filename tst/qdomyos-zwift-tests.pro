@@ -25,6 +25,8 @@ SOURCES += \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
+        Devices/fakedevicetests.cpp \
+        Devices/virtualroweradvertisingtests.cpp \
         Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
@@ -73,6 +75,7 @@ SOURCES += \
         Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
         Devices/TestTreadmillHeartRate.cpp \
+        Devices/TestTreadmillCadence.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \

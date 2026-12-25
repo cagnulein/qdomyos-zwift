@@ -4760,6 +4760,12 @@ This may take a few moments on first startup.</source>
         <translation>无法打开电子邮件应用</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>请允许“附近的设备”权限
+并重新启动 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>蓝牙已关闭</translation>
     </message>
@@ -9095,6 +9101,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>启用后，虚拟划船机将使用 Concept2 PM5 协议而非 FTMS。这可确保与仅支持 PM5 划船机的应用（如 Mywhoosh）兼容。默认关闭。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1”开启时，此设置不起作用。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>强制虚拟跑步机</translation>
     </message>
@@ -9313,6 +9323,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>要划船，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1”关闭时，其他应用会将 QZ 识别为健身车。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10657,6 +10671,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>预设速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>配速（单车）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>根据单车速度计算的当前每英里或每公里配速，第二行显示平均配速和最快配速（单车）</translation>
     </message>
 </context>
 <context>

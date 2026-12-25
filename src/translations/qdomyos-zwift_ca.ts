@@ -4694,6 +4694,12 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>QZ s’està executant</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permet &quot;Dispositius propers&quot;
+i reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>El Bluetooth està desactivat</translation>
     </message>
@@ -8342,6 +8348,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Si està activat, el rem virtual fa servir el protocol Concept2 PM5 en lloc d’FTMS. Això el fa compatible amb aplicacions com Mywhoosh, que només admeten rems PM5. Per defecte: desactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>No funciona mentre l’opció «%1» està activada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Sempre cinta de córrer virtual</translation>
     </message>
@@ -8552,6 +8562,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Per remar, activa la rajola Potència objectiu a Opcions de les rajoles i prem + a la rajola Potència obj. (W) de la pantalla principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Les altres aplicacions veuen QZ com una bicicleta mentre l’opció «%1» està desactivada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocitat predefinida 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritme (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
     </message>
 </context>
 <context>

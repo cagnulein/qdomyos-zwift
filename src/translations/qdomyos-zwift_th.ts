@@ -4694,6 +4694,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ กำลังทำงาน</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>อนุญาต &quot;อุปกรณ์ที่อยู่ใกล้เคียง&quot;
+แล้วเริ่ม QZ ใหม่</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ปิดอยู่</translation>
     </message>
@@ -8342,6 +8348,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>เมื่อเปิดใช้ เครื่องกรรเชียงบก​เสมือนจะใช้​โปรโตคอล Concept2 PM5 แทน FTMS เพื่อให้ใช้ได้กับแอป​อย่าง MyWhoosh ที่รองรับเฉพาะ​เครื่องกรรเชียงบก PM5 ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>ไม่ทำงานขณะที่เปิด “%1” อยู่</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>บังคับลู่วิ่งเสมือน</translation>
     </message>
@@ -8552,6 +8562,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>หากต้องการพาย ให้เปิดไทล์ “กำลังเป้าหมาย” ใน “ตัวเลือกไทล์” แล้วกด + บนไทล์ “กำลังเป้า (W)” ที่หน้าจอหลัก</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>แอปอื่นจะเห็น QZ เป็นจักรยานขณะที่​ปิด “%1” อยู่</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>ความเร็วที่ตั้งไว้ 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>เพซ (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>เพซปัจจุบันต่อไมล์​หรือกิโลเมตรจาก​ความเร็วจักรยาน พร้อมเพซเฉลี่ยและ​เพซสูงสุดในบรรทัด​ที่สอง (จักรยาน)</translation>
     </message>
 </context>
 <context>

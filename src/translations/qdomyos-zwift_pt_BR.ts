@@ -4679,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ está em execução</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permita &quot;Dispositivos por perto&quot;
+e reinicie o QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>O Bluetooth está desligado</translation>
     </message>
@@ -8272,6 +8278,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Não funciona enquanto a opção “%1” estiver ativada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8478,6 +8488,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Para remar, ative o bloco Target Power em Opções dos blocos e toque em + no bloco T.Power(W) da tela principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Os outros aplicativos veem o QZ como uma bicicleta enquanto a opção “%1” estiver desativada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10419,6 +10433,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritmo (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmo atual por milha ou quilômetro a partir da velocidade da bicicleta, com o ritmo médio e o máximo na segunda linha (Bicicleta)</translation>
     </message>
 </context>
 <context>

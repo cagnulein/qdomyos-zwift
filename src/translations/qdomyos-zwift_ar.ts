@@ -4679,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ قيد التشغيل</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>اسمح بإذن &quot;الأجهزة المجاورة&quot;
+ثم أعد تشغيل QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth مغلق</translation>
     </message>
@@ -8272,6 +8278,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>لا يعمل ما دام الإعداد «%1» مفعّلاً.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8478,6 +8488,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>للتجديف، فعّل مربع القدرة المستهدفة في خيارات المربعات واضغط + على مربع T.Power(W) في الشاشة الرئيسية.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>ترى التطبيقات الأخرى QZ كدراجة ما دام الإعداد «%1» معطّلاً.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10419,6 +10433,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>الوتيرة (دراجة)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>الوتيرة الحالية لكل ميل أو كيلومتر محسوبة من سرعة الدراجة، مع متوسط الوتيرة وأقصاها في السطر الثاني (دراجة)</translation>
     </message>
 </context>
 <context>

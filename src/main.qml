@@ -239,6 +239,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // Modern look: from Stop to the answer to "How was this workout?" (Home.qml), after which the screenshot of
+    // the workout is taken. The question about the clipboard workout waits: open under that card, it was in it
+    property bool workoutRatingPending: false
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -1164,19 +1167,29 @@ ApplicationWindow {
                 }
 
                 Label {
-                    width: Math.min(implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
+                    width: Math.min(gymModeStatusUnwrapped.implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
                     // Bluetooth is off: the one thing to do here, so larger and bold (modern: Title
                     // Small, under the Title of the window, and Body of the type scale). appFontPx: the
                     // size of the controls this label had before (on iOS the app font is bigger)
                     font.pixelSize: popupGymMode.modern ? (popupGymMode.bluetoothOff ? window.ui.fontTitleSmall : window.ui.fontBody)
                                     : window.fontPx(popupGymMode.bluetoothOff ? window.appFontPx + 6 : window.appFontPx)
                     font.bold: popupGymMode.bluetoothOff
-                    text: popupGymMode.bluetoothOff ? qsTranslate("homeform", "Bluetooth is off")
+                    // or Nearby devices is not allowed (Android 12 and newer)
+                    text: popupGymMode.bluetoothOff ? rootItem.bluetoothSearchStatus()
                           : popupGymMode.devices.length === 0 ? qsTranslate("homeform", "Searching for the device...")
                           : qsTr("QZ found the nearby Bluetooth trainers. Choose the machine you want to use for this session.")
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     color: window.ui.ink(Material.foreground)
+                    // the width of the longest line: a wrapped Text of Qt 5 adds up the widths of its
+                    // lines in implicitWidth, and two short ones would stand apart from the mark
+                    Text {
+                        id: gymModeStatusUnwrapped
+                        visible: false
+                        text: parent.text
+                        font: parent.font
+                        Accessible.ignored: true
+                    }
                 }
             }
 
@@ -1647,7 +1660,7 @@ ApplicationWindow {
         onYesClicked: rootItem.clipboard_delete_finished_workout()
         onNoClicked: rootItem.clipboard_keep_finished_workout()
         backAnswersNo: window.ui.modern
-        visible: rootItem.clipboardWorkoutDeletePromptRequested
+        visible: rootItem.clipboardWorkoutDeletePromptRequested && !window.workoutRatingPending
     }
 
     UiMessageDialog {

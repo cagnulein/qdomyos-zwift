@@ -106,3 +106,7 @@ An iPhone/iPad user who could not open **Template Settings** on QZ 2.21 from the
 3. Use the address opened by QZ in the browser of your TV, tablet or computer on the same trusted local network. Keep QZ running during the session.
 
 The browser dashboard improvement is merged in [PR #6188](https://github.com/cagnulein/qdomyos-zwift/pull/6188). The confirmed workaround was on a beta; the exact TestFlight build number was not reported. This is a local-network dashboard, not a cloud service. Do not expose the QZ web server to the public internet.
+
+## Can I install the current QZ 2.22 TestFlight beta on an older iPhone or iPad running iOS 12?
+
+The current QZ 2.22 iOS application target requires **iOS/iPadOS 15 or later**. For example, TestFlight build 1817 cannot be installed on an older iPad mini limited to iOS 12.5.x. A TestFlight invitation does not override the minimum OS requirement. Use a device that can run the required OS, or a supported Android device for the current Android beta. This is the deployment requirement of the current application, not a statement about every older QZ build or newer OS-specific features.

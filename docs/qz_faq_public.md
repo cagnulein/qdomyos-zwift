@@ -66,9 +66,11 @@ not behave correctly, contact support.
 These are two different things. The console speed is the actual flywheel/wheel
 speed. The training app's speed is a virtual estimate calculated from power
 output (watts) — it represents how fast you'd go on a flat road at that effort.
-QZ passes through whatever the bike reports over BLE; the discrepancy isn't
-something QZ can correct because it comes from how each app converts power to
-virtual speed.
+On supported bikes, QZ normally displays the speed supplied by the bike.
+To use a power-based speed estimate in QZ instead, enable **Speed calculates on Power**
+(also referred to as **Speed Based on Power**) under **Settings > Bike Options**.
+This changes QZ's own speed calculation, not the training app's calculation;
+the two values may still differ. See the [MyWhoosh speed FAQ](faq/mywhoosh.md#why-does-my-mywhoosh-avatar-ride-much-slower-than-the-speed-shown-in-qz).
 
 ### 22. HR-linked speed control on treadmill
 **Q: Can QZ automatically adjust treadmill speed based on heart rate (e.g. reduce speed when HR is too high, restore it when HR drops)?**

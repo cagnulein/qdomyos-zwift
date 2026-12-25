@@ -4679,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ चल रहा है</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&quot;आस-पास मौजूद डिवाइस&quot; की अनुमति दें
+और QZ को फिर से शुरू करें</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth बंद है</translation>
     </message>
@@ -8272,6 +8278,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1” चालू रहने पर यह काम नहीं करता।</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8478,6 +8488,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>रोइंग के लिए, टाइल विकल्प में लक्ष्य पावर टाइल चालू करें और मुख्य स्क्रीन पर T.Power(W) टाइल पर + दबाएँ।</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1” बंद रहने पर दूसरे ऐप QZ को बाइक के रूप में देखते हैं।</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10419,6 +10433,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>पेस (बाइक)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>बाइक की गति से प्रति मील या किलोमीटर मौजूदा पेस, दूसरी पंक्ति में औसत और अधिकतम पेस (बाइक)</translation>
     </message>
 </context>
 <context>

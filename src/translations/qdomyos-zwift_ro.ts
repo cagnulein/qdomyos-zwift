@@ -4694,6 +4694,12 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>QZ rulează</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permiteți „Dispozitive din apropiere”
+și reporniți QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth este dezactivat</translation>
     </message>
@@ -8342,6 +8348,10 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Când este activat, aparatul de vâslit virtual folosește protocolul Concept2 PM5 în loc de FTMS. Asigură compatibilitatea cu aplicații ca MyWhoosh, care acceptă doar aparate de vâslit PM5. Implicit: dezactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nu funcționează cât timp opțiunea „%1” este activată.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Mereu bandă de alergare virtuală</translation>
     </message>
@@ -8552,6 +8562,10 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pentru a vâsli, activează panoul Putere țintă din Opțiuni panouri și apasă + pe panoul Putere țintă (W) de pe ecranul principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Celelalte aplicații văd QZ ca bicicletă cât timp opțiunea „%1” este dezactivată.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Presetare viteză 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritm (bicicletă)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmul curent pe milă sau kilometru din viteza bicicletei, cu ritmul mediu și cel maxim pe al doilea rând (bicicletă)</translation>
     </message>
 </context>
 <context>

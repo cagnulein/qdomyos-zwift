@@ -4694,6 +4694,12 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>QZ on käynnissä</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Salli &quot;Lähellä olevat laitteet&quot;
+ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth on pois päältä</translation>
     </message>
@@ -8342,6 +8348,10 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Kun asetus on käytössä, virtuaalinen soutulaite käyttää FTMS:n sijaan Concept2 PM5 -protokollaa. Näin se toimii myös sovellusten kanssa, jotka tukevat vain PM5-soutulaitteita, kuten MyWhoosh. Oletus: pois.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Ei toimi, kun ”%1” on käytössä.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Pakota virtuaalinen juoksumatto</translation>
     </message>
@@ -8552,6 +8562,10 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + päänäytön Tavoiteteho (W) -ruudussa.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Muut sovellukset näkevät QZ:n kuntopyöränä, kun ”%1” on pois käytöstä.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Esiasetettu nopeus 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Vauhti (pyörä)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nykyinen vauhti mailia tai kilometriä kohden pyörän nopeudesta, toisella rivillä keskimääräinen ja suurin vauhti (pyörä)</translation>
     </message>
 </context>
 <context>

@@ -4748,6 +4748,12 @@ This may take a few moments on first startup.</source>
         <translation>이메일 앱을 열 수 없습니다</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&apos;근처 기기&apos; 권한을 허용하고
+QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth가 꺼져 있습니다</translation>
     </message>
@@ -8562,6 +8568,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>켜면 가상 로잉 머신이 FTMS 대신 Concept2 PM5 프로토콜을 사용합니다. PM5 로잉 머신만 지원하는 MyWhoosh 같은 앱과 호환됩니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1”이(가) 켜져 있는 동안에는 작동하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>항상 가상 트레드밀</translation>
     </message>
@@ -8772,6 +8782,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>로잉하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1”이(가) 꺼져 있는 동안 다른 앱은 QZ를 자전거로 인식합니다.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10589,6 +10603,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Preset Speed 10</source>
         <translation>속도 프리셋 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>자전거 속도로 계산한 마일 또는 킬로미터당 현재 페이스, 두 번째 줄에 평균 및 최고 페이스(자전거)</translation>
     </message>
 </context>
 <context>

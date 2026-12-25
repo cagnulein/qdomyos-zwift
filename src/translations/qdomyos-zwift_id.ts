@@ -4694,6 +4694,12 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>QZ sedang berjalan</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Izinkan &quot;Perangkat di sekitar&quot;
+lalu mulai ulang QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth nonaktif</translation>
     </message>
@@ -8342,6 +8348,10 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Jika diaktifkan, mesin dayung virtual menggunakan protokol Concept2 PM5, bukan FTMS. Ini memberi kompatibilitas dengan aplikasi seperti MyWhoosh yang hanya mendukung mesin dayung PM5. Bawaan: nonaktif.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Tidak berfungsi selama “%1” aktif.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Selalu treadmill virtual</translation>
     </message>
@@ -8552,6 +8562,10 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Untuk mendayung, aktifkan ubin Target daya di Opsi ubin lalu tekan + pada ubin T.daya (W) di layar utama.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Aplikasi lain mengenali QZ sebagai sepeda selama “%1” nonaktif.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10493,6 +10507,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Preset kecepatan 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Laju (sepeda)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Laju saat ini per mil atau kilometer dari kecepatan sepeda, dengan laju rata-rata dan maksimum di baris kedua (sepeda)</translation>
     </message>
 </context>
 <context>

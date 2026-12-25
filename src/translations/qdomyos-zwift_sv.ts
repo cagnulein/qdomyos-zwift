@@ -4732,6 +4732,12 @@ Det kan ta en stund vid första starten.</translation>
         <translation>QZ körs</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Tillåt &quot;Enheter i närheten&quot;
+och starta om QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth är av</translation>
     </message>
@@ -8514,6 +8520,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>När det här är på använder den virtuella roddmaskinen protokollet Concept2 PM5 i stället för FTMS. Det ger kompatibilitet med appar som MyWhoosh som bara stöder PM5-roddmaskiner. Standard: av.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Fungerar inte så länge ”%1” är på.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Alltid virtuellt löpband</translation>
     </message>
@@ -8724,6 +8734,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>För att ro slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andra appar ser QZ som en cykel så länge ”%1” är av.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10565,6 +10579,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Förinställd hastighet 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (cykel)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuellt tempo per engelsk mil eller kilometer utifrån cykelns hastighet, med genomsnittligt och högsta tempo på andra raden (cykel)</translation>
     </message>
 </context>
 <context>
