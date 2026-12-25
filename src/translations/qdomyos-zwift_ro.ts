@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>recunoscut ca bicicletă</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>recunoscut ca bandă de alergare</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>recunoscut ca eliptică</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>recunoscut ca aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>recunoscut ca aparat de urcat scări</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>recunoscut ca o coardă de sărit</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Toate celelalte dispozitive Bluetooth găsite</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -387,6 +418,10 @@ Activezi serviciile necesare?</translation>
         <translation>QZ nu modifică acum rezistența. Aplică: nivelurile din panourile Rezistență, R. țintă și presetări intră în vigoare, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ nu modifică acum viteza și înclinarea. Aplică: panourile de viteză și înclinare, inclusiv presetările, funcționează, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplică</translation>
     </message>
@@ -401,6 +436,22 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ are un aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Poți reveni oricând din Setări &gt; Opțiuni generale ale interfeței.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Antrenament neterminat</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuă</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvează în istoric</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Îl continui?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4523,6 +4574,19 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Fără date de antrenament: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Antrenamentul neterminat a fost salvat în istoric.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Antrenamentul din %1 a fost întrerupt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Antrenamentul va continua după conectarea echipamentului.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Nu s-a putut deschide fișierul antrenamentului.</translation>
     </message>
@@ -4993,6 +5057,12 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>QZ rulează</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permiteți „Dispozitive din apropiere”
+și reporniți QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth este dezactivat</translation>
     </message>
@@ -5027,6 +5097,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programul a fost încărcat. Apasă Pornește pentru a începe!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Traseul a început</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5189,6 +5263,10 @@ Nu: QZ îl păstrează ca bandă de alergare și nu va mai întreba (aparatul de
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Contul Intervals.icu este deja conectat. Vrei să ieși din cont?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Pentru a vedea harta, conectează echipamentul și deschide un traseu GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5473,10 +5551,6 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Fereastră flotantă</translation>
     </message>
     <message>
-        <source>Open the floating workout display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Load settings</source>
         <translation>Încarcă setările</translation>
     </message>
@@ -5497,40 +5571,20 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Hartă</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Grafic</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Lock tiles</source>
         <translation type="vanished">Blochează panourile</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Deblochează panourile</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation type="unfinished"></translation>
+        <source>Edit tiles</source>
+        <translation>Editează panourile</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5543,6 +5597,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Toggle automatic resistance control</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Mai multe opțiuni</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5643,6 +5701,14 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Black screen</source>
         <translation>Ecran negru</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Versiune compilată %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Versiune compilată %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9989,6 +10055,10 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Când este activat, aparatul de vâslit virtual folosește protocolul Concept2 PM5 în loc de FTMS. Asigură compatibilitatea cu aplicații ca MyWhoosh, care acceptă doar aparate de vâslit PM5. Implicit: dezactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nu funcționează cât timp opțiunea „%1” este activată.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Mereu bandă de alergare virtuală</translation>
     </message>
@@ -10202,7 +10272,7 @@ Implicit: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispozitiv simulat</translation>
+        <translation type="vanished">Dispozitiv simulat</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10263,6 +10333,10 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pentru a vâsli, activează panoul Putere țintă din Opțiuni panouri și apasă + pe panoul Putere țintă (W) de pe ecranul principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Celelalte aplicații văd QZ ca bicicletă cât timp opțiunea „%1” este dezactivată.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11337,6 +11411,30 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Selectează senzorul de viteză Bluetooth CSC montat pe roată. Circumferința roții este preluată din setările treptelor de viteză. Puterea în wați este o estimare și trebuie verificată pe trainer.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensarea abaterii ERG a wattmetrului extern</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Pentru bicicletele cu ERG nativ și un wattmetru extern, compensează diferența dintre valorile măsurate de trainer și cele ale wattmetrului. Filtrele de creștere și scădere a puterii limitează corecția în fiecare direcție. Dezactivat implicit (compensarea anterioară).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opțiuni bicicletă Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC la rezistență minimă:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC la rezistență maximă:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12160,6 +12258,34 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Un panou-buton care acoperă QZ cu un strat negru în timpul antrenamentului, pentru ecrane OLED. Apasă lung oriunde timp de 1.5 secunde pentru a-l elimina; dispare și la Oprește și la finalul unui program de antrenament.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Presetare viteză 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Presetare viteză 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Presetare viteză 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Presetare viteză 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Presetare viteză 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritm (bicicletă)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmul curent pe milă sau kilometru din viteza bicicletei, cu ritmul mediu și cel maxim pe al doilea rând (bicicletă)</translation>
     </message>
 </context>
 <context>

@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconegut com a bicicleta</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconegut com a cinta de córrer</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconegut com a el·líptica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconegut com a rem</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconegut com a simulador d’escales</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconegut com a corda de saltar</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tots els altres dispositius Bluetooth detectats</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -387,6 +418,10 @@ Vols activar els serveis necessaris?</translation>
         <translation>QZ no està canviant la resistència ara. Aplica: els nivells de les rajoles Resistència, R. objectiu i predefinides tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no està canviant la velocitat ni la inclinació ara. Aplica: les rajoles de velocitat i inclinació, incloses les predefinides, tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplica</translation>
     </message>
@@ -401,6 +436,22 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ té un nou aspecte per a la pantalla principal, el menú lateral, la configuració i l’assistent. Pots tornar enrere en qualsevol moment a Configuració &gt; Opcions generals de la interfície.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Entrenament sense acabar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continua</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Desa a l’historial</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vols continuar-lo?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4523,6 +4574,19 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Sense dades d’entrenament: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>L’entrenament sense acabar s’ha desat a l’historial.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>L’entrenament del %1 es va interrompre: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>L’entrenament continuarà quan es connecti l’equip.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>No s’ha pogut obrir el fitxer de l’entrenament.</translation>
     </message>
@@ -4993,6 +5057,12 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>QZ s’està executant</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permet &quot;Dispositius propers&quot;
+i reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>El Bluetooth està desactivat</translation>
     </message>
@@ -5027,6 +5097,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>El programa s’ha carregat correctament. Prem Inicia per començar!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>S’ha iniciat la ruta</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5189,6 +5263,10 @@ No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (el rem enc
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Ja has connectat Intervals.icu. Vols tancar la sessió?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Per veure el mapa, connecta l’aparell i obre una ruta GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5473,10 +5551,6 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Finestra flotant</translation>
     </message>
     <message>
-        <source>Open the floating workout display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Load settings</source>
         <translation>Carrega la configuració</translation>
     </message>
@@ -5497,40 +5571,20 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Mapa</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Vídeo</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Gràfic</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Lock tiles</source>
         <translation type="vanished">Bloca les rajoles</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloca les rajoles</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation type="unfinished"></translation>
+        <source>Edit tiles</source>
+        <translation>Edita les rajoles</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5543,6 +5597,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Toggle automatic resistance control</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Més opcions</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5643,6 +5701,14 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Black screen</source>
         <translation>Pantalla negra</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Compilació %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Compilació %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9989,6 +10055,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Si està activat, el rem virtual fa servir el protocol Concept2 PM5 en lloc d’FTMS. Això el fa compatible amb aplicacions com Mywhoosh, que només admeten rems PM5. Per defecte: desactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>No funciona mentre l’opció «%1» està activada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Sempre cinta de córrer virtual</translation>
     </message>
@@ -10202,7 +10272,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositiu simulat</translation>
+        <translation type="vanished">Dispositiu simulat</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10263,6 +10333,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Per remar, activa la rajola Potència objectiu a Opcions de les rajoles i prem + a la rajola Potència obj. (W) de la pantalla principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Les altres aplicacions veuen QZ com una bicicleta mentre l’opció «%1» està desactivada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11337,6 +11411,30 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Selecciona el sensor de velocitat Bluetooth CSC muntat a la roda. La circumferència de la roda s’obté de la configuració dels canvis. La potència en watts és una estimació que cal validar al rodet.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensació del biaix ERG del potenciòmetre extern</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Per a bicicletes amb ERG natiu i un potenciòmetre extern, compensa la diferència entre les lectures del rodet i del potenciòmetre. Els filtres de watts de pujada i baixada limiten la correcció en cada direcció. Desactivat per defecte (compensació anterior).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opcions de la bicicleta Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC a la resistència mínima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC a la resistència màxima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12160,6 +12258,34 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Rajola de botó que cobreix QZ amb una capa negra durant l’entrenament, per a pantalles OLED. Mantén premut a qualsevol lloc durant 1.5 segons per treure-la; també desapareix amb Atura i en acabar un programa d’entrenament.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocitat predefinida 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocitat predefinida 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocitat predefinida 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocitat predefinida 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocitat predefinida 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritme (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
     </message>
 </context>
 <context>

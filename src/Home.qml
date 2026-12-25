@@ -59,8 +59,8 @@ HomeForm {
     signal largeButton_clicked(string name)
 
     // Tile buttons. With Auto Resistance off the Resistance and Target R. tiles and the resistance presets
-    // would do nothing on a bike or a rower: the rider is asked until Apply, then not again until Auto Resistance
-    // is toggled (homeform::resistanceTilePressed)
+    // would do nothing on a bike or a rower, the speed and inclination tiles on a treadmill: the rider is asked
+    // until Apply, then not again until Auto Resistance is toggled (homeform::resistanceTilePressed)
     function tileButtonPressed(kind, name) {
         // Modern look, edit mode: the buttons of the tiles are dimmed and do nothing. A finger never
         // reaches them (loc takes the presses), but a screen reader calls Accessible.onPressAction,
@@ -155,10 +155,32 @@ HomeForm {
         yesText: qsTr("Stop")
         noText: qsTr("Cancel")
         destructive: true
-        onYesClicked: {
-            close();
-            inner_stop();
+        // Only a modern Stop needs a synchronous dismissal. Exclude
+        // both the card and its dimmer from the window grab, without postponing
+        // the normal Stop flow: saving the workout can open Health Connect on
+        // Android before an asynchronous post-stop capture would run.
+        property bool closeForCapture: false
+        dim: modern && !closeForCapture
+        function closeAndStop() {
+            // The native dialog of the classic look can still deliver a tap made meanwhile
+            answered = true;
+            if (modern) {
+                var previousExit = exit;
+                closeForCapture = true;
+                try {
+                    exit = null;
+                    close();
+                    stop_workout();
+                } finally {
+                    exit = previousExit;
+                    closeForCapture = false;
+                }
+            } else {
+                close();
+                stop_workout();
+            }
         }
+        onYesClicked: inner_stop()
         onNoClicked: close()
     }
 
@@ -166,7 +188,7 @@ HomeForm {
     UiMessageDialog {
         id: autoResistanceOffCard
         title: qsTr("Auto Resistance is off")
-        text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+        text: autoResistanceOffDialog.explanation
         buttons: (MessageDialog.Yes | MessageDialog.No | MessageDialog.Cancel)
         yesText: qsTr("Apply")
         noText: qsTr("Enable Auto Resistance")
@@ -176,12 +198,17 @@ HomeForm {
         onCancelClicked: autoResistanceOffDialog.answer("cancel")
     }
 
-    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off.
+    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off (on a
+    // treadmill: speed, inclination and their presets).
     // The platform MessageDialog only has standard button texts, so this is a Popup that looks like it.
     Popup {
         id: autoResistanceOffDialog
         property string kind: ""
         property string name: ""
+        // a bike and a rower are asked about the resistance tiles only, a treadmill about speed and inclination
+        readonly property string explanation: name.indexOf("resistance") !== -1
+            ? qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+            : qsTr("QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
         parent: Overlay.overlay
         // the overlay also covers the system bars (edge to edge): keep the dialog clear of them
         readonly property real roomLeft: window.getLeftPadding()
@@ -256,7 +283,7 @@ HomeForm {
                     rightPadding: 6
                     topPadding: 10
                     bottomPadding: 10
-                    text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+                    text: autoResistanceOffDialog.explanation
                     color: "black"
                     font.pixelSize: window.fontPx(18)
                     wrapMode: Text.Wrap
@@ -327,6 +354,26 @@ HomeForm {
         palette.text: "white"
         closePolicy: Popup.NoAutoClose
 
+        // Unlike the classic Stop confirmation, this is a QML popup in
+        // both looks. Remove its card and scrim synchronously before the
+        // existing FIT/save-screenshot sequence (no deferred window grab).
+        property bool closeForCapture: false
+        dim: !closeForCapture
+        function completeWorkout(rpe, feel) {
+            var previousExit = exit;
+            closeForCapture = true;
+            try {
+                exit = null;
+                close();
+                rootItem.finalizeFitSave(rpe, feel);
+                finish_stop();
+            } finally {
+                exit = previousExit;
+                closeForCapture = false;
+                window.workoutRatingPending = false;
+            }
+        }
+
         property int selectedRpe: 5
         property int selectedFeel: 50
         readonly property var rpeLabels: [
@@ -395,21 +442,13 @@ HomeForm {
                 UiButton {
                     text: qsTr("Skip")
                     cardSurface: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(-1, -1);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(-1, -1)
                 }
 
                 UiButton {
                     text: qsTr("Save")
                     highlighted: true
-                    onClicked: {
-                        rpeFeelPopup.close();
-                        rootItem.finalizeFitSave(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel);
-                        finish_stop();
-                    }
+                    onClicked: rpeFeelPopup.completeWorkout(rpeFeelPopup.selectedRpe, rpeFeelPopup.selectedFeel)
                 }
             }
         }
@@ -451,7 +490,7 @@ HomeForm {
 
     Timer {
         interval: 2000; repeat: true
-        // only while a question about them is open: devices without GPS never report Location on
+        // only while the question is open or after its Yes: devices without GPS never report Location on
         running: !locationServicesOn && (locationServicesDialog.visible || locationServiceRequsted)
         onTriggered: locationServicesOn = rootItem.refreshLocationServices()
     }
@@ -483,26 +522,35 @@ HomeForm {
         visible: false
     }
 
+    // Only a start without the Nearby devices permission (Android 12+) needs a restart: main.cpp asks for
+    // it at the start, and no search runs until then, even once it is allowed. Otherwise the
+    // search starts by itself once Bluetooth and Location are on (refreshLocationServices()), and the
+    // question would only flash until the check above sees them on
+    readonly property bool restartQuestion: locationServiceRequsted && !locationServicesDeclined
+                                            && rootItem.bluetoothRestartNeeded()
+
     UiMessageDialog {
         text: qsTr("Restart the app")
         informativeText: qsTr("To apply the changes, you need to restart the app.\nWould you like to do that now?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
+        // closed without an answer it would hold back the questions after it for the whole run
+        backAnswersNo: true
         onYesClicked: Qt.callLater(Qt.quit)
         onNoClicked: {
             this.visible = false;
-            // Location stays off for this run: the questions after it (locationQuestions) go on
+            // no search in this run: the questions after it (locationQuestions) go on
             locationServicesDeclined = true
         }
-        visible: locationServiceRequsted && !locationServicesOn
+        visible: restartQuestion
     }
 
-    // A Bluetooth/Location question is open or still to come: the permission question, "Restart the
-    // app" after its Yes (both while Location stays off), the reminder after its No. By the state the
+    // A Bluetooth/Location question is open or still to come: the permission question (while Location
+    // stays off), "Restart the app" after its Yes, the reminder after its No. By the state the
     // questions follow, not by their visible: one answer hides one and shows the next, and a
     // binding on both could see neither for a moment
-    readonly property bool locationQuestions: (!locationServicesOn && !locationServicesDeclined
-                                               && !settings.skipLocationServicesDialog)
-                                              || remindLocationServicesDialog.visible
+    readonly property bool locationQuestions: (!locationServicesOn && !locationServiceRequsted
+                                               && !locationServicesDeclined && !settings.skipLocationServicesDialog)
+                                              || restartQuestion || remindLocationServicesDialog.visible
 
     // Users who used QZ before the modern look became the look of a new install are asked once
     // (homeform::startModernForNewInstall()); the classic side menu offers it again (main.qml).
@@ -532,6 +580,96 @@ HomeForm {
                  && !locationQuestions
     }
 
+    // The last workout was cut off (a crash, Android closed QZ): continue it? Asked after the questions above.
+    // No "delete" here: a workout is deleted from the workout history
+    readonly property bool unfinishedWorkoutQuestion: typeof rootItem !== "undefined"
+                                                      && rootItem.unfinishedWorkoutRequested
+                                                      && !rootItem.modernOfferRequested && !modernOfferDialog.visible
+                                                      && !locationQuestions
+
+    // Modern look. Back answers nothing: asked again at the next start
+    UiMessageDialog {
+        text: qsTr("Unfinished workout")
+        informativeText: typeof rootItem !== "undefined"
+                         ? rootItem.unfinishedWorkoutText + "\n" + unfinishedWorkoutHint.text : ""
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        yesText: qsTr("Continue")
+        noText: qsTr("Save to history")
+        onYesClicked: rootItem.answerUnfinishedWorkout(true)
+        onNoClicked: rootItem.answerUnfinishedWorkout(false)
+        onClosed: if (!answered && unfinishedWorkoutQuestion) rootItem.dismissUnfinishedWorkout()
+        visible: window.ui.modern && unfinishedWorkoutQuestion
+    }
+
+    // Classic look: the native dialog can't name its buttons
+    Popup {
+        id: unfinishedWorkoutPopup
+        parent: Overlay.overlay
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 460)
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        padding: 16
+        visible: !window.ui.modern && unfinishedWorkoutQuestion
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+
+        background: Rectangle {
+            radius: 8
+            color: Material.background
+            border.color: Material.accent
+            border.width: 1
+        }
+
+        contentItem: Column {
+            spacing: 12
+
+            Label {
+                width: parent.width
+                text: qsTr("Unfinished workout")
+                font.bold: true
+                font.pixelSize: window.fontPx(20)
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                width: parent.width
+                text: typeof rootItem !== "undefined" ? rootItem.unfinishedWorkoutText : ""
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                id: unfinishedWorkoutHint
+                width: parent.width
+                text: qsTr("Continue it?")
+                wrapMode: Text.WordWrap
+            }
+
+            // Flow, not Row: the two buttons may not fit one row once translated
+            Flow {
+                width: parent.width
+                spacing: 12
+                layoutDirection: Qt.RightToLeft
+
+                Button {
+                    text: qsTr("Continue")
+                    // VoiceOver: a button of Qt 5 has no press of its own (UiButton.qml), and nothing else closes this
+                    Accessible.onPressAction: clicked()
+                    onClicked: rootItem.answerUnfinishedWorkout(true)
+                }
+
+                Button {
+                    text: qsTr("Save to history")
+                    Accessible.onPressAction: clicked()
+                    onClicked: rootItem.answerUnfinishedWorkout(false)
+                }
+            }
+        }
+    }
+
     Timer {
         interval: 200; running: true; repeat: false
         onTriggered: {
@@ -539,11 +677,29 @@ HomeForm {
                 stackView.push("Wizard.qml")
             } else {
                 rootItem.requestModernOffer()
+                rootItem.requestUnfinishedWorkout()
             }
         }
     }
 
+    // Every Stop with a summary comes here: the button, its confirmation, the console of the treadmill
+    // (homeform::StopFromDevice()), the web page and the shortcuts (checkStartStopFromWeb).
+    // The confirmation still open is answered by that Stop: left open, it was in the screenshot, and its
+    // late answer finished the same workout again (with the RPE popup on: a second FIT file, the uploads repeated)
     function inner_stop() {
+        if (rpeFeelPopup.visible)
+            stop_clicked(); // the answer to the card finishes the workout, keep what is chosen on it
+        else if (stopConfirmationDialog.visible)
+            stopConfirmationDialog.closeAndStop();
+        else
+            stop_workout();
+    }
+
+    function stop_workout() {
+        // Set before Stop, which asks about the clipboard workout. A question already open (the program has
+        // ended by itself) stays: hiding it would answer No
+        window.workoutRatingPending = window.ui.modern && rootItem.rpeFeelPopupEnabled()
+                && !rootItem.clipboardWorkoutDeletePromptRequested;
         stop_clicked();
         if (rootItem.rpeFeelPopupEnabled()) {
             rpeFeelPopup.selectedRpe = 5;
@@ -640,6 +796,7 @@ HomeForm {
         hiddenTileList = editMode && typeof rootItem !== "undefined" && rootItem ? rootItem.hiddenTiles() : []
     }
     onEditModeChanged: {
+        if (editMode && typeof rootItem !== "undefined" && rootItem) rootItem.releaseSteeringButtons()
         refreshHiddenTiles()
         tileInfoBadge = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
@@ -1508,6 +1665,39 @@ HomeForm {
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
+            readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright" || identificator === "navleft" || identificator === "navright"
+            property bool steeringHeld: false
+            function setSteeringHeld(held) {
+                if (!steeringButton || steeringHeld === held)
+                    return
+                if (held && (editMode || !visible))
+                    return
+                steeringHeld = held
+                if (typeof rootItem !== "undefined" && rootItem)
+                    rootItem.steeringButtonPressed(identificator, held)
+            }
+            function accessibleSteeringTap() {
+                if (editMode || steeringHeld)
+                    return
+                setSteeringHeld(true)
+                steeringTapTimer.restart()
+            }
+            Timer {
+                id: steeringTapTimer
+                interval: 250
+                repeat: false
+                onTriggered: id1.setSteeringHeld(false)
+            }
+            onVisibleChanged: { if (!visible) setSteeringHeld(false) }
+            Component.onDestruction: setSteeringHeld(false)
+            Connections {
+                target: Qt.application
+                function onStateChanged() {
+                    if (Qt.application.state !== Qt.ApplicationActive)
+                        id1.setSteeringHeld(false)
+                }
+            }
+
 
             // Non-writable static tiles: this item is the single accessible element (leaf).
             // Writable tiles: parent is a container (children expose value + +/- buttons).
@@ -1681,17 +1871,19 @@ HomeForm {
                     font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
-                    visible: !largeButton
+                    // T.Zone: "Return to app" takes the place of its "min-max W %" line
+                    visible: !largeButton && !modernRelease.visible
                     Accessible.ignored: true
                 }
 
-                // "Return to app" in the empty second line of T.Power(W), as on the classic tile
+                // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
                 RoundButton {
                     id: modernRelease
                     objectName: "target_power_release"
                     text: qsTr("Return to app")
                     onClicked: rootItem.releaseTargetPower()
-                    visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                    visible: (identificator === "target_power" || identificator === "target_zone") &&
+                             rootItem.targetPowerReleaseVisible && !largeButton
                     anchors.top: modernValue.bottom
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     // over the touch areas of -/+ below (64 x 80 around their circles, down to
@@ -1824,7 +2016,7 @@ HomeForm {
                 RoundButton {
                     id: modernLargeButton
                     objectName: identificator
-                    autoRepeat: true
+                    autoRepeat: !id1.steeringButton
                     visible: largeButton
                     // edit mode: does nothing (tileButtonPressed); a screen reader says so
                     enabled: !editMode
@@ -1837,7 +2029,12 @@ HomeForm {
                     leftInset: 0
                     rightInset: 0
                     padding: 0
-                    onClicked: tileButtonPressed("large", objectName)
+                    onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                    onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                    onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onEnabledChanged: { if (!enabled && id1.steeringButton) id1.setSteeringHeld(false) }
+                    onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                     background: Rectangle {
                         radius: 16 * modernTile.zoom
                         color: modernTile.buttonFill
@@ -1927,11 +2124,11 @@ HomeForm {
                     }
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: largeButtonLabel
+                    Accessible.name: id1.steeringButton ? name : largeButtonLabel
                     Accessible.description: (name || modernTile.presetName) + ": " + largeButtonLabel
                     Accessible.focusable: !window.modalOpen
                     Accessible.ignored: window.modalOpen
-                    Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                    Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
                 }
 
                 // Edit mode: the drag handle in the bottom right corner, over the second
@@ -2148,17 +2345,20 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 7
                 font.bold: false
-                visible: !largeButton
+                // T.Zone: "Return to app" takes the place of its "min-max W %" line
+                visible: !largeButton && !targetPowerRelease.visible
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
             }
-            // shown in the empty second line of T.Power(W) while the tile overrides the app's resistance
+            // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
             RoundButton {
+                id: targetPowerRelease
                 objectName: "target_power_release"
                 text: qsTr("Return to app")
                 onClicked: rootItem.releaseTargetPower()
-                visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                visible: (identificator === "target_power" || identificator === "target_zone") &&
+                         rootItem.targetPowerReleaseVisible && !largeButton
                 anchors.verticalCenter: secondLineText.verticalCenter
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: 42 * settings.ui_zoom / 100
@@ -2242,10 +2442,14 @@ HomeForm {
                 Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
             }
             RoundButton {
-                autoRepeat: true
+                autoRepeat: !id1.steeringButton
                 objectName: identificator
                 text: largeButtonLabel
-                onClicked: tileButtonPressed("large", objectName)
+                onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                 visible: largeButton
                 anchors.fill: rect
                       background: Rectangle {
@@ -2256,11 +2460,11 @@ HomeForm {
 
                 // VoiceOver accessibility
                 Accessible.role: Accessible.Button
-                Accessible.name: largeButtonLabel
+                Accessible.name: id1.steeringButton ? name : largeButtonLabel
                 Accessible.description: name + ": " + largeButtonLabel
                 Accessible.focusable: id1.enabled && !window.modalOpen
                 Accessible.ignored: !id1.enabled || window.modalOpen
-                Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
             }
             }
             }

@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>herkend als fiets</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>herkend als loopband</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>herkend als crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>herkend als roeitrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>herkend als stepper</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>herkend als springtouw</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle overige gevonden Bluetooth-apparaten</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -225,6 +256,10 @@
         <translation>QZ verandert de weerstand nu niet. ‘Toepassen’: niveaus van de tegels Weerstand, Doelweerst. en de voorinstellingen gelden zolang automatische weerstand uit blijft. Opdrachten van apps (bijvoorbeeld Zwift) worden nog steeds genegeerd.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ verandert de snelheid en de hellingsgraad nu niet. ‘Toepassen’: de tegels voor snelheid en hellingsgraad, ook de voorinstellingen, werken zolang automatische weerstand uit blijft. Opdrachten van apps (bijvoorbeeld Zwift) worden nog steeds genegeerd.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Toepassen</translation>
     </message>
@@ -273,6 +308,22 @@ Wil je dat nu doen?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ heeft een nieuw uiterlijk voor het hoofdscherm, het zijmenu, de instellingen en de wizard. Je kunt altijd terugschakelen via Instellingen &gt; Algemene interface-opties.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Onvoltooide training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Doorgaan</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Opslaan in geschiedenis</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Ermee doorgaan?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4592,6 +4643,19 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Zonder trainingsgegevens: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>De onvoltooide training is in de geschiedenis opgeslagen.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>De training van %1 is onderbroken: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>De training gaat verder zodra het apparaat verbonden is.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Kan het trainingsbestand niet openen.</translation>
     </message>
@@ -5074,6 +5138,12 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Kan geen e-mailapp openen</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Sta &quot;Apparaten in de buurt&quot; toe
+en herstart QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth staat uit</translation>
     </message>
@@ -5104,6 +5174,10 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Het programma is geladen. Druk op Start om te beginnen!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Route gestart</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5280,6 +5354,10 @@ Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een roeitrainer kun j
         <translation>Je bent al verbonden met Intervals.icu. Wil je uitloggen?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Verbind je apparaat en open een GPX-route om de kaart te zien.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Terug</translation>
     </message>
@@ -5298,10 +5376,6 @@ Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een roeitrainer kun j
     <message>
         <source>Floating window</source>
         <translation>Zwevend venster</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Zwevende trainingsweergave openen</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5336,44 +5410,24 @@ Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een roeitrainer kun j
         <translation>Kaart</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Routekaart openen</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Trainingsvideo tonen of verbergen</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Grafiek</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Trainingsgrafiek tonen of verbergen</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>FIT-bestand delen</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Tegels ontgrendelen</translation>
+        <source>Edit tiles</source>
+        <translation>Tegels bewerken</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Tegels vergrendelen</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Voorkomt dat de trainingstegels worden verplaatst</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Staat toe dat de trainingstegels worden verplaatst</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5386,6 +5440,10 @@ Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een roeitrainer kun j
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Automatische weerstandsregeling in- of uitschakelen</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Meer opties</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5742,6 +5800,14 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Black screen</source>
         <translation>Zwart scherm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10236,6 +10302,10 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Als dit is ingeschakeld, gebruikt de virtuele roeitrainer het Concept2 PM5-protocol in plaats van FTMS. Zo werkt hij met apps zoals MyWhoosh die alleen PM5-roeitrainers ondersteunen. Standaard: uit.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Werkt niet zolang ‘%1’ is ingeschakeld.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Virtuele loopband forceren</translation>
     </message>
@@ -10449,7 +10519,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Gesimuleerd apparaat</translation>
+        <translation type="vanished">Gesimuleerd apparaat</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10510,6 +10580,10 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Om te roeien zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andere apps zien QZ als fiets zolang ‘%1’ is uitgeschakeld.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11460,6 +11534,30 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Selecteer de Bluetooth CSC-snelheidssensor op het wiel. De wielomtrek wordt uit de versnellingsinstellingen gehaald. Het vermogen in watt is een schatting en moet op de trainer worden gecontroleerd.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-afwijkingscompensatie voor externe vermogensmeter</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Compenseert bij fietsen met ingebouwde ERG-modus en een externe vermogensmeter het verschil tussen de metingen van de trainer en de vermogensmeter. De wattfilters voor verhoging en verlaging beperken de correctie in elke richting. Standaard uit (oude compensatiemethode).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-fietsopties</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC bij minimale weerstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC bij maximale weerstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12283,6 +12381,34 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Een knoptegel die QZ tijdens de training bedekt met een zwarte laag, voor OLED-schermen. Houd 1.5 seconde ergens ingedrukt om hem te verwijderen; hij verdwijnt ook bij Stop en aan het einde van een trainingsprogramma.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Voorinstelling snelheid 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Voorinstelling snelheid 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Voorinstelling snelheid 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Voorinstelling snelheid 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Voorinstelling snelheid 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (fiets)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Huidig tempo per mijl of kilometer op basis van de fietssnelheid, met het gemiddelde en maximale tempo op de tweede regel (fiets)</translation>
     </message>
 </context>
 <context>

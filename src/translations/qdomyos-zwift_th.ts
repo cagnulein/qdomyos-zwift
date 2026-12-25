@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>ตรวจพบว่าเป็นจักรยาน</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>ตรวจพบว่าเป็นลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>ตรวจพบว่าเป็นเครื่องเดินวงรี</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>ตรวจพบว่าเป็นเครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>ตรวจพบว่าเป็นเครื่องก้าวขึ้นบันได</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ตรวจพบว่าเป็นเชือกกระโดด</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>อุปกรณ์ Bluetooth อื่น ๆ ทั้งหมดที่พบ</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -387,6 +418,10 @@ Would you like to enable the required services?</source>
         <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​แรงต้าน ใช้: ระดับจากไทล์ “แรงต้าน” “แรงต้านเป้า” และไทล์ค่าที่ตั้งไว้​จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​ความเร็ว​และความชัน ใช้: ไทล์ความเร็ว​และความชัน​รวมถึงไทล์ค่าที่ตั้งไว้​จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>ใช้</translation>
     </message>
@@ -401,6 +436,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ มีรูปลักษณ์ใหม่​สำหรับหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า คุณสามารถกลับไป​ใช้แบบเดิมได้​ทุกเมื่อใน “การตั้งค่า &gt; ตัวเลือก UI ทั่วไป”</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>การออกกำลังกาย​ที่ยังไม่เสร็จ</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>ทำต่อ</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>บันทึก​ลงประวัติ</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>ทำต่อ​หรือไม่?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4523,6 +4574,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>ไม่มีข้อมูล​การออกกำลังกาย: %1</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>บันทึก​การออกกำลังกาย​ที่ยังไม่เสร็จ​ลงประวัติ​แล้ว</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>การออกกำลังกาย​เมื่อ %1 ถูกขัดจังหวะ: %2</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>การออกกำลังกาย​จะดำเนินต่อ​เมื่อเชื่อมต่อ​อุปกรณ์​แล้ว</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>เปิดไฟล์​การออกกำลังกาย​ไม่ได้</translation>
     </message>
@@ -4993,6 +5057,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ กำลังทำงาน</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>อนุญาต &quot;อุปกรณ์ที่อยู่ใกล้เคียง&quot;
+แล้วเริ่ม QZ ใหม่</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ปิดอยู่</translation>
     </message>
@@ -5027,6 +5097,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>โหลดโปรแกรม​เรียบร้อยแล้ว กด “เริ่ม” เพื่อเริ่ม​ออกกำลังกาย!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>เริ่มเส้นทางแล้ว</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5189,6 +5263,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>เชื่อมต่อ Intervals.icu อยู่แล้ว ต้องการออกจาก​ระบบหรือไม่?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>หากต้องการ​ดูแผนที่ ให้เชื่อมต่อ​อุปกรณ์ของคุณ​และเปิดเส้นทาง GPX</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5473,10 +5551,6 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>หน้าต่างลอย</translation>
     </message>
     <message>
-        <source>Open the floating workout display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Load settings</source>
         <translation>โหลดการตั้งค่า</translation>
     </message>
@@ -5497,40 +5571,20 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>แผนที่</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>วิดีโอ</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>กราฟ</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Lock tiles</source>
         <translation type="vanished">ล็อกไทล์</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>ปลดล็อกไทล์</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation type="unfinished"></translation>
+        <source>Edit tiles</source>
+        <translation>แก้ไขไทล์</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5543,6 +5597,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Toggle automatic resistance control</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>ตัวเลือกเพิ่มเติม</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5643,6 +5701,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>หน้าจอดำ</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>บิลด์ %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>บิลด์ %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9989,6 +10055,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>เมื่อเปิดใช้ เครื่องกรรเชียงบก​เสมือนจะใช้​โปรโตคอล Concept2 PM5 แทน FTMS เพื่อให้ใช้ได้กับแอป​อย่าง MyWhoosh ที่รองรับเฉพาะ​เครื่องกรรเชียงบก PM5 ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>ไม่ทำงานขณะที่เปิด “%1” อยู่</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>บังคับลู่วิ่งเสมือน</translation>
     </message>
@@ -10202,7 +10272,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>อุปกรณ์จำลอง</translation>
+        <translation type="vanished">อุปกรณ์จำลอง</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10263,6 +10333,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>หากต้องการพาย ให้เปิดไทล์ “กำลังเป้าหมาย” ใน “ตัวเลือกไทล์” แล้วกด + บนไทล์ “กำลังเป้า (W)” ที่หน้าจอหลัก</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>แอปอื่นจะเห็น QZ เป็นจักรยานขณะที่​ปิด “%1” อยู่</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11337,6 +11411,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>เลือกเซ็นเซอร์ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้ค่าจากการตั้งค่าเกียร์ กำลังในหน่วยวัตต์เป็นค่าประมาณและควรตรวจสอบกับเทรนเนอร์</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>การชดเชยค่าคลาดเคลื่อน ERG ของมิเตอร์วัดกำลังภายนอก</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>สำหรับจักรยานที่มี ERG ในตัวและมิเตอร์วัดกำลังภายนอก ให้ชดเชยความแตกต่างระหว่างค่าที่อ่านได้จากเทรนเนอร์และมิเตอร์วัดกำลัง ตัวกรองวัตต์ขาขึ้นและขาลงจำกัดการแก้ไขในแต่ละทิศทาง ค่าเริ่มต้นคือปิด (การชดเชยแบบเดิม)</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>ตัวเลือกจักรยาน Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ที่แรงต้านต่ำสุด:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ที่แรงต้านสูงสุด:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12160,6 +12258,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>ไทล์ปุ่มที่ปิดทับ QZ ด้วยชั้นสีดำระหว่างการออกกำลังกาย สำหรับหน้าจอ OLED กดค้างที่ใดก็ได้ 1.5 วินาทีเพื่อปิด และจะหายไปเองเมื่อกดหยุดหรือเมื่อโปรแกรมการฝึกจบ</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>ความเร็วที่ตั้งไว้ 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>ความเร็วที่ตั้งไว้ 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>ความเร็วที่ตั้งไว้ 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>ความเร็วที่ตั้งไว้ 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>ความเร็วที่ตั้งไว้ 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>เพซ (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>เพซปัจจุบันต่อไมล์​หรือกิโลเมตรจาก​ความเร็วจักรยาน พร้อมเพซเฉลี่ยและ​เพซสูงสุดในบรรทัด​ที่สอง (จักรยาน)</translation>
     </message>
 </context>
 <context>

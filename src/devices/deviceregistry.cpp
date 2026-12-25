@@ -1,8 +1,10 @@
 #include "deviceregistry.h"
 
+#include "devices/dyacomodels.h"
 #include "devices/fitshowrower/fitshowrower.h"
 #include "devices/m3ibike/m3ibike.h"
 #include "devices/sportsplusbike/sportsplusbike.h"
+#include "devices/stagesbike/stagesbike.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 #include "devices/yesoulbike/yesoulbike.h"
 #include "qzsettings.h"
@@ -76,6 +78,11 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
     power_as_treadmill =
         settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool();
     cscName = settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString();
+    speedSensorName =
+        settings.value(QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name).toString();
+    speed_sensor_as_bike =
+        settings.value(QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike).toBool() &&
+        !speedSensorName.isEmpty() && !speedSensorName.startsWith(QStringLiteral("Disabled"));
     hammerRacerS = settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool();
     flywheel_life_fitness_ic8 =
         settings.value(QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8).toBool();
@@ -124,7 +131,10 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
                            .match(name)
                            .hasMatch();
     isRI009R = upperName.contains(QStringLiteral("RI009R"));
-    isTrxAppGateUsbBikeTC = upperName.startsWith(QStringLiteral("TC")) && name.length() == 5;
+    isTrxAppGateUsbBikeTC =
+        !(name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0 &&
+          settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool()) &&
+        upperName.startsWith(QStringLiteral("TC")) && name.length() == 5;
     for (int idx = 2; isTrxAppGateUsbBikeTC && idx < name.length(); ++idx) {
         if (!name.at(idx).isDigit())
             isTrxAppGateUsbBikeTC = false;
@@ -157,6 +167,20 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
     // One entry for each branch of the device chain in bluetooth::deviceDiscovered(), in its order; a driver the
     // chain reaches from two branches has two entries.
     static const std::vector<Entry> registry = {
+        // Explicit speed-as-bike selection bypasses automatic detection, even for non-matching devices.
+        {QStringLiteral("cscbike"), BIKE, [](const Context &c) {
+             return c.speed_sensor_as_bike && c.info.name().startsWith(c.speedSensorName);
+         }},
+        {QString(), UNKNOWN, [](const Context &c) {
+             return c.speed_sensor_as_bike;
+         }},
+        {QStringLiteral("trxappgateusbrower"), ROWING, [](const Context &c) {
+             return c.name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0 &&
+                    c.settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool() &&
+                    c.ftms_bike.contains(QZSettings::default_ftms_bike) &&
+                    c.ftms_rower.contains(QZSettings::default_ftms_rower) &&
+                    !c.hasService(QBluetoothUuid((quint16)0x1826));
+         }},
         {QStringLiteral("m3ibike"), BIKE, [](const Context &c) {
              return c.name.startsWith(QStringLiteral("M3")) && m3ibike::isCorrectUnit(c.info);
          }},
@@ -245,8 +269,10 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
                       c.name.length() > QStringLiteral("TRUE ELLIPTICAL ").length() &&
                       QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(c.upperName).hasMatch()) ||
+                     c.upperName.startsWith(QStringLiteral("JFEPANDES7.1 ")) ||
                      (c.upperName.startsWith(QStringLiteral("E35")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.upperName.startsWith(QStringLiteral("E25")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
+                     isDyacoModelName(c.name, dyacoFtmsEllipticals()) ||
                      (c.name.startsWith(QStringLiteral("FS-")) && !c.fitshow_rower &&
                       (c.iconsole_elliptical ||
                        c.settings.value(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical)
@@ -561,6 +587,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("S77")) && !c.sole_inclination) ||
                      (c.upperName.startsWith(QStringLiteral("F89")) && !c.sole_inclination) ||
                      (c.upperName.startsWith(QStringLiteral("F80")) && !c.sole_inclination) ||
+                     isDyacoModelName(c.name, dyacoFtmsTreadmills()) ||
                      (c.upperName.startsWith(QStringLiteral("ANPLUS-"))) ||
                      (c.upperName.startsWith(QStringLiteral("RUN BT-"))) ||
                      (c.upperName.startsWith(QStringLiteral("X-T"))) ||
@@ -586,7 +613,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("MERACH-U3")));
          }},
         {QStringLiteral("tacxneo2"), BIKE, [](const Context &c) {
-             return (c.upperName.startsWith("TACX ") || c.upperName.startsWith(QStringLiteral("THINK X")) ||
+             return (c.upperName.startsWith("TACX ") || c.upperName == QStringLiteral("NEO 2T") ||
+                     c.upperName.startsWith(QStringLiteral("THINK X")) ||
                      c.upperName.startsWith(QStringLiteral("THINK-")) ||
                      c.upperName.startsWith(QStringLiteral("THINK_")) ||
                      c.upperName.startsWith(QStringLiteral("53997-")) ||
@@ -608,6 +636,10 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("BIKE")) &&
                       (c.flywheel_life_fitness_ic8 || c.life_fitness_ic5) == false && !c.technogym_bike &&
                       c.name.length() == 6));
+         }},
+        {QStringLiteral("kettlerracersbike"), BIKE, [](const Context &c) {
+             return (c.upperName.startsWith(QStringLiteral("RACER S")) || c.upperName == QStringLiteral("RACERS")) &&
+                    c.hasService(QBluetoothUuid(QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a")));
          }},
         {QStringLiteral("ftmsbike"), BIKE, [](const Context &c) {
              return ((c.name.startsWith("FS-") && c.hammerRacerS && !c.fitshow_rower) ||
@@ -714,6 +746,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                        !c.ftms_bike.contains(QZSettings::default_ftms_bike))) ||
                      (c.upperName.startsWith("ZUMO")) || (c.upperName.startsWith("XS08-")) ||
                      (c.upperName.startsWith("B94")) || (c.upperName.startsWith("STAGES BIKE")) ||
+                     isDyacoModelName(c.name, dyacoFtmsBikes()) ||
                      (c.upperName.startsWith("NERO")) || (c.upperName.startsWith("SUITO")) ||
                      (c.upperName.startsWith("D2RIDE")) || (c.upperName.startsWith("DIRETO X")) ||
                      (c.upperName.startsWith("MERACH-667-")) || (c.upperName.startsWith("USDC-D700-")) ||
@@ -771,7 +804,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      ((c.upperName.startsWith("KU")) && c.name.length() == 2) ||
                      (c.upperName.startsWith("ELITETRAINER")) || (c.upperName.startsWith("MISURO B+")) ||
                      (c.upperName.startsWith("TOUR 600")) || (c.upperName.startsWith("SMART+ #")) ||
-                     (c.upperName.startsWith("PHANTOM+ #")) ||
+                     (c.upperName.startsWith("PHANTOM+ #")) || stagesbike::isMyxSensorName(c.name) ||
                      (c.upperName.startsWith(QStringLiteral("QD")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("RM")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("DR")) && c.name.length() == 2) ||
@@ -829,6 +862,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("ROGUE CONSOLE ")) ||
                      c.upperName.startsWith(QStringLiteral("DFIT-L-R")) ||
                      c.upperName.startsWith(QStringLiteral("AIRBORNE-")) ||
+                     isDyacoModelName(c.name, dyacoFtmsRowers()) ||
                      !c.name.compare(c.ftms_rower, Qt::CaseInsensitive) ||
                      (c.upperName.startsWith(QStringLiteral("PM5")) && c.upperName.endsWith(QStringLiteral("ROW"))));
          }},
@@ -1130,3 +1164,4 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
     };
     return registry;
 }
+

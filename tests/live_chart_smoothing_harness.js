@@ -123,6 +123,8 @@ const context = {
         getElementById: element,
         addEventListener() {},
     },
+    // globals.js: host_url from it
+    location: { host: '127.0.0.1:40871', pathname: '/chartjs/chartlive.htm' },
     $: jquery,
     Chart: Chart,
     MainWSQueueElement: MainWSQueueElement,
