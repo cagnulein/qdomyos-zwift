@@ -1598,7 +1598,8 @@ jobs:
     # but for the iOS simulator; then starts it there and keeps screenshots and logs
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_ios) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:ios') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-26
-    timeout-minutes: 120
+    # Setup generates iOS sources with a device build before the simulator build.
+    timeout-minutes: 180
     continue-on-error: true
 
     steps:
