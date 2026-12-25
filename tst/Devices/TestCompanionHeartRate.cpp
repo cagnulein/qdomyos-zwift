@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <QThread>
 #include "companionheartrate.h"
 #include "devices/treadmill.h"
 #include "qzsettings.h"
@@ -57,6 +58,7 @@ class CompanionTestTreadmill : public treadmill {
   public:
     void setPacketHeart(double heart) { Heart = heart; } // what a driver does on a packet with a heart rate
     double heart() { return currentHeart().value(); }
+    using bluetoothdevice::watchHeartRate; // what a driver calls on a packet without a heart rate on Android
     // homeform::update(), so many milliseconds after now
     void secondTick(qint64 afterMs) { checkCompanionHeartRate(QDateTime::currentMSecsSinceEpoch() + afterMs); }
 };
@@ -124,6 +126,61 @@ TEST(CompanionHeartRateDevice, NewerBeltValueStays) {
     silent.heartRate(85);
     silent.secondTick(silence);
     EXPECT_EQ(silent.heart(), 85);
+}
+
+TEST(CompanionHeartRateDevice, EveryMessageExtendsTheTime) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    const qint64 afterFirst = QDateTime::currentMSecsSinceEpoch();
+    QThread::msleep(20);
+    device.companionHeartRate(92);
+    device.checkCompanionHeartRate(afterFirst + silence);
+    EXPECT_EQ(device.heart(), 92);
+}
+
+TEST(CompanionHeartRateDevice, ZeroEndsItsOwnValueAfterTheTreadmill) {
+    CompanionTestTreadmill device;
+    device.setPacketHeart(150);
+    device.companionHeartRate(92);
+    EXPECT_EQ(device.heart(), 92);
+    device.companionHeartRate(0);
+    EXPECT_EQ(device.heart(), 0);
+}
+
+TEST(CompanionHeartRateDevice, PhoneWithoutAWatchKeepsTheCompanion) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    for (int packet = 0; packet < 4; ++packet) {
+        device.watchHeartRate(0);
+        EXPECT_EQ(device.heart(), 92);
+    }
+    // and it still ends
+    device.secondTick(silence);
+    EXPECT_EQ(device.heart(), 0);
+}
+
+TEST(CompanionHeartRateDevice, WatchOfThePhoneIsUsed) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    device.watchHeartRate(110);
+    EXPECT_EQ(device.heart(), 110);
+    device.companionHeartRate(0);
+    EXPECT_EQ(device.heart(), 110);
+    device.watchHeartRate(0);
+    EXPECT_EQ(device.heart(), 0);
+}
+
+TEST(CompanionHeartRateDevice, WatchZeroStillEndsAnOldTreadmillValue) {
+    CompanionTestTreadmill alone;
+    alone.setPacketHeart(150);
+    alone.watchHeartRate(0);
+    EXPECT_EQ(alone.heart(), 0);
+
+    CompanionTestTreadmill afterCompanion;
+    afterCompanion.companionHeartRate(92);
+    afterCompanion.setPacketHeart(150);
+    afterCompanion.watchHeartRate(0);
+    EXPECT_EQ(afterCompanion.heart(), 0);
 }
 
 TEST(CompanionHeartRateDevice, WorksAgainAfterSilence) {
