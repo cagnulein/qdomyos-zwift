@@ -140,6 +140,9 @@ ValueComboBox {
     SettingsTextField {
         id: codeField
         visible: control.ownCode
+        // A double tap of TalkBack or the Tab key gives the focus and leaves the cursor before the code. A finger puts it
+        // where it touches; only the first touch before the first character comes here too (Qt gives it the same focusReason)
+        onActiveFocusChanged: if (activeFocus && cursorPosition === 0) cursorPosition = text.length
         // Qt 5.15 leaves the focus on a hidden item: the keyboard would stay and type into it
         onVisibleChanged: if (!visible) focus = false
         wideText: false
