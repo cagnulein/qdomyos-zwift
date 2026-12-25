@@ -193,7 +193,11 @@ html.modern .floating-actions button {
   padding: 0 8px;
 }
 
-/* the Peloton question over the window */
+/* the Peloton question over the window; the row of buttons under it does not widen the page of a narrow
+   window (the table is hidden by the page) */
+html.modern:not(.browser) .overlay:not([hidden]) ~ .floating-actions {
+  display: none;
+}
 html.modern .overlay {
   background: var(--qz-surface-high);
 }
