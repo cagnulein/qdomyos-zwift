@@ -1407,6 +1407,22 @@ static UIColor *qzColor(const QColor &color) {
     }
 }
 
+// A swipe or two away from each other in the order of VoiceOver: it went there from the one to the other
+- (BOOL)element:(QAccessible::Id)one isNear:(QAccessible::Id)other {
+    NSInteger first = NSNotFound, second = NSNotFound, index = 0;
+    for (id element in [[self qtView] accessibilityElements]) {
+        if ([element respondsToSelector:@selector(axid)]) {
+            const QAccessible::Id axid = [(QMacAccessibilityElement *)element axid];
+            if (axid == one)
+                first = index;
+            if (axid == other)
+                second = index;
+        }
+        ++index;
+    }
+    return first != NSNotFound && second != NSNotFound && ABS(first - second) <= 2;
+}
+
 - (void)editingEnded {
     [self stopLink];
     qzFocusMoves = 0;
@@ -1458,12 +1474,13 @@ static UIColor *qzColor(const QColor &color) {
                 return;
             [self leavePage];
             // The key VoiceOver was on is gone, and in some launches of the app it went to another element, not to the
-            // field, when it had come to the key past the field. Once more then, but not after a second move: that can
-            // be one of the user
+            // field, when it had come to the key past the field. Once more then, but not after a second move or to an
+            // element next to the field: that can be a swipe of the user
             if (!onKeys || !item || self->_interrupted || qzUnderPopup(item) || qzFocusedId == axid)
                 return;
-            qDebug() << "QZ VoiceOver native field: not back after" << qzFocusMoves << "moves";
-            if (qzFocusMoves < 2)
+            const BOOL near = [self element:qzFocusedId isNear:axid];
+            qDebug() << "QZ VoiceOver native field: not back after" << qzFocusMoves << "moves, near" << (near ? 1 : 0);
+            if (qzFocusMoves < 2 && !near)
                 [self sendTo:axid];
         });
         if (![view isFirstResponder])
