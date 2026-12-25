@@ -115,6 +115,21 @@ grep -n "KS-" src/devices/bluetooth.cpp
 - ANT+ integration for sensors
 - Custom protocol implementations for specific brands
 
+### Current Setup Page
+The "Current setup" page shows what QZ uses right now. `homeform::currentSetupSnapshot()` reads the running objects,
+`CurrentSetup::rows()` (`src/currentsetup.cpp`) turns them into rows. A change to the logic below updates the page in
+the same change:
+
+- **A new sensor, fan or controller** in `bluetooth.cpp`: add it to `bluetooth::accessories()`, with its
+  `CurrentSetup::SensorKind` and its row in `sensorRow()`.
+- **A new or changed mode of a virtual device**: set `m_protocol` and `m_advertisedName` where the mode is chosen, in
+  the Qt and in the native iOS branch, and pass every new GATT service to `followApps()`, in `reconnect()` too.
+- **A new connection to other apps or services** (a server, a broker, a sign-in): add its row to the Connections section.
+- **A driver whose `connected()` is always true or always false**: add it to `connectionStateMissing()` in `homeform.cpp`.
+
+Show the state of the running object, not a saved setting. Where QZ cannot know it, say "Connection unknown". Add the
+new case to `tst/ToolTests/currentsetuptests.cpp`.
+
 ### UI & QML
 - QML-based UI with Qt Quick Controls 2
 - Main QML files in `src/` (main.qml, settings.qml, etc.)
