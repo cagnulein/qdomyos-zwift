@@ -440,6 +440,9 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
     return nil;
 }
 
+// The native field over this element of Qt while it is edited and in sight, the element itself otherwise (below)
+static id qzNativeFieldOver(id element);
+
 @implementation QMacAccessibilityElement (QZThreeFingerScroll)
 
 + (void)load {
@@ -479,7 +482,7 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
         } else {
             qDebug() << "QZ VoiceOver scroll: first on the page"
                      << QString::fromNSString([first accessibilityLabel] ?: @"");
-            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, first);
+            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, qzNativeFieldOver(first));
         }
         // the page it shows now, as a scroll view of UIKit has VoiceOver say after the gesture ("Page 2 of 4");
         // without it VoiceOver said no page at all. Counted after the move, the header of the new page included
@@ -550,15 +553,34 @@ static void qzScrollIntoView(QQuickItem *item) {
     }
 }
 
+// The popup (its item in the overlay of the window) that the item is in
+static QQuickItem *qzPopupOf(QQuickItem *item) {
+    for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
+        if (up->parentItem()->inherits("QQuickOverlay"))
+            return up;
+    return nullptr;
+}
+
+// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
+static BOOL qzUnderPopup(QQuickItem *item) {
+    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
+}
+
+// The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it
+static QAccessible::Id qzFocusedId = 0;
+
 @implementation QMacAccessibilityElement (QZFocusIntoView)
 
 - (void)accessibilityElementDidBecomeFocused {
+    qzFocusedId = self.axid;
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
     // VoiceOver to the Back button at the top instead of into the list (the combo box log in UiComboBox.qml)
     qDebug() << "QZ VoiceOver focus:" << item << (iface && iface->isValid() ? iface->text(QAccessible::Name) : QString());
-    if (item && item->isVisible())
+    // not the page under an open popup: VoiceOver can touch an element there for a moment when the popup ends the editing
+    // of a native field, and the scroll took that field out of sight, so VoiceOver could not come back to it
+    if (item && item->isVisible() && !qzUnderPopup(item))
         qzScrollIntoView(item);
 }
 
@@ -646,6 +668,17 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 }
 @end
 
+// Holds the native field and cuts off what the page has scrolled out of sight. It is in the view of Qt, but a touch that
+// the field does not take goes past that view: Qt would give it to the QML field under this one
+@interface QZNativeClip : UIView
+@end
+
+@implementation QZNativeClip
+- (UIResponder *)nextResponder {
+    return self.superview.superview ?: [super nextResponder];
+}
+@end
+
 // QQuickTextInput::EchoMode
 static const int qzPassword = 2;
 static const int qzPasswordEchoOnEdit = 3;
@@ -665,22 +698,9 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     return rect;
 }
 
-// The popup (its item in the overlay of the window) that the item is in
-static QQuickItem *qzPopupOf(QQuickItem *item) {
-    for (QQuickItem *up = item; up && up->parentItem(); up = up->parentItem())
-        if (up->parentItem()->inherits("QQuickOverlay"))
-            return up;
-    return nullptr;
-}
-
-// The side menu or a modal popup is open (modalOpen of main.qml), and the item is not in a popup itself
-static BOOL qzUnderPopup(QQuickItem *item) {
-    return item && item->window() && item->window()->property("modalOpen").toBool() && !qzPopupOf(item);
-}
-
 @implementation QZNativeTextEditor {
     QZNativeTextField *_field;
-    UIView *_clip; // holds the field and cuts off what the page has scrolled out of sight
+    QZNativeClip *_clip;
     CADisplayLink *_link;
     QPointer<QQuickItem> _item;
     QPointer<QQuickItem> _interrupted; // the item whose editing a popup has ended, until VoiceOver is back on it
@@ -690,6 +710,7 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     QAccessible::Id _axid;
     BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
+    BOOL _away;       // VoiceOver is in the page, which has had the field out of sight, not on the field or a key
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -711,10 +732,15 @@ static BOOL qzUnderPopup(QQuickItem *item) {
         _field.delegate = self;
         _field.borderStyle = UITextBorderStyleNone;
         [_field addTarget:self action:@selector(textChanged) forControlEvents:UIControlEventEditingChanged];
-        _clip = [[UIView alloc] initWithFrame:CGRectZero];
+        _clip = [[QZNativeClip alloc] initWithFrame:CGRectZero];
         _clip.clipsToBounds = YES;
         [_clip addSubview:_field];
         [self keepFirstResponder];
+        [self standAmongElements];
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(voiceOverMoved:)
+                                                     name:UIAccessibilityElementFocusedNotification
+                                                   object:nil];
     }
     return self;
 }
@@ -734,7 +760,49 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     }));
 }
 
+// VoiceOver takes the elements of the view of Qt from its list only: those of Qt and the web views in it
+// (qzAccessibilityElements of qtbase-qz-a11y-native-subviews.patch, which every method of the container asks). While a
+// field is edited, the clip with the native one is there in the place of its element of Qt. Next to the view of Qt it came
+// after all the elements of the page: a swipe to the right went from the field to the keyboard, not to the next element.
+// Its element of Qt is the last one meanwhile: when the Return key closes the keyboard, VoiceOver goes from the key to that
+// element. Without it in the list it went to the first one of the page. Not while VoiceOver is away in the page: once on
+// the element of Qt, it did not follow the notification to the native field (takeFrame) with that element in the list.
+// A field that the page has scrolled out of sight has its element of Qt in its place again, which scrolls back to it
+- (void)standAmongElements {
+    const SEL selector = NSSelectorFromString(@"qzAccessibilityElements");
+    Method method = class_getInstanceMethod(NSClassFromString(@"QUIView"), selector);
+    if (!method)
+        return;
+    NSArray *(*own)(id, SEL) = reinterpret_cast<NSArray *(*)(id, SEL)>(method_getImplementation(method));
+    method_setImplementation(method, imp_implementationWithBlock(^NSArray *(UIView *view) {
+        NSArray *elements = own(view, selector);
+        if (!self->_item || !self->_clip.superview || CGRectIsEmpty(self->_clip.frame) || view != [self qtView])
+            return elements;
+        NSMutableArray *all = [NSMutableArray arrayWithArray:elements];
+        for (NSUInteger i = 0; i < all.count; ++i) {
+            if ([all[i] isKindOfClass:[QMacAccessibilityElement class]] &&
+                [(QMacAccessibilityElement *)all[i] axid] == self->_axid) {
+                if (!self->_away)
+                    [all addObject:all[i]];
+                all[i] = self->_clip;
+                return all;
+            }
+        }
+        [all addObject:self->_clip];
+        return all;
+    }));
+}
+
+// A field with + and - is one element for VoiceOver, the SpinBox; its number is the TextInput in it
+static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
+    QQuickItem *control = input ? input->parentItem() : nullptr;
+    return control && control->inherits("QQuickSpinBox") ? control : nullptr;
+}
+
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
+    // the input of a SpinBox that is not editable can be not read-only (the gear table), but its number is never taken
+    if (item && item->inherits("QQuickSpinBox"))
+        item = item->property("editable").toBool() ? item->property("contentItem").value<QQuickItem *>() : nullptr;
     if (!UIAccessibilityIsVoiceOverRunning() || !item || !item->window() || !item->inherits("QQuickTextInput") ||
         !item->isEnabled() || item->property("readOnly").toBool() || qzUnderPopup(item))
         return NO;
@@ -754,12 +822,36 @@ static BOOL qzUnderPopup(QQuickItem *item) {
         [[editor qtView] becomeFirstResponder];
 }
 
+// VoiceOver has come to an element that is not of Qt: the native field or a key of the keyboard
+- (void)voiceOverMoved:(NSNotification *)notification {
+    id element = notification.userInfo[UIAccessibilityFocusedElementKey];
+    if (!element || [element isKindOfClass:[QMacAccessibilityElement class]])
+        return;
+    qzFocusedId = 0;
+    _away = NO;
+}
+
+- (id)fieldOver:(id)element {
+    if (!_item || ![element isKindOfClass:[QMacAccessibilityElement class]] ||
+        [(QMacAccessibilityElement *)element axid] != _axid)
+        return element;
+    [self takeFrame]; // the page has just moved
+    if (!_item || CGRectIsEmpty(_clip.frame))
+        return element;
+    if (qzFocusedId) // VoiceOver is not on the field now
+        _away = YES;
+    qzFocusedId = 0;
+    return _field;
+}
+
 - (UIView *)qtView {
     return _window ? (__bridge UIView *)reinterpret_cast<void *>(_window->winId()) : nil;
 }
 
 - (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
     if (_item == item) {
+        _away = YES; // VoiceOver is on the element of Qt
+        qzFocusedId = 0;
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
         return YES;
     }
@@ -775,9 +867,12 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     _item = item;
     _window = item->window();
     _axid = axid;
+    qzFocusedId = 0;
     _returned = NO;
+    _away = NO;
     UIView *qtView = [self qtView];
-    if (!qtView.superview) {
+    // without that method (a Qt without the patch) VoiceOver would not find the native field: then as Qt does it
+    if (!qtView.superview || ![qtView respondsToSelector:NSSelectorFromString(@"qzAccessibilityElements")]) {
         _item = nullptr;
         return NO;
     }
@@ -794,8 +889,8 @@ static BOOL qzUnderPopup(QQuickItem *item) {
     }
     [self takeLook];
     [self takeKeyboard];
-    // PasswordEchoOnEdit shows the typed text from the first change on, and the element of Qt, still there for
-    // VoiceOver, has it as its value
+    // PasswordEchoOnEdit shows the typed text from the first change on, and the element of Qt, still in
+    // the list of VoiceOver (standAmongElements), has it as its value
     _echoOnEdit = item->property("echoMode").toInt() == qzPasswordEchoOnEdit;
     if (_echoOnEdit)
         item->setProperty("echoMode", qzPassword);
@@ -809,9 +904,7 @@ static BOOL qzUnderPopup(QQuickItem *item) {
         _field.accessibilityLabel =
             [_field.accessibilityLabel substringToIndex:_field.accessibilityLabel.length - tail.length];
     [self takeFrame];
-    // Next to the view of Qt, not in it: the list of elements of that view holds the elements of Qt and the web views
-    // (qtbase-qz-a11y-native-subviews.patch), a field inside it would not be there for VoiceOver
-    [qtView.superview insertSubview:_clip aboveSubview:qtView];
+    [qtView addSubview:_clip]; // above the web views; its place for VoiceOver: standAmongElements
     // The keyboard comes only for the key window. Qt makes its window that one when it activates it
     // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
     // yet (qios-uiscene.patch), and then at the first touch, which VoiceOver may never give
@@ -879,11 +972,18 @@ static UIColor *qzColor(const QColor &color) {
     return [UIColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
 }
 
+// The colours of the modern look, nullptr in the classic one. A number between + and - does not know the look itself
+- (QObject *)modernUi {
+    QObject *ui = _window->property("ui").value<QObject *>();
+    const QVariant own = _item->property("modern");
+    return ui && (own.isValid() ? own : ui->property("modern")).toBool() ? ui : nullptr;
+}
+
 // The ring of a field with the focus in the modern look (UiTextField.qml). A value that is not valid has a red one in both
 // looks: the native field covers the red line of the classic one
 - (void)takeRing {
     const BOOL invalid = _item->property("invalid").toBool();
-    _field.layer.borderWidth = invalid || _item->property("modern").toBool() ? 2 : 0;
+    _field.layer.borderWidth = invalid || [self modernUi] ? 2 : 0;
     if (QObject *ui = _window->property("ui").value<QObject *>())
         _field.layer.borderColor = qzColor(ui->property(invalid ? "danger" : "accent").value<QColor>()).CGColor;
 }
@@ -895,7 +995,7 @@ static UIColor *qzColor(const QColor &color) {
     _field.textColor = qzColor(text);
     _field.tintColor = _field.textColor;
     // the field of QML is behind this one and must not show through
-    QObject *ui = _item->property("modern").toBool() ? _window->property("ui").value<QObject *>() : nullptr;
+    QObject *ui = [self modernUi];
     _field.backgroundColor = ui                      ? qzColor(ui->property("surfaceHighest").value<QColor>())
                              : text.lightnessF() > 0.5 ? [UIColor colorWithWhite:0.17 alpha:1]
                                                        : [UIColor whiteColor];
@@ -966,9 +1066,22 @@ static UIColor *qzColor(const QColor &color) {
             .adjusted(_item->property("leftInset").toReal(), _item->property("topInset").toReal(),
                       -_item->property("rightInset").toReal(), -_item->property("bottomInset").toReal()));
     const QRectF shown = qzShownRect(_item, r);
-    const CGRect clip = shown.isEmpty() ? CGRectZero : [qtView convertRect:shown.toCGRect() toView:qtView.superview];
+    const CGRect clip = shown.isEmpty() ? CGRectZero : shown.toCGRect();
+    const BOOL wasOut = CGRectIsEmpty(_clip.frame);
     if (!CGRectEqualToRect(clip, _clip.frame))
         _clip.frame = clip;
+    // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left that
+    // place in the list when the field was in sight again (standAmongElements): with VoiceOver, or before it, on the element
+    // next to the field. Only then: at the end of the page VoiceOver comes to that element too, and the next swipe goes to
+    // the keyboard. qzFocusedId is 0 on the field and on the keys
+    if (CGRectIsEmpty(clip)) {
+        if (qzFocusedId)
+            _away = YES;
+    } else if (qzFocusedId == _axid && (_away || wasOut)) {
+        _away = YES;
+        qzFocusedId = 0;
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
+    }
     // inside the clip only the origin is another one: the scene of QML and the view of Qt have the same scale
     const CGRect frame = r.translated(-shown.topLeft()).toCGRect();
     if (!CGRectEqualToRect(frame, _field.frame))
@@ -1008,8 +1121,9 @@ static UIColor *qzColor(const QColor &color) {
 
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
     [self textChanged];
-    // as in QQuickTextInput: Return does nothing while the value is not acceptable
-    if (_item && !_item->property("acceptableInput").toBool())
+    // as in QQuickTextInput: Return does nothing while the value is not acceptable. A SpinBox takes it at Return and
+    // keeps it in its range itself; the whole-number validator never accepts the weight of the wizard, "75.0"
+    if (_item && !_item->property("acceptableInput").toBool() && !qzSpinBoxOf(_item))
         return NO;
     _returned = YES;
     [textField resignFirstResponder];
@@ -1095,6 +1209,12 @@ static UIColor *qzColor(const QColor &color) {
             QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
             QCoreApplication::sendEvent(item, &press);
         }
+        // a SpinBox takes the typed number only when it loses the focus or Return is released (qquickspinbox.cpp:955 and
+        // 1021 of v5.15.2), and it does not have the focus here
+        if (QQuickItem *spinBox = qzSpinBoxOf(item)) {
+            QKeyEvent release(QEvent::KeyRelease, Qt::Key_Return, Qt::NoModifier);
+            QCoreApplication::sendEvent(spinBox, &release);
+        }
     }
     if (_quiet) { // endBeforeOtherElement does the rest
         [self leavePage];
@@ -1131,6 +1251,10 @@ static UIColor *qzColor(const QColor &color) {
 
 @end
 
+static id qzNativeFieldOver(id element) {
+    return [[QZNativeTextEditor shared] fieldOver:element];
+}
+
 // The VoiceOver double tap in the debug log, with the actions Qt offers and its answer: NO makes VoiceOver touch the
 // middle of the element instead. A text field is edited in a native one (above); for the other elements this only
 // logs, Qt's own accessibilityActivate does the rest (the same swap of
@@ -1144,7 +1268,27 @@ static UIColor *qzColor(const QColor &color) {
         Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityActivate));
         if (originalMethod && swizzledMethod)
             method_exchangeImplementations(originalMethod, swizzledMethod);
+        originalMethod = class_getInstanceMethod(self, @selector(accessibilityIncrement));
+        swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityIncrement));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
+        originalMethod = class_getInstanceMethod(self, @selector(accessibilityDecrement));
+        swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityDecrement));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
     });
+}
+
+// A step of a SpinBox while its number is typed is made from the typed number: the end of the editing would put that
+// number back over the step
+- (void)qz_accessibilityIncrement {
+    [QZNativeTextEditor endBeforeOtherElement];
+    [self qz_accessibilityIncrement]; // Qt's own, after the swap
+}
+
+- (void)qz_accessibilityDecrement {
+    [QZNativeTextEditor endBeforeOtherElement];
+    [self qz_accessibilityDecrement]; // Qt's own, after the swap
 }
 
 - (BOOL)qz_accessibilityActivate {
