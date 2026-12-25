@@ -98,7 +98,10 @@ ValueComboBox {
         // VoiceOver goes to the field when the list is closed, its double tap opens the native field. The focus given
         // here would open the keyboard of Qt, which says no typed characters
         if (OS_VERSION === "iOS" && rootItem.isVoiceOverRunning()) {
-            fieldNext = true
+            if (popup.visible)
+                fieldNext = true
+            else // taken with a key of a keyboard, no list was open
+                rootItem.accessibilityFocus(codeField)
             return
         }
         codeField.forceActiveFocus()
@@ -110,8 +113,10 @@ ValueComboBox {
     property bool fieldNext: false
     Connections {
         target: control.popup
-        // The keyboard goes away under the open list
-        function onAboutToShow() { codeField.focus = false }
+        function onAboutToShow() {
+            control.fieldNext = false
+            codeField.focus = false // the keyboard goes away under the open list
+        }
         function onClosed() {
             if (control.fieldNext)
                 rootItem.accessibilityFocus(codeField)
