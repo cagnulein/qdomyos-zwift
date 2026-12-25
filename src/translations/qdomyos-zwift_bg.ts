@@ -9898,6 +9898,10 @@ Default: A = -0.96, B = 1.33</source>
             <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
             <translation>Само за по-стария гребен тренажор DKN TC174. Изключете FTMS Bike и FTMS Rower и рестартирайте QZ. Диагностична поддръжка само за четене.</translation>
         </message>
+        <message>
+            <source>Bulgarian</source>
+            <translation>Български</translation>
+        </message>
     </context>
     <context>
         <name>settings-shortcuts</name>
