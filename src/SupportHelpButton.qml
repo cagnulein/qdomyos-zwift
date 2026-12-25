@@ -69,6 +69,8 @@ Item {
         Accessible.description: qsTr("Prepare a support email with diagnostics")
         Accessible.focusable: !support.screenReaderHidden
         Accessible.ignored: support.screenReaderHidden
+        // VoiceOver: Qt 5.15 does nothing for a double tap on a Button without it, here and below
+        Accessible.onPressAction: clicked()
     }
 
     // Modern look: the small floating action button of Material 3 - 40 dp, corners 12, an accent
@@ -184,6 +186,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: window.getTopPadding() / 2
                 Accessible.name: qsTr("Hide keyboard")
+                Accessible.onPressAction: clicked()
                 onClicked: {
                     forceActiveFocus()
                     Qt.inputMethod.hide()
@@ -207,6 +210,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: window.getTopPadding() / 2
                 Accessible.name: qsTr("Close support request")
+                Accessible.onPressAction: clicked()
                 onClicked: {
                     Qt.inputMethod.hide()
                     supportDialog.close()
