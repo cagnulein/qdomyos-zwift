@@ -39,6 +39,69 @@
     </message>
 </context>
 <context>
+    <name>ColorComboBox</name>
+    <message>
+        <source>Other color…</source>
+        <translation>다른 색상…</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>흰색</translation>
+    </message>
+    <message>
+        <source>Grey</source>
+        <translation>회색</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>검정</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>금색</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>주황</translation>
+    </message>
+    <message>
+        <source>Dark orange</source>
+        <translation>진한 주황</translation>
+    </message>
+    <message>
+        <source>Orange red</source>
+        <translation>주홍</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>빨강</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>분홍</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>보라</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>파랑</translation>
+    </message>
+    <message>
+        <source>Turquoise</source>
+        <translation>청록</translation>
+    </message>
+    <message>
+        <source>Lime green</source>
+        <translation>라임</translation>
+    </message>
+    <message>
+        <source>color code</source>
+        <translation>색상 코드</translation>
+    </message>
+</context>
+<context>
     <name>ConsoleTypeHint</name>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>

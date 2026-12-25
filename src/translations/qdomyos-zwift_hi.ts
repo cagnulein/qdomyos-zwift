@@ -39,6 +39,69 @@
     </message>
 </context>
 <context>
+    <name>ColorComboBox</name>
+    <message>
+        <source>Other color…</source>
+        <translation>अन्य रंग…</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>सफ़ेद</translation>
+    </message>
+    <message>
+        <source>Grey</source>
+        <translation>धूसर</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>काला</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>सुनहरा</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>नारंगी</translation>
+    </message>
+    <message>
+        <source>Dark orange</source>
+        <translation>गहरा नारंगी</translation>
+    </message>
+    <message>
+        <source>Orange red</source>
+        <translation>नारंगी लाल</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>लाल</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>गुलाबी</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>बैंगनी</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>नीला</translation>
+    </message>
+    <message>
+        <source>Turquoise</source>
+        <translation>फ़िरोज़ी</translation>
+    </message>
+    <message>
+        <source>Lime green</source>
+        <translation>लाइम हरा</translation>
+    </message>
+    <message>
+        <source>color code</source>
+        <translation>रंग कोड</translation>
+    </message>
+</context>
+<context>
     <name>ConsoleTypeHint</name>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
