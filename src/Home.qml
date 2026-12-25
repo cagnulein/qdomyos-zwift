@@ -962,7 +962,7 @@ HomeForm {
         if (count === 0)
             return
         var b = findEditButton(gridView.contentItem, adds, index)
-        if (b)
+        if (b && Qt.platform.os === "android")
             rootItem.accessibilityFocus(b)
     }
     Connections {

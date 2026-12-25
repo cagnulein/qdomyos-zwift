@@ -295,7 +295,7 @@ class homeform : public QObject {
     Q_INVOKABLE bool bluetoothSearchOff();
     // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
     Q_INVOKABLE void announceForAccessibility(const QString &text);
-    // TalkBack's focus to an item of the page, when TalkBack is on (Android only)
+    // TalkBack's or VoiceOver's focus to an item of the page, when it is on (Android and iOS). Not the keyboard focus
     Q_INVOKABLE void accessibilityFocus(QObject *item);
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();

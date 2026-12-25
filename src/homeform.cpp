@@ -3339,6 +3339,12 @@ void homeform::accessibilityFocus(QObject *item) {
         return;
     QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "accessibilityFocus",
                                               "(I)V", jint(QAccessible::uniqueId(iface)));
+#elif defined(Q_OS_IOS)
+    // The Qt of the iOS build takes VoiceOver to the element of this event (qtbase-7a512d1267-a11y-focus.patch)
+    if (!item || !QAccessible::isActive())
+        return;
+    QAccessibleEvent event(item, QAccessible::Focus);
+    QAccessible::updateAccessibility(&event);
 #else
     Q_UNUSED(item)
 #endif
