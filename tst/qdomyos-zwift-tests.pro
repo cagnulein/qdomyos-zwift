@@ -110,6 +110,7 @@ SOURCES += \
         Devices/TestExternalPowerErg.cpp \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
+        Devices/TestComputrainerInclination.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
