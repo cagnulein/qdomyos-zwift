@@ -10,6 +10,7 @@ import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.0
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
+import "VirtualDeviceRules.js" as VirtualDeviceRules
 
 //Page {
     ScrollView {
@@ -3175,6 +3176,17 @@ import AndroidStatusBar 1.0
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
 
+            property bool dkn_h2o_ar_tc174: false
+            property double gears_max: 999.0
+            property double gears_min: -999.0
+            property bool tile_bike_pace_enabled: false
+            property int tile_bike_pace_order: 86
+            property bool tile_steering_buttons_enabled: false
+            property int  tile_steering_buttons_order: 98
+            property bool tile_navigation_buttons_enabled: false
+            property int  tile_navigation_buttons_order: 96
+            property string tile_charts: ""
+            property int tile_chart_minutes: 5
 
         }
 
@@ -3284,7 +3296,8 @@ import AndroidStatusBar 1.0
             { label: qsTr("Norwegian"), value: "no" },
             { label: qsTr("Danish"), value: "da" },
             { label: qsTr("Hebrew"), value: "he" },
-            { label: qsTr("Catalan"), value: "ca" }
+            { label: qsTr("Catalan"), value: "ca" },
+            { label: qsTr("Bulgarian"), value: "bg" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {
@@ -6304,6 +6317,85 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Applies an offset to the gears. Default is 0.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Max:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMaxTextField
+                            Accessible.name: qsTr("Gears Max:") + " " + text
+                            minimum: 0
+                            savedText: settings.gears_max
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_max = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMaxTextField.valid && gearsMaxTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_max = gearsMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Maximum gear value allowed. Default is 999.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Min:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMinTextField
+                            Accessible.name: qsTr("Gears Min:") + " " + text
+                            signed: true
+                            maximum: settings.gears_max
+                            savedText: settings.gears_min
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_min = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMinTextField.valid && gearsMinTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_min = gearsMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Minimum gear value allowed. Default is -999.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -16333,6 +16425,24 @@ import AndroidStatusBar 1.0
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    IndicatorOnlySwitch {
+                        text: qsTr("DKN H2O AR (TC174, experimental)")
+                        checked: settings.dkn_h2o_ar_tc174
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                    }
+                    Label {
+                        text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -20679,6 +20789,7 @@ import AndroidStatusBar 1.0
                                         leftPadding: 0
                                         clip: false
                                         checked: settings.virtual_device_rower_pm5
+                                        enabled: !settings.virtual_device_onlyheart
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
@@ -20698,6 +20809,21 @@ import AndroidStatusBar 1.0
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    Label {
+                                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
+                                        font.bold: true
+                                        font.italic: true
+                                        font.pixelSize: window.fontHint
+                                        bottomPadding: window.hintGap
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.WordWrap
+                                        verticalAlignment: Text.AlignVCenter
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
+                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                                     }
 
                                     AccordionElement {
@@ -21619,6 +21745,8 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_treadmill
+                        // one fake device runs at a time: bike, elliptical, rower, treadmill (bluetooth.cpp)
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical && !settings.fakedevice_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_treadmill = checked; window.settings_restart_to_apply = true; }
@@ -21636,6 +21764,21 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21677,6 +21820,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_elliptical
+                        enabled: !settings.applewatch_fakedevice
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_elliptical = checked; window.settings_restart_to_apply = true; }
@@ -21696,6 +21840,21 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+                    }
+
                     IndicatorOnlySwitch {
                         text: qsTr("Fake Rower")
                         spacing: 0
@@ -21705,6 +21864,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_rower
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_rower = checked; window.settings_restart_to_apply = true; }
@@ -21722,6 +21882,37 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+                    }
+
+                    Label {
+                        text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.fakedevice_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
+                                 VirtualDeviceRules.fakeRowerShownAsBike(settings, Qt.platform.os)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21913,3 +22104,4 @@ Designer {
     D{i:0;formeditorZoom:0.6600000262260437}
 }
 ##^##*/
+

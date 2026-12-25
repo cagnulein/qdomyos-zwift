@@ -127,7 +127,13 @@ void wahoodircontreadmill::onTcpDataReceived() {
         if (result == DPKT_PARSE_WAIT) {
             // Not enough data yet
             break;
-        } else if (result == DPKT_PARSE_ERROR) {
+        } else if (result < DPKT_PARSE_ERROR) {
+            // A whole packet that parse() does not accept: skip it, the next one can be good. The reply to a write
+            // can be such a packet: a KICKR sends only the UUID, without data
+            const int length = DPKT_PARSE_ERROR - result;
+            qDebug() << "WahooDirconTreadmill: skipping packet" << receiveBuffer.left(length).toHex(' ');
+            receiveBuffer.remove(0, length);
+        } else if (result <= 0) {
             // Parse error, clear buffer and try again
             qDebug() << "WahooDirconTreadmill: packet parse error, clearing buffer";
             receiveBuffer.clear();

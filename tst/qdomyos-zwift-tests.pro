@@ -25,12 +25,16 @@ SOURCES += \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
+        Devices/fakedevicetests.cpp \
+        Devices/virtualroweradvertisingtests.cpp \
+        Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
         TrainingProgram/trainprogramtestsuite.cpp \
         TrainingProgram/trainingprogrampathtests.cpp \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
+        ToolTests/sessiontargetspeedtests.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
         ToolTests/strydbatterytoasttests.cpp \
@@ -40,6 +44,10 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
+        ToolTests/sessionhistorytests.cpp \
+        ToolTests/workoutsnapshottests.cpp \
+        ToolTests/charttiletests.cpp \
+        ToolTests/currentsetuptests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -69,6 +77,7 @@ SOURCES += \
         Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
         Devices/TestTreadmillHeartRate.cpp \
+        Devices/TestTreadmillCadence.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
@@ -97,6 +106,8 @@ SOURCES += \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
+        Devices/TestTargetZoneStart.cpp \
+        Devices/TestTargetZoneStep.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

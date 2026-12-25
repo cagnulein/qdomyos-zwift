@@ -235,11 +235,15 @@ if command -v qmake &> /dev/null; then
     QT_INSTALL_PATH=$(dirname $(dirname $(which qmake)))
     echo "Qt 5.15.2 installed at: $QT_INSTALL_PATH"
     
-    echo "Qt 5.15.2 installation completed successfully (Bluetooth already patched)"
+    echo "Qt 5.15.2 installation completed successfully"
 else
     echo "FATAL ERROR: No qmake found after installation"
     exit 1
 fi
+
+# Always rebuild, including when a Qt SDK is restored from cache. Replacing only
+# the central manager and timer preserves the other shipped Qt patches.
+bash "$CI_PRIMARY_REPOSITORY_PATH/tools/build_qtbluetooth_ios.sh" "$QT_DIR" all
 
 # CRITICAL: Generate secret.h from Xcode Cloud environment variables
 echo "Generating secret.h from environment variables..."
@@ -320,3 +324,4 @@ fi
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
 echo "Post-clone setup completed successfully - Qt 5.15.2 EXACTLY installed"
+

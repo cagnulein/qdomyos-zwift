@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>すべての開発者の皆様に&lt;br&gt;心より感謝いたします&lt;br&gt;（アルファベット順）:</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>トレーニング機器</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>センサー</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>バーチャルデバイス</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetoothがオフです</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>機器を検索しています...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>検索を停止しました</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>トレーニング機器なし</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>センサーなし</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect接続</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>サインイン済み</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未サインイン</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>接続なし</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>バイク</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>ステアクライマー</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>縄跳び</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>接続済み</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未接続</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>シミュレーション</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>接続状態不明、最後の値 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>接続状態不明</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心拍数</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>ケイデンス</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>パワー</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>トレーニング機器を待機中</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>トレーニング機器が接続されると開始します</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>停止中</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi経由のみ</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>アプリがBluetoothで接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetoothで接続中のアプリなし</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>トレーニング機器のデータと個別のサービスの両方で送信</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>トレーニング機器のデータで送信(個別のサービスはアドバタイズされません)</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>トレーニング機器のデータでのみ送信</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>個別のサービスでのみ送信</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>個別のサービスでのみ送信(アドバタイズされません)</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>送信されません</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>ウォッチはQZをフットポッドとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>ウォッチはQZをパワーメーターとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>ウォッチでは使えません: 「%1」をオンにしてください</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>この仮想デバイスでは使われません</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>アプリの接続数: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>アプリ接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>接続中のアプリなし</translation>
     </message>
 </context>
 <context>
@@ -260,6 +466,10 @@
         <translation>QZ は現在負荷を変更していません。「適用」：負荷レベル、目標負荷、プリセットのタイルで選んだレベルは、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ は現在速度と傾斜度を変更していません。「適用」：速度と傾斜度のタイル（プリセットを含む）の操作は、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>適用</translation>
     </message>
@@ -396,6 +606,22 @@ Would you like to do that now?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ のメイン画面、サイドメニュー、設定、ウィザードが新しいデザインになりました。設定 &gt; UI・画面表示設定 からいつでも元に戻せます。</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>中断されたワークアウト</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>続ける</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>履歴に保存</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>続けますか?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4367,6 +4593,19 @@ This may take a few moments on first startup.</source>
         <translation>ワークアウトデータなし: %1。</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>中断されたワークアウトを履歴に保存しました。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 のワークアウトが中断されました: %2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>機器が接続されるとワークアウトを再開します。</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>ワークアウト履歴のデータベースを開けませんでした。</translation>
     </message>
@@ -4723,6 +4962,12 @@ This may take a few moments on first startup.</source>
         <translation>メールアプリを開けませんでした</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>「付近のデバイス」を許可して
+QZを再起動してください</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
@@ -4761,6 +5006,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>プログラムは正常に読み込まれました。開始をタップして始めましょう！</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>ルートを開始しました</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5023,6 +5272,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Intervals.icuにすでに接続されています。ログアウトしますか？</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>地図を表示するには、機器を接続してGPXルートを開いてください。</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>戻る</translation>
     </message>
@@ -5105,6 +5358,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -9130,6 +9387,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>有効にすると、バーチャルローイングマシンはFTMSではなくConcept2 PM5プロトコルを使用します。これにより、PM5ローイングマシンのみをサポートするMyWhooshのようなアプリとの互換性が確保されます。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>「%1」がオンの間は機能しません。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>バーチャルトレッドミルを強制適用</translation>
     </message>
@@ -9348,6 +9609,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>漕ぐには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>「%1」がオフの間、他のアプリはQZをバイクとして認識します。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10620,6 +10885,34 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Preset Speed 10</source>
         <translation>プリセット速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>ペース（バイク）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>バイクの速度から求めた1マイルまたは1キロメートルあたりの現在のペース。2行目に平均ペースと最高ペース（バイク）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>グラフの形式:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>表示する分数 (すべてのグラフ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>値と曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>タイル全体のグラフ</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
     </message>
 </context>
 <context>

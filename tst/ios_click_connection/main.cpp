@@ -36,3 +36,4 @@ int main() {
     assert(failed.didConnect());
     std::cout << "Three-controller lifecycle tests passed\n";
 }
+

@@ -41,6 +41,7 @@
 #include "qlowenergycharacteristic.h"
 #include "qlowenergycontroller.h"
 #include "osxbtcentralmanager_p.h"
+#include "qzgattregistry_p.h"
 #include "osxbtnotifier_p.h"
 
 #include <QtCore/qloggingcategory.h>
@@ -108,6 +109,13 @@ QT_END_NAMESPACE
 
 QT_USE_NAMESPACE
 
+using QZNativeGattRegistry = QZGattRegistry<OSXBluetooth::ObjCStrongReference<NSObject>>;
+struct QZGattRequest : OSXBluetooth::LERequest {
+    QZNativeGattRegistry::Token generation;
+    QZGattRequest(const OSXBluetooth::LERequest &request, QZNativeGattRegistry::Token token)
+        : OSXBluetooth::LERequest(request), generation(token) {}
+};
+
 @interface QT_MANGLE_NAMESPACE(OSXBTCentralManager) (PrivateAPI)
 
 - (void)watchAfter:(id)object timeout:(OSXBluetooth::OperationTimeout)type;
@@ -137,6 +145,7 @@ QT_USE_NAMESPACE
 - (bool)cacheWriteValue:(const QByteArray &)value for:(NSObject *)obj;
 - (void)handleReadWriteError:(NSError *)error;
 - (void)reset;
+- (void)logGatt:(const char *)event handle:(QLowEnergyHandle)handle object:(const void *)object;
 
 @end
 
@@ -166,11 +175,12 @@ QT_USE_NAMESPACE
     OSXBluetooth::ServiceHash serviceMap;
     OSXBluetooth::CharHash charMap;
     OSXBluetooth::DescHash descMap;
+    QZNativeGattRegistry gattRegistry;
 
     QLowEnergyHandle lastValidHandle;
 
     bool requestPending;
-    OSXBluetooth::RequestQueue requests;
+    QQueue<QZGattRequest> requests;
     QLowEnergyHandle currentReadHandle;
 
     OSXBluetooth::ValueHash valuesToWrite;
@@ -205,6 +215,7 @@ QT_USE_NAMESPACE
 
         if (!timeoutMS)
             timeoutMS = 20000;
+        qCDebug(QT_BT_OSX) << "QZ-GATT-SESSION-v2 backend active";
     }
 
     return self;
@@ -272,17 +283,19 @@ QT_USE_NAMESPACE
 
 - (void)timeout:(id)sender
 {
-    Q_UNUSED(sender)
-
     using namespace OSXBluetooth;
-
-    GCDTimerObjC *watcher = static_cast<GCDTimerObjC *>(sender);
-    id cbObject = [watcher objectUnderWatch];
+    auto *watcher = static_cast<GCDTimerObjC *>(sender);
+    const auto current = std::find_if(timeoutWatchdogs.cbegin(), timeoutWatchdogs.cend(),
+        [watcher](const GCDTimer &timer) { return timer.data() == watcher; });
+    if (current == timeoutWatchdogs.cend() || !peripheral || !notifier) {
+        [self logGatt:"drop-stale-watchdog" handle:0 object:static_cast<const void *>(watcher)];
+        return;
+    }
+    const ObjCStrongReference<NSObject> held([watcher objectUnderWatch], true);
+    id cbObject = held.data();
     const OperationTimeout type = [watcher timeoutType];
-
-    Q_ASSERT([self objectIsUnderWatch:cbObject operation:type]);
-
-    NSLog(@"Timeout caused by: %@", cbObject);
+    if (!cbObject) return;
+    [self logGatt:"watchdog-timeout" handle:0 object:static_cast<const void *>(cbObject)];
 
     // Note that after this switch the 'watcher' is released (we don't
     // own it anymore), though GCD is probably still holding a reference.
@@ -435,6 +448,7 @@ QT_USE_NAMESPACE
 
 - (void)disconnectFromDevice
 {
+    [self logGatt:"disconnect-request" handle:0 object:nullptr];
     [self reset];
 
     if (managerState == OSXBluetooth::CentralManagerUpdating) {
@@ -674,6 +688,7 @@ QT_USE_NAMESPACE
     // later fails to do this with some error. Otherwise, if we try to implement
     // rollback/transaction logic interface is getting too ugly/complicated.
     ++lastValidHandle;
+    gattRegistry.add(OSXBluetooth::ObjCStrongReference<NSObject>(service, true));
     serviceMap[lastValidHandle] = service;
     qtService->startHandle = lastValidHandle;
 
@@ -685,6 +700,7 @@ QT_USE_NAMESPACE
         for (CBCharacteristic *c in cs) {
             ++lastValidHandle;
             // Register this characteristic:
+            gattRegistry.add(OSXBluetooth::ObjCStrongReference<NSObject>(c, true));
             charMap[lastValidHandle] = c;
             // Create a Qt's internal characteristic:
             QLowEnergyServicePrivate::CharData newChar = {};
@@ -700,6 +716,7 @@ QT_USE_NAMESPACE
                 for (CBDescriptor *d in ds) {
                     // Register this descriptor:
                     ++lastValidHandle;
+                    gattRegistry.add(OSXBluetooth::ObjCStrongReference<NSObject>(d, true));
                     descMap[lastValidHandle] = d;
                     // Create a Qt's internal descriptor:
                     QLowEnergyServicePrivate::DescData newDesc = {};
@@ -732,6 +749,10 @@ QT_USE_NAMESPACE
 {
     using namespace OSXBluetooth;
 
+    while (!requests.isEmpty() && !gattRegistry.isCurrent(requests.head().generation)) {
+        [self logGatt:"drop-old-request" handle:requests.head().handle object:nullptr];
+        requests.dequeue();
+    }
     if (requestPending || !requests.size())
         return;
 
@@ -760,7 +781,7 @@ QT_USE_NAMESPACE
                || requests.head().type == LERequest::DescRead,
                Q_FUNC_INFO, "not a read request");
 
-    const LERequest request(requests.dequeue());
+    const QZGattRequest request(requests.dequeue());
     if (request.type == LERequest::CharRead) {
         if (!charMap.contains(request.handle)) {
             qCWarning(QT_BT_OSX) << "characteristic with handle"
@@ -768,6 +789,10 @@ QT_USE_NAMESPACE
             return [self performNextRequest];
         }
 
+        if (!gattRegistry.contains(charMap.value(request.handle))) {
+            [self logGatt:"drop-unregistered-char-read" handle:request.handle object:nullptr];
+            return [self performNextRequest];
+        }
         requestPending = true;
         currentReadHandle = request.handle;
         // Timeouts: for now, we do not alert timeoutWatchdog - never had such
@@ -780,6 +805,10 @@ QT_USE_NAMESPACE
             return [self performNextRequest];
         }
 
+        if (!gattRegistry.contains(descMap.value(request.handle))) {
+            [self logGatt:"drop-unregistered-desc-read" handle:request.handle object:nullptr];
+            return [self performNextRequest];
+        }
         requestPending = true;
         currentReadHandle = request.handle;
         // Timeouts: see the comment above (CharRead).
@@ -799,7 +828,7 @@ QT_USE_NAMESPACE
                || requests.head().type == LERequest::ClientConfiguration,
                Q_FUNC_INFO, "not a write request");
 
-    const LERequest request(requests.dequeue());
+    const QZGattRequest request(requests.dequeue());
 
     if (request.type == LERequest::DescWrite) {
         if (!descMap.contains(request.handle)) {
@@ -809,6 +838,10 @@ QT_USE_NAMESPACE
         }
 
         CBDescriptor *const descriptor = descMap[request.handle];
+        if (!gattRegistry.contains(descriptor)) {
+            [self logGatt:"drop-unregistered-desc-write" handle:request.handle object:static_cast<const void *>(descriptor)];
+            return [self performNextRequest];
+        }
         ObjCStrongReference<NSData> data(data_from_bytearray(request.value));
         if (!data) {
             // Even if qtData.size() == 0, we still need NSData object.
@@ -829,6 +862,14 @@ QT_USE_NAMESPACE
         }
 
         CBCharacteristic *const characteristic = charMap[request.handle];
+        if (!gattRegistry.contains(characteristic)) {
+            [self logGatt:"drop-unregistered-char-write" handle:request.handle object:static_cast<const void *>(characteristic)];
+            return [self performNextRequest];
+        }
+        qCDebug(QT_BT_OSX) << "QZ-GATT-SESSION-v2 dispatch" << deviceUuid
+            << "epoch" << static_cast<qulonglong>(gattRegistry.generation())
+            << "handle" << request.handle << "type" << int(request.type)
+            << "response" << request.withResponse << "uuid" << qt_uuid(characteristic.UUID);
 
         if (request.type == LERequest::ClientConfiguration) {
             const QBluetoothUuid qtUuid(QBluetoothUuid::ClientCharacteristicConfiguration);
@@ -893,7 +934,8 @@ QT_USE_NAMESPACE
     // from Qt's API POV it's a descriptor write operation and we must report
     // it back, so check _now_ that we really have this descriptor.
     const QBluetoothUuid qtUuid(QBluetoothUuid::ClientCharacteristicConfiguration);
-    if (![self descriptor:qtUuid forCharacteristic:charMap[charHandle]]) {
+    if (!gattRegistry.contains(charMap.value(charHandle)) ||
+        ![self descriptor:qtUuid forCharacteristic:charMap[charHandle]]) {
         qCWarning(QT_BT_OSX) << "no client characteristic configuration found";
         if (notifier) {
             emit notifier->CBManagerError(serviceUuid,
@@ -907,7 +949,8 @@ QT_USE_NAMESPACE
     request.handle = charHandle;
     request.value = value;
 
-    requests.enqueue(request);
+    requests.enqueue(QZGattRequest(request, gattRegistry.generation()));
+    [self logGatt:"enqueue" handle:request.handle object:nullptr];
     [self performNextRequest];
 }
 
@@ -934,7 +977,8 @@ QT_USE_NAMESPACE
     request.type = LERequest::CharRead;
     request.handle = charHandle;
 
-    requests.enqueue(request);
+    requests.enqueue(QZGattRequest(request, gattRegistry.generation()));
+    [self logGatt:"enqueue" handle:request.handle object:nullptr];
     [self performNextRequest];
 }
 
@@ -964,7 +1008,8 @@ QT_USE_NAMESPACE
     request.handle = charHandle;
     request.value = value;
 
-    requests.enqueue(request);
+    requests.enqueue(QZGattRequest(request, gattRegistry.generation()));
+    [self logGatt:"enqueue" handle:request.handle object:nullptr];
     [self performNextRequest];
 }
 
@@ -988,7 +1033,8 @@ QT_USE_NAMESPACE
     request.type = LERequest::DescRead;
     request.handle = descHandle;
 
-    requests.enqueue(request);
+    requests.enqueue(QZGattRequest(request, gattRegistry.generation()));
+    [self logGatt:"enqueue" handle:request.handle object:nullptr];
     [self performNextRequest];
 }
 
@@ -1014,7 +1060,8 @@ QT_USE_NAMESPACE
     request.handle = descHandle;
     request.value = value;
 
-    requests.enqueue(request);
+    requests.enqueue(QZGattRequest(request, gattRegistry.generation()));
+    [self logGatt:"enqueue" handle:request.handle object:nullptr];
     [self performNextRequest];
 }
 
@@ -1182,25 +1229,13 @@ QT_USE_NAMESPACE
 
 - (bool)cacheWriteValue:(const QByteArray &)value for:(NSObject *)obj
 {
-    Q_ASSERT_X(obj, Q_FUNC_INFO, "invalid object (nil)");
-
-    if ([obj isKindOfClass:[CBCharacteristic class]]) {
-        CBCharacteristic *const ch = static_cast<CBCharacteristic *>(obj);
-        if (!charMap.key(ch)) {
-            qCWarning(QT_BT_OSX) << "unexpected characteristic, no handle found";
-            return false;
-        }
-    } else if ([obj isKindOfClass:[CBDescriptor class]]) {
-        CBDescriptor *const d = static_cast<CBDescriptor *>(obj);
-        if (!descMap.key(d)) {
-            qCWarning(QT_BT_OSX) << "unexpected descriptor, no handle found";
-            return false;
-        }
-    } else {
-        qCWarning(QT_BT_OSX) << "invalid object, characteristic "
-                                "or descriptor required";
+    if (!gattRegistry.contains(obj) ||
+        (!charMap.key(static_cast<CBCharacteristic *>(obj)) &&
+         !descMap.key(static_cast<CBDescriptor *>(obj)))) {
+        [self logGatt:"drop-unregistered-write-target" handle:0 object:static_cast<const void *>(obj)];
         return false;
     }
+    [self logGatt:"cache-write" handle:charMap.key(static_cast<CBCharacteristic *>(obj)) object:static_cast<const void *>(obj)];
 
     if (valuesToWrite.contains(obj)) {
         // It can be a result of some previous errors - for example,
@@ -1213,8 +1248,18 @@ QT_USE_NAMESPACE
     return true;
 }
 
+- (void)logGatt:(const char *)event handle:(QLowEnergyHandle)handle object:(const void *)object
+{
+    qCDebug(QT_BT_OSX) << "QZ-GATT-SESSION-v2" << event << "device" << deviceUuid
+        << "epoch" << static_cast<qulonglong>(gattRegistry.generation())
+        << "handle" << handle << "object" << object << "queued" << requests.size()
+        << "pending" << requestPending << "owned" << static_cast<qulonglong>(gattRegistry.size());
+}
+
 - (void)reset
 {
+    [self logGatt:"reset" handle:0 object:nullptr];
+    [self stopWatchers];
     requestPending = false;
     valuesToWrite.clear();
     requests.clear();
@@ -1224,8 +1269,11 @@ QT_USE_NAMESPACE
     charMap.clear();
     descMap.clear();
     currentReadHandle = 0;
-    [self stopWatchers];
-    // TODO: also serviceToVisit/VisitNext and visitedServices ?
+    gattRegistry.reset();
+    // A delayed discovery callback must not resume the old traversal.
+    visitedServices.reset(nil);
+    servicesToVisit.reset(nil);
+    servicesToVisitNext.reset(nil);
 }
 
 - (void)handleReadWriteError:(NSError *)error
@@ -1253,6 +1301,7 @@ QT_USE_NAMESPACE
 #pragma clang diagnostic ignored "-Wunguarded-availability-new"
 
     const auto state = central.state;
+    qCDebug(QT_BT_OSX) << "QZ-GATT-SESSION-v2 adapter-state" << int(state) << deviceUuid;
 #if QT_IOS_PLATFORM_SDK_EQUAL_OR_ABOVE(__IPHONE_10_0) || QT_OSX_PLATFORM_SDK_EQUAL_OR_ABOVE(__MAC_10_13)
     if (state == CBManagerStateUnknown
         || state == CBManagerStateResetting) {
@@ -1368,7 +1417,14 @@ QT_USE_NAMESPACE
     Q_UNUSED(central)
     Q_UNUSED(aPeripheral)
 
+    if (aPeripheral != peripheral) {
+        [self logGatt:"drop-other-peripheral-disconnect" handle:0 object:static_cast<const void *>(aPeripheral)];
+        return;
+    }
+    if (error)
+        qCWarning(QT_BT_OSX) << "QZ-GATT-SESSION-v2 disconnect-error" << deviceUuid << int(error.code);
     // Clear internal caches/data.
+    [self logGatt:"did-disconnect" handle:0 object:nullptr];
     [self reset];
 
     if (error && managerState == OSXBluetooth::CentralManagerDisconnecting) {
@@ -1395,11 +1451,14 @@ QT_USE_NAMESPACE
     }
 
     using namespace OSXBluetooth;
-    if (![self objectIsUnderWatch:aPeripheral operation:OperationTimeout::serviceDiscovery]) // Timed out already
+    if (aPeripheral != peripheral || ![self objectIsUnderWatch:aPeripheral operation:OperationTimeout::serviceDiscovery]) {
+        [self logGatt:"drop-stale-serviceDiscovery" handle:0 object:static_cast<const void *>(aPeripheral)];
         return;
+    }
 
     QT_BT_MAC_AUTORELEASEPOOL;
 
+    const OSXBluetooth::ObjCStrongReference<NSObject> callbackObject(aPeripheral, true);
     [self stopWatchingAfter:aPeripheral operation:OperationTimeout::serviceDiscovery];
 
     managerState = OSXBluetooth::CentralManagerIdle;
@@ -1420,6 +1479,10 @@ QT_USE_NAMESPACE
     Q_UNUSED(aPeripheral)
     Q_UNUSED(invalidatedServices)
 
+    if (aPeripheral != peripheral) {
+        [self logGatt:"drop-other-peripheral-services" handle:0 object:static_cast<const void *>(aPeripheral)];
+        return;
+    }
     qCWarning(QT_BT_OSX) << "The peripheral has modified its services.";
     // "This method is invoked whenever one or more services of a peripheral have changed.
     // A peripheral’s services have changed if:
@@ -1433,6 +1496,7 @@ QT_USE_NAMESPACE
     // (see our 'watchdogs', for example). To handle the situation
     // we stop all current operations here, report to QLowEnergyController
     // so that it can trigger re-discovery.
+    [self logGatt:"services-invalidated" handle:0 object:nullptr];
     [self reset];
     managerState = OSXBluetooth::CentralManagerIdle;
     if (notifier)
@@ -1451,13 +1515,16 @@ QT_USE_NAMESPACE
         return;
     }
 
-    if (![self objectIsUnderWatch:service operation:OperationTimeout::includedServicesDiscovery])
+    if (aPeripheral != peripheral || ![self objectIsUnderWatch:service operation:OperationTimeout::includedServicesDiscovery]) {
+        [self logGatt:"drop-stale-includedServicesDiscovery" handle:0 object:static_cast<const void *>(service)];
         return;
+    }
 
     QT_BT_MAC_AUTORELEASEPOOL;
 
     Q_ASSERT_X(peripheral, Q_FUNC_INFO, "invalid peripheral (nil)");
 
+    const OSXBluetooth::ObjCStrongReference<NSObject> callbackObject(service, true);
     [self stopWatchingAfter:service operation:OperationTimeout::includedServicesDiscovery];
     managerState = CentralManagerIdle;
 
@@ -1528,11 +1595,14 @@ QT_USE_NAMESPACE
 
     using namespace OSXBluetooth;
 
-    if (![self objectIsUnderWatch:service operation:OperationTimeout::characteristicsDiscovery])
+    if (aPeripheral != peripheral || ![self objectIsUnderWatch:service operation:OperationTimeout::characteristicsDiscovery]) {
+        [self logGatt:"drop-stale-characteristicsDiscovery" handle:0 object:static_cast<const void *>(service)];
         return;
+    }
 
     QT_BT_MAC_AUTORELEASEPOOL;
 
+    const OSXBluetooth::ObjCStrongReference<NSObject> callbackObject(service, true);
     [self stopWatchingAfter:service operation:OperationTimeout::characteristicsDiscovery];
 
     Q_ASSERT_X(managerState != CentralManagerUpdating, Q_FUNC_INFO, "invalid state");
@@ -1561,6 +1631,11 @@ QT_USE_NAMESPACE
     QT_BT_MAC_AUTORELEASEPOOL;
 
     const bool readMatch = [self objectIsUnderWatch:characteristic operation:OperationTimeout::characteristicRead];
+    if (aPeripheral != peripheral || (!readMatch && !gattRegistry.contains(characteristic))) {
+        [self logGatt:"drop-stale-characteristic-value" handle:0 object:static_cast<const void *>(characteristic)];
+        return;
+    }
+    const ObjCStrongReference<NSObject> callbackObject(characteristic, true);
     if (readMatch)
         [self stopWatchingAfter:characteristic operation:OperationTimeout::characteristicRead];
 
@@ -1644,9 +1719,12 @@ QT_USE_NAMESPACE
 
     using namespace OSXBluetooth;
 
-    if (![self objectIsUnderWatch:characteristic operation:OperationTimeout::descriptorsDiscovery])
+    if (aPeripheral != peripheral || ![self objectIsUnderWatch:characteristic operation:OperationTimeout::descriptorsDiscovery]) {
+        [self logGatt:"drop-stale-descriptorsDiscovery" handle:0 object:static_cast<const void *>(characteristic)];
         return;
+    }
 
+    const OSXBluetooth::ObjCStrongReference<NSObject> callbackObject(characteristic, true);
     [self stopWatchingAfter:characteristic operation:OperationTimeout::descriptorsDiscovery];
 
     if (error) {
@@ -1682,9 +1760,12 @@ QT_USE_NAMESPACE
 
     using namespace OSXBluetooth;
 
-    if (![self objectIsUnderWatch:descriptor operation:OperationTimeout::descriptorRead])
+    if (aPeripheral != peripheral || ![self objectIsUnderWatch:descriptor operation:OperationTimeout::descriptorRead]) {
+        [self logGatt:"drop-stale-descriptorRead" handle:0 object:static_cast<const void *>(descriptor)];
         return;
+    }
 
+    const OSXBluetooth::ObjCStrongReference<NSObject> callbackObject(descriptor, true);
     [self stopWatchingAfter:descriptor operation:OperationTimeout::descriptorRead];
 
     CBService *const service = descriptor.characteristic.service;
@@ -1754,11 +1835,10 @@ QT_USE_NAMESPACE
         didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
-    Q_UNUSED(characteristic)
 
-    if (!notifier) {
-        // Detached.
+    if (!notifier || aPeripheral != peripheral || !requestPending ||
+        !gattRegistry.contains(characteristic) || !valuesToWrite.contains(characteristic)) {
+        [self logGatt:"drop-stale-didWriteValueForCharacteristic" handle:0 object:static_cast<const void *>(characteristic)];
         return;
     }
 
@@ -1803,10 +1883,10 @@ QT_USE_NAMESPACE
         didWriteValueForDescriptor:(CBDescriptor *)descriptor
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
 
-    if (!notifier) {
-        // Detached already.
+    if (!notifier || aPeripheral != peripheral || !requestPending ||
+        !gattRegistry.contains(descriptor) || !valuesToWrite.contains(descriptor)) {
+        [self logGatt:"drop-stale-didWriteValueForDescriptor" handle:0 object:static_cast<const void *>(descriptor)];
         return;
     }
 
@@ -1839,19 +1919,24 @@ QT_USE_NAMESPACE
         didUpdateNotificationStateForCharacteristic:(CBCharacteristic *)characteristic
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
 
-    if (!notifier)
+    if (!notifier || aPeripheral != peripheral || !requestPending ||
+        !gattRegistry.contains(characteristic) || !charMap.key(characteristic)) {
+        [self logGatt:"drop-stale-didUpdateNotificationStateForCharacteristic" handle:0 object:static_cast<const void *>(characteristic)];
         return;
+    }
 
     using namespace OSXBluetooth;
 
     QT_BT_MAC_AUTORELEASEPOOL;
 
-    requestPending = false;
-
     const QBluetoothUuid qtUuid(QBluetoothUuid::ClientCharacteristicConfiguration);
     CBDescriptor *const descriptor = [self descriptor:qtUuid forCharacteristic:characteristic];
+    if (!gattRegistry.contains(descriptor) || !valuesToWrite.contains(descriptor)) {
+        [self logGatt:"drop-stale-notification-completion" handle:0 object:static_cast<const void *>(descriptor)];
+        return;
+    }
+    requestPending = false;
     const QByteArray valueToReport(valuesToWrite.value(descriptor, QByteArray()));
     const int nRemoved = valuesToWrite.remove(descriptor);
 
@@ -1881,3 +1966,4 @@ QT_USE_NAMESPACE
 }
 
 @end
+

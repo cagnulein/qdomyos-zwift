@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nu</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Tusind tak til&lt;br&gt;alle udviklerne&lt;br&gt;(i alfabetisk rækkefølge):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuel opsætning</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Træningsmaskine</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensorer</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuel enhed</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Forbindelser</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth er slået fra</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Søger efter enheden...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Søgningen er stoppet</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ingen træningsmaskine</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ingen sensorer</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Logget ind</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Ikke logget ind</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ingen forbindelser</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Løbebånd</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Romaskine</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Trappemaskine</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Sjippetov</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Tilsluttet</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Ikke tilsluttet</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simuleret</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Forbindelsesstatus ukendt, seneste værdi %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Forbindelsesstatus ukendt</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadence</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Effekt</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Blæser</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Venter på træningsmaskinen</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Starter, når en træningsmaskine er tilsluttet</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Kører ikke</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Kun via Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>App tilsluttet via Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ingen app tilsluttet via Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Sendes i træningsmaskinens data og som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Sendes i træningsmaskinens data; den separate tjeneste annonceres ikke</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Sendes kun i træningsmaskinens data</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Sendes kun som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Sendes kun som en separat tjeneste, som ikke annonceres</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Sendes ikke</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Uret kan bruge QZ som skridtsensor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Uret kan bruge QZ som effektmåler</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Uret kan ikke bruge den: slå %1 til</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Bruges ikke af denne virtuelle enhed</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>App-forbindelser: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>App tilsluttet</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ingen app tilsluttet</translation>
     </message>
 </context>
 <context>
@@ -256,6 +462,10 @@
         <translation>QZ ændrer ikke modstanden nu. »Anvend«: niveauer fra felterne Modstand, Mål mod. og forudindstillinger gælder, så længe automatisk modstand er slået fra. Kommandoer fra apps (f.eks. Zwift) ignoreres stadig.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ændrer ikke hastighed og hældning nu. »Anvend«: felterne for hastighed og hældning, også forudindstillinger, virker, så længe automatisk modstand er slået fra. Kommandoer fra apps (f.eks. Zwift) ignoreres stadig.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Anvend</translation>
     </message>
@@ -288,6 +498,22 @@ Vil du gøre det nu?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ har fået et nyt udseende på hovedskærmen, sidemenuen, indstillingerne og guiden. Du kan altid skifte tilbage under Indstillinger &gt; Generelle indstillinger for brugerflade.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Uafsluttet træningspas</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsæt</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Gem i historikken</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vil du fortsætte det?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4221,6 +4447,19 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Uden træningsdata: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Det uafsluttede træningspas er gemt i historikken.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Træningspasset fra %1 blev afbrudt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Træningspasset fortsætter, når udstyret er forbundet.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Træningsfilen kan ikke åbnes.</translation>
     </message>
@@ -4699,6 +4938,12 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>QZ kører</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Tillad &quot;Enheder i nærheden&quot;
+og genstart QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth er slået fra</translation>
     </message>
@@ -4729,6 +4974,10 @@ Det kan tage et øjeblik ved første start.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programmet er indlæst. Tryk på &quot;Start&quot; for at begynde!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Ruten er startet</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4905,6 +5154,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
         <translation>Du er allerede tilsluttet Intervals.icu. Vil du logge ud?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Tilslut træningsudstyret, og åbn en GPX-rute for at se kortet.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Tilbage</translation>
     </message>
@@ -4979,6 +5232,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Settings</source>
         <translation>Indstillinger</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuel opsætning</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -8473,6 +8730,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Når dette er aktiveret, bruger den virtuelle romaskine Concept2 PM5-protokollen i stedet for FTMS. Det giver kompatibilitet med apps som MyWhoosh, der kun understøtter PM5-romaskiner. Standard: fra.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Virker ikke, så længe &quot;%1&quot; er slået til.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Altid virtuelt løbebånd</translation>
     </message>
@@ -8683,6 +8944,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>For at ro skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andre apps ser QZ som en cykel, så længe &quot;%1&quot; er slået fra.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10524,6 +10789,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Forudindstillet hastighed 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (cykel)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuelt tempo pr. mile eller kilometer ud fra cyklens hastighed, med gennemsnitligt og maksimalt tempo på anden linje (cykel)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Grafstil:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Viste minutter (alle grafer):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Værdi og kurve</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Graf på hele feltet</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fra</translation>
     </message>
 </context>
 <context>

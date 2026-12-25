@@ -17,6 +17,7 @@
 #include <QtCore/qbytearray.h>
 #include <QtCore/qloggingcategory.h>
 
+#include "currentsetup.h"
 #include "devices/discoveryoptions.h"
 #include "qzsettings.h"
 
@@ -141,6 +142,7 @@
 #include "devices/sramAXSController/sramAXSController.h"
 #include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
 #include "devices/stagesbike/stagesbike.h"
+#include "devices/kettlerracersbike/kettlerracersbike.h"
 #include "devices/kettlerc12bike/kettlerc12bike.h"
 
 #include "devices/renphobike/renphobike.h"
@@ -201,6 +203,9 @@ class bluetooth : public QObject, public SignalHandler {
     bluetoothdevice *device();
     bluetoothdevice *externalInclination() { return eliteRizer; }
     bluetoothdevice *heartRateDevice() { return heartRateBelt; }
+    // The sensors, fans and controllers QZ connects next to the trainer, for the Current setup page. The pointers
+    // are for the call only: any of them may be deleted later
+    QList<QPair<CurrentSetup::SensorKind, bluetoothdevice *>> accessories() const;
     QList<QBluetoothDeviceInfo> devices;
     QList<DirconDeviceInfo> dirconDevices() const;
     bool onlyDiscover = false;
@@ -216,6 +221,9 @@ class bluetooth : public QObject, public SignalHandler {
     // Android: Bluetooth is off; the search starts by itself as soon as it is switched on (a search
     // started by a tap before the poll noticed it is on means it is on already)
     bool bluetoothOff() const { return bluetoothOffPoll.isActive() && !isSearching(); }
+    // Android 12 and newer: Nearby devices was not allowed when QZ started. There is no Bluetooth search
+    // in this run then, also if it is allowed meanwhile
+    bool startedWithoutPermission() const { return noPermissionAtStart; }
     // Gym mode: the trainer picked in the window, empty until then
     QString gymModeDevice() const { return gymModeSessionDevice; }
     // Gym mode: the window waits for the trainer to be picked; while it is open the pause between two
@@ -370,6 +378,7 @@ class bluetooth : public QObject, public SignalHandler {
     mcfbike *mcfBike = nullptr;
     npecablebike *npeCableBike = nullptr;
     stagesbike *stagesBike = nullptr;
+    kettlerracersbike *kettlerRacerSBike = nullptr;
     kettlerc12bike *kettlerC12Bike = nullptr;
     solebike *soleBike = nullptr;
     soleelliptical *soleElliptical = nullptr;
@@ -511,6 +520,7 @@ class bluetooth : public QObject, public SignalHandler {
     qint64 rescanStartedMs = 0;
     // Android: while Bluetooth is off, asks the adapter every 2 s whether it is on again
     QTimer bluetoothOffPoll;
+    bool noPermissionAtStart = false;
     QTimer rescanTimer;
     qint64 nextRescanMs = 0;
     bool rescanStopped = false;

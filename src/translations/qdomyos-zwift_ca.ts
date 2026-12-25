@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ara</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Moltes gràcies a&lt;br&gt;tots els desenvolupadors&lt;br&gt;(per ordre alfabètic):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Aparell</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensors</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositiu virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connexions</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>El Bluetooth està desactivat</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>S’està cercant el dispositiu...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Cerca aturada</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Cap aparell</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Cap sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sessió iniciada</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Sessió no iniciada</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Cap connexió</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Simulador d’escales</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Corda de saltar</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connectat</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>No connectat</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulat</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Estat de la connexió desconegut, últim valor %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Estat de la connexió desconegut</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadència</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Esperant l’aparell</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>S’inicia quan es connecta un aparell</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No està en marxa</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Només per Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Cap aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>S’envia amb les dades de l’aparell i com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>S’envia amb les dades de l’aparell; el servei separat no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>S’envia només amb les dades de l’aparell</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>S’envia només com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>S’envia només com a servei separat, que no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>No s’envia</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>El rellotge pot fer servir QZ com a sensor de peu</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>El rellotge pot fer servir QZ com a mesurador de potència</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>El rellotge no el pot fer servir: activa %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Aquest dispositiu virtual no el fa servir</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Connexions d’aplicacions: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicació connectada</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Cap aplicació connectada</translation>
     </message>
 </context>
 <context>
@@ -410,6 +616,10 @@ Vols activar els serveis necessaris?</translation>
         <translation>QZ no està canviant la resistència ara. Aplica: els nivells de les rajoles Resistència, R. objectiu i predefinides tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no està canviant la velocitat ni la inclinació ara. Aplica: les rajoles de velocitat i inclinació, incloses les predefinides, tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) encara s’ignoren.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplica</translation>
     </message>
@@ -424,6 +634,22 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ té un nou aspecte per a la pantalla principal, el menú lateral, la configuració i l’assistent. Pots tornar enrere en qualsevol moment a Configuració &gt; Opcions generals de la interfície.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Entrenament sense acabar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continua</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Desa a l’historial</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vols continuar-lo?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4421,19 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Sense dades d’entrenament: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>L’entrenament sense acabar s’ha desat a l’historial.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>L’entrenament del %1 es va interrompre: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>L’entrenament continuarà quan es connecti l’equip.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>No s’ha pogut obrir el fitxer de l’entrenament.</translation>
     </message>
@@ -4661,6 +4900,12 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>QZ s’està executant</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permet &quot;Dispositius propers&quot;
+i reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>El Bluetooth està desactivat</translation>
     </message>
@@ -4695,6 +4940,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>El programa s’ha carregat correctament. Prem Inicia per començar!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>S’ha iniciat la ruta</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4857,6 +5106,10 @@ No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (el rem enc
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Ja has connectat Intervals.icu. Vols tancar la sessió?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Per veure el mapa, connecta l’aparell i obre una ruta GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5231,6 +5484,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Rower</source>
         <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -8301,6 +8558,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Si està activat, el rem virtual fa servir el protocol Concept2 PM5 en lloc d’FTMS. Això el fa compatible amb aplicacions com Mywhoosh, que només admeten rems PM5. Per defecte: desactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>No funciona mentre l’opció «%1» està activada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Sempre cinta de córrer virtual</translation>
     </message>
@@ -8511,6 +8772,10 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Per remar, activa la rajola Potència objectiu a Opcions de les rajoles i prem + a la rajola Potència obj. (W) de la pantalla principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Les altres aplicacions veuen QZ com una bicicleta mentre l’opció «%1» està desactivada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10452,6 +10717,34 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocitat predefinida 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritme (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Estil del gràfic:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minuts mostrats (tots els gràfics):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valor i corba</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Gràfic a tota la rajola</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivat</translation>
     </message>
 </context>
 <context>

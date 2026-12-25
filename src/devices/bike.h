@@ -20,6 +20,12 @@ class bike : public bluetoothdevice {
                                                        double externalPower, double maxDifference);
     static bool targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
                                                 bool autoResistance);
+    static bool targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, bool appActive);
+    static bool trainingProgramRuns(bool programStarted, bool programHasRows);
+    static int targetZoneStartPower(bool tileHoldsTarget, bool programRuns, bool programRowHasPower,
+                                    bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp);
+    static double targetZoneTileValue(double watts, double ftp);
+    static int targetZoneStepWatts(int base, double ftp, int direction);
 
     virtualbike *VirtualBike();
 
@@ -33,8 +39,8 @@ class bike : public bluetoothdevice {
     uint16_t lastCrankEventTime() override;
     bool connected() override;
     double defaultMaxGears() { return 9999.0; }
-    virtual double maxGears() { return defaultMaxGears(); }
-    virtual double minGears() { return -9999.0; }
+    virtual double maxGears();
+    virtual double minGears();
     virtual uint16_t watts();
     virtual resistance_t pelotonToBikeResistance(int pelotonResistance);
     virtual resistance_t resistanceFromPowerRequest(uint16_t power);
@@ -52,6 +58,7 @@ class bike : public bluetoothdevice {
     double gears();
     double gearsModifier();
     double gearsModifier(double gear);
+    double lastRequestedInclination() const { return lastRawRequestedInclinationValue; }
     // Virtual-shifting bikes add the gear modifier to resistance/power. A
     // device with a physical gearbox can opt out of that software offset.
     virtual bool applyGearModifier() const { return true; }
@@ -66,7 +73,19 @@ class bike : public bluetoothdevice {
      * for the Elite Sterzo or emulating device. Expected range -45 to +45 degrees.
      * @return A metric object.
      */
-    metric currentSteeringAngle() { return m_steeringAngle; }
+    metric currentSteeringAngle() {
+        if (!m_dashboardSteeringLeft && !m_dashboardSteeringRight)
+            return m_steeringAngle;
+        metric angle = m_steeringAngle;
+        angle.setValue(30.0 * (int(m_dashboardSteeringRight) - int(m_dashboardSteeringLeft)), false);
+        return angle;
+    }
+    void setDashboardSteering(bool left, bool right) {
+        m_dashboardSteeringLeft = left;
+        m_dashboardSteeringRight = right;
+        if (auto *virtualDevice = VirtualBike())
+            virtualDevice->publishSteeringAngle();
+    }
     virtual bool inclinationAvailableByHardware();
     virtual bool inclinationAvailableBySoftware();
     bool ergModeSupportedAvailableByHardware() { return ergModeSupported; }
@@ -123,6 +142,7 @@ class bike : public bluetoothdevice {
     void gearFailedDown(); // Signal when gear down hits min
 
   protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
     metric RequestedResistance;
     metric RequestedPelotonResistance;
     metric RequestedCadence;
@@ -142,6 +162,8 @@ class bike : public bluetoothdevice {
     metric m_pelotonResistance;
 
     metric m_steeringAngle;
+    bool m_dashboardSteeringLeft = false;
+    bool m_dashboardSteeringRight = false;
 
     double m_speedLimit = 0;
 

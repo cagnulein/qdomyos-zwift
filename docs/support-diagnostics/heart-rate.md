@@ -17,6 +17,7 @@
 - Provide screenshots of the relevant QZ Heart Rate Options.
 - Enable QZ Debug Log, reproduce a short session while wearing/using the intended HR source, then provide the generated log and say what HR value/source you expected QZ to use.
 - If machine grip HR is visible in decoded telemetry but a user reports zero HR, establish whether the zero is in the QZ Heart Rate tile or only in the receiving app. Inspect the complete log across grip acquisition and release, and compare the other metrics rather than interpreting an unrelated relay message as a telemetry freeze. A decoded HR value alone does not establish which source won selection or what was transmitted.
+- On an embedded Android console, a warning about the host Bluetooth name being too long concerns QZ's virtual advertising, not the strap's name. If the strap is visible in Android Settings but not in QZ, close the competing workout app, wake one sensor and refresh QZ's Heart Rate Options device list. If still absent, compare BLE scan visibility and HR service advertising separately from the host-name warning; do not rename the strap to satisfy that warning.
 
 ### Why it matters
 
@@ -149,6 +150,7 @@
 - The watch app, QZ's selected input path, and machine-provided HR can conflict independently. One confirmed test began showing HR when the companion was opened, but a concurrent QZ beta update means the precise cause was not isolated.
 - See the [heart-rate FAQ](../faq/heart-rate.md) for setup guidance; this entry is about selecting the evidence needed to identify the correct input path.
 - A reviewed Forerunner 935/Android test received Garmin messages but delivered no callbacks to QZ. The diagnostic log showed successful callbacks after using the native watch object rather than the older device-ID conversion; the user confirmed live HR again in a subsequent cleaned-up test build. Compatibility of the retained legacy path on the other phone was not retested in that report.
+- In a subsequent Forerunner 955 Android cadence-input report, support described a recognized watch and installed Companion but no application-message callbacks throughout the session, with cadence remaining zero. Apply the same delivery-versus-decoding distinction to cadence supplied by the Companion. [PR #6350](https://github.com/cagnulein/qdomyos-zwift/pull/6350) is merged, but the shared 2.22.0 version label does not determine whether its correction was in the installed APK. Verify the exact revision and repeat with a confirmed containing build; recovery for this watch was still pending.
 
 ## The HR sensor is discovered, but there is no active fitness machine
 

@@ -2581,12 +2581,27 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             }
         }
 
-        parseCadence(cadence);
-        cadenceAvailable = true;
+        // Set also when RSC is ignored below: once the sensor goes silent, the estimate must not get in before the
+        // next RSC packet.
         if (cadence > 0)
             lastDeviceCadenceMs = QDateTime::currentMSecsSinceEpoch();
-        emit cadenceChanged(cadence);
-        emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
+        // With a cadence sensor selected in the settings an external cadence wins over RSC, but only while it comes:
+        // with a selected sensor that is off or not there RSC is still the real cadence. lastCadenceSensorMs is also
+        // set by the running power sensor, which calls cadenceSensor() too.
+        bool hasCadenceSensor =
+            !settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                 .toString()
+                 .startsWith(QStringLiteral("Disabled"));
+        if (hasCadenceSensor && lastCadenceSensorMs > 0 &&
+            QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < 3000) {
+            emit debug(QStringLiteral("RSC cadence ignored, the external cadence sensor is used: ") +
+                       QString::number(cadence));
+        } else {
+            parseCadence(cadence);
+            cadenceAvailable = true;
+            emit cadenceChanged(cadence);
+            emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
+        }
     }
 
     qint64 nowMs = QDateTime::currentMSecsSinceEpoch();

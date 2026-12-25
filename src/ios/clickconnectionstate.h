@@ -24,3 +24,4 @@ private:
     enum Phase { Disconnected, Connecting, Connected };
     Phase phase = Disconnected;
 };
+

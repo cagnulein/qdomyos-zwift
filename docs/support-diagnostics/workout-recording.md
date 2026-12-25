@@ -19,6 +19,8 @@
 - If the activity reached Strava or local history but the workout-report email is missing, record the workout date/time and which artifacts are missing (report, FIT, charts or debug log). Check the recipient mailbox and spam folder for the matching workout subject; where available, support can compare the delivery status for that report before asking for configuration changes. Distinguish a missing send from a delivered message not found by the user. An open-tracking event alone does not establish that the recipient personally read the message.
 - For consecutive workouts, establish whether the user intentionally stopped and restarted the machine or whether the app created a second session unexpectedly. Check the FIT and on-screen summary for **each** session before requesting a repeat. If only the second email is missing, request the debug log spanning the second Stop, and record whether Charts was opened during that session. A log ending at the first Stop cannot diagnose the later email; opening Charts is a reproduction detail, not a proven cause.
 - For a frozen live Odometer tile, compare the final local QZ history and external activity distance for that exact session, then ask whether elapsed time and live speed continued when the tile froze. Preserve the existing distance-source and upload settings when both saved distances are correct; capture a timed debug log and screenshot of the stuck tile before changing them.
+- For a GPX activity whose saved route begins with a stray straight segment despite valid subsequent points, compare the selected route with the first exported FIT position records and the previous activity's final position, separately from route preview and live elevation/distance. A candidate workout-position reset was supplied in [PR #6440](https://github.com/cagnulein/qdomyos-zwift/pull/6440); a later Tour 600 test-build report described correct FIT route lines on two activities, but the exact revision and original FIT positions were not independently verified. For a missing treadmill incline trace, check standard FIT record Grade separately from cumulative ascent/altitude and live incline. [PR #6447](https://github.com/cagnulein/qdomyos-zwift/pull/6447) proposes recording this field with fractional precision; actual treadmill-export validation was pending.
+- If a physical treadmill Stop ends motion but QZ continues counting time or fails to save, distinguish physical Pause, Resume, Stop and QZ Stop in existing traces. Compare driver status messages, recorded active time and whether local history contains a finalized session before investigating upload. A Domyos Run 500 report led to an opt-in candidate to finalize on explicit physical Stop without finalizing on Pause; the hardware behavior was not yet verified. Zero speed alone must not be treated as an explicit Stop.
 
 ### Why it matters
 
@@ -27,6 +29,7 @@
 - A reviewed case reported a successful Strava upload but a missing report; the delivery service recorded delivery of the matching workout message, which was subsequently forwarded. The missing report was therefore not evidence of failed recording or upload.
 - In a reviewed treadmill report, both intentionally split sessions had separate readable FIT files and on-screen summaries; only the second email was missing. The owner also confirmed that unintended recording after shutdown was no longer occurring. These were separate symptoms; the second session's stop-time log was still missing.
 - A NordicTrack T Series 8 report confirmed a stuck live Odometer during two activities, but the local workout history and Garmin Connect showed the correct saved distance. This narrows the symptom to live distance presentation or its source rather than a demonstrated loss of recorded distance; the cause remained unverified.
+- A subsequent T Series 8 report described distance freezing near 3 km during a longer physical workout; support's review also identified speed ceasing to update and a candidate correction was supplied. Unlike an isolated stuck Odometer with correct saved distance, simultaneous speed/distance loss warrants inspecting the physical telemetry and distance-source timeline and comparing saved totals. Whether the newer build restores both values is still unverified.
 
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
@@ -229,3 +232,20 @@
 ### Why it matters
 
 - Retained metrics and a new activity timer do not prove the machine is connected or moving. In a reviewed Vision T600 case an extra workout was recorded after power-off; a connection-state guard for automatic start was prepared and still needed hardware validation. Distinguish the false recording from ordinary short pauses during a connected workout.
+
+## Bike console distance differs from QZ distance even during the same ride
+
+### Provide first
+
+- Exact bike/model, QZ build, active driver and whether speed is machine-reported, computed from cadence or calculated from power. Record Speed Gain, Speed Offset and the speed-calculation mode.
+- Establish which distance is the reference: physical console, QZ live odometer/local history, or a receiving app's virtual route. Compare the **change** in both odometers over the same timed interval rather than final totals of possibly different sessions.
+
+### If still unclear
+
+- Collect two short, comparable steady-cadence intervals with the same configuration. Record the console and QZ speed, cadence, start/end odometer, elapsed time and gain. Check that the calculated distance is consistent with the relevant speed integration before changing gain.
+- If support confirms that the driver's recorded distance is integrated from scaled speed, compare the ratios between the reference and QZ distance across repeated intervals. A proportional correction is meaningful only if the ratios are reproducible and offset, speed mode and timing are accounted for. If the machine supplies a separate distance field, compare that raw field with the console separately before proposing direct-distance use.
+
+### Why it matters
+
+- In an Echelon EX-7s report, QZ integrated its calculated speed rather than using the distance field received from the bike. The owner found substantially different implied speed gains across two sessions. No single calibration was established, and the raw distance field's agreement with the console remained unverified. Zwift's own simulated distance is a separate quantity; changing QZ gain to force agreement without a controlled comparison can conceal the real difference.
+- In a connected Adidas C-1/MyWhoosh report, the rider noticed QZ speed exceeded the external virtual speed disproportionately on steeper grades. Machine-reported speed and simulated speed based on watts/terrain are not the same; compare simultaneous watts and grade requests before proposing a correction factor. Power-based speed in QZ can be a separate comparison, not a promise of matching the receiving app's physics. A lower displayed QZ grade should be investigated independently of the speed difference, including simulation gain and actual load; no single speed correction was established.

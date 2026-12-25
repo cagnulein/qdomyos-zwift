@@ -23,6 +23,8 @@
 - The receiving app seeing the physical sensor under Speed Sensor is not evidence that it can discover QZ's virtual trainer under Power Source.
 - The selected virtual modes determine which protocol the receiving application can discover.
 - A receiving-device scan separates Bluetooth advertising issues from the training application's device filters.
+- A BH Artic Dual owner confirmed the PC app Incyclist discovered and connected to QZ's virtual Bluetooth bike under the Android phone's name even though Windows' own Bluetooth device list did not show it. Verify the receiving application's sensor/trainer scan before diagnosing advertising failure solely from the operating-system pairing UI. Delayed discovery remained possible; sustained physical or virtual connection reliability was not established.
+- A NordicTrack C960i owner confirmed that changing the Android host name restored MyWhoosh treadmill incline control. This supports checking the [Android Bluetooth name guidance in the legacy FAQ](../qz_faq_public.md) for virtual advertising/control compatibility; it does not establish a universal naming requirement for physical sensors. Local QZ Stop remained ineffective on that treadmill, and a dedicated Stop-command candidate was unverified. Keep the physical stop controls available and treat that as a separate driver symptom.
 
 ## Physical bike disconnects only while QZ advertises a virtual Bluetooth device
 
@@ -146,6 +148,7 @@
 - In a reproduced comparison, the physical treadmill link was stable without virtual advertising and also stayed connected when its accessory connections were already occupied. This is useful evidence of an advertising/connection interaction, **not proof** that the treadmill connected to QZ's virtual heart-rate service.
 - Some compatibility settings alter the **advertised virtual services**, not merely the physical link. A test that stabilizes the physical treadmill but removes virtual FTMS may prevent the receiving app from controlling it; evaluate those outcomes separately.
 - Paired A/B logs and a single changed option distinguish a repeatable interaction from unrelated backgrounding, startup timing, or app pairing differences.
+- The [RUN 500 iOS FAQ](../faq/treadmill-troubleshooting.md#domyos-run-500-is-detected-on-iphone-but-qz-stays-at-zero-and-the-controls-do-not-respond-what-should-i-try) records a further confirmed Virtual Device-off connection recovery after manual selection failed. This single-option comparison is more informative than repeating a workout-start test while metrics are absent. It does not establish which virtual service caused the failure or that a receiving app will still discover QZ with virtual advertising disabled.
 
 ## Garmin watch sees QZ's virtual running sensor but pairing times out
 

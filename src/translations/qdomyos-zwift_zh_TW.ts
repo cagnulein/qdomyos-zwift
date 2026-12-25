@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分鐘</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>衷心感謝&lt;br&gt;所有開發者&lt;br&gt;（按字母順序）：</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>目前配置</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>健身器材</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>感測器</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>虛擬裝置</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>連線</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>藍牙已關閉</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>正在搜尋裝置...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>搜尋已停止</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>無健身器材</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>無感測器</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 直接連線</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>已登入</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未登入</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>無連線</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>健身車</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步機</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>橢圓機</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船機</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>樓梯機</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>跳繩</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未連線</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>模擬</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>連線狀態不明，最後的值 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>連線狀態不明</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心率</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>踏頻</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>風扇</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>正在等待健身器材</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>連接健身器材後啟動</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>未執行</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>僅透過 Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>應用程式已透過藍牙連線</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>沒有應用程式透過藍牙連線</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>隨器材資料傳送，並作為獨立的服務傳送</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>隨器材資料傳送，獨立的服務不廣播</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>僅隨器材資料傳送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>僅作為獨立的服務傳送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>僅作為獨立的服務傳送，該服務不廣播</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>不傳送</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>手錶可以將 QZ 當作足部感測器</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>手錶可以將 QZ 當作功率計</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>手錶無法使用：請開啟「%1」</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>此虛擬裝置不使用</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>應用程式連線數：%1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>應用程式已連線</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>沒有應用程式連線</translation>
     </message>
 </context>
 <context>
@@ -410,6 +616,10 @@ Would you like to enable the required services?</source>
         <translation>QZ 目前不會調整阻力。套用：阻力、目標阻力及預設方塊的等級將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ 目前不會調整速度和坡度。套用：速度與坡度方塊（包括預設方塊）將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>套用</translation>
     </message>
@@ -424,6 +634,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ 的主畫面、側邊選單、設定與精靈有全新外觀。您可隨時在設定 &gt; 一般介面選項中切換回去。</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>未完成的訓練</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>儲存到歷史</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>是否繼續？</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4195,6 +4421,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>無訓練資料：%1。</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>未完成的訓練已儲存到歷史。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 的訓練已中斷：%2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>設備連線後將繼續訓練。</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>無法開啟訓練檔案。</translation>
     </message>
@@ -4661,6 +4900,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ 正在執行</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>請允許「鄰近裝置」權限
+並重新啟動 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>藍牙已關閉</translation>
     </message>
@@ -4695,6 +4940,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>訓練計畫已成功載入。請按「開始」開始訓練！</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>路線已開始</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4857,6 +5106,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>您已連線到 Intervals.icu。是否要登出？</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>若要查看地圖，請連接您的器材並開啟 GPX 路線。</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5231,6 +5484,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>划船機</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>目前配置</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -8301,6 +8558,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>啟用後，虛擬划船機會使用 Concept2 PM5 協定而非 FTMS，以相容 MyWhoosh 等只支援 PM5 划船機的應用程式。預設為關閉。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>「%1」開啟時，此設定不起作用。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>一律使用虛擬跑步機</translation>
     </message>
@@ -8511,6 +8772,10 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>要划船，請在「資訊磚選項」中開啟「目標功率」資訊磚，然後在主畫面的「目標功率（W）」資訊磚上按 +。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>「%1」關閉時，其他應用程式會將 QZ 辨識為健身車。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -10452,6 +10717,34 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Preset Speed 10</source>
         <translation>預設速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>配速（單車）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>依單車速度計算的目前每英里或每公里配速，第二行顯示平均配速與最快配速（單車）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>圖表樣式：</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>顯示的分鐘數（所有圖表）：</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>數值和曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>整個磚塊的圖表</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
     </message>
 </context>
 <context>
