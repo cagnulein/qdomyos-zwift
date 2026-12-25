@@ -51,8 +51,8 @@ ValueComboBox {
         font: control.contentItem.font
         text: control.displayText
     }
-    // As in UiComboBox, and the same with a code in the classic look at 100 %
-    readonly property real wantedWidth: Math.min(implicitWidth, window.width / 2)
+    // As in UiComboBox. The classic look has no limit of half the window: UiSettingsRow counts the whole width there
+    readonly property real wantedWidth: modern ? Math.min(implicitWidth, window.width / 2) : implicitWidth
     Layout.minimumWidth: parent && parent.stackedRow === true ? 0 : ownWidth || ownCode ? wantedWidth : 0
     Layout.preferredWidth: inTypeScalePage || ownCode ? wantedWidth : -1
     readonly property real codeWidth: Math.ceil(codeField.x + codeField.leftPadding + codeMetrics.advanceWidth) + 2 + 48
