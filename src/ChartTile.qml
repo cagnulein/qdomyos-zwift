@@ -42,15 +42,17 @@ Item {
     // The size a text of `size` needs to be no wider than `room`, not below 8
     function fitted(text, size, bold, room) { return Math.max(8, Math.min(size, size * room / Math.max(1, widthOf(text, size, bold)))) }
 
-    // The size of the value and the room it takes in its corner in the full chart (modern look: also that of MAX, or the
-    // name would change its size with every digit of the value). In units of a tile of 100 %, as all of the layout
-    readonly property real cardWidth: width / zoom
+    // The full chart has the value in the right corner; not on a small tile in the edit mode: its name has no room left
+    // between the value and the remove button, which does not shrink with the tile
+    readonly property bool cornerShown: full && !(badges && width < 130)
+    // The size of the value and the room it takes in its corner: at least that of MAX, or the name would change its size
+    // with every digit of the value. In units of a tile of 100 %, as all of the layout
     readonly property real cornerSize: modern ? 27 : 28
     readonly property real cornerWidth: Math.min(60, Math.max(widthOf(tile ? tile.value : "", cornerSize, true),
                                                               widthOf(averages.maximum || "", cornerSize, true)))
-    // What the name of the tile leaves free on its right for the value and 8 before it (the classic name ends 6 from the
+    // What the name of the tile leaves free on its right for the value and 8 before it (the classic name ends 4 from the
     // edge of the card, the value 10)
-    readonly property real nameRoom: full ? (cornerWidth + (modern ? 8 : 12)) * zoom : 0
+    readonly property real nameRoom: cornerShown ? (cornerWidth + (modern ? 8 : 14)) * zoom : 0
 
     // Under the value, left of the curve: the texts {text, x, y (of the baseline), size, bold} and the left edge of the
     // curve after the widest of them. No AVG and MAX (the resistance of an elliptical): the curve takes the whole width
@@ -88,6 +90,7 @@ Item {
     Text {
         id: valueText
         readonly property bool corner: chart.full
+        visible: !corner || chart.cornerShown
         // room for the - and + buttons, or for the zone on both sides of the value
         readonly property real sides: chart.buttons ? 108 : chart.zone ? 92 : 20
         x: corner ? parent.width - width - (chart.modern && chart.badges ? 40 : 10 * chart.zoom) : (parent.width - width) / 2

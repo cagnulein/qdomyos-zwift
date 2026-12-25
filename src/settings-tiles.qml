@@ -131,6 +131,7 @@ ScrollView {
                     tileTitle: speedEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "speed")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "speed", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -177,6 +178,7 @@ ScrollView {
                     tileTitle: inclinationEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "inclination")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "inclination", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -265,6 +267,7 @@ ScrollView {
                     tileTitle: cadenceEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "cadence")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "cadence", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -593,6 +596,7 @@ ScrollView {
                     tileTitle: resistanceEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "resistance")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "resistance", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -664,6 +668,7 @@ ScrollView {
                     tileTitle: wattEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "watt")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -897,6 +902,7 @@ ScrollView {
                     tileTitle: heartEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "heart")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "heart", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
@@ -1261,6 +1267,7 @@ ScrollView {
                     tileTitle: pelotonResistanceEnabledAccordion.title
                     style: rootItem.tileChartStyle(settings.tile_charts, "peloton_resistance")
                     minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
                     onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "peloton_resistance", value); toast.show(qsTr("Setting saved!")); }
                     onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }

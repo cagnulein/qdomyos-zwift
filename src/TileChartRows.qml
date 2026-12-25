@@ -2,8 +2,8 @@ import QtQuick 2.12
 import QtQuick.Layouts 1.12
 import QtQuick.Controls 2.15
 
-// The chart of a tile in its section of the tile settings: the style ("off", "curve", "full") and, with a chart, the
-// minutes shown, which are one setting for all the tiles. The texts and the settings are those of the page
+// The chart of a tile in its section of the tile settings: the style ("off", "curve", "full") and, with a chart on
+// any tile, the minutes shown, which are one setting for all the tiles. The texts and the settings are those of the page
 // (settings-tiles.qml): the search of the settings looks for them there
 ColumnLayout {
     id: rows
@@ -15,6 +15,8 @@ ColumnLayout {
     // the stored values
     property string style: "off"
     property int minutes: 5
+    // In every section, also in that of a tile without a chart: the search of the settings opens the first one
+    property bool minutesShown: false
     signal styleSaved(string value)
     signal minutesSaved(int value)
 
@@ -60,7 +62,7 @@ ColumnLayout {
     }
 
     UiSettingsRow {
-        visible: rows.style !== "off"
+        visible: rows.minutesShown
         spacing: 10
         Label {
             id: minutesLabel

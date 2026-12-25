@@ -2391,7 +2391,7 @@ HomeForm {
                 text: name
                 horizontalAlignment: settings.theme_tile_icon_enabled || chartFull ? Text.AlignLeft : Text.AlignHCenter
                 anchors.leftMargin: (settings.theme_tile_icon_enabled ? 55 : chartFull ? 10 : 0) * settings.ui_zoom / 100
-                width: Math.max(40, parent.width - (settings.theme_tile_icon_enabled ? 61 : 12) * settings.ui_zoom / 100
+                width: Math.max(chartFull ? 20 : 40, parent.width - (settings.theme_tile_icon_enabled ? 61 : chartFull ? 16 : 12) * settings.ui_zoom / 100
                                     - (classicChart.item ? classicChart.item.nameRoom : 0))
                 // the full chart: a name too long at the smallest size is cut, not drawn over the value
                 elide: chartFull ? Text.ElideRight : Text.ElideNone
