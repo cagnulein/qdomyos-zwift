@@ -656,7 +656,6 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 @interface QZNativeTextEditor : NSObject <UITextFieldDelegate>
 + (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element;
 + (void)endBeforeOtherElement;
-+ (void)voiceOverIsOnField;
 @end
 
 // The two-finger scrub ends the editing, as it closes the modal Popup below
@@ -664,11 +663,6 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 @end
 
 @implementation QZNativeTextField
-- (void)accessibilityElementDidBecomeFocused {
-    [super accessibilityElementDidBecomeFocused];
-    [QZNativeTextEditor voiceOverIsOnField];
-}
-
 - (BOOL)accessibilityPerformEscape {
     return [self resignFirstResponder];
 }
@@ -716,7 +710,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     QAccessible::Id _axid;
     BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
-    BOOL _away;       // VoiceOver went on in the page until the field was out of sight, and is not back on it yet
+    BOOL _away;       // VoiceOver is in the page, which has had the field out of sight, not on the field or a key
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -743,6 +737,10 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
         [_clip addSubview:_field];
         [self keepFirstResponder];
         [self standAmongElements];
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(voiceOverMoved:)
+                                                     name:UIAccessibilityElementFocusedNotification
+                                                   object:nil];
     }
     return self;
 }
@@ -824,10 +822,13 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         [[editor qtView] becomeFirstResponder];
 }
 
-+ (void)voiceOverIsOnField {
-    QZNativeTextEditor *editor = [self shared];
+// VoiceOver has come to an element that is not of Qt: the native field or a key of the keyboard
+- (void)voiceOverMoved:(NSNotification *)notification {
+    id element = notification.userInfo[UIAccessibilityFocusedElementKey];
+    if (!element || [element isKindOfClass:[QMacAccessibilityElement class]])
+        return;
     qzFocusedId = 0;
-    editor->_away = NO;
+    _away = NO;
 }
 
 - (id)fieldOver:(id)element {
@@ -1066,16 +1067,18 @@ static UIColor *qzColor(const QColor &color) {
                       -_item->property("rightInset").toReal(), -_item->property("bottomInset").toReal()));
     const QRectF shown = qzShownRect(_item, r);
     const CGRect clip = shown.isEmpty() ? CGRectZero : shown.toCGRect();
+    const BOOL wasOut = CGRectIsEmpty(_clip.frame);
     if (!CGRectEqualToRect(clip, _clip.frame))
         _clip.frame = clip;
     // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left that
     // place in the list when the field was in sight again (standAmongElements): with VoiceOver, or before it, on the element
     // next to the field. Only then: at the end of the page VoiceOver comes to that element too, and the next swipe goes to
-    // the keyboard. qzFocusedId is 0 on the field and on the keys pressed from it
+    // the keyboard. qzFocusedId is 0 on the field and on the keys
     if (CGRectIsEmpty(clip)) {
         if (qzFocusedId)
             _away = YES;
-    } else if (_away && qzFocusedId == _axid) {
+    } else if (qzFocusedId == _axid && (_away || wasOut)) {
+        _away = YES;
         qzFocusedId = 0;
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
     }
