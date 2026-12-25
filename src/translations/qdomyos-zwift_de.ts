@@ -2796,6 +2796,16 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <translation>Zum Wechseln der Diagramme nach links oder rechts wischen</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Diagramme automatisch wechseln</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Automatischen Diagrammwechsel beenden</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton Workout läuft!</translation>
     </message>
@@ -6737,6 +6747,14 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Auf der Seite „Diagramme“, im Live-Diagramm des Hauptbildschirms und in den Diagrammen der Trainings-E-Mail werden die Linien für Leistung, Trittfrequenz und Geschwindigkeit als gleitender Durchschnitt über das gewählte Fenster gezeichnet statt mit den sekündlichen Rohwerten. Im Live-Diagramm ist es der Durchschnitt der letzten Sekunden bis einschließlich jedes Punkts. Auto: 3 Sekunden während des Trainings; nach Stopp 3 Sekunden plus 2 für jede volle halbe Stunde des Trainings, höchstens 15. Durchschnitte, Maxima, Zonen, die Leistungsverteilung und die FIT-Datei verwenden weiterhin die Rohwerte. Standard ist Aus.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatischer Diagrammwechsel (Sekunden):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Wie lange jedes Diagramm im Vollbild angezeigt wird, bevor das nächste folgt, von 1 bis 60 Sekunden. Zum Starten ein Diagramm im Vollbild öffnen und oben rechts auf die Wiedergabetaste tippen. Standard ist 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>

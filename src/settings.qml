@@ -3187,6 +3187,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int  tile_navigation_buttons_order: 96
             property string tile_charts: ""
             property int tile_chart_minutes: 5
+            property int chart_auto_advance_seconds: 5
 
         }
 
@@ -9649,6 +9650,53 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     Label {
                         text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            id: labelChartAutoAdvance
+                            text: qsTr("Automatic Chart Switching (seconds):")
+                            wrapMode: Text.WordWrap // too long for one line beside its field, in the classic look too
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: chartAutoAdvanceTextField
+                            decimals: 0
+                            minimum: 1
+                            maximum: 60
+                            savedText: settings.chart_auto_advance_seconds
+                            // the label already ends with ":" and is translated
+                            Accessible.name: labelChartAutoAdvance.text + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            onAccepted: if (valid) settings.chart_auto_advance_seconds = value
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            id: okChartAutoAdvanceButton
+                            text: qsTr("OK")
+                            enabled: chartAutoAdvanceTextField.valid && chartAutoAdvanceTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.chart_auto_advance_seconds = chartAutoAdvanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

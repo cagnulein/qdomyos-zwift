@@ -2800,6 +2800,16 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>Sveip til venstre eller høyre for å bytte diagram</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Bytt diagram automatisk</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Stopp automatisk bytte av diagram</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>GJ.SN.</translation>
     </message>
@@ -6977,6 +6987,14 @@ Skal QZ få endre denne verdien?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>På Diagrammer-siden, i live-diagrammet på hovedskjermen og i diagrammene i treningseposten tegnes linjene for effekt, kadens og fart som et glidende gjennomsnitt over det valgte vinduet i stedet for de rå verdiene sekund for sekund. I live-diagrammet er det gjennomsnittet av de siste sekundene til og med hvert punkt. Auto: 3 sekunder under treningen; etter Stopp 3 sekunder pluss 2 for hver hele 30 minutter av treningen, opptil 15. Gjennomsnitt, maksimum, soner, effektfordelingen og FIT-filen bruker fortsatt de rå verdiene. Standard er Av.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatisk bytte av diagram (sekunder):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Hvor lenge hvert diagram vises i fullskjerm før det neste, fra 1 til 60 sekunder. Start byttingen ved å åpne et diagram i fullskjerm og trykke på avspillingsknappen øverst til høyre. Standard er 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>

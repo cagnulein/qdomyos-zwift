@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>चार्ट बदलने के लिए बाएँ या दाएँ स्वाइप करें</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>चार्ट अपने आप बदलें</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>चार्ट का अपने आप बदलना रोकें</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>कुल चढ़ाई</translation>
     </message>
@@ -9671,6 +9681,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>चार्ट पेज, मुख्य स्क्रीन के लाइव चार्ट और वर्कआउट ईमेल के चार्ट में पावर, कैडेंस और गति की रेखाएँ हर सेकंड के मूल मानों के बजाय चुनी हुई समयावधि के मूविंग एवरेज के रूप में दिखाएँ। लाइव चार्ट में हर बिंदु तक के पिछले सेकंड का औसत है। स्वचालित: वर्कआउट के दौरान 3 सेकंड; रोकने के बाद 3 सेकंड और हर पूरे 30 मिनट के लिए 2 सेकंड अतिरिक्त, अधिकतम 15। औसत, अधिकतम, ज़ोन, पावर वितरण और FIT फ़ाइल में मूल मान ही उपयोग होते हैं। डिफ़ॉल्ट बंद है।</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>चार्ट का अपने आप बदलना (सेकंड):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>पूर्ण स्क्रीन में हर चार्ट अगले चार्ट से पहले कितनी देर दिखे, 1 से 60 सेकंड। शुरू करने के लिए, कोई चार्ट पूर्ण स्क्रीन में खोलें और ऊपर दाएँ कोने में प्ले बटन पर टैप करें। डिफ़ॉल्ट 5 है।</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

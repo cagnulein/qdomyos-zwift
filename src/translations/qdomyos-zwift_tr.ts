@@ -2816,6 +2816,16 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Grafikler arasında geçiş için sola veya sağa kaydırın</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Grafikleri otomatik değiştir</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Otomatik grafik değişimini durdur</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ORT.</translation>
     </message>
@@ -7017,6 +7027,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Grafikler sayfasında, ana ekrandaki canlı grafikte ve antrenman e-postasının grafiklerinde güç, kadans ve hız çizgileri saniye saniye ham değerler yerine seçilen pencere üzerinden hareketli ortalama olarak çizilir. Canlı grafikte bu, her noktaya kadar (nokta dahil) son saniyelerin ortalamasıdır. Otomatik: antrenman sırasında 3 saniye; Durdur&apos;dan sonra 3 saniye ve antrenmanın her tam 30 dakikası için 2 saniye daha, en fazla 15. Ortalamalar, maksimumlar, bölgeler, güç dağılımı ve FIT dosyası yine ham değerleri kullanır. Varsayılan: Kapalı.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Otomatik grafik değişimi (saniye):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Tam ekrandaki her grafiğin bir sonrakine geçmeden önce ne kadar gösterileceği, 1 ile 60 saniye arasında. Değişimi başlatmak için bir grafiği tam ekran açın ve sağ üst köşedeki oynat düğmesine dokunun. Varsayılan değer 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>

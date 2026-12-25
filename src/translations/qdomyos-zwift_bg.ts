@@ -2756,6 +2756,16 @@ Do you want to update QZ settings?</source>
             <translation>Плъзнете наляво или надясно, за да смените графиката</translation>
         </message>
         <message>
+            <source>Switch charts automatically</source>
+            <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+            <translation>Автоматична смяна на графиките</translation>
+        </message>
+        <message>
+            <source>Stop switching charts automatically</source>
+            <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+            <translation>Спиране на автоматичната смяна на графиките</translation>
+        </message>
+        <message>
             <source>Peloton Workout in progress!</source>
             <translation>Тренировка в Peloton в ход!</translation>
         </message>
@@ -7178,6 +7188,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <message>
             <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
             <translation>На страницата с графики, графиката в реално време на основния екран и графиките в имейла за тренировката линиите за мощност, честота на движение и скорост се чертаят като пълзяща средна за избрания период вместо чрез стойностите за всяка секунда. В графиката в реално време се използва средната стойност за последните секунди до всяка точка. Автоматично: 3 секунди по време на тренировката; след Стоп — 3 секунди плюс 2 за всеки пълни 30 минути, до 15. Средните и максималните стойности, зоните, разпределението на мощността и FIT файлът продължават да използват суровите данни. По подразбиране е изключено.</translation>
+        </message>
+        <message>
+            <source>Automatic Chart Switching (seconds):</source>
+            <translation>Автоматична смяна на графиките (секунди):</translation>
+        </message>
+        <message>
+            <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+            <translation>Колко време всяка графика остава на цял екран преди следващата, от 1 до 60 секунди. За да започне смяната, отворете графика на цял екран и докоснете бутона за възпроизвеждане в горния десен ъгъл. По подразбиране е 5.</translation>
         </message>
         <message>
             <source>Heart Rate Distribution</source>

@@ -3797,6 +3797,13 @@ class QZSettings {
     static constexpr int default_tile_chart_minutes = 5;
 
     /**
+     * @brief Seconds (1 to 60) each full screen chart stays before the next one while they switch automatically
+     * (inner_templates/chartjs/chartfullscreen.js)
+     */
+    static const QString chart_auto_advance_seconds;
+    static constexpr int default_chart_auto_advance_seconds = 5;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

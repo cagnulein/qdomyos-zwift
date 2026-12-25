@@ -3029,6 +3029,16 @@ Do you want to update QZ settings?</source>
         <translation>ปัดไปทางซ้ายหรือ​ขวาเพื่อสลับกราฟ</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>สลับกราฟ​อัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>หยุดสลับกราฟ​อัตโนมัติ</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>ความสูงสะสมที่ไต่​ขึ้น</translation>
     </message>
@@ -9745,6 +9755,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>ในหน้ากราฟ กราฟสดบนหน้าจอ​หลัก และกราฟในอีเมล​การออกกำลังกาย ให้แสดงเส้นกำลัง แคเดนซ์ และความเร็วเป็น​ค่าเฉลี่ยเคลื่อนที่ใน​ช่วงเวลาที่เลือก​แทนค่าดิบรายวินาที สำหรับกราฟสดจะ​ใช้ค่าเฉลี่ยของ​วินาทีล่าสุดจนถึง​แต่ละจุด อัตโนมัติ: 3 วินาทีระหว่าง​ออกกำลังกาย หลังหยุด 3 วินาทีบวก 2 วินาทีต่อ​การออกกำลังกาย​ครบ 30 นาที สูงสุด 15 วินาที ค่าเฉลี่ย ค่าสูงสุด โซน การกระจายกำลัง และไฟล์ FIT ยังคงใช้ค่าดิบ ค่าเริ่มต้นคือปิด</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>สลับกราฟ​อัตโนมัติ (วินาที):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>ระยะเวลาที่กราฟ​แต่ละรายการแสดง​เต็มหน้าจอ​ก่อนเปลี่ยนเป็น​กราฟถัดไป ตั้งแต่ 1 ถึง 60 วินาที หากต้องการ​เริ่มสลับ ให้เปิดกราฟ​แบบเต็มหน้าจอ​แล้วแตะปุ่มเล่น​ที่มุมขวาบน ค่าเริ่มต้นคือ 5</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

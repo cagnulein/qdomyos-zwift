@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>اسحب يسارًا أو يمينًا للتبديل بين المخططات</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>تبديل المخططات تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>إيقاف التبديل التلقائي للمخططات</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>إجمالي الارتفاع المكتسب</translation>
     </message>
@@ -9671,6 +9681,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>في صفحة المخططات والمخطط المباشر للشاشة الرئيسية ومخططات البريد الإلكتروني للتمرين، تُرسم خطوط القدرة ومعدل التدوير والسرعة كمتوسط متحرك ضمن النافذة الزمنية المختارة بدلًا من القيم الخام لكل ثانية. في المخطط المباشر يُستخدم متوسط الثواني الأخيرة حتى كل نقطة. تلقائي: 3 ثوانٍ أثناء التمرين؛ بعد الإيقاف 3 ثوانٍ بالإضافة إلى ثانيتين لكل 30 دقيقة كاملة من التمرين، حتى 15 ثانية. تظل المتوسطات والقيم القصوى والمناطق وتوزيع القدرة وملف FIT مستندة إلى القيم الخام. الافتراضي هو الإيقاف.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>التبديل التلقائي للمخططات (بالثواني):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>مدة بقاء كل مخطط بملء الشاشة قبل الانتقال إلى التالي، من 1 إلى 60 ثانية. لبدء التبديل، افتح مخططًا بملء الشاشة واضغط على زر التشغيل في الزاوية العلوية اليمنى. القيمة الافتراضية 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

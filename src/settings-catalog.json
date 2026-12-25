@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1135,
+  "settingCount": 1136,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17914,6 +17914,20 @@
         ]
       },
       "restartRequired": false
+    },
+    {
+      "key": "chart_auto_advance_seconds",
+      "name": "Automatic Chart Switching (seconds)",
+      "description": "How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.",
+      "parent": "General UI Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "text",
+      "visible": true,
+      "defaultValue": 5,
+      "defaultExpression": "5",
+      "options": null,
+      "restartRequired": false
     }
   ],
   "legacyHierarchy": {
@@ -19105,6 +19119,7 @@
       "history_chart_speed_inclination_order": "historyChartsAccordion",
       "daum_serialport": "daumBikeAccordion",
       "chart_smooth_lines": "uiGeneralOptionsAccordion",
+      "chart_auto_advance_seconds": "uiGeneralOptionsAccordion",
       "history_chart_heart_distribution_order": "historyChartsAccordion",
       "history_chart_power_curve_order": "historyChartsAccordion",
       "history_chart_pace_order": "historyChartsAccordion",
@@ -20214,6 +20229,7 @@
       "history_chart_speed_inclination_order": "settings.qml",
       "daum_serialport": "settings.qml",
       "chart_smooth_lines": "settings.qml",
+      "chart_auto_advance_seconds": "settings.qml",
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
       "history_chart_pace_order": "settings.qml",
@@ -21154,6 +21170,7 @@
       "history_chart_speed_inclination_order": 7154,
       "daum_serialport": 6413,
       "chart_smooth_lines": 7135,
+      "chart_auto_advance_seconds": 7136,
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
       "history_chart_pace_order": 7157,
