@@ -1,0 +1,27 @@
+name: iOS Click lifecycle
+on:
+  pull_request:
+  push:
+    branches: [master]
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test three independent Click sessions
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -g tst/ios_click_connection/main.cpp -o /tmp/click-lifecycle
+          /tmp/click-lifecycle
+
+      - name: Test GATT ownership and session isolation
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -g tst/ios_gatt_lifecycle/main.cpp -o /tmp/gatt-lifecycle
+          /tmp/gatt-lifecycle
+  native-ownership:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Objective-C++ GATT registry ownership
+        run: |
+          clang++ -std=c++11 -Wall -Wextra -Werror -fno-objc-arc -fsanitize=address,undefined -g tst/ios_gatt_lifecycle/ownership.mm -framework Foundation -o /tmp/gatt-ownership
+          /tmp/gatt-ownership

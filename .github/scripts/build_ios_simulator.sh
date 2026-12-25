@@ -18,3 +18,12 @@ else
   grep -F -e "error:" -e "** BUILD" "$LOG_PATH" | tail -n 50 || true
   exit 1
 fi
+
+# Check the linked executable, not just the QtBluetooth archive that was rebuilt.
+app=dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app
+exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+marker='QZ-GATT-SESSION-v2 backend active'
+if ! xcrun strings "$app/$exe" | grep -Fx "$marker"; then
+  echo "Missing QtBluetooth lifecycle marker in the linked simulator app" >&2
+  exit 1
+fi
