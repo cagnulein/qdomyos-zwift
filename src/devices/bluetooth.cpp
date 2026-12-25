@@ -1339,10 +1339,17 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                           cycplusBC2DeviceFound && thinkriderDeviceFound) ||
                          forceHeartBeltOffForTimeout;
 
-    if (searchDevices) {
+    // On a Peloton, SS2K is the FTMS bike rather than the ordinary FTMS accessory.
+    // Do not wait for an optional missing heart belt before connecting it.
+    const bool pendingPelotonSs2k = ss2k_peloton && pelotonBike && !ftmsBike &&
+        !ftmsAccessoryName.isEmpty() && !ftmsAccessoryName.startsWith(QStringLiteral("Disabled"));
+    if (searchDevices || pendingPelotonSs2k) {
         const QString effectiveFilterDevice =
             !gymModeSessionDevice.isEmpty() ? gymModeSessionDevice : filterDevice;
         for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
+
+            if (!searchDevices && !b.name().startsWith(ftmsAccessoryName, Qt::CaseInsensitive))
+                continue;
 
             bool filter = true;
             if (!effectiveFilterDevice.isEmpty() && !effectiveFilterDevice.startsWith(QStringLiteral("Disabled"))) {
