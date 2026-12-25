@@ -73,7 +73,7 @@ TEST(PelotonSmartSpinDiscovery, ConnectsWithoutWaitingForConfiguredHeartBelt) {
     TestSettings testSettings(QStringLiteral("Roberto Viola"), QStringLiteral("QZ Peloton SS2K discovery"));
     testSettings.activate();
     for (const QString &belt : {QStringLiteral("Disabled"), QStringLiteral("HRM 200")}) {
-        for (bool beltPresent : {false, true}) {
+        for (int beltOrder : {0, 1, 2}) {
             testSettings.qsettings.clear();
             testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
             testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
@@ -88,15 +88,43 @@ TEST(PelotonSmartSpinDiscovery, ConnectsWithoutWaitingForConfiguredHeartBelt) {
             bluetooth bt(options);
             bt.homeformLoaded = true;
             ASSERT_NE(dynamic_cast<pelotonbike *>(bt.device()), nullptr);
-            if (belt == QStringLiteral("HRM 200") && !beltPresent) {
+            if (belt == QStringLiteral("HRM 200") && beltOrder == 0) {
                 bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:08")), QStringLiteral("KICKR CORE"), 0));
                 EXPECT_NE(dynamic_cast<pelotonbike *>(bt.device()), nullptr);
             }
-            if (beltPresent)
+            if (beltOrder == 1)
                 bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), QStringLiteral("HRM 200"), 0));
             bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:07")), QStringLiteral("SmartSpin2k"), 0));
-            EXPECT_NE(dynamic_cast<ftmsbike *>(bt.device()), nullptr) << qPrintable(belt) << beltPresent;
+            bluetoothdevice *selected = bt.device();
+            EXPECT_NE(dynamic_cast<ftmsbike *>(selected), nullptr) << qPrintable(belt) << beltOrder;
+            if (beltOrder == 2) {
+                bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), QStringLiteral("HRM 200"), 0));
+                EXPECT_EQ(bt.device(), selected);
+            }
         }
+    }
+    testSettings.deactivate();
+}
+
+TEST(PelotonSmartSpinDiscovery, DisabledModeDoesNotBypassMissingHeartBelt) {
+    TestSettings testSettings(QStringLiteral("Roberto Viola"), QStringLiteral("QZ Peloton SS2K discovery disabled"));
+    testSettings.activate();
+    testSettings.qsettings.clear();
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+    testSettings.qsettings.setValue(QZSettings::ss2k_peloton, false);
+    testSettings.qsettings.setValue(QZSettings::ftms_accessory_name, QStringLiteral("SmartSpin2k"));
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM 200"));
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    {
+        bluetooth bt(options);
+        bt.homeformLoaded = true;
+        ASSERT_NE(dynamic_cast<pelotonbike *>(bt.device()), nullptr);
+        bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:07")), QStringLiteral("SmartSpin2k"), 0));
+        EXPECT_NE(dynamic_cast<pelotonbike *>(bt.device()), nullptr);
     }
     testSettings.deactivate();
 }
