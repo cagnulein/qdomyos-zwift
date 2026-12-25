@@ -3185,6 +3185,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int  tile_steering_buttons_order: 98
             property bool tile_navigation_buttons_enabled: false
             property int  tile_navigation_buttons_order: 96
+            property bool pafers_treadmill_bh_zx20_dualkit: false
 
         }
 
@@ -14916,6 +14917,27 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: { settings.pafers_treadmill = checked; if (checked) settings.pafers_rower = false; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
+                                id: bhZx20DualKitDelegate
+                                text: qsTr("BH ZX20 Dual / DualKit Smart (experimental)")
+                                checked: settings.pafers_treadmill_bh_zx20_dualkit
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.pafers_treadmill_bh_zx20_dualkit = checked
+                                    if (checked) {
+                                        settings.pafers_treadmill = true
+                                        settings.pafers_treadmill_bh_iboxster_plus = false
+                                        settings.pafers_rower = false
+                                    }
+                                    window.settings_restart_to_apply = true
+                                }
+                            }
+                            Label {
+                                text: qsTr("Experimental Start, speed and incline control. Keep the safety key within reach. Speed and incline commands are unverified on this model and accept whole-number targets only.")
+                                visible: settings.pafers_treadmill_bh_zx20_dualkit
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            IndicatorOnlySwitch {
                                 id: bhIboxsterPlusDelegate
                                 text: "BH IBoxster Plus"
                                 spacing: 0
@@ -14927,7 +14949,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.pafers_treadmill_bh_iboxster_plus
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.pafers_treadmill_bh_iboxster_plus = checked; if (checked) settings.pafers_rower = false; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.pafers_treadmill_bh_iboxster_plus = checked; if (checked) { settings.pafers_rower = false; settings.pafers_treadmill_bh_zx20_dualkit = false; } window.settings_restart_to_apply = true; }
                             }
                         }
                     }
@@ -16585,7 +16607,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.pafers_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; } window.settings_restart_to_apply = true; }
+                        onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; settings.pafers_treadmill_bh_zx20_dualkit = false; } window.settings_restart_to_apply = true; }
                     }
 
                     AccordionElement {
@@ -22101,4 +22123,3 @@ Designer {
     D{i:0;formeditorZoom:0.6600000262260437}
 }
 ##^##*/
-

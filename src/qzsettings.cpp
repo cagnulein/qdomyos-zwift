@@ -759,6 +759,7 @@ const QString QZSettings::gears_current_value = QStringLiteral("gears_current_va
 const QString QZSettings::tile_pace_last500m_enabled = QStringLiteral("tile_pace_last500m_enabled");
 const QString QZSettings::tile_pace_last500m_order = QStringLiteral("tile_pace_last500m_order");
 const QString QZSettings::treadmill_difficulty_gain_or_offset = QStringLiteral("treadmill_difficulty_gain_or_offset");
+const QString QZSettings::pafers_treadmill_bh_zx20_dualkit = QStringLiteral("pafers_treadmill_bh_zx20_dualkit");
 const QString QZSettings::pafers_treadmill_bh_iboxster_plus = QStringLiteral("pafers_treadmill_bh_iboxster_plus");
 const QString QZSettings::proform_cycle_trainer_400 = QStringLiteral("proform_cycle_trainer_400");
 const QString QZSettings::peloton_workout_ocr = QStringLiteral("peloton_workout_ocr");
@@ -2068,6 +2069,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_pace_last500m_enabled, QZSettings::default_tile_pace_last500m_enabled},
     {QZSettings::tile_pace_last500m_order, QZSettings::default_tile_pace_last500m_order},
     {QZSettings::treadmill_difficulty_gain_or_offset, QZSettings::default_treadmill_difficulty_gain_or_offset},
+    {QZSettings::pafers_treadmill_bh_zx20_dualkit, QZSettings::default_pafers_treadmill_bh_zx20_dualkit},
     {QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus},
     {QZSettings::proform_cycle_trainer_400, QZSettings::default_proform_cycle_trainer_400},
     {QZSettings::peloton_workout_ocr, QZSettings::default_peloton_workout_ocr},

@@ -6,6 +6,7 @@
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/fitshowrower/fitshowrower.h"
+#include "devices/paferstreadmill/paferstreadmill.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -1105,7 +1106,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject *home = rootObject->findChild<QObject *>(QStringLiteral("home"));
     QObject *stack = rootObject;
     engine->rootContext()->setContextProperty("pathController", &pathController);
-    QObject::connect(home, SIGNAL(start_clicked()), this, SLOT(Start()));
+    QObject::connect(home, SIGNAL(start_clicked()), this, SLOT(StartFromButton()));
     QObject::connect(home, SIGNAL(stop_clicked()), this, SLOT(Stop()));
     QObject::connect(stack, SIGNAL(trainprogram_open_clicked(QUrl)), this, SLOT(trainprogram_open_clicked(QUrl)));
     QObject::connect(stack, SIGNAL(trainprogram_open_other_folder(QUrl)), this, SLOT(trainprogram_open_other_folder(QUrl)));
@@ -3035,6 +3036,8 @@ void homeform::aboutToQuit() {
 
 void homeform::trainProgramSignals() {
     if (bluetoothManager->device()) {
+        if (auto *pafers = qobject_cast<paferstreadmill *>(bluetoothManager->device()))
+            disconnect(pafers, &paferstreadmill::zx20ControlWarning, this, &homeform::onToastRequested);
         disconnect(trainProgram, &trainprogram::start, bluetoothManager->device(), &bluetoothdevice::start);
         disconnect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         disconnect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
@@ -3105,6 +3108,8 @@ void homeform::trainProgramSignals() {
         // the end of the program removes the black layer even when "Stop at the end" is off
         connect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
+        if (auto *pafers = qobject_cast<paferstreadmill *>(bluetoothManager->device()))
+            connect(pafers, &paferstreadmill::zx20ControlWarning, this, &homeform::onToastRequested);
         connect(trainProgram, &trainprogram::intervalTransitionApplied, this,
                 &homeform::onTrainingProgramIntervalTransition);
         // Connect training program speed changes to reset HR PID timer
@@ -8085,6 +8090,14 @@ void homeform::Minus(const QString &name) {
         qDebug() << name << QStringLiteral("not handled");
         qDebug() << "Minus" << name;
     }
+}
+
+void homeform::StartFromButton() {
+    if ((paused || stopped) && bluetoothManager && bluetoothManager->device()) {
+        if (auto *pafers = qobject_cast<paferstreadmill *>(bluetoothManager->device()))
+            pafers->armZx20ManualStart();
+    }
+    Start();
 }
 
 void homeform::Start() { Start_inner(true); }

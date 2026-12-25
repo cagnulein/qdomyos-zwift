@@ -46,6 +46,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check iOS release configuration and regressions
         run: python3 tools/check_ios_release_requirements.py
+      - name: Replay Pafers connection and runtime writes
+        run: python3 tst/ToolTests/test_pafers_init.py
 
   window-build:
     runs-on: windows-2022

@@ -24,6 +24,10 @@ paferstreadmill::paferstreadmill(uint32_t pollDeviceTime, bool noConsole, bool n
     QZ_EnableDiscoveryCharsAndDescripttors = true;
 #endif
 
+    QSettings settings;
+    bhZx20DualKit = settings.value(QZSettings::pafers_treadmill_bh_zx20_dualkit,
+                                  QZSettings::default_pafers_treadmill_bh_zx20_dualkit).toBool();
+
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     this->noConsole = noConsole;
@@ -45,13 +49,13 @@ void paferstreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const
                                           bool wait_for_response) {
     QEventLoop loop;
     QTimer timeout;
+    timeout.setSingleShot(true);
+    connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
 
     if (wait_for_response) {
         connect(this, &paferstreadmill::packetReceived, &loop, &QEventLoop::quit);
-        timeout.singleShot(400ms, &loop, &QEventLoop::quit);
     } else {
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(400ms, &loop, &QEventLoop::quit);
     }
 
     if (writeBuffer) {
@@ -68,6 +72,7 @@ void paferstreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const
 
     // packets sent from the characChanged event, i don't want to block everything
     if (wait_for_response) {
+        timeout.start(400ms);
         loop.exec();
 
         if (timeout.isActive() == false)
@@ -103,10 +108,42 @@ void paferstreadmill::changeInclinationRequested(double grade, double percentage
     changeInclination(grade, percentage);
 }
 
+bool paferstreadmill::zx20TelemetryFresh() const {
+    if (firstCharacteristicChanged)
+        return false;
+    const qint64 age = lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime());
+    return age >= 0 && age <= 3000;
+}
+
+void paferstreadmill::armZx20ManualStart() {
+    if (bhZx20DualKit && initDone && zx20TelemetryFresh() && Speed.value() == 0.0 &&
+        m_control->state() == QLowEnergyController::DiscoveredState)
+        zx20ManualStartArmed = true;
+}
+
 void paferstreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
+        if (bhZx20DualKit) {
+            if (requestSpeed != -1 || requestInclination != -100)
+                emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill disconnected."));
+            requestStart = requestStop = requestPause = -1;
+            requestSpeed = -1;
+            requestInclination = -100;
+            zx20ManualStartArmed = zx20Polling = false;
+            zx20StartPhase = 0;
+            firstCharacteristicChanged = true;
+        }
         emit disconnected();
         return;
+    }
+
+    // Targets issued during discovery or reinitialization must never survive
+    // into the next connection and move the belt unexpectedly.
+    if (bhZx20DualKit && (!initDone || m_control->state() != QLowEnergyController::DiscoveredState) &&
+        (requestSpeed != -1 || requestInclination != -100)) {
+        requestSpeed = -1;
+        requestInclination = -100;
+        emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill is not ready."));
     }
 
     qDebug() << m_control->state() << bluetoothDevice.isValid() << gattCommunicationChannelService
@@ -135,6 +172,101 @@ void paferstreadmill::update() {
         // ********************************************************************************************************
 
         update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
+
+        if (bhZx20DualKit) {
+            // A requestStart can originate from workout autostart or other
+            // internal paths. Only the explicit home button arms this profile.
+            if (requestStop != -1 || requestPause != -1) {
+                zx20StartPhase = 0;
+                zx20ManualStartArmed = false;
+                zx20Polling = false;
+                requestStart = -1;
+                if (requestStop != -1) {
+                    uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+                    writeCharacteristic(stop, sizeof(stop), QStringLiteral("ZX20 stop"));
+                }
+                requestStop = requestPause = -1;
+            } else if (requestStart != -1) {
+                requestStart = -1;
+                if (zx20ManualStartArmed && zx20StartPhase == 0) {
+                    zx20StartPhase = 1;
+                    zx20Polling = false;
+                }
+                zx20ManualStartArmed = false;
+            } else if (zx20StartPhase != 0 && (!zx20TelemetryFresh() || Speed.value() != 0.0)) {
+                // Never start after telemetry stops or the belt starts moving.
+                zx20StartPhase = 0;
+            } else if (zx20StartPhase != 0) {
+                // One write per update, so Stop/disconnect can cancel between
+                // steps. Values are from the observed FitConsole start trace.
+                uint8_t begin[] = {0x55, 0x29, 0x04, 0x00, 0x00, 0x00, 0x00};
+                uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+                uint8_t setup[] = {0x55, 0x01, 0x06, 0x20, 0x00, 0xb0, 0x00, 0xb0, 0x00};
+                uint8_t mode[] = {0x55, 0x15, 0x01, 0x00};
+                uint8_t speed[] = {0x55, 0x0f, 0x02, 0x01, 0x00};
+                uint8_t incline[] = {0x55, 0x11, 0x01, 0x00};
+                uint8_t control[] = {0x55, 0x08, 0x01, 0x01};
+                uint8_t start[] = {0x55, 0x0a, 0x01, 0x01};
+                switch (zx20StartPhase++) {
+                case 1: writeCharacteristic(begin, sizeof(begin), "ZX20 begin"); break;
+                case 2: writeCharacteristic(stop, sizeof(stop), "ZX20 prepare stop"); break;
+                case 3: writeCharacteristic(setup, sizeof(setup), "ZX20 setup"); break;
+                case 4: writeCharacteristic(mode, sizeof(mode), "ZX20 mode"); break;
+                case 5: writeCharacteristic(speed, sizeof(speed), "ZX20 initial speed"); break;
+                case 6: writeCharacteristic(incline, sizeof(incline), "ZX20 initial incline"); break;
+                case 7: writeCharacteristic(control, sizeof(control), "ZX20 control mode"); break;
+                case 8:
+                    writeCharacteristic(start, sizeof(start), "ZX20 start");
+                    zx20StartPhase = 0;
+                    zx20Polling = true;
+                    sec1Update = 0;
+                    break;
+                }
+            } else if (zx20Polling && zx20TelemetryFresh() && Speed.value() > 0.0) {
+                // Experimental legacy PAFERS encodings, sent independently.
+                // Their effect on ZX20 hardware is not yet verified.
+                if (sec1Update >= 2) {
+                    updateDisplay(elapsed.value());
+                    sec1Update = 0;
+                } else if (requestSpeed != -1) {
+                    const double target = requestSpeed;
+                    requestSpeed = -1;
+                    if (target >= 1 && target <= 22 && target == static_cast<int>(target) &&
+                        target != Speed.value())
+                        forceSpeed(target);
+                    else if (target != Speed.value()) {
+                        emit debug(QStringLiteral("ZX20 rejected speed target ") + QString::number(target));
+                        emit zx20ControlWarning(tr("ZX20: speed %1 km/h is not supported. Use whole numbers from 1 to 22.").arg(target));
+                    }
+                    ++sec1Update;
+                } else if (requestInclination != -100) {
+                    const double target = requestInclination;
+                    requestInclination = -100;
+                    if (target >= 0 && target <= 15 && target == static_cast<int>(target) &&
+                        target != Inclination.value())
+                        forceIncline(target);
+                    else if (target != Inclination.value()) {
+                        emit debug(QStringLiteral("ZX20 rejected incline target ") + QString::number(target));
+                        emit zx20ControlWarning(tr("ZX20: incline %1 is not supported. Use whole numbers from 0 to 15.").arg(target));
+                    }
+                    ++sec1Update;
+                } else if (++sec1Update >= 2) {
+                    updateDisplay(elapsed.value());
+                    sec1Update = 0;
+                }
+            } else if (zx20Polling && ++sec1Update >= 2) {
+                // Continue polling while waiting for movement or telemetry.
+                updateDisplay(elapsed.value());
+                sec1Update = 0;
+            }
+            if (!zx20Polling || !zx20TelemetryFresh() || Speed.value() <= 0.0) {
+                if (requestSpeed != -1 || requestInclination != -100)
+                    emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill is not ready. Check the connection and restart the interval manually."));
+                requestSpeed = -1;
+                requestInclination = -100;
+            }
+            return;
+        }
 
         if (requestSpeed != -1) {
             if (requestSpeed != currentSpeed().value() && requestSpeed >= 0 && requestSpeed <= 22) {
@@ -185,6 +317,17 @@ void paferstreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void paferstreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                             const QByteArray &newValue) {
+    if (bhZx20DualKit) {
+        if (sender() != gattCommunicationChannelService) {
+            emit debug(QStringLiteral("ZX20 notification ignored: stale service"));
+            return;
+        }
+        if (!characteristic.isValid() || characteristic.uuid() != gattNotify1Characteristic.uuid()) {
+            emit debug(QStringLiteral("ZX20 notification ignored: unexpected characteristic ") +
+                       characteristic.uuid().toString());
+            return;
+        }
+    }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     QSettings settings;
     QString heartRateBeltName =
@@ -200,16 +343,24 @@ void paferstreadmill::characteristicChanged(const QLowEnergyCharacteristic &char
         value.at(3) == 0x01) {
         qDebug() << "Paferstreadmill: pressing start button";
         emit tapeStarted();
-        requestStart = 1;
+        if (!bhZx20DualKit)
+            requestStart = 1;
         return;
     } else if (newValue.length() == 4 && value.at(0) == 0x55 && value.at(1) == 0x09 && value.at(2) == 0x01 &&
         value.at(3) == 0x00) {
         qDebug() << "Paferstreadmill: pressing stop button";
-        requestStop = 1;
+        if (!bhZx20DualKit)
+            requestStop = 1;
         return;
     }
 
     if ((newValue.length() != 13))
+        return;
+
+    // Capability replies can also be 13 bytes (for example 55 b6 0a).
+    // Only the captured 55 1d telemetry layout contains speed/inclination.
+    if (bhZx20DualKit && (uint8_t(value.at(0)) != 0x55 || uint8_t(value.at(1)) != 0x1d ||
+                         uint8_t(value.at(2)) != 0x0a))
         return;
 
     double speed = GetSpeedFromPacket(value);
@@ -285,7 +436,7 @@ double paferstreadmill::GetSpeedFromPacket(const QByteArray &packet) {
     double data = (double)convertedData + dataDecimal;
 
     // this treadmill always sends speed 1 even if the tape is stopped
-    if (data == 1)
+    if (!bhZx20DualKit && data == 1)
         data = 0;
 
     return data;
@@ -305,6 +456,33 @@ void paferstreadmill::btinit(bool startTape) {
         settings
             .value(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus)
             .toBool();
+    if (bhZx20DualKit) {
+        const quint64 generation = zx20Generation;
+        QLowEnergyService *const service = gattCommunicationChannelService;
+        const auto sessionValid = [this, generation, service]() {
+            return generation == zx20Generation && service == gattCommunicationChannelService &&
+                   m_control && m_control->state() == QLowEnergyController::DiscoveredState;
+        };
+        // FitConsole connection capture on BH ZX20 Dual / DualKit Smart:
+        // Reproduce the observed bytes only; the capture does not establish
+        // command success or the meaning of the C0 response status bytes.
+        uint8_t queries[] = {0xbb, 0x0c, 0x25, 0x1f, 0xb5, 0xb6, 0xb7, 0xb8, 0x28, 0x0b};
+        for (uint8_t command : queries) {
+            if (!sessionValid()) return;
+            uint8_t query[] = {0x55, command, 0x01, 0xff};
+            writeCharacteristic(query, sizeof(query), QStringLiteral("init query"), false, true);
+        }
+        if (!sessionValid()) return;
+        uint8_t consoleMode[] = {0x55, 0x08, 0x01, 0x00};
+        uint8_t stop[] = {0x55, 0x0a, 0x01, 0x02};
+        writeCharacteristic(consoleMode, sizeof(consoleMode), QStringLiteral("init console mode"), false, true);
+        if (!sessionValid()) return;
+        writeCharacteristic(stop, sizeof(stop), QStringLiteral("init stop"), false, true);
+        if (!sessionValid()) return;
+        initDone = true;
+        return;
+    }
+
     uint8_t initData1[] = {0x55, 0xbb, 0x01, 0xff};
     uint8_t initData2[] = {0x55, 0x0c, 0x01, 0xff};
     uint8_t initData3[] = {0x55, 0x1f, 0x01, 0xff};
@@ -335,6 +513,8 @@ void paferstreadmill::btinit(bool startTape) {
 }
 
 void paferstreadmill::stateChanged(QLowEnergyService::ServiceState state) {
+    if (bhZx20DualKit && sender() != gattCommunicationChannelService)
+        return;
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
     if (state == QLowEnergyService::ServiceDiscovered) {
@@ -359,17 +539,34 @@ void paferstreadmill::stateChanged(QLowEnergyService::ServiceState state) {
         connect(gattCommunicationChannelService, &QLowEnergyService::descriptorWritten, this,
                 &paferstreadmill::descriptorWritten);
 
-        QByteArray descriptor;
-        descriptor.append((char)0x01);
-        descriptor.append((char)0x00);
-        gattCommunicationChannelService->writeDescriptor(
-            gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+        subscribeToNotifications();
     }
+}
+
+void paferstreadmill::subscribeToNotifications() {
+    // FitConsole resets the CCCD before enabling notifications on DualKit.
+    QByteArray value;
+    value.append(char(bhZx20DualKit ? 0x00 : 0x01));
+    value.append(char(0x00));
+    gattCommunicationChannelService->writeDescriptor(
+        gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), value);
 }
 
 void paferstreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 
+    if (bhZx20DualKit) {
+        if (sender() != gattCommunicationChannelService ||
+            descriptor != gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration) ||
+            initRequest || initDone)
+            return;
+        if (newValue == QByteArray::fromHex("0000")) {
+            gattCommunicationChannelService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
+            return;
+        }
+        if (newValue != QByteArray::fromHex("0100"))
+            return;
+    }
     initRequest = true;
     emit connectedAndDiscovered();
 }
@@ -384,7 +581,16 @@ void paferstreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("72d70001-501f-46f7-95f9-23846ee1aba3"));
+    if (bhZx20DualKit) {
+        ++zx20Generation;
+        initRequest = initDone = false;
+        firstCharacteristicChanged = true;
+    }
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (!gattCommunicationChannelService) {
+        emit debug(QStringLiteral("PAFERS communication service unavailable"));
+        return;
+    }
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &paferstreadmill::stateChanged);
     gattCommunicationChannelService->discoverDetails();
 }
@@ -443,6 +649,18 @@ void paferstreadmill::controllerStateChanged(QLowEnergyController::ControllerSta
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (bhZx20DualKit) {
+            ++zx20Generation;
+            initRequest = false;
+            if (requestSpeed != -1 || requestInclination != -100)
+                emit zx20ControlWarning(tr("ZX20: target was not applied because the treadmill disconnected."));
+            requestSpeed = -1;
+            requestInclination = -100;
+            requestStart = requestStop = requestPause = -1;
+            zx20ManualStartArmed = zx20Polling = false;
+            zx20StartPhase = 0;
+            firstCharacteristicChanged = true;
+        }
         initDone = false;
         connectBackLater();
     }
@@ -468,3 +686,4 @@ bool paferstreadmill::autoStartWhenSpeedIsGreaterThenZero() {
     else
         return false;
 }
+

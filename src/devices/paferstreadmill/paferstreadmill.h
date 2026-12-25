@@ -37,14 +37,18 @@ class paferstreadmill : public treadmill {
     double minStepSpeed() override;
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
+    bool isZx20DualKit() const { return bhZx20DualKit; }
+    void armZx20ManualStart();
 
   private:
+    bool zx20TelemetryFresh() const;
     double GetSpeedFromPacket(const QByteArray &packet);
     double GetInclinationFromPacket(const QByteArray &packet);
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     void updateDisplay(uint16_t elapsed);
     void btinit(bool startTape);
+    void subscribeToNotifications();
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -63,10 +67,16 @@ class paferstreadmill : public treadmill {
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotify1Characteristic;
 
+    bool bhZx20DualKit = false;
+    bool zx20ManualStartArmed = false;
+    uint8_t zx20StartPhase = 0;
+    bool zx20Polling = false;
     bool initDone = false;
     bool initRequest = false;
+    quint64 zx20Generation = 0;
 
   Q_SIGNALS:
+    void zx20ControlWarning(const QString &message);
     void disconnected();
     void debug(QString string);
     void speedChanged(double speed);
