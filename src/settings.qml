@@ -3185,6 +3185,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int  tile_steering_buttons_order: 98
             property bool tile_navigation_buttons_enabled: false
             property int  tile_navigation_buttons_order: 96
+            property bool ftms_rower_pace_power: false
 
         }
 
@@ -16522,6 +16523,21 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         wrapMode: Text.WordWrap
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        text: qsTr("Tectake Titan Power from Pace")
+                        checked: settings.ftms_rower_pace_power
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: settings.ftms_rower_pace_power = checked
+                    }
+                    Label {
+                        text: qsTr("Estimate equivalent rowing power from the corrected pace for SPAX-RW rowers such as Tectake Titan. Watt Gain and Offset do not apply to this estimate.")
+                        font.pixelSize: window.fontHint
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }

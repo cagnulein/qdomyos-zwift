@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1133,
+  "settingCount": 1134,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17124,9 +17124,9 @@
         ]
       },
       "restartRequired": false
-       },
-	{
-	  "key": "trixter_xdream_bike_enabled",
+    },
+    {
+      "key": "trixter_xdream_bike_enabled",
       "name": "Trixter X-Dream Enabled",
       "description": null,
       "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
@@ -17138,8 +17138,8 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": false
-	},
-	{
+    },
+    {
       "key": "trixter_xdream_bike_connection_timeout_ms",
       "name": "Initial connection timeout (ms)",
       "description": null,
@@ -17151,9 +17151,9 @@
       "defaultValue": 500,
       "defaultExpression": "500",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_heartrate_enabled",
       "name": "Heart Rate Signal Enabled",
       "description": null,
@@ -17165,9 +17165,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_enabled",
       "name": "Steering Enabled",
       "description": null,
@@ -17179,9 +17179,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_l",
       "name": "Unadjusted steering angle that is 100% left.",
       "description": null,
@@ -17193,9 +17193,9 @@
       "defaultValue": -45,
       "defaultExpression": "-45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cl",
       "name": "Leftmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17207,9 +17207,9 @@
       "defaultValue": -2,
       "defaultExpression": "-2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cr",
       "name": "Rightmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17221,9 +17221,9 @@
       "defaultValue": 2,
       "defaultExpression": "2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_r",
       "name": "Unadjusted steering angle that is 100% right.",
       "description": null,
@@ -17235,9 +17235,9 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_max",
       "name": "Maximum steering value.",
       "description": null,
@@ -17249,8 +17249,8 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
+      "restartRequired": false
+    },
     {
       "key": "proform_treadmill_cst_505_pftl59420_2026",
       "name": "ProForm 505 CST PFTL59420 (iFIT 2026)",
@@ -17865,6 +17865,20 @@
         "source": "expression",
         "expression": "rootItem.tile_order"
       },
+      "restartRequired": false
+    },
+    {
+      "key": "ftms_rower_pace_power",
+      "name": "Tectake Titan Power from Pace",
+      "description": "Estimate equivalent rowing power from the corrected pace for SPAX-RW rowers such as Tectake Titan. Watt Gain and Offset do not apply to this estimate.",
+      "parent": "Rower Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
       "restartRequired": false
     }
   ],
@@ -19061,7 +19075,8 @@
       "history_chart_power_curve_order": "historyChartsAccordion",
       "history_chart_pace_order": "historyChartsAccordion",
       "nordictrack_tseries8_treadmill": "proformTreadmillAccordion",
-      "dkn_h2o_ar_tc174": "ftmsRowerTextField"
+      "dkn_h2o_ar_tc174": "ftmsRowerTextField",
+      "ftms_rower_pace_power": "ftmsRowerTextField"
     },
     "virtualNodeByKey": {
       "nordictrack_bike_model": "proformBikeAccordion",
@@ -20169,7 +20184,8 @@
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
       "history_chart_pace_order": "settings.qml",
-      "dkn_h2o_ar_tc174": "settings.qml"
+      "dkn_h2o_ar_tc174": "settings.qml",
+      "ftms_rower_pace_power": "settings.qml"
     },
     "itemOrderByKey": {
       "speed_sensor_name": 14614,
@@ -21109,7 +21125,8 @@
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
       "history_chart_pace_order": 7157,
-      "dkn_h2o_ar_tc174": 16183
+      "dkn_h2o_ar_tc174": 16183,
+      "ftms_rower_pace_power": 12938
     },
     "externalEntryOrderByKey": {
       "tile_preset_speed_6_order": 3882,
@@ -21476,4 +21493,3 @@
     ]
   }
 }
-
