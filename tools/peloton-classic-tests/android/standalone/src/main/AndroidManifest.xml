@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<queries><package android:name="org.cagnulen.qdomyoszwift"/><package android:name="org.afferfree"/><package android:name="com.spop.poverlay"/><package android:name="com.onepeloton.affernetservice"/><package android:name="com.peloton.service.SensorData"/><package android:name="qz.classic.client.a"/><package android:name="qz.classic.client.b"/></queries>
+<uses-permission android:name="org.cagnulen.qdomyoszwift.permission.AFFERFREE"/><uses-permission android:name="org.afferfree.permission.BIKE"/>
+<permission android:name="org.afferfree.permission.BIKE" android:protectionLevel="normal"/>
+<application><service android:name="qz.classic.fixture.StandaloneControlService" android:exported="true"/><service android:name="qz.classic.fixture.StandaloneService" android:enabled="false" android:exported="true" android:permission="org.afferfree.permission.BIKE"><intent-filter><action android:name="org.afferfree.client.EQUIPMENT"/></intent-filter></service></application>
+</manifest>

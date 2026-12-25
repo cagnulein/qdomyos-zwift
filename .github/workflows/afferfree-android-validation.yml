@@ -1,0 +1,303 @@
+name: AfferFree unsigned Android validation
+permissions:
+  contents: read
+jobs:
+  # defaults.pri selects all four ABIs using GITHUB_JOB=android-build.
+  # The display name and this workflow's credential isolation remain separate.
+  android-build:
+    name: android-validation
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Xvfb install and run
+      run: |
+        sudo apt-get install -y xvfb
+        Xvfb -ac ${{ env.DISPLAY }} -screen 0 1280x780x24 &
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Checkout submodules with specific branches
+      run: "git submodule init\ngit submodule update --init --recursive \n"
+    - name: Install packages required to run QZ inside workflow
+      run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev libqt5serialport5-dev
+    - name: Install Qt Android
+      uses: jdpurcell/install-qt-action@v5
+      with:
+        version: 5.15.0
+        host: linux
+        target: android
+        arch: android
+        modules: qtcharts qtnetworkauth qtpurchasing
+        dir: ${{ github.workspace }}/output/android/
+        cache: 'false'
+    - name: Install custom 16K-page-size Qt (overlay onto stock Qt install)
+      run: |
+        QT_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
+        curl -fsSL -o /tmp/qt5.15.0-android-page16.zip https://github.com/cagnulein/qt-5.15.0-android-page16k/releases/download/1.0.1/qt5.15.0-android-page16-1.0.1.zip
+        unzip -q /tmp/qt5.15.0-android-page16.zip -d /tmp/qt-page16k
+        # Overlay the 16K-page-aligned target libs/plugins/qml/mkspecs/jar/include onto the
+        # stock Qt install; keep the stock Linux host tools (bin/) since the custom Qt's
+        # host tools were built on macOS (Mach-O, not usable on this Linux runner).
+        rsync -a --exclude='bin/' "/tmp/qt-page16k/qt5.15.0-android-page16/usr/local/Qt-5.15.0/" "$QT_DIR/"
+        cp "$QT_DIR/jar/QtAndroidBluetooth.jar" "$RUNNER_TEMP/QtAndroidBluetooth-base.jar"
+        # qdevice.pri comes from the overlay carrying the macOS origin's NDK host value;
+        # fix it back to linux so qmake resolves the NDK toolchain path correctly.
+        sed -i 's/darwin-x86_64/linux-x86_64/' "$QT_DIR/mkspecs/qdevice.pri"
+        rm -rf /tmp/qt5.15.0-android-page16.zip /tmp/qt-page16k
+    - name: Install Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Install checked Qt Android JARs
+      run: |
+        cd qt-patches/android/5.15.0
+        (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+        cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
+    - name: download 3rd party files for qthttpserver
+      run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
+    - name: Cache Android NDK
+      id: cache-ndk
+      uses: actions/cache@v4
+      with:
+        path: /usr/local/lib/android/sdk/ndk/21.1.6352462
+        key: unsigned-validation-android-ndk-21.1.6352462-${{ runner.os }}
+    - name: Install Android SDK packages
+      run: |
+        SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
+        echo "y" | $SDKMANAGER "ndk;21.1.6352462" "platforms;android-37.0" "build-tools;36.0.0" --channel=3
+        # API 37 is published under android-37.0; some tools still resolve android-37.
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+          ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
+        fi
+        QT_BT_PATCHES="${{ github.workspace }}/qt-patches/android/5.15.0"
+        QT_CONNECTIVITY_SOURCE="$RUNNER_TEMP/qtconnectivity-5.15.0.tar.gz"
+        curl -fsSL --retry 3 -o "$QT_CONNECTIVITY_SOURCE" \
+          https://codeload.github.com/qt/qtconnectivity/tar.gz/refs/tags/v5.15.0
+        printf '%s  %s\n' 537e6ffaeff829c7ef0ec86d12b4ccefee073ab708e221eb83544cbbbfdb9a03 "$QT_CONNECTIVITY_SOURCE" | sha256sum --check
+        bash "$QT_BT_PATCHES/build_qtandroid_bluetooth_jar.sh" \
+          "$RUNNER_TEMP/QtAndroidBluetooth-base.jar" "$SDK_ROOT/platforms/android-37.0/android.jar" \
+          "$QT_CONNECTIVITY_SOURCE" "$QT_BT_PATCHES/jar/QtAndroidBluetooth.jar" --verify
+        python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
+    - name: Setup ccache
+      run: |
+        sudo apt-get install -y ccache
+        echo "CCACHE_DIR=${{ github.workspace }}/.ccache" >> $GITHUB_ENV
+        ccache --set-config=max_size=2G
+        ccache --set-config=compression=true
+        ccache --set-config=compression_level=6
+        ccache --set-config=base_dir=${{ github.workspace }}
+        ccache --set-config=sloppiness=pch_defines,time_macros,include_file_mtime,file_macro
+        ccache --zero-stats
+    - name: Restore ccache
+      uses: actions/cache@v4
+      with:
+        path: .ccache
+        key: ccache-unsigned-android-ndk21_1-${{ hashFiles('src/**/*.cpp', 'src/**/*.h', 'src/*.pro') }}
+        restore-keys: |
+          ccache-unsigned-android-ndk21_1-
+    - name: Setup NDK environment with ccache
+      run: |
+        NDK_PATH=/usr/local/lib/android/sdk/ndk/21.1.6352462
+        NDK_BIN=$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin
+        ln -sfn $NDK_PATH /usr/local/lib/android/sdk/ndk-bundle
+        rm -rf /usr/local/lib/android/sdk/ndk/25.1.8937393
+        echo "ANDROID_NDK=/usr/local/lib/android/sdk/ndk-bundle" >> $GITHUB_ENV
+        echo "ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk-bundle" >> $GITHUB_ENV
+        # Wrap NDK compilers with ccache for build caching
+        if [ ! -f "$NDK_BIN/clang.real" ]; then
+          mv $NDK_BIN/clang $NDK_BIN/clang.real
+          mv $NDK_BIN/clang++ $NDK_BIN/clang++.real
+        fi
+        printf '#!/bin/bash\nexec /usr/bin/ccache %s/clang.real "$@"\n' "$NDK_BIN" > $NDK_BIN/clang
+        printf '#!/bin/bash\nexec /usr/bin/ccache %s/clang++.real "$@"\n' "$NDK_BIN" > $NDK_BIN/clang++
+        chmod +x $NDK_BIN/clang $NDK_BIN/clang++
+    - name: Empty unsigned validation configuration
+      run: |
+        mkdir -p src/inner_templates/googlemaps
+        cat > src/secret.h <<'EOF'
+        #define STRAVA_SECRET_KEY ""
+        #define PELOTON_SECRET_KEY ""
+        #define SMTP_USERNAME ""
+        #define SMTP_PASSWORD ""
+        #define SMTP_SERVER ""
+        #define INTERVALSICU_CLIENT_ID ""
+        #define INTERVALSICU_CLIENT_SECRET ""
+        EOF
+        printf '' > src/inner_templates/googlemaps/cesium-key.js
+    - name: Build qthttpserver for Android
+      run: |
+        cd src/qthttpserver
+        qmake
+        make -j8
+        make install
+    - name: Build QZ for Android (4 ABIs)
+      run: |
+        lrelease src/qdomyos-zwift.pri
+        # Keep the validated 16K Qt overlay and build order, but optimize QZ's native code.
+        # Keep full qDebug source/function context and Qt assertions as in the old debug build.
+        # Never reintroduce the non-16K android_openssl libraries; QtNetwork provides OpenSSL.
+        # The ABIs are built one after another: with Qt 5.15.0 every ABI writes the same
+        # src/qdomyos-zwift_metatypes.json, qdomyos-zwift.qmltypes and
+        # qdomyos-zwift_qmltyperegistrations.cpp, and with a plain make -j4 two ABIs can
+        # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
+        # Configure the leaf application directly. The root SUBDIRS project can
+        # overwrite the child's multi-ABI wrapper with one ABI build-pass Makefile.
+        (cd src && qmake -o Makefile.qdomyos-zwift qdomyos-zwift.pro -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS')
+        head -n 25 src/Makefile.qdomyos-zwift
+        # Standard target, serialized across ABIs to protect shared QML metadata.
+        make -j1 -C src -f Makefile.qdomyos-zwift
+        make -C src -f Makefile.qdomyos-zwift INSTALL_ROOT=${{ github.workspace }}/output/android/ install
+        python3 - <<'PYARCH'
+        import json
+        from pathlib import Path
+        architectures = {'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'}
+        data = json.loads(Path('src/android-qdomyos-zwift-deployment-settings.json').read_text())
+        assert set(data['architectures']) == architectures, data
+        for abi in architectures:
+            assert Path('src/libqdomyos-zwift_' + abi + '.so').is_file(), abi
+        PYARCH
+        cat src/android-qdomyos-zwift-deployment-settings.json
+        python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
+    - name: Archive generated unsigned native build configuration
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: afferfree-unsigned-qmake-diagnostics
+        path: |
+          src/Makefile.qdomyos-zwift*
+          src/android-qdomyos-zwift-deployment-settings.json
+        if-no-files-found: warn
+    - name: Cache Gradle
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ github.workspace }}/.gradle-android/caches
+          ${{ github.workspace }}/.gradle-android/wrapper
+        key: gradle-unsigned-android-${{ runner.os }}-v2
+        restore-keys: |
+          gradle-unsigned-android-${{ runner.os }}-
+    - name: Build Android package
+      run: |
+        cd src
+        mkdir -p ${{ github.workspace }}/output/android
+        rsync -a --exclude build --exclude .gradle android/ ${{ github.workspace }}/output/android/
+        androiddeployqt --input android-qdomyos-zwift-deployment-settings.json --output ${{ github.workspace }}/output/android/ --android-platform android-37.0 --gradle --aux-mode
+        export GRADLE_USER_HOME="${{ github.workspace }}/.gradle-android"
+        export GRADLE_OPTS="-Dgradle.user.home=$GRADLE_USER_HOME"
+        export GRADLE_DIST_DIR="${{ github.workspace }}/gradle-9.3.1"
+        export QT_ANDROID_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
+        mkdir -p "$GRADLE_USER_HOME"
+        rm -f "$GRADLE_USER_HOME/gradle.properties"
+        rm -f "$HOME/.gradle/gradle.properties"
+        find ${{ github.workspace }}/output/android \( -name '*.properties' -o -name '*.gradle' -o -name '*.gradle.kts' \) -exec sed -i '/android\.bundle\.enableUncompressedNativeLibs/d' {} +
+        printf '\nqt5AndroidDir=%s/src/android/java\n' "$QT_ANDROID_DIR" >> ${{ github.workspace }}/output/android/gradle.properties
+        echo "Residual enableUncompressedNativeLibs matches after sanitization:"
+        if grep -RInE "android\\.bundle\\.enableUncompressedNativeLibs|enableUncompressedNativeLibs" ${{ github.workspace }}/output/android "$GRADLE_USER_HOME" "$HOME/.gradle" ; then
+          echo "Unexpected residual matches found"
+          exit 1
+        fi
+        find ${{ github.workspace }}/output/android -name gradle.properties -print -exec cat {} \;
+        if [ ! -x "$GRADLE_DIST_DIR/bin/gradle" ]; then
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
+          unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
+        fi
+        EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
+        mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+        PINNED_JAR="${{ github.workspace }}/qt-patches/android/5.15.0/jar/QtAndroidBluetooth.jar"
+        cmp "$PINNED_JAR" "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar"
+        cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
+        DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
+        if [ -f "$DEPLOYED_JAR" ]; then
+          cmp "$PINNED_JAR" "$DEPLOYED_JAR"
+          cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
+        fi
+        (
+          cd "$EVIDENCE_DIR"
+          find qt-sdk deployed -name QtAndroidBluetooth.jar -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          {
+            printf 'commit=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            java -version
+            javac -version
+            sha256sum "$SDK_ROOT/platforms/android-37.0/android.jar"
+          } > build-inputs.txt 2>&1
+        )
+        "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+        "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android testDebugUnitTest --tests org.cagnulen.qdomyoszwift.GarminIncomingMessageCompatibilityTest
+    - name: Archive Qt Bluetooth inputs to Gradle
+      uses: actions/upload-artifact@v4
+      with:
+        name: qt-bluetooth-gradle-inputs
+        path: ${{ runner.temp }}/qt-bluetooth-evidence/
+        if-no-files-found: error
+    - name: Show ccache stats
+      if: always()
+      run: ccache --show-stats
+    - name: Verify AfferFree MIT license is packaged
+      run: |
+        python3 tools/peloton-classic-tests/check_packaging.py
+        python3 - <<'PYLICENSE'
+        from pathlib import Path
+        from zipfile import ZipFile
+        apk = Path('output/android/build/outputs/apk/debug/android-debug.apk')
+        with ZipFile(apk) as archive:
+            assert archive.read('assets/licenses/AfferFree.txt') == Path('licenses/AfferFree-MIT.txt').read_bytes()
+        print('Complete upstream MIT license verified inside candidate APK')
+        PYLICENSE
+    - name: Archive Peloton Classic trial
+      uses: actions/upload-artifact@v4
+      with:
+        name: afferfree-validation-android-unsigned
+        path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk
+  classic-qt-quit:
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: afferfree-validation-android-unsigned
+        path: qt-quit-apk
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: '8.13'
+    - uses: android-actions/setup-android@v3
+      with:
+        packages: platforms;android-35 build-tools;35.0.0
+    - name: Enable KVM access
+      run: sudo chmod 666 /dev/kvm
+    - name: Test actual Qt Quit and external client Binder reconnect
+      uses: reactivecircus/android-emulator-runner@v2
+      env:
+        QZ_TRIAL_APK: ${{ github.workspace }}/qt-quit-apk/android-debug.apk
+      with:
+        api-level: 35
+        arch: x86_64
+        target: google_apis
+        disable-animations: true
+        ram-size: 4096M
+        script: tools/peloton-classic-tests/android/run-qt-quit.sh
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: peloton-classic-actual-qt-quit-results
+        path: |
+          tools/peloton-classic-tests/android/qt-quit-*
+'on':
+  workflow_dispatch: null
+  pull_request:
+    paths:
+    - src/android/**
+    - src/devices/pelotonbike/**
+    - .github/workflows/afferfree-android-validation.yml
+    - tools/peloton-classic-tests/**
+env:
+  DISPLAY: :99

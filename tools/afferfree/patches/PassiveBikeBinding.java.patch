@@ -1,0 +1,20 @@
+--- a/src/android/src/org/afferfree/PassiveBikeBinding.java
++++ b/src/android/src/org/afferfree/PassiveBikeBinding.java
+@@ -27,7 +27,7 @@
+ 
+     private static Intent intent() {
+         // AfferFree advertises the same action. Always target the stock component explicitly.
+-        return new Intent(V1Binder.API).setComponent(SERVICE);
++        return new Intent("com.onepeloton.affernetservice.IV1Interface").setComponent(SERVICE);
+     }
+ 
+     boolean bind() {
+@@ -65,8 +65,6 @@
+         misses = 0;
+     }
+ 
+-    boolean awaitingRetry() { return bound && connected && misses == 1; }
+-
+     /** Keep the first miss across a reconnect. Return true only on the one stop attempt. */
+     boolean missedReading() {
+         if (!bound) return false;

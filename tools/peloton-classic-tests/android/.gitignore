@@ -1,0 +1,6 @@
+.gradle/
+**/build/
+local.properties
+instrumentation.txt
+logcat.txt
+discovery-diagnostics.txt

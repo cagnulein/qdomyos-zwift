@@ -1,0 +1,101 @@
+name: Peloton Classic reader tests
+on:
+  pull_request:
+    paths:
+      - 'src/android/**'
+      - 'src/devices/pelotonbike/**'
+      - 'licenses/AfferFree*'
+      - 'tools/peloton-classic-tests/**'
+      - 'tools/afferfree/**'
+      - 'tools/afferfree_upstream.py'
+      - '.github/workflows/peloton-classic-reader-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classic-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK tools and test platform
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - name: Select Android build tools
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          test -r "$SDK_ROOT/platforms/android-35/android.jar"
+          test -r "$SDK_ROOT/platforms/android-35/framework.aidl"
+          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
+          echo "PEL_TEST_ANDROID_JAR=$SDK_ROOT/platforms/android-35/android.jar" >> "$GITHUB_ENV"
+          echo "PEL_TEST_FRAMEWORK_AIDL=$SDK_ROOT/platforms/android-35/framework.aidl" >> "$GITHUB_ENV"
+          echo "PEL_TEST_AIDL=$SDK_ROOT/build-tools/35.0.0/aidl" >> "$GITHUB_ENV"
+      - name: Compile real readers and run Android Binder regression tests
+        run: gradle --no-daemon -p tools/peloton-classic-tests test
+      - name: Compile real Qt metric.cpp and verify adjusted accounting and sample statistics
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qtpositioning5-dev
+          mkdir -p /tmp/classic-qt-metrics
+          cd /tmp/classic-qt-metrics
+          qmake "$GITHUB_WORKSPACE/tools/peloton-classic-tests/qt/metrics.pro"
+          make -j2
+          ./classic-qt-metrics-test
+      - name: Replay Classic internal hold and cadence accounting
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror tools/peloton-classic-tests/metrics_test.cpp -o /tmp/classic-metrics-test
+          /tmp/classic-metrics-test
+      - name: Verify upstream provenance, update safety, MIT license and provider declarations
+        run: |
+          python3 tools/afferfree_upstream.py check
+          python3 -m unittest discover -s tools/afferfree/tests -v
+          python3 tools/peloton-classic-tests/check_packaging.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peloton-classic-reader-test-results
+          path: tools/peloton-classic-tests/build/reports/tests/test
+
+  classic-processes:
+    needs: classic-reader
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - name: Enable KVM access
+        run: sudo chmod 666 /dev/kvm
+      - name: Run real reader with two separate Android client apps
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: tools/peloton-classic-tests/android/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peloton-classic-process-test-results
+          path: |
+            tools/peloton-classic-tests/android/instrumentation.txt
+            tools/peloton-classic-tests/android/logcat.txt
+            tools/peloton-classic-tests/android/discovery-diagnostics.txt
+            tools/peloton-classic-tests/android/provider/build/outputs/androidTest-results/

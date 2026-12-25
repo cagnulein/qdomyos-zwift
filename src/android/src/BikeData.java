@@ -88,6 +88,8 @@ public class BikeData implements Parcelable {
         return this.mPower;
     }
 
+    public int getADValue() { return this.mADValue; }
+
     public int getTargetResistance() {
         return this.mTargetResistance;
     }

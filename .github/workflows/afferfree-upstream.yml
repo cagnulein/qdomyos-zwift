@@ -1,0 +1,71 @@
+name: AfferFree upstream updates
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: afferfree-upstream-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Checkout official upstream sources
+        uses: actions/checkout@v4
+        with:
+          repository: doudar/AfferFree
+          ref: main
+          path: .afferfree-upstream
+          persist-credentials: false
+      - name: Verify the importer and synchronize the reviewed subset
+        run: |
+          python3 -m unittest discover -s tools/afferfree/tests -v
+          python3 tools/afferfree_upstream.py update --upstream .afferfree-upstream
+          python3 tools/afferfree_upstream.py check
+          python3 tools/peloton-classic-tests/check_packaging.py
+      - name: Propose upstream update for review
+        id: proposal
+        uses: peter-evans/create-pull-request@v7
+        with:
+          base: ${{ github.ref_name }}
+          branch: deps/afferfree-upstream
+          draft: always-true
+          title: 'Update the embedded AfferFree sources'
+          commit-message: 'Update AfferFree pinned sources, provenance and MIT license'
+          add-paths: |
+            src/android/src/org/afferfree/client/AfferFree.java
+            src/android/src/org/afferfree/client/AfferFreeProviders.java
+            src/android/src/org/afferfree/protocol/
+            src/android/src/org/afferfree/SensorDataLink.java
+            src/android/src/org/afferfree/PassiveBikeBinding.java
+            src/android/aidl/org/afferfree/client/
+            src/android/assets/licenses/AfferFree.txt
+            licenses/AfferFree-MIT.txt
+            tools/afferfree/upstream.json
+          body: |
+            Synchronizes the allowlisted AfferFree sources from the official repository.
+            The exact commit, original source checksums, local patch checksums and resulting
+            checksums are recorded in tools/afferfree/upstream.json. The complete upstream
+            MIT license is preserved in the repository and APK assets.
+
+            Conflicting adaptations and changed license terms require manual review.
+            Reader regression tests and the Android build must pass before review.
+            This update is never merged automatically.
+      - name: Start regression tests and Android CI on the proposed branch
+        if: steps.proposal.outputs.pull-request-operation == 'created' || steps.proposal.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          UPDATE_BRANCH: ${{ steps.proposal.outputs.pull-request-branch }}
+        run: |
+          # GITHUB_TOKEN PR events do not recursively start workflows. Dispatch explicitly.
+          gh workflow run peloton-classic-reader-tests.yml --ref "$UPDATE_BRANCH"
+          gh workflow run afferfree-android-validation.yml --ref "$UPDATE_BRANCH"

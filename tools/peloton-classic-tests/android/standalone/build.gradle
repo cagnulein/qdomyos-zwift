@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.afferfree'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.afferfree'
+        minSdk 26
+        targetSdk 28
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { aidl true }
+    sourceSets.main {
+        aidl.srcDirs = ['../common/aidl', '../../../../src/android/aidl']
+        java.srcDirs = ['../common/java', '../../../../src/android/src']
+        java.includes = ['org/afferfree/client/**', 'qz/classic/fixture/StandaloneService.java', 'qz/classic/fixture/StandaloneControlService.java']
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

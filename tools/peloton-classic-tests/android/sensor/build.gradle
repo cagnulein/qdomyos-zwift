@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.peloton.service.SensorData'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.peloton.service.SensorData'
+        minSdk 26
+        targetSdk 28
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { aidl true }
+    sourceSets.main {
+        aidl.srcDirs = ['../common/aidl', '../../../../src/android/aidl']
+        java.srcDirs = ['../common/java', '../../../../src/android/src']
+        java.includes = ['com/peloton/sensor/*.java']
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
