@@ -519,6 +519,7 @@ void DataObject::setValue(const QString &v) {
 }
 void DataObject::setSecondLine(const QString &value) {
     m_secondLine = value;
+    m_averages.clear();
     emit secondLineChanged(m_secondLine);
 }
 void DataObject::setValueFontSize(int value) {
@@ -541,15 +542,22 @@ void DataObject::setChart(const QString &metric, bool full, int minutes) {
     m_chartMinutes = minutes;
     emit chartChanged();
 }
-void DataObject::mirror(DataObject *source) {
-    setName(source->name());
-    if (m_icon != source->icon()) {
-        m_icon = source->icon();
-        emit iconChanged(m_icon);
-    }
-    setValue(source->value());
-    setSecondLine(source->secondLine());
-    setValueFontColor(source->valueFontColor());
+// "AVG: " of the second line as the label of the chart: "AVG"
+static QString statisticLabel(const QString &text) {
+    QString label = text.trimmed();
+    while (label.endsWith(QLatin1Char(':')) || label.endsWith(QChar(0xFF1A)))
+        label = label.left(label.length() - 1).trimmed();
+    return label;
+}
+void DataObject::setAverages(const QString &average, const QString &maximum, const QString &zone) {
+    m_secondLine = (zone.isEmpty() ? QObject::tr("AVG: ") : zone + QObject::tr(" AVG: ")) + average +
+                   QObject::tr(" MAX: ") + maximum;
+    m_averages = {{QStringLiteral("averageLabel"), statisticLabel(QObject::tr("AVG: "))},
+                  {QStringLiteral("average"), average},
+                  {QStringLiteral("maximumLabel"), statisticLabel(QObject::tr("MAX: "))},
+                  {QStringLiteral("maximum"), maximum},
+                  {QStringLiteral("zone"), zone}};
+    emit secondLineChanged(m_secondLine);
 }
 void DataObject::setLargeButtonLabel(const QString &label) {
     m_largeButtonLabel = label;
@@ -763,9 +771,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     blackScreen = new DataObject(
         "", "", "", false, QStringLiteral("black_screen"), 48, labelFontSize, QStringLiteral("white"),
         QLatin1String(""), 0, true, QStringLiteral("BLACK SCREEN"), "#696969");
-    for (int i = 0; i < chartTilesCount; i++)
-        chartTiles[i] = new DataObject(QString(), QString(), QStringLiteral("0"), false,
-                                       QStringLiteral("chart_%1").arg(i + 1), 48, labelFontSize);
     pidHR = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                            QStringLiteral("0"), true, QStringLiteral("pid_hr"), 48, labelFontSize);
     extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
@@ -3875,50 +3880,48 @@ void homeform::setTileNames() {
         powerZonePresets[i].first->setLargeButtonLabel(
             zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
     }
-
-    updateChartTiles();
 }
 
-// The tile a metric of the chart tiles takes its name and value from
-DataObject *homeform::chartMetricTile(const QString &metric) {
-    if (metric == QLatin1String("heart"))
-        return heart;
-    if (metric == QLatin1String("cadence"))
-        return cadence;
-    if (metric == QLatin1String("speed"))
-        return speed;
-    if (metric == QLatin1String("inclination"))
-        return inclination;
-    if (metric == QLatin1String("resistance"))
-        return resistance;
-    if (metric == QLatin1String("peloton_resistance"))
-        return peloton_resistance;
-    return watt;
+QString homeform::tileChartStyle(const QString &charts, const QString &metric) {
+    for (const QString &entry : charts.split(QLatin1Char(','))) {
+        const QStringList parts = entry.split(QLatin1Char(':'));
+        if (parts.size() == 2 && parts.at(0) == metric &&
+            (parts.at(1) == QLatin1String("curve") || parts.at(1) == QLatin1String("full")))
+            return parts.at(1);
+    }
+    return QStringLiteral("off");
 }
 
-void homeform::updateChartTiles() {
+QString homeform::tileChartsWith(const QString &charts, const QString &metric, const QString &style) {
+    QStringList entries;
+    for (const QString &entry : charts.split(QLatin1Char(','))) {
+        if (!entry.isEmpty() && entry.split(QLatin1Char(':')).at(0) != metric)
+            entries.append(entry);
+    }
+    if (style != QLatin1String("off"))
+        entries.append(metric + QLatin1Char(':') + style);
+    return entries.join(QLatin1Char(','));
+}
+
+// The tiles that can show a chart: those with a history (SessionLine::history)
+void homeform::updateTileCharts() {
     const struct {
-        QString metric, defaultMetric, style, defaultStyle;
-    } keys[chartTilesCount] = {
-        {QZSettings::tile_chart_1_metric, QZSettings::default_tile_chart_1_metric, QZSettings::tile_chart_1_style,
-         QZSettings::default_tile_chart_1_style},
-        {QZSettings::tile_chart_2_metric, QZSettings::default_tile_chart_2_metric, QZSettings::tile_chart_2_style,
-         QZSettings::default_tile_chart_2_style},
-        {QZSettings::tile_chart_3_metric, QZSettings::default_tile_chart_3_metric, QZSettings::tile_chart_3_style,
-         QZSettings::default_tile_chart_3_style},
-        {QZSettings::tile_chart_4_metric, QZSettings::default_tile_chart_4_metric, QZSettings::tile_chart_4_style,
-         QZSettings::default_tile_chart_4_style},
-    };
+        DataObject *tile;
+        QString metric;
+    } tiles[] = {{watt, QStringLiteral("watt")},
+                 {heart, QStringLiteral("heart")},
+                 {cadence, QStringLiteral("cadence")},
+                 {speed, QStringLiteral("speed")},
+                 {inclination, QStringLiteral("inclination")},
+                 {resistance, QStringLiteral("resistance")},
+                 {peloton_resistance, QStringLiteral("peloton_resistance")}};
     QSettings settings;
+    const QString charts = settings.value(QZSettings::tile_charts, QZSettings::default_tile_charts).toString();
     const int minutes = settings.value(QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes).toInt();
-    for (int i = 0; i < chartTilesCount; i++) {
-        const QString metric = settings.value(keys[i].metric, keys[i].defaultMetric).toString();
-        chartTiles[i]->setChart(
-            metric, settings.value(keys[i].style, keys[i].defaultStyle).toString() == QLatin1String("full"), minutes);
-        chartTiles[i]->mirror(chartMetricTile(metric));
-        // the zone colour also with the colours of the Watt tile turned off: the chart is drawn in them
-        if (metric == QLatin1String("watt"))
-            chartTiles[i]->setValueFontColor(ftp->valueFontColor());
+    for (const auto &entry : tiles) {
+        const QString style = tileChartStyle(charts, entry.metric);
+        entry.tile->setChart(style == QLatin1String("off") ? QString() : entry.metric, style == QLatin1String("full"),
+                             minutes);
     }
 }
 
@@ -4031,8 +4034,7 @@ void homeform::updateFloatingMetrics() {
     QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
-        // not the chart tiles: only their value would be here, next to the one of the metric's own tile
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty() && tile->chartMetric().isEmpty())
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
             metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
@@ -4052,8 +4054,7 @@ void homeform::sortTiles() {
     QList<QObject *> list;
     if (!fillTiles(list, false))
         return;
-    // after the names a device gave its tiles (Stroke Rate of a rower)
-    updateChartTiles();
+    updateTileCharts();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -4063,31 +4064,6 @@ void homeform::sortTiles() {
 void homeform::addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey) {
     list.append(tile);
     m_tileKeys.insert(tile, qMakePair(enabledKey, orderKey));
-}
-
-// The chart tiles of the place i: the same for every device type
-void homeform::addChartTiles(QList<QObject *> &list, int i, bool all) {
-    QSettings settings;
-    if ((all || settings.value(QZSettings::tile_chart_1_enabled, QZSettings::default_tile_chart_1_enabled).toBool()) &&
-        settings.value(QZSettings::tile_chart_1_order, QZSettings::default_tile_chart_1_order).toInt() == i) {
-        chartTiles[0]->setGridId(i);
-        addTile(list, chartTiles[0], QZSettings::tile_chart_1_enabled, QZSettings::tile_chart_1_order);
-    }
-    if ((all || settings.value(QZSettings::tile_chart_2_enabled, QZSettings::default_tile_chart_2_enabled).toBool()) &&
-        settings.value(QZSettings::tile_chart_2_order, QZSettings::default_tile_chart_2_order).toInt() == i) {
-        chartTiles[1]->setGridId(i);
-        addTile(list, chartTiles[1], QZSettings::tile_chart_2_enabled, QZSettings::tile_chart_2_order);
-    }
-    if ((all || settings.value(QZSettings::tile_chart_3_enabled, QZSettings::default_tile_chart_3_enabled).toBool()) &&
-        settings.value(QZSettings::tile_chart_3_order, QZSettings::default_tile_chart_3_order).toInt() == i) {
-        chartTiles[2]->setGridId(i);
-        addTile(list, chartTiles[2], QZSettings::tile_chart_3_enabled, QZSettings::tile_chart_3_order);
-    }
-    if ((all || settings.value(QZSettings::tile_chart_4_enabled, QZSettings::default_tile_chart_4_enabled).toBool()) &&
-        settings.value(QZSettings::tile_chart_4_order, QZSettings::default_tile_chart_4_order).toInt() == i) {
-        chartTiles[3]->setGridId(i);
-        addTile(list, chartTiles[3], QZSettings::tile_chart_4_enabled, QZSettings::tile_chart_4_order);
-    }
 }
 
 // Edit mode of the home page (modern look): the tiles of this device type that are off.
@@ -4157,8 +4133,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -4604,8 +4578,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -5047,8 +5019,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -5533,8 +5503,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -5907,8 +5875,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -6285,8 +6251,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
         for (int i = 0; i < 100; i++) {
-            addChartTiles(list, i, all);
-
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -8884,10 +8848,8 @@ void homeform::update() {
         emit signalChanged(signal());
         emit currentSpeedChanged(bluetoothManager->device()->currentSpeed().value());
         speed->setValue(QString::number(bluetoothManager->device()->currentSpeed().value() * unit_conversion, 'f', 1));
-        speed->setSecondLine(
-            QObject::tr("AVG: ") +
-            QString::number((bluetoothManager->device())->currentSpeed().average() * unit_conversion, 'f', 1) +
-            QObject::tr(" MAX: ") +
+        speed->setAverages(
+            QString::number((bluetoothManager->device())->currentSpeed().average() * unit_conversion, 'f', 1),
             QString::number((bluetoothManager->device())->currentSpeed().max() * unit_conversion, 'f', 1));
         // Heart rate display - show as percentage if enabled
         if (settings.value(QZSettings::tile_heart_show_as_percent, QZSettings::default_tile_heart_show_as_percent).toBool()) {
@@ -9117,10 +9079,8 @@ void homeform::update() {
 
         cadence = bluetoothManager->device()->currentCadence().value();
         this->cadence->setValue(QString::number(cadence));
-        this->cadence->setSecondLine(
-            QObject::tr("AVG: ") +
-            QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0) +
-            QObject::tr(" MAX: ") +
+        this->cadence->setAverages(
+            QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0),
             QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0));
 
 
@@ -9211,10 +9171,8 @@ void homeform::update() {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
             this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
+            this->inclination->setAverages(
+                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1),
                 QString::number(((treadmill *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->stepCount->setValue(QString::number(
@@ -9417,10 +9375,8 @@ void homeform::update() {
             // the stair climber has no target pace: without this the tile kept its initial 0:00
             this->target_pace->setValue(QString(QChar(0x2013)));
             this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((stairclimber *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
+            this->inclination->setAverages(
+                QString::number(((stairclimber *)bluetoothManager->device())->currentInclination().average(), 'f', 1),
                 QString::number(((stairclimber *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->stepCount->setValue(QString::number(
@@ -9508,10 +9464,8 @@ void homeform::update() {
             if (!pelotoncadence) {
                 inclination = ((bike *)bluetoothManager->device())->currentInclination().value();
                 this->inclination->setValue(QString::number(inclination, 'f', 1));
-                this->inclination->setSecondLine(
-                    QObject::tr("AVG: ") +
-                    QString::number(((bike *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                    QObject::tr(" MAX: ") +
+                this->inclination->setAverages(
+                    QString::number(((bike *)bluetoothManager->device())->currentInclination().average(), 'f', 1),
                     QString::number(((bike *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
             }
             if (bluetoothManager->externalInclination())
@@ -9569,15 +9523,11 @@ void homeform::update() {
             this->resistance->setValue(QString::number(resistance, 'f', 0));
             updateGearsValue();
 
-            this->resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->resistance->setAverages(
+                QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0),
                 QString::number(((bike *)bluetoothManager->device())->currentResistance().max(), 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->peloton_resistance->setAverages(
+                QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0),
                 QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
             if (trainProgram && trainProgram->isStarted() && trainProgram->resistanceOffsetForTrainingProgram() != 0) {
                 this->target_resistance->setSecondLine(
@@ -9742,15 +9692,11 @@ void homeform::update() {
             }
             this->resistance->setValue(QString::number(resistance, 'f', 0));
 
-            this->resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->resistance->setAverages(
+                QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0),
                 QString::number(((rower *)bluetoothManager->device())->currentResistance().max(), 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->peloton_resistance->setAverages(
+                QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0),
                 QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
             // the difficulty gain that the + and - buttons of the tile change (rower::changeResistance)
             this->target_resistance->setSecondLine(
@@ -9847,10 +9793,8 @@ void homeform::update() {
             this->target_peloton_resistance->setValue(QString::number(
                 ((elliptical *)bluetoothManager->device())->lastRequestedPelotonResistance().value(), 'f', 0));
             this->resistance->setValue(QString::number(resistance, 'f', 0));
-            this->peloton_resistance->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->peloton_resistance->setAverages(
+                QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0),
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
             // the difficulty set by the + and - buttons of the tile; elliptical::changeResistance does not apply it,
             // only drivers that read difficult() do
@@ -9858,10 +9802,8 @@ void homeform::update() {
                 QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             inclination = ((elliptical *)bluetoothManager->device())->currentInclination().value();
             this->inclination->setValue(QString::number(inclination, 'f', 1));
-            this->inclination->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((elliptical *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
+            this->inclination->setAverages(
+                QString::number(((elliptical *)bluetoothManager->device())->currentInclination().average(), 'f', 1),
                 QString::number(((elliptical *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->gears->setValue(QString::number(((elliptical *)bluetoothManager->device())->gears()));
@@ -9905,9 +9847,8 @@ void homeform::update() {
             elevation->setSecondLine("");
         }
 
-        watt->setSecondLine(
-            QObject::tr("AVG: ") + QString::number((bluetoothManager->device())->wattsMetric().average(), 'f', 0) +
-            QObject::tr(" MAX: ") + QString::number((bluetoothManager->device())->wattsMetric().max(), 'f', 0));
+        watt->setAverages(QString::number((bluetoothManager->device())->wattsMetric().average(), 'f', 0),
+                          QString::number((bluetoothManager->device())->wattsMetric().max(), 'f', 0));
 
         if (trainProgram) {
             int8_t lower_requested_peloton_resistance = trainProgram->currentRow().lower_requested_peloton_resistance;
@@ -10280,15 +10221,11 @@ void homeform::update() {
             double maxHR = heartRateMax();
             double avgHRPercent = ((bluetoothManager->device())->currentHeart().average() / maxHR) * 100.0;
             double maxHRPercent = ((bluetoothManager->device())->currentHeart().max() / maxHR) * 100.0;
-            heart->setSecondLine(Z + QObject::tr(" AVG: ") +
-                                 QString::number(avgHRPercent, 'f', 0) + "%" +
-                                 QObject::tr(" MAX: ") +
-                                 QString::number(maxHRPercent, 'f', 0) + "%");
+            heart->setAverages(QString::number(avgHRPercent, 'f', 0) + "%", QString::number(maxHRPercent, 'f', 0) + "%",
+                               Z);
         } else {
-            heart->setSecondLine(Z + QObject::tr(" AVG: ") +
-                                 QString::number((bluetoothManager->device())->currentHeart().average(), 'f', 0) +
-                                 QObject::tr(" MAX: ") +
-                                 QString::number((bluetoothManager->device())->currentHeart().max(), 'f', 0));
+            heart->setAverages(QString::number((bluetoothManager->device())->currentHeart().average(), 'f', 0),
+                               QString::number((bluetoothManager->device())->currentHeart().max(), 'f', 0), Z);
         }
 
         /*
@@ -10308,7 +10245,7 @@ void homeform::update() {
                 }
         */
 
-        updateChartTiles();
+        updateTileCharts();
 
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
         if (iosFloatingMetrics::running())

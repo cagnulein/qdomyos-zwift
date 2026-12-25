@@ -43,20 +43,11 @@ ScrollView {
     // page changed
     property var settings
 
-    // The stored names of the metrics and styles of the chart tiles and their labels (ValueComboBox)
-    readonly property var chartMetricLabels: ({
-        "watt": qsTr("Watt"), "heart": qsTr("Heart"), "cadence": qsTr("Cadence"), "speed": qsTr("Speed"),
-        "inclination": qsTr("Inclination"), "resistance": qsTr("Resistance"), "peloton_resistance": qsTr("Peloton Resistance")
-    })
-    readonly property var chartStyleLabels: ({ "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
-    // Classic look: a list of a chart tile is as wide as its longest value (fitWidestItem), but leaves
-    // the longest word of its label and the OK button their room. Modern look: no limit here, UiComboBox
-    // and UiSettingsRow size it
-    function chartListMaxWidth(list, okButton) {
-        var row = list.parent
-        return window.ui.modern || !row ? Number.POSITIVE_INFINITY
-                                        : Math.max(120, row.width - row.wordWidth - okButton.implicitWidth - 2 * row.spacing)
-    }
+    // The chart of a tile (TileChartRows): the stored styles and their labels
+    readonly property string chartStyleLabel: qsTr("Chart style:")
+    readonly property var chartStyleLabels: ({ "off": qsTr("Off"), "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
+    readonly property string chartMinutesLabel: qsTr("Minutes shown (all chart tiles):")
+    readonly property var chartMinutes: ["3", "5", "10", "20"]
 
 
     ColumnLayout {
@@ -106,32 +97,42 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Speed in kilometers per hour. (To set your speed units to miles, go to Settings > General Options > Use Miles unit in UI).")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelSpeedOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelSpeedOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: speedOrderTextField
+                        Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_speed_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = speedOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okSpeedOrderButton
+                        text: qsTr("OK")
+                        enabled: speedOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: speedOrderTextField
-                    Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_speed_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = speedOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okSpeedOrderButton
-                    text: qsTr("OK")
-                    enabled: speedOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: speedEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "speed")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "speed", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -142,32 +143,42 @@ ScrollView {
             linkedBoolSetting: "tile_inclination_enabled"
             settings: settingsTilesPane.settings
             card: true
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelinclinationOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelinclinationOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: inclinationOrderTextField
+                        Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_inclination_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = inclinationOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okinclinationOrderButton
+                        text: qsTr("OK")
+                        enabled: inclinationOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: inclinationOrderTextField
-                    Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_inclination_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = inclinationOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okinclinationOrderButton
-                    text: qsTr("OK")
-                    enabled: inclinationOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: inclinationEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "inclination")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "inclination", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -248,6 +259,14 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_cadence_order = cadenceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: cadenceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "cadence")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "cadence", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -540,32 +559,42 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelresistanceOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelresistanceOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: resistanceOrderTextField
+                        Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_resistance_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = resistanceOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okresistanceOrderButton
+                        text: qsTr("OK")
+                        enabled: resistanceOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: resistanceOrderTextField
-                    Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_resistance_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = resistanceOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okresistanceOrderButton
-                    text: qsTr("OK")
-                    enabled: resistanceOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: resistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "resistance")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -629,6 +658,14 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_watt_order = wattOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: wattEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "watt")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -854,6 +891,14 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_heart_order = heartrateOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: heartEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "heart")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "heart", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1210,6 +1255,14 @@ ScrollView {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         onClicked: {settings.tile_peloton_resistance_order = peloton_resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: pelotonResistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "peloton_resistance")
+                    minutes: settings.tile_chart_minutes
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "peloton_resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -6189,498 +6242,6 @@ ScrollView {
                     enabled: blackScreenOrderTextField.dirty
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: {settings.tile_black_screen_order = blackScreenOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                }
-            }
-        }
-
-        AccordionCheckElement {
-            id: chart1EnabledAccordion
-            title: qsTr("Chart 1")
-            linkedBoolSetting: "tile_chart_1_enabled"
-            settings: settingsTilesPane.settings
-            card: true
-            description: qsTr("A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.")
-            accordionContent: ColumnLayout {
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart1Order
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("order index:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart1OrderTextField
-                        Accessible.name: chart1EnabledAccordion.title + ", " + labelchart1Order.text + " " + displayText
-                        model: rootItem.tile_order
-                        savedText: settings.tile_chart_1_order
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart1OrderButton
-                        text: qsTr("OK")
-                        enabled: chart1OrderTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_1_order = chart1OrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart1Metric
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Metric:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart1MetricTextField
-                        Accessible.name: chart1EnabledAccordion.title + ", " + labelchart1Metric.text + " " + displayText
-                        model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
-                        labels: settingsTilesPane.chartMetricLabels
-                        savedText: settings.tile_chart_1_metric
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart1MetricButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart1MetricButton
-                        text: qsTr("OK")
-                        enabled: chart1MetricTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_1_metric = chart1MetricTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart1Style
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Chart style:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart1StyleTextField
-                        Accessible.name: chart1EnabledAccordion.title + ", " + labelchart1Style.text + " " + displayText
-                        model: ["curve", "full"]
-                        labels: settingsTilesPane.chartStyleLabels
-                        savedText: settings.tile_chart_1_style
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart1StyleButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart1StyleButton
-                        text: qsTr("OK")
-                        enabled: chart1StyleTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_1_style = chart1StyleTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart1Minutes
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Minutes shown (all chart tiles):")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart1MinutesTextField
-                        Accessible.name: chart1EnabledAccordion.title + ", " + labelchart1Minutes.text + " " + displayText
-                        model: ["3", "5", "10", "20"]
-                        savedText: settings.tile_chart_minutes
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart1MinutesButton
-                        text: qsTr("OK")
-                        enabled: chart1MinutesTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_minutes = chart1MinutesTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-            }
-        }
-
-        AccordionCheckElement {
-            id: chart2EnabledAccordion
-            title: qsTr("Chart 2")
-            linkedBoolSetting: "tile_chart_2_enabled"
-            settings: settingsTilesPane.settings
-            card: true
-            description: qsTr("A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.")
-            accordionContent: ColumnLayout {
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart2Order
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("order index:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart2OrderTextField
-                        Accessible.name: chart2EnabledAccordion.title + ", " + labelchart2Order.text + " " + displayText
-                        model: rootItem.tile_order
-                        savedText: settings.tile_chart_2_order
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart2OrderButton
-                        text: qsTr("OK")
-                        enabled: chart2OrderTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_2_order = chart2OrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart2Metric
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Metric:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart2MetricTextField
-                        Accessible.name: chart2EnabledAccordion.title + ", " + labelchart2Metric.text + " " + displayText
-                        model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
-                        labels: settingsTilesPane.chartMetricLabels
-                        savedText: settings.tile_chart_2_metric
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart2MetricButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart2MetricButton
-                        text: qsTr("OK")
-                        enabled: chart2MetricTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_2_metric = chart2MetricTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart2Style
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Chart style:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart2StyleTextField
-                        Accessible.name: chart2EnabledAccordion.title + ", " + labelchart2Style.text + " " + displayText
-                        model: ["curve", "full"]
-                        labels: settingsTilesPane.chartStyleLabels
-                        savedText: settings.tile_chart_2_style
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart2StyleButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart2StyleButton
-                        text: qsTr("OK")
-                        enabled: chart2StyleTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_2_style = chart2StyleTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart2Minutes
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Minutes shown (all chart tiles):")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart2MinutesTextField
-                        Accessible.name: chart2EnabledAccordion.title + ", " + labelchart2Minutes.text + " " + displayText
-                        model: ["3", "5", "10", "20"]
-                        savedText: settings.tile_chart_minutes
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart2MinutesButton
-                        text: qsTr("OK")
-                        enabled: chart2MinutesTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_minutes = chart2MinutesTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-            }
-        }
-
-        AccordionCheckElement {
-            id: chart3EnabledAccordion
-            title: qsTr("Chart 3")
-            linkedBoolSetting: "tile_chart_3_enabled"
-            settings: settingsTilesPane.settings
-            card: true
-            description: qsTr("A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.")
-            accordionContent: ColumnLayout {
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart3Order
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("order index:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart3OrderTextField
-                        Accessible.name: chart3EnabledAccordion.title + ", " + labelchart3Order.text + " " + displayText
-                        model: rootItem.tile_order
-                        savedText: settings.tile_chart_3_order
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart3OrderButton
-                        text: qsTr("OK")
-                        enabled: chart3OrderTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_3_order = chart3OrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart3Metric
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Metric:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart3MetricTextField
-                        Accessible.name: chart3EnabledAccordion.title + ", " + labelchart3Metric.text + " " + displayText
-                        model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
-                        labels: settingsTilesPane.chartMetricLabels
-                        savedText: settings.tile_chart_3_metric
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart3MetricButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart3MetricButton
-                        text: qsTr("OK")
-                        enabled: chart3MetricTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_3_metric = chart3MetricTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart3Style
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Chart style:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart3StyleTextField
-                        Accessible.name: chart3EnabledAccordion.title + ", " + labelchart3Style.text + " " + displayText
-                        model: ["curve", "full"]
-                        labels: settingsTilesPane.chartStyleLabels
-                        savedText: settings.tile_chart_3_style
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart3StyleButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart3StyleButton
-                        text: qsTr("OK")
-                        enabled: chart3StyleTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_3_style = chart3StyleTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart3Minutes
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Minutes shown (all chart tiles):")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart3MinutesTextField
-                        Accessible.name: chart3EnabledAccordion.title + ", " + labelchart3Minutes.text + " " + displayText
-                        model: ["3", "5", "10", "20"]
-                        savedText: settings.tile_chart_minutes
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart3MinutesButton
-                        text: qsTr("OK")
-                        enabled: chart3MinutesTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_minutes = chart3MinutesTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-            }
-        }
-
-        AccordionCheckElement {
-            id: chart4EnabledAccordion
-            title: qsTr("Chart 4")
-            linkedBoolSetting: "tile_chart_4_enabled"
-            settings: settingsTilesPane.settings
-            card: true
-            description: qsTr("A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.")
-            accordionContent: ColumnLayout {
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart4Order
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("order index:")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart4OrderTextField
-                        Accessible.name: chart4EnabledAccordion.title + ", " + labelchart4Order.text + " " + displayText
-                        model: rootItem.tile_order
-                        savedText: settings.tile_chart_4_order
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart4OrderButton
-                        text: qsTr("OK")
-                        enabled: chart4OrderTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_4_order = chart4OrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart4Metric
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Metric:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart4MetricTextField
-                        Accessible.name: chart4EnabledAccordion.title + ", " + labelchart4Metric.text + " " + displayText
-                        model: ["watt", "heart", "cadence", "speed", "inclination", "resistance", "peloton_resistance"]
-                        labels: settingsTilesPane.chartMetricLabels
-                        savedText: settings.tile_chart_4_metric
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart4MetricButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart4MetricButton
-                        text: qsTr("OK")
-                        enabled: chart4MetricTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_4_metric = chart4MetricTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart4Style
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Chart style:")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    ValueComboBox {
-                        id: chart4StyleTextField
-                        Accessible.name: chart4EnabledAccordion.title + ", " + labelchart4Style.text + " " + displayText
-                        model: ["curve", "full"]
-                        labels: settingsTilesPane.chartStyleLabels
-                        savedText: settings.tile_chart_4_style
-                        fitWidestItem: true
-                        Layout.maximumWidth: settingsTilesPane.chartListMaxWidth(this, okchart4StyleButton)
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    }
-                    UiButton {
-                        id: okchart4StyleButton
-                        text: qsTr("OK")
-                        enabled: chart4StyleTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_4_style = chart4StyleTextField.value; toast.show(qsTr("Setting saved!")); }
-                    }
-                }
-                UiSettingsRow {
-                    spacing: 10
-                    Label {
-                        id: labelchart4Minutes
-                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                        text: qsTr("Minutes shown (all chart tiles):")
-                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                        Layout.fillWidth: true
-                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
-                    }
-                    UiComboBox {
-                        id: chart4MinutesTextField
-                        Accessible.name: chart4EnabledAccordion.title + ", " + labelchart4Minutes.text + " " + displayText
-                        model: ["3", "5", "10", "20"]
-                        savedText: settings.tile_chart_minutes
-                        Layout.fillHeight: false
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onActivated: displayText = currentValue
-                    }
-                    UiButton {
-                        id: okchart4MinutesButton
-                        text: qsTr("OK")
-                        enabled: chart4MinutesTextField.dirty
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: { settings.tile_chart_minutes = chart4MinutesTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                    }
                 }
             }
         }

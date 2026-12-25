@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>nu</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -487,10 +476,6 @@ Vil du aktivere de nødvendige tjenester?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Fjern felt: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Graf: %1</translation>
     </message>
 </context>
 <context>
@@ -10594,46 +10579,6 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Forudindstillet hastighed 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Graf 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Graf 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Graf 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Graf 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>En graf over de sidste minutter af én måling. Watt og puls tegnes i farverne for deres zoner, træningens mål som en stiplet linje.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Måling:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Grafstil:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Viste minutter (alle grafer):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Værdi og kurve</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Graf på hele feltet</translation>
     </message>
 </context>
 <context>

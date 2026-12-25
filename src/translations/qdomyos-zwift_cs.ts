@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>teď</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Chcete zapnout požadované služby?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Odebrat dlaždici: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Graf: %1</translation>
     </message>
 </context>
 <context>
@@ -10618,46 +10603,6 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Předvolba rychlosti 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Graf 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Graf 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Graf 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Graf 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Graf posledních minut jedné veličiny. Výkon a tep se kreslí v barvách svých zón, cíl tréninku přerušovanou čarou.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Veličina:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Styl grafu:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Zobrazené minuty (všechny grafy):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Hodnota a křivka</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Graf přes celou dlaždici</translation>
     </message>
 </context>
 <context>

@@ -3179,22 +3179,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool dkn_h2o_ar_tc174: false
             property double gears_max: 999.0
             property double gears_min: -999.0
-            property bool tile_chart_1_enabled: false
-            property int tile_chart_1_order: 86
-            property string tile_chart_1_metric: "watt"
-            property string tile_chart_1_style: "curve"
-            property bool tile_chart_2_enabled: false
-            property int tile_chart_2_order: 87
-            property string tile_chart_2_metric: "heart"
-            property string tile_chart_2_style: "curve"
-            property bool tile_chart_3_enabled: false
-            property int tile_chart_3_order: 88
-            property string tile_chart_3_metric: "cadence"
-            property string tile_chart_3_style: "curve"
-            property bool tile_chart_4_enabled: false
-            property int tile_chart_4_order: 89
-            property string tile_chart_4_metric: "speed"
-            property string tile_chart_4_style: "curve"
+            property string tile_charts: ""
             property int tile_chart_minutes: 5
 
         }

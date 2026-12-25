@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>jetzt</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Kachel entfernen: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Diagramm: %1</translation>
     </message>
 </context>
 <context>
@@ -10650,46 +10635,6 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Voreingestellte Geschwindigkeit 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Diagramm 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Diagramm 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Diagramm 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Diagramm 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Ein Diagramm der letzten Minuten eines Messwerts. Leistung und Herzfrequenz werden in den Farben ihrer Zonen gezeichnet, das Ziel des Trainings als gestrichelte Linie.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Messwert:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Diagrammstil:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Angezeigte Minuten (alle Diagramme):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Wert und Kurve</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Diagramm auf ganzer Kachel</translation>
     </message>
 </context>
 <context>

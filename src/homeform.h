@@ -72,7 +72,10 @@ class DataObject : public QObject {
     Q_PROPERTY(QString plusName READ plusName NOTIFY plusNameChanged)
     Q_PROPERTY(QString minusName READ minusName NOTIFY minusNameChanged)
     Q_PROPERTY(QString identificator READ identificator NOTIFY identificatorChanged)
-    // A chart tile: the metric of its curve for homeform::metricHistory(), empty on every other tile
+    // AVG and MAX of the second line on their own, for the chart of the tile: averageLabel, average, maximumLabel,
+    // maximum, zone. Empty for a tile without them
+    Q_PROPERTY(QVariantMap averages READ averages NOTIFY secondLineChanged)
+    // The metric of the chart on the tile for homeform::metricHistory(), empty: the tile has no chart
     Q_PROPERTY(QString chartMetric READ chartMetric NOTIFY chartChanged)
     // the chart over the whole tile, not a curve under the value
     Q_PROPERTY(bool chartFull READ chartFull NOTIFY chartChanged)
@@ -96,8 +99,8 @@ class DataObject : public QObject {
     void setLargeButtonColor(const QString &color);
     void setLargeButtonLabel(const QString &label);
     void setChart(const QString &metric, bool full, int minutes);
-    // A chart tile shows the name, the icon and the value of the tile of its metric
-    void mirror(DataObject *source);
+    // The second line "AVG: ... MAX: ...", after the zone if there is one
+    void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
     QString icon() { return m_icon; }
     QString value() { return m_value; }
@@ -114,6 +117,7 @@ class DataObject : public QObject {
     bool largeButton() { return m_largeButton; }
     QString largeButtonLabel() { return m_largeButtonLabel; }
     QString largeButtonColor() { return m_largeButtonColor; }
+    QVariantMap averages() { return m_averages; }
     QString chartMetric() { return m_chartMetric; }
     bool chartFull() { return m_chartFull; }
     int chartMinutes() { return m_chartMinutes; }
@@ -132,6 +136,7 @@ class DataObject : public QObject {
     bool m_largeButton = false;
     QString m_largeButtonLabel = QLatin1String("");
     QString m_largeButtonColor = QZSettings::default_tile_preset_resistance_1_color;
+    QVariantMap m_averages;
     QString m_chartMetric;
     bool m_chartFull = false;
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
@@ -979,6 +984,10 @@ public:
     // the colour of its tile. Empty for a metric without zones
     Q_INVOKABLE QVariantList chartZones(const QString &metric);
     static QVariantList chartZones(const QList<double> &limits, const QStringList &colors);
+    // The setting tile_charts, "watt:full,heart:curve": the chart style of one tile, "off" without a chart, and the
+    // setting with another style for that tile
+    Q_INVOKABLE static QString tileChartStyle(const QString &charts, const QString &metric);
+    Q_INVOKABLE static QString tileChartsWith(const QString &charts, const QString &metric, const QString &style);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1357,17 +1366,13 @@ public:
     DataObject *powerAvg;
     DataObject *hrv;
     DataObject *blackScreen;
-    static const int chartTilesCount = 4;
-    DataObject *chartTiles[chartTilesCount];
 
   private:
     static homeform *m_singleton;
     // the wheel circumference question was shown in this session (it stays pending until answered)
     bool m_wahooWheelQuestionShown = false;
     void setTileNames();
-    DataObject *chartMetricTile(const QString &metric);
-    void updateChartTiles();
-    void addChartTiles(QList<QObject *> &list, int i, bool all);
+    void updateTileCharts();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);

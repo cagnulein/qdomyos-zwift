@@ -1,9 +1,10 @@
 import QtQuick 2.12
 
-// The value and the chart of a chart tile, over the card of the tile: the last minutes of its metric
-// (homeform::metricHistory), the newest value at the right edge. The area under the curve is in the colours of
-// the zones for a metric with zones, the target of the workout is a dashed line. The icon and the name are those of
-// the tile (Home.qml). Drawn by Canvas, not a WebView: lighter, and never over the menus and popups
+// The chart of a tile, over its card: the value, AVG and MAX to the left of the curve, and the curve of the last minutes
+// of its metric (homeform::metricHistory), the newest value at the right edge. The area under the curve is in the
+// colours of the zones for a metric with zones, the target of the workout is a dashed line. The icon, the name and the
+// - and + buttons are those of the tile (Home.qml). Drawn by Canvas, not a WebView: lighter, and never over the menus
+// and popups
 Item {
     id: chart
 
@@ -11,42 +12,132 @@ Item {
     property real zoom: 1
     // The edit mode has a round button in the top right corner of the card
     property bool badges: false
-    // A card of the tiles to add: the value is a sample there, in the secondary colour as on the other cards
+    // A card of the tiles to add: the value is a sample there, in the secondary colour as on the other cards,
+    // and there are no - and + buttons
     property bool sample: false
 
     readonly property bool modern: window.ui.modern
     readonly property string metric: tile ? tile.chartMetric : ""
     readonly property bool full: tile ? tile.chartFull : false
     readonly property int seconds: tile ? tile.chartMinutes * 60 : 0
+    readonly property bool buttons: tile ? tile.writable && !sample : false
+    readonly property var averages: tile ? tile.averages : ({})
+    readonly property string zone: averages.zone || ""
 
     // The colour of a zone as the tiles show it: on the light cards of the modern look the zone inks
     function ink(zoneColor) { return modern ? window.ui.zoneInk(zoneColor) : zoneColor }
 
+    // Widths are measured at 100 px and scaled: the layout needs them before any Text has its size
+    FontMetrics {
+        id: normalFont
+        font.pixelSize: 100
+    }
+    FontMetrics {
+        id: boldFont
+        font.pixelSize: 100
+        font.bold: true
+    }
+    function widthOf(text, size, bold) { return (bold ? boldFont : normalFont).advanceWidth(text) * size / 100 }
+    // The size a text of `size` needs to be no wider than `room`, not below 8
+    function fitted(text, size, bold, room) { return Math.max(8, Math.min(size, size * room / Math.max(1, widthOf(text, size, bold)))) }
+
+    // The size of the value and the room it takes in its corner in the full chart (modern look: also that of MAX, or the
+    // name would change its size with every digit of the value). In units of a tile of 100 %, as all of the layout
+    readonly property real cardWidth: width / zoom
+    readonly property real cornerSize: modern ? 27 : 28
+    readonly property real cornerWidth: Math.min(60, Math.max(widthOf(tile ? tile.value : "", cornerSize, true),
+                                                              widthOf(averages.maximum || "", cornerSize, true)))
+    // What the name of the tile leaves free on its right for the value and 8 before it (the classic name ends 6 from the
+    // edge of the card, the value 10)
+    readonly property real nameRoom: full ? (cornerWidth + (modern ? 8 : 12)) * zoom : 0
+
+    // Under the value, left of the curve: the texts {text, x, y (of the baseline), size, bold} and the left edge of the
+    // curve after the widest of them. No AVG and MAX (the resistance of an elliptical): the curve takes the whole width
+    readonly property var column: {
+        var texts = [], a = averages
+        var under = full && buttons     // under the - button
+        var left = under ? 50 : 10
+        function put(text, x, y, size, bold, room) {
+            size = fitted(text, size, bold, room)
+            texts.push({ text: text, x: x, y: y, size: size, bold: bold })
+            left = Math.max(left, x + widthOf(text, size, bold) + 8)
+        }
+        if (a.maximum === undefined)
+            return { texts: texts, left: left }
+        if (full && !buttons) {
+            // a label and its number under it, the zone of the heart rate above them
+            var top = modern ? 38 : 8, first = top + (zone ? 19 : 10), step = zone ? 24.5 : 32
+            if (zone)
+                put(zone, 12, top + 9, 13, true, 50)
+            put(a.averageLabel, 12, first, zone ? 9 : 10, false, 50)
+            put(a.average, 12, first + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
+            put(a.maximumLabel, 12, first + step, zone ? 9 : 10, false, 50)
+            put(a.maximum, 12, first + step + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
+        } else {
+            var lines = [a.averageLabel + " " + a.average, a.maximumLabel + " " + a.maximum]
+            var room = under ? 56 : 84, base = under ? 10 : 11
+            var size = Math.min(fitted(lines[0], base, false, room), fitted(lines[1], base, false, room))
+            var y = under ? (modern ? 91 : 57) : (modern ? 93 : 57)
+            put(lines[0], under ? 8 : 12, y, size, false, room)
+            put(lines[1], under ? 8 : 12, y + (under ? 13 : modern ? 16 : 14), size, false, room)
+        }
+        return { texts: texts, left: left }
+    }
+
     Text {
         id: valueText
         readonly property bool corner: chart.full
+        // room for the - and + buttons, or for the zone on both sides of the value
+        readonly property real sides: chart.buttons ? 108 : chart.zone ? 92 : 20
         x: corner ? parent.width - width - (chart.modern && chart.badges ? 40 : 10 * chart.zoom) : (parent.width - width) / 2
         y: (corner ? (chart.modern ? 6 : 82) : (chart.modern ? 31 : 2)) * chart.zoom
-        width: corner ? 60 * chart.zoom : Math.max(40, parent.width - 20 * chart.zoom)
+        width: corner ? 60 * chart.zoom : Math.max(40, parent.width - sides * chart.zoom)
         height: (corner ? (chart.modern ? 28 : 38) : 42) * chart.zoom
         text: chart.tile ? chart.tile.value : ""
         color: !chart.tile ? "transparent" : chart.sample ? window.ui.textMuted
                            : chart.modern && chart.tile.valueFontColor === "white" ? window.ui.textMain : chart.ink(chart.tile.valueFontColor)
         horizontalAlignment: corner ? Text.AlignRight : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.pixelSize: (corner ? 27 : 38) * chart.zoom
+        font.pixelSize: (corner ? chart.cornerSize : 38) * chart.zoom
         fontSizeMode: Text.Fit
         minimumPixelSize: 8
         font.bold: true
         Accessible.ignored: true
     }
 
+    // The zone of the heart rate beside the value; in the full chart it is in the column
+    Text {
+        visible: chart.zone !== "" && !chart.full
+        x: valueText.x + (valueText.width + valueText.contentWidth) / 2 + 6 * chart.zoom
+        anchors.baseline: valueText.baseline
+        text: chart.zone
+        color: chart.modern ? window.ui.textMuted : "white"
+        font.pixelSize: 13 * chart.zoom
+        Accessible.ignored: true
+    }
+
+    Repeater {
+        model: 5
+        Text {
+            readonly property var entry: chart.column.texts[index]
+            visible: entry !== undefined
+            x: entry ? entry.x * chart.zoom : 0
+            y: entry ? entry.y * chart.zoom - baselineOffset : 0
+            text: entry ? entry.text : ""
+            color: !chart.modern ? "white" : entry && entry.bold && !chart.sample ? window.ui.textMain : window.ui.textMuted
+            font.pixelSize: Math.max(1, Math.floor((entry ? entry.size : 10) * chart.zoom))
+            font.bold: entry ? entry.bold : false
+            Accessible.ignored: true
+        }
+    }
+
     Canvas {
         id: canvas
-        x: 10 * chart.zoom
-        y: (chart.full ? (chart.modern ? 38 : 8) : (chart.modern ? 75 : 46)) * chart.zoom
-        width: parent.width - 20 * chart.zoom
-        height: (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 39 : 28)) * chart.zoom
+        x: chart.column.left * chart.zoom
+        y: (chart.full ? (chart.modern ? 38 : 8) : (chart.modern ? 78 : 47)) * chart.zoom
+        width: parent.width - x - (chart.full && chart.buttons ? 50 : 10) * chart.zoom
+        height: (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 36 : 27)) * chart.zoom
+        onWidthChanged: requestPaint()
 
         readonly property color accent: chart.modern ? window.ui.accent : "aqua"
         readonly property color main: chart.modern ? window.ui.textMain : "white"
@@ -265,9 +356,13 @@ Item {
         Accessible.ignored: true
     }
 
-    // The time axis of the full chart. The classic tile has its icon and name there
+    // The time axis of the full chart. The classic tile has its icon and name there. Between the - and + buttons there may
+    // be no room for both ends: then only the left one
     Repeater {
-        model: chart.full && chart.modern && !chart.badges ? [qsTr("−%1 min").arg(chart.seconds / 60), qsTr("now")] : []
+        id: timeAxis
+        readonly property var ends: [qsTr("−%1 min").arg(chart.seconds / 60), qsTr("now")]
+        readonly property bool both: (chart.widthOf(ends[0], 10, false) + chart.widthOf(ends[1], 10, false) + 8) * chart.zoom <= canvas.width
+        model: chart.full && chart.modern && !chart.badges ? (both ? ends : [ends[0]]) : []
         Text {
             x: index === 0 ? canvas.x : canvas.x + canvas.width - width
             y: 104 * chart.zoom

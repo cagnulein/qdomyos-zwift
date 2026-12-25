@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>teraz</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Czy chcesz włączyć wymagane usługi?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Usuń kafelek: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Wykres: %1</translation>
     </message>
 </context>
 <context>
@@ -10618,46 +10603,6 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Zaprogramowana prędkość 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Wykres 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Wykres 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Wykres 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Wykres 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Wykres ostatnich minut jednego wskaźnika. Moc i tętno są rysowane w kolorach swoich stref, cel treningu linią przerywaną.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Wskaźnik:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Styl wykresu:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Pokazywane minuty (wszystkie wykresy):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Wartość i krzywa</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Wykres na cały kafelek</translation>
     </message>
 </context>
 <context>

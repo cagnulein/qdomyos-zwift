@@ -157,6 +157,7 @@
         <file>inner_templates/trainingbrowser/browser.html</file>
         <file>ChartFooter.qml</file>
         <file>ChartTile.qml</file>
+        <file>TileChartRows.qml</file>
         <file>ChartFooterInnerJS.qml</file>
         <file>ChartFooterInnerNoJS.qml</file>
         <file>inner_templates/chartjs/dochartliveheart.js</file>

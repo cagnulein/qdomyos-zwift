@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>ahora</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Quitar mosaico: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Gráfico: %1</translation>
     </message>
 </context>
 <context>
@@ -10662,46 +10647,6 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocidad predefinida 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Gráfico 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Gráfico 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Gráfico 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Gráfico 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Un gráfico de los últimos minutos de una métrica. La potencia y la frecuencia cardíaca se dibujan con los colores de sus zonas, y el objetivo del entrenamiento con una línea discontinua.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Métrica:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Estilo del gráfico:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Minutos mostrados (todos los gráficos):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Valor y curva</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Gráfico en todo el mosaico</translation>
     </message>
 </context>
 <context>

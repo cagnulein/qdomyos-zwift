@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1분</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>현재</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>타일 제거: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>그래프: %1</translation>
     </message>
 </context>
 <context>
@@ -10618,46 +10603,6 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Preset Speed 10</source>
         <translation>속도 프리셋 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>그래프 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>그래프 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>그래프 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>그래프 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>한 지표의 최근 몇 분을 보여 주는 그래프입니다. 파워와 심박수는 해당 존의 색으로, 운동 목표는 점선으로 표시됩니다.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>지표:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>그래프 스타일:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>표시할 시간(분, 모든 그래프):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>값과 곡선</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>타일 전체 그래프</translation>
     </message>
 </context>
 <context>

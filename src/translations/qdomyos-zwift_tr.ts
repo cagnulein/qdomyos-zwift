@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 dk</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>şimdi</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Kutucuğu kaldır: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Grafik: %1</translation>
     </message>
 </context>
 <context>
@@ -10618,46 +10603,6 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Hız ön ayarı 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Grafik 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Grafik 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Grafik 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Grafik 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Bir ölçümün son dakikalarının grafiği. Güç ve nabız kendi bölgelerinin renkleriyle, antrenman hedefi kesikli çizgiyle gösterilir.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Ölçüm:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Grafik stili:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Gösterilen dakika (tüm grafikler):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Değer ve eğri</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Tüm kutucukta grafik</translation>
     </message>
 </context>
 <context>

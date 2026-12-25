@@ -866,12 +866,6 @@ HomeForm {
     function tileEditName(tile) {
         if (!tile)
             return ""
-        // a chart tile has the name of its metric, the same as the tile of the metric and as another chart of
-        // it: its label in the tile settings ("Chart 1") first
-        if (tile.chartMetric) {
-            var chart = typeof rootItem !== "undefined" && rootItem ? tileLabels[rootItem.tileEnabledKey(tile)] : null
-            return chart ? chart.label + ", " + tile.name : qsTr("Chart: %1").arg(tile.name)
-        }
         if (tile.name)
             return tile.name
         var button = tile.largeButtonLabel || ""
@@ -1227,7 +1221,7 @@ HomeForm {
                                 anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
                                 anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
                                 anchors.right: hiddenCard.right
-                                anchors.rightMargin: 8 + 28 + 4 + (hiddenTile.tile && hiddenTile.tile.chartFull ? 62 * hiddenTile.zoom : 0)
+                                anchors.rightMargin: 8 + 28 + 4 + (hiddenChart.item ? hiddenChart.item.nameRoom : 0)
                                 anchors.verticalCenter: hiddenIcon.verticalCenter
                                 text: hiddenTile.presetType !== "" ? tilePresetName(hiddenTile.presetType)
                                                                    : hiddenTile.tile ? hiddenTile.tile.name : ""
@@ -1659,7 +1653,7 @@ HomeForm {
             // VoiceOver accessibility support. The search on the heart rate tile is its own button (heartTap): a press
             // action here would make every tile clickable for Android, also the ones that do nothing on a tap
             Accessible.role: largeButton ? Accessible.Button : (writable ? Accessible.Pane : Accessible.StaticText)
-            Accessible.name: (chartMetric !== "" ? qsTr("Chart: %1").arg(name) : name) + (largeButton ? "" : (": " + value))
+            Accessible.name: name + (largeButton ? "" : (": " + value))
             Accessible.description: largeButton ? largeButtonLabel : (secondLine !== "" ? secondLine : (writable ? qsTr("Adjustable. Current value: ") + value : qsTr("Current value: ") + value))
             Accessible.focusable: true
 
@@ -1687,7 +1681,8 @@ HomeForm {
                 sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
             }
 
-            // A chart tile: its value and curve on the card of either look, which keeps the icon and the name
+            // The chart of a tile: the value, AVG, MAX and the curve on the card of either look, which keeps the icon,
+            // the name and the - and + buttons
             Component {
                 id: chartTileComponent
                 ChartTile {
@@ -1728,7 +1723,7 @@ HomeForm {
                 // Edit mode: the remove circle and the drag handle get smaller with a tile below 100 %, to
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
-                // (a chart tile has its zones under the curve)
+                // (with a chart the zones are under the curve)
                 readonly property bool zoned: !largeButton && valueFontColor !== "white" && chartMetric === ""
                 // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
                 // functions after it, shared with the cards of the tiles to add)
@@ -1785,7 +1780,7 @@ HomeForm {
                     anchors.right: modernCard.right
                     // edit mode: ends before the remove button (8 + 28 + 4)
                     // the full chart: before the value in the corner (ChartTile)
-                    anchors.rightMargin: (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom) + (chartFull ? 62 * modernTile.zoom : 0)
+                    anchors.rightMargin: (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom) + (modernChart.item ? modernChart.item.nameRoom : 0)
                     anchors.verticalCenter: modernIcon.verticalCenter
                     text: name
                     color: window.ui.textMuted
@@ -1836,6 +1831,7 @@ HomeForm {
                 }
 
                 Loader {
+                    id: modernChart
                     width: modernCard.width
                     height: modernCard.height
                     active: chartMetric !== ""
@@ -2303,6 +2299,7 @@ HomeForm {
                 Accessible.ignored: true
             }
             Loader {
+                id: classicChart
                 width: rect.width
                 height: rect.height
                 active: chartMetric !== ""
@@ -2346,7 +2343,10 @@ HomeForm {
                 text: name
                 horizontalAlignment: settings.theme_tile_icon_enabled || chartFull ? Text.AlignLeft : Text.AlignHCenter
                 anchors.leftMargin: (settings.theme_tile_icon_enabled ? 55 : chartFull ? 10 : 0) * settings.ui_zoom / 100
-                width: Math.max(40, parent.width - ((settings.theme_tile_icon_enabled ? 61 : 12) + (chartFull ? 66 : 0)) * settings.ui_zoom / 100)
+                width: Math.max(40, parent.width - (settings.theme_tile_icon_enabled ? 61 : 12) * settings.ui_zoom / 100
+                                    - (classicChart.item ? classicChart.item.nameRoom : 0))
+                // the full chart: a name too long at the smallest size is cut, not drawn over the value
+                elide: chartFull ? Text.ElideRight : Text.ElideNone
                 height: 40 * settings.ui_zoom / 100
                 anchors.topMargin: 20 * settings.ui_zoom / 100
                 visible: !largeButton

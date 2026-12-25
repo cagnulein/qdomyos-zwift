@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 分钟</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>现在</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -503,10 +492,6 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>移除卡片：%1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>图表：%1</translation>
     </message>
 </context>
 <context>
@@ -10686,46 +10671,6 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>预设速度 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>图表 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>图表 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>图表 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>图表 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>显示一项指标最近几分钟的图表。功率和心率以各自区间的颜色绘制，训练目标以虚线表示。</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>指标：</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>图表样式：</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>显示的分钟数（所有图表）：</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>数值和曲线</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>整块磁贴图表</translation>
     </message>
 </context>
 <context>

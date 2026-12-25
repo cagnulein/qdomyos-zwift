@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 นาที</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>ตอนนี้</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -487,10 +476,6 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>นำไทล์ออก: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>กราฟ: %1</translation>
     </message>
 </context>
 <context>
@@ -10522,46 +10507,6 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>ความเร็วที่ตั้งไว้ 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>กราฟ 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>กราฟ 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>กราฟ 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>กราฟ 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>กราฟของค่าหนึ่งในช่วงไม่กี่นาทีล่าสุด กำลังและอัตราการเต้นของหัวใจแสดงด้วยสีของโซน เป้าหมายของการออกกำลังกายแสดงเป็นเส้นประ</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>ค่าที่แสดง:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>รูปแบบกราฟ:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>จำนวนนาทีที่แสดง (ทุกกราฟ):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>ค่าและเส้นกราฟ</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>กราฟเต็มไทล์</translation>
     </message>
 </context>
 <context>

@@ -3761,63 +3761,14 @@ class QZSettings {
     static constexpr bool default_dkn_h2o_ar_tc174 = false;
 
     /**
-     * @brief Chart tile 1: a curve of the last minutes of a metric
+     * @brief The tiles with a chart of the last minutes and its style: "watt:full,heart:curve". "curve" - the value
+     * with a curve under it, "full" - the chart over the whole tile. A tile that is not here has no chart.
+     * Read and written by homeform::tileChartStyle() and tileChartsWith()
      */
-    static const QString tile_chart_1_enabled;
-    static constexpr bool default_tile_chart_1_enabled = false;
-    static const QString tile_chart_1_order;
-    static constexpr int default_tile_chart_1_order = 86;
-    /** @brief The metric of the tile, a name of homeform::chartMetricTile() */
-    static const QString tile_chart_1_metric;
-    static const QString default_tile_chart_1_metric;
-    /** @brief "curve" - the value with a curve under it, "full" - the chart over the whole tile */
-    static const QString tile_chart_1_style;
-    static const QString default_tile_chart_1_style;
-
+    static const QString tile_charts;
+    static const QString default_tile_charts;
     /**
-     * @brief Chart tile 2: a curve of the last minutes of a metric
-     */
-    static const QString tile_chart_2_enabled;
-    static constexpr bool default_tile_chart_2_enabled = false;
-    static const QString tile_chart_2_order;
-    static constexpr int default_tile_chart_2_order = 87;
-    /** @brief The metric of the tile, a name of homeform::chartMetricTile() */
-    static const QString tile_chart_2_metric;
-    static const QString default_tile_chart_2_metric;
-    /** @brief "curve" - the value with a curve under it, "full" - the chart over the whole tile */
-    static const QString tile_chart_2_style;
-    static const QString default_tile_chart_2_style;
-
-    /**
-     * @brief Chart tile 3: a curve of the last minutes of a metric
-     */
-    static const QString tile_chart_3_enabled;
-    static constexpr bool default_tile_chart_3_enabled = false;
-    static const QString tile_chart_3_order;
-    static constexpr int default_tile_chart_3_order = 88;
-    /** @brief The metric of the tile, a name of homeform::chartMetricTile() */
-    static const QString tile_chart_3_metric;
-    static const QString default_tile_chart_3_metric;
-    /** @brief "curve" - the value with a curve under it, "full" - the chart over the whole tile */
-    static const QString tile_chart_3_style;
-    static const QString default_tile_chart_3_style;
-
-    /**
-     * @brief Chart tile 4: a curve of the last minutes of a metric
-     */
-    static const QString tile_chart_4_enabled;
-    static constexpr bool default_tile_chart_4_enabled = false;
-    static const QString tile_chart_4_order;
-    static constexpr int default_tile_chart_4_order = 89;
-    /** @brief The metric of the tile, a name of homeform::chartMetricTile() */
-    static const QString tile_chart_4_metric;
-    static const QString default_tile_chart_4_metric;
-    /** @brief "curve" - the value with a curve under it, "full" - the chart over the whole tile */
-    static const QString tile_chart_4_style;
-    static const QString default_tile_chart_4_style;
-
-    /**
-     * @brief Minutes shown by the chart tiles
+     * @brief Minutes shown by the charts of the tiles
      */
     static const QString tile_chart_minutes;
     static constexpr int default_tile_chart_minutes = 5;

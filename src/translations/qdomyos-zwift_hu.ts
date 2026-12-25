@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 perc</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>most</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -487,10 +476,6 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Csempe eltávolítása: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Diagram: %1</translation>
     </message>
 </context>
 <context>
@@ -10594,46 +10579,6 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>10. előbeállított sebesség</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Diagram 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Diagram 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Diagram 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Diagram 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Egy mérőszám utolsó perceinek diagramja. A teljesítmény és a pulzus a zónák színeivel, az edzés célja szaggatott vonallal látszik.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Mérőszám:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Diagram stílusa:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Megjelenített percek (minden diagram):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Érték és görbe</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Diagram a teljes csempén</translation>
     </message>
 </context>
 <context>

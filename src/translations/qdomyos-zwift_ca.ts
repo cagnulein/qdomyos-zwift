@@ -9,17 +9,6 @@
     </message>
 </context>
 <context>
-    <name>ChartTile</name>
-    <message>
-        <source>−%1 min</source>
-        <translation>−%1 min</translation>
-    </message>
-    <message>
-        <source>now</source>
-        <translation>ara</translation>
-    </message>
-</context>
-<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -487,10 +476,6 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Treu la rajola: %1</translation>
-    </message>
-    <message>
-        <source>Chart: %1</source>
-        <translation>Gràfic: %1</translation>
     </message>
 </context>
 <context>
@@ -10522,46 +10507,6 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocitat predefinida 10</translation>
-    </message>
-    <message>
-        <source>Chart 1</source>
-        <translation>Gràfic 1</translation>
-    </message>
-    <message>
-        <source>Chart 2</source>
-        <translation>Gràfic 2</translation>
-    </message>
-    <message>
-        <source>Chart 3</source>
-        <translation>Gràfic 3</translation>
-    </message>
-    <message>
-        <source>Chart 4</source>
-        <translation>Gràfic 4</translation>
-    </message>
-    <message>
-        <source>A chart of the last minutes of one metric. Watt and Heart are drawn in the colors of their zones, the target of the workout as a dashed line.</source>
-        <translation>Un gràfic dels últims minuts d’una mètrica. La potència i la freqüència cardíaca es dibuixen amb els colors de les seves zones, i l’objectiu de l’entrenament amb una línia discontínua.</translation>
-    </message>
-    <message>
-        <source>Metric:</source>
-        <translation>Mètrica:</translation>
-    </message>
-    <message>
-        <source>Chart style:</source>
-        <translation>Estil del gràfic:</translation>
-    </message>
-    <message>
-        <source>Minutes shown (all chart tiles):</source>
-        <translation>Minuts mostrats (tots els gràfics):</translation>
-    </message>
-    <message>
-        <source>Value and curve</source>
-        <translation>Valor i corba</translation>
-    </message>
-    <message>
-        <source>Full tile chart</source>
-        <translation>Gràfic a tota la rajola</translation>
     </message>
 </context>
 <context>

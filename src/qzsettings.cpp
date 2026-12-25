@@ -1473,30 +1473,8 @@ const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
 const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
-const QString QZSettings::tile_chart_1_enabled = QStringLiteral("tile_chart_1_enabled");
-const QString QZSettings::tile_chart_1_order = QStringLiteral("tile_chart_1_order");
-const QString QZSettings::tile_chart_1_metric = QStringLiteral("tile_chart_1_metric");
-const QString QZSettings::default_tile_chart_1_metric = QStringLiteral("watt");
-const QString QZSettings::tile_chart_1_style = QStringLiteral("tile_chart_1_style");
-const QString QZSettings::default_tile_chart_1_style = QStringLiteral("curve");
-const QString QZSettings::tile_chart_2_enabled = QStringLiteral("tile_chart_2_enabled");
-const QString QZSettings::tile_chart_2_order = QStringLiteral("tile_chart_2_order");
-const QString QZSettings::tile_chart_2_metric = QStringLiteral("tile_chart_2_metric");
-const QString QZSettings::default_tile_chart_2_metric = QStringLiteral("heart");
-const QString QZSettings::tile_chart_2_style = QStringLiteral("tile_chart_2_style");
-const QString QZSettings::default_tile_chart_2_style = QStringLiteral("curve");
-const QString QZSettings::tile_chart_3_enabled = QStringLiteral("tile_chart_3_enabled");
-const QString QZSettings::tile_chart_3_order = QStringLiteral("tile_chart_3_order");
-const QString QZSettings::tile_chart_3_metric = QStringLiteral("tile_chart_3_metric");
-const QString QZSettings::default_tile_chart_3_metric = QStringLiteral("cadence");
-const QString QZSettings::tile_chart_3_style = QStringLiteral("tile_chart_3_style");
-const QString QZSettings::default_tile_chart_3_style = QStringLiteral("curve");
-const QString QZSettings::tile_chart_4_enabled = QStringLiteral("tile_chart_4_enabled");
-const QString QZSettings::tile_chart_4_order = QStringLiteral("tile_chart_4_order");
-const QString QZSettings::tile_chart_4_metric = QStringLiteral("tile_chart_4_metric");
-const QString QZSettings::default_tile_chart_4_metric = QStringLiteral("speed");
-const QString QZSettings::tile_chart_4_style = QStringLiteral("tile_chart_4_style");
-const QString QZSettings::default_tile_chart_4_style = QStringLiteral("curve");
+const QString QZSettings::tile_charts = QStringLiteral("tile_charts");
+const QString QZSettings::default_tile_charts = QLatin1String("");
 const QString QZSettings::tile_chart_minutes = QStringLiteral("tile_chart_minutes");
 
 QVariant allSettings[][2] = {
@@ -2667,22 +2645,7 @@ QVariant allSettings[][2] = {
     {QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name},
     {QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike},
     {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
-    {QZSettings::tile_chart_1_enabled, QZSettings::default_tile_chart_1_enabled},
-    {QZSettings::tile_chart_1_order, QZSettings::default_tile_chart_1_order},
-    {QZSettings::tile_chart_1_metric, QZSettings::default_tile_chart_1_metric},
-    {QZSettings::tile_chart_1_style, QZSettings::default_tile_chart_1_style},
-    {QZSettings::tile_chart_2_enabled, QZSettings::default_tile_chart_2_enabled},
-    {QZSettings::tile_chart_2_order, QZSettings::default_tile_chart_2_order},
-    {QZSettings::tile_chart_2_metric, QZSettings::default_tile_chart_2_metric},
-    {QZSettings::tile_chart_2_style, QZSettings::default_tile_chart_2_style},
-    {QZSettings::tile_chart_3_enabled, QZSettings::default_tile_chart_3_enabled},
-    {QZSettings::tile_chart_3_order, QZSettings::default_tile_chart_3_order},
-    {QZSettings::tile_chart_3_metric, QZSettings::default_tile_chart_3_metric},
-    {QZSettings::tile_chart_3_style, QZSettings::default_tile_chart_3_style},
-    {QZSettings::tile_chart_4_enabled, QZSettings::default_tile_chart_4_enabled},
-    {QZSettings::tile_chart_4_order, QZSettings::default_tile_chart_4_order},
-    {QZSettings::tile_chart_4_metric, QZSettings::default_tile_chart_4_metric},
-    {QZSettings::tile_chart_4_style, QZSettings::default_tile_chart_4_style},
+    {QZSettings::tile_charts, QZSettings::default_tile_charts},
     {QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes},
 };
 
