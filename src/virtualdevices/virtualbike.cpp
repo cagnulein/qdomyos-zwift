@@ -851,6 +851,10 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         }
 
 #ifdef Q_OS_ANDROID
+        // The virtual treadmill and rower leave their advertising on, and BleAdvertiser refuses a second one
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
         if (virtual_device_tacx) {
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                       "startAdvertisingTacxNeo2T",

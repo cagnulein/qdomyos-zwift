@@ -279,7 +279,7 @@ public class BleAdvertiser {
         AdvertiseData advertiseData = servicesData(serviceUuids, true);
         AdvertiseData scanResponse =
                 scanResponseUuids.isEmpty() ? advertiseData : servicesData(scanResponseUuids, false);
-        // the virtual treadmill and rower do not stop theirs, and a second start with the same callback is refused
+        // virtualbike::reconnect() starts it again, and a second start with the same callback is refused
         stopAdvertising(context);
         try {
             advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
