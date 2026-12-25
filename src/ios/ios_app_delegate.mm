@@ -1034,7 +1034,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         qDebug() << "QZ VoiceOver native field: not on it after the opening";
         [self scrollAboveKeyboard];
         [self takeFrame];
-        if (!self->_item || ![self fieldInSight])
+        if (!self->_item || CGRectIsEmpty(self->_clip.frame))
             return;
         self->_away = YES;
         qzFocusedId = 0;
