@@ -129,7 +129,8 @@ Page {
                                                                           : qsTranslate("HomeForm.ui", "Device not connected"))
                             Accessible.description: window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
                                                                               : qsTranslate("HomeForm.ui", "Device not connected")
-                            Accessible.focusable: true
+                            Accessible.focusable: !window.modalOpen
+                            Accessible.ignored: window.modalOpen
                             Accessible.onPressAction: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                         }
                     }
@@ -181,7 +182,8 @@ Page {
                     // only the long variant of the label (see the Label above)
                     Accessible.name: rootItem.startText.split("\u009C")[0]
                     Accessible.description: qsTr("Start workout")
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: start.clicked()
                 }
 
@@ -221,7 +223,8 @@ Page {
                     Accessible.role: Accessible.Button
                     Accessible.name: rootItem.stopText
                     Accessible.description: qsTr("Stop workout")
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: stop.clicked()
                 }
 
@@ -251,7 +254,8 @@ Page {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Lap")
                     Accessible.description: qsTr("Record a new lap")
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: if (modernLap.enabled) lap.clicked()
                 }
             }
@@ -297,7 +301,7 @@ Page {
                             enabled: rootItem.device
                             smooth: true
 
-                            // VoiceOver accessibility: the MouseArea below is the button, read once
+// VoiceOver accessibility: the MouseArea below is the button, read once
                             Accessible.ignored: true
                         }
                         ColorOverlay {
@@ -326,7 +330,8 @@ Page {
                                                                           : qsTranslate("HomeForm.ui", "Device not connected"))
                             Accessible.description: window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
                                                                               : qsTranslate("HomeForm.ui", "Device not connected")
-                            Accessible.focusable: true
+                            Accessible.focusable: !window.modalOpen
+                            Accessible.ignored: window.modalOpen
                             Accessible.onPressAction: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                         }
                     }
@@ -360,11 +365,13 @@ Page {
                     width: 120
                     height: row.height - 4
 
-                    // VoiceOver accessibility
+                    // VoiceOver accessibility — ignored when parent is disabled (drawer open)
                     Accessible.role: Accessible.Button
                     Accessible.name: rootItem.startText
                     Accessible.description: qsTr("Start workout")
-                    Accessible.focusable: true
+                    Accessible.focusable: page.enabled && !window.modalOpen
+                    Accessible.ignored: !page.enabled || window.modalOpen
+                    Accessible.onPressAction: start.clicked()
                 }
                 ColorOverlay {
                     anchors.fill: start
@@ -391,11 +398,13 @@ Page {
                     width: 120
                     height: row.height - 4
 
-                    // VoiceOver accessibility
+                    // VoiceOver accessibility — ignored when parent is disabled (drawer open)
                     Accessible.role: Accessible.Button
                     Accessible.name: rootItem.stopText
                     Accessible.description: qsTr("Stop workout")
-                    Accessible.focusable: true
+                    Accessible.focusable: page.enabled && !window.modalOpen
+                    Accessible.ignored: !page.enabled || window.modalOpen
+                    Accessible.onPressAction: stop.clicked()
                 }
                 ColorOverlay {
                     anchors.fill: stop
@@ -423,11 +432,12 @@ Page {
                     enabled: rootItem.lap
                     smooth: true
 
-                    // VoiceOver accessibility
+                    // VoiceOver accessibility — ignored when parent is disabled (drawer open)
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Lap")
                     Accessible.description: qsTr("Record a new lap")
-                    Accessible.focusable: true
+                    Accessible.focusable: page.enabled && !window.modalOpen && rootItem.lap
+                    Accessible.ignored: !page.enabled || window.modalOpen
                 }
                 ColorOverlay {
                     anchors.fill: lap
@@ -446,6 +456,9 @@ Page {
 
             Label {
                 id: statusLabel
+                // A Label of Qt Quick Controls 2 is accessible by itself (its text is its name): like the
+                // buttons of the page, the texts below leave the accessibility tree under the open side menu
+                Accessible.ignored: window.modalOpen
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 // the search status may have two lines ("<device> found" and the countdown): the line
@@ -529,6 +542,7 @@ Page {
                 }
                 Label {
                     id: modernStatus
+                    Accessible.ignored: window.modalOpen
                     anchors.verticalCenter: parent.verticalCenter
                     // "Connecting..." is the untranslated start value of homeform::m_info: before the
                     // first search it means the same as the search status
@@ -562,12 +576,13 @@ Page {
 
         Label {
             id: lblHelp
+            Accessible.ignored: window.modalOpen
             width: parent.width
             leftPadding: window.contentSideMargin
             rightPadding: window.contentSideMargin
             anchors.top: row1.bottom
             anchors.topMargin: 30
-            text: qsTr("This app should automatically connect to your bike/treadmill/rower. <b>If it doesn't, please check</b>:<br>1) your Echelon/Domyos App MUST be closed while qdomyos-zwift is running;<br>2) both Bluetooth and Bluetooth permissions MUST be enabled<br>3) your bike/treadmill/rower should be turned on BEFORE starting this app<br>4) try to restart your device<br><br>If your bike/treadmill disconnects every 30 seconds try to disable the 'virtual device' setting on the left bar.<br><br>In case of issues, please feel free to contact me at roberto.viola83@gmail.com.<br><br><b>Have a nice ride!</b><br/ ><i>QZ specifically disclaims liability for<br>incidental or consequential damages and assumes<br>no responsibility or liability for any loss<br>or damage suffered by any person as a result of<br>the use or misuse of the app.</i><br><br>Roberto Viola")
+            text: qsTr("This app should automatically connect to your bike, treadmill, or rower.\n\nIf it doesn't, check that:\n- the Echelon/Domyos app is closed while QZ is running\n- Bluetooth and Bluetooth permissions are enabled\n- your equipment is turned on before starting QZ\n- you have restarted your device\n\nIf your bike or treadmill disconnects every 30 seconds, disable the Virtual Device setting in the left bar.\n\nFor help, contact roberto.viola83@gmail.com.\n\nHave a nice ride!\n\nQZ disclaims liability for incidental or consequential damages and assumes no responsibility for any loss or damage caused by use or misuse of the app.\n\nRoberto Viola")
             wrapMode: Label.WordWrap
             // The look first: the hidden one then never reads rootItem, which is not there yet
             // in the first second (see main.qml rootReady) and would leave both shown
@@ -632,6 +647,7 @@ Page {
                     // be wrong. The status line above (not shown with the top bar off) says why, and
                     // the checklist moves up to it
                     Label {
+                        Accessible.ignored: window.modalOpen
                         visible: !page.bluetoothOff
                         width: parent.width
                         // At rest the heading letters are about 24 dp under the place of the two
@@ -649,6 +665,7 @@ Page {
                     }
 
                     Label {
+                        Accessible.ignored: window.modalOpen
                         visible: !page.bluetoothOff
                         width: parent.width
                         text: emptyColumn.stopped ? qsTranslate("HomeForm.ui", "Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.")
@@ -719,6 +736,7 @@ Page {
                                     color: window.ui.textMuted
                                 }
                                 Label {
+                                    Accessible.ignored: window.modalOpen
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: qsTr("Not connecting?")
                                     color: window.ui.textMain
@@ -728,6 +746,7 @@ Page {
                             }
 
                             Label {
+                                Accessible.ignored: window.modalOpen
                                 width: parent.width
                                 text: helpColumn.parent.helpParts[0]
                                 textFormat: Text.StyledText
@@ -738,6 +757,7 @@ Page {
                             }
 
                             Label {
+                                Accessible.ignored: window.modalOpen
                                 visible: text !== ""
                                 width: parent.width
                                 topPadding: 4

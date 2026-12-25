@@ -19,7 +19,16 @@ T.TextField {
     readonly property int modernInset: modern ? 6 : 0
     // The placeholder as drawn: a narrow field can show a shorter one ("–" for "None")
     // while placeholderText, which the screen reader reads, keeps the word
-    property string shownPlaceholder: placeholderText
+    property string shownPlaceholder: passwordName !== "" ? "" : placeholderText
+    // The name of a password field for the screen reader. Qt drops Accessible.name of a password field
+    // (QQuickAccessibleAttached::name(), qquickaccessibleattached_p.h:120 v5.15.2, the same in Qt 6), and the
+    // iOS plugin makes no element of an item with no name, value and description (quiview_accessibility.mm:49 v5.15.2):
+    // an empty password field was not there for VoiceOver, the double tap opened no keyboard. The TextField
+    // gives its placeholder as the description (qquicktextfield.cpp:552 v5.15.2; an Accessible.description set
+    // here is overwritten by it in componentComplete): passwordName becomes the placeholder, not drawn.
+    // VoiceOver reads it as the hint, TalkBack reads the description when the name is empty
+    property string passwordName: ""
+    placeholderText: passwordName
     // A field for a long free text - an e-mail, a login, a password, an address (set by
     // SettingsTextField and SettingsFormatField "ip"/"host"). In a settings row of the modern look
     // (UiSettingsRow) it goes under the label, across the row (the rows put its text from the left
@@ -95,6 +104,44 @@ T.TextField {
     Component.onCompleted: {
         if (!timeShaped && isTime(text))
             timeShaped = true
+    }
+
+    // VoiceOver and TalkBack: a double tap on the field is its press action. A text field has
+    // none of its own (qaccessiblequickitem.cpp v5.15.2:231-259), so VoiceOver tapped the
+    // middle of the field instead (quiaccessibilityelement.mm v5.15.2:170-183): for a field below
+    // the visible part of a page that tap hit nothing, and the keyboard did not open. On
+    // Android TalkBack's double tap comes to the same action through nativeAccessibleClick()
+    // (main.cpp), in place of TalkBack's own tap on the middle of the field.
+    Accessible.onPressAction: {
+        if (!control.enabled)
+            return
+        if (control.modern && control.timeShaped) {
+            pickerLoader.item.openFor(control.text)
+            return
+        }
+        // iOS only: on Android the page is already scrolled to the item TalkBack is on
+        // (scrollItemIntoView() in main.cpp) and the window pans for the keyboard
+        if (Qt.platform.os === "ios")
+            control.scrollOnScreen()
+        control.forceActiveFocus()
+        if (!control.readOnly)
+            Qt.inputMethod.show()
+    }
+    // Scrolls the nearest Flickable that scrolls (a settings page, a list) so the field is in its
+    // upper half, above the on-screen keyboard; nothing moves when the field is already there
+    function scrollOnScreen() {
+        for (var p = control.parent; p; p = p.parent) {
+            if (typeof p.flick !== "function" || !p.contentItem || !p.interactive)
+                continue
+            var top = control.mapToItem(p.contentItem, 0, 0).y
+            var visibleTop = p.contentY
+            var visibleBottom = p.contentY + p.height / 2
+            if (top >= visibleTop && top + control.height <= visibleBottom)
+                return
+            var lowest = p.originY + Math.max(0, p.contentHeight - p.height)
+            p.contentY = Math.max(p.originY, Math.min(top - p.height / 4, lowest))
+            return
+        }
     }
 
     // Modern look: a time field ("00:32:00", the paces) is picked on wheels instead of typed:

@@ -1,0 +1,75 @@
+From 095604c9af90989957c974549bafdb0518c2ed3f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Tor=20Arne=20Vestb=C3=B8?= <tor.arne.vestbo@qt.io>
+Date: Thu, 15 Dec 2022 12:25:52 +0100
+Subject: [PATCH] iOS a11y: Ensure parent elements are stacked below their children
+
+Backport of qtbase 095604c9af (QTBUG-108848; in Qt 6.2.8, 6.4.3 and 6.5) to 5.15.2, on top of
+qtbase-qz-a11y-page-order.patch (the children go in the order of
+qt_ios_accessibleChildren()). The check for an invisible container that Qt 6
+has here comes from c6f323f4d4 and is not taken: a dialog is invisible while it
+fades in, and its children would be missing from the elements then. The original
+lists 5.15 in its Pick-to.
+
+With the container last, the element of a shown dialog is the last one VoiceOver
+reads, so QZ's dialogElement() (qtbase-qz-a11y-dialog-focus.patch) no longer
+takes the dialog itself as its first element.
+
+Original message:
+
+The accessibility system on iOS does not support elements that are both
+accessible themselves, and act as a container for other elements. You
+either return YES from isAccessibilityElement, which allows you to
+report accessible properties for the element, or NO, in which case
+you can implement the informal UIAccessibilityContainer protocol
+to report child elements. This was confirmed in Apple Q&A session
+on accessibility December 14.
+
+As Qt's accessibility system allow elements that are both containers
+and have properties of their own, we can't build a hierarchy of elements
+and containers, with only the leaf elements being accessible. Instead,
+we let each UIView act as a UIAccessibilityContainer, and report the
+entire child hierarchy as a single level of sibling accessible elements.
+
+In doing so, we include elements such as the Window or Dialog that
+root all the accessible elements. And apparently the order that we
+report these elements back to iOS determine the z-order of the
+elements, so we need to ensure "container" elements are behind
+their children. Otherwise assistive technologies such as Voice Control,
+or the Accessibility Inspector, will not be able to target the child
+elements.
+
+Fixes: QTBUG-108848
+---
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index 8486884..31fbf5f 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -159,7 +159,8 @@ static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *dialogElement(QAccessibleI
+                 return element;
+             if (!focused && state.focused)
+                 focused = element;
+-            if (!first)
++            // QZ: not the dialog itself, which VoiceOver reads after its children (095604c9af)
++            if (!first && iface != dialog)
+                 first = element;
+         }
+         // in VoiceOver's order: a dialog from its header, not from the buttons of its footer
+diff --git a/src/plugins/platforms/ios/quiview_accessibility.mm b/src/plugins/platforms/ios/quiview_accessibility.mm
+index 0f3301a..82b19dd 100644
+--- a/src/plugins/platforms/ios/quiview_accessibility.mm
++++ b/src/plugins/platforms/ios/quiview_accessibility.mm
+@@ -63,11 +63,13 @@
+     if (!iface)
+         return;
+ 
+-    [self createAccessibleElement: iface];
+     // QZ: a Page or Dialog from its header to its footer (qt_ios_accessibleChildren())
+     const QList<QAccessibleInterface *> children = QT_PREPEND_NAMESPACE(qt_ios_accessibleChildren)(iface);
+     for (QAccessibleInterface *child : children)
+         [self createAccessibleContainer: child];
++
++    // The container element must go last, so that it underlays all its children
++    [self createAccessibleElement:iface];
+ }
+ 
+ - (void)initAccessibility

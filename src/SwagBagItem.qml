@@ -156,9 +156,13 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
+        Accessible.role: Accessible.Button
+        Accessible.name: product.title + ", " + product.price
+        Accessible.onPressAction: activate()
         // Modern look: the card stays tappable while buying, as on the classic look: an iOS
         // "Ask to Buy" request sends no result, so a disabled card would stay stuck
-        onClicked: {
+        onClicked: activate()
+        function activate() {
             if (window.ui.modern) {
                 storeItem.purchaseState = "buying";
                 product.purchase();

@@ -10,6 +10,7 @@
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
 #include "ios/ios_background_keepalive.h"
+#include "ios/ios_accessibility_helper.h"
 #include "ios/ios_floating_metrics.h"
 #endif
 #include "localipaddress.h"
@@ -30,6 +31,7 @@
 #include "zwiftworkout.h"
 #include "workoutimport.h"
 #include "authutils.h"
+#include "webtranslation.h"
 
 #include <QAbstractOAuth2>
 #include <QApplication>
@@ -60,11 +62,14 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QTextDocument>
+#include <QTextDocumentFragment>
 #include <QtEndian>
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>
 #endif
 #include <QThread>
+#include <QtMath>
 #include <QTime>
 #include <QTimer>
 #include <QFile>
@@ -2479,6 +2484,10 @@ void homeform::ten_hz() {
 
 QString homeform::stopColor() { return QStringLiteral("#00000000"); }
 
+QString homeform::workoutStartDateSpoken() {
+    return Session.isEmpty() ? QString() : WebTranslation::spokenDateTime(Session.constFirst().time);
+}
+
 QString homeform::startColor() {
     static uint8_t startColorToggle = 0;
     if (paused || stopped) {
@@ -2839,6 +2848,28 @@ void homeform::answerModernOffer() {
 
 bool homeform::hasConnectedDevice() const {
     return bluetoothManager && bluetoothManager->device();
+}
+
+// Not QAccessible::isActive(): on Android Qt turns that on for any accessibility service (a password
+// manager too), and on iOS once for the whole session. Only TalkBack turns touch exploration on
+bool homeform::touchExplorationActive() const {
+#ifdef Q_OS_ANDROID
+    return QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/cagnulen/qdomyoszwift/CustomQtActivity", "touchExplorationOn", "(Landroid/content/Context;)Z",
+        QtAndroid::androidActivity().object<jobject>());
+#else
+    return false;
+#endif
+}
+
+// A notice has nothing to press, so no focus goes to it (main.cpp, findPopupFocus) and it is not read:
+// the text is announced instead. The classic texts break their lines with <br>: read as plain text
+void homeform::announceNotice(const QString &text) {
+    const QString plain = Qt::mightBeRichText(text) ? QTextDocumentFragment::fromHtml(text).toPlainText() : text;
+    if (plain.trimmed().isEmpty())
+        return;
+    // the same announcement as a toast (Android and iOS); nothing without a screen reader
+    announceForAccessibility(plain.simplified());
 }
 
 bool homeform::supportDeviceConnected() const {
@@ -7524,6 +7555,7 @@ void homeform::Plus(const QString &name) {
                 speed = speed + (((double)rest) / 10.0);
 
             ((treadmill *)bluetoothManager->device())->changeSpeed(speed);
+            announceToVoiceOver((!miles ? tr("Speed %1 kilometers per hour") : tr("Speed %1 miles per hour")).arg(speed, 0, 'f', 1));
         }
     } else if (name.contains(QStringLiteral("external_inclination"))) {
         double elite_rizer_gain =
@@ -7542,6 +7574,9 @@ void homeform::Plus(const QString &name) {
                 auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
                 if (!proform || !proform->setManual105CstInclination(perc))
                     ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                else
+                    perc = proform->currentInclination().value(); // kept in 0..15 %
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
@@ -7550,13 +7585,14 @@ void homeform::Plus(const QString &name) {
                     step = ((elliptical *)bluetoothManager->device())->minStepInclination();
                 double perc = ((elliptical *)bluetoothManager->device())->currentInclination().value() + step;
                 ((elliptical *)bluetoothManager->device())->changeInclination(perc, perc);
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             } else if (bluetoothManager->device()->deviceType() == BIKE) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
                         .toDouble();
-                ((bike *)bluetoothManager->device())
-                    ->changeInclination(((bike *)bluetoothManager->device())->currentInclination().value() + step,
-                                        ((bike *)bluetoothManager->device())->currentInclination().value() + step);
+                double perc = ((bike *)bluetoothManager->device())->currentInclination().value() + step;
+                ((bike *)bluetoothManager->device())->changeInclination(perc, perc);
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             }
         }
     } else if (name.contains(QStringLiteral("pid_hr"))) {
@@ -7640,6 +7676,7 @@ void homeform::Plus(const QString &name) {
                     emit manualCscBikeResistanceAdjusted(raw);
                 }
                 ((bike *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             } else if (dev->deviceType() == ROWING) {
                 double g = ((rower *)dev)->gears();
                 double target = current + 1; // device-space target
@@ -7647,6 +7684,7 @@ void homeform::Plus(const QString &name) {
                 if (raw < 1) raw = 1;
                 if (raw > maxRes) raw = maxRes;
                 ((rower *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             } else if (dev->deviceType() == ELLIPTICAL) {
                 double g = ((elliptical *)dev)->gears();
                 double target = current + 1; // device-space target
@@ -7655,6 +7693,7 @@ void homeform::Plus(const QString &name) {
                 if (raw < 1) raw = 1;
                 if (raw > maxRes) raw = maxRes;
                 ((elliptical *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             }
         }
     } else if (name.contains(QStringLiteral("target_power"))) {
@@ -7870,6 +7909,7 @@ void homeform::Minus(const QString &name) {
                 else
                     speed = speed - (((double)rest) / 10.0);
                 ((treadmill *)bluetoothManager->device())->changeSpeed(speed);
+                announceToVoiceOver((!miles ? tr("Speed %1 kilometers per hour") : tr("Speed %1 miles per hour")).arg(speed, 0, 'f', 1));
             }
         }
     } else if (name.contains(QStringLiteral("external_inclination"))) {
@@ -7890,6 +7930,9 @@ void homeform::Minus(const QString &name) {
                 auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
                 if (!proform || !proform->setManual105CstInclination(perc))
                     ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                else
+                    perc = proform->currentInclination().value(); // kept in 0..15 %
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
@@ -7898,13 +7941,14 @@ void homeform::Minus(const QString &name) {
                     step = ((elliptical *)bluetoothManager->device())->minStepInclination();
                 double perc = ((elliptical *)bluetoothManager->device())->currentInclination().value() - step;
                 ((elliptical *)bluetoothManager->device())->changeInclination(perc, perc);
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             } else if (bluetoothManager->device()->deviceType() == BIKE) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
                         .toDouble();
-                ((bike *)bluetoothManager->device())
-                    ->changeInclination(((bike *)bluetoothManager->device())->currentInclination().value() - step,
-                                        ((bike *)bluetoothManager->device())->currentInclination().value() - step);
+                double perc = ((bike *)bluetoothManager->device())->currentInclination().value() - step;
+                ((bike *)bluetoothManager->device())->changeInclination(perc, perc);
+                announceToVoiceOver(tr("Inclination %1 percent").arg(perc, 0, 'f', 1));
             }
         }
     } else if (name.contains(QStringLiteral("pid_hr"))) {
@@ -7983,6 +8027,7 @@ void homeform::Minus(const QString &name) {
                     emit manualCscBikeResistanceAdjusted(raw);
                 }
                 ((bike *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             } else if (dev->deviceType() == ROWING) {
                 double g = ((rower *)dev)->gears();
                 double target = current - 1; // device-space target
@@ -7990,6 +8035,7 @@ void homeform::Minus(const QString &name) {
                 if (raw < 1) raw = 1;
                 if (raw > maxRes) raw = maxRes;
                 ((rower *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             } else if (dev->deviceType() == ELLIPTICAL) {
                 double g = ((elliptical *)dev)->gears();
                 double target = current - 1; // device-space target
@@ -7998,6 +8044,7 @@ void homeform::Minus(const QString &name) {
                 if (raw < 1) raw = 1;
                 if (raw > maxRes) raw = maxRes;
                 ((elliptical *)dev)->changeResistance(raw);
+                announceToVoiceOver(tr("Resistance %1").arg(target, 0, 'f', 0));
             }
         }
     } else if (name.contains(QStringLiteral("target_power"))) {
@@ -8155,7 +8202,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         m_unfinishedWorkout = WorkoutSnapshot();
     }
 
-    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
+    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool() || isVoiceOverRunning())
         //: Text-to-speech: spoken when the workout is started or resumed with the Start button.
         speak(tr("Start pressed"));
 
@@ -8382,7 +8429,7 @@ void homeform::Stop() {
         this->innerTemplateManager->reinit();
 #endif
 
-    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
+    if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool() || isVoiceOverRunning())
         //: Text-to-speech: spoken when the workout is stopped with the Stop button.
         speak(tr("Stop pressed"));
 
@@ -10986,7 +11033,7 @@ void homeform::update() {
                 }
             }
 
-            if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
+            if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool() || isVoiceOverRunning()) {
                 static double tts_speed_played = 0;
                 bool description =
                     settings.value(QZSettings::tts_description_enabled, QZSettings::default_tts_description_enabled)
@@ -13956,6 +14003,95 @@ void homeform::clearWebViewCache() {
     lockscreen::clearWebViewCache();
     qDebug() << "iOS: WebView cache cleared";
 #endif
+#endif
+}
+
+void homeform::notifyAccessibilityScreenChanged() {
+#ifdef Q_OS_IOS
+#ifndef IO_UNDER_QT
+    lockscreen::postAccessibilityScreenChanged();
+#endif
+#endif
+}
+
+void homeform::prepareEmbeddedWebViewForVoiceOver() {
+#ifdef Q_OS_IOS
+    ios_accessibility_helper::prepareEmbeddedWebViewForVoiceOver();
+#endif
+}
+
+void homeform::setDrawerAccessibilityModal(bool modal) {
+#ifdef Q_OS_IOS
+    ios_accessibility_helper::setDrawerAccessibilityModal(modal);
+#else
+    Q_UNUSED(modal)
+#endif
+}
+
+void homeform::setAccessibilityModalPopup(QObject *popup, bool modal) {
+#ifdef Q_OS_IOS
+    ios_accessibility_helper::setAccessibilityModalPopup(popup, modal);
+#else
+    Q_UNUSED(popup)
+    Q_UNUSED(modal)
+#endif
+}
+
+bool homeform::isVoiceOverRunning() {
+#ifdef Q_OS_IOS
+    return ios_accessibility_helper::isVoiceOverRunning();
+#else
+    return false;
+#endif
+}
+
+void homeform::announceToVoiceOver(const QString &text) {
+    // the texts are translated, so speak() reads them with a voice of the language of the translation
+    if (isVoiceOverRunning())
+        speak(text);
+}
+
+QString homeform::voiceOverPageText(int page, int pages) {
+    return tr("Page %1 of %2").arg(page).arg(pages);
+}
+
+QPair<int, int> homeform::voiceOverPage(qreal first, qreal last, qreal view, qreal now) {
+    if (view <= 0)
+        return qMakePair(0, 0);
+    last = qMax(first, last);
+    const int pages = last - first >= 1 ? qFloor((last - first - 1) / view) + 2 : 1;
+    const int page =
+        pages == 1 || now > last - 1 ? pages : qBound(1, qFloor((now - first) / view + 0.5) + 1, pages - 1);
+    return qMakePair(page, pages);
+}
+
+void homeform::onNativeWorkoutEditorClosedStatic() {
+    // Invoked from the iOS main thread by the native editor's Close button.
+    // Re-emit on the Qt object via a queued call so QML can pop the page safely.
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "nativeWorkoutEditorClosed",
+                                  Qt::QueuedConnection);
+    }
+}
+
+void homeform::presentNativeWorkoutEditor() {
+#ifdef Q_OS_IOS
+    QSettings settings;
+    int port = settings.value(QStringLiteral("template_inner_QZWS_port"), 6666).toInt();
+    if (port == 0) {
+        qDebug() << "presentNativeWorkoutEditor: QZWS port not ready";
+        return;
+    }
+    QString url = QStringLiteral("http://localhost:%1/workouteditor/index.html").arg(port);
+    qDebug() << "presentNativeWorkoutEditor:" << url;
+    ios_accessibility_helper::setWorkoutEditorClosedCallback(&homeform::onNativeWorkoutEditorClosedStatic);
+    ios_accessibility_helper::presentNativeWorkoutEditor(url.toUtf8().constData());
+#endif
+}
+
+void homeform::dismissNativeWorkoutEditor() {
+#ifdef Q_OS_IOS
+    ios_accessibility_helper::dismissNativeWorkoutEditor();
 #endif
 }
 

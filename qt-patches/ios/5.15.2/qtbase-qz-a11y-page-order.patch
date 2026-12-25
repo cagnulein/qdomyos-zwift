@@ -1,0 +1,100 @@
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.h b/src/plugins/platforms/ios/qiosplatformaccessibility.h
+index 64bc22c..1e2950b 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.h
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.h
+@@ -60,6 +60,10 @@ public:
+ // read again once, right after the action
+ void qt_ios_accessibilityUserAction(QAccessible::Id axid);
+ 
++// QZ: the children of iface in the order VoiceOver reads them: those of a Qt Quick Controls Page (and
++// Dialog) from its header to its footer (qiosplatformaccessibility.mm)
++QList<QAccessibleInterface *> qt_ios_accessibleChildren(QAccessibleInterface *iface);
++
+ QT_END_NAMESPACE
+ 
+ #endif
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index f053a9d..455e0d4 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -162,8 +162,10 @@ static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *dialogElement(QAccessibleI
+             if (!first)
+                 first = element;
+         }
+-        for (int i = iface->childCount() - 1; i >= 0; --i)
+-            stack.append(iface->child(i));
++        // in VoiceOver's order: a dialog from its header, not from the buttons of its footer
++        const QList<QAccessibleInterface *> children = QT_PREPEND_NAMESPACE(qt_ios_accessibleChildren)(iface);
++        for (int i = children.size() - 1; i >= 0; --i)
++            stack.append(children.at(i));
+     }
+     return focused ? focused : first;
+ }
+@@ -244,6 +246,50 @@ void qt_ios_accessibilityUserAction(QAccessible::Id axid)
+     lastActionId = axid;
+     lastActionTime = uptime();
+ }
++
++// Qt Quick 5.15 gives the children of a Page, and so of a Dialog (its popup item is a QQuickPage), in
++// the order its header, footer and content were made children of it, not as they are shown: the
++// footer came before the content and the header last (QTBUG-75042), so VoiceOver read the buttons at
++// the bottom of a dialog first. As Qt does since 5.15.3 and 6.0.2 (qtquickcontrols2 4b1acb290d,
++// QAccessibleQuickPage), the header comes first and the footer last, the rest keeps its order. Unlike
++// Qt, a child goes by the part of the page it is in, not only when it is that part: a header or a
++// footer that is a plain Item is no accessible object, and its buttons and texts are children of the
++// page one by one. Qt Quick is not known here: the page, its header and footer and the parent of an
++// item are read through their properties (QQuickPage header and footer, QQuickItem parent).
++QList<QAccessibleInterface *> qt_ios_accessibleChildren(QAccessibleInterface *iface)
++{
++    QList<QAccessibleInterface *> children;
++    if (!iface || !iface->isValid())
++        return children;
++    const int count = iface->childCount();
++    for (int i = 0; i < count; ++i)
++        children.append(iface->child(i));
++    QObject *page = iface->object();
++    if (!page || !page->inherits("QQuickPage"))
++        return children;
++    const QObject *header = page->property("header").value<QObject *>();
++    const QObject *footer = page->property("footer").value<QObject *>();
++    if (!header && !footer)
++        return children;
++    QList<QAccessibleInterface *> top, middle, bottom;
++    for (QAccessibleInterface *child : qAsConst(children)) {
++        // the child item of the page that this child is, or is inside
++        QObject *part = child && child->isValid() ? child->object() : nullptr;
++        for (int depth = 0; part && depth < 64; ++depth) {
++            QObject *parent = part->property("parent").value<QObject *>();
++            if (!parent || parent == page)
++                break;
++            part = parent;
++        }
++        if (part && part == header)
++            top.append(child);
++        else if (part && part == footer)
++            bottom.append(child);
++        else
++            middle.append(child);
++    }
++    return top + middle + bottom;
++}
+ QT_END_NAMESPACE
+ 
+ namespace {
+diff --git a/src/plugins/platforms/ios/quiview_accessibility.mm b/src/plugins/platforms/ios/quiview_accessibility.mm
+index 99cc0b7..0f3301a 100644
+--- a/src/plugins/platforms/ios/quiview_accessibility.mm
++++ b/src/plugins/platforms/ios/quiview_accessibility.mm
+@@ -64,8 +64,10 @@
+         return;
+ 
+     [self createAccessibleElement: iface];
+-    for (int i = 0; i < iface->childCount(); ++i)
+-        [self createAccessibleContainer: iface->child(i)];
++    // QZ: a Page or Dialog from its header to its footer (qt_ios_accessibleChildren())
++    const QList<QAccessibleInterface *> children = QT_PREPEND_NAMESPACE(qt_ios_accessibleChildren)(iface);
++    for (QAccessibleInterface *child : children)
++        [self createAccessibleContainer: child];
+ }
+ 
+ - (void)initAccessibility

@@ -407,6 +407,8 @@ HomeForm {
 
             Slider {
                 id: rpeSlider
+                // as the label above: the value and its word ("5 - Hard")
+                Accessible.name: qsTr("Perceived Exertion (RPE): ") + Math.round(value) + " - " + rpeFeelPopup.rpeLabels[Math.round(value)]
                 width: parent.width
                 from: 0
                 to: 10
@@ -424,6 +426,7 @@ HomeForm {
 
             UiComboBox {
                 id: feelCombo
+                Accessible.name: qsTr("How did you feel?") + " " + displayText
                 width: parent.width
                 model: [qsTr("Very Bad"), qsTr("Bad"), qsTr("OK"), qsTr("Good"), qsTr("Very Good")]
                 currentIndex: 2
@@ -653,11 +656,14 @@ HomeForm {
 
                 Button {
                     text: qsTr("Continue")
+                    // VoiceOver: a button of Qt 5 has no press of its own (UiButton.qml), and nothing else closes this
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.answerUnfinishedWorkout(true)
                 }
 
                 Button {
                     text: qsTr("Save to history")
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.answerUnfinishedWorkout(false)
                 }
             }
@@ -1074,7 +1080,8 @@ HomeForm {
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: plus ? qsTr("Larger tiles") : qsTr("Smaller tiles")
-                Accessible.focusable: true
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: window.modalOpen
                 Accessible.onPressAction: editAction()
             }
         }
@@ -1091,6 +1098,7 @@ HomeForm {
             font.weight: Font.Medium
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Tile size") + ": " + text
+            Accessible.ignored: window.modalOpen
             TextMetrics {
                 id: editSizeValueMetrics
                 font: editSizeValue.font
@@ -1145,6 +1153,7 @@ HomeForm {
             font.weight: Font.Medium
             Accessible.role: Accessible.Heading
             Accessible.name: text
+            Accessible.ignored: window.modalOpen
         }
         Text {
             id: editAddHint
@@ -1293,7 +1302,8 @@ HomeForm {
                         }
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
-                        Accessible.focusable: true
+                        Accessible.focusable: !window.modalOpen
+                        Accessible.ignored: window.modalOpen
                         Accessible.onPressAction: editAction()
                     }
                     // The "i" with the label of the tile in the settings, not dimmed, where the tiles
@@ -1343,8 +1353,8 @@ HomeForm {
                         Accessible.role: Accessible.Button
                         // the description in the name: TalkBack reads Accessible.description only with no name
                         Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
-                        Accessible.focusable: true
-                        Accessible.ignored: !visible
+                        Accessible.focusable: !window.modalOpen
+                        Accessible.ignored: !visible || window.modalOpen
                         Accessible.onPressAction: tileInfoAccessAction(hiddenInfo, hiddenTile.tile, info)
                     }
                 }
@@ -1412,6 +1422,7 @@ HomeForm {
                 // screen, its texts nowhere in the tree)
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                Accessible.ignored: window.modalOpen
             }
             Text {
                 id: tileInfoText
@@ -1423,6 +1434,7 @@ HomeForm {
                 wrapMode: Text.Wrap
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                Accessible.ignored: window.modalOpen
             }
         }
     }
@@ -1548,9 +1560,10 @@ HomeForm {
         // Modern look before connection: the grid is still empty and the "searching" state
         // (HomeForm modernEmpty) is in its header: the grid does not scroll then, the state does
         interactive: !window.lockTiles && !(window.ui.modern && rootItem.labelHelp)
-        // Modern look, edit mode: loc scrolls the grid, which is not interactive; main.cpp (Android)
-        // scrolls it to the item TalkBack moves to, as an interactive one
-        readonly property bool scrolledByPage: editMode
+        // While the tiles are being moved (both looks) loc scrolls the grid, which is not interactive;
+        // the grid is still scrolled to the item a screen reader moves to, as an interactive one
+        // (main.cpp for TalkBack, ios_app_delegate.mm for VoiceOver)
+        readonly property bool scrolledByPage: window.lockTiles
         id: gridView
         objectName: "gridview"
 
@@ -1633,7 +1646,17 @@ HomeForm {
             // Nothing to recompute: cellWidth and the grid width follow the page width
         }
 
-        Accessible.ignored: true
+        // Android: a node of its own, so TalkBack can scroll the grid (main.cpp, pageFlickable()) and a
+        // swipe past the last tile on the screen goes on to the next row, the tiles to add in the edit
+        // mode included; without it the rows below the screen were reached by touch only
+        // (QTBUG-103499). Other platforms keep the grid out of the tree: VoiceOver scrolls the nearest
+        // Flickable itself (ios_app_delegate.mm)
+        Accessible.role: Accessible.Pane
+        Accessible.ignored: Qt.platform.os !== "android"
+        // How much of the top of the grid the toolbar covers (main.cpp, coveredTop(); a touch there goes
+        // to the toolbar, underCoveredTop()): it hangs over the grid except in the edit mode (0 there),
+        // and slides away with the scroll (barHidden)
+        readonly property real coveredTop: window.lockTiles ? 0 : headerToolbar.contentHeight - headerToolbar.barHidden
 
         delegate: Item {
             id: id1
@@ -1644,12 +1667,21 @@ HomeForm {
             Component.onCompleted: console.log("completed " + objectName)
             readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright" || identificator === "navleft" || identificator === "navright"
             property bool steeringHeld: false
+            // Let go already, by a key or by a screen reader's tap: steeringTapTimer releases the button
+            property bool steeringLetGo: false
             function setSteeringHeld(held) {
-                if (!steeringButton || steeringHeld === held)
+                if (!steeringButton)
+                    return
+                steeringLetGo = false
+                if (steeringHeld === held)
                     return
                 if (held && (editMode || !visible))
                     return
                 steeringHeld = held
+                if (held)
+                    steeringTapTimer.restart()
+                else
+                    steeringTapTimer.stop()
                 if (typeof rootItem !== "undefined" && rootItem)
                     rootItem.steeringButtonPressed(identificator, held)
             }
@@ -1657,13 +1689,21 @@ HomeForm {
                 if (editMode || steeringHeld)
                     return
                 setSteeringHeld(true)
-                steeringTapTimer.restart()
+                steeringLetGo = true
+            }
+            // TalkBack presses a button with the space key, down and up at once (main.cpp,
+            // pressWithSpace()): a key let go before steeringTapTimer ends leaves the release to it, so
+            // the button is held as long as by accessibleSteeringTap(). A finger's release does not
+            // wait. Keys.onReleased of the button comes before its onReleased
+            function releaseSteering() {
+                if (!steeringLetGo || !steeringTapTimer.running)
+                    setSteeringHeld(false)
             }
             Timer {
                 id: steeringTapTimer
                 interval: 250
                 repeat: false
-                onTriggered: id1.setSteeringHeld(false)
+                onTriggered: { if (id1.steeringLetGo) id1.setSteeringHeld(false) }
             }
             onVisibleChanged: { if (!visible) setSteeringHeld(false) }
             Component.onDestruction: setSteeringHeld(false)
@@ -1676,12 +1716,20 @@ HomeForm {
             }
 
 
-            // VoiceOver accessibility support. The search on the heart rate tile is its own button (heartTap): a press
-            // action here would make every tile clickable for Android, also the ones that do nothing on a tap
-            Accessible.role: largeButton ? Accessible.Button : (writable ? Accessible.Pane : Accessible.StaticText)
-            Accessible.name: name + (largeButton ? "" : (": " + value))
-            Accessible.description: largeButton ? largeButtonLabel : (secondLine !== "" ? secondLine : (writable ? qsTr("Adjustable. Current value: ") + value : qsTr("Current value: ") + value))
-            Accessible.focusable: true
+            // Non-writable static tiles: this item is the single accessible element (leaf).
+            // Writable tiles: parent is a container (children expose value + +/- buttons).
+            // Large button tiles: the RoundButton child handles accessibility.
+            // While the side menu or a modal card is open the tiles leave the accessibility tree, each
+            // by its own window.modalOpen check: Accessible.ignored on the StackView hides only the StackView
+            // (Qt 5 still exposes its children), and disabling the StackView is not an option
+            // since it kept pages pushed from the menu invisible. The search on the heart rate tile
+            // is its own button (heartTap): a press action here would make every tile clickable for
+            // Android, also the ones that do nothing on a tap.
+            Accessible.role: Accessible.StaticText
+            Accessible.name: name + ": " + value
+            Accessible.description: secondLine !== "" ? secondLine : qsTr("Current value: ") + value
+            Accessible.focusable: !largeButton && !writable && id1.enabled && !window.modalOpen
+            Accessible.ignored: largeButton || writable || !id1.enabled || window.modalOpen
 
 
             SequentialAnimation on rotation {
@@ -1722,8 +1770,8 @@ HomeForm {
                 onClicked: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                 Accessible.role: Accessible.Button
                 Accessible.name: name
-                Accessible.focusable: true
-                Accessible.ignored: !enabled
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); } }
             }
 
@@ -1819,7 +1867,13 @@ HomeForm {
                     minimumPointSize: 10
                     font.bold: true
                     visible: !largeButton
-                    Accessible.ignored: true
+                    // Writable tiles: the value is read here, as myValue of the classic tile (the tile
+                    // item itself is ignored for them); the other tiles are read by the tile item
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: name + ": " + value
+                    Accessible.description: qsTr("Adjustable. Current value: ") + value
+                    Accessible.focusable: writable && id1.enabled && !window.modalOpen
+                    Accessible.ignored: !writable || !id1.enabled || window.modalOpen
                 }
 
                 Text {
@@ -1876,7 +1930,8 @@ HomeForm {
                     Accessible.role: Accessible.Button
                     Accessible.name: text
                     Accessible.description: qsTr("Give load control back to the app")
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     // edit mode: as the value buttons, nothing (see tileButtonPressed)
                     Accessible.onPressAction: { if (!editMode) rootItem.releaseTargetPower() }
                 }
@@ -1922,9 +1977,10 @@ HomeForm {
                     contentItem: Item {}
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Decrease ") + name
-                    Accessible.description: qsTr("Decrease the value of ") + name
-                    Accessible.focusable: true
+                    Accessible.name: value.length > 0 ? qsTr("Decrease ") + name + qsTr(", current value ") + value : qsTr("Decrease ") + name
+                    Accessible.description: value.length > 0 ? qsTr("Decrease the value of ") + name + qsTr(". Current value ") + value : qsTr("Decrease the value of ") + name
+                    Accessible.focusable: id1.enabled && !window.modalOpen
+                    Accessible.ignored: !id1.enabled || window.modalOpen
                     Accessible.onPressAction: { tileButtonPressed("minus", objectName) }
                 }
 
@@ -1967,9 +2023,10 @@ HomeForm {
                     contentItem: Item {}
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Increase ") + name
-                    Accessible.description: qsTr("Increase the value of ") + name
-                    Accessible.focusable: true
+                    Accessible.name: value.length > 0 ? qsTr("Increase ") + name + qsTr(", current value ") + value : qsTr("Increase ") + name
+                    Accessible.description: value.length > 0 ? qsTr("Increase the value of ") + name + qsTr(". Current value ") + value : qsTr("Increase the value of ") + name
+                    Accessible.focusable: id1.enabled && !window.modalOpen
+                    Accessible.ignored: !id1.enabled || window.modalOpen
                     Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
                 }
 
@@ -1991,7 +2048,8 @@ HomeForm {
                     padding: 0
                     onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
                     onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
-                    onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    Keys.onReleased: (event) => { if (event.key === Qt.Key_Space) id1.steeringLetGo = true }
+                    onReleased: { if (id1.steeringButton) id1.releaseSteering() }
                     onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
                     onEnabledChanged: { if (!enabled && id1.steeringButton) id1.setSteeringHeld(false) }
                     onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
@@ -2086,7 +2144,8 @@ HomeForm {
                     Accessible.role: Accessible.Button
                     Accessible.name: id1.steeringButton ? name : largeButtonLabel
                     Accessible.description: (name || modernTile.presetName) + ": " + largeButtonLabel
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
                 }
 
@@ -2164,8 +2223,8 @@ HomeForm {
                     Accessible.role: Accessible.Button
                     // the description in the name: TalkBack reads Accessible.description only with no name
                     Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
-                    Accessible.focusable: true
-                    Accessible.ignored: !visible
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: !visible || window.modalOpen
                     Accessible.onPressAction: tileInfoAccessAction(modernInfo, modelData, info)
                 }
 
@@ -2201,8 +2260,8 @@ HomeForm {
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove tile: %1").arg(tileEditName(modelData))
-                    Accessible.focusable: true
-                    Accessible.ignored: !visible
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: !visible || window.modalOpen
                     Accessible.onPressAction: editAction()
                 }
             }
@@ -2278,8 +2337,14 @@ HomeForm {
                 font.bold: true
                 visible: !largeButton
 
-                // Ignore for VoiceOver - parent Item handles accessibility
-                Accessible.ignored: true
+                // Writable tiles: VoiceOver reads "Metric: CurrentValue, Adjustable"
+                // so the user hears the value before using +/- buttons.
+                // Non-writable tiles: parent Item is the leaf element instead.
+                Accessible.role: Accessible.StaticText
+                Accessible.name: name + ": " + value
+                Accessible.description: qsTr("Adjustable. Current value: ") + value
+                Accessible.focusable: writable && id1.enabled && !window.modalOpen
+                Accessible.ignored: !writable || !id1.enabled || window.modalOpen
             }
             Text {
                 objectName: "secondLine"
@@ -2323,7 +2388,8 @@ HomeForm {
                 Accessible.role: Accessible.Button
                 Accessible.name: text
                 Accessible.description: qsTr("Give load control back to the app")
-                Accessible.focusable: true
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: window.modalOpen
                 Accessible.onPressAction: { rootItem.releaseTargetPower() }
             }
             Text {
@@ -2366,9 +2432,10 @@ HomeForm {
 
                 // VoiceOver accessibility
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Decrease ") + name
-                Accessible.description: qsTr("Decrease the value of ") + name
-                Accessible.focusable: true
+                Accessible.name: value.length > 0 ? qsTr("Decrease ") + name + qsTr(", current value ") + value : qsTr("Decrease ") + name
+                Accessible.description: value.length > 0 ? qsTr("Decrease the value of ") + name + qsTr(". Current value ") + value : qsTr("Decrease the value of ") + name
+                Accessible.focusable: id1.enabled && !window.modalOpen
+                Accessible.ignored: !id1.enabled || window.modalOpen
                 Accessible.onPressAction: { tileButtonPressed("minus", objectName) }
             }
             RoundButton {
@@ -2386,9 +2453,10 @@ HomeForm {
 
                 // VoiceOver accessibility
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Increase ") + name
-                Accessible.description: qsTr("Increase the value of ") + name
-                Accessible.focusable: true
+                Accessible.name: value.length > 0 ? qsTr("Increase ") + name + qsTr(", current value ") + value : qsTr("Increase ") + name
+                Accessible.description: value.length > 0 ? qsTr("Increase the value of ") + name + qsTr(". Current value ") + value : qsTr("Increase the value of ") + name
+                Accessible.focusable: id1.enabled && !window.modalOpen
+                Accessible.ignored: !id1.enabled || window.modalOpen
                 Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
             }
             RoundButton {
@@ -2397,7 +2465,8 @@ HomeForm {
                 text: largeButtonLabel
                 onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
                 onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
-                onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                Keys.onReleased: (event) => { if (event.key === Qt.Key_Space) id1.steeringLetGo = true }
+                onReleased: { if (id1.steeringButton) id1.releaseSteering() }
                 onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
                 onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                 visible: largeButton
@@ -2412,7 +2481,8 @@ HomeForm {
                 Accessible.role: Accessible.Button
                 Accessible.name: id1.steeringButton ? name : largeButtonLabel
                 Accessible.description: name + ": " + largeButtonLabel
-                Accessible.focusable: true
+                Accessible.focusable: id1.enabled && !window.modalOpen
+                Accessible.ignored: !id1.enabled || window.modalOpen
                 Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
             }
             }

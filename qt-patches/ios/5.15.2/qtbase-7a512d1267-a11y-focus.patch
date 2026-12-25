@@ -1,0 +1,52 @@
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index 0d0eb37..9a21989 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -43,6 +43,7 @@
+ 
+ #include <QtGui/QtGui>
+ #include "qioswindow.h"
++#include "quiaccessibilityelement.h"
+ 
+ QIOSPlatformAccessibility::QIOSPlatformAccessibility()
+ {}
+@@ -109,6 +110,25 @@ static bool isScreenChangeObject(QAccessibleInterface *iface)
+     return object && it != screenChangeObjects().constEnd() && it.value() == object;
+ }
+ 
++// The element of an interface, made in the view of the first window up its parents (6689921b9d),
++// as elementWithId: of Qt 6 does. Only an interface that the view lists (createAccessibleElement:
++// in quiview_accessibility.mm) has an element: VoiceOver cannot move to one the view does not list.
++static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *elementFor(QAccessibleInterface *iface)
++{
++    if (!iface || !iface->isValid() || iface->state().invisible
++            || (iface->text(QAccessible::Name).isEmpty() && iface->text(QAccessible::Value).isEmpty()
++                && iface->text(QAccessible::Description).isEmpty()))
++        return nil;
++    QWindow *window = nullptr;
++    for (QAccessibleInterface *i = iface; i && !window; i = i->parent())
++        window = i->window();
++    if (!window || !window->handle())
++        return nil;
++    UIView *view = reinterpret_cast<UIView *>(window->handle()->winId());
++    return [QT_MANGLE_NAMESPACE(QMacAccessibilityElement) elementWithId:QAccessible::uniqueId(iface)
++            withAccessibilityContainer:view];
++}
++
+ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *event)
+ {
+     auto *accessibleInterface = event->accessibleInterface();
+@@ -116,6 +136,13 @@ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *even
+         return;
+     bool screenChange = false;
+     switch (event->type()) {
++    case QAccessible::Focus:
++        // 7a512d1267 (QTBUG-114608): there is no focus notification on iOS; the argument of
++        // UIAccessibilityLayoutChangedNotification is the element for VoiceOver to move to. It needs
++        // the same element for the same interface (9a6c32bed1), or the cache would drop it.
++        if (auto *element = elementFor(accessibleInterface))
++            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
++        return;
+     case QAccessible::ObjectCreated:
+     case QAccessible::ObjectHide:
+         screenChange = readScreenChange(accessibleInterface);

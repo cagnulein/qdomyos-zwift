@@ -228,6 +228,13 @@ ApplicationWindow {
     property var popupsOverNativeViews: []
     readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
+    // The side menu or a modal popup (popupsOverNativeViews: the cards of the modern look) is open:
+    // the toolbar and the home page leave the accessibility tree, so TalkBack and VoiceOver stay
+    // in it. Qt 5 has no modality for screen readers (QTBUG-140200: Qt 6.11 and 6.12), and
+    // Accessible.ignored on a parent hides only the parent, so each element binds its own.
+    // Set from aboutToShow, before the popup item shows (qquickpopup.cpp:438-441 of v5.15.2): on
+    // iOS its ObjectShow makes VoiceOver re-read the tree with these already ignored
+    readonly property bool modalOpen: drawer.opened || popupsOverNativeViews.length > 0
     // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
     // destroyed while open would keep the web views away
     function popupOverNativeViewsShown(popup) {
@@ -252,7 +259,7 @@ ApplicationWindow {
     // editor: a closure connected per opening would pile up
     onTrainprogram_autostart_requested: {
         if (keptWorkoutEditor && stackView.currentItem === keptWorkoutEditor)
-            keptWorkoutEditor.closeRequested()
+            keptWorkoutEditor.closeEditor()
     }
     property bool gymModePopupDismissed: false
 
@@ -1198,6 +1205,7 @@ ApplicationWindow {
             // follows the marked trainer, not currentIndex: the list is filled again on every opening
             DeviceComboBox {
                 id: gymModeDeviceComboBox
+                Accessible.name: qsTr("Select Your Gym Device") + ": " + displayText
                 // Nothing to choose (Bluetooth off, also after devices were found; nothing found yet): no
                 // box, the devices found before stay in rootItem.bluetoothDevices
                 visible: !popupGymMode.bluetoothOff && popupGymMode.devices.length > 0
@@ -2065,11 +2073,20 @@ ApplicationWindow {
         leftPadding: getLeftPadding()
         rightPadding: getRightPadding()
 
+        function activateMainNavigationButton() {
+            if (stackView.depth > 1) {
+                // Modern look: the arrow goes back one step inside the page as the back
+                // gesture does (settings search results, wizard, workout preview), so
+                // those pages need no back button of their own. Classic look: only back to
+                // the settings search results, the other pages keep their own back buttons
+                navigateBack(window.ui.modern || !!(stackView.currentItem && stackView.currentItem.searchReturn))
+            } else {
+                drawer.open()
+            }
+        }
+
         ToolButton {
             id: toolButton
-            // Modern look: the buttons of the bar are icons without a text, each named for the
-            // screen reader; the classic look keeps the name it had (the text, if any)
-            Accessible.name: window.ui.modern ? (stackView.depth > 1 ? qsTr("Back") : qsTr("Main menu")) : text
             icon.source: window.ui.modern ? "" : "icons/icons/icon.png"
             text: window.ui.modern ? "" : (stackView.depth > 1 ? "◄" : "◄")
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: stackView.depth > 1 ? "arrow_back" : "menu"; color: window.ui.textMain; visible: window.ui.modern }
@@ -2077,17 +2094,13 @@ ApplicationWindow {
             // text size (53 px at the largest one), so the arrow is scaled from the body size, as
             // the rest of the text, and keeps the same cap
             font.pixelSize: window.iosTextSize ? window.fontPx(Math.round(window.iosBodyPx * 1.6)) : Qt.application.font.pixelSize * 1.6
-            onClicked: {
-                if (stackView.depth > 1) {
-                    // Modern look: the arrow goes back one step inside the page as the back
-                    // gesture does (settings search results, wizard, workout preview), so
-                    // those pages need no back button of their own. Classic look: only back to
-                    // the settings search results, the other pages keep their own back buttons
-                    navigateBack(window.ui.modern || !!(stackView.currentItem && stackView.currentItem.searchReturn))
-                } else {
-                    drawer.open()
-                }
-            }
+            Accessible.role: Accessible.Button
+            Accessible.name: stackView.depth > 1 ? qsTr("Back") : qsTr("Main menu")
+            Accessible.description: stackView.depth > 1 ? qsTr("Return to the previous screen") : qsTr("Open the main navigation menu")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: headerToolbar.activateMainNavigationButton()
+            onClicked: headerToolbar.activateMainNavigationButton()
         }
 
         UiNotice {
@@ -2112,31 +2125,43 @@ ApplicationWindow {
             onTriggered: popuplockTiles.close();
         }
 
+        function activateLoadSettingsButton() {
+            stackView.push("SettingsList.qml")
+            stackView.currentItem.loadSettings.connect(loadSettings)
+            stackView.currentItem.loadSettings.connect(function(url) {
+                stackView.pop();
+                if (stackView.depth > 1) {
+                    stackView.pop()
+                }
+                // Modern: the restart asked right away (Yes/No) rather than a notice
+                // at the bottom that only says to do it
+                if (window.ui.modern)
+                    popupRestartApp.visible = true;
+                else
+                    popupLoadSettings.open();
+             });
+            drawer.close()
+        }
+
         ToolButton {
             id: toolButtonLoadSettings
-            Accessible.name: window.ui.modern ? qsTr("Load settings") : text
             icon.source: window.ui.modern ? "" : "icons/icons/tray-arrow-up.png"
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "upload_file"; color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: {
-                stackView.push("SettingsList.qml")
-                stackView.currentItem.loadSettings.connect(loadSettings)
-                stackView.currentItem.loadSettings.connect(function(url) {
-                    stackView.pop();
-                    if (stackView.depth > 1) {
-                        stackView.pop()
-                    }
-                    // Modern: the restart asked right away (Yes/No) rather than a notice
-                    // at the bottom that only says to do it
-                    if (window.ui.modern)
-                        popupRestartApp.visible = true;
-                    else
-                        popupLoadSettings.open();
-                 });
-                drawer.close()
-            }
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Load settings")
+            Accessible.description: qsTr("Open the saved settings list")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: headerToolbar.activateLoadSettingsButton()
+            onClicked: headerToolbar.activateLoadSettingsButton()
             anchors.right: toolButtonSaveSettings.left
             anchors.verticalCenter: parent.verticalCenter
             visible: false
+        }
+
+        function activateSaveSettingsButton() {
+            saveSettings("settings");
+            popupSaveFile.open()
         }
 
         ToolButton {
@@ -2166,6 +2191,10 @@ ApplicationWindow {
                 }
             }
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "search"; color: window.ui.textMain; visible: window.ui.modern }
+            Accessible.role: Accessible.Button
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: clicked()
             onClicked: {
                 if (headerToolbar.settingsPageActive)
                     stackView.currentItem.showSettingsSearch()
@@ -2190,13 +2219,15 @@ ApplicationWindow {
 
         ToolButton {
             id: toolButtonSaveSettings
-            Accessible.name: window.ui.modern ? qsTr("Save settings") : text
             icon.source: window.ui.modern ? "" : "icons/icons/tray-arrow-down.png"
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "save"; color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: {
-                saveSettings("settings");
-                popupSaveFile.open()
-            }
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Save settings")
+            Accessible.description: qsTr("Save the current settings profile")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: headerToolbar.activateSaveSettingsButton()
+            onClicked: headerToolbar.activateSaveSettingsButton()
             anchors.right: toolButtonAutoResistance.left/*toolClassifica.left*/
             anchors.verticalCenter: parent.verticalCenter
             visible: false
@@ -2214,6 +2245,10 @@ ApplicationWindow {
             id: toolButtonShareFit
             readonly property string filePath: stackView.currentItem && stackView.currentItem.fitFilePath ? stackView.currentItem.fitFilePath : ""
             Accessible.name: qsTr("Share FIT file")
+            Accessible.role: Accessible.Button
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: rootItem.shareWorkoutFile(filePath)
             // drawn as the search button: no image file, sharp at any density. The icon font of the
             // modern look has no share glyph: the same drawing there, in the colour of its icons
             Canvas {
@@ -2259,7 +2294,11 @@ ApplicationWindow {
             // high), the only one on the right, so the way out is in sight. The tiles are unlocked
             // from the "⋮" menu ("Edit tiles"), in the classic look locked there again as well
             readonly property bool editDone: window.ui.modern && window.lockTiles
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Done")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: headerToolbar.toggleLockTiles()
             // the ripple circle of the tool button does not fit the pill: the pill shows the press
             Binding { target: toolButtonLockTiles.background; property: "visible"; value: !toolButtonLockTiles.editDone }
             Rectangle {
@@ -2302,12 +2341,24 @@ ApplicationWindow {
             width: visible ? lockDonePill.width + 12 : 0
         }
 
+        function activateAutoResistanceButton() {
+            rootItem.autoResistance = !rootItem.autoResistance;
+            console.log("auto resistance toggled " + rootItem.autoResistance);
+            popupAutoResistance.open();
+            popupAutoResistanceAutoClose.running = true;
+        }
+
         ToolButton {
             id: toolButtonAutoResistance
-            Accessible.name: window.ui.modern ? (rootItem.autoResistance ? qsTr("Disable auto resistance") : qsTr("Enable auto resistance")) : text
             icon.source: window.ui.modern ? "" : ( rootItem.autoResistance ? "icons/icons/resistance.png" : "icons/icons/pause.png")
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.ui.modern && rootItem.autoResistance ? "motion_mode" : "pause_circle"); color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { rootItem.autoResistance = !rootItem.autoResistance; console.log("auto resistance toggled " + rootItem.autoResistance); popupAutoResistance.open(); popupAutoResistanceAutoClose.running = true; }
+            Accessible.role: Accessible.Button
+            Accessible.name: rootItem.autoResistance ? qsTr("Disable auto resistance") : qsTr("Enable auto resistance")
+            Accessible.description: qsTr("Toggle automatic resistance control")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: headerToolbar.activateAutoResistanceButton()
+            onClicked: headerToolbar.activateAutoResistanceButton()
             anchors.right: toolButtonMore.left
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: a workout control, on the home page only and while the equipment is
@@ -2322,7 +2373,11 @@ ApplicationWindow {
         // "⋮": the menu of the floating window, chart, map, video and tile lock (headerToolbar.moreItems)
         ToolButton {
             id: toolButtonMore
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("More options")
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
+            Accessible.onPressAction: clicked()
             // Three dots of 4 every 6, as the Material "more_vert" icon: drawn, the icon font of the
             // modern look has no such glyph and "⋮" is blank on devices without one
             Column {
@@ -2421,7 +2476,29 @@ ApplicationWindow {
             }
         }
 
+        // The font of the title, as the Label it was had it. A Label keeps only the fields set in the font
+        // given to it and takes the rest from the Label font of the style (qquicklabel.cpp,
+        // inheritFont); a Text takes the whole font, and the classic title took the button font of the
+        // Material bar - "QZ FITNESS" in capitals. Never shown
         Label {
+            id: toolbarTitleFont
+            visible: false
+            Accessible.ignored: true
+            // Modern look only: the classic title keeps the font of the bar, as it inherited it. A
+            // plain binding to the bar font: not Binding (its restored value was the size at
+            // start-up, the scaled one after a text size), not Qt.font({}) (a default font with a
+            // size of its own, not an inherited one). Modern: its own font in mixed case - built
+            // from the bar font, the title came out in capitals on iOS
+            font: window.ui.modern ? Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontTitleSmall,
+                                               weight: Font.DemiBold, capitalization: Font.MixedCase,
+                                               hintingPreference: headerToolbar.font.hintingPreference })
+                                   : headerToolbar.font
+        }
+
+        // Text, not Label: in Qt 5.15 a Label sets the role StaticText over Accessible.role once
+        // accessibility is on (qquicklabel.cpp, QTBUG-110114, fixed in Qt 6.5.1), so VoiceOver never said
+        // "Heading". The font is the one of a Label (toolbarTitleFont above), so it looks the same as before
+        Text {
             id: toolbarTitle
             // Modern look, home page: more buttons on the right than on the left, and the title centred
             // on the screen had room for one letter ("Q..."). It stays centred on the screen if it fits
@@ -2445,15 +2522,14 @@ ApplicationWindow {
             }
             text: homeTitle && !fitsCentred && !fitsFree ? shortTitleMetrics.text : stackView.currentItem.title
             visible: !homeTitle || fitsCentred || fitsFree || fitsShort
-            // Modern look only: the classic title keeps the font of the bar, as it inherited it. A
-            // plain binding to the bar font: not Binding (its restored value was the size at
-            // start-up, the scaled one after a text size), not Qt.font({}) (a default font with a
-            // size of its own, not an inherited one). Modern: its own font in mixed case - built
-            // from the bar font, the title came out in capitals on iOS
-            font: window.ui.modern ? Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontTitleSmall,
-                                               weight: Font.DemiBold, capitalization: Font.MixedCase,
-                                               hintingPreference: headerToolbar.font.hintingPreference })
-                                   : headerToolbar.font
+            // The page title is a heading: the VoiceOver rotor "Headings" jumps to it (trait Header on
+            // iOS); TalkBack says "heading" too (main.cpp, populateNode())
+            Accessible.role: Accessible.Heading
+            // A page without a title gives undefined: as "", or the empty title would take the focus
+            Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
+            Accessible.focusable: !!(stackView.currentItem && stackView.currentItem.title) && !window.modalOpen
+            Accessible.ignored: !(stackView.currentItem && stackView.currentItem.title) || window.modalOpen
+            font: toolbarTitleFont.font
             color: window.ui.ink(Material.foreground)
             anchors.verticalCenter: parent.verticalCenter
             anchors.horizontalCenter: parent.horizontalCenter
@@ -2799,8 +2875,10 @@ ApplicationWindow {
         case "editor":
             // Modern look: the editor is made once and kept - StackView does not destroy a page it
             // did not make, and hides it when it leaves the stack, its web view too - so opening it
-            // again shows it at once, with the workout as it was left, instead of loading the page anew
-            if (window.ui.modern) {
+            // again shows it at once, with the workout as it was left, instead of loading the page anew.
+            // Not with VoiceOver on iOS: there the page opens the native editor once, when it is made
+            // (WorkoutEditor.qml, nativeMode), so it is made anew at each opening, as in the classic look
+            if (window.ui.modern && !(OS_VERSION === "iOS" && rootItem.isVoiceOverRunning())) {
                 if (!keptWorkoutEditor) {
                     keptWorkoutEditor = Qt.createComponent("WorkoutEditor.qml").createObject(window.contentItem, { visible: false })
                     if (keptWorkoutEditor) {
@@ -2899,11 +2977,32 @@ ApplicationWindow {
         id: drawer
         width: window.ui.modern ? Math.min(window.width * 0.82, 340 + getLeftPadding()) : window.width * 0.66
         height: window.height
+        modal: true
+        dim: true
+        focus: true
         topPadding: getTopPadding()
         bottomPadding: getBottomPadding()
         leftPadding: getLeftPadding()
         rightPadding: window.ui.modern ? 0 : getRightPadding()
-        Accessible.ignored: !drawer.opened
+        onOpened: {
+            console.log("[VoiceOver drawer] opened; stack enabled before blocker=" + stackView.enabled)
+            forceActiveFocus()
+            drawerScrollView.forceActiveFocus()
+            if (OS_VERSION === "iOS") {
+                // opened() comes after openedChanged (qquickpopup.cpp:476-477 of v5.15.2), so the
+                // Accessible.ignored bindings on window.modalOpen are already up to date here, and the
+                // slide-in animation is over. Tell VoiceOver the screen changed (homeform ->
+                // ios_accessibility_helper: an accessibility event of Qt, so it re-reads the tree)
+                rootItem.setDrawerAccessibilityModal(true)
+            }
+        }
+        onClosed: {
+            console.log("[VoiceOver drawer] closed; stack enabled=" + stackView.enabled)
+            if (OS_VERSION === "iOS") {
+                // Tell VoiceOver the content screen is back so it re-focuses the toolbar.
+                rootItem.setDrawerAccessibilityModal(false)
+            }
+        }
 
         readonly property string buildDetails: qzBuildUtc.length
             ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
@@ -2936,6 +3035,7 @@ ApplicationWindow {
         }
 
         ScrollView {
+            id: drawerScrollView
             visible: !window.ui.modern
             contentWidth: -1
             focus: true
@@ -2945,16 +3045,23 @@ ApplicationWindow {
             Column {
                 anchors.fill: parent
                 spacing: 3
+                enabled: drawer.position > 0.9
 
                 ItemDelegate {
                     text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Profile: ") + currentProfileName
+                    Accessible.onPressAction: drawerAction("profile")
                     onClicked: drawerAction("profile")
                 }
 
                 ItemDelegate {
                     text: qsTr("Settings")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Settings")
+                    Accessible.onPressAction: drawerAction("settings")
                     onClicked: drawerAction("settings")
                 }
 
@@ -2964,6 +3071,8 @@ ApplicationWindow {
                     id: modernOfferItem
                     text: qsTr("Try the new interface")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
                     contentItem: Row {
                         spacing: 12
                         UiIcon {
@@ -2995,34 +3104,52 @@ ApplicationWindow {
             ItemDelegate {
                 text: qsTr("Workouts History")
                 width: parent.width
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Workouts History")
+                Accessible.onPressAction: drawerAction("history")
                 onClicked: drawerAction("history")
             }
                 ItemDelegate {
                     text: qsTr("Swag Bag")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Swag Bag")
+                    Accessible.onPressAction: drawerAction("swagbag")
                     onClicked: drawerAction("swagbag")
                 }
 
                 ItemDelegate {
                     text: qsTr("Charts")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Charts")
+                    Accessible.onPressAction: drawerAction("charts")
                     onClicked: drawerAction("charts")
                 }
                 ItemDelegate {
                     id: gpx_open
                     text: qsTr("Open GPX")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Open GPX")
+                    Accessible.onPressAction: drawerAction("opengpx")
                     onClicked: drawerAction("opengpx")
                 }
                 ItemDelegate {
                     id: trainprogram_open
                     text: qsTr("Open Train Program")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Open Train Program")
+                    Accessible.onPressAction: drawerAction("trainprogram")
                     onClicked: drawerAction("trainprogram")
                 }
                 ItemDelegate {
                     text: qsTr("Workout Editor")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Workout Editor")
+                    Accessible.onPressAction: drawerAction("editor")
                     onClicked: drawerAction("editor")
                 }
                 /*
@@ -3038,35 +3165,53 @@ ApplicationWindow {
                     id: gpx_save
                     text: qsTr("Save GPX")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Save GPX")
+                    Accessible.onPressAction: drawerAction("savegpx")
                     onClicked: drawerAction("savegpx")
                 }
                 ItemDelegate {
                     id: fit_save
                     text: qsTr("Save FIT")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Save FIT")
+                    Accessible.onPressAction: drawerAction("savefit")
                     onClicked: drawerAction("savefit")
                 }
                 ItemDelegate {
                     id: wizardItem
                     text: qsTr("Wizard")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Wizard")
+                    Accessible.onPressAction: drawerAction("wizard")
                     onClicked: drawerAction("wizard")
                 }
                 ItemDelegate {
                     id: help
                     text: qsTr("Help")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Help")
+                    Accessible.onPressAction: drawerAction("help")
                     onClicked: drawerAction("help")
                 }
                 ItemDelegate {
                     id: community
                     text: qsTr("Community")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Community")
+                    Accessible.onPressAction: drawerAction("community")
                     onClicked: drawerAction("community")
                 }
                 ItemDelegate {
                     text: qsTr("Credits")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Credits")
+                    Accessible.onPressAction: drawerAction("credits")
                     onClicked: drawerAction("credits")
                 }
                 ItemDelegate {
@@ -3102,8 +3247,13 @@ ApplicationWindow {
                         fillMode: Image.PreserveAspectFit
                         visible: true
                         width: parent.width
+                        Accessible.ignored: true
                     }
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: rootItem.isStravaLoggedIn() ? qsTr("Disconnect from Strava") : qsTr("Connect with Strava")
+                    Accessible.description: rootItem.isStravaLoggedIn() ? qsTr("Tap to log out of Strava") : qsTr("Tap to connect your Strava account")
+                    Accessible.onPressAction: drawerAction("strava")
                     onClicked: drawerAction("strava")
                 }
 
@@ -3115,8 +3265,13 @@ ApplicationWindow {
                         fillMode: Image.PreserveAspectFit
                         visible: true
                         width: parent.width
+                        Accessible.ignored: true
                     }
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: rootItem.isPelotonLoggedIn() ? qsTr("Disconnect from Peloton") : qsTr("Connect with Peloton")
+                    Accessible.description: rootItem.isPelotonLoggedIn() ? qsTr("Tap to log out of Peloton") : qsTr("Tap to connect your Peloton account")
+                    Accessible.onPressAction: drawerAction("peloton")
                     onClicked: drawerAction("peloton")
                 }
 
@@ -3129,12 +3284,17 @@ ApplicationWindow {
                         visible: true
                         width: parent.width
                         height: 48
+                        Accessible.ignored: true
                     }
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Garmin Connect settings")
+                    Accessible.description: qsTr("Open Garmin Connect integration settings")
+                    Accessible.onPressAction: drawerAction("garmin")
                     onClicked: drawerAction("garmin")
                 }
 
-				ItemDelegate {
+                ItemDelegate {
                     Image {
                         anchors.left: parent.left;
                         anchors.verticalCenter: parent.verticalCenter
@@ -3142,8 +3302,13 @@ ApplicationWindow {
                         fillMode: Image.PreserveAspectFit
                         visible: true
                         width: parent.width
+                        Accessible.ignored: true
                     }
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: rootItem.isIntervalsICULoggedIn() ? qsTr("Disconnect from Intervals.icu") : qsTr("Connect with Intervals.icu")
+                    Accessible.description: rootItem.isIntervalsICULoggedIn() ? qsTr("Tap to log out of Intervals.icu") : qsTr("Tap to connect your Intervals.icu account")
+                    Accessible.onPressAction: drawerAction("intervals")
                     onClicked: drawerAction("intervals")
                 }
 
@@ -3419,10 +3584,29 @@ ApplicationWindow {
         }
     }
 
-    // Wrapper Item to prevent ApplicationWindow from capturing all VoiceOver focus
+    // Wrapper Item to prevent ApplicationWindow from capturing all VoiceOver focus: ignored, except
+    // on Android (below)
     Item {
         anchors.fill: parent
-        Accessible.ignored: true
+        // Below the toolbar, which hangs over the pages (headerToolbar); a spread chart takes
+        // its room too
+        anchors.topMargin: headerToolbar.folded ? 0 : headerToolbar.contentHeight
+        // Android: a TalkBack touch on the toolbar reached the row of a page scrolled up under it.
+        // TalkBack finds the item under a finger from the last declared to the first (Qt 5.15,
+        // QAccessibleQuickWindow::childAt; see below), so the pages, declared after the toolbar,
+        // come first, and an accessible item that does not clip passes the touch on to its
+        // children outside its rect (QAccessibleQuickItem::childAt). This item clips, so touches
+        // above it go to the toolbar, and it is accessible for that, without a name or actions.
+        // It reaches the bottom of the window, so the pages still scroll under the bottom system
+        // bar. Not on the home page: its tiles reach up under the toolbar there and slide it away;
+        // there the grid names the band the toolbar covers (coveredTop, Home.qml), and a touch in it
+        // goes on to the toolbar (main.cpp, underCoveredTop()). On the other pages the toolbar is
+        // always fully shown (barHidden). iOS finds the item under a finger by itself (UIKit), so
+        // the wrapper stays ignored there; on the desktop
+        // too, not checked with a screen reader there
+        clip: stackView.depth > 1
+        Accessible.role: Accessible.Pane
+        Accessible.ignored: Qt.platform.os !== "android"
         opacity: window.rootReady ? 1 : 0
 
         StackView {
@@ -3437,15 +3621,13 @@ ApplicationWindow {
                 }
             }
             anchors.fill: parent
-            // Below the toolbar, which hangs over the pages (headerToolbar); a spread chart takes
-            // its room too
-            anchors.topMargin: headerToolbar.folded ? 0 : headerToolbar.contentHeight
             // Clear of the bottom system bar in any orientation: held sideways with gesture
             // navigation the bar stays at the bottom (with buttons it moves to the side, and the
             // bottom inset is 0 then)
             anchors.bottomMargin: getBottomPadding()
             anchors.rightMargin: getRightPadding()
             anchors.leftMargin: getLeftPadding()
+            Accessible.ignored: window.modalOpen
             focus: true
             Connections {
                 target: stackView.currentItem
@@ -3548,9 +3730,36 @@ ApplicationWindow {
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_stop; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardStop() }
         }
 
+        MouseArea {
+            id: drawerInputBlocker
+            // Cover only the area to the right of the open drawer so that
+            // taps on drawer items still reach the drawer's own event handlers.
+            x: drawer.width
+            y: 0
+            width: parent.width - drawer.width
+            height: parent.height
+            visible: drawer.opened
+            enabled: drawer.opened
+            z: 9999
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            preventStealing: true
+            propagateComposedEvents: false
+            Accessible.ignored: true
+            onPressed: {
+                mouse.accepted = true
+                console.log("[VoiceOver drawer] blocked press behind drawer at " + mouse.x + "," + mouse.y)
+            }
+            onClicked: {
+                mouse.accepted = true
+                console.log("[VoiceOver drawer] blocked click behind drawer at " + mouse.x + "," + mouse.y)
+            }
+        }
+
         SupportHelpButton {
             id: supportHelpButton
             activeOnHome: window.rootReady && stackView.depth === 1 && !window.lockTiles
+            screenReaderHidden: window.modalOpen
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()

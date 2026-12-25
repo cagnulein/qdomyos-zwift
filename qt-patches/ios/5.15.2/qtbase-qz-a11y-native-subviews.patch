@@ -1,0 +1,110 @@
+diff --git a/src/plugins/platforms/ios/quiview.mm b/src/plugins/platforms/ios/quiview.mm
+index a4cdeda..7546bc1 100644
+--- a/src/plugins/platforms/ios/quiview.mm
++++ b/src/plugins/platforms/ios/quiview.mm
+@@ -55,6 +55,18 @@
+
+ Q_LOGGING_CATEGORY(lcQpaTablet, "qt.qpa.input.tablet")
+
++#ifndef QT_NO_ACCESSIBILITY
++// A native view whose content VoiceOver must reach through this view: the WKWebView that QtWebView
++// adds here (QTBUG-138406). Only this class: UIKit may add views of its own to the text input view
++// (this view), and they would become elements and post layout changes. By name, without linking
++// WebKit; not cached, as WebKit may load after the first call.
++static bool qzIsWebView(UIView *view)
++{
++    Class webView = NSClassFromString(@"WKWebView");
++    return webView && [view isKindOfClass:webView];
++}
++#endif
++
+ @implementation QUIView {
+     QHash<NSUInteger, QWindowSystemInterface::TouchPoint> m_activeTouches;
+     UITouch *m_activePencilTouch;
+@@ -182,10 +194,21 @@ Q_LOGGING_CATEGORY(lcQpaTablet, "qt.qpa.input.tablet")
+ {
+     if ([subview isKindOfClass:[QUIView class]])
+         self.clipsToBounds = YES;
++#ifndef QT_NO_ACCESSIBILITY
++    else if (qzIsWebView(subview))
++        // A web view is one of the elements of this view for VoiceOver (quiview_accessibility.mm)
++        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
++#endif
+ }
+
+ - (void)willRemoveSubview:(UIView *)subview
+ {
++#ifndef QT_NO_ACCESSIBILITY
++    if (qzIsWebView(subview)) {
++        // Posted now and handled after the view is gone
++        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
++    }
++#endif
+     for (UIView *view in self.subviews) {
+         if (view != subview && [view isKindOfClass:[QUIView class]])
+             return;
+diff --git a/src/plugins/platforms/ios/quiview_accessibility.mm b/src/plugins/platforms/ios/quiview_accessibility.mm
+index 313ecc4..99cc0b7 100644
+--- a/src/plugins/platforms/ios/quiview_accessibility.mm
++++ b/src/plugins/platforms/ios/quiview_accessibility.mm
+@@ -89,6 +89,25 @@
+     [m_accessibleElements removeAllObjects];
+ }
+
++// The elements of the window, then the web views of QtWebView added to this view that are shown
++// (QTBUG-138406, qzIsWebView() in quiview.mm): VoiceOver takes the elements of a container from here
++// only, so a web view would be out of its reach. Child windows have their own QUIView and are left
++// out, as before. The views are read on each call: a view hidden or shown counts the next time
++// VoiceOver asks, which a layout or screen change of the page brings.
++- (NSArray *)qzAccessibilityElements
++{
++    [self initAccessibility];
++    NSMutableArray *views = nil;
++    for (UIView *view in self.subviews) {
++        if (!qzIsWebView(view) || view.hidden || view.alpha < 0.01 || CGRectIsEmpty(view.frame))
++            continue;
++        if (!views)
++            views = [NSMutableArray array];
++        [views addObject:view];
++    }
++    return views ? [m_accessibleElements arrayByAddingObjectsFromArray:views] : m_accessibleElements;
++}
++
+ // this is a container, returning yes here means the functions below will never be called
+ - (BOOL)isAccessibilityElement
+ {
+@@ -97,28 +116,25 @@
+
+ - (NSInteger)accessibilityElementCount
+ {
+-    [self initAccessibility];
+-    return [m_accessibleElements count];
++    return [[self qzAccessibilityElements] count];
+ }
+
+ - (id)accessibilityElementAtIndex:(NSInteger)index
+ {
+-    [self initAccessibility];
+-    if (NSUInteger(index) >= [m_accessibleElements count])
++    NSArray *elements = [self qzAccessibilityElements];
++    if (NSUInteger(index) >= [elements count])
+         return nil;
+-    return m_accessibleElements[index];
++    return elements[index];
+ }
+
+ - (NSInteger)indexOfAccessibilityElement:(id)element
+ {
+-    [self initAccessibility];
+-    return [m_accessibleElements indexOfObject:element];
++    return [[self qzAccessibilityElements] indexOfObject:element];
+ }
+
+ - (NSArray *)accessibilityElements
+ {
+-    [self initAccessibility];
+-    return m_accessibleElements;
++    return [self qzAccessibilityElements];
+ }
+
+ @end

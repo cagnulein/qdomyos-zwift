@@ -1,6 +1,7 @@
 import QtQuick 2.15
 import QtQml 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.Material 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Window 2.15
 import QtCharts 2.15
@@ -15,6 +16,23 @@ Page {
     // Modern look: theme colours and icons instead of the fixed light palette and emoji of
     // this page; the classic look keeps them
     readonly property bool modern: window.ui.modern
+
+    // A screen reader names the page by this: the page has no title (the toolbar would show it),
+    // and without a name TalkBack stops on the whole page as "unlabelled"
+    Accessible.name: qsTr("Workout History")
+
+    // A menu or dialog of this page is open. Qt 5.15 keeps the items under a modal popup in the
+    // accessibility tree (QTBUG-140200; related changes in Qt 6.11/6.12): a screen reader touch
+    // outside the calendar put the focus on a workout, and a double tap opened it under the
+    // calendar. The pressable items of the page leave the tree while this is true.
+    // window.modalOpen also covers the drawer and the modal cards of main.qml in the modern look,
+    // such as the offer to recover a previous install, which this page asks for when it opens
+    readonly property bool popupOpen: calendarPopup.visible || importMenu.visible || modernImportMenu.visible
+                                      || uploadMenu.visible || modernUploadMenu.visible || confirmDialog.visible
+                                      || modernDeleteDialog.visible || modernInfoDialog.visible
+                                      || trainingProgramDialog.visible
+                                      || window.modalOpen
+    Accessible.ignored: popupOpen
 
 
     Settings {
@@ -208,6 +226,7 @@ Page {
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Clear Filter")
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                 }
 
                 Rectangle {
@@ -256,6 +275,7 @@ Page {
                     rightPadding: 0
                     onClicked: calendarPopup.open()
                     Accessible.name: qsTr("Calendar")
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     UiIcon {
                         anchors.centerIn: parent
                         width: 22
@@ -274,7 +294,7 @@ Page {
                     // reader (Qt 5.15 does not report it as disabled)
                     enabled: !(rootItem && rootItem.fitImportRunning)
                     opacity: enabled ? 1 : 0.4
-                    Accessible.ignored: !enabled
+                    Accessible.ignored: !enabled || workoutHistoryPage.popupOpen
                     leftPadding: 0
                     rightPadding: 0
                     onClicked: modernImportMenu.openUnder(modernImportButton)
@@ -307,6 +327,7 @@ Page {
             Button {
                 id: calendarButton
                 Accessible.name: qsTr("Filter by date")
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: window.contentSideMargin
@@ -349,6 +370,7 @@ Page {
             Button {
                 id: clearFilterButton
                 Accessible.name: qsTr("Clear Filter")
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 // next to the calendar that set the filter; small, so the title keeps its room
                 anchors.left: calendarButton.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -427,7 +449,7 @@ Page {
                 opacity: enabled ? 1 : 0.4
                 // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
                 // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-                Accessible.ignored: !enabled
+                Accessible.ignored: !enabled || workoutHistoryPage.popupOpen
 
                 background: Rectangle {
                     radius: 8
@@ -562,10 +584,16 @@ Page {
                 id: swipeDelegate
                 // The row is a list item for Qt 5, which has no press action for a screen reader: with
                 // the handler a double tap opens the workout
-                Accessible.onPressAction: swipeDelegate.clicked()
+                // Not while a popup is open: the Android bridge of Qt 5.15 presses a node by its id,
+                // and the focus of a screen reader can stay on the row after the popup opens
+                Accessible.onPressAction: {
+                    if (!workoutHistoryPage.popupOpen)
+                        swipeDelegate.clicked()
+                }
                 // The row has no text of its own: without a name a screen reader stops on the texts
                 // inside it, which cannot be pressed, and the workout cannot be opened
                 Accessible.name: title + ", " + date + ", " + duration
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 // The width of the list: a row filtered out or deleted is destroyed with no parent, and
                 // parent.width then logged "Cannot read property 'width' of null"
                 width: ListView.view ? ListView.view.width : 0
@@ -691,6 +719,7 @@ Page {
                         // Peloton URL button
                         Button {
                             Accessible.name: qsTr("Open on Peloton")
+                            Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
                             visible: workoutModel && workoutModel.getWorkoutSource(model.id) === "PELOTON" && 
@@ -739,6 +768,10 @@ Page {
                             }
                             
                             onClicked: {
+                                // a finger cannot press it under a modal popup, a screen reader
+                                // can: Qt 5.15 runs the action of a node it still has in focus
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 workoutModel.openPelotonUrl(model.id)
                             }
                         }
@@ -746,6 +779,7 @@ Page {
                         // Training Program button
                         Button {
                             Accessible.name: qsTr("Load training program")
+                            Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
                             visible: workoutModel && workoutModel.hasTrainingProgram(model.id)
@@ -791,6 +825,9 @@ Page {
                             }
                             
                             onClicked: {
+                                // see the Peloton button
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 var success = workoutModel.loadTrainingProgram(model.id)
                                 if (success) {
                                     trainingProgramDialog.title = qsTr("Success")
@@ -1463,7 +1500,26 @@ Page {
 
         title: qsTr("Delete Workout")
         modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        // The buttons of standardButtons: Dialog.Ok | Dialog.Cancel are made OK first, and each becomes
+        // a child of the box as it is made; the box then shows Cancel first only by moving it in its
+        // model (QQuickDialogButtonBoxPrivate::updateLayout, QQuickContainerPrivate::moveItem), and a
+        // screen reader goes by the children: it read OK, then Cancel, the other way round from the
+        // screen (the same kind of mismatch as QTBUG-140463 in ListView, still open in Qt 6).
+        // Declared here, the children come in the order of the screen. The texts are those of the
+        // standard buttons.
+        footer: DialogButtonBox {
+            Button {
+                text: qsTranslate("QPlatformTheme", "Cancel")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                text: qsTranslate("QPlatformTheme", "OK")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
 
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
@@ -1473,9 +1529,17 @@ Page {
 
         Text {
             Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+            // the text colour of the dialog: a plain Text is black by default, hard to read on the
+            // dark dialog of the Material theme (a Label takes this colour by itself)
+            color: Material.foreground
+
             width: window.textScale !== 1 ? confirmDialog.availableWidth : implicitWidth
             wrapMode: window.labelWrap
             text: qsTr("Are you sure you want to delete '%1'?").arg(confirmDialog.workoutTitle)
+            // a plain Text has no Accessible object of its own (a Label creates one), so it is left
+            // out of the accessibility tree: the screen reader went from the title straight to OK
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
         }
 
         // the swiped row: the id swipeDelegate lives in the delegate and is not seen from here (the close
@@ -1552,6 +1616,10 @@ Page {
                 color: "white"
                 font.pixelSize: window.fontPx(18)
                 font.bold: true
+                // plain Texts, as the Delete Workout question above: without an Accessible object
+                // the title and the message are not read
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
             }
         }
 
@@ -1571,6 +1639,10 @@ Page {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: window.fontPx(14)
+                // the message alone: on Android the text is rich text with emoji markup, and the
+                // title above already says Success or Error
+                Accessible.role: Accessible.StaticText
+                Accessible.name: trainingProgramDialog.message
             }
         }
     }
@@ -1819,7 +1891,7 @@ Page {
                     flat: workoutHistoryPage.modern
                     implicitWidth: workoutHistoryPage.modern ? 48 : Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
                     Accessible.name: qsTr("Previous month")
-                    onClicked: calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() - 1, 1)
+                    onClicked: workoutHistoryPage.stepCalendarMonth(-1)
                     // Modern: an accent chevron on a tonal circle, like the move buttons of the
                     // workout editor; the bare thin chevron was hard to see
                     Rectangle {
@@ -1857,6 +1929,12 @@ Page {
                     font.bold: true
                     color: window.ui.ink("black")
                     horizontalAlignment: Text.AlignHCenter
+                    // a plain Text has no Accessible object of its own, so the screen reader went from
+                    // Previous month straight to Next month and never said which month is open. The
+                    // name is the standalone month in both looks: the classic date format gives the
+                    // genitive in some languages ("грудня 2026")
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: workoutHistoryPage.monthTitle(calendar.selectedDate)
                 }
                 
                 UiButton {
@@ -1864,7 +1942,7 @@ Page {
                     flat: workoutHistoryPage.modern
                     implicitWidth: workoutHistoryPage.modern ? 48 : Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
                     Accessible.name: qsTr("Next month")
-                    onClicked: calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() + 1, 1)
+                    onClicked: workoutHistoryPage.stepCalendarMonth(1)
                     // Modern: an accent chevron on a tonal circle, like the move buttons of the
                     // workout editor; the bare thin chevron was hard to see
                     Rectangle {
@@ -2088,6 +2166,14 @@ Page {
         for (var i = 0; i < 7; i++)
             names.push(Qt.locale().dayName((weekStart() + i) % 7, Locale.ShortFormat))
         return names
+    }
+
+    // Previous month and Next month of the calendar. The focus stays on the button and the month
+    // name is not read again, so the new month is announced (as a toast is, rootItem)
+    function stepCalendarMonth(step) {
+        calendar.selectedDate = new Date(calendar.selectedDate.getFullYear(), calendar.selectedDate.getMonth() + step, 1)
+        if (rootItem)
+            rootItem.announceForAccessibility(monthTitle(calendar.selectedDate))
     }
 
     function monthTitle(date) {

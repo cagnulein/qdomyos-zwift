@@ -27,6 +27,8 @@ window.chartColors = {
     lightsteelbluet: 'rgb(176,192,222, 0.55)',
 };
 
+// each chart gets a text for VoiceOver and TalkBack: its title and a summary (qzcharttheme.js)
+window.qzChartLabels = true;
 var ftp = 200;
 var ftpZones = [];
 var maxHeartRate = 190;
@@ -170,11 +172,16 @@ function lastTimeRepeats(config) {
 function makeChart(ctx, config) {
     // by the longer side of the screen, not by the chart: the page turned to landscape keeps
     // the same points
+    // the text of the chart for VoiceOver and TalkBack (qzcharttheme.js) counts the raw values
+    config.data.datasets.forEach(function (d) {
+        d.qzValues = pickingRow(d.data);
+    });
     thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight) / 2)));
     var old = Chart.getChart(ctx.canvas);
     delete pendingLive[ctx.canvas.id];
     if (old && liveRefresh && old.data.datasets.length === config.data.datasets.length) {
         if (livePolling() && offScreen(ctx.canvas)) {
+            qzChartTheme.label(ctx.canvas, config); // a screen reader can go to it before it is drawn
             pendingLive[ctx.canvas.id] = config;
             return old;
         }
@@ -212,6 +219,30 @@ window.addEventListener('resize', schedulePendingLive);
 
 function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+}
+
+// A text with a form for a screen reader (i18n.js, qzSetSpokenText): the screen shows text, VoiceOver
+// and TalkBack read spoken - the abbreviations of a translation ("Сер.", "кДж") are not words to them
+function setSpoken(selector, text, spoken) {
+    // without i18n.js (a page that does not load it, tests/chart_smoothing_harness.js) – the text as before
+    if (!window.qzSetSpokenText) {
+        $(selector).text(text);
+        return;
+    }
+    $(selector).each(function () {
+        window.qzSetSpokenText(this, text, spoken);
+    });
+}
+
+// the spoken form of a translated text, empty without one (not t(): with no translations it gives the key)
+function spokenText(key, value) {
+    var text = (window.QZ_TRANSLATIONS && window.QZ_TRANSLATIONS[key]) || '';
+    return text.split('{value}').join(String(value));
+}
+
+// a value with its unit in words, in the plural form of the number (i18n.js, qzSpokenValue)
+function spokenValue(value, key, one, other) {
+    return window.qzSpokenValue ? window.qzSpokenValue(value, key, { one: one, other: other }) : '';
 }
 
 // The tooltip under a finger or the mouse: the time of the point (the x axis of the line charts
@@ -339,6 +370,7 @@ function process_arr(arr) {
     let saveScreenshot = [];
     let workoutName = '';
     let workoutStartDate = '';
+    let workoutStartDateSpoken = '';
     let instructorName = '';
     let watts_avg = 0;
     let watts_max = 0;
@@ -386,6 +418,7 @@ function process_arr(arr) {
         let time = el.elapsed_s + el.elapsed_m * 60 + el.elapsed_h * 3600;
         workoutName = el.workoutName;
         workoutStartDate = el.workoutStartDate;
+        workoutStartDateSpoken = el.workoutStartDateSpoken || '';
         instructorName = el.instructorName;
         watts_avg = el.watts_avg;
         watts_max = el.watts_max;
@@ -470,7 +503,8 @@ function process_arr(arr) {
     drawnSmoothWindow = smoothWindow(sessionSeconds(arr));
 
     $('.workoutName').text(workoutName);
-    $('.workoutStartDate').text(workoutStartDate);
+    // the date as the app writes it, "ср груд. 17 14:05:12 2026" in Qt 5: the reader gets it in words
+    setSpoken('.workoutStartDate', workoutStartDate, workoutStartDateSpoken);
     $('.instructorName').text((instructorName));
     if(instructorName.length === 0) {
         if(deviceType === 1)
@@ -485,13 +519,16 @@ function process_arr(arr) {
         qzChartTheme.sportIcon($('.workout_image')[0]);
     }
     $('.workout_image').attr("crossOrigin","anonymous");
-    $('.watts_avg').text(t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)));
+    setSpoken('.watts_avg', t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)),
+              spokenText('chart.wattAvgValueSpoken', Math.floor(watts_avg)));
     $('.watts_max').text(t('chart.wattMaxValue', 'Watt MAX: {value}').replace('{value}', watts_max));
-    $('.heart_avg').text(t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)));
+    setSpoken('.heart_avg', t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)),
+              spokenText('chart.heartRateAvgValueSpoken', Math.floor(heart_avg)));
     $('.heart_max').text(t('chart.heartRateMaxValue', 'Heart Rate MAX: {value}').replace('{value}', heart_max));
 
     $('.summary_watts_avg').text(Math.floor(watts_avg) + ' ' + t('unit.w', 'W'));
-    $('.summary_jouls').text(Math.floor(jouls / 1000.0) + ' ' + t('unit.kj', 'kJ'));
+    setSpoken('.summary_jouls', Math.floor(jouls / 1000.0) + ' ' + t('unit.kj', 'kJ'),
+              spokenValue(Math.floor(jouls / 1000.0), 'unit.kjSpoken', '{value} kilojoule', '{value} kilojoules'));
     $('.summary_calories').text(Math.floor(calories) + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
     const stepSummary = arr.length ? arr[arr.length - 1] : null;
@@ -516,8 +553,14 @@ function process_arr(arr) {
             Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
     } else {
         // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
-        $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+        let resistanceAvg = Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg);
+        setSpoken('.summary_resistance_avg', resistanceAvg + ' ' + t('unit.level', 'lvl'),
+                  spokenText('unit.levelSpoken', resistanceAvg));
     }
+
+    // each value with its label for a screen reader (i18n.js): the values above replaced the labels
+    if (window.qzPairReaderLabels)
+        window.qzPairReaderLabels(document.querySelector('table[data-qz-reader-pairs]'));
 
     const backgroundFill = {
       id: 'custom_canvas_background_color',
@@ -537,6 +580,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('chart.watts', 'Watts'),
+                qzAverage: Math.floor(watts_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: watts_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 cubicInterpolationMode: 'monotone',
@@ -798,6 +843,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('metric.heart', 'Heart'),
+                qzAverage: Math.floor(heart_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: heart_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 //cubicInterpolationMode: 'monotone',

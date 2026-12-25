@@ -27,6 +27,8 @@ window.chartColors = {
     lightsteelbluet: 'rgb(176,192,222, 0.25)',
 };
 
+// each chart gets a text for VoiceOver and TalkBack: its title and a summary (qzcharttheme.js)
+window.qzChartLabels = true;
 var ftp = 200;
 var ftpZones = [];
 var maxHeartRate = 190;
@@ -67,6 +69,30 @@ function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
 }
 
+// A text with a form for a screen reader (i18n.js, qzSetSpokenText): the screen shows text, VoiceOver
+// and TalkBack read spoken - the abbreviations of a translation ("Сер.", "кДж") are not words to them
+function setSpoken(selector, text, spoken) {
+    // without i18n.js (a page that does not load it) – the text as before
+    if (!window.qzSetSpokenText) {
+        $(selector).text(text);
+        return;
+    }
+    $(selector).each(function () {
+        window.qzSetSpokenText(this, text, spoken);
+    });
+}
+
+// the spoken form of a translated text, empty without one (not t(): with no translations it gives the key)
+function spokenText(key, value) {
+    var text = (window.QZ_TRANSLATIONS && window.QZ_TRANSLATIONS[key]) || '';
+    return text.split('{value}').join(String(value));
+}
+
+// a value with its unit in words, in the plural form of the number (i18n.js, qzSpokenValue)
+function spokenValue(value, key, one, other) {
+    return window.qzSpokenValue ? window.qzSpokenValue(value, key, { one: one, other: other }) : '';
+}
+
 // The tooltip under a finger or the mouse: the time of the point (the x axis of the line charts
 // counts seconds, and so do the values of the zone bars) instead of the raw number
 function tooltipTime(seconds) {
@@ -103,6 +129,7 @@ function process_arr(arr) {
     let saveScreenshot = [];
     let workoutName = '';
     let workoutStartDate = '';
+    let workoutStartDateSpoken = '';
     let instructorName = '';
     let watts_avg = 0;
     let watts_max = 0;
@@ -147,6 +174,7 @@ function process_arr(arr) {
         let time = el.elapsed_s + el.elapsed_m * 60 + el.elapsed_h * 3600;
         workoutName = el.workoutName;
         workoutStartDate = el.workoutStartDate;
+        workoutStartDateSpoken = el.workoutStartDateSpoken || '';
         instructorName = el.instructorName;
         watts_avg = el.watts_avg;
         watts_max = el.watts_max;
@@ -245,11 +273,14 @@ function process_arr(arr) {
     }
 
     $('.workoutName').text(workoutName);
-    $('.workoutStartDate').text(workoutStartDate);
+    // the date as the app writes it, "ср груд. 17 14:05:12 2026" in Qt 5: the reader gets it in words
+    setSpoken('.workoutStartDate', workoutStartDate, workoutStartDateSpoken);
     $('.instructorName').text((instructorName));
-    $('.watts_avg').text(t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)));
+    setSpoken('.watts_avg', t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)),
+              spokenText('chart.wattAvgValueSpoken', Math.floor(watts_avg)));
     $('.watts_max').text(t('chart.wattMaxValue', 'Watt MAX: {value}').replace('{value}', watts_max));
-    $('.heart_avg').text(t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)));
+    setSpoken('.heart_avg', t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)),
+              spokenText('chart.heartRateAvgValueSpoken', Math.floor(heart_avg)));
     $('.heart_max').text(t('chart.heartRateMaxValue', 'Heart Rate MAX: {value}').replace('{value}', heart_max));
     
     // Update summary table - simplified for performance
@@ -277,7 +308,8 @@ function process_arr(arr) {
     
     $('.summary_watts_avg').text(Math.floor(watts_avg) + ' ' + t('unit.w', 'W'));
     $('.summary_watts_max').text(Math.floor(watts_max) + ' ' + t('unit.w', 'W'));
-    $('.summary_jouls').text(totalJouls + ' ' + t('unit.kj', 'kJ'));
+    setSpoken('.summary_jouls', totalJouls + ' ' + t('unit.kj', 'kJ'),
+              spokenValue(totalJouls, 'unit.kjSpoken', '{value} kilojoule', '{value} kilojoules'));
     $('.summary_calories').text(totalCalories + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((totalDistance * miles).toFixed(2) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
     const stepSummary = arr.length ? arr[arr.length - 1] : null;
@@ -294,7 +326,8 @@ function process_arr(arr) {
         $('table[background]').removeAttr('data-has-steps');
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_cadence_max').text(Math.floor(cadence_max) + ' ' + t('unit.rpm', 'rpm'));
-    $('.summary_resistance_avg').text(avgResistance + ' ' + t('unit.level', 'lvl'));
+    setSpoken('.summary_resistance_avg', avgResistance + ' ' + t('unit.level', 'lvl'),
+              spokenText('unit.levelSpoken', avgResistance));
     // No resistance samples (e.g. a treadmill workout): hide the cell instead of "0 lvl"
     $('.summary_resistance_avg, .summary_resistance_label').css('visibility', sport !== 'running' && validResistance > 0 ? '' : 'hidden');
     // Same for the resistance charts: hide a chart without a single value above zero.
@@ -308,8 +341,13 @@ function process_arr(arr) {
     // and its resize then loops until "Maximum call stack size exceeded"
     $('[data-history-chart="resistance"]').css({ height: validResistance > 0 ? '' : '0', overflow: 'hidden' });
     $('[data-history-chart="pelotonResistance"]').css({ height: hasPelotonResistance ? '' : '0', overflow: 'hidden' });
-    $('.summary_heart_avg').text(Math.floor(heart_avg) + ' ' + t('unit.bpm', 'bpm'));
-    $('.summary_heart_max').text(Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'));
+    // a box of height 0 is still in the tree of a screen reader, with the text of its chart
+    $('[data-history-chart="resistance"]').attr('aria-hidden', validResistance > 0 ? null : 'true');
+    $('[data-history-chart="pelotonResistance"]').attr('aria-hidden', hasPelotonResistance ? null : 'true');
+    setSpoken('.summary_heart_avg', Math.floor(heart_avg) + ' ' + t('unit.bpm', 'bpm'),
+              spokenValue(Math.floor(heart_avg), 'unit.bpmSpoken', '{value} beat per minute', '{value} beats per minute'));
+    setSpoken('.summary_heart_max', Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'),
+              spokenValue(Math.floor(heart_max), 'unit.bpmSpoken', '{value} beat per minute', '{value} beats per minute'));
     $('.summary_speed_avg').text((speed_avg * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     $('.summary_speed_max').text((speed_max * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     const showAscent = sport === 'running';
@@ -318,6 +356,10 @@ function process_arr(arr) {
     $('.summary_elevation_row').toggle(showAscent);
     $('.summary_elevation').text(showAscent ? (totalAscent === null ? '—' : Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft')) : '');
     const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
+
+    // each value with its label for a screen reader (i18n.js): the values above replaced the labels
+    if (window.qzPairReaderLabels)
+        window.qzPairReaderLabels(document.querySelector('table[data-qz-reader-pairs]'));
 
     const backgroundFill = {
       id: 'custom_canvas_background_color',
@@ -337,6 +379,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('chart.watts', 'Watts'),
+                qzAverage: Math.floor(watts_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: watts_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 cubicInterpolationMode: 'monotone',
@@ -531,6 +575,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('metric.heart', 'Heart'),
+                qzAverage: Math.floor(heart_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: heart_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 //cubicInterpolationMode: 'monotone',

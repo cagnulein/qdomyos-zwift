@@ -29,6 +29,8 @@ ColumnLayout {
 
         UiTextField {
             id:textTcpClientIp
+            // the label ends with a colon: a space, not another one
+            Accessible.name: labelTcpClientIp.text + " " + text
             text: settings.value("template_"+rootElement.templateId+"_ip","127.0.0.1")
             horizontalAlignment: Text.AlignRight
             // modern look: a value wider than the text area (127.0.0.1 at 170 %) takes the inner padding,
@@ -66,6 +68,7 @@ ColumnLayout {
 
         UiTextField {
             id: textTcpClientPort
+            Accessible.name: labelTcpClientPort.text + " " + text
             // modern look: the narrow field of the other number fields
             numberField: true
             text: settings.value("template_"+rootElement.templateId+"_port",4321) + "";
