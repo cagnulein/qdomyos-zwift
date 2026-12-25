@@ -37,13 +37,24 @@ ValueComboBox {
     swatchOf: function(raw) { return raw === other ? "" : raw }
     fitWidestItem: true
     boxInset: boxSwatch.width + 8 - (modern ? 4 : 0)
-    // UiComboBox gives the box half the window at most; the swatch takes its part of it, so a bit more here
-    Layout.minimumWidth: modern || window.textScale !== 1 || ownCode ? wantedWidth : 0
+    // The box is as wide as its value, a name or a code ("Other color..." is shorter than a code in some languages). In
+    // the classic look at 100 % it has the width of the widest item, as the other lists there. UiSettingsRow puts the box
+    // under the label when they have no room side by side
+    readonly property bool ownWidth: modern || window.textScale !== 1
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            ownCode ? codeWidth : ownWidth ? nameWidth : 0,
+                            ownWidth ? 0 : implicitContentWidth + leftPadding + rightPadding)
+    readonly property real nameWidth: Math.ceil(nameMetrics.advanceWidth) + 1 + leftPadding + rightPadding
+                                      + contentItem.leftPadding + contentItem.rightPadding
+    TextMetrics {
+        id: nameMetrics
+        font: control.contentItem.font
+        text: control.displayText
+    }
+    // As in UiComboBox, and the same with a code in the classic look at 100 %
+    readonly property real wantedWidth: Math.min(implicitWidth, window.width / 2)
+    Layout.minimumWidth: parent && parent.stackedRow === true ? 0 : ownWidth || ownCode ? wantedWidth : 0
     Layout.preferredWidth: inTypeScalePage || ownCode ? wantedWidth : -1
-    // With a code the box holds a code too, not only "Other color...", which is short in some languages. In the modern
-    // look the OK of the row is there only with a code: the box is then no wider than a code, and wider without OK
-    readonly property real wantedWidth: Math.min(window.width * (modern && !ownCode ? 0.65 : 0.6),
-                                                 modern && ownCode ? codeWidth : Math.max(implicitWidth, ownCode ? codeWidth : 0))
     readonly property real codeWidth: Math.ceil(codeField.x + codeField.leftPadding + codeMetrics.advanceWidth) + 2 + 48
     TextMetrics {
         id: codeMetrics
@@ -71,8 +82,10 @@ ValueComboBox {
         if (value === other)
             return
         lastValue = value
-        if (codeField.displayText !== value)
+        if (codeField.displayText !== value) {
             codeField.text = value
+            codeField.cursorPosition = 0 // a code longer than the field is seen from its beginning
+        }
     }
     // The saved colour is shown again after OK: a name of the list typed by hand is an item of it now
     onSavedTextChanged: typing = false

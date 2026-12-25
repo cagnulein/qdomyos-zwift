@@ -10263,9 +10263,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: settings.theme_tile_icon_enabled = checked
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Background Color:")
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
@@ -10288,9 +10289,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     id: labelBackgroundColor
                                     text: qsTr("Tiles Background Color:")
                                     wrapMode: Text.Wrap
@@ -10328,9 +10330,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: settings.theme_tile_shadow_enabled = checked
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Tiles Shadow Color:")
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
@@ -10353,9 +10356,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Statusbar Background Color:")
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true

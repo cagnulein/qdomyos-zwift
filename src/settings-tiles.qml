@@ -2402,13 +2402,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_resistance_1_label = presetResistance1LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetResistance1Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetResistance1ColorTextField
@@ -2510,13 +2511,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_resistance_2_label = presetResistance2LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetResistance2Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetResistance2ColorTextField
@@ -2618,13 +2620,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_resistance_3_label = presetResistance3LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetResistance3Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetResistance3ColorTextField
@@ -2726,13 +2729,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_resistance_4_label = presetResistance4LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetResistance4Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetResistance4ColorTextField
@@ -2834,13 +2838,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_resistance_5_label = presetResistance5LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetResistance5Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetResistance5ColorTextField
@@ -2946,13 +2951,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_1_label = presetSpeed1LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed1Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed1ColorTextField
@@ -3058,13 +3064,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_2_label = presetSpeed2LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed2Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed2ColorTextField
@@ -3170,13 +3177,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_3_label = presetSpeed3LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed3Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed3ColorTextField
@@ -3282,13 +3290,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_4_label = presetSpeed4LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed4Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed4ColorTextField
@@ -3394,13 +3403,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_5_label = presetSpeed5LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed5Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed5ColorTextField
@@ -3506,13 +3516,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_6_label = presetSpeed6LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed6Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed6ColorTextField
@@ -3618,13 +3629,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_7_label = presetSpeed7LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed7Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed7ColorTextField
@@ -3730,13 +3742,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_8_label = presetSpeed8LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed8Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed8ColorTextField
@@ -3842,13 +3855,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_9_label = presetSpeed9LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed9Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed9ColorTextField
@@ -3954,13 +3968,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_speed_10_label = presetSpeed10LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetSpeed10Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetSpeed10ColorTextField
@@ -4062,13 +4077,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_inclination_1_label = presetInclination1LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetInclination1Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetInclination1ColorTextField
@@ -4171,13 +4187,14 @@ ScrollView {
                     }
                 }
             }
-				RowLayout {
+				UiSettingsRow {
 				    Label {
+					     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 					     id: labelPresetInclination2Color
 						  text: qsTr("color:")
 						  wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 						  Layout.fillWidth: true
-						  horizontalAlignment: Text.AlignRight
+						  horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 						  }
 					 ColorComboBox {
 					     id: presetInclination2ColorTextField
@@ -4278,13 +4295,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_inclination_3_label = presetInclination3LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetInclination3Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetInclination3ColorTextField
@@ -4386,13 +4404,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_inclination_4_label = presetInclination4LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
 						}
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetInclination4Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetInclination4ColorTextField
@@ -4494,13 +4513,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_inclination_5_label = presetInclination5LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-					 RowLayout {
+					 UiSettingsRow {
 					     Label {
+						      Layout.columnSpan: parent.stackedRow ? parent.columns : 1
 						      id: labelPresetInclination5Color
 								text: qsTr("color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
-								horizontalAlignment: Text.AlignRight
+								horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
 								}
 						  ColorComboBox {
 						      id: presetInclination5ColorTextField
@@ -4595,13 +4615,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_1_label = presetPowerZone1Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone1Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone1ColorTextField
@@ -4697,13 +4718,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_2_label = presetPowerZone2Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone2Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone2ColorTextField
@@ -4799,13 +4821,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_3_label = presetPowerZone3Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone3Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone3ColorTextField
@@ -4901,13 +4924,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_4_label = presetPowerZone4Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone4Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone4ColorTextField
@@ -5003,13 +5027,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_5_label = presetPowerZone5Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone5Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone5ColorTextField
@@ -5105,13 +5130,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_6_label = presetPowerZone6Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone6Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone6ColorTextField
@@ -5208,13 +5234,14 @@ ScrollView {
                         onClicked: {settings.tile_preset_powerzone_7_label = presetPowerZone7Label.text; toast.show(qsTr("Setting saved!")); }
                     }
                 }
-                RowLayout {
+                UiSettingsRow {
                     Label {
+                        Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                         id: labelPresetPowerzone7Color
                         text: qsTr("color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignRight
+                        horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                     }
                     ColorComboBox {
                         id: presetPowerzone7ColorTextField
