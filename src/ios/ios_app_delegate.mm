@@ -1024,17 +1024,17 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     qzFocusMoves = 0;
     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
     // Rarely, VoiceOver goes to another element of the page instead, and the page scrolls to it and takes the field out
-    // of sight, with the keyboard open. Then it is sent once more, but not if it has been on the field since the
-    // opening or has moved more than once: that is the user
+    // of sight or under the keyboard. Then it is sent once more, but not if it has been on the field since the opening
+    // or has moved more than once: that is the user
     const int opening = ++_openings;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (!self->_item || opening != self->_openings || self->_reached || qzFocusMoves != 1 || !qzFocusedId ||
-            qzFocusedId == self->_axid || !CGRectIsEmpty(self->_clip.frame) || qzUnderPopup(self->_item))
+            qzFocusedId == self->_axid || [self fieldInSight] || qzUnderPopup(self->_item))
             return;
         qDebug() << "QZ VoiceOver native field: not on it after the opening";
         [self scrollAboveKeyboard];
         [self takeFrame];
-        if (!self->_item || CGRectIsEmpty(self->_clip.frame))
+        if (!self->_item || ![self fieldInSight])
             return;
         self->_away = YES;
         qzFocusedId = 0;
@@ -1042,6 +1042,14 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     });
     qDebug() << "QZ VoiceOver native field: open for" << item << "secure" << (_field.secureTextEntry ? 1 : 0);
     return YES;
+}
+
+// Not scrolled out of the page, and at least a half of what is left of it is above the keyboard
+- (BOOL)fieldInSight {
+    if (CGRectIsEmpty(_clip.frame))
+        return NO;
+    const CGRect keyboard = [self dockedKeyboard];
+    return CGRectIsEmpty(keyboard) || CGRectGetMidY(_clip.frame) < CGRectGetMinY(keyboard);
 }
 
 // Into the upper half of the page, above the keyboard, as scrollOnScreen() of UiTextField.qml does it, but for every
@@ -1407,7 +1415,7 @@ static UIColor *qzColor(const QColor &color) {
     }
 }
 
-// A swipe or two away from each other in the order of VoiceOver: it went there from the one to the other
+// At most two places apart in the order of VoiceOver: a swipe or two can go from the one to the other
 - (BOOL)element:(QAccessible::Id)one isNear:(QAccessible::Id)other {
     NSInteger first = NSNotFound, second = NSNotFound, index = 0;
     for (id element in [[self qtView] accessibilityElements]) {
@@ -1474,8 +1482,8 @@ static UIColor *qzColor(const QColor &color) {
                 return;
             [self leavePage];
             // The key VoiceOver was on is gone, and in some launches of the app it went to another element, not to the
-            // field, when it had come to the key past the field. Once more then, but not after a second move or to an
-            // element next to the field: that can be a swipe of the user
+            // field, when it had come to the key past the field. Once more then, but not after a second move, nor when
+            // it is within two places of the field: that can be a swipe of the user
             if (!onKeys || !item || self->_interrupted || qzUnderPopup(item) || qzFocusedId == axid)
                 return;
             const BOOL near = [self element:qzFocusedId isNear:axid];
