@@ -716,7 +716,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     QAccessible::Id _axid;
     BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
-    BOOL _away;       // the page has scrolled the field out of sight, and VoiceOver is not back on it yet
+    BOOL _away;       // VoiceOver went on in the page until the field was out of sight, and is not back on it yet
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -767,7 +767,8 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
 // field is edited, the clip with the native one is there in the place of its element of Qt. Next to the view of Qt it came
 // after all the elements of the page: a swipe to the right went from the field to the keyboard, not to the next element.
 // Its element of Qt is the last one meanwhile: when the Return key closes the keyboard, VoiceOver goes from the key to that
-// element. Without it in the list it went to the first one of the page.
+// element. Without it in the list it went to the first one of the page. Not while VoiceOver is away in the page: once on
+// the element of Qt, it did not follow the notification to the native field (takeFrame) with that element in the list.
 // A field that the page has scrolled out of sight has its element of Qt in its place again, which scrolls back to it
 - (void)standAmongElements {
     const SEL selector = NSSelectorFromString(@"qzAccessibilityElements");
@@ -783,7 +784,8 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
         for (NSUInteger i = 0; i < all.count; ++i) {
             if ([all[i] isKindOfClass:[QMacAccessibilityElement class]] &&
                 [(QMacAccessibilityElement *)all[i] axid] == self->_axid) {
-                [all addObject:all[i]];
+                if (!self->_away)
+                    [all addObject:all[i]];
                 all[i] = self->_clip;
                 return all;
             }
@@ -825,8 +827,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
 + (void)voiceOverIsOnField {
     QZNativeTextEditor *editor = [self shared];
     qzFocusedId = 0;
-    if (!CGRectIsEmpty(editor->_clip.frame))
-        editor->_away = NO;
+    editor->_away = NO;
 }
 
 - (id)fieldOver:(id)element {
@@ -836,7 +837,8 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     [self takeFrame]; // the page has just moved
     if (!_item || CGRectIsEmpty(_clip.frame))
         return element;
-    _away = NO;
+    if (qzFocusedId) // VoiceOver is not on the field now
+        _away = YES;
     qzFocusedId = 0;
     return _field;
 }
@@ -847,6 +849,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
 
 - (BOOL)openForItem:(QQuickItem *)item element:(QMacAccessibilityElement *)element {
     if (_item == item) {
+        _away = YES; // VoiceOver is on the element of Qt
         qzFocusedId = 0;
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
         return YES;
@@ -1067,12 +1070,12 @@ static UIColor *qzColor(const QColor &color) {
         _clip.frame = clip;
     // VoiceOver is back on the field after the page had scrolled it out of sight, but on its element of Qt, which left that
     // place in the list when the field was in sight again (standAmongElements): with VoiceOver, or before it, on the element
-    // next to the field. Only until VoiceOver is on the field: at the end of the page it comes to that element too, and the
-    // next swipe goes to the keyboard
+    // next to the field. Only then: at the end of the page VoiceOver comes to that element too, and the next swipe goes to
+    // the keyboard. qzFocusedId is 0 on the field and on the keys pressed from it
     if (CGRectIsEmpty(clip)) {
-        _away = YES;
+        if (qzFocusedId)
+            _away = YES;
     } else if (_away && qzFocusedId == _axid) {
-        _away = NO;
         qzFocusedId = 0;
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
     }
