@@ -206,3 +206,11 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokeCountWhenRawHardwareCounterResets) 
     hardware = 1;
     EXPECT_EQ(QByteArray::fromHex("07 02"), strokes.field(hardware, 0));
 }
+
+TEST(RowerPacePower, CalculatesEquivalentWattsFromCorrectedPace) {
+    // Customer's logged sprint: raw pace 206 s/500 m, Speed Gain 1.7.
+    const double correctedSpeed = 1800.0 / 206.0 * 1.7;
+    EXPECT_NEAR(196.7, rower::calculateWattsFromPace(1800.0 / correctedSpeed), 0.5);
+    EXPECT_NEAR(236.2, rower::calculateWattsFromPace(114.0), 0.5);
+    EXPECT_DOUBLE_EQ(0.0, rower::calculateWattsFromPace(0));
+}

@@ -2249,6 +2249,9 @@ class QZSettings {
     static const QString waterrower_usb;
     static constexpr bool default_waterrower_usb = false;
 
+    static const QString ftms_rower_pace_power;
+    static constexpr bool default_ftms_rower_pace_power = false;
+
     static const QString ftms_rower;
     static const QString default_ftms_rower;
 

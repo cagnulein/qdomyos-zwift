@@ -847,6 +847,7 @@ const QString QZSettings::default_csafe_rower = QStringLiteral("");
 const QString QZSettings::csafe_elliptical_port = QStringLiteral("csafe_elliptical_port");
 const QString QZSettings::default_csafe_elliptical_port = QStringLiteral("");
 const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
+const QString QZSettings::ftms_rower_pace_power = QStringLiteral("ftms_rower_pace_power");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
 const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
@@ -2582,6 +2583,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwiftplay_gear_lb, QZSettings::default_zwiftplay_gear_lb},
     {QZSettings::zwiftplay_gear_rb, QZSettings::default_zwiftplay_gear_rb},
     {QZSettings::freebeat_serialport, QZSettings::default_freebeat_serialport},
+    {QZSettings::ftms_rower_pace_power, QZSettings::default_ftms_rower_pace_power},
     {QZSettings::fitshow_rower, QZSettings::default_fitshow_rower},
     {QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question},
     {QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive},

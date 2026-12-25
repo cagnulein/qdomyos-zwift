@@ -449,6 +449,8 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
+    const bool pacePower = bluetoothDevice.name().startsWith(QStringLiteral("SPAX-RW-"), Qt::CaseInsensitive) &&
+        settings.value(QZSettings::ftms_rower_pace_power, QZSettings::default_ftms_rower_pace_power).toBool();
     double instantPace = 0;
     const bool mrkR26 = bluetoothDevice.name().trimmed().toUpper().startsWith(QStringLiteral("MRK-R26-"));
     const bool yesoulR1Plus = bluetoothDevice.name().trimmed().startsWith(QStringLiteral("YS_R1PLUS"), Qt::CaseInsensitive);
@@ -497,7 +499,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         double watt =
             ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index))));
         index += 2;
-        if (!mrkR26) {
+        if (!mrkR26 && !pacePower) {
             if (WDK_PACE_POWER && instantPace > 0 && instantPace != 65535 && Cadence.value() > 0) {
                 m_watt = rower::calculateWattsFromPace(instantPace);
             } else if (!filterWattNull || watt != 0) {
@@ -505,13 +507,21 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                     m_watt = watt;
             }
         }
-    } else if(!mrkR26 && !PM5 && Flags.instantPace) {
+    } else if(!pacePower && !mrkR26 && !PM5 && Flags.instantPace) {
         qDebug() << "rower doesn't send wattage, let's calculate it...";
         if(instantPace > 0 && instantPace != 65535) {
             double estimatedWatt = rower::calculateWattsFromPace(instantPace);
             m_watt = qMax(0, qRound(estimatedWatt));
         } else
             m_watt = 0;
+    }
+
+    if (pacePower && Flags.instantPace) {
+        // Speed already includes Speed Gain and Offset. Do not apply Watt Gain again.
+        const double correctedSpeed = Speed.value();
+        const double estimated = instantPace > 0 && instantPace != 65535 && correctedSpeed > 0
+            ? rower::calculateWattsFromPace(1800.0 / correctedSpeed) : 0.0;
+        m_watt.setValue(estimated, false);
     }
 
     // Keep native pace when valid; otherwise estimate a virtual Concept2-equivalent
