@@ -409,3 +409,14 @@ If QZ opens as though a workout is already running while the treadmill is statio
 **Kinomap Stop:** After testing Android build `9d2dff5`, which included the Stop forwarding change in [PR #6421](https://github.com/cagnulein/qdomyos-zwift/pull/6421), the same owner explicitly confirmed that pressing Stop in Kinomap physically stopped the belt without intervention in QZ or at the console during the completed test. Automatic incline continued to work. The Stop change has been merged into master; use a build containing it. This confirms remote Stop on the tested Android setup with the experimental profile, not every treadmill, remote Pause, automatic speed, or iOS. Never rely on a remote app or software acknowledgment as an emergency stop; keep the physical STOP and safety key accessible.
 
 See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.
+
+## My ProForm 905 CST connects to QZ, but its speed and incline controls do not respond. What should I try?
+
+On a ProForm 905 CST (PFTL10916, console firmware v80.44, Bluetooth name `I_TL`), an owner using an Android QZ test APK confirmed that control began working after starting the treadmill from QZ with the **ProForm/NordicTrack Generic (Experimental)** profile enabled.
+
+1. Select the experimental profile under **Settings > Treadmill Options > ProForm/NordicTrack Options > Specific Model**.
+2. With the treadmill stopped, fully close and restart QZ and wait for it to connect.
+3. With the belt unoccupied, safety key attached and physical STOP within reach, press **Start in QZ** rather than starting from the treadmill console.
+4. Test small manual speed and incline changes before connecting a training app. Stop physically if anything behaves unexpectedly.
+
+The owner reported successful control during a brief Zwift route test after starting from QZ; the 505 CST and 705 CST profiles had not been able to start the treadmill from QZ. Incline appeared higher than expected during the short test, so incline calibration, longer automatic workouts and remote Stop are not confirmed. The exact APK build number was not reported. The result is specific to the tested Android experimental profile, not a guarantee for other firmware, iOS or older builds.
