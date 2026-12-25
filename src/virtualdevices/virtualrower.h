@@ -34,6 +34,13 @@ class virtualrower : public virtualdevice {
   public:
     virtualrower(bluetoothdevice *t, bool noWriteResistance = false, bool noHeartService = false);
     bool connected() override;
+    // PM5 counts only while the rowing data is sent: with virtual_device_onlyheart on, the saved
+    // virtual_device_rower_pm5 stays as it is and is not used
+    static bool pm5ModeInUse();
+    // What a scan finds: the name and the services (on Android, the method of BleAdvertiser.java)
+    static QLowEnergyAdvertisingData advertisement(bool pm5Mode, bool heartOnly, bool echelon, bool heartService,
+                                                   const QString &echelonName);
+    static const char *androidAdvertisingMethod(bool pm5Mode);
     class FtmsDistance {
       public:
         QByteArray field(bluetoothdevice &device);

@@ -25,7 +25,7 @@ Page {
     property string searchStatus: ""
     // The search has stopped: the empty state says so instead of "Looking for your equipment"
     property bool searchStopped: false
-    // Android: Bluetooth is off, the modern status line marks it as a warning
+    // Android: Bluetooth is off or not allowed, the modern status line marks it as a warning
     property bool bluetoothOff: false
     // Home.qml sets the new values from the settings page in it (the background color of the top bar)
     property alias homeFormSettings: settings
@@ -316,8 +316,16 @@ Page {
                             // VoiceOver/TalkBack: a button that searches. The state is in the name: TalkBack (Qt 5.15)
                             // reads no description when the name is set
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Bluetooth connection") + ": " + (rootItem.device ? qsTr("Device connected") : qsTr("Device not connected"))
-                            Accessible.description: rootItem.device ? qsTr("Device connected") : qsTr("Device not connected")
+                            // qsTr inside an expression takes the context "HomeForm" in Qt 5.15 (QTBUG-106705,
+                            // fixed in Qt 6.5), lupdate writes "HomeForm.ui": the context is given explicitly.
+                            // window.equipmentConnected, not rootItem.device: with no equipment that getter flips on
+                            // every read, the label said "connected" every other second, and the blinking of the
+                            // icon above needs an odd number of bindings reading it (now one, its enabled)
+                            Accessible.name: qsTranslate("HomeForm.ui", "Bluetooth connection") + ": "
+                                             + (window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                          : qsTranslate("HomeForm.ui", "Device not connected"))
+                            Accessible.description: window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                              : qsTranslate("HomeForm.ui", "Device not connected")
                             Accessible.focusable: true
                             Accessible.onPressAction: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                         }
@@ -444,7 +452,18 @@ Page {
                 // grows upwards, so they are set closer to keep the first one off the buttons
                 horizontalAlignment: Text.AlignHCenter
                 lineHeight: text.indexOf("\n") >= 0 ? 0.8 : 1
-                text: page.searchStatus !== "" ? page.searchStatus : rootItem.info
+                // the line about Nearby devices is long in some languages: with a big text it wraps, between
+                // the signal bars under the Bluetooth icon (42 from the edge of the icons) and the same place on the right
+                width: page.bluetoothOff ? Math.min(implicitWidth, row.width - 2 * (42 + 6)) : undefined
+                wrapMode: page.bluetoothOff ? Text.WordWrap : Text.NoWrap
+                // "Connecting..." is the untranslated start value of homeform::m_info, kept until a device
+                // is found by name or a workout is loaded: shown as the search, or as connected, as in the
+                // drawer header and the modern status line. window.equipmentConnected, not rootItem.device:
+                // see the Bluetooth icon above
+                text: page.searchStatus !== "" ? page.searchStatus
+                      : rootItem.info !== "Connecting..." ? rootItem.info
+                      : window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                      : qsTranslate("homeform", "Searching for the device...")
                 visible: !window.ui.modern
             }
         }
@@ -469,6 +488,7 @@ Page {
             anchors.top: modernRow.bottom
             anchors.topMargin: 5
             sourceComponent: Row {
+                readonly property int lines: modernStatus.lineCount
                 spacing: 8
 
                 // Bluetooth is off: a warning, not an error (the user switched it off), drawn here
@@ -508,6 +528,7 @@ Page {
                     layer.effect: ColorOverlay { color: window.ui.textMuted }
                 }
                 Label {
+                    id: modernStatus
                     anchors.verticalCenter: parent.verticalCenter
                     // "Connecting..." is the untranslated start value of homeform::m_info: before the
                     // first search it means the same as the search status
@@ -516,8 +537,20 @@ Page {
                     // ends with "…" inside the page margins, the signal bars (and the Bluetooth-off
                     // mark) beside it. Qt elides one-line text only, so the two short lines of the
                     // search stay as they are
-                    width: Math.min(implicitWidth, page.width - 2 * window.contentSideMargin - 28 - (page.bluetoothOff ? offMark.width + 8 : 0))
+                    readonly property real room: page.width - 2 * window.contentSideMargin - 28 - (page.bluetoothOff ? offMark.width + 8 : 0)
+                    width: Math.min(modernStatusUnwrapped.implicitWidth, room)
                     elide: Text.ElideRight
+                    // the line about Nearby devices says what to do: with a big text it wraps
+                    wrapMode: page.bluetoothOff ? Text.WordWrap : Text.NoWrap
+                    // A wrapped Text of Qt 5 adds up the widths of its lines in implicitWidth: two short
+                    // lines would stand apart from the mark. This one has the width of the longest line
+                    Text {
+                        id: modernStatusUnwrapped
+                        visible: false
+                        text: parent.text
+                        font: parent.font
+                        Accessible.ignored: true
+                    }
                     horizontalAlignment: Text.AlignHCenter
                     // two lines ("<device> found" and the countdown) grow down, set closer
                     lineHeight: text.indexOf("\n") >= 0 ? 0.8 : 1
@@ -556,8 +589,10 @@ Page {
             // The place of the two lines is kept in all of them, so the page does not move; with
             // one line or none the cut is further below what is shown. 1.8 lines + 5: 5 and the
             // room under the letters of the second line make the 8 dp, as 13 makes 16 in
-            // modernTilesTop. With the top bar off - 24 dp under row1
-            readonly property real edgeTop: page.modernControlsShown ? modernInfo.y + 1.8 * statusLine.height + 5
+            // modernTilesTop. With the top bar off - 24 dp under row1. Only the line about Nearby devices, wrapped
+            // with a big text, has more than two: it stays, and the page starts lower by the lines over two
+            readonly property int statusLines: Math.max(2, modernInfo.item ? modernInfo.item.lines : 0)
+            readonly property real edgeTop: page.modernControlsShown ? modernInfo.y + (0.2 + 0.8 * statusLines) * statusLine.height + 5
                                                                      : row1.y + row1.height + 24
             y: edgeTop
             anchors.horizontalCenter: parent.horizontalCenter
@@ -593,7 +628,11 @@ Page {
                     // controls. With the top bar off there is no such icon, the texts stay as before
                     readonly property bool stopped: page.searchStopped && page.modernControlsShown
 
+                    // Bluetooth is off or not allowed: no Bluetooth search runs, these two texts would
+                    // be wrong. The status line above (not shown with the top bar off) says why, and
+                    // the checklist moves up to it
                     Label {
+                        visible: !page.bluetoothOff
                         width: parent.width
                         // At rest the heading letters are about 24 dp under the place of the two
                         // status lines (8 dp inside a group, 24 between sections): 8 dp from the
@@ -610,6 +649,7 @@ Page {
                     }
 
                     Label {
+                        visible: !page.bluetoothOff
                         width: parent.width
                         text: emptyColumn.stopped ? qsTranslate("HomeForm.ui", "Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.")
                                                  : qsTranslate("HomeForm.ui", "Turn on your bike, treadmill or rower: QZ connects to it automatically.")

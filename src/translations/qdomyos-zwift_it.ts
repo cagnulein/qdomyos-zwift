@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica di essere una bici o un&apos;ellittica, non un tapis roulant. Quale delle due?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica di essere una bici, non un tapis roulant.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 invia dati da bici, non da tapis roulant. Se è una bici, sceglila in FTMS Bici.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nessun dato con Bici? Prova allora Toorx FTMS Bicicletta.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike, poi Toorx FTMS Bicicletta.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bici</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellittica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Apri impostazioni</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Non ora</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Non chiedere più</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Un enorme grazie a&lt;br&gt;tutti gli sviluppatori&lt;br&gt;(in ordine alfabetico):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>riconosciuto come bici</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>riconosciuto come tapis roulant</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>riconosciuto come ellittica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>riconosciuto come vogatore</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>riconosciuto come stair climber</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>riconosciuto come corda per saltare</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tutti gli altri dispositivi Bluetooth trovati</translation>
     </message>
 </context>
 <context>
@@ -180,6 +258,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>QZ ora non modifica la resistenza. «Applica»: i livelli dei riquadri Resistenza, Obiettivo R. e delle preimpostazioni valgono finché la resistenza automatica resta disattivata. I comandi delle app (ad esempio Zwift) continuano a essere ignorati.</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ora non modifica la velocità e l’inclinazione. «Applica»: i riquadri di velocità e inclinazione, preimpostazioni comprese, funzionano finché la resistenza automatica resta disattivata. I comandi delle app (ad esempio Zwift) continuano a essere ignorati.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -318,6 +400,22 @@ Desideri farlo ora?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ ha un nuovo aspetto per la schermata principale, il menu laterale, le impostazioni e la procedura guidata. Puoi tornare indietro in qualsiasi momento in Impostazioni &gt; Opzioni Interfaccia Utente.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Allenamento non terminato</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continua</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salva nella cronologia</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Continuarlo?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -2570,6 +2668,61 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <translation>RAPPORTO +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Nessuna connessione a QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: riquadri più grandi o più piccoli</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Riquadri o righe compatte in base alla dimensione della finestra</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Riquadri</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Riquadri grandi, come nella schermata principale di QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Compatto</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Una riga per metrica, densa come Classico</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Classico</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>La tabella originale</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Seleziona le metriche da mostrare</translation>
     </message>
@@ -3519,6 +3672,18 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Velocità (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Ridimensiona la finestra</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Finestra più grande</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Finestra più piccola</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Inclinazione (%)</translation>
     </message>
@@ -4222,6 +4387,19 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Senza dati di allenamento: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>L'allenamento non terminato è stato salvato nella cronologia.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>L'allenamento del %1 è stato interrotto: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>L'allenamento continuerà appena l'attrezzo sarà connesso.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Impossibile aprire il database della cronologia degli allenamenti.</translation>
     </message>
@@ -4268,6 +4446,11 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Res. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4573,6 +4756,12 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Impossibile aprire un’applicazione email</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Consenti &quot;Dispositivi nelle vicinanze&quot;
+e riavvia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth disattivato</translation>
     </message>
@@ -4583,6 +4772,11 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Lo sport di questo allenamento non corrisponde al dispositivo connesso.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SCHERMO NERO</translation>
     </message>
 </context>
 <context>
@@ -4606,6 +4800,10 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programma caricato correttamente. Premi start per iniziare!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Percorso iniziato</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4832,6 +5030,26 @@ Vuoi cercarli?
 Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Questo dispositivo FitShow sembra una bici. È una bici?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Sì: QZ attiva &quot;Bici Fit Plus&quot; e si chiude, riaprilo per collegarlo come bici.
+No: QZ lo mantiene come tapis roulant e non lo chiederà più (la bici si può comunque impostare a mano: &quot;Bici Fit Plus&quot; in &quot;Opzioni bici Fitplus&quot;).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Questo dispositivo FitShow sembra un vogatore. È un vogatore?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sì: QZ attiva &quot;Vogatore FitShow&quot; e si chiude, riaprilo per collegarlo come vogatore.
+No: QZ lo mantiene come tapis roulant e non lo chiederà più (il vogatore si può comunque impostare a mano: &quot;Vogatore FitShow&quot; in &quot;Opzioni Rower&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Sei già connesso a Peloton. Vuoi effettuare il logout?</translation>
     </message>
@@ -4842,6 +5060,10 @@ Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translatio
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Sei già connesso a Intervals.icu. Vuoi effettuare il logout?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Per vedere la mappa, collega il tuo attrezzo e apri un percorso GPX.</translation>
     </message>
     <message>
         <source>Back</source>
@@ -4900,8 +5122,8 @@ Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translatio
         <translation>Condividi file FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Sblocca piastrelle</translation>
+        <source>Edit tiles</source>
+        <translation>Modifica piastrelle</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4914,6 +5136,10 @@ Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translatio
     <message>
         <source>Enable auto resistance</source>
         <translation>Attiva resistenza automatica</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Altre opzioni</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5140,6 +5366,18 @@ Consentire a QZ di modificare questo valore?
     <message>
         <source>Done</source>
         <translation>Fatto</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Schermo nero</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -5860,7 +6098,7 @@ Consentire a QZ di modificare questo valore?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Solo Android: larghezza della finestra flottante.</translation>
+        <translation type="vanished">Solo Android: larghezza della finestra flottante.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -5868,7 +6106,7 @@ Consentire a QZ di modificare questo valore?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Solo Android: altezza della finestra flottante.</translation>
+        <translation type="vanished">Solo Android: altezza della finestra flottante.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7470,6 +7708,10 @@ NOTE IMPORTANTI:
         <translation>Quando abilitato, il vogatore virtuale utilizzerà il protocollo Concept2 PM5 invece di FTMS. Ciò garantisce la compatibilità con app come Mywhoosh che supportano solo vogatori PM5. Di default è disattivato.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Non funziona mentre l&apos;opzione “%1” è attiva.</translation>
+    </message>
+    <message>
         <source>Enables a virtual Bluetooth bridge to the iFit App. This setting requires that at least one device be Android. For example, this setting does NOT work with QZ on iOS and iFit to iOS, but DOES work with QZ on iOS and iFit to Android. On Android remember to rename your device into I_EL into the android settings and reboot your device.</source>
         <translation>Abilita un ponte Bluetooth virtuale all&apos;app iFit. Questa impostazione richiede che almeno un dispositivo sia Android. Ad esempio, questa impostazione NON funziona con QZ su iOS e iFit su iOS, ma FUNZIONA con QZ su iOS e iFit su Android. Su Android, ricorda di rinominare il tuo dispositivo in I_EL nelle impostazioni Android e riavviare il dispositivo.</translation>
     </message>
@@ -8487,6 +8729,22 @@ NOTE IMPORTANTI:
         <translation>Watt/kg</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Solo Android: larghezza della finestra flottante in dp (pixel indipendenti dalla densità). Il predefinito è 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Solo Android: altezza della finestra flottante in dp (pixel indipendenti dalla densità). Il predefinito è 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Metrica Live Update per tapis roulant (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 e successivi: su un tapis roulant il chip nella barra di stato mostra questa metrica invece di «Metrica Live Update (Android)». Predefinito: distanza.</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Inclinazione Ritardo:</translation>
     </message>
@@ -9044,11 +9302,23 @@ Predefinito: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo Falso</translation>
+        <translation type="vanished">Dispositivo Falso</translation>
+    </message>
+    <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Dispositivo Falso (bici)</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula la connessione di QZ a una bici. Quando questa opzione è attiva, QZ calcolerà le KCal in base alla frequenza cardiaca. Esempi di quando utilizzare questa impostazione: ○ Per acquisire i dati delle lezioni Peloton per le classi senza attrezzatura connessa (ad esempio, un allenamento di forza o yoga). ○ Per disporre le piastrelle sulla dashboard di QZ senza connettersi all&apos;attrezzatura. ○ Per utilizzare l&apos;app QZ Apple Watch senza connettersi all&apos;attrezzatura.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Per pedalare, attiva il riquadro Potenza target in Opzioni riquadri e premi + sul riquadro T.Potenza(W) nella schermata principale.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se l&apos;allenamento è in pausa o fermo, premi prima Inizia.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9057,6 +9327,10 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un tapis roulant.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Per muoverti, premi + sul riquadro Velocità nella schermata principale.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9075,12 +9349,24 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un&apos;ellittica.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Non si muove da solo.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Rematore Falso</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un vogatore.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Per remare, attiva il riquadro Potenza target in Opzioni riquadri e premi + sul riquadro T.Potenza(W) nella schermata principale.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Le altre app vedono QZ come una bici mentre l&apos;opzione “%1” è disattivata.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9400,7 +9686,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation>Con l'app QZ su un orologio Wear OS, l'orologio misura la frequenza cardiaca solo durante un allenamento e si mette in pausa nel mezzo, risparmiando batteria. Disattiva per mantenerla attiva ogni volta che QZ è aperto sul telefono, ad esempio per allenamenti in cui l'attrezzatura non riporta velocità o cadenza.</translation>
+        <translation>Con l&apos;app QZ su un orologio Wear OS, l&apos;orologio misura la frequenza cardiaca solo durante un allenamento e si mette in pausa nel mezzo, risparmiando batteria. Disattiva per mantenerla attiva ogni volta che QZ è aperto sul telefono, ad esempio per allenamenti in cui l&apos;attrezzatura non riporta velocità o cadenza.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
@@ -9429,6 +9715,66 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocollo BLE sperimentale. Riavvia QZ. Durante il primo test, posizionati a lato del nastro, aggancia la chiave di sicurezza e usa il pulsante STOP fisico in caso di errore di comunicazione.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorie bici da modello di ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Usa il modello ACSM per il ciclismo per stimare le calorie da potenza e peso corporeo. Disattiva per usare la formula precedente. Le calorie comunicate dalla bici e il calcolo dalla frequenza cardiaca, se attivo, mantengono la precedenza.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sessione di allenamento nativa iOS (sperimentale)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Ricevi la frequenza cardiaca dagli AirPods compatibili o da altre fonti HealthKit anche quando lo schermo dell’iPhone è spento o bloccato. Richiede iOS 26 o successivi. Se richiesto, consenti l’accesso ai dati di allenamento mentre il telefono è bloccato. Disattivato per impostazione predefinita. Riavvia QZ dopo aver modificato questa impostazione.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opzioni sensore di velocità</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensore di velocità come bici</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Usa la velocità della ruota come velocità principale della bici e stima la potenza in watt da essa. Un sensore di cadenza separato può rimanere connesso come accessorio. Disattivato per impostazione predefinita.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensore di velocità:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Seleziona il sensore di velocità Bluetooth CSC montato sulla ruota. La circonferenza della ruota viene ricavata dalle impostazioni dei rapporti. La potenza in watt è una stima e va verificata sul rullo.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensazione della differenza ERG del misuratore di potenza esterno</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Per le bici con ERG nativo e misuratore di potenza esterno, compensa la differenza tra i valori del trainer e del misuratore di potenza. I filtri watt in aumento e in diminuzione limitano la correzione nelle rispettive direzioni. Disattivata per impostazione predefinita (compensazione precedente).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opzioni bici Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC alla resistenza minima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC alla resistenza massima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10257,6 +10603,42 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Mostra la Variabilità della Frequenza Cardiaca (HRV) da una cintura cardiofrequenzimetrica compatibile. Visualizza il valore RMSSD in millisecondi.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Schermo nero</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Un riquadro pulsante che copre QZ con un livello nero durante l&apos;allenamento, per schermi OLED. Tieni premuto in qualsiasi punto per 1.5 secondi per rimuoverlo; scompare anche con Fermare e alla fine di un programma di allenamento.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocità preimpostata 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocità preimpostata 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocità preimpostata 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocità preimpostata 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocità preimpostata 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritmo (bici)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmo attuale per miglio o chilometro ricavato dalla velocità della bici, con il ritmo medio e massimo nella seconda riga (Bici)</translation>
     </message>
 </context>
 <context>

@@ -75,3 +75,38 @@ A rower user confirmed that starting the QZ watch workout restored heart-rate sh
 **Yes, on QZ Apple Watch builds that offer the stop confirmation.** Start the QZ workout on Apple Watch to share live heart rate with QZ on the iPhone and the connected training app. When ending the watch workout, choose **Don't Save** rather than **Save to Apple Health** in the watch's stop confirmation. A user confirmed that **Don't Save** prevented the QZ watch workout and its workout heart-rate recording from being saved to Apple Health.
 
 **Limitation:** This does not disable every HealthKit write from QZ or other apps. Cycling speed, cadence, and cycling-performance entries may still appear in Apple Health, including entries written by QZ or Strava. Review the respective apps' Apple Health write permissions if you want to prevent those additional entries. This option is about saving the **watch workout**, not globally disabling HealthKit writes or heart-rate forwarding.
+
+## Can I use Apple Watch cadence to estimate treadmill speed when QZ cannot connect to the treadmill?
+
+Yes. QZ has an optional iOS **Fake Treadmill** mode that can derive estimated speed from Apple Watch step cadence when no physical treadmill is connected.
+
+1. In QZ's Experimental Settings, enable **Fake Treadmill** and **Use Apple Watch Cadence for Fake Treadmill Speed**.
+2. Run the QZ Apple Watch app and start its session. Restart QZ on the iPhone as required by the changed settings.
+3. Under **Accessories > Cadence Sensor Options**, adjust **Wheel Ratio** to calibrate the estimated speed. The settings UI suggests 0.04–0.15 as a starting range for walking or running; the cycling default is too high.
+4. Verify QZ's estimated speed at a known steady belt speed before using its virtual treadmill or running sensor in another app.
+
+This is a code-documented capability, not a confirmed calibration for the specific treadmill discussed in support. Cadence-derived speed is an estimate, not a measurement of actual belt speed; it varies with stride length. Fake Treadmill mode does not control the physical treadmill's speed or incline.
+
+## Why does my AirPods heart rate stop updating when I lock my iPhone?
+
+On QZ iOS beta builds that include **Native iOS Workout Session (Experimental)**, try the native HealthKit workout session on iOS 26 or newer. This enables live heart-rate updates from supported AirPods (such as AirPods Pro 3) while the screen is off or the iPhone is locked.
+
+1. In QZ, open **Settings > Experimental Features** and enable **Native iOS Workout Session (Experimental)**, directly below **iOS Background Keep Alive**. It is off by default.
+2. Fully close and restart QZ. Start a workout and allow access to workout data while the iPhone is locked if iOS prompts you.
+3. Check that the **Heart Rate** tile updates before locking the screen, then confirm that the receiving training app continues to get changing values. If the machine or virtual trainer connection also stops in the background, see the **iOS Background Keep Alive** guidance above; the two settings solve different problems.
+
+This was confirmed during an indoor cycling test with AirPods Pro 3: heart-rate updates continued approximately every five seconds during multiple screen locks, and the workout finished successfully. The experimental setting also supports walking, running, rowing and elliptical workouts in builds with the expanded native-session support; those sports still need physical-device validation. The existing QZ Apple Watch companion workout flow remains separate. If the option is unavailable, check your QZ build and iOS version; if it causes trouble, turn it off and restart QZ to return to the previous implementation.
+
+## Template Settings does not expand on iOS 2.21. How can I show QZ metrics on another screen?
+
+An iPhone/iPad user who could not open **Template Settings** on QZ 2.21 from the App Store confirmed success after moving to the **2.22 TestFlight beta**. If the section is inaccessible on 2.21, use a newer build containing the template settings improvements.
+
+1. In QZ, open **Settings > Experimental Features > Template Settings** and enable **QZWS (WebServer)**.
+2. Open **Settings > General UI Options > Open Floating on a Browser**.
+3. Use the address opened by QZ in the browser of your TV, tablet or computer on the same trusted local network. Keep QZ running during the session.
+
+The browser dashboard improvement is merged in [PR #6188](https://github.com/cagnulein/qdomyos-zwift/pull/6188). The confirmed workaround was on a beta; the exact TestFlight build number was not reported. This is a local-network dashboard, not a cloud service. Do not expose the QZ web server to the public internet.
+
+## Can I install the current QZ 2.22 TestFlight beta on an older iPhone or iPad running iOS 12?
+
+The current QZ 2.22 iOS application target requires **iOS/iPadOS 15 or later**. For example, TestFlight build 1817 cannot be installed on an older iPad mini limited to iOS 12.5.x. A TestFlight invitation does not override the minimum OS requirement. Use a device that can run the required OS, or a supported Android device for the current Android beta. This is the deployment requirement of the current application, not a statement about every older QZ build or newer OS-specific features.

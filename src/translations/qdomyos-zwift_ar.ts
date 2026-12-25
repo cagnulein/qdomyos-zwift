@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>يُفيد %1 بأنه دراجة، وليس جهاز مشي.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>يُرسل %1 بيانات دراجة، وليس بيانات جهاز مشي. إذا كان دراجة، فاختره في FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>لا توجد بيانات مع «دراجة»؟ جرّب إذن Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>جرّب JLL IC400 Bike، ثم Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>جرّب JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>دراجة</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>جهاز بيضاوي</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>فتح الإعدادات</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>ليس الآن</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>لا تسأل مرة أخرى</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -46,6 +93,37 @@
     </message>
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -329,6 +407,10 @@ Would you like to enable the required services?</source>
         <translation>لا يغيّر QZ المقاومة الآن. تطبيق: تسري المستويات من مربعات المقاومة والمقاومة المستهدفة والإعدادات المسبقة مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>لا يغيّر QZ السرعة والميل الآن. تطبيق: تسري مربعات السرعة والميل، بما فيها الإعدادات المسبقة، مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>تطبيق</translation>
     </message>
@@ -343,6 +425,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>لدى QZ مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. يمكنك العودة في أي وقت من الإعدادات &gt; خيارات الواجهة العامة.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>تمرين غير مكتمل</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>متابعة</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>حفظ في السجل</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>هل تريد متابعته؟</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -2525,6 +2623,61 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>لا يوجد اتصال بـ QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: مربعات أكبر أو أصغر</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>التخطيط</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>تلقائي</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>مربعات أو صفوف مضغوطة حسب حجم النافذة</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>مربعات</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>مربعات كبيرة، كما في الشاشة الرئيسية لـ QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>مضغوط</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>سطر واحد لكل مقياس، بكثافة الكلاسيكي</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>كلاسيكي</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>الجدول الأصلي</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3466,6 +3619,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>تغيير حجم النافذة</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>تكبير النافذة</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>تصغير النافذة</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4035,6 +4200,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>تم حفظ التمرين غير المكتمل في السجل.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>توقف تمرين %1 قبل اكتماله: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>سيستمر التمرين عند اتصال الجهاز.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4135,6 +4313,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 واط</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>مقاومة %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4496,6 +4679,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ قيد التشغيل</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>اسمح بإذن &quot;الأجهزة المجاورة&quot;
+ثم أعد تشغيل QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth مغلق</translation>
     </message>
@@ -4511,6 +4700,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>نوع الرياضة في هذا التمرين لا يتطابق مع الجهاز المتصل.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>شاشة سوداء</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4525,6 +4719,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>بدأ المسار</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4642,6 +4840,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>يبدو أن جهاز FitShow هذا دراجة. هل هو دراجة؟</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>نعم: يفعّل QZ &quot;Fit Plus Bike&quot; ثم يُغلق، افتحه مجددًا للاتصال بالجهاز كدراجة.
+لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط الدراجة يدويًا: &quot;Fit Plus Bike&quot; في Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>يبدو أن جهاز FitShow هذا جهاز تجديف. هل هو جهاز تجديف؟</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>نعم: يفعّل QZ &quot;جهاز التجديف FitShow&quot; ثم يُغلق، افتحه مجددًا للاتصال بالجهاز كجهاز تجديف.
+لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط جهاز التجديف يدويًا: &quot;جهاز التجديف FitShow&quot; في Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4652,6 +4870,10 @@ In the next window, allow access to the QZ folder.</source>
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>لعرض الخريطة، صِل جهازك وافتح مسار GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -4931,8 +5153,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">قفل المربعات</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>إلغاء قفل المربعات</translation>
+        <source>Edit tiles</source>
+        <translation>تعديل المربعات</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -4941,6 +5163,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>تمكين المقاومة التلقائية</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>خيارات إضافية</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5009,6 +5235,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>تم</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>شاشة سوداء</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6274,15 +6512,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: width of the floating window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Floating Window Height:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Android Only: height of the floating window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7456,6 +7686,22 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Android فقط: عرض النافذة العائمة بوحدة dp (بكسل مستقل عن الكثافة). الافتراضي: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Android فقط: ارتفاع النافذة العائمة بوحدة dp (بكسل مستقل عن الكثافة). الافتراضي: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>مقياس Live Update للمشاية (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8032,6 +8278,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>لا يعمل ما دام الإعداد «%1» مفعّلاً.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8180,12 +8430,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Fake Device</source>
-        <translation type="unfinished"></translation>
+        <source>Fake Device (Bike)</source>
+        <translation>Fake Device (دراجة)</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>لركوب الدراجة، فعّل مربع القدرة المستهدفة في خيارات المربعات واضغط + على مربع T.Power(W) في الشاشة الرئيسية.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>إذا كان التمرين متوقفًا مؤقتًا أو متوقفًا، فاضغط Start أولًا.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8194,6 +8452,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>للتحرك، اضغط + على مربع Speed في الشاشة الرئيسية.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8212,12 +8474,24 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>لا يتحرك من تلقاء نفسه.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>للتجديف، فعّل مربع القدرة المستهدفة في خيارات المربعات واضغط + على مربع T.Power(W) في الشاشة الرئيسية.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>ترى التطبيقات الأخرى QZ كدراجة ما دام الإعداد «%1» معطّلاً.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9256,6 +9530,66 @@ Default: A = -0.96, B = 1.33</source>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>بروتوكول BLE تجريبي. أعد تشغيل QZ. عند الاختبار الأول، قف بجانب سير جهاز المشي، وثبّت مفتاح الأمان، واستخدم زر STOP الفعلي إذا تعطل الاتصال.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>سعرات الدراجة وفق نموذج ركوب الدراجات</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>استخدم نموذج ACSM لتقدير السعرات من القدرة ووزن الجسم. عطّل الخيار لاستخدام المعادلة السابقة. تظل الأولوية للسعرات التي تبلغ عنها الدراجة وللسعرات المستندة إلى معدل ضربات القلب عند تفعيلها.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>جلسة تمرين iOS الأصلية (تجريبية)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>استقبل معدل ضربات القلب من سماعات AirPods المتوافقة أو مصادر HealthKit الأخرى حتى عندما تكون شاشة iPhone مطفأة أو مقفلة. يتطلب iOS 26 أو أحدث. عند الطلب، اسمح بالوصول إلى بيانات التمرين أثناء قفل الجهاز. معطّل افتراضيًا. أعد تشغيل QZ بعد تغيير هذا الإعداد.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>خيارات مستشعر السرعة</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>مستشعر السرعة كدراجة</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>استخدم سرعة العجلة باعتبارها السرعة الأساسية للدراجة وقدّر القدرة بالواط منها. يمكن أن يبقى مستشعر إيقاع الدواسات المنفصل متصلاً كملحق. معطّل افتراضيًا.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>مستشعر السرعة:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>اختر مستشعر سرعة Bluetooth CSC المثبت على العجلة. يؤخذ محيط العجلة من إعدادات التروس. القدرة بالواط تقديرية ويجب التحقق منها على جهاز التدريب.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10071,6 +10405,42 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>خيارات المربعات</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>شاشة سوداء</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>مربع على شكل زر يغطي QZ بطبقة سوداء أثناء التمرين، لشاشات OLED. اضغط مطولًا في أي مكان لمدة 1.5 ثانية لإزالتها؛ وتختفي أيضًا عند الضغط على إيقاف وعند انتهاء برنامج التدريب.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>الوتيرة (دراجة)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>الوتيرة الحالية لكل ميل أو كيلومتر محسوبة من سرعة الدراجة، مع متوسط الوتيرة وأقصاها في السطر الثاني (دراجة)</translation>
     </message>
 </context>
 <context>

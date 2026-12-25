@@ -18,6 +18,7 @@
 #include "smtpclient/src/SmtpMime"
 #include "trainprogram.h"
 #include "workoutmodel.h"
+#include "workoutsnapshot.h"
 #include "fitbackupwriter.h"
 #include <QChart>
 #include <QColor>
@@ -29,6 +30,7 @@
 #include <QQuickItem>
 #include <QQuickItemGrabResult>
 #include <QSet>
+#include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
 
@@ -176,6 +178,8 @@ class homeform : public QObject {
     Q_PROPERTY(bool mapsVisible READ mapsVisible NOTIFY mapsVisibleChanged WRITE setMapsVisible)
     Q_PROPERTY(bool videoIconVisible READ videoIconVisible NOTIFY videoIconVisibleChanged WRITE setVideoIconVisible)
     Q_PROPERTY(bool videoVisible READ videoVisible NOTIFY videoVisibleChanged WRITE setVideoVisible)
+    // the Android floating window is open; always false on the other platforms
+    Q_PROPERTY(bool floatingWindowOpen READ floatingWindowOpen NOTIFY floatingWindowOpenChanged)
     Q_PROPERTY(bool chartIconVisible READ chartIconVisible NOTIFY chartIconVisibleChanged WRITE setChartIconVisible)
     Q_PROPERTY(
         bool chartFooterVisible READ chartFooterVisible NOTIFY chartFooterVisibleChanged WRITE setChartFooterVisible)
@@ -234,10 +238,16 @@ class homeform : public QObject {
     Q_PROPERTY(bool echelonEnablePromptRequested READ echelonEnablePromptRequested NOTIFY echelonEnablePromptRequestedChanged WRITE setEchelonEnablePromptRequested)
     Q_PROPERTY(bool androidNotificationPromptRequested READ androidNotificationPromptRequested NOTIFY androidNotificationPromptRequestedChanged)
     Q_PROPERTY(bool modernOfferRequested READ modernOfferRequested NOTIFY modernOfferRequestedChanged)
+    Q_PROPERTY(bool unfinishedWorkoutRequested READ unfinishedWorkoutRequested NOTIFY unfinishedWorkoutRequestedChanged)
+    Q_PROPERTY(QString unfinishedWorkoutText READ unfinishedWorkoutText NOTIFY unfinishedWorkoutRequestedChanged)
     // heart rate sensors nearby to offer, the strongest first: {name, address, rssi}
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
+    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
+    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
+    Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
     // workout preview
@@ -253,6 +263,7 @@ class homeform : public QObject {
     Q_PROPERTY(bool iPadMultiWindowMode READ iPadMultiWindowMode)
 
     Q_PROPERTY(bool currentCoordinateValid READ currentCoordinateValid)
+    Q_PROPERTY(bool mapPositionValid READ mapPositionValid)
     Q_PROPERTY(bool trainProgramLoadedWithVideo READ trainProgramLoadedWithVideo)
 
     Q_PROPERTY(QString getStravaAuthUrl READ getStravaAuthUrl NOTIFY stravaAuthUrlChanged)
@@ -279,7 +290,8 @@ class homeform : public QObject {
     Q_INVOKABLE QString bluetoothSearchStatus();
     // The search has given up and waits for a tap on the Bluetooth icon; false once connected
     Q_INVOKABLE bool bluetoothSearchStopped();
-    // Android: Bluetooth is off, the status line says so; false once connected
+    // Android: Bluetooth is off or Nearby devices was denied at the start, the status line says so;
+    // false once connected
     Q_INVOKABLE bool bluetoothSearchOff();
     // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
     Q_INVOKABLE void announceForAccessibility(const QString &text);
@@ -288,8 +300,8 @@ class homeform : public QObject {
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();
     // Seconds to the next automatic search, the countdown of the status line; 0 while a search runs
-    // or is about to start, -1 with none running or due (stopped, Bluetooth off, a scan that failed)
-    // and once connected
+    // or is about to start, -1 with none running or due (stopped, Bluetooth off, Nearby devices denied,
+    // a scan that failed) and once connected
     Q_INVOKABLE int bluetoothNextSearchSeconds();
     // Gym mode window opened or closed: see bluetooth::setGymModeWindowOpen()
     Q_INVOKABLE void setGymModeWindowOpen(bool open) {
@@ -301,8 +313,30 @@ class homeform : public QObject {
         if (bluetoothManager)
             bluetoothManager->searchForDeviceList();
     }
+    // The kind of fitness machine QZ recognizes from a Bluetooth name of the list of devices (without the signal):
+    // "bike", "treadmill", "elliptical", "rower", "stairclimber", "jumprope", or "" for any other device (see
+    // bluetooth::recognizedMachine())
+    Q_INVOKABLE QString recognizedMachine(const QString &deviceName) const {
+        switch (bluetoothManager ? bluetoothManager->recognizedMachine(deviceName) : UNKNOWN) {
+        case BIKE:
+            return QStringLiteral("bike");
+        case TREADMILL:
+            return QStringLiteral("treadmill");
+        case ELLIPTICAL:
+            return QStringLiteral("elliptical");
+        case ROWING:
+            return QStringLiteral("rower");
+        case STAIRCLIMBER:
+            return QStringLiteral("stairclimber");
+        case JUMPROPE:
+            return QStringLiteral("jumprope");
+        default:
+            return QString();
+        }
+    }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
-    // name, the saved one): connect it without a restart. With none chosen and the machine connected, the tap
+    // name, the saved one): connect it without a restart; Disabled chosen drops it and turns to the Wear OS watch
+    // (startWearHeart()), also without a restart. With none chosen and the machine connected, the tap
     // searches for one to offer, also with heart_rate_belt_suggest off, and offers again the sensors hidden with Not
     // now (the user asks for it); with no machine the icon searches for the machine only, and Not now stays.
     Q_INVOKABLE void reconnectHeartRateBelt(const QString &name = QString()) {
@@ -310,6 +344,7 @@ class homeform : public QObject {
             heartRateSensorsDismissed.clear();
         if (bluetoothManager)
             bluetoothManager->reconnectHeartRateBelt(name);
+        startWearHeart(name);
     }
     QVariantList heartRateSensorSuggestions() const { return m_heartRateSensorSuggestions; }
     // The bar shows a sensor found by the search a tap started: the user asked, so no "Don't ask again"
@@ -320,6 +355,25 @@ class homeform : public QObject {
     // "Not now" (dontAskAgain false): the sensors offered now are not offered again until QZ restarts;
     // "Don't ask again" (dontAskAgain true): heart_rate_belt_suggest off as well
     Q_INVOKABLE void heartRateSensorSuggestionDismiss(bool dontAskAgain);
+
+    QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
+    // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
+    // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
+    Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
+    // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
+    static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
+    // console_type_hint_dismissed: the names separated by ","
+    static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
+    static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
+
+    // The text of a resistance preset tile. The default label ("Res. 10", the same in qzsettings.cpp and
+    // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
+    // of the app. Any other label is shown as it is.
+    static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
+
+    // The target speed for the session record: always km/h, as the speed of the record and of a training program.
+    // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
+    static double targetSpeedKmh(bluetoothdevice *device);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -489,6 +543,8 @@ class homeform : public QObject {
             settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString();
         QString computrainerSerialPort =
             settings.value(QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport).toString();
+        QString volavaUsbSerialPort =
+            settings.value(QZSettings::volava_usb_serialport, QZSettings::default_volava_usb_serialport).toString();
         QString kettlerUsbSerialPort =
             settings.value(QZSettings::kettler_usb_serialport, QZSettings::default_kettler_usb_serialport).toString();
         QString csafeRowerSerialPort = settings.value(QZSettings::csafe_rower, QZSettings::default_csafe_rower).toString();
@@ -527,7 +583,7 @@ class homeform : public QObject {
                 !fakedevice_rower && !waterrower_usb && !fakedevice_treadmill && !antbike && !android_antbike && proform_elliptical_ip.isEmpty() &&
                 proformtdf4ip.isEmpty() && proformtdf1ip.isEmpty() && proformtreadmillip.isEmpty() &&
                 freebeatSerialPort.isEmpty() && daumSerialPort.isEmpty() && computrainerSerialPort.isEmpty() &&
-                kettlerUsbSerialPort.isEmpty() && csafeRowerSerialPort.isEmpty() && csafeEllipticalSerialPort.isEmpty() &&
+                volavaUsbSerialPort.isEmpty() && kettlerUsbSerialPort.isEmpty() && csafeRowerSerialPort.isEmpty() && csafeEllipticalSerialPort.isEmpty() &&
                 proform_rower_ip.isEmpty() && !peloton_bike_ocr && !trixter_xdream_bike && !dircon;
     }
 
@@ -544,6 +600,10 @@ class homeform : public QObject {
 
     // Static for main.cpp, which calls it before the QML is loaded, so the window opens in the look written here
     static void startModernForNewInstall();
+    // Android: floating_width_v2/floating_height_v2 (dp) from the old floating_width/floating_height (pixels), once.
+    // Static for main.cpp, which calls it before the QML is loaded: the Settings of settings.qml would write the
+    // defaults of the new keys first
+    static void migrateFloatingSize();
     // The home page asks once, at its start: raises modernOfferRequested while the question is pending and the look
     // is classic (the home page starts once, at the start of QZ, before any workout). fromMenu: the entry of the classic side menu, which asks every time
     Q_INVOKABLE void requestModernOffer(bool fromMenu = false);
@@ -558,7 +618,8 @@ class homeform : public QObject {
     Q_INVOKABLE bool firstSetupLogActive() const { return firstSetupLog; }
 
     // With Auto Resistance off the Resistance and Target R. tiles and the resistance presets send nothing to a
-    // bike or a rower. Home.qml asks the rider until Apply, then not again until Auto Resistance is toggled; the
+    // bike or a rower, nor do the speed and inclination tiles and their presets to a treadmill.
+    // Home.qml asks the rider until Apply, then not again until Auto Resistance is toggled; the
     // keyboard, the web page and external remotes call Plus/Minus/LargeButton directly and are not affected.
     // Returns 0: send the press as usual, 1: applied here, 2: ask the rider first.
     Q_INVOKABLE int resistanceTilePressed(const QString &kind, const QString &name);
@@ -587,6 +648,15 @@ class homeform : public QObject {
         return settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool();
     }
 
+    // The home page asks once, at its start: raises unfinishedWorkoutRequested if the last workout was cut off
+    // (a crash, Android closed QZ) and there is something to continue
+    Q_INVOKABLE void requestUnfinishedWorkout();
+    // resume: goes on with it, paused, now or as soon as the equipment connects; otherwise it goes to the history
+    Q_INVOKABLE void answerUnfinishedWorkout(bool resume);
+    // The question closed without an answer: asked again at the next start, unless the workout is too old by then or
+    // another one was cut off meanwhile - it goes to the history
+    Q_INVOKABLE void dismissUnfinishedWorkout();
+
     // Called from QML once the post-workout RPE/feel popup is dismissed (Save or Skip, rpe/feel -1 if skipped).
     // Stop() defers fit_save_clicked() until this is called when the popup is enabled.
     Q_INVOKABLE void finalizeFitSave(int rpe, int feel) {
@@ -599,12 +669,17 @@ class homeform : public QObject {
         return m_locationServices;
     }
 
-    // Asks Android again: Bluetooth and Location may be switched on after the app started
+    // Asks Android again: Bluetooth and Location may be switched on after the app started. Then the search
+    // starts: on Android 11 and earlier a scan with Location off fails, and only a tap on the
+    // Bluetooth icon or the gym mode window starts it again
     Q_INVOKABLE bool refreshLocationServices() {
 #ifdef Q_OS_ANDROID
+        const bool wereOn = m_locationServices;
         m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/LocationHelper", "start", "(Landroid/content/Context;)Z",
             QtAndroid::androidContext().object());
+        if (m_locationServices && !wereOn && bluetoothManager)
+            bluetoothManager->searchNow();
 #endif
         return m_locationServices;
     }
@@ -615,6 +690,9 @@ class homeform : public QObject {
                                                   "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
 #endif
     }
+
+    // QZ started without the Nearby devices permission: no Bluetooth search until a restart
+    Q_INVOKABLE bool bluetoothRestartNeeded() { return bluetoothManager && bluetoothManager->startedWithoutPermission(); }
 
     homeform(QQmlApplicationEngine *engine, bluetooth *bl);
     ~homeform();
@@ -679,6 +757,7 @@ class homeform : public QObject {
     bool mapsVisible();
     bool videoIconVisible();
     bool videoVisible() { return m_VideoVisible; }
+    bool floatingWindowOpen() { return floating_open; }
     bool chartIconVisible();
     bool chartFooterVisible() { return m_ChartFooterVisible; }
     bool chartTreadmillMode() { return m_ChartTreadmillMode; }
@@ -736,6 +815,29 @@ class homeform : public QObject {
     void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
     void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
+    // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
+    // treadmills do): ask the user instead of switching
+    void requestFitshowBikeQuestion() { emit fitshowBikeQuestionRequested(); }
+    // the answer: Yes enables the Fit Plus bike, No turns the question off for good
+    Q_INVOKABLE void fitshowBikeAnswer(bool isBike) {
+        QSettings settings;
+        if (isBike)
+            settings.setValue(QZSettings::fitplus_bike, true);
+        else
+            settings.setValue(QZSettings::fitshow_bike_question, false);
+        qDebug() << "fitshowBikeAnswer" << isBike;
+    }
+    // an FS- device whose advertisement says it is a rower: ask instead of switching
+    void requestFitshowRowerQuestion() { emit fitshowRowerQuestionRequested(); }
+    // the answer: Yes enables the FitShow rower, No turns the question off for good
+    Q_INVOKABLE void fitshowRowerAnswer(bool isRower) {
+        QSettings settings;
+        if (isRower)
+            settings.setValue(QZSettings::fitshow_rower, true);
+        else
+            settings.setValue(QZSettings::fitshow_rower_question, false);
+        qDebug() << "fitshowRowerAnswer" << isRower;
+    }
     // Wahoo trainer at its first connection: true while QZ waits for the answer to the wheel circumference
     // question (asks it once per session), false when it is answered or was never needed
     bool wahooWheelQuestionPending();
@@ -794,6 +896,8 @@ class homeform : public QObject {
         emit echelonEnablePromptRequestedChanged(value);
     }
     bool modernOfferRequested() const { return m_modernOfferRequested; }
+    bool unfinishedWorkoutRequested() const { return m_unfinishedWorkoutRequested; }
+    QString unfinishedWorkoutText() const;
     bool androidNotificationPromptRequested() const { return m_androidNotificationPromptRequested; }
     void setAndroidNotificationPromptRequested(bool value) {
         if (m_androidNotificationPromptRequested == value) {
@@ -862,6 +966,9 @@ public:
     void setGeneralPopupVisible(bool value);
     void setPelotonPopupVisible(bool value);
     int workout_sample_points() { return Session.count(); }
+    // The last `seconds` values of a metric of the current workout for a chart, one per second, oldest first,
+    // speed in the unit shown (names: SessionLine::history). workoutHistoryChanged() says when to ask again
+    Q_INVOKABLE QList<double> metricHistory(const QString &metric, int seconds) const;
     int preview_workout_points();
 
 #if defined(Q_OS_ANDROID)
@@ -897,6 +1004,14 @@ public:
     bool qzFolderRestorable() const { return m_qzFolderRestorable; }
     int folderRestoreDone() const { return m_folderRestoreDone; }
     int folderRestoreTotal() const { return m_folderRestoreTotal; }
+    // the Android floating window resized by its corner handle (queued from Java): its size in dp is saved, and
+    // the settings page, if open, takes it into its own Settings copy (floatingSizeSaved)
+    Q_INVOKABLE void saveFloatingSize(int widthDp, int heightDp) {
+        QSettings settings;
+        settings.setValue(QZSettings::floating_width_v2, widthDp);
+        settings.setValue(QZSettings::floating_height_v2, heightDp);
+        emit floatingSizeSaved(widthDp, heightDp);
+    }
     // from the restore thread of the Java side (queued); 0, 0 when the restore is over
     Q_INVOKABLE void setFolderRestoreProgress(int done, int total) {
         if (m_folderRestoreDone != done || m_folderRestoreTotal != total) {
@@ -1017,10 +1132,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.power);
             }
         }
@@ -1031,10 +1146,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.speed);
             }
         }
@@ -1045,10 +1160,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.inclination);
             }
         }
@@ -1059,10 +1174,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.resistance);
             }
         }
@@ -1073,10 +1188,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.cadence);
             }
         }
@@ -1119,6 +1234,12 @@ public:
             return bluetoothManager->device()->currentCordinate().isValid();
         }
         return false;
+    }
+
+    // the map opens on the start of the route too, before the equipment moves
+    bool mapPositionValid() {
+        return bluetoothManager && bluetoothManager->device() &&
+               bluetoothManager->device()->mapCoordinate().isValid();
     }
 
     bool trainProgramLoadedWithVideo() { return (trainProgram && trainProgram->videoAvailable); }
@@ -1197,6 +1318,11 @@ public:
     DataObject *preset_speed_3;
     DataObject *preset_speed_4;
     DataObject *preset_speed_5;
+    DataObject *preset_speed_6;
+    DataObject *preset_speed_7;
+    DataObject *preset_speed_8;
+    DataObject *preset_speed_9;
+    DataObject *preset_speed_10;
     DataObject *preset_inclination_1;
     DataObject *preset_inclination_2;
     DataObject *preset_inclination_3;
@@ -1228,6 +1354,7 @@ public:
     DataObject *autoVirtualShiftingSprint;
     DataObject *powerAvg;
     DataObject *hrv;
+    DataObject *blackScreen;
 
   private:
     static homeform *m_singleton;
@@ -1243,8 +1370,43 @@ public:
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
     QList<QObject *> dataList;
     QList<SessionLine> Session;
+
+    // The workout under way is written every minute (workout-current.dat). Found at the next start, it was cut off:
+    // it becomes workout-unfinished.dat until the user answers
+    static QString currentWorkoutFile();
+    static QString unfinishedWorkoutFile();
+    // replaces: a file to remove once the snapshot is written
+    void storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces = QString(),
+                              const QString &equipmentName = QString());
+    void discardWorkoutSnapshot(Qt::ConnectionType connection);
+    void checkUnfinishedWorkout();
+    bool saveWorkoutToHistory(const WorkoutSnapshot &workout, QString *filename = nullptr);
+    bool saveUnfinishedWorkout();
+    // equipmentName: from deviceConnected(), the driver learns its own name only after that signal
+    void resumeUnfinishedWorkout(const QString &equipmentName);
+    void setUnfinishedWorkoutRequested(bool value);
+    WorkoutSnapshot m_unfinishedWorkout;
+    bool m_unfinishedWorkoutRequested = false;
+    // "Continue" answered, the equipment is not connected yet
+    bool m_resumeWhenConnected = false;
+    // continued and not started yet: the totals stay as they were (bluetoothdevice::holdResumedWorkout)
+    bool m_resumeHeld = false;
+    QPointer<bluetoothdevice> m_resumedDevice;
+    // the workout recorded while the question is still open: the totals at its first second with data
+    QMap<QString, double> m_sessionBaseline;
+    bool m_sessionHasData = false;
+    // continued, nothing recorded yet: the next line of Session gets SessionLine::afterInterruption
+    bool m_nextLineAfterInterruption = false;
+    // seconds with data of Session when it was last saved: nothing recorded since, nothing to continue
+    int m_savedSeconds = 0;
+    // the Peloton class of the continued workout: the handler of this run knows nothing of it
+    QString m_resumedPelotonRideId;
+    QString m_resumedPelotonUrl;
+
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
+    QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
     QString backupFitFileName =
         QStringLiteral("QZ-backup-") +
@@ -1311,6 +1473,7 @@ public:
     QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
     void setWatchAwake(bool awake, bool start = false);
     bool watchAutoSleep() const;
+    void startWearHeart(const QString &beltName);
     bool watchLongBreak(const QDateTime &now) const;
     void watchHeartTick();
     qint64 currentUpdateJitter = 0;
@@ -1333,6 +1496,7 @@ public:
     bool m_androidNotificationPromptPending = false;
     bool m_modernOfferRequested = false;
     QVariantList m_heartRateSensorSuggestions;
+    QVariantMap m_consoleTypeHint;
     bool m_heartRateSensorOfferOnTap = false;
     QSet<QString> heartRateSensorsDismissed; // addresses
     QString m_garminWorkoutPromptName = QStringLiteral("");
@@ -1493,9 +1657,7 @@ public:
     PathController pathController;
     bool videoMustBeReset = true;
 
-#ifdef Q_OS_ANDROID
-    bool floating_open = false;    
-#endif
+    bool floating_open = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = nullptr;
@@ -1518,6 +1680,7 @@ public:
     static void loadSettings(const QUrl &filename);
     void deleteSettings(const QUrl &filename);
     void restoreSettings();
+    void syncTreadmillStateFromDevice(bool running);
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }
@@ -1545,6 +1708,7 @@ public:
     void openFloatingWindowBrowser();
     void deviceFound(const QString &name);
     void heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap);
+    void consoleTypeHintFound(int hint, const QString &deviceName);
     void deviceConnected(QBluetoothDeviceInfo b);
     void ftmsAccessoryConnected(smartspin2k *d);    
     void trainprogram_open_other_folder(const QUrl &fileName);
@@ -1628,9 +1792,13 @@ public:
     // sortTiles() set a new list of tiles (appModel)
     void tilesSorted();
     void changeOflap();
+    // a second was recorded, or a new workout cleared the record: metricHistory() has new values
+    void workoutHistoryChanged();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
+    // a chart page (ChartJsTest.qml, PreviewChart.qml) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
     // a new history database was started and the workouts of a previous install may be
     // hidden in the QZ folder: QML asks whether to look for them (importFitFolder())
     void historyRecoveryOfferRequested();
@@ -1639,6 +1807,8 @@ public:
     void folderRestoreOfferRequested();
     // a restore changed the folders: the lists read them again
     void folderFilesRestored();
+    // gpx_open_clicked(): a GPX route is loaded; started - it already runs, otherwise it waits for Start
+    void gpxRouteOpened(bool started);
     // wahooWheelQuestionPending(): QML asks whether QZ may write the wheel circumference of the trainer
     void wahooWheelQuestionRequested();
     // wahooWheelAnswer(): the value of wahoo_without_wheel_diameter after the answer, for the QML Settings copies
@@ -1663,6 +1833,8 @@ public:
     void changePelotonProvider(QString value);
     void toastRequestedChanged(QString value);
     void restartToApplyRequested(QString message);
+    void fitshowBikeQuestionRequested();
+    void fitshowRowerQuestionRequested();
     void stravaUploadRequestedChanged(bool value);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);
@@ -1677,11 +1849,17 @@ public:
     void echelonEnablePromptRequestedChanged(bool value);
     void androidNotificationPromptRequestedChanged(bool value);
     void modernOfferRequestedChanged(bool value);
+    void unfinishedWorkoutRequestedChanged();
     void heartRateSensorSuggestionsChanged();
+    void consoleTypeHintChanged();
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);
+    // the same for the size of the floating window (saveFloatingSize), in dp
+    void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
+    // the same for Don't ask again of the console type bar (console_type_hint_dismissed, the new list)
+    void consoleTypeHintDismissedSaved(const QString &dismissed);
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);
     void pelotonPopupVisibleChanged(bool value);
@@ -1691,10 +1869,15 @@ public:
     void videoPositionChanged(int value);
     void videoPathChanged(QUrl value);
     void videoRateChanged(double value);
+    void floatingWindowOpenChanged(bool value);
     void chartIconVisibleChanged(bool value);
     void chartFooterVisibleChanged(bool value);
     void chartTreadmillModeChanged(bool value);
     void manualCscBikeResistanceAdjusted(resistance_t resistance);
+    // the Black screen tile was pressed: main.qml shows the black layer over QZ
+    void blackScreenRequested();
+    // the workout was stopped or the train program reached its end: main.qml removes the black layer
+    void blackScreenDismissRequested();
     void currentSpeedChanged(double value);
     void mapsVisibleChanged(bool value);
     void autoResistanceChanged(bool value);

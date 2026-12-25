@@ -38,9 +38,9 @@ namespace {
 constexpr int OPEN_ENDED_PREVIEW_SECONDS = 60;
 
 int rowDurationSecondsForPreview(const trainrow &row) {
-    const int explicitDuration = QTime(0, 0, 0).secsTo(row.duration);
-    if (explicitDuration > 0)
-        return explicitDuration;
+    const int duration = trainprogram::previewRowDurationSeconds(row);
+    if (duration > 0)
+        return duration;
     if (trainprogram::isBlockingTransitionRow(row))
         return OPEN_ENDED_PREVIEW_SECONDS;
     return 0;
@@ -1031,6 +1031,66 @@ void TemplateInfoSenderBuilder::onWebTranslations(TemplateInfoSender *tempSender
     tempSender->send(out.toJson());
 }
 
+// The theme of the app for a page opened by its address in a browser of another device, where the URL has no
+// theme fragment (floating.htm typed on a PC): the object of window.ui.webTheme in main.qml, as
+// webThemeFragment() gives it to a page opened by QZ; null in the classic look
+void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
+    QJsonObject main;
+    main[QStringLiteral("content")] = webTheme();
+    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
+QJsonValue TemplateInfoSenderBuilder::webTheme() {
+    QQmlApplicationEngine *engine = homeform::singleton() ? homeform::singleton()->getEngine() : nullptr;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        if (ui) {
+            QVariant value = ui->property("webTheme");
+            // the object of a var property: read as a map, through a QJSValue if it comes as one
+            if (value.userType() == qMetaTypeId<QJSValue>())
+                value = value.value<QJSValue>().toVariant();
+            QVariantMap map = value.toMap();
+            if (!map.isEmpty())
+                return QJsonObject::fromVariantMap(map);
+        }
+    }
+    return QJsonValue();
+}
+
+static QByteArray webThemeKey(const QJsonValue &theme) {
+    return QJsonDocument(QJsonObject{{QStringLiteral("theme"), theme}}).toJson(QJsonDocument::Compact);
+}
+
+// ui of main.qml (homeform): a change of its webTheme goes to the pages, see onWebThemeChanged()
+void TemplateInfoSenderBuilder::followWebTheme(QObject *ui) {
+    lastWebTheme = webThemeKey(webTheme());
+    connect(ui, SIGNAL(webThemeChanged()), this, SLOT(onWebThemeChanged()));
+}
+
+// A change of theme, accent or look (ui.webTheme of main.qml) while a page is open: "theme" to every page, as
+// floating.htm in a browser read its theme only when it loaded (the overlay is opened again by
+// homeform::floatingRestyle()). Sent only when the theme really changed: the binding of webTheme can give
+// the same object again. Only to the web server: a TCP client template gets what its own template writes, not
+// the messages of the pages
+void TemplateInfoSenderBuilder::onWebThemeChanged() {
+    QJsonValue theme = webTheme();
+    QByteArray now = webThemeKey(theme);
+    if (now == lastWebTheme)
+        return;
+    lastWebTheme = now;
+#ifdef Q_HTTPSERVER
+    QJsonObject main;
+    main[QStringLiteral("content")] = theme;
+    main[QStringLiteral("msg")] = QStringLiteral("theme");
+    QString out = QJsonDocument(main).toJson();
+    for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
+        if (sender->inherits("WebServerInfoSender"))
+            sender->send(out);
+#endif
+}
+
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,
                                                             TemplateInfoSender *tempSender) {
     QJsonObject content;
@@ -1096,11 +1156,12 @@ void TemplateInfoSenderBuilder::onGetLatLon(TemplateInfoSender *tempSender) {
     if (!device)
         return;
     QJsonObject main;
-    main[QStringLiteral("content")] = QString::number(device->currentCordinate().latitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().longitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().altitude(), 'g', 18) + "," +
-                                      QString::number(device->currentAzimuth(), 'g', 18) + "," +
-                                      QString::number(device->averageAzimuthNext300m());
+    const QGeoCoordinate position = device->mapCoordinate();
+    main[QStringLiteral("content")] = QString::number(position.latitude(), 'g', 18) + "," +
+                                      QString::number(position.longitude(), 'g', 18) + "," +
+                                      QString::number(position.altitude(), 'g', 18) + "," +
+                                      QString::number(device->mapAzimuth(), 'g', 18) + "," +
+                                      QString::number(device->mapAverageAzimuthNext300m());
     main[QStringLiteral("msg")] = QStringLiteral("R_getlatlon");
     QJsonDocument out(main);
     tempSender->send(out.toJson());
@@ -1567,6 +1628,19 @@ void TemplateInfoSenderBuilder::onAutoresistance(const QJsonValue &msgContent, T
     tempSender->send(out.toJson());
 }
 
+// A chart page tells here, not in its title, that a chart is spread over it: the iOS web view of
+// Qt 5.15 sends titleChanged only when a load ends (qtwebview b8573d6247, QTBUG-114495, fixed in
+// Qt 6.5.2). The answer carries the state back, so the page knows which of its messages it answers
+void TemplateInfoSenderBuilder::onChartFullscreen(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
+    bool fullscreen = msgContent.toBool();
+    emit chartFullscreenChanged(fullscreen);
+    QJsonObject main;
+    main[QStringLiteral("msg")] = QStringLiteral("R_chartfullscreen");
+    main[QStringLiteral("content")] = fullscreen;
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
 void TemplateInfoSenderBuilder::onSaveChart(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
     QString filename;
     QString image;
@@ -1678,6 +1752,16 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                 } else if (msg == QStringLiteral("webtranslations")) {
                     onWebTranslations(sender);
                     return;
+                } else if (msg == QStringLiteral("gettheme")) {
+                    onGetTheme(sender);
+                    return;
+                } else if (msg == QStringLiteral("ping")) {
+                    // floating.htm in a browser asks every few seconds: no answer means the link is gone even
+                    // when the socket has not closed (the phone left the network)
+                    QJsonObject main;
+                    main[QStringLiteral("msg")] = QStringLiteral("R_ping");
+                    sender->send(QJsonDocument(main).toJson());
+                    return;
                 } else if (msg == QStringLiteral("appendactivitydescription")) {
                     onAppendActivityDescription(jsonObject[QStringLiteral("content")], sender);
                     return;
@@ -1740,6 +1824,9 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                     return;
                 } else if (msg == QStringLiteral("autoresistance")) {
                     onAutoresistance(jsonObject[QStringLiteral("content")], sender);
+                    return;
+                } else if (msg == QStringLiteral("chartfullscreen")) {
+                    onChartFullscreen(jsonObject[QStringLiteral("content")], sender);
                     return;
                 } else if (msg == QStringLiteral("getsessionarray")) {
                     onGetSessionArray(jsonObject[QStringLiteral("content")], sender);
@@ -2054,6 +2141,54 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
 void TemplateInfoSenderBuilder::workoutEventStateChanged(bluetoothdevice::WORKOUT_EVENT_STATE state) {
     if (state == bluetoothdevice::STARTED) {
         clearSessionArray();
+    }
+}
+
+void TemplateInfoSenderBuilder::continueSession(const QList<SessionLine> &session) {
+    if (!device) {
+        return;
+    }
+    buildContext();
+    // The names, the averages and the fields this type of equipment has: as in the points of the live session
+    const QJsonObject now =
+        QJsonObject::fromVariantMap(engine->globalObject().property(QStringLiteral("workout")).toVariant().toMap());
+    sessionArray = QJsonArray();
+    for (const SessionLine &line : session) {
+        QJsonObject point = now;
+        const auto set = [&point](const QString &name, double value) {
+            const auto it = point.find(name);
+            if (it != point.end()) {
+                it.value() = value;
+            }
+        };
+        const int seconds = line.elapsedTime;
+        set(QStringLiteral("elapsed_s"), seconds % 60);
+        set(QStringLiteral("elapsed_m"), (seconds % 3600) / 60);
+        set(QStringLiteral("elapsed_h"), seconds / 3600);
+        set(QStringLiteral("speed"), line.speed);
+        set(QStringLiteral("calories"), line.calories);
+        set(QStringLiteral("distance"), line.distance);
+        set(QStringLiteral("heart"), line.heart);
+        set(QStringLiteral("elevation"), line.elevationGain);
+        set(QStringLiteral("watts"), line.watt);
+        set(QStringLiteral("cadence"), line.cadence);
+        set(QStringLiteral("resistance"), line.resistance);
+        set(QStringLiteral("peloton_resistance"), line.peloton_resistance);
+        set(QStringLiteral("inclination"), line.inclination);
+        set(QStringLiteral("stepCount"), line.stepCount);
+        set(QStringLiteral("strokescount"), line.totalStrokes);
+        set(QStringLiteral("strokeslength"), line.avgStrokesLength);
+        set(QStringLiteral("req_power"), line.target_watt);
+        set(QStringLiteral("req_cadence"), line.target_cadence);
+        set(QStringLiteral("req_resistance"), line.target_resistance);
+        set(QStringLiteral("target_inclination"), line.target_inclination);
+        // The charts under the tiles draw the plan of the training program from the first point with one of these:
+        // the program is not continued, a new one starts after these points
+        set(QStringLiteral("target_power"), 0);
+        set(QStringLiteral("target_speed"), -1);
+        // not kept in a line of the session
+        set(QStringLiteral("peloton_req_resistance"), 0);
+        sessionArray.append(point);
     }
 }
 

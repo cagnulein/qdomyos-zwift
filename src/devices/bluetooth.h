@@ -37,6 +37,7 @@
 #ifndef Q_OS_IOS
 #include "devices/computrainerbike/computrainerbike.h"
 #include "devices/kettlerusbbike/kettlerusbbike.h"
+#include "devices/volavausbbike/volavausbbike.h"
 #include "devices/daumbike/daumbike.h"
 #include "devices/freebeatbike/freebeatbike.h"
 #include "devices/csaferower/csaferower.h"
@@ -140,6 +141,7 @@
 #include "devices/sramAXSController/sramAXSController.h"
 #include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
 #include "devices/stagesbike/stagesbike.h"
+#include "devices/kettlerracersbike/kettlerracersbike.h"
 #include "devices/kettlerc12bike/kettlerc12bike.h"
 
 #include "devices/renphobike/renphobike.h"
@@ -215,6 +217,9 @@ class bluetooth : public QObject, public SignalHandler {
     // Android: Bluetooth is off; the search starts by itself as soon as it is switched on (a search
     // started by a tap before the poll noticed it is on means it is on already)
     bool bluetoothOff() const { return bluetoothOffPoll.isActive() && !isSearching(); }
+    // Android 12 and newer: Nearby devices was not allowed when QZ started. There is no Bluetooth search
+    // in this run then, also if it is allowed meanwhile
+    bool startedWithoutPermission() const { return noPermissionAtStart; }
     // Gym mode: the trainer picked in the window, empty until then
     QString gymModeDevice() const { return gymModeSessionDevice; }
     // Gym mode: the window waits for the trainer to be picked; while it is open the pause between two
@@ -241,6 +246,13 @@ class bluetooth : public QObject, public SignalHandler {
      * searchNow(). Does nothing if a search is running or discovery is off.
      */
     void searchForDeviceList();
+
+    /**
+     * @brief recognizedMachine The kind of fitness machine (BIKE, TREADMILL, ELLIPTICAL, ...) the DeviceRegistry
+     * recognizes for a device found with this Bluetooth name, or UNKNOWN: the lists of devices show these machines
+     * first, labelled. Nothing is connected.
+     */
+    BLUETOOTH_TYPE recognizedMachine(const QString &name) const;
 
     // True when the advertised services include one of a fitness machine (FTMS, Cycling Power, Cycling Speed and
     // Cadence, the Concept2 PM5 or Echelon service), as QZ's own virtual devices and most machines advertise next
@@ -287,6 +299,7 @@ class bluetooth : public QObject, public SignalHandler {
 #ifndef Q_OS_IOS
     computrainerbike *computrainerBike = nullptr;
     kettlerusbbike *kettlerUsbBike = nullptr;
+    volavausbbike *volavaUsbBike = nullptr;
     daumbike *daumBike = nullptr;
     freebeatbike *freebeatBike = nullptr;
     csaferower *csafeRower = nullptr;
@@ -361,6 +374,7 @@ class bluetooth : public QObject, public SignalHandler {
     mcfbike *mcfBike = nullptr;
     npecablebike *npeCableBike = nullptr;
     stagesbike *stagesBike = nullptr;
+    kettlerracersbike *kettlerRacerSBike = nullptr;
     kettlerc12bike *kettlerC12Bike = nullptr;
     solebike *soleBike = nullptr;
     soleelliptical *soleElliptical = nullptr;
@@ -460,6 +474,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool heartRateBeltAvaiable();
     bool ftmsAccessoryAvaiable();
     bool cscSensorAvaiable();
+    bool speedSensorAvaiable();
     bool powerSensorAvaiable();
     bool eliteRizerAvaiable();
     bool eliteSterzoSmartAvaiable();
@@ -501,6 +516,7 @@ class bluetooth : public QObject, public SignalHandler {
     qint64 rescanStartedMs = 0;
     // Android: while Bluetooth is off, asks the adapter every 2 s whether it is on again
     QTimer bluetoothOffPoll;
+    bool noPermissionAtStart = false;
     QTimer rescanTimer;
     qint64 nextRescanMs = 0;
     bool rescanStopped = false;

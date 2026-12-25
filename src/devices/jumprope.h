@@ -23,6 +23,7 @@ class jumprope : public bluetoothdevice {
   signals:
 
   protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
 };
 
 #endif // JUMPROPE_H
