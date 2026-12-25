@@ -97,6 +97,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Текущая конфигурация</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Тренажёр</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Датчики</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Виртуальное устройство</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Подключения</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth выключен</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Поиск тренажёра…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Поиск остановлен</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Нет тренажёра</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Нет датчиков</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Прямое подключение Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Вход выполнен</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Вход не выполнен</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Нет подключений</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Велотренажёр</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Беговая дорожка</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Эллиптический тренажёр</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребной тренажёр</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Степпер</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Скакалка</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Подключено</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Не подключено</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Имитация</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Состояние связи неизвестно, последнее значение %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Состояние связи неизвестно</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Пульс</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Каденс</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Мощность</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Вентилятор</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Ожидание тренажёра</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Запустится, когда подключится тренажёр</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Не запущено</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Только по Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Приложение подключено по Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Нет приложений, подключённых по Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Передаётся в данных тренажёра и отдельной службой</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Передаётся в данных тренажёра, отдельная служба не объявляется</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Передаётся только в данных тренажёра</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Передаётся только отдельной службой</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Передаётся только отдельной службой, которая не объявляется</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Не передаётся</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Часы могут использовать QZ как шагомер</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Часы могут использовать QZ как датчик мощности</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Часы не могут его использовать: включите «%1»</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Это виртуальное устройство его не использует</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Подключений приложений: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Приложение подключено</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Нет подключённых приложений</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5144,6 +5339,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Текущая конфигурация</translation>
     </message>
     <message>
         <source>Try the new interface</source>

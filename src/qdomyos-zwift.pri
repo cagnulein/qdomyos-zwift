@@ -143,6 +143,7 @@ SOURCES += \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
     $$PWD/workoutsnapshot.cpp \
+    $$PWD/currentsetup.cpp \
     $$PWD/filesearcher.cpp \
     $$PWD/mqtt/qmqttauthenticationproperties.cpp \
     $$PWD/mqtt/qmqttclient.cpp \
@@ -469,6 +470,7 @@ HEADERS += \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
     $$PWD/workoutsnapshot.h \
+    $$PWD/currentsetup.h \
     $$PWD/filesearcher.h \
     $$PWD/osc.h \
     $$PWD/oscpp/client.hpp \

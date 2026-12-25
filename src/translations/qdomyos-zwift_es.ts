@@ -97,6 +97,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuración actual</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Máquina</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensores</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositivo virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Conexiones</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth desactivado</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Buscando el dispositivo...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Búsqueda detenida</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ninguna máquina</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ningún sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Conexión directa de Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sesión iniciada</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Sesión no iniciada</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ninguna conexión</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de correr</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máquina de remo</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Escaladora</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Comba</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Conectado</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Desconectado</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulado</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Estado de la conexión desconocido, último valor %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Estado de la conexión desconocido</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadencia</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potencia</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Esperando la máquina</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Se inicia al conectar una máquina</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No está en marcha</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Solo por Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicación conectada por Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ninguna aplicación conectada por Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Se envía con los datos de la máquina y como servicio aparte</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Se envía con los datos de la máquina; el servicio aparte no se anuncia</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Se envía solo con los datos de la máquina</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Se envía solo como servicio aparte</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Se envía solo como servicio aparte, que no se anuncia</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>No se envía</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>El reloj puede usar QZ como podómetro</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>El reloj puede usar QZ como medidor de potencia</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>El reloj no puede usarlo: activa %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Este dispositivo virtual no lo usa</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Conexiones de aplicaciones: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicación conectada</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ninguna aplicación conectada</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5152,6 +5347,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
     <message>
         <source>Settings</source>
         <translation>Ajustes</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuración actual</translation>
     </message>
     <message>
         <source>Try the new interface</source>

@@ -97,6 +97,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Alat latihan</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensor</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Perangkat virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Koneksi</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth nonaktif</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Mencari perangkat...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Pencarian dihentikan</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Tidak ada alat latihan</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Tidak ada sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Koneksi langsung Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sudah masuk</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Belum masuk</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Tidak ada koneksi</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sepeda</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptikal</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Stair stepper</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Lompat tali</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Terhubung</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Tidak terhubung</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulasi</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Status koneksi tidak diketahui, nilai terakhir %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Status koneksi tidak diketahui</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Detak jantung</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadens</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Daya</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Kipas</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Menunggu alat latihan</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Dimulai saat alat latihan terhubung</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Tidak berjalan</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Hanya lewat Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Tidak ada aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Dikirim dalam data alat latihan dan sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Dikirim dalam data alat latihan; layanan terpisah tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Dikirim hanya dalam data alat latihan</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Dikirim hanya sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Dikirim hanya sebagai layanan terpisah, yang tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Tidak dikirim</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Jam dapat menggunakan QZ sebagai footpod</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Jam dapat menggunakan QZ sebagai power meter</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Jam tidak dapat menggunakannya: aktifkan %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tidak digunakan oleh perangkat virtual ini</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Koneksi aplikasi: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplikasi terhubung</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Tidak ada aplikasi terhubung</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5473,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Rower</source>
         <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
     </message>
     <message>
         <source>Try the new interface</source>

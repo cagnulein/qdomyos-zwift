@@ -248,6 +248,8 @@ class homeform : public QObject {
     // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
     // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
+    // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
+    Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
     // workout preview
@@ -355,6 +357,13 @@ class homeform : public QObject {
     // "Not now" (dontAskAgain false): the sensors offered now are not offered again until QZ restarts;
     // "Don't ask again" (dontAskAgain true): heart_rate_belt_suggest off as well
     Q_INVOKABLE void heartRateSensorSuggestionDismiss(bool dontAskAgain);
+
+    QVariantList currentSetup() const { return m_currentSetup; }
+    // The "Current setup" page is shown or left: update() reads the live state only for it
+    Q_INVOKABLE void setCurrentSetupShown(bool shown) {
+        m_currentSetupShown = shown;
+        updateCurrentSetup();
+    }
 
     QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
@@ -1497,6 +1506,10 @@ public:
     bool m_modernOfferRequested = false;
     QVariantList m_heartRateSensorSuggestions;
     QVariantMap m_consoleTypeHint;
+    QVariantList m_currentSetup;
+    bool m_currentSetupShown = false;
+    CurrentSetup::Snapshot currentSetupSnapshot();
+    void updateCurrentSetup();
     bool m_heartRateSensorOfferOnTap = false;
     QSet<QString> heartRateSensorsDismissed; // addresses
     QString m_garminWorkoutPromptName = QStringLiteral("");
@@ -1852,6 +1865,7 @@ public:
     void unfinishedWorkoutRequestedChanged();
     void heartRateSensorSuggestionsChanged();
     void consoleTypeHintChanged();
+    void currentSetupChanged();
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);

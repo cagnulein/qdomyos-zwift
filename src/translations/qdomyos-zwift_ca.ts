@@ -97,6 +97,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Aparell</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensors</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositiu virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connexions</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>El Bluetooth està desactivat</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>S’està cercant el dispositiu...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Cerca aturada</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Cap aparell</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Cap sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sessió iniciada</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Sessió no iniciada</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Cap connexió</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Simulador d’escales</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Corda de saltar</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connectat</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>No connectat</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulat</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Estat de la connexió desconegut, últim valor %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Estat de la connexió desconegut</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadència</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Esperant l’aparell</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>S’inicia quan es connecta un aparell</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No està en marxa</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Només per Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Cap aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>S’envia amb les dades de l’aparell i com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>S’envia amb les dades de l’aparell; el servei separat no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>S’envia només amb les dades de l’aparell</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>S’envia només com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>S’envia només com a servei separat, que no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>No s’envia</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>El rellotge pot fer servir QZ com a sensor de peu</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>El rellotge pot fer servir QZ com a mesurador de potència</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>El rellotge no el pot fer servir: activa %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Aquest dispositiu virtual no el fa servir</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Connexions d’aplicacions: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicació connectada</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Cap aplicació connectada</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5278,6 +5473,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Rower</source>
         <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
     </message>
     <message>
         <source>Try the new interface</source>

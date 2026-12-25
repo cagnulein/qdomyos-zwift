@@ -97,6 +97,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>התצורה הנוכחית</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>מכשיר אימון</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>חיישנים</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>מכשיר וירטואלי</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>חיבורים</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth כבוי</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>מחפש את המכשיר...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>החיפוש הופסק</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>אין מכשיר אימון</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>אין חיישנים</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>חיבור ישיר של Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>מחובר לחשבון</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>לא מחובר לחשבון</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>אין חיבורים</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>אופניים</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>הליכון</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>אליפטיקל</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>מכשיר מדרגות</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>חבל קפיצה</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>מחובר</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>לא מחובר</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>הדמיה</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>מצב החיבור לא ידוע, ערך אחרון %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>מצב החיבור לא ידוע</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>דופק</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>קדנס</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>הספק</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>מאוורר</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>ממתין למכשיר האימון</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>מופעל כשמכשיר אימון מחובר</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>לא פועל</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>רק דרך Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>אפליקציה מחוברת דרך Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>אין אפליקציה מחוברת דרך Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>נשלח בנתוני מכשיר האימון וכשירות נפרד</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>נשלח בנתוני מכשיר האימון, השירות הנפרד אינו מפורסם</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>נשלח רק בנתוני מכשיר האימון</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>נשלח רק כשירות נפרד</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>נשלח רק כשירות נפרד, שאינו מפורסם</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>לא נשלח</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>השעון יכול להשתמש ב-QZ כחיישן צעדים</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>השעון יכול להשתמש ב-QZ כמד הספק</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>השעון לא יכול להשתמש בו: יש להפעיל את %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>לא בשימוש במכשיר וירטואלי זה</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>חיבורי אפליקציות: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>אפליקציה מחוברת</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>אין אפליקציה מחוברת</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5227,6 +5422,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>התצורה הנוכחית</translation>
     </message>
     <message>
         <source>Try the new interface</source>
