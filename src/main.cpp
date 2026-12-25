@@ -2210,17 +2210,19 @@ int main(int argc, char *argv[]) {
         androidAccessibility::registerOverQt();
 #endif
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
-        // These replace the values of main.qml before the window is shown, so it does not jump
+        // These replace the values of main.qml before the window is shown, so it does not jump. The visibility is always
+        // set: its binding in main.qml would maximize the window again when the bindings are evaluated again (homeform
+        // sets rootItem some seconds after the window is shown, and retranslate() when the language is changed)
         const DesktopWindowState windowState = loadDesktopWindowState();
+        QVariantMap properties{
+            {QStringLiteral("visibility"), int(windowState.maximized ? QWindow::Maximized : QWindow::Windowed)}};
         if (windowState.geometry.isValid()) {
-            QVariantMap properties{{QStringLiteral("x"), windowState.geometry.x()},
-                                   {QStringLiteral("y"), windowState.geometry.y()},
-                                   {QStringLiteral("width"), windowState.geometry.width()},
-                                   {QStringLiteral("height"), windowState.geometry.height()}};
-            if (!windowState.maximized)
-                properties.insert(QStringLiteral("visibility"), int(QWindow::Windowed));
-            engine.setInitialProperties(properties);
+            properties.insert(QStringLiteral("x"), windowState.geometry.x());
+            properties.insert(QStringLiteral("y"), windowState.geometry.y());
+            properties.insert(QStringLiteral("width"), windowState.geometry.width());
+            properties.insert(QStringLiteral("height"), windowState.geometry.height());
         }
+        engine.setInitialProperties(properties);
 #endif
         engine.load(url);
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
