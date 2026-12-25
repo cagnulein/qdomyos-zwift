@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>tunnistettu pyöräksi</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>tunnistettu juoksumatoksi</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>tunnistettu crosstraineriksi</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>tunnistettu soutulaitteeksi</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>tunnistettu porraskoneeksi</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>tunnistettu hyppynaruksi</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Kaikki muut löydetyt Bluetooth-laitteet</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -387,6 +418,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <translation>QZ ei nyt muuta vastusta. Käytä: Vastus-, tavoitevastus- ja esiasetusruutujen tasot tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ei nyt muuta nopeutta eikä kaltevuutta. Käytä: nopeus- ja kaltevuusruudut, myös esiasetukset, tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Käytä</translation>
     </message>
@@ -401,6 +436,22 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ:n päänäytöllä, sivuvalikolla, asetuksilla ja ohjatulla toiminnolla on uusi ulkoasu. Voit vaihtaa takaisin milloin tahansa kohdassa Asetukset &gt; Käyttöliittymän yleiset asetukset.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Keskeneräinen harjoitus</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Jatka</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Tallenna historiaan</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Jatketaanko sitä?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -4523,6 +4574,19 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Ilman harjoitustietoja: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Keskeneräinen harjoitus tallennettiin historiaan.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Harjoitus (%1) keskeytyi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Harjoitus jatkuu, kun laite on yhdistetty.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Harjoitustiedostoa ei voitu avata.</translation>
     </message>
@@ -4993,6 +5057,12 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>QZ on käynnissä</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Salli &quot;Lähellä olevat laitteet&quot;
+ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth on pois päältä</translation>
     </message>
@@ -5027,6 +5097,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Ohjelma on ladattu. Paina Aloita, niin harjoitus alkaa!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Reitti alkoi</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5189,6 +5263,10 @@ Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (soutulaitteen voi yh
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Intervals.icu-tilisi on jo yhdistetty. Haluatko kirjautua ulos?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Jos haluat nähdä kartan, yhdistä laitteesi ja avaa GPX-reitti.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5473,10 +5551,6 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Kelluva ikkuna</translation>
     </message>
     <message>
-        <source>Open the floating workout display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Load settings</source>
         <translation>Lataa asetukset</translation>
     </message>
@@ -5497,40 +5571,20 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Kartta</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Kaavio</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Lock tiles</source>
         <translation type="vanished">Lukitse ruudut</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Avaa ruutujen lukitus</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation type="unfinished"></translation>
+        <source>Edit tiles</source>
+        <translation>Muokkaa ruutuja</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5543,6 +5597,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Toggle automatic resistance control</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Lisää vaihtoehtoja</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5643,6 +5701,14 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Black screen</source>
         <translation>Musta näyttö</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Koontiversio %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Koontiversio %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9989,6 +10055,10 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Kun asetus on käytössä, virtuaalinen soutulaite käyttää FTMS:n sijaan Concept2 PM5 -protokollaa. Näin se toimii myös sovellusten kanssa, jotka tukevat vain PM5-soutulaitteita, kuten MyWhoosh. Oletus: pois.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Ei toimi, kun ”%1” on käytössä.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Pakota virtuaalinen juoksumatto</translation>
     </message>
@@ -10202,7 +10272,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simuloitu laite</translation>
+        <translation type="vanished">Simuloitu laite</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10263,6 +10333,10 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + päänäytön Tavoiteteho (W) -ruudussa.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Muut sovellukset näkevät QZ:n kuntopyöränä, kun ”%1” on pois käytöstä.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11337,6 +11411,30 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Valitse renkaaseen asennettu Bluetooth CSC -nopeusanturi. Renkaan ympärysmitta haetaan vaihdeasetuksista. Teho watteina on arvio, joka tulee tarkistaa harjoitusvastuksella.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Ulkoisen tehomittarin ERG-poikkeaman kompensointi</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Kompensoi sisäistä ERG-tilaa ja ulkoista tehomittaria käyttävissä pyörissä harjoitusvastuksen ja tehomittarin lukemien välinen ero. Tehon nosto- ja laskusuodattimet rajoittavat korjausta kumpaankin suuntaan. Oletusarvoisesti pois käytöstä (aiempi kompensointi).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB -pyörän asetukset</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC pienimmällä vastuksella:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC suurimmalla vastuksella:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12160,6 +12258,34 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Painikeruutu, joka peittää QZ:n mustalla tasolla harjoituksen aikana, OLED-näyttöjä varten. Poista se painamalla mitä tahansa kohtaa pitkään 1.5 sekunnin ajan; se katoaa myös Pysäytä-painikkeesta ja harjoitusohjelman päättyessä.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Esiasetettu nopeus 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Esiasetettu nopeus 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Esiasetettu nopeus 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Esiasetettu nopeus 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Esiasetettu nopeus 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Vauhti (pyörä)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nykyinen vauhti mailia tai kilometriä kohden pyörän nopeudesta, toisella rivillä keskimääräinen ja suurin vauhti (pyörä)</translation>
     </message>
 </context>
 <context>

@@ -10,6 +10,7 @@ on:
       - 'src/Settings*Field.qml'
       - 'src/ValueComboBox.qml'
       - 'src/DeviceComboBox.qml'
+      - 'src/VirtualDeviceRules.js'
       - 'src/Ui*.qml'
       - 'tools/check_settings_fields.py'
       - 'tst/qml/**'

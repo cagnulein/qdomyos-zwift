@@ -31,7 +31,7 @@ The app purchase and your saved QZ configuration are separate. To move your sett
 
 If you are using QZ's **supporter/Patreon email-based unlock** on a compatible installation, open **Settings > General Options > Email** and enter the **same email address as the active subscription, entirely in lowercase**. Save the settings, fully close QZ, and reopen it so the license status can refresh.
 
-In a confirmed case, the email had an uppercase first letter; changing it to lowercase stopped QZ from closing after ten minutes. This is a **supporter-email unlock** troubleshooting step, not a way to transfer an Apple App Store purchase to Google Play or vice versa. If it still times out, check that the subscription is active and contact QZ support with the email configured in QZ.
+In a confirmed case, the email had an uppercase first letter; changing it to lowercase stopped QZ from closing after ten minutes. If the email already looks correct, try manually typing it instead of selecting an autofill suggestion, then save and restart QZ. Another Android test-build user reported that the previously missing license was recognized after re-entering the address manually; the exact reason for the earlier failure was not established. This is a **supporter-email unlock** troubleshooting step, not a way to transfer an Apple App Store purchase to Google Play or vice versa. If it still times out, check that the subscription is active and contact QZ support with the email configured in QZ.
 
 A previous Google Play purchase does not automatically unlock separately distributed console APKs. For the standalone Peloton installation, a Patreon subscription or a one-time standalone license is available; contact QZ support for the one-time license and manual activation. Once the license is active, use the same lowercase email in **General Options > Email**, save and fully restart QZ with an internet connection. This licensing email is separate from authentication for workout-upload services.
 
@@ -66,6 +66,8 @@ To choose a separate size for QZ, turn **Use System Text Size** off, then set **
 
 The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
 
+To change the size of the **metric tiles themselves**, use **Settings > General UI Options > Tile size** (formerly **UI Zoom**). The default is 100; use a larger value, such as 120, for larger tiles or a smaller value to fit more tiles. Enter the number without a percent sign and confirm the change. This is separate from changing the text size. A rower user confirmed that increasing the tile size made the metrics larger.
+
 ## Can I reset modified QZ settings without reinstalling the app?
 
 Yes, in builds with the **Changed** filter in QZ Settings. First save a backup of your current settings using the [settings transfer procedure](#how-can-i-transfer-qz-settings-to-a-new-phone). Open **Settings**, clear the search field and select **Changed** to list modified settings. Tap **Reset all**, review the confirmation showing the number of affected settings, and confirm **Reset**. Restart QZ if prompted and reconfigure the equipment and integrations you need.
@@ -93,3 +95,9 @@ The layer goes away:
 With TalkBack or VoiceOver the layer is a button named **Black screen**; double-tap it to remove it.
 
 QZ does not hide the status bar and the navigation bar, and on an LCD screen the backlight stays on: the layer only makes the picture black. QZ's Android floating window is a separate window and is not covered. This behavior is verified in the current QZ code and was tested on Android phones and the iOS simulator; a support confirmation is not yet available.
+
+## Can QZ show my pace (minutes per kilometer or mile) on a bike?
+
+Yes, with the **Pace (Bike)** tile. Open **Settings > Tiles Options**, turn on **Pace (Bike)** at the end of the list and, if you like, change its order index (by default it comes after the other tiles). On the home page the tile is named **Pace (m/km)** (or **Pace (m/mi)**). On a bike it shows the current pace from the bike speed, and the average (AVG) and fastest (MAX) pace on its second line; with miles it is per mile. While the bike stands still it shows a dash.
+
+The tile has its own setting, off by default: the **Pace** tile of the other machines (treadmills, ellipticals, rowers and others) keeps its own switch and place on their home page. This behavior is verified in the current QZ code and was tested on an Android phone with a simulated bike; a support confirmation is not yet available.

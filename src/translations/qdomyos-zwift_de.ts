@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>als Fahrrad erkannt</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>als Laufband erkannt</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>als Ellipsentrainer erkannt</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>als Rudergerät erkannt</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>als Treppensteiger erkannt</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>als Springseil erkannt</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle anderen gefundenen Bluetooth-Geräte</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -227,6 +258,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>QZ ändert den Widerstand gerade nicht. „Anwenden“: Stufen aus den Kacheln Widerstand, Ziel R. und den Voreinstellungen gelten, solange der Auto-Widerstand ausgeschaltet bleibt. Befehle von Apps (z. B. Zwift) werden weiterhin ignoriert.</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ändert Geschwindigkeit und Neigung gerade nicht. „Anwenden“: Die Kacheln für Geschwindigkeit und Neigung, auch die Voreinstellungen, wirken, solange der Auto-Widerstand ausgeschaltet bleibt. Befehle von Apps (z. B. Zwift) werden weiterhin ignoriert.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -365,6 +400,22 @@ Möchten Sie das jetzt tun?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ hat ein neues Aussehen für den Hauptbildschirm, das Seitenmenü, die Einstellungen und den Assistenten. Zurückwechseln können Sie jederzeit unter Einstellungen &gt; Allgemeine UI-Optionen.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Unvollendetes Training</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Im Verlauf speichern</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Fortsetzen?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4722,6 +4773,19 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Ohne Trainingsdaten: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Das unvollendete Training wurde im Verlauf gespeichert.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Das Training vom %1 wurde unterbrochen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Das Training wird fortgesetzt, sobald das Gerät verbunden ist.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>Die Datenbank des Trainingsverlaufs konnte nicht geöffnet werden.</translation>
     </message>
@@ -5082,6 +5146,12 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>E-Mail-Anwendung konnte nicht geöffnet werden</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>„Geräte in der Nähe“ zulassen
+und QZ neu starten</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ist aus</translation>
     </message>
@@ -5120,6 +5190,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programm wurde erfolgreich geladen. Drücken Sie Start, um zu beginnen!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Route gestartet</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5382,6 +5456,10 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
         <translation>Sie sind bereits mit Intervals.icu verbunden. Möchten Sie sich abmelden?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Um die Karte zu sehen, verbinden Sie Ihr Gerät und öffnen Sie eine GPX-Route.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
@@ -5400,10 +5478,6 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
     <message>
         <source>Floating window</source>
         <translation>Schwebendes Fenster</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Schwebende Trainingsanzeige öffnen</translation>
     </message>
     <message>
         <source>Auto Resistance enabled</source>
@@ -5446,44 +5520,24 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
         <translation>Karte</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Streckenkarte öffnen</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Video</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Trainingsvideo ein- oder ausblenden</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Diagramm</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Trainingsdiagramm ein- oder ausblenden</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>FIT-Datei teilen</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Kacheln entsperren</translation>
+        <source>Edit tiles</source>
+        <translation>Kacheln bearbeiten</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Kacheln sperren</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Verhindert, dass die Trainingskacheln verschoben werden</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Erlaubt, die Trainingskacheln zu verschieben</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5496,6 +5550,10 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Automatische Widerstandssteuerung ein- oder ausschalten</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Weitere Optionen</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5750,6 +5808,14 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Black screen</source>
         <translation>Schwarzer Bildschirm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10801,6 +10867,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Wenn aktiviert, verwendet der virtuelle Ruderergometer das Concept2 PM5 Protokoll anstelle von FTMS. Dies gewährleistet die Kompatibilität mit Apps wie Mywhoosh, die nur PM5 Ruderergometer unterstützen. Standardmäßig ist es deaktiviert.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Funktioniert nicht, solange „%1“ aktiviert ist.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Virtuelles Laufband erzwingen</translation>
     </message>
@@ -11022,7 +11092,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Fake-Gerät</translation>
+        <translation type="vanished">Fake-Gerät</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -11083,6 +11153,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Zum Rudern schalten Sie in den Kacheloptionen die Kachel „Zielleistung“ ein und drücken auf dem Hauptbildschirm + auf der Kachel „Ziel-Leistung(W)“.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andere Apps sehen QZ als Fahrrad, solange „%1“ deaktiviert ist.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11475,6 +11549,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Wähle den am Rad montierten Bluetooth-CSC-Geschwindigkeitssensor aus. Der Radumfang wird den Gangeinstellungen entnommen. Die Wattzahl ist ein Schätzwert und sollte auf dem Trainer überprüft werden.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-Abweichungskompensation für externen Leistungsmesser</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Bei Fahrrädern mit nativem ERG und externem Leistungsmesser wird die Differenz zwischen den Messwerten von Trainer und Leistungsmesser ausgeglichen. Die Wattfilter für Erhöhung und Verringerung begrenzen die Korrektur in der jeweiligen Richtung. Standardmäßig aus (bisherige Kompensation).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava-USB-Fahrradoptionen</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC bei minimalem Widerstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC bei maximalem Widerstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -12311,6 +12409,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Eine Schaltflächen-Kachel, die QZ während des Trainings mit einer schwarzen Ebene abdeckt, für OLED-Bildschirme. Halten Sie eine beliebige Stelle 1,5 Sekunden lang gedrückt, um sie zu entfernen; sie verschwindet auch bei Stopp und am Ende eines Trainingsprogramms.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Voreingestellte Geschwindigkeit 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Voreingestellte Geschwindigkeit 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Voreingestellte Geschwindigkeit 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Voreingestellte Geschwindigkeit 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Voreingestellte Geschwindigkeit 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (Fahrrad)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuelles Tempo pro Meile oder Kilometer aus der Geschwindigkeit des Fahrrads, in der zweiten Zeile Durchschnitts- und Höchsttempo (Fahrrad)</translation>
     </message>
 </context>
 <context>

@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>kerékpárként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>futópadként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>elliptikus trénerként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>evezőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>lépcsőzőgépként felismerve</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ugrókötélként felismerve</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Minden egyéb észlelt Bluetooth-eszköz</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -225,6 +256,10 @@
         <translation>A QZ most nem változtatja az ellenállást. „Alkalmazás”: az Ellenállás, a Célell. és az előbeállítás-csempék szintjei érvényesek, amíg az automatikus ellenállás ki van kapcsolva. Az alkalmazások (pl. Zwift) parancsait továbbra is figyelmen kívül hagyja.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>A QZ most nem változtatja a sebességet és az emelkedést. „Alkalmazás”: a sebesség és az emelkedés csempéi, az előbeállítások is, működnek, amíg az automatikus ellenállás ki van kapcsolva. Az alkalmazások (pl. Zwift) parancsait továbbra is figyelmen kívül hagyja.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Alkalmazás</translation>
     </message>
@@ -257,6 +292,22 @@ Szeretné most újraindítani?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>A QZ főképernyője, oldalsó menüje, beállításai és varázslója új megjelenést kapott. Bármikor visszaválthat a Beállítások &gt; A felület általános beállításai menüpontban.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Befejezetlen edzés</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Folytatás</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Mentés az előzményekbe</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Folytatja?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -4576,6 +4627,19 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Edzésadatok nélkül: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>A befejezetlen edzés mentve az előzményekbe.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Az edzés (%1) megszakadt: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Az edzés az eszköz csatlakozása után folytatódik.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Nem sikerült megnyitni az edzésfájlt.</translation>
     </message>
@@ -5058,6 +5122,12 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>A QZ fut</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Engedélyezze: „Közeli eszközök”,
+majd indítsa újra a QZ-t</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>A Bluetooth ki van kapcsolva</translation>
     </message>
@@ -5088,6 +5158,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>A program sikeresen betöltődött. A kezdéshez koppintson az Indítás gombra.</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Az útvonal elindult</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5264,6 +5338,10 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
         <translation>Már csatlakozott az Intervals.icu szolgáltatáshoz. Szeretne kijelentkezni?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>A térkép megtekintéséhez csatlakoztassa az edzőgépet, és nyisson meg egy GPX-útvonalat.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Vissza</translation>
     </message>
@@ -5282,10 +5360,6 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
     <message>
         <source>Floating window</source>
         <translation>Lebegő ablak</translation>
-    </message>
-    <message>
-        <source>Open the floating workout display</source>
-        <translation>Megnyitja a lebegő edzésablakot</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5320,44 +5394,24 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
         <translation>Térkép</translation>
     </message>
     <message>
-        <source>Open the route map</source>
-        <translation>Megnyitja az útvonaltérképet</translation>
-    </message>
-    <message>
         <source>Video</source>
         <translation>Videó</translation>
-    </message>
-    <message>
-        <source>Show or hide the workout video</source>
-        <translation>Megjeleníti vagy elrejti az edzésvideót</translation>
     </message>
     <message>
         <source>Chart</source>
         <translation>Diagram</translation>
     </message>
     <message>
-        <source>Show or hide the workout chart</source>
-        <translation>Megjeleníti vagy elrejti az edzésdiagramot</translation>
-    </message>
-    <message>
         <source>Share FIT file</source>
         <translation>FIT-fájl megosztása</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Csempék feloldása</translation>
+        <source>Edit tiles</source>
+        <translation>Csempék szerkesztése</translation>
     </message>
     <message>
         <source>Lock tiles</source>
         <translation type="vanished">Csempék rögzítése</translation>
-    </message>
-    <message>
-        <source>Prevent workout tiles from being moved</source>
-        <translation>Megakadályozza a csempék áthelyezését</translation>
-    </message>
-    <message>
-        <source>Allow workout tiles to be moved</source>
-        <translation>Lehetővé teszi a csempék áthelyezését</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5370,6 +5424,10 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
     <message>
         <source>Toggle automatic resistance control</source>
         <translation>Be- vagy kikapcsolja az automatikus ellenállást</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>További lehetőségek</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5726,6 +5784,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Black screen</source>
         <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -10188,6 +10254,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Ha be van kapcsolva, a virtuális evezőgép az FTMS helyett a Concept2 PM5 protokollt használja. Ez kompatibilitást biztosít az olyan alkalmazásokkal, mint a MyWhoosh, amelyek csak a PM5-evezőgépeket támogatják. Alapértelmezett: ki.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nem működik, amíg ez be van kapcsolva: „%1”.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Mindig virtuális futópad</translation>
     </message>
@@ -10401,7 +10471,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Szimulált eszköz</translation>
+        <translation type="vanished">Szimulált eszköz</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -10462,6 +10532,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Az evezéshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>A többi alkalmazás kerékpárnak látja a QZ-t, amíg ez ki van kapcsolva: „%1”.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -11436,6 +11510,30 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Válaszd ki a kerékre szerelt Bluetooth CSC sebességérzékelőt. A kerék kerületét a fokozatbeállításokból veszi át. A wattban megadott teljesítmény becslés, amelyet a görgőn kell ellenőrizni.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Külső teljesítménymérő ERG-eltérésének kompenzálása</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Beépített ERG móddal és külső teljesítménymérővel rendelkező kerékpároknál kompenzálja a görgő és a teljesítménymérő mért értékei közötti eltérést. A teljesítménynövelési és -csökkentési wattszűrők mindkét irányban korlátozzák a korrekciót. Alapértelmezés szerint kikapcsolva (korábbi kompenzáció).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB kerékpár beállításai</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC minimális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC maximális ellenállásnál:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12259,6 +12357,34 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Gombcsempe, amely edzés közben fekete réteggel takarja le a QZ-t, OLED-kijelzőkhöz. Az eltávolításához tartsa lenyomva bárhol 1.5 másodpercig; a Stop gombbal és az edzésprogram végén is eltűnik.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>6. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>7. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>8. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>9. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>10. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempó (kerékpár)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuális tempó mérföldenként vagy kilométerenként a kerékpár sebességéből, a második sorban az átlagos és a legjobb tempó (kerékpár)</translation>
     </message>
 </context>
 <context>

@@ -17,6 +17,9 @@ UiSwitchDelegate {
     Accessible.checkable: true
     Accessible.checked: root.checked
     Accessible.onPressAction: {
+        // Qt runs the press of a disabled element too
+        if (!root.enabled)
+            return
         root.checked = !root.checked
         root.clicked()
     }

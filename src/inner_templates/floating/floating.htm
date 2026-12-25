@@ -206,6 +206,19 @@
       font-size: 24px
     }
 
+    /* the icons of the tiles of the main screen (Home.qml): icons/ are the PNG files of the app (src/icons)
+       under this folder (aliases in qml.qrc). The plain ones (monoIcons of Home.qml) are black or white:
+       white on the dark page */
+    .tile-icon {
+      width: 24px;
+      height: 24px;
+      vertical-align: middle;
+    }
+    .tile-icon.mono {
+      -webkit-filter: brightness(0) invert(1);
+      filter: brightness(0) invert(1);
+    }
+
     .values {
       min-width: 80px;
       max-width: 80px;
@@ -248,7 +261,7 @@
   </div>
   <table id="maintable" class="metrics customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
     <tr class="speed" sort-order="0">
-      <td class="icon">🏃</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
       <td class="speed-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
           onclick="SpeedMinus()">-</button></td>
@@ -259,7 +272,7 @@
       <td class="speed-max"><span class="speed-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
     </tr>
     <tr class="inclination" sort-order="1">
-      <td class="icon">📐</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/inclination.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.incline">INCLINE</td>
       <td class="inclination-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
           onclick="InclinationMinus()">-</button></td>
@@ -270,7 +283,7 @@
       <td class="inclination-max"><span class="inclination-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
     </tr>
     <tr class="pace" sort-order="2">
-      <td class="icon">🏃</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/pace.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.pace">PACE</td>
       <td class="pace-avg-title"><small data-i18n="floating.avg">AVG</small></td>
       <td class="pace-avg">00:00</td>
@@ -279,12 +292,12 @@
       <td class="pace-max">00:00</td>
     </tr>
     <tr class="elevation" sort-order="3">
-      <td class="icon">🚵</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.elevationShort">ELEV.</td>
       <td class="elevation-value values" colspan="5"><b>0.0</b></td>
     </tr>
     <tr class="cadence" sort-order="4">
-      <td class="icon">🚴</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/cadence.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.cadence">CADENCE</td>
       <td><small data-i18n="floating.avg">AVG</small></td>
       <td class="cadence-avg">0</td>
@@ -293,7 +306,7 @@
       <td class="cadence-max">0</td>
     </tr>
     <tr class="heart" sort-order="5">
-      <td class="icon">💓</td>
+      <td class="icon"><img class="tile-icon" src="icons/heart_red.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.pulse">PULSE</td>
       <td><small data-i18n="floating.avg">AVG</small></td>
       <td class="heart-avg">0</td>
@@ -302,7 +315,7 @@
       <td class="heart-max">0</td>
     </tr>
     <tr class="watt" sort-order="6">
-      <td class="icon">⚡</td>
+      <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.power">POWER</td>
       <td><small data-i18n="floating.avg">AVG</small></td>
       <td class="watt-avg">0</td>
@@ -311,7 +324,7 @@
       <td class="watt-max">0</td>
     </tr>
     <tr class="powerzone" sort-order="7">
-      <td class="icon">🚥</td>
+      <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.powerZone">P.ZONE</td>
       <td><small data-i18n="floating.avg">AVG</small></td>
       <td class="powerzone-avg">0.0</td>
@@ -320,7 +333,7 @@
       <td class="powerzone-max">0.0</td>
     </tr>
     <tr class="resistance" sort-order="8">
-      <td class="icon">🆁</td>
+      <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.resistance">RESISTANCE</td>
       <td class="resistance-avg-title"><button style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
           onclick="ResistanceMinus()">-</button></td>
@@ -331,7 +344,7 @@
       <td class="resistance-max"><span class="resistance-max-value">1</span><span><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
     </tr>
     <tr class="pelotonresistance" sort-order="9">
-      <td class="icon">🅿</td>
+      <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.pelotonResistance">P.RESISTANCE</td>
       <td><small data-i18n="floating.avg">AVG</small></td>
       <td class="pelotonresistance-avg">1</td>
@@ -340,32 +353,32 @@
       <td class="pelotonresistance-max">1</td>
     </tr>
     <tr class="calories" sort-order="10">
-      <td class="icon">🔥</td>
+      <td class="icon"><img class="tile-icon" src="icons/kcal.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.calories">CALORIES</td>
       <td class="calories-value values" colspan="5"><b>0</b></td>
     </tr>
     <tr class="jouls" sort-order="11">
-      <td class="icon">🔥</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/joul.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.totalOutput">TOT.OUTPUT</td>
       <td class="jouls-value values" colspan="5"><b>0</b></td>
     </tr>
     <tr class="distance" sort-order="12">
-      <td class="icon">📏</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/odometer.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.distance">DISTANCE</td>
       <td class="distance-value values" colspan="5"><b>0.00</b></td>
     </tr>
     <tr class="elapsed" sort-order="13">
-      <td class="icon">⏲️</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.elapsed">ELAPSED</td>
       <td class="elapsed-value values" colspan="5"><b>0:00:00</b></td>
     </tr>
     <tr class="rowremainingtime" sort-order="14">
-      <td class="icon">⏲️</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
       <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
     </tr>
     <tr class="pelotonoffset" sort-order="15">
-      <td class="icon">⏰</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.pelotonOffset">P.OFFSET</td>
       <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
           onclick="PelotonOffsetMinus()">-</button></td>
@@ -374,7 +387,7 @@
           onclick="PelotonOffsetPlus()">+</button></td>
     </tr>
     <tr class="gears" sort-order="16">
-      <td class="icon">⚙</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.gears">GEARS</td>
       <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
           onclick="GearsMinus()">-</button></td>
@@ -383,7 +396,7 @@
           onclick="GearsPlus()">+</button></td>
     </tr>
     <tr class="nextrow" sort-order="17">
-      <td class="icon">🕶</td>
+      <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.next">NEXT</td>
       <td class="nextrow-value values" colspan="5"><b></b></td>
     </tr>
@@ -696,6 +709,29 @@
         }
       }
 
+      // The icon before the name only when the whole name fits beside it (.no-room of floating-modern.css): on a
+      // phone or in compact rows the name would be cut to "RESIST..." or "P...", and the name says more. The width
+      // of the text against the cell without the room of the icon, in fractions (scrollWidth is rounded) and in
+      // the px of the page, as in fit(). The class does not change the width of the cell. In compact rows AVG and
+      // MAX take the room of the name as they grow: an icon gone for them (100) does not come back at 99, or it
+      // would blink around that average
+      function fitName(row) {
+        var name = row.cells[1];
+        if (!name || !row.querySelector('.tile-icon') || !name.getClientRects().length) return;
+        var look = name.textContent + '|' + row.offsetWidth + '|' + root.className + '|' + row.classList.contains('steps');
+        if (name.fitLook === look && row.classList.contains('no-room')) return;
+        name.fitLook = look;
+        var box = name.getBoundingClientRect().width;
+        var key = look + '|' + box;
+        if (name.fitKey === key) return;
+        name.fitKey = key;
+        row.classList.remove('no-room');
+        var text = document.createRange();
+        text.selectNodeContents(name);
+        var width = text.getBoundingClientRect().width * (box > 0 ? name.offsetWidth / box : 1);
+        row.classList.toggle('no-room', width > name.offsetWidth - parseFloat(getComputedStyle(name).paddingLeft));
+      }
+
       function update() {
         var rows = table.querySelectorAll('tr');
         for (var i = 0; i < rows.length; i++) {
@@ -719,10 +755,12 @@
           }
           var value = row.querySelector('td.values');
           if (value && value.getClientRects().length) fit(value);
+          fitName(row);
         }
       }
+      // hidden: the table comes back after the Peloton question
       new MutationObserver(update).observe(table, {
-        childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style']
+        childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden']
       });
       // (--zone-ink left from a light theme is read only under html.light, floating-modern.css)
       window.addEventListener('qzthemechange', function () { themed(); update(); });

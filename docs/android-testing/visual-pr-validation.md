@@ -63,14 +63,16 @@ Use synthetic data whenever possible. Do not upload personal workout files, supp
 
 ## 4. Publish and review
 
-Upload the MP4s, screenshots, assertions, relevant logs and reproduction inputs to a named GitHub Actions artifact (for example `ui-before-after`). Preserve diagnostics on failure as well. Attach the comparison to the PR when possible, and include a direct artifact/run link in the PR Testing section along with:
+Upload the MP4s, screenshots, assertions, relevant logs and reproduction inputs to a named GitHub Actions artifact (for example `ui-before-after`). Preserve diagnostics on failure as well. Publish the evidence directly in the PR description as described below, and include a direct artifact/run link in the PR Testing section along with:
 
 - baseline and candidate SHAs and the corresponding build runs;
 - device/API, settings, scenario, expected old/new behavior;
 - visual evidence, functional assertions and regression results;
 - failures, skipped checks, platform limitations and any approved exception.
 
-Artifacts may expire: use a PR attachment for durable visual evidence when available and permitted. Revalidate relevant evidence when the candidate changes, and state precisely which revision was tested. Do not report a passed comparison before inspecting its output.
+**Inline publication is required.** In the PR description (not just a comment), use GitHub's attachment uploader to attach the actual inspected before/after screenshots, relevant exported images, and the before/after videos or a labeled side-by-side comparison video. Use the same approach as other QZ visual PRs: for an uploaded image, use Markdown image syntax `![Before — scenario](actual-image-attachment-url)` (or a labeled paired image); for an uploaded video, place its actual native GitHub attachment URL alone on a separate line to render the embedded player, not inside a Markdown text link. The example image URL above is a placeholder for a real upload, not a URL to publish. Verify the saved PR description visibly renders the images and playable videos, with clear before/after labels and case names where relevant. Do not create fictitious attachment URLs or embed media containing private user data.
+
+Artifacts may expire: keep the original recordings, full-quality screenshots and provenance linked as supplemental evidence, not as a substitute for inline images and video. If upload or rendered review is unavailable, explicitly report that blocker and keep visual validation pending; only an explicit maintainer-approved exception can waive it. Revalidate relevant evidence when the candidate changes, and state precisely which revision was tested. Do not report a passed comparison before inspecting its output and verifying its presentation.
 
 The maintainer must be able to review the evidence before merging. If validation is blocked or pending, say why and keep the PR marked accordingly. An exception requires explicit maintainer approval. Non-UI changes do not require a video; state why visual validation is not applicable.
 
@@ -114,6 +116,6 @@ The first scenario is the treadmill/cycling FIT history regression from #6083. F
 
 For accessibility, run the same scenario with `font_scale: 1.0` and `font_scale: 1.7` when relevant, or use `ui.set_font_scale()` in a case before launch. The runner verifies the actual Android system setting and saves it with API, resolution and density per variant. Case-specific configurations may vary classic/modern (`ui_modern`) and light/dark (`ui_theme_mode`). Distinct APK run IDs, API levels and font scales do not cancel each other's comparisons.
 
-Prefer attaching `before-after-pr.mp4` and relevant paired screenshots directly to the PR using GitHub's attachment UI when available; the 30-day artifact is supplemental and contains full quality originals, checkpoint data and `builds.json`. There is no automatic attachment upload in the workflow. A later, separate change to the main Android build can publish its checkout SHA directly in the APK artifact to avoid reliance on log formatting; until then the log verification fails closed.
+Attach `before-after-pr.mp4` and the relevant paired screenshots inline in the PR description using GitHub's attachment UI as required above; the 30-day artifact is supplemental and contains full quality originals, checkpoint data and `builds.json`. There is no automatic attachment upload in the workflow, so the contributor must complete and verify publication or report the blocker explicitly. A later, separate change to the main Android build can publish its checkout SHA directly in the APK artifact to avoid reliance on log formatting; until then the log verification fails closed.
 
 Unit checks run when the infrastructure changes. A passing harness check or job alone is not a substitute for inspecting the real recordings. Keep the Testing section and review requirement described above.

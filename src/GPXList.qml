@@ -43,7 +43,6 @@ ColumnLayout {
             folderModel.folder = fileUrl
         } else {
             trainprogram_open_clicked(fileUrl);
-            popup.open()
         }
     }
 
@@ -445,7 +444,6 @@ ColumnLayout {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
                                     if (fileUrl && !folderModel.isFolder(list.currentIndex)) {
                                         trainprogram_open_clicked(fileUrl);
-                                        popup.open()
                                     } else {
                                         folderModel.folder = fileURL
                                     }
