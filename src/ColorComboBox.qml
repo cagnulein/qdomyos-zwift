@@ -40,8 +40,10 @@ ValueComboBox {
     // UiComboBox gives the box half the window at most; the swatch takes its part of it, so a bit more here
     Layout.minimumWidth: modern || window.textScale !== 1 || ownCode ? wantedWidth : 0
     Layout.preferredWidth: inTypeScalePage || ownCode ? wantedWidth : -1
-    // With a code the box holds a code too, not only "Other color...", which is short in some languages
-    readonly property real wantedWidth: Math.min(window.width * 0.6, Math.max(implicitWidth, ownCode ? codeWidth : 0))
+    // With a code the box holds a code too, not only "Other color...", which is short in some languages. In the modern
+    // look the OK of the row is there only with a code: the box is then no wider than a code, and wider without OK
+    readonly property real wantedWidth: Math.min(window.width * (modern && !ownCode ? 0.65 : 0.6),
+                                                 modern && ownCode ? codeWidth : Math.max(implicitWidth, ownCode ? codeWidth : 0))
     readonly property real codeWidth: Math.ceil(codeField.x + codeField.leftPadding + codeMetrics.advanceWidth) + 2 + 48
     TextMetrics {
         id: codeMetrics

@@ -10267,7 +10267,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 Label {
                                     text: qsTr("Background Color:")
-                                    wrapMode: Text.WordWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 ColorComboBox {
@@ -10293,7 +10293,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Label {
                                     id: labelBackgroundColor
                                     text: qsTr("Tiles Background Color:")
-                                    wrapMode: Text.WordWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 ColorComboBox {
@@ -10332,7 +10332,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 Label {
                                     text: qsTr("Tiles Shadow Color:")
-                                    wrapMode: Text.WordWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 ColorComboBox {
@@ -10357,7 +10357,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 Label {
                                     text: qsTr("Statusbar Background Color:")
-                                    wrapMode: Text.WordWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 ColorComboBox {
