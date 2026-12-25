@@ -256,6 +256,47 @@ public class BleAdvertiser {
         }
     }
 
+    // The packets of the Qt advertiser (name, TX power, services), but every 100 ms and not once a second.
+    // UUIDs separated by spaces; without scanResponseUuids the scan response repeats the main packet, as in Qt.
+    public static void startAdvertisingServices(Context context, String serviceUuids, String scanResponseUuids) {
+        BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bluetoothManager == null || bluetoothManager.getAdapter() == null) {
+            return;
+        }
+        android.bluetooth.le.BluetoothLeAdvertiser advertiser = bluetoothManager.getAdapter().getBluetoothLeAdvertiser();
+        if (advertiser == null) {
+            QLog.e("BleAdvertiser", "BluetoothLeAdvertiser is null");
+            return;
+        }
+
+        AdvertiseSettings settings = new AdvertiseSettings.Builder()
+                .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+                .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
+                .setConnectable(true)
+                .build();
+
+        AdvertiseData advertiseData = servicesData(serviceUuids, true);
+        AdvertiseData scanResponse =
+                scanResponseUuids.isEmpty() ? advertiseData : servicesData(scanResponseUuids, false);
+        try {
+            advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
+        } catch (SecurityException e) {
+            QLog.e("BleAdvertiser", "No permission to advertise: " + e.getMessage());
+        }
+    }
+
+    private static AdvertiseData servicesData(String serviceUuids, boolean includeTxPower) {
+        AdvertiseData.Builder data = new AdvertiseData.Builder()
+                .setIncludeDeviceName(true)
+                .setIncludeTxPowerLevel(includeTxPower);
+        for (String uuid : serviceUuids.split(" ")) {
+            if (!uuid.isEmpty()) {
+                data.addServiceUuid(ParcelUuid.fromString(uuid));
+            }
+        }
+        return data.build();
+    }
+
     public static void startAdvertisingTacxNeo2T(Context context) {
         BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
         if (bluetoothManager == null || bluetoothManager.getAdapter() == null) {
