@@ -11,7 +11,7 @@ void dispatchCompanionHeartRate(const QString &payload, const QString &beltName,
     if (!beltName.isEmpty() && !beltName.startsWith(QStringLiteral("Disabled")))
         return;
 
-    // Preserve the existing companion parsing and delivery when no belt is selected.
+    // A zero is delivered too: bluetoothdevice::companionHeartRate() needs it to end the companion's own reading.
     const QStringList fields = payload.split(QStringLiteral("#"));
     for (const QString &field : fields) {
         if (field.contains(QStringLiteral("HR"))) {

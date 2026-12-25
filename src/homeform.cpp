@@ -7984,7 +7984,7 @@ void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     }
 #ifndef Q_OS_IOS
     // heart rate received from apple watch while QZ is running on a different device via TCP socket (iphone_socket)
-    connect(this, SIGNAL(heartRate(uint8_t)), b, SLOT(heartRate(uint8_t)));
+    connect(this, &homeform::heartRate, b, &bluetoothdevice::companionHeartRate);
 #endif
     if (auto csc = dynamic_cast<cscbike *>(b)) {
         connect(this, &homeform::manualCscBikeResistanceAdjusted, csc, &cscbike::onManualResistanceAdjusted,
@@ -8905,6 +8905,10 @@ void homeform::update() {
 
     QSettings settings;
     watchHeartTick();
+#ifndef Q_OS_IOS
+    if (bluetoothManager && bluetoothManager->device())
+        bluetoothManager->device()->checkCompanionHeartRate(QDateTime::currentMSecsSinceEpoch());
+#endif
     double currentHRZone = 1;
     double ftpZone = 1;
 

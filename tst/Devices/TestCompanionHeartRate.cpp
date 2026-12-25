@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "companionheartrate.h"
+#include "devices/treadmill.h"
 #include "qzsettings.h"
 
 TEST(CompanionHeartRate, SelectedBleSensorCannotBeOverwrittenByPhone) {
@@ -47,4 +48,90 @@ TEST(CompanionHeartRate, ChangingSelectionTakesEffectOnNextPacket) {
     EXPECT_EQ(currentHeart, 85);
     dispatchCompanionHeartRate(packet, QZSettings::default_heart_rate_belt_name, receive);
     EXPECT_EQ(currentHeart, 92);
+}
+
+// What the companion's values do to the heart rate of the device: a zero, or no message at all, ends only the
+// companion's own reading.
+namespace {
+class CompanionTestTreadmill : public treadmill {
+  public:
+    void setPacketHeart(double heart) { Heart = heart; } // what a driver does on a packet with a heart rate
+    double heart() { return currentHeart().value(); }
+    // homeform::update(), so many milliseconds after now
+    void secondTick(qint64 afterMs) { checkCompanionHeartRate(QDateTime::currentMSecsSinceEpoch() + afterMs); }
+};
+const qint64 silence = bluetoothdevice::COMPANION_HEART_TIMEOUT_MS;
+} // namespace
+
+TEST(CompanionHeartRateDevice, ZeroDoesNotClearTheTreadmill) {
+    CompanionTestTreadmill device;
+    device.setPacketHeart(150);
+    device.companionHeartRate(0);
+    EXPECT_EQ(device.heart(), 150);
+}
+
+TEST(CompanionHeartRateDevice, ValidValueIsUsed) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    EXPECT_EQ(device.heart(), 92);
+    device.companionHeartRate(95);
+    EXPECT_EQ(device.heart(), 95);
+}
+
+TEST(CompanionHeartRateDevice, ZeroEndsItsOwnValue) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    device.companionHeartRate(0);
+    EXPECT_EQ(device.heart(), 0);
+}
+
+TEST(CompanionHeartRateDevice, SilenceEndsItsOwnValue) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    device.secondTick(silence - 1000);
+    EXPECT_EQ(device.heart(), 92);
+    device.secondTick(silence);
+    EXPECT_EQ(device.heart(), 0);
+}
+
+TEST(CompanionHeartRateDevice, NewerTreadmillValueStays) {
+    // 92 too: the same number from another source is still a newer value
+    for (const double newer : {150.0, 92.0}) {
+        CompanionTestTreadmill zero;
+        zero.companionHeartRate(92);
+        zero.setPacketHeart(newer);
+        zero.companionHeartRate(0);
+        EXPECT_EQ(zero.heart(), newer);
+
+        CompanionTestTreadmill silent;
+        silent.companionHeartRate(92);
+        silent.setPacketHeart(newer);
+        silent.secondTick(silence);
+        EXPECT_EQ(silent.heart(), newer);
+    }
+}
+
+TEST(CompanionHeartRateDevice, NewerBeltValueStays) {
+    // heartRate() is the slot a heart rate belt is connected to
+    CompanionTestTreadmill zero;
+    zero.companionHeartRate(92);
+    zero.heartRate(85);
+    zero.companionHeartRate(0);
+    EXPECT_EQ(zero.heart(), 85);
+
+    CompanionTestTreadmill silent;
+    silent.companionHeartRate(92);
+    silent.heartRate(85);
+    silent.secondTick(silence);
+    EXPECT_EQ(silent.heart(), 85);
+}
+
+TEST(CompanionHeartRateDevice, WorksAgainAfterSilence) {
+    CompanionTestTreadmill device;
+    device.companionHeartRate(92);
+    device.secondTick(silence);
+    device.companionHeartRate(97);
+    EXPECT_EQ(device.heart(), 97);
+    device.secondTick(0);
+    EXPECT_EQ(device.heart(), 97);
 }

@@ -198,6 +198,30 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 #endif
 #endif
 }
+
+void bluetoothdevice::companionHeartRate(uint8_t heart) {
+    if (heart == 0) {
+        clearCompanionHeartRate();
+        return;
+    }
+    heartRate(heart);
+    companionHeartMs = QDateTime::currentMSecsSinceEpoch();
+    companionHeartSequence = Heart.updateSequence();
+}
+
+void bluetoothdevice::checkCompanionHeartRate(qint64 nowMs) {
+    if (companionHeartMs > 0 && nowMs - companionHeartMs >= COMPANION_HEART_TIMEOUT_MS) {
+        qDebug() << "no heart rate from the companion for" << nowMs - companionHeartMs << "ms";
+        clearCompanionHeartRate();
+    }
+}
+
+void bluetoothdevice::clearCompanionHeartRate() {
+    if (companionHeartMs > 0 && Heart.updateSequence() == companionHeartSequence)
+        heartRate(0);
+    companionHeartMs = 0;
+}
+
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }

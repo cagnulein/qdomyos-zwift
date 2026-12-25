@@ -588,10 +588,22 @@ class bluetoothdevice : public QObject {
         return intervals;
     }
 
+    /**
+     * @brief checkCompanionHeartRate Clears the heart rate of the companion when it has sent none for
+     * COMPANION_HEART_TIMEOUT_MS. Called once a second.
+     * @param nowMs The current time. Unit: milliseconds since the epoch
+     */
+    void checkCompanionHeartRate(qint64 nowMs);
+
+    // the companion sends its values every second
+    static constexpr qint64 COMPANION_HEART_TIMEOUT_MS = 10000;
+
   public Q_SLOTS:
     virtual void start();
     virtual void stop(bool pause);
     virtual void heartRate(uint8_t heart);
+    // the heart rate of QZ on an iPhone or iPad in the same network, 0 when it has none
+    void companionHeartRate(uint8_t heart);
     virtual void rrIntervalReceived(double rrInterval);
     virtual void cadenceSensor(uint8_t cadence);
     virtual void powerSensor(uint16_t power);
@@ -1012,6 +1024,15 @@ class bluetoothdevice : public QObject {
 
     // Time (ms) of the last non-zero device heart rate set by updateHeartFromDeviceOrExternal().
     qint64 lastDeviceHeartRateMs = 0;
+
+  private:
+    // Sets the heart rate to 0, unless another source has written it after the companion
+    void clearCompanionHeartRate();
+
+    // Time (ms) of the last non-zero heart rate of the companion, 0 when it has none
+    qint64 companionHeartMs = 0;
+    // Heart.updateSequence() right after that value: a different one means that another source wrote since
+    quint64 companionHeartSequence = 0;
 };
 
 #endif // BLUETOOTHDEVICE_H
