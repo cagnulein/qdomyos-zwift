@@ -3294,7 +3294,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             { label: qsTr("Norwegian"), value: "no" },
             { label: qsTr("Danish"), value: "da" },
             { label: qsTr("Hebrew"), value: "he" },
-            { label: qsTr("Catalan"), value: "ca" }
+            { label: qsTr("Catalan"), value: "ca" },
+            { label: qsTr("Bulgarian"), value: "bg" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {
