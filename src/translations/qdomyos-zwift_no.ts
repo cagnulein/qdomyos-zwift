@@ -10580,6 +10580,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Forhåndsvalg for fart 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (sykkel)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nåværende tempo per engelsk mil eller kilometer ut fra sykkelens hastighet, med gjennomsnittlig og maksimalt tempo på andre linje (sykkel)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

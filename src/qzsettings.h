@@ -3761,6 +3761,19 @@ class QZSettings {
     static constexpr bool default_dkn_h2o_ar_tc174 = false;
 
     /**
+     * @brief Enable the Pace tile on bikes (time per km or mile from the bike speed), off by default.
+     * Separate from tile_pace_enabled so that the home page of other device types does not change
+     */
+    static const QString tile_bike_pace_enabled;
+    static constexpr bool default_tile_bike_pace_enabled = false;
+
+    /**
+     * @brief Order of the Pace tile on bikes
+     */
+    static const QString tile_bike_pace_order;
+    static constexpr int default_tile_bike_pace_order = 86;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

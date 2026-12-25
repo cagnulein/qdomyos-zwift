@@ -6177,5 +6177,42 @@ ScrollView {
                 }
             }
         }
+
+        AccordionCheckElement {
+            id: bikePaceEnabledAccordion
+            title: qsTr("Pace (Bike)")
+            linkedBoolSetting: "tile_bike_pace_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelbikePaceOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: bikePaceOrderTextField
+                    Accessible.name: bikePaceEnabledAccordion.title + ", " + labelbikePaceOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_bike_pace_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = bikePaceOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okbikePaceOrderButton
+                    text: qsTr("OK")
+                    enabled: bikePaceOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_bike_pace_order = bikePaceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
     }
 }

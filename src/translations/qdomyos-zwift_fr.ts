@@ -10656,6 +10656,14 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Vitesse prédéfinie 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Allure (vélo)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Allure actuelle par mile ou kilomètre d’après la vitesse du vélo, avec l’allure moyenne et maximale sur la deuxième ligne (Vélo)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>

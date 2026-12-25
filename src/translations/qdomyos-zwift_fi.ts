@@ -10508,6 +10508,14 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Esiasetettu nopeus 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Vauhti (pyörä)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nykyinen vauhti mailia tai kilometriä kohden pyörän nopeudesta, toisella rivillä keskimääräinen ja suurin vauhti (pyörä)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
