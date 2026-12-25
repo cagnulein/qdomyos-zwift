@@ -19,7 +19,7 @@
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Каданс</translation>
+            <translation>Честота на движение</translation>
         </message>
         <message>
             <source>Resistance</source>
@@ -203,7 +203,7 @@
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Каданс</translation>
+            <translation>Честота на движение</translation>
         </message>
         <message>
             <source>Power</source>
@@ -799,7 +799,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>Cadence:</source>
-            <translation>Каданс:</translation>
+            <translation>Честота на движение:</translation>
         </message>
         <message>
             <source>Resistance:</source>
@@ -978,7 +978,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>%1 (cadence sensor) connected!</source>
-            <translation>%1 (сензор за каданс) е свързан!</translation>
+            <translation>%1 (сензор за честота на движение) е свързан!</translation>
         </message>
         <message>
             <source>%1 (power sensor) connected!</source>
@@ -2167,7 +2167,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Каданс</translation>
+            <translation>Честота на движение</translation>
         </message>
         <message>
             <source>Power</source>
@@ -2266,7 +2266,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence (rpm)</source>
-            <translation>Каданс (об./мин)</translation>
+            <translation>Честота на движение (в минута)</translation>
         </message>
         <message>
             <source>Power (W)</source>
@@ -2510,7 +2510,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence (RPM)</source>
-            <translation>Каданс (об./мин)</translation>
+            <translation>Честота на движение (в минута)</translation>
         </message>
         <message>
             <source>Inclination (%)</source>
@@ -2542,11 +2542,11 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>AVG Cadence</source>
-            <translation>Среден каданс</translation>
+            <translation>Средна честота на движение</translation>
         </message>
         <message>
             <source>Max Cadence</source>
-            <translation>Максимален каданс</translation>
+            <translation>Максимална честота на движение</translation>
         </message>
         <message>
             <source>AVG Resistance</source>
@@ -2606,7 +2606,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence vs Target Cadence</source>
-            <translation>Каданс и целеви каданс</translation>
+            <translation>Честота на движение и целева честота</translation>
         </message>
         <message>
             <source>Power Distribution</source>
@@ -2934,7 +2934,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>CADENCE</source>
-            <translation>КАДАНС</translation>
+            <translation>ЧЕСТОТА НА ДВИЖЕНИЕ</translation>
         </message>
         <message>
             <source>PULSE</source>
@@ -3849,7 +3849,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Cadence (rpm)</source>
-            <translation>Каданс (об./мин)</translation>
+            <translation>Честота на движение (в минута)</translation>
         </message>
         <message>
             <source>Elev. Gain (%1)</source>
@@ -3901,7 +3901,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>T.Cadence(rpm)</source>
-            <translation>Целеви каданс (об./мин)</translation>
+            <translation>Целева честота (в минута)</translation>
         </message>
         <message>
             <source>T.Power(W)</source>
@@ -4257,15 +4257,15 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>, cadence </source>
-            <translation>, каданс </translation>
+            <translation>, честота на движение </translation>
         </message>
         <message>
             <source>, Average cadence </source>
-            <translation>, среден каданс </translation>
+            <translation>, средна честота на движение </translation>
         </message>
         <message>
             <source>, Max cadence </source>
-            <translation>, максимален каданс </translation>
+            <translation>, максимална честота на движение </translation>
         </message>
         <message>
             <source>, elevation </source>
@@ -4369,7 +4369,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>, target cadence </source>
-            <translation>, целеви каданс </translation>
+            <translation>, целева честота на движение </translation>
         </message>
         <message>
             <source>, target power </source>
@@ -4716,11 +4716,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Average Cadence: %1</source>
-            <translation>Среден каданс: %1</translation>
+            <translation>Средна честота на движение: %1</translation>
         </message>
         <message>
             <source>Max Cadence: %1</source>
-            <translation>Максимален каданс: %1</translation>
+            <translation>Максимална честота на движение: %1</translation>
         </message>
         <message>
             <source>Average Resistance: %1</source>
@@ -5107,7 +5107,7 @@ Do you want to delete the file?</source>
             <source>The bike has been unlocked and cadence is flowing.
 
 Do you want to switch to the classic Bluetooth bridge for this session?</source>
-            <translation>Велоергометърът е отключен и данните за каданса се получават.
+            <translation>Велоергометърът е отключен и данните за честотата на движение се получават.
 
 Искате ли да преминете към класическия Bluetooth мост за тази тренировка?</translation>
         </message>
@@ -5831,7 +5831,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Expand the bars to the right to display the options under this setting. These settings are used to calculate power (watts) for bikes that do not have power meters. Instead QZ estimates power from your cadence and heart rate. You can calibrate how QZ calculates your power from heart rate as follows: If you know that at a stable pace you produce 100W of power at a heart rate of 150 BPM and 150W at 170 BPM, you can add these values under Sessions 1 and 2 Watt and HR and QZ will calculate your power based on that trend line.</source>
-            <translation>Разгънете лентите вдясно, за да видите опциите. Тези настройки се използват за изчисляване на мощността при велосипеди без измервател на мощност. QZ я оценява според каданса и пулса ви. Можете да калибрирате изчислението: ако знаете, че при устойчиво темпо произвеждате 100 W при пулс 150 уд./мин и 150 W при 170 уд./мин, въведете тези стойности в полетата за ватове и пулс за сесии 1 и 2. QZ ще изчислява мощността според тази зависимост.</translation>
+            <translation>Разгънете лентите вдясно, за да видите опциите. Тези настройки се използват за изчисляване на мощността при велосипеди без измервател на мощност. QZ я оценява според честотата на движение и пулса ви. Можете да калибрирате изчислението: ако знаете, че при устойчиво темпо произвеждате 100 W при пулс 150 уд./мин и 150 W при 170 уд./мин, въведете тези стойности в полетата за ватове и пулс за сесии 1 и 2. QZ ще изчислява мощността според тази зависимост.</translation>
         </message>
         <message>
             <source>Bike Options</source>
@@ -5843,7 +5843,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>QZ calculates speed based on your pedal cadence (RPMs). Enable this setting if you want your speed to be calculated based on your power output (watts), as Zwift and some other apps do. Default is off.</source>
-            <translation>QZ изчислява скоростта според каданса на педалите. Включете тази настройка, ако искате скоростта да се изчислява според мощността във ватове, както в Zwift и някои други приложения. По подразбиране е изключена.</translation>
+            <translation>QZ изчислява скоростта според честотата на въртене на педалите. Включете тази настройка, ако искате скоростта да се изчислява според мощността във ватове, както в Zwift и някои други приложения. По подразбиране е изключена.</translation>
         </message>
         <message>
             <source>Restore Gears on Startup</source>
@@ -5891,7 +5891,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Enable this setting ONLY when using Zwift in ERG (workout) Mode. QZ will communicate the target resistance (or automatically adjust your resistance if your bike has this capability) to match the target watts based on your cadence (RPM). In ERG Mode, the changes in road slope will not affect target resistance, as is the case in Simulation Mode. Default is off.</source>
-            <translation>Включвайте САМО когато използвате Zwift в режим ERG (тренировка). QZ ще предава целевото съпротивление или ще го регулира автоматично, ако уредът позволява това, така че да достигнете целевите ватове според каданса. В режим ERG промените в наклона на пътя не влияят на целевото съпротивление, за разлика от симулационния режим. По подразбиране е изключено.</translation>
+            <translation>Включвайте САМО когато използвате Zwift в режим ERG (тренировка). QZ ще предава целевото съпротивление или ще го регулира автоматично, ако уредът позволява това, така че да достигнете целевите ватове според честотата на движение. В режим ERG промените в наклона на пътя не влияят на целевото съпротивление, за разлика от симулационния режим. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Zwift Resistance Offset:</source>
@@ -5967,7 +5967,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Schwinn Bike Options</source>
-            <translation>Опции за велоергометър Schwinn</translation>
+            <translation>Опции за Schwinn Bike</translation>
         </message>
         <message>
             <source>Calc. Resistance</source>
@@ -5987,15 +5987,15 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Horizon Bike Options</source>
-            <translation>Опции за велоергометър Horizon</translation>
+            <translation>Опции за Horizon Bike</translation>
         </message>
         <message>
             <source>GR7 Cadence Multiplier:</source>
-            <translation>Множител на каданса GR7:</translation>
+            <translation>Множител на честотата на движение GR7:</translation>
         </message>
         <message>
             <source>Echelon Bike Options</source>
-            <translation>Опции за велоергометър Echelon</translation>
+            <translation>Опции за Echelon Bike</translation>
         </message>
         <message>
             <source>Watt Profile:</source>
@@ -6015,7 +6015,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Inspire Bike Options</source>
-            <translation>Опции за велоергометър Inspire</translation>
+            <translation>Опции за Inspire Bike</translation>
         </message>
         <message>
             <source>Advanced Formula (15/3/2021)</source>
@@ -6027,7 +6027,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Renpho Bike Options</source>
-            <translation>Опции за велоергометър Renpho</translation>
+            <translation>Опции за Renpho Bike</translation>
         </message>
         <message>
             <source>New Peloton Formula (11/02/2022)</source>
@@ -6039,7 +6039,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Hammer Racer Bike Options</source>
-            <translation>Опции за велоергометър Hammer Racer</translation>
+            <translation>Опции за Hammer Racer Bike</translation>
         </message>
         <message>
             <source>Enable support</source>
@@ -6051,11 +6051,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>CardioFIT Bike Options</source>
-            <translation>Опции за велоергометър CardioFIT</translation>
+            <translation>Опции за CardioFIT Bike</translation>
         </message>
         <message>
             <source>Yesoul Bike Options</source>
-            <translation>Опции за велоергометър Yesoul</translation>
+            <translation>Опции за Yesoul Bike</translation>
         </message>
         <message>
             <source>Yesoul New Peloton Formula</source>
@@ -6063,11 +6063,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Snode Bike Options</source>
-            <translation>Опции за велоергометър Snode</translation>
+            <translation>Опции за Snode Bike</translation>
         </message>
         <message>
             <source>Fitplus Bike Options</source>
-            <translation>Опции за велоергометър Fitplus</translation>
+            <translation>Опции за Fitplus Bike</translation>
         </message>
         <message>
             <source>Fit Plus Bike</source>
@@ -6079,11 +6079,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Sportstech SX600 bike</source>
-            <translation>Велоергометър Sportstech SX600</translation>
+            <translation>Sportstech SX600 Bike</translation>
         </message>
         <message>
             <source>Flywheel Bike Options</source>
-            <translation>Опции за велоергометър Flywheel</translation>
+            <translation>Опции за Flywheel Bike</translation>
         </message>
         <message>
             <source>Samples Filter:</source>
@@ -6091,11 +6091,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Domyos Bike Options</source>
-            <translation>Опции за велоергометър Domyos</translation>
+            <translation>Опции за Domyos Bike</translation>
         </message>
         <message>
             <source>Cadence Filter:</source>
-            <translation>Филтър на каданса:</translation>
+            <translation>Филтър на честотата на движение:</translation>
         </message>
         <message>
             <source>Fix Calories/Km to Console</source>
@@ -6132,7 +6132,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Computrainer Bike Options</source>
-            <translation>Опции за велоергометър Computrainer</translation>
+            <translation>Опции за Computrainer Bike</translation>
         </message>
         <message>
             <source>Serial Port:</source>
@@ -6140,7 +6140,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>M3i Bike Options</source>
-            <translation>Опции за велоергометър M3i</translation>
+            <translation>Опции за M3i Bike</translation>
         </message>
         <message>
             <source>Use QT search on Android / iOS</source>
@@ -6168,7 +6168,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Ant+ Cadence</source>
-            <translation>ANT+ каданс</translation>
+            <translation>ANT+ честота на движение</translation>
         </message>
         <message>
             <source>Turn this on if you need to use ANT+ along with Bluetooth. Power is also sent.</source>
@@ -6913,7 +6913,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>In ERG Mode or during a Power Zone workout on Peloton, the app sends a “target output” request. If the output requested doesn’t match your current output (calculated using cadence and resistance level), your target resistance will change to help you get closer to the target output. If the filter is set to higher values, you will get less adjustment of the target resistance and you will have to increase your cadence to match the target output. The Up and Down Watt Filter settings are the upper and lower margin before the adjustment of resistance is communicated. Example: if the up and down filters are set to 10 and the target output is 100 watts, a change of your resistance will only be communicated if your bike produces less than 90 watts or more than 110 watts. Default is 10.</source>
-            <translation>В режим ERG или по време на Power Zone тренировка в Peloton приложението изпраща заявка за целева мощност. Ако тя не съвпада с текущата мощност, изчислена от каданса и съпротивлението, целевото съпротивление ще се промени, за да ви приближи до целта. При по-високи стойности на филтъра съпротивлението се регулира по-малко и трябва да увеличите каданса. Филтрите за увеличаване и намаляване на ватове задават горната и долната граница преди да се изпрати промяна на съпротивлението. Например при филтри 10 и цел 100 W промяна ще се изпрати само под 90 W или над 110 W. По подразбиране е 10.</translation>
+            <translation>В режим ERG или по време на Power Zone тренировка в Peloton приложението изпраща заявка за целева мощност. Ако тя не съвпада с текущата мощност, изчислена от честотата на движение и съпротивлението, целевото съпротивление ще се промени, за да ви приближи до целта. При по-високи стойности на филтъра съпротивлението се регулира по-малко и трябва да увеличите честотата на движение. Филтрите за увеличаване и намаляване на ватове задават горната и долната граница преди да се изпрати промяна на съпротивлението. Например при филтри 10 и цел 100 W промяна ще се изпрати само под 90 W или над 110 W. По подразбиране е 10.</translation>
         </message>
         <message>
             <source>Applies a multiplier to the gears. Default is 1.</source>
@@ -6941,7 +6941,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Enable automatic gear shifting based on cadence thresholds. When enabled, QZ will automatically shift gears up or down based on your pedaling cadence.</source>
-            <translation>Включва автоматична смяна на предавките според праговете на каданса. QZ автоматично ще превключва нагоре или надолу според каданса на педалите.</translation>
+            <translation>Включва автоматична смяна на предавките според праговете на честотата на движение. QZ автоматично ще превключва нагоре или надолу според честотата на въртене на педалите.</translation>
         </message>
         <message>
             <source>Profile:</source>
@@ -6965,7 +6965,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Cruise - Gear Up Cadence (RPM):</source>
-            <translation>Круиз — каданс за по-висока предавка (об./мин):</translation>
+            <translation>Круиз — честота на движение за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Cruise - Gear Up Time (seconds):</source>
@@ -6973,7 +6973,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Cruise - Gear Down Cadence (RPM):</source>
-            <translation>Круиз — каданс за по-ниска предавка (об./мин):</translation>
+            <translation>Круиз — честота на движение за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Cruise - Gear Down Time (seconds):</source>
@@ -6985,7 +6985,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Climb - Gear Up Cadence (RPM):</source>
-            <translation>Изкачване — каданс за по-висока предавка (об./мин):</translation>
+            <translation>Изкачване — честота на движение за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Climb - Gear Up Time (seconds):</source>
@@ -6993,7 +6993,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Climb - Gear Down Cadence (RPM):</source>
-            <translation>Изкачване — каданс за по-ниска предавка (об./мин):</translation>
+            <translation>Изкачване — честота на движение за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Climb - Gear Down Time (seconds):</source>
@@ -7005,7 +7005,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Sprint - Gear Up Cadence (RPM):</source>
-            <translation>Спринт — каданс за по-висока предавка (об./мин):</translation>
+            <translation>Спринт — честота на движение за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Sprint - Gear Up Time (seconds):</source>
@@ -7013,7 +7013,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Sprint - Gear Down Cadence (RPM):</source>
-            <translation>Спринт — каданс за по-ниска предавка (об./мин):</translation>
+            <translation>Спринт — честота на движение за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Sprint - Gear Down Time (seconds):</source>
@@ -7029,7 +7029,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Since this bike doesn't send resistance over Bluetooth, QZ is calculating it using cadence and wattage. The result could be a little 'jumpy' and so, with this setting, you can filter the resistance tile value. The unit is a pure resistance level, so putting 5 means that you will see a resistance changes only when the resistance is changing by 5 levels.</source>
-            <translation>Тъй като този велосипед не изпраща съпротивление чрез Bluetooth, QZ го изчислява от каданса и мощността. Резултатът може да варира рязко, затова тази настройка филтрира стойността в плочката за съпротивление. Единицата е ниво на съпротивление: при 5 промяна ще се покаже само когато съпротивлението се промени с 5 нива.</translation>
+            <translation>Тъй като този велосипед не изпраща съпротивление чрез Bluetooth, QZ го изчислява от честотата на движение и мощността. Резултатът може да варира рязко, затова тази настройка филтрира стойността в плочката за съпротивление. Единицата е ниво на съпротивление: при 5 промяна ще се покаже само когато съпротивлението се промени с 5 нива.</translation>
         </message>
         <message>
             <source>Physical resistance knob controls QZ gears</source>
@@ -7037,7 +7037,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Skandika Bike Options</source>
-            <translation>Опции за велоергометър Skandika</translation>
+            <translation>Опции за Skandika Bike</translation>
         </message>
         <message>
             <source>Skandika X-2000 Protocol</source>
@@ -7049,7 +7049,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Sportstech ESX500 bike</source>
-            <translation>Велоергометър Sportstech ESX500</translation>
+            <translation>Sportstech ESX500 Bike</translation>
         </message>
         <message>
             <source>Ignore FTMS</source>
@@ -7081,7 +7081,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Kettler USB Bike Options</source>
-            <translation>Опции за USB велоергометър Kettler</translation>
+            <translation>Опции за Kettler USB Bike</translation>
         </message>
         <message>
             <source>Baudrate:</source>
@@ -7089,15 +7089,15 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Freebeat Bike Options</source>
-            <translation>Опции за велоергометър Freebeat</translation>
+            <translation>Опции за Freebeat Bike</translation>
         </message>
         <message>
             <source>Sole Bike Options</source>
-            <translation>Опции за велоергометър Sole</translation>
+            <translation>Опции за Sole Bike</translation>
         </message>
         <message>
             <source>Technogym Bike Options</source>
-            <translation>Опции за велоергометър Technogym</translation>
+            <translation>Опции за Technogym Bike</translation>
         </message>
         <message>
             <source>Technogym Bike (BIKE 1, BIKE 2, etc)</source>
@@ -7177,7 +7177,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-            <translation>На страницата с графики, графиката в реално време на основния екран и графиките в имейла за тренировката линиите за мощност, каданс и скорост се чертаят като пълзяща средна за избрания период вместо чрез стойностите за всяка секунда. В графиката в реално време се използва средната стойност за последните секунди до всяка точка. Автоматично: 3 секунди по време на тренировката; след Стоп — 3 секунди плюс 2 за всеки пълни 30 минути, до 15. Средните и максималните стойности, зоните, разпределението на мощността и FIT файлът продължават да използват суровите данни. По подразбиране е изключено.</translation>
+            <translation>На страницата с графики, графиката в реално време на основния екран и графиките в имейла за тренировката линиите за мощност, честота на движение и скорост се чертаят като пълзяща средна за избрания период вместо чрез стойностите за всяка секунда. В графиката в реално време се използва средната стойност за последните секунди до всяка точка. Автоматично: 3 секунди по време на тренировката; след Стоп — 3 секунди плюс 2 за всеки пълни 30 минути, до 15. Средните и максималните стойности, зоните, разпределението на мощността и FIT файлът продължават да използват суровите данни. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Heart Rate Distribution</source>
@@ -7305,7 +7305,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.</source>
-            <translation>Предоставя виртуални предавки от интерфейса на Zwift за всички велосипеди. Конфигурирайте в Zwift виртуалното устройство Wahoo от QZ за мощност и каданс, а устройството QZ — за съпротивление. Трябва да е изключено за MyWhoosh. По подразбиране е изключено.</translation>
+            <translation>Предоставя виртуални предавки от интерфейса на Zwift за всички велосипеди. Конфигурирайте в Zwift виртуалното устройство Wahoo от QZ за мощност и честота на движение, а устройството QZ — за съпротивление. Трябва да е изключено за MyWhoosh. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Align Gear Value on Both Zwift and QZ</source>
@@ -7575,7 +7575,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>Multiplier applied to the step count calculated from cadence for calibration. Increase above 1.0 to count more steps, decrease below 1.0 to count fewer steps. Default is 1.0.</source>
-            <translation>Множител за калибриране на броя крачки, изчислен от каданса. Увеличете над 1.0 за повече крачки или намалете под 1.0 за по-малко. По подразбиране е 1.0.</translation>
+            <translation>Множител за калибриране на броя крачки, изчислен от честотата на стъпките. Увеличете над 1.0 за повече крачки или намалете под 1.0 за по-малко. По подразбиране е 1.0.</translation>
         </message>
         <message>
             <source>Simulate Inclination with Speed</source>
@@ -7719,11 +7719,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor as a Treadmill</source>
-            <translation>Сензор за каданс като бягаща пътека</translation>
+            <translation>Сензор за стъпки като бягаща пътека</translation>
         </message>
         <message>
             <source>If your equipment doesn’t have Bluetooth, these settings allow you to use a cadence sensor so it will work with QZ as a bike or treadmill. Default is off.</source>
-            <translation>Ако уредът няма Bluetooth, тези настройки позволяват използване на сензор за каданс, така че да работи с QZ като велосипед или пътека. По подразбиране е изключено.</translation>
+            <translation>Ако уредът няма Bluetooth, тези настройки позволяват използване на сензор за честота на движение, така че да работи с QZ като велосипед или пътека. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Power sensor speed correction threshold (%):</source>
@@ -7735,11 +7735,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Use cadence from the power sensor</source>
-            <translation>Използвай каданса от сензора за мощност</translation>
+            <translation>Използвай честотата на движение от сензора за мощност</translation>
         </message>
         <message>
             <source>If you have a Bluetooth treadmill and also a power sensor (like Stryd) connected to QZ and you want to use the cadence from the power sensor instead of the cadence of the treadmill, enable this. This is useful when the treadmill cadence sensor is unreliable at low speeds (walking/jogging). Default: disabled.</source>
-            <translation>Ако имате Bluetooth пътека и свързан към QZ сензор за мощност като Stryd и искате да използвате неговия каданс вместо този на пътеката, включете опцията. Полезно е, когато сензорът на пътеката е ненадежден при ниска скорост. По подразбиране е изключено.</translation>
+            <translation>Ако имате Bluetooth пътека и свързан към QZ сензор за мощност като Stryd и искате да използвате неговите стъпки в минута вместо тези от пътеката, включете опцията. Полезно е, когато сензорът на пътеката е ненадежден при ниска скорост (ходене или леко бягане). По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Heart</source>
@@ -8148,7 +8148,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Chart Position</source>
-            <translation>Позиция на графиката за каданс</translation>
+            <translation>Позиция на графиката за честота на движение</translation>
         </message>
         <message>
             <source>Power Distribution Chart Position</source>
@@ -8228,7 +8228,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>LifeSpan Bike Options</source>
-            <translation>Опции за велоергометър LifeSpan</translation>
+            <translation>Опции за LifeSpan Bike</translation>
         </message>
         <message>
             <source>TDF1 IP:</source>
@@ -8240,7 +8240,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Toputure Bikes</source>
-            <translation>Велоергометри Toputure</translation>
+            <translation>Велосипеди Toputure Bike</translation>
         </message>
         <message>
             <source>Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.</source>
@@ -8476,15 +8476,15 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Toorx FTMS Bike</source>
-            <translation>FTMS велоергометър Toorx</translation>
+            <translation>Toorx FTMS Bike</translation>
         </message>
         <message>
             <source>Fytter RI08 Bike</source>
-            <translation>Велоергометър Fytter RI08</translation>
+            <translation>Fytter RI08 Bike</translation>
         </message>
         <message>
             <source>Asviva Bike</source>
-            <translation>Велоергометър Asviva</translation>
+            <translation>Asviva Bike</translation>
         </message>
         <message>
             <source>iConsole Elliptical</source>
@@ -8628,19 +8628,19 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Offset</source>
-            <translation>Отместване на каданса</translation>
+            <translation>Отместване на честотата на движение</translation>
         </message>
         <message>
             <source>You can increase/decrease your cadence output. The number you enter as an Offset adds that amount to your cadence.</source>
-            <translation>Можете да увеличите или намалите каданса. Въведеното отместване се добавя към каданса.</translation>
+            <translation>Можете да увеличите или намалите честотата на движение. Въведеното отместване се добавя към честотата на движение.</translation>
         </message>
         <message>
             <source>Cadence Gain:</source>
-            <translation>Коефициент на каданса:</translation>
+            <translation>Коефициент на честотата на движение:</translation>
         </message>
         <message>
             <source>You can increase/decrease your cadence output as a way of calibrating your equipment if your equipment outputs cadence but not watts. The number you enter is a multiplier applied to your actual cadence.</source>
-            <translation>Можете да увеличите или намалите каданса за калибриране, ако уредът отчита каданс, но не и мощност. Въведеното число е множител на действителния каданс.</translation>
+            <translation>Можете да увеличите или намалите честотата на движение за калибриране, ако уредът отчита честота на движение, но не и мощност. Въведеното число е множител на действителния честота на движение.</translation>
         </message>
         <message>
             <source>Strava</source>
@@ -8820,7 +8820,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Target Cadence</source>
-            <translation>Целеви каданс</translation>
+            <translation>Целева честота на движение</translation>
         </message>
         <message>
             <source>Target Power</source>
@@ -8864,7 +8864,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor Options</source>
-            <translation>Опции за сензор за каданс</translation>
+            <translation>Опции за сензор за честота на движение</translation>
         </message>
         <message>
             <source>Don't touch these settings if your bike works properly!</source>
@@ -8872,19 +8872,19 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor as a Bike</source>
-            <translation>Сензор за каданс като велосипед</translation>
+            <translation>Сензор за честота на движение като велосипед</translation>
         </message>
         <message>
             <source>Cadence Sensor:</source>
-            <translation>Сензор за каданс:</translation>
+            <translation>Сензор за честота на движение:</translation>
         </message>
         <message>
             <source>Use this setting to connect QZ to your cadence sensor. Default is Disabled.</source>
-            <translation>Използвайте тази настройка, за да свържете QZ със сензора за каданс. По подразбиране е изключено.</translation>
+            <translation>Използвайте тази настройка, за да свържете QZ със сензора за честота на движение. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Wheel ratio is the multiplier used by QZ to calculate your speed based on your cadence. For example, if you enter 1 for your wheel ratio and you are riding at a cadence of 30, QZ will display your speed as 30 km/h. The default of 0.33 is correct for most bikes.</source>
-            <translation>Съотношението на колелото е множителят, с който QZ изчислява скоростта според каданса. Например при съотношение 1 и каданс 30 QZ показва 30 км/ч. Стойността 0.33 по подразбиране е подходяща за повечето велосипеди.</translation>
+            <translation>Съотношението на колелото е множителят, с който QZ изчислява скоростта според честотата на движение. Например при съотношение 1 и честота на движение 30 QZ показва 30 км/ч. Стойността 0.33 по подразбиране е подходяща за повечето велосипеди.</translation>
         </message>
         <message>
             <source>Enable special wattage calculation for Rogue Echo Bike: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Default is off.</source>
@@ -8940,19 +8940,19 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Doubling Cadence for Run</source>
-            <translation>Удвояване на каданса при бягане</translation>
+            <translation>Удвояване на стъпките в минута при бягане</translation>
         </message>
         <message>
             <source>Some power sensors send cadence divided by 2. This setting will fix this behavior.</source>
-            <translation>Някои сензори за мощност изпращат каданса, разделен на 2. Тази настройка коригира това.</translation>
+            <translation>Някои сензори за мощност изпращат честотата на движение, разделен на 2. Тази настройка коригира това.</translation>
         </message>
         <message>
             <source>Half Cadence on Strava</source>
-            <translation>Половин каданс в Strava</translation>
+            <translation>Половин честота на движение в Strava</translation>
         </message>
         <message>
             <source>Divide the cadence sent to Strava by 2.</source>
-            <translation>Разделя изпращания към Strava каданс на 2.</translation>
+            <translation>Разделя изпращания към Strava честота на движение на 2.</translation>
         </message>
         <message>
             <source>Use speed from the power sensor</source>
@@ -9052,7 +9052,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Peloton Bike</source>
-            <translation>Велоергометър Peloton</translation>
+            <translation>Peloton Bike</translation>
         </message>
         <message>
             <source>Shift Step</source>
@@ -9372,11 +9372,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Run Cadence Sensor</source>
-            <translation>Сензор за каданс при бягане</translation>
+            <translation>Сензор за стъпки в минута при бягане</translation>
         </message>
         <message>
             <source>Forces the virtual Bluetooth bridge to send only the cadence information instead of the full FTMS metrics. Default is off.</source>
-            <translation>Принуждава виртуалния Bluetooth мост да изпраща само каданса вместо всички FTMS показатели. По подразбиране е изключено.</translation>
+            <translation>Принуждава виртуалния Bluetooth мост да изпраща само честотата на движение вместо всички FTMS показатели. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Template Settings</source>
@@ -9436,11 +9436,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
-            <translation>Използвай каданса от Apple Watch за скоростта на симулираната пътека</translation>
+            <translation>Използвай стъпките в минута от Apple Watch за скоростта на симулираната пътека</translation>
         </message>
         <message>
             <source>iOS only. For Fake Treadmill mode: when no physical treadmill is connected, derives Speed from Apple Watch step cadence using the Wheel Ratio under Accessories &gt; Cadence Sensor Options. The cycling default is far too high for running - try 0.04-0.15 depending on pace, from walking to running, and tune to taste. Useful with apps like Kinomap or Zwift. Default is off.</source>
-            <translation>Само за iOS. В режим на симулирана пътека, когато няма свързана физическа пътека, изчислява скоростта от каданса на стъпките от Apple Watch чрез съотношението на колелото в Аксесоари &gt; Опции за сензор за каданс. Стойността по подразбиране за колоездене е твърде висока за бягане — опитайте 0.04–0.15 според темпото и я коригирайте. Полезно за Kinomap или Zwift. По подразбиране е изключено.</translation>
+            <translation>Само за iOS. В режим на симулирана пътека, когато няма свързана физическа пътека, изчислява скоростта от стъпките в минута, отчетени от Apple Watch, чрез съотношението на колелото в Аксесоари &gt; Опции за сензор за честота на движение. Стойността по подразбиране за колоездене е твърде висока за бягане — опитайте 0.04–0.15 според темпото и я коригирайте. Полезно за Kinomap или Zwift. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Fake Elliptical</source>
@@ -9576,7 +9576,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Каданс</translation>
+            <translation>Честота на движение</translation>
         </message>
         <message>
             <source>Power Distribution</source>
@@ -9616,7 +9616,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence Gain</source>
-            <translation>Коефициент на каданса</translation>
+            <translation>Коефициент на честотата на движение</translation>
         </message>
         <message>
             <source>Multiplier applied only to the stroke rate sent by the Virtual Rower. Default is 1.0; use 0.25 to convert BikeERG RPM to the requested EXR stroke rate.</source>
@@ -9624,7 +9624,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Offset added after the gain. Default is 0.0. QZ's internal cadence display and workout metrics remain unchanged.</source>
-            <translation>Отместване, добавяно след коефициента. По подразбиране е 0.0. Вътрешното показване на каданса и показателите на тренировката в QZ не се променят.</translation>
+            <translation>Отместване, добавяно след коефициента. По подразбиране е 0.0. Вътрешното показване на честотата на движение и показателите на тренировката в QZ не се променят.</translation>
         </message>
         <message>
             <source>iOS Background Keep Alive</source>
@@ -9636,7 +9636,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Daum Bike Options</source>
-            <translation>Опции за велоергометър Daum</translation>
+            <translation>Опции за Daum Bike</translation>
         </message>
         <message>
             <source>Serial port used by classic Daum ergometers such as the 8008 TRS 3. On Android with a USB-to-serial adapter use 'usb'. COM1, COM2, etc. are accepted on Android as aliases for the USB-adapter scan, but they are not Android port names. On Windows use COM1 or COM3; on Linux/macOS use the serial device path, for example /dev/ttyUSB0.</source>
@@ -9672,11 +9672,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-            <translation>Опции за велосипед Trixter X-Dream (само Windows/Linux)</translation>
+            <translation>Опции за Trixter X-Dream Bike (само Windows/Linux)</translation>
         </message>
         <message>
             <source>Trixter X-Dream Bike Enabled</source>
-            <translation>Включен велосипед Trixter X-Dream</translation>
+            <translation>Trixter X-Dream Bike е включен</translation>
         </message>
         <message>
             <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
@@ -9784,7 +9784,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-            <translation>С приложението QZ на часовник Wear OS часовникът измерва пулса само по време на тренировка и заспива между тренировките, за да пести батерия. Изключете, за да измерва винаги когато QZ е отворено на телефона, например при уреди, които не отчитат скорост или каданс.</translation>
+            <translation>С приложението QZ на часовник Wear OS часовникът измерва пулса само по време на тренировка и заспива между тренировките, за да пести батерия. Изключете, за да измерва винаги когато QZ е отворено на телефона, например при уреди, които не отчитат скорост или честота на движение.</translation>
         </message>
         <message>
             <source>Shimano Di2 Options</source>
@@ -9840,7 +9840,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
-            <translation>Използва скоростта на колелото като основна скорост на велосипеда и оценява ватовете според нея. Отделен сензор за каданс може да остане свързан като аксесоар. По подразбиране е изключено.</translation>
+            <translation>Използва скоростта на колелото като основна скорост на велосипеда и оценява ватовете според нея. Отделен сензор за честота на движение може да остане свързан като аксесоар. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Speed Sensor:</source>
@@ -9860,7 +9860,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Volava USB Bike Options</source>
-            <translation>Опции за USB велоергометър Volava</translation>
+            <translation>Опции за Volava USB Bike</translation>
         </message>
         <message>
             <source>ADC at minimum resistance:</source>
@@ -10078,19 +10078,19 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Каданс</translation>
+            <translation>Честота на движение</translation>
         </message>
         <message>
             <source>Enable Cadence color</source>
-            <translation>Включи цвета на каданса</translation>
+            <translation>Включи цвета на честотата на движение</translation>
         </message>
         <message>
             <source>Bike pedal cadence changes color to indicate how your cadence compares to the cadence called out in Peloton classes. The tile displays the following colors: white if there is no target cadence in the program, red if your cadence is lower than the target, green if your cadence matches the target, and orange if your cadence is higher than the target.</source>
-            <translation>Кадансът на педалите променя цвета си според целевия каданс в часовете на Peloton. Плочката е бяла, ако няма целеви каданс, червена, ако сте под него, зелена при съвпадение и оранжева, ако сте над него.</translation>
+            <translation>Честотата на въртене на педалите променя цвета си според целевия честота на движение в часовете на Peloton. Плочката е бяла, ако няма целеви честота на движение, червена, ако сте под него, зелена при съвпадение и оранжева, ако сте над него.</translation>
         </message>
         <message>
             <source>Bike pedal cadence in rotations per minute (RPM) or Treadmill cadence if a shoe-mounted cadence sensor or Apple Watch QZ app is used.</source>
-            <translation>Каданс на педалите в обороти в минута или каданс на бягащата пътека, ако се използва сензор на обувката или приложението QZ за Apple Watch.</translation>
+            <translation>Честота на въртене на педалите в обороти в минута или стъпки в минута на бягащата пътека, ако се използва сензор на обувката или приложението QZ за Apple Watch.</translation>
         </message>
         <message>
             <source>Elevation Gain</source>
@@ -10162,7 +10162,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Displays the watts generated by your current effort. Watt is also referred to as output (for example, in Peloton). If your equipment does not communicate watts, QZ will calculate watts using resistance and cadence.</source>
-            <translation>Показва ватовете, генерирани от текущото усилие. Ватовете се наричат и мощност или output, например в Peloton. Ако уредът не изпраща ватове, QZ ги изчислява от съпротивлението и каданса.</translation>
+            <translation>Показва ватовете, генерирани от текущото усилие. Ватовете се наричат и мощност или output, например в Peloton. Ако уредът не изпраща ватове, QZ ги изчислява от съпротивлението и честотата на движение.</translation>
         </message>
         <message>
             <source>Tiles Options</source>
@@ -10242,7 +10242,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Allows you to sync resistance and cadence target changes with the Peloton coach’s callouts. If the targets are changing in QZ after the coach’s callouts, use the ‘+’ button to add seconds (essentially speeding QZ up). Use the ‘-’ button to slow QZ down. Use this tile in conjunction with the Remaining Time/Row tile (see below).</source>
-            <translation>Позволява синхронизиране на промените на целевото съпротивление и каданс с указанията на инструктора в Peloton. Ако целите се променят в QZ след указанията, използвайте „+“, за да добавите секунди и да ускорите QZ. Използвайте „-“, за да го забавите. Използвайте заедно с плочката за оставащо време/ред.</translation>
+            <translation>Позволява синхронизиране на промените на целевото съпротивление и честота на движение с указанията на инструктора в Peloton. Ако целите се променят в QZ след указанията, използвайте „+“, за да добавите секунди и да ускорите QZ. Използвайте „-“, за да го забавите. Използвайте заедно с плочката за оставащо време/ред.</translation>
         </message>
         <message>
             <source>Peloton Remaining</source>
@@ -10282,11 +10282,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Target Cadence</source>
-            <translation>Целеви каданс</translation>
+            <translation>Целева честота на движение</translation>
         </message>
         <message>
             <source>Displays target cadence.</source>
-            <translation>Показва целевия каданс.</translation>
+            <translation>Показва целевата честота на движение.</translation>
         </message>
         <message>
             <source>Target Power</source>
@@ -10351,7 +10351,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Displays the time remaining until the next cadence and/or resistance interval.</source>
-            <translation>Показва оставащото време до следващия интервал за каданс и/или съпротивление.</translation>
+            <translation>Показва оставащото време до следващия интервал за честота на движение и/или съпротивление.</translation>
         </message>
         <message>
             <source>Next Rows</source>
@@ -10990,15 +10990,15 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Actual Cadence</source>
-            <translation>Текущ каданс</translation>
+            <translation>Текуща честота на движение</translation>
         </message>
         <message>
             <source>Average Cadence</source>
-            <translation>Среден каданс</translation>
+            <translation>Средна честота на движение</translation>
         </message>
         <message>
             <source>Max Cadence</source>
-            <translation>Максимален каданс</translation>
+            <translation>Максимална честота на движение</translation>
         </message>
         <message>
             <source>Actual Elevation</source>
@@ -11090,7 +11090,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Actual Target Cadence</source>
-            <translation>Текущ целеви каданс</translation>
+            <translation>Текуща целева честота на движение</translation>
         </message>
         <message>
             <source>Actual Target Power</source>
