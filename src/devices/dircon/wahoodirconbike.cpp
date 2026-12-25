@@ -126,7 +126,12 @@ void wahoodirconbike::onTcpDataReceived() {
         if (result == DPKT_PARSE_WAIT) {
             // Not enough data yet
             break;
-        } else if (result == DPKT_PARSE_ERROR) {
+        } else if (result < DPKT_PARSE_ERROR) {
+            // A whole packet that parse() does not accept: skip it, the next one can be good
+            const int length = DPKT_PARSE_ERROR - result;
+            qDebug() << "WahooDirconBike: skipping packet" << receiveBuffer.left(length).toHex(' ');
+            receiveBuffer.remove(0, length);
+        } else if (result <= 0) {
             // Parse error, clear buffer and try again
             qDebug() << "WahooDirconBike: packet parse error, clearing buffer";
             receiveBuffer.clear();

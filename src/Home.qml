@@ -490,7 +490,7 @@ HomeForm {
 
     Timer {
         interval: 2000; repeat: true
-        // only while a question about them is open: devices without GPS never report Location on
+        // only while the question is open or after its Yes: devices without GPS never report Location on
         running: !locationServicesOn && (locationServicesDialog.visible || locationServiceRequsted)
         onTriggered: locationServicesOn = rootItem.refreshLocationServices()
     }
@@ -522,26 +522,35 @@ HomeForm {
         visible: false
     }
 
+    // Only a start without the Nearby devices permission (Android 12+) needs a restart: main.cpp asks for
+    // it at the start, and no search runs until then, even once it is allowed. Otherwise the
+    // search starts by itself once Bluetooth and Location are on (refreshLocationServices()), and the
+    // question would only flash until the check above sees them on
+    readonly property bool restartQuestion: locationServiceRequsted && !locationServicesDeclined
+                                            && rootItem.bluetoothRestartNeeded()
+
     UiMessageDialog {
         text: qsTr("Restart the app")
         informativeText: qsTr("To apply the changes, you need to restart the app.\nWould you like to do that now?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
+        // closed without an answer it would hold back the questions after it for the whole run
+        backAnswersNo: true
         onYesClicked: Qt.callLater(Qt.quit)
         onNoClicked: {
             this.visible = false;
-            // Location stays off for this run: the questions after it (locationQuestions) go on
+            // no search in this run: the questions after it (locationQuestions) go on
             locationServicesDeclined = true
         }
-        visible: locationServiceRequsted && !locationServicesOn
+        visible: restartQuestion
     }
 
-    // A Bluetooth/Location question is open or still to come: the permission question, "Restart the
-    // app" after its Yes (both while Location stays off), the reminder after its No. By the state the
+    // A Bluetooth/Location question is open or still to come: the permission question (while Location
+    // stays off), "Restart the app" after its Yes, the reminder after its No. By the state the
     // questions follow, not by their visible: one answer hides one and shows the next, and a
     // binding on both could see neither for a moment
-    readonly property bool locationQuestions: (!locationServicesOn && !locationServicesDeclined
-                                               && !settings.skipLocationServicesDialog)
-                                              || remindLocationServicesDialog.visible
+    readonly property bool locationQuestions: (!locationServicesOn && !locationServiceRequsted
+                                               && !locationServicesDeclined && !settings.skipLocationServicesDialog)
+                                              || restartQuestion || remindLocationServicesDialog.visible
 
     // Users who used QZ before the modern look became the look of a new install are asked once
     // (homeform::startModernForNewInstall()); the classic side menu offers it again (main.qml).
@@ -787,6 +796,7 @@ HomeForm {
         hiddenTileList = editMode && typeof rootItem !== "undefined" && rootItem ? rootItem.hiddenTiles() : []
     }
     onEditModeChanged: {
+        if (editMode && typeof rootItem !== "undefined" && rootItem) rootItem.releaseSteeringButtons()
         refreshHiddenTiles()
         tileInfoBadge = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
@@ -1655,6 +1665,39 @@ HomeForm {
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
+            readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright" || identificator === "navleft" || identificator === "navright"
+            property bool steeringHeld: false
+            function setSteeringHeld(held) {
+                if (!steeringButton || steeringHeld === held)
+                    return
+                if (held && (editMode || !visible))
+                    return
+                steeringHeld = held
+                if (typeof rootItem !== "undefined" && rootItem)
+                    rootItem.steeringButtonPressed(identificator, held)
+            }
+            function accessibleSteeringTap() {
+                if (editMode || steeringHeld)
+                    return
+                setSteeringHeld(true)
+                steeringTapTimer.restart()
+            }
+            Timer {
+                id: steeringTapTimer
+                interval: 250
+                repeat: false
+                onTriggered: id1.setSteeringHeld(false)
+            }
+            onVisibleChanged: { if (!visible) setSteeringHeld(false) }
+            Component.onDestruction: setSteeringHeld(false)
+            Connections {
+                target: Qt.application
+                function onStateChanged() {
+                    if (Qt.application.state !== Qt.ApplicationActive)
+                        id1.setSteeringHeld(false)
+                }
+            }
+
 
             // Non-writable static tiles: this item is the single accessible element (leaf).
             // Writable tiles: parent is a container (children expose value + +/- buttons).
@@ -1973,7 +2016,7 @@ HomeForm {
                 RoundButton {
                     id: modernLargeButton
                     objectName: identificator
-                    autoRepeat: true
+                    autoRepeat: !id1.steeringButton
                     visible: largeButton
                     // edit mode: does nothing (tileButtonPressed); a screen reader says so
                     enabled: !editMode
@@ -1986,7 +2029,12 @@ HomeForm {
                     leftInset: 0
                     rightInset: 0
                     padding: 0
-                    onClicked: tileButtonPressed("large", objectName)
+                    onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                    onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                    onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onEnabledChanged: { if (!enabled && id1.steeringButton) id1.setSteeringHeld(false) }
+                    onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                     background: Rectangle {
                         radius: 16 * modernTile.zoom
                         color: modernTile.buttonFill
@@ -2076,11 +2124,11 @@ HomeForm {
                     }
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: largeButtonLabel
+                    Accessible.name: id1.steeringButton ? name : largeButtonLabel
                     Accessible.description: (name || modernTile.presetName) + ": " + largeButtonLabel
                     Accessible.focusable: !window.modalOpen
                     Accessible.ignored: window.modalOpen
-                    Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                    Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
                 }
 
                 // Edit mode: the drag handle in the bottom right corner, over the second
@@ -2394,10 +2442,14 @@ HomeForm {
                 Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
             }
             RoundButton {
-                autoRepeat: true
+                autoRepeat: !id1.steeringButton
                 objectName: identificator
                 text: largeButtonLabel
-                onClicked: tileButtonPressed("large", objectName)
+                onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                 visible: largeButton
                 anchors.fill: rect
                       background: Rectangle {
@@ -2408,11 +2460,11 @@ HomeForm {
 
                 // VoiceOver accessibility
                 Accessible.role: Accessible.Button
-                Accessible.name: largeButtonLabel
+                Accessible.name: id1.steeringButton ? name : largeButtonLabel
                 Accessible.description: name + ": " + largeButtonLabel
                 Accessible.focusable: id1.enabled && !window.modalOpen
                 Accessible.ignored: !id1.enabled || window.modalOpen
-                Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
             }
             }
             }

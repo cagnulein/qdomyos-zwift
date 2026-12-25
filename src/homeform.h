@@ -1,5 +1,6 @@
 #ifndef HOMEFORM_H
 #define HOMEFORM_H
+#include <QPointer>
 
 #include "PathController.h"
 #include "bluetooth.h"
@@ -668,12 +669,17 @@ class homeform : public QObject {
         return m_locationServices;
     }
 
-    // Asks Android again: Bluetooth and Location may be switched on after the app started
+    // Asks Android again: Bluetooth and Location may be switched on after the app started. Then the search
+    // starts: on Android 11 and earlier a scan with Location off fails, and only a tap on the
+    // Bluetooth icon or the gym mode window starts it again
     Q_INVOKABLE bool refreshLocationServices() {
 #ifdef Q_OS_ANDROID
+        const bool wereOn = m_locationServices;
         m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/LocationHelper", "start", "(Landroid/content/Context;)Z",
             QtAndroid::androidContext().object());
+        if (m_locationServices && !wereOn && bluetoothManager)
+            bluetoothManager->searchNow();
 #endif
         return m_locationServices;
     }
@@ -684,6 +690,9 @@ class homeform : public QObject {
                                                   "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
 #endif
     }
+
+    // QZ started without the Nearby devices permission: no Bluetooth search until a restart
+    Q_INVOKABLE bool bluetoothRestartNeeded() { return bluetoothManager && bluetoothManager->startedWithoutPermission(); }
 
     homeform(QQmlApplicationEngine *engine, bluetooth *bl);
     ~homeform();
@@ -1087,6 +1096,8 @@ public:
     Q_INVOKABLE void keyboardPlus(const QString &name) { Plus(name); }
     Q_INVOKABLE void keyboardMinus(const QString &name) { Minus(name); }
     Q_INVOKABLE void keyboardLargeButton(const QString &name) { LargeButton(name); }
+    Q_INVOKABLE void steeringButtonPressed(const QString &name, bool pressed);
+    Q_INVOKABLE void releaseSteeringButtons();
     Q_INVOKABLE bool handleKeyboardShortcut(const QString &sequence);
     Q_INVOKABLE void setNativeShortcutCaptureSuspended(bool suspended) {
         m_nativeShortcutCaptureSuspended = suspended;
@@ -1309,6 +1320,15 @@ public:
     DataObject *gears;
     DataObject *biggearsPlus;
     DataObject *biggearsMinus;
+    DataObject *steeringLeftButton;
+    DataObject *steeringRightButton;
+    DataObject *navigationLeftButton;
+    DataObject *navigationRightButton;
+    bool navigationLeftPressed = false;
+    bool navigationRightPressed = false;
+    bool steeringLeftPressed = false;
+    bool steeringRightPressed = false;
+    QPointer<bike> steeringButtonBike;
     DataObject *remaningTimeTrainingProgramCurrentRow;
     DataObject *nextRows;
     DataObject *mets;

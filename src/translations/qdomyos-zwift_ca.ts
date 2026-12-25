@@ -12279,6 +12279,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Velocitat predefinida 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritme (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
