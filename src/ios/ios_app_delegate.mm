@@ -399,6 +399,9 @@ static NSString *qzPageStatus(QQuickItem *flickable, bool vertical) {
     return homeform::voiceOverPageText(page.first, page.second).toNSString();
 }
 
+// The elements of the view as Qt has them, without the native field in the place of the edited one (standAmongElements)
+static BOOL qzListOfQt = NO;
+
 // The first element of the turned page: of the elements of the content of the Flickable whose top is on the page and
 // not under an item drawn over it, the top row (tops above the middle of the topmost one), and in it the first in
 // VoiceOver's order, so a row's label comes before its button. The order of the view's own list (made in the order
@@ -410,7 +413,11 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
     const qreal top = qzCoveredTop(flickable, content);
     NSMutableArray *onPage = [NSMutableArray array];
     QVector<QRectF> rects;
-    for (id element in [container accessibilityElements]) {
+    // with the element of an edited field, which can be the first one of the page
+    qzListOfQt = YES;
+    NSArray *elements = [container accessibilityElements];
+    qzListOfQt = NO;
+    for (id element in elements) {
         if (![element isKindOfClass:[QMacAccessibilityElement class]])
             continue;
         QAccessibleInterface *iface = QAccessible::accessibleInterface([(QMacAccessibilityElement *)element axid]);
@@ -592,11 +599,14 @@ static BOOL qzUnderPopup(QQuickItem *item) {
 
 // The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it
 static QAccessible::Id qzFocusedId = 0;
+// How many times it came to an element of Qt since an editing ended
+static int qzFocusMoves = 0;
 
 @implementation QMacAccessibilityElement (QZFocusIntoView)
 
 - (void)accessibilityElementDidBecomeFocused {
     qzFocusedId = self.axid;
+    ++qzFocusMoves;
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
@@ -836,7 +846,8 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     NSArray *(*own)(id, SEL) = reinterpret_cast<NSArray *(*)(id, SEL)>(method_getImplementation(method));
     method_setImplementation(method, imp_implementationWithBlock(^NSArray *(UIView *view) {
         NSArray *elements = own(view, selector);
-        if (!self->_item || !self->_clip.superview || CGRectIsEmpty(self->_clip.frame) || view != [self qtView])
+        if (qzListOfQt || !self->_item || !self->_clip.superview || CGRectIsEmpty(self->_clip.frame) ||
+            view != [self qtView])
             return elements;
         NSMutableArray *all = [NSMutableArray arrayWithArray:elements];
         for (NSUInteger i = 0; i < all.count; ++i) {
@@ -1328,8 +1339,19 @@ static UIColor *qzColor(const QColor &color) {
     [self editingEnded];
 }
 
+// The elements of Qt may be made again meanwhile: the one of the field by its id
+- (void)sendTo:(QAccessible::Id)axid {
+    for (id element in [[self qtView] accessibilityElements]) {
+        if ([element respondsToSelector:@selector(axid)] && [(QMacAccessibilityElement *)element axid] == axid) {
+            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
+            break;
+        }
+    }
+}
+
 - (void)editingEnded {
     [self stopLink];
+    qzFocusMoves = 0;
     [_field unmarkText]; // a word still composed is taken as it is
     [self textChanged];
     QPointer<QQuickItem> item = _item;
@@ -1372,8 +1394,14 @@ static UIColor *qzColor(const QColor &color) {
         // The page goes back when the keyboard is gone and VoiceOver is on the field: it does not go to an element that
         // is still under the keyboard, but to the first one of the screen
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            if (!self->_item)
-                [self leavePage];
+            if (self->_item)
+                return;
+            [self leavePage];
+            // The key VoiceOver was on is gone, and in some launches of the app it went to the first element of the
+            // page or to another one, not to the field, when it had come to the key past the field. Once more then,
+            // but not after a second move: that is a swipe of the user
+            if (item && !self->_interrupted && !qzUnderPopup(item) && qzFocusedId != axid && qzFocusMoves < 2)
+                [self sendTo:axid];
         });
         if (![view isFirstResponder])
             [view becomeFirstResponder];
@@ -1383,13 +1411,7 @@ static UIColor *qzColor(const QColor &color) {
             [self followPopup:item];
             return;
         }
-        // the elements of Qt may be made again meanwhile: the one of the field by its id
-        for (id element in [view accessibilityElements]) {
-            if ([element respondsToSelector:@selector(axid)] && [(QMacAccessibilityElement *)element axid] == axid) {
-                UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
-                break;
-            }
-        }
+        [self sendTo:axid];
     });
 }
 
