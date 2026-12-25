@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <utility>
 #include <memory>
+#include <limits>
 
 #include "Tools/testsettings.h"
 #include "qzsettings.h"
@@ -12,6 +13,7 @@
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
+#include "devices/horizontreadmill/physicalresumespeed.h"
 #include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
@@ -45,6 +47,94 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     void SetUp() override { settings.activate(); }
 };
 } // namespace
+
+// Replay the logged sequence: 2.5 km/h, QZ Pause, status 02 02,
+// physical Start status 04, then fresh motor telemetry at 0.8 km/h.
+TEST(HorizonPhysicalResume, RestoresSavedSpeedOnlyOnceAfterConfirmedMotion) {
+    PhysicalResumeSpeed recovery;
+    recovery.pauseRequested(2.5);
+    EXPECT_EQ(recovery.motion(0.8, 1000, true, false), -1);
+    recovery.statusPause();
+    recovery.statusResume(10000);
+    EXPECT_EQ(recovery.motion(0, 10001, true, false), -1);
+    EXPECT_DOUBLE_EQ(recovery.motion(0.8, 10500, true, false), 2.5);
+    EXPECT_EQ(recovery.motion(0.8, 11000, true, false), -1);
+}
+
+TEST(HorizonPhysicalResume, RequiresPauseConfirmationAndValidSavedSpeed) {
+    PhysicalResumeSpeed recovery;
+    recovery.pauseRequested(2.5);
+    recovery.statusResume(100);
+    EXPECT_EQ(recovery.motion(0.8, 200, true, false), -1);
+    recovery.pauseRequested(0);
+    recovery.statusPause();
+    recovery.statusResume(100);
+    EXPECT_EQ(recovery.motion(0.8, 200, true, false), -1);
+    recovery.pauseRequested(std::numeric_limits<double>::quiet_NaN());
+    EXPECT_FALSE(recovery.pending());
+}
+
+TEST(HorizonPhysicalResume, CancelNewTargetDisableControlOrTimeoutPreventsRestoration) {
+    for (int reason = 0; reason < 4; ++reason) {
+        PhysicalResumeSpeed recovery;
+        recovery.pauseRequested(2.5);
+        recovery.statusPause();
+        recovery.statusResume(1000);
+        if (reason == 0) recovery.cancel(); // stop/disconnect
+        EXPECT_EQ(recovery.motion(0.8, reason == 3 ? 16001 : 1100, reason != 1, reason == 2), -1);
+        EXPECT_FALSE(recovery.pending());
+        EXPECT_EQ(recovery.motion(0.8, 1200, true, false), -1);
+    }
+}
+
+class HorizonPhysicalResumeTestAccess {
+public:
+    static void name(horizontreadmill &d, const QString &name) {
+        d.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), name, 0);
+    }
+    static void speed(horizontreadmill &d, double v) { d.rawSpeed = v; }
+    static bool pending(horizontreadmill &d) { return d.physicalResumeSpeed.pending(); }
+    static void sentPause(horizontreadmill &d) { d.requestStop = d.requestPause = -1; }
+    static void status(horizontreadmill &d, const char *packet) {
+        d.processCharacteristic(QBluetoothUuid(quint16(0x2ADA)), QByteArray::fromHex(packet));
+    }
+    static double motion(horizontreadmill &d) {
+        return d.physicalResumeSpeed.motion(0.8, d.startupClock.elapsed(), true, false);
+    }
+};
+
+TEST(HorizonPhysicalResume, DriverScopesRecoveryToExactMachineAndRealPause) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("PhysicalResume")};
+    settings.activate();
+    for (const QString &name : {QStringLiteral("FS-E16457"), QStringLiteral("FS-OTHER"), QStringLiteral("TM11GY")}) {
+        horizontreadmill d(false, false);
+        HorizonPhysicalResumeTestAccess::name(d, name);
+        HorizonPhysicalResumeTestAccess::speed(d, 2.5);
+        d.stop(true);
+        EXPECT_EQ(HorizonPhysicalResumeTestAccess::pending(d), name == QStringLiteral("FS-E16457"));
+        HorizonPhysicalResumeTestAccess::sentPause(d);
+        HorizonPhysicalResumeTestAccess::status(d, "0202");
+        HorizonPhysicalResumeTestAccess::status(d, "04");
+        EXPECT_DOUBLE_EQ(HorizonPhysicalResumeTestAccess::motion(d),
+                         name == QStringLiteral("FS-E16457") ? 2.5 : -1);
+    }
+}
+
+TEST(HorizonPhysicalResume, DriverStopAndLocalStartCancelRecovery) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("PhysicalResumeCancel")};
+    settings.activate();
+    for (int reason = 0; reason < 3; ++reason) {
+        horizontreadmill d(false, false);
+        HorizonPhysicalResumeTestAccess::name(d, QStringLiteral("FS-E16457"));
+        HorizonPhysicalResumeTestAccess::speed(d, 2.5);
+        d.stop(true);
+        HorizonPhysicalResumeTestAccess::sentPause(d);
+        if (reason == 0) d.stop(false);
+        if (reason == 1) HorizonPhysicalResumeTestAccess::status(d, "0201");
+        if (reason == 2) d.start();
+        EXPECT_FALSE(HorizonPhysicalResumeTestAccess::pending(d));
+    }
+}
 
 TEST_F(FtmsTreadmillControlTest, DecodesSpeedTargetsAcrossHighBitByteBoundaries) {
     struct Example {

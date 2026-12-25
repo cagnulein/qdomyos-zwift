@@ -31,6 +31,7 @@
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
+#include "physicalresumespeed.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -55,6 +56,9 @@ class horizontreadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
   private:
+    friend class HorizonPhysicalResumeTestAccess;
+    PhysicalResumeSpeed physicalResumeSpeed;
+    bool physicalResumeEnabled() const;
     friend class HorizonCountdownTestAccess;
     static uint8_t ftmsStopParameter(const QString &name, bool pause);
     void cancelStartupSpeed();

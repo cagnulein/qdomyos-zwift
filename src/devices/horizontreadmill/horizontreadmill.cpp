@@ -1009,6 +1009,8 @@ void horizontreadmill::cancelStartupSpeed() {
 }
 
 void horizontreadmill::start() {
+    // A QZ Start is a separate path from the physical-resume workaround.
+    physicalResumeSpeed.cancel();
     if (tm11gyCountdownEnabled()) {
         cancelStartupSpeed();
         tm11gyStartupFailed = false;
@@ -1017,10 +1019,20 @@ void horizontreadmill::start() {
 }
 
 void horizontreadmill::stop(bool pause) {
+    const qint64 speedAge = rawSpeed.lastChanged().msecsTo(QDateTime::currentDateTime());
+    if (pause && physicalResumeEnabled() && requestStop == -1 && requestStart == -1 &&
+        rawSpeed.lastChanged().isValid() && speedAge >= 0 && speedAge <= 3000)
+        physicalResumeSpeed.pauseRequested(rawSpeed.valueRaw());
+    else
+        physicalResumeSpeed.cancel();
     cancelStartupSpeed();
     requestSpeed = -1;
     requestStart = -1;
     treadmill::stop(pause);
+}
+
+bool horizontreadmill::physicalResumeEnabled() const {
+    return bluetoothDevice.name().compare(QStringLiteral("FS-E16457"), Qt::CaseInsensitive) == 0;
 }
 
 void horizontreadmill::queueProgramSpeedAfterStart(double speed) {
@@ -1154,6 +1166,7 @@ void horizontreadmill::updateFsStartupSpeed(qint64 nowMs) {
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
+        physicalResumeSpeed.cancel();
         cancelStartupSpeed();
         requestSpeed = requestStart = -1;
         emit disconnected();
@@ -1175,6 +1188,9 @@ void horizontreadmill::update() {
 
         QSettings settings;
 
+        // A newer manual/program target takes precedence over the stored speed.
+        if (physicalResumeSpeed.pending() && requestSpeed != -1)
+            physicalResumeSpeed.cancel();
         const int startupSeconds = qBound(0, settings.value(QZSettings::treadmill_start_countdown, 0).toInt(), 30);
         prepareStartupSpeed(startupClock.elapsed(), startupSeconds, !gattCustomService && gattFTMSService);
 
@@ -1961,6 +1977,14 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 }
 
 void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
+    if (physicalResumeEnabled() && uuid == QBluetoothUuid(quint16(0x2ADA))) {
+        if (newValue == QByteArray::fromHex("0202"))
+            physicalResumeSpeed.statusPause();
+        else if (newValue == QByteArray::fromHex("04"))
+            physicalResumeSpeed.statusResume(startupClock.elapsed());
+        else if (newValue == QByteArray::fromHex("0201") || newValue == QByteArray::fromHex("03"))
+            physicalResumeSpeed.cancel();
+    }
     if (uuid == QBluetoothUuid(quint16(0x2ADA)))
         processTm11gyStatus(newValue, startupClock.elapsed());
     if (uuid == QBluetoothUuid(quint16(0x2ADA)) && !newValue.isEmpty() &&
@@ -2398,6 +2422,16 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             }
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
+            if (physicalResumeEnabled()) {
+                const double restore = physicalResumeSpeed.motion(
+                    speed, startupClock.elapsed(), autoResistanceEnable && gattFTMSService && !gattCustomService,
+                    requestSpeed != -1 || requestStart != -1 || requestStop != -1 || requestPause != -1);
+                if (restore > 0) {
+                    // This is the machine's raw speed, so do not apply gain/offset again.
+                    requestSpeed = restore;
+                    emit debug(QStringLiteral("FS physical resume: restoring motor speed ") + QString::number(restore));
+                }
+            }
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
@@ -3392,6 +3426,7 @@ bool horizontreadmill::connected() {
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState) {
+        physicalResumeSpeed.cancel();
         domyos_tc_ftms_control_requested = false;
         cancelStartupSpeed();
         requestSpeed = requestStart = -1;
