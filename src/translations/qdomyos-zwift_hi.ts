@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 मिनट</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>अभी</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10441,6 +10452,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>बाइक की गति से प्रति मील या किलोमीटर मौजूदा पेस, दूसरी पंक्ति में औसत और अधिकतम पेस (बाइक)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>चार्ट की शैली:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>दिखाए गए मिनट (सभी चार्ट):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>मान और वक्र</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>पूरी टाइल का चार्ट</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>बंद</translation>
     </message>
 </context>
 <context>

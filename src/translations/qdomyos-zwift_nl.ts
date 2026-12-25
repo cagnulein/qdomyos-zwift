@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nu</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10611,6 +10622,26 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Huidig tempo per mijl of kilometer op basis van de fietssnelheid, met het gemiddelde en maximale tempo op de tweede regel (fiets)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Grafiekstijl:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Getoonde minuten (alle grafieken):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Waarde en curve</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Grafiek op hele tegel</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Uit</translation>
     </message>
 </context>
 <context>

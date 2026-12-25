@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 phút</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>hiện tại</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10515,6 +10526,26 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Nhịp độ hiện tại trên mỗi dặm hoặc km theo tốc độ xe đạp, dòng thứ hai là nhịp độ trung bình và cao nhất (xe đạp)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kiểu biểu đồ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Số phút hiển thị (mọi biểu đồ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Giá trị và đường cong</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Biểu đồ toàn ô</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
     </message>
 </context>
 <context>

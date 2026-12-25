@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 λεπ.</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>τώρα</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10515,6 +10526,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Τρέχων ρυθμός ανά μίλι ή χιλιόμετρο από την ταχύτητα του ποδηλάτου, με τον μέσο και τον μέγιστο ρυθμό στη δεύτερη γραμμή (ποδήλατο)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Στυλ γραφήματος:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Λεπτά που εμφανίζονται (όλα τα γραφήματα):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Τιμή και καμπύλη</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Γράφημα σε όλο το πλακίδιο</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Ανενεργό</translation>
     </message>
 </context>
 <context>

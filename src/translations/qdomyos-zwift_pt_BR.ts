@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>agora</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10441,6 +10452,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Ritmo atual por milha ou quilômetro a partir da velocidade da bicicleta, com o ritmo médio e o máximo na segunda linha (Bicicleta)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Estilo do gráfico:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minutos exibidos (todos os gráficos):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valor e curva</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Gráfico no bloco inteiro</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desligado</translation>
     </message>
 </context>
 <context>

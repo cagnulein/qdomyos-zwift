@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 мин</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>сейчас</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10615,6 +10626,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Текущий темп на милю или километр по скорости велотренажёра, во второй строке – средний и лучший темп (велотренажёр)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Вид графика:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Показывать минут (все графики):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Число и кривая</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>График на всю плитку</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
     </message>
 </context>
 <context>

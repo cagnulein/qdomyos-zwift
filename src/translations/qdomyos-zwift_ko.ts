@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1분</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>현재</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10611,6 +10622,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>자전거 속도로 계산한 마일 또는 킬로미터당 현재 페이스, 두 번째 줄에 평균 및 최고 페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>그래프 스타일:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>표시할 시간(분, 모든 그래프):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>값과 곡선</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>타일 전체 그래프</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
     </message>
 </context>
 <context>

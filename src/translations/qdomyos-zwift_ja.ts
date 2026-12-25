@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10683,6 +10694,26 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>バイクの速度から求めた1マイルまたは1キロメートルあたりの現在のペース。2行目に平均ペースと最高ペース（バイク）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>グラフの形式:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>表示する分数 (すべてのグラフ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>値と曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>タイル全体のグラフ</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
     </message>
 </context>
 <context>

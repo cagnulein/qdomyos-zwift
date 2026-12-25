@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分鐘</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10515,6 +10526,26 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>依單車速度計算的目前每英里或每公里配速，第二行顯示平均配速與最快配速（單車）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>圖表樣式：</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>顯示的分鐘數（所有圖表）：</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>數值和曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>整個磚塊的圖表</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
     </message>
 </context>
 <context>

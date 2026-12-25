@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 דק׳</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>עכשיו</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10441,6 +10452,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>הקצב הנוכחי למייל או לקילומטר לפי מהירות האופניים, עם הקצב הממוצע והמרבי בשורה השנייה (אופניים)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>סגנון התרשים:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>דקות מוצגות (כל התרשימים):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>ערך ועקומה</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>תרשים על כל האריח</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>כבוי</translation>
     </message>
 </context>
 <context>

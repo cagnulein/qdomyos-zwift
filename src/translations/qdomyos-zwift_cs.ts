@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>teď</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10611,6 +10622,26 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Aktuální tempo na míli nebo kilometr podle rychlosti kola, na druhém řádku průměrné a maximální tempo (kolo)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Styl grafu:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Zobrazené minuty (všechny grafy):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Hodnota a křivka</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Graf přes celou dlaždici</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Vypnuto</translation>
     </message>
 </context>
 <context>

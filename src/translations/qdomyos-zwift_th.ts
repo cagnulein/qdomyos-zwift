@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 นาที</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ตอนนี้</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10515,6 +10526,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>เพซปัจจุบันต่อไมล์​หรือกิโลเมตรจาก​ความเร็วจักรยาน พร้อมเพซเฉลี่ยและ​เพซสูงสุดในบรรทัด​ที่สอง (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>รูปแบบกราฟ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>จำนวนนาทีที่แสดง (ทุกกราฟ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>ค่าและเส้นกราฟ</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>กราฟเต็มไทล์</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>ปิด</translation>
     </message>
 </context>
 <context>

@@ -27,17 +27,18 @@ Item {
     // The colour of a zone as the tiles show it: on the light cards of the modern look the zone inks
     function ink(zoneColor) { return modern ? window.ui.zoneInk(zoneColor) : zoneColor }
 
-    // Widths are measured at 100 px and scaled: the layout needs them before any Text has its size
+    // Widths are measured at one size and scaled: the layout needs them before any Text has its size
+    readonly property int measuredSize: 100
     FontMetrics {
         id: normalFont
-        font.pixelSize: 100
+        font.pixelSize: chart.measuredSize
     }
     FontMetrics {
         id: boldFont
-        font.pixelSize: 100
+        font.pixelSize: chart.measuredSize
         font.bold: true
     }
-    function widthOf(text, size, bold) { return (bold ? boldFont : normalFont).advanceWidth(text) * size / 100 }
+    function widthOf(text, size, bold) { return (bold ? boldFont : normalFont).advanceWidth(text) * size / measuredSize }
     // The size a text of `size` needs to be no wider than `room`, not below 8
     function fitted(text, size, bold, room) { return Math.max(8, Math.min(size, size * room / Math.max(1, widthOf(text, size, bold)))) }
 
