@@ -599,14 +599,15 @@ static BOOL qzUnderPopup(QQuickItem *item) {
 
 // The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it
 static QAccessible::Id qzFocusedId = 0;
-// How many times it came to an element of Qt since an editing ended
+// How many times it came to another element since an editing ended
 static int qzFocusMoves = 0;
 
 @implementation QMacAccessibilityElement (QZFocusIntoView)
 
 - (void)accessibilityElementDidBecomeFocused {
+    if (qzFocusedId != self.axid)
+        ++qzFocusMoves;
     qzFocusedId = self.axid;
-    ++qzFocusMoves;
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
@@ -701,6 +702,7 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
 - (UIColor *)textColor;
 - (void)setTextColor:(UIColor *)color;
 - (void)setFont:(UIFont *)font;
+- (NSTextAlignment)textAlignment;
 - (void)setTextAlignment:(NSTextAlignment)alignment;
 @end
 
@@ -770,6 +772,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     BOOL _echoOnEdit; // the field has TextInput.PasswordEchoOnEdit, Password while it is edited here
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
     BOOL _away;       // VoiceOver is in the page, which has had the field out of sight, not on the field or a key
+    int _endings;     // counts them: what is done a second after one is not for the next one
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -806,7 +809,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
         _clip = [[QZNativeClip alloc] initWithFrame:CGRectZero];
         _clip.clipsToBounds = YES;
         [_clip addSubview:_field];
-        // not the placeholder of UITextField: VoiceOver would read it a second time, after the accessibilityHint
+        // not the placeholder of UITextField: VoiceOver would read it a second time, besides the accessibilityHint
         _hint = [[UILabel alloc] initWithFrame:CGRectZero];
         _hint.isAccessibilityElement = NO;
         [_clip addSubview:_hint];
@@ -904,6 +907,8 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     id element = notification.userInfo[UIAccessibilityFocusedElementKey];
     if (!element || [element isKindOfClass:[QMacAccessibilityElement class]])
         return;
+    if (!_item) // a web view, after the editing
+        ++qzFocusMoves;
     qzFocusedId = 0;
     _away = NO;
 }
@@ -1383,6 +1388,8 @@ static UIColor *qzColor(const QColor &color) {
 - (void)editingEnded {
     [self stopLink];
     qzFocusMoves = 0;
+    const int ending = ++_endings;
+    const BOOL onKeys = qzFocusedId == 0; // or on the field
     [_field unmarkText]; // a word still composed is taken as it is
     [self textChanged];
     QPointer<QQuickItem> item = _item;
@@ -1425,13 +1432,16 @@ static UIColor *qzColor(const QColor &color) {
         // The page goes back when the keyboard is gone and VoiceOver is on the field: it does not go to an element that
         // is still under the keyboard, but to the first one of the screen
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            if (self->_item)
+            if (self->_item || ending != self->_endings)
                 return;
             [self leavePage];
-            // The key VoiceOver was on is gone, and in some launches of the app it went to the first element of the
-            // page or to another one, not to the field, when it had come to the key past the field. Once more then,
-            // but not after a second move: that is a swipe of the user
-            if (item && !self->_interrupted && !qzUnderPopup(item) && qzFocusedId != axid && qzFocusMoves < 2)
+            // The key VoiceOver was on is gone, and in some launches of the app it went to another element, not to the
+            // field, when it had come to the key past the field. Once more then, but not after a second move: that can
+            // be one of the user
+            if (!onKeys || !item || self->_interrupted || qzUnderPopup(item) || qzFocusedId == axid)
+                return;
+            qDebug() << "QZ VoiceOver native field: not back after" << qzFocusMoves << "moves";
+            if (qzFocusMoves < 2)
                 [self sendTo:axid];
         });
         if (![view isFirstResponder])
