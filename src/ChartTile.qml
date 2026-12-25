@@ -42,9 +42,9 @@ Item {
     // The size a text of `size` needs to be no wider than `room`, not below 8
     function fitted(text, size, bold, room) { return Math.max(8, Math.min(size, size * room / Math.max(1, widthOf(text, size, bold)))) }
 
-    // The full chart has the value in the right corner; not on a small tile in the edit mode: its name has no room left
-    // between the value and the remove button, which does not shrink with the tile
-    readonly property bool cornerShown: full && !(badges && width < 130)
+    // The full chart has the value in the right corner; not on a narrow tile in the edit mode, where the place of the
+    // round button (40, at any size of the tile) leaves less than 40 for the name: 38 before it, 60 + 8 for the value
+    readonly property bool cornerShown: full && !(badges && width - 40 < (38 + 40 + 60 + 8) * zoom)
     // The size of the value and the room it takes in its corner: at least that of MAX, or the name would change its size
     // with every digit of the value. In units of a tile of 100 %, as all of the layout
     readonly property real cornerSize: modern ? 27 : 28
