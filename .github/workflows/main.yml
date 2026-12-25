@@ -1640,8 +1640,8 @@ jobs:
 
   window-msvc2019-build:
     runs-on: windows-2022
-    continue-on-error: true
     strategy:
+      fail-fast: false
       matrix:
         config:
           - {python: true}
@@ -1668,24 +1668,31 @@ jobs:
           path: "src/qthttpserver"
 
       - uses: actions/setup-python@v5
+        id: ocr-python
         with:
-          python-version: '3.7'
+          python-version: '3.10'
           cache: 'pip'
           cache-dependency-path: .github/workflows/main.yml
       - name: download python and paddleocr
         run: |
           python -VV
-          python -m pip install --upgrade pip
-          python -m pip install --upgrade setuptools
-          python -m pip install "protobuf<=3.20.2,>=3.1.0"
-          python -m pip install paddlepaddle==2.5.1
-          python -m pip install paddleocr
-          python -m pip install imutils
-          python -m pip install "Pillow<10.0.0"
-          python -m pip install opencv-python
-          python -m pip install numpy
-          python -m pip install pywin32
+          $packages = @('pip', 'setuptools', 'protobuf>=3.1.0,<=3.20.2', 'paddlepaddle==2.6.2', 'paddleocr==2.7.3', 'imutils', 'Pillow>=10.1,<11', 'opencv-python', 'numpy<2', 'pywin32', 'opencv-python-headless<4.12')
+          foreach ($package in $packages) {
+            python -m pip install $package
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import paddle, paddleocr, cv2, numpy, win32gui; from PIL import Image, ImageGrab"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python
+
+      - name: Test real workout image OCR
+        if: matrix.config.python
+        run: python tst/WindowsOcrImage/check_workout_ocr.py
+
+      - name: Test empty OCR detections
+        run: python -m unittest discover -s tst/WindowsOcr -v
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v3
@@ -1807,7 +1814,8 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
             mkdir adb
             mkdir python
-            Copy-Item -Path C:\hostedtoolcache\windows\Python\3.7.9\x64 -Destination python -Recurse
+            $ocrPythonDir = Split-Path -Parent '${{ steps.ocr-python.outputs.python-path }}'
+            Copy-Item -Path $ocrPythonDir -Destination python/x64 -Recurse -ErrorAction Stop
             cp ../../adb/* adb/
             cd ..
             cd appx
@@ -1848,6 +1856,37 @@ jobs:
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2019-binary.zip
         if: matrix.config.python
+
+      - name: Verify packaged OCR imports from extracted ZIP
+        if: matrix.config.python
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP 'qz-ocr-zip-test'
+          Expand-Archive windows-msvc2019-binary.zip -DestinationPath $testDir -Force
+          $output = Join-Path $testDir 'output'
+          $python = Join-Path $output 'python/x64/python.exe'
+          if (-not (Test-Path $python)) { throw "Packaged Python missing: $python" }
+          Push-Location $output
+          try {
+            & $python -I -c "import paddle, paddleocr, cv2, numpy, win32gui; from PIL import Image, ImageGrab; from paddleocr import PaddleOCR; print(paddle.__version__, paddleocr.__version__)"
+            if ($LASTEXITCODE -ne 0) { throw 'Packaged OCR imports failed' }
+            & $python -E -s zwift-workout.py
+            if ($LASTEXITCODE -ne 0) { throw 'Packaged workout script failed its no-Zwift smoke test' }
+          } finally { Pop-Location }
+
+      - name: Test OCR process failures and recovery
+        shell: pwsh
+        run: |
+          qmake tst/WindowsOcrProcess/windows_ocr_process.pro -o ocr-test-Makefile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nmake /f ocr-test-Makefile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./ocr-test-bin/windows_ocr_process_test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /EHsc /std:c++14 tst/WindowsOcr/test_priority.cpp /Fe:ocr-priority-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./ocr-priority-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2019-binary-no-python.zip
@@ -2012,6 +2051,7 @@ jobs:
             cp ../../windows/zwift-incline-ai-server.py zwift-incline.py
             cp ../../windows/zwift-incline-climb-portal-ai-server.py zwift-incline-climb-portal.py
             cp ../../windows/zwift-workout-ai-server.py zwift-workout.py
+            cp ../../windows/zwift_ocr_text.py .
             cp ../../windows/*.bat .
             cp ../../../windows_openssl/*.* .
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
@@ -2026,6 +2066,20 @@ jobs:
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2019-ai-server-binary.zip
+
+      - name: Verify AI server package parser
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP 'qz-aiserver-zip-test'
+          Expand-Archive windows-msvc2019-ai-server-binary.zip -DestinationPath $testDir -Force
+          $output = Join-Path $testDir 'output'
+          if (-not (Test-Path (Join-Path $output 'zwift_ocr_text.py'))) { throw 'AI server parser helper missing' }
+          if (-not (Test-Path (Join-Path $output 'zwift-workout.py'))) { throw 'AI server workout script missing' }
+          Push-Location $output
+          try {
+            python -E -s -c "from zwift_ocr_text import parse_workout_targets as p; assert p('9.9 kph incline 3') == 'None;None'; assert p('9.9 kph') == '9.9;None'"
+            if ($LASTEXITCODE -ne 0) { throw 'AI server parser smoke test failed' }
+          } finally { Pop-Location }
 
       - name: Archive windows binary
         uses: actions/upload-artifact@v4

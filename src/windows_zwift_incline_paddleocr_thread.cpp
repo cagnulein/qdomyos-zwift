@@ -13,6 +13,7 @@
 #include <QSettings>
 #include <QThread>
 #include <chrono>
+#include <cmath>
 #include <math.h>
 
 using namespace std::chrono_literals;
@@ -23,16 +24,19 @@ windows_zwift_incline_paddleocr_thread::windows_zwift_incline_paddleocr_thread(b
 }
 
 void windows_zwift_incline_paddleocr_thread::run() {
-    while (1) {
+    while (!isInterruptionRequested()) {
         QSettings settings;
         QString ret;
-        if (settings.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool())
+        const bool climbPortal = settings.value(QZSettings::zwift_ocr_climb_portal, QZSettings::default_zwift_ocr_climb_portal).toBool();
+        if (climbPortal)
             ret = runPython("zwift-incline-climb-portal.py");
         else
             ret = runPython("zwift-incline.py");
-        if (!ret.toUpper().contains("NONE") && ret.length() > 0) {
-            emit debug("windows_zwift_incline_paddleocr_thread onInclination " + QString::number(ret.toFloat()));
-            emit onInclination(ret.toFloat(), ret.toFloat());
+        bool valid = false;
+        const double incline = ret.trimmed().toDouble(&valid);
+        if (valid && std::isfinite(incline)) {
+            emit debug("windows_zwift_incline_paddleocr_thread onInclination " + QString::number(incline));
+            emit onInclination(incline, incline, climbPortal);
         }
         msleep(100);
     }
@@ -55,7 +59,12 @@ QString windows_zwift_incline_paddleocr_thread::runPython(QString command) {
 #else
     process.start("C:\\Program Files\\CodeProject\\AI\\modules\\OCR\\bin\\windows\\python37\\venv\\Scripts\\python.exe", QStringList(command.split(' ')));
 #endif
-    process.waitForFinished(-1); // will wait forever until finished
+    while (process.state() != QProcess::NotRunning && !isInterruptionRequested())
+        process.waitForFinished(500);
+    if (isInterruptionRequested() && process.state() != QProcess::NotRunning) {
+        process.kill();
+        process.waitForFinished(5000);
+    }
 
     QString out = process.readAllStandardOutput();
     QString err = process.readAllStandardError();

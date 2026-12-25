@@ -2,7 +2,12 @@
 #define TRAINPROGRAM_H
 #include "bluetooth.h"
 #include "workoutpreviewduration.h"
+#ifdef Q_OS_WINDOWS
+#include "windows_ocr_priority.h"
+#include <QPointer>
+#endif
 #include <QGeoCoordinate>
+
 #include <QMutex>
 #include <QObject>
 #include <QSet>
@@ -18,6 +23,11 @@
 
 #ifdef Q_CC_MSVC
 #include "zwift-api/zwift_messages.pb.h"
+#endif
+
+#ifdef Q_OS_WINDOWS
+class windows_zwift_incline_paddleocr_thread;
+class windows_zwift_workout_paddleocr_thread;
 #endif
 
 enum class treadmill_pid_hr_mode : int8_t {
@@ -97,6 +107,7 @@ class trainprogram : public QObject {
   public:
     trainprogram(const QList<trainrow> &, bluetooth *b, QString *description = nullptr, QString *tags = nullptr,
                  bool videoAvailable = false);
+    ~trainprogram() override;
     void save(const QString &filename);
     static trainprogram *load(const QString &filename, bluetooth *b, QString Extension);
     static QList<trainrow> loadXML(const QString &filename, BLUETOOTH_TYPE device_type);
@@ -219,6 +230,13 @@ private slots:
     void odometerJumped(double km) { lastOdometer += km; }
 
   private:
+#ifdef Q_OS_WINDOWS
+    void ensureWindowsZwiftOcr();
+    QPointer<bluetoothdevice> windowsOcrDevice;
+    windows_zwift_incline_paddleocr_thread *windowsInclineOcr = nullptr;
+    windows_zwift_workout_paddleocr_thread *windowsWorkoutOcr = nullptr;
+    windows_ocr_priority::Coordinator windowsOcrCoordinator;
+#endif
     void end();
     bool advanceBlockingStep(const QString &toastMessage);
     bool currentHeartRateEndConditionSatisfied() const;
