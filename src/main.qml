@@ -1747,11 +1747,14 @@ ApplicationWindow {
 
                 Button {
                     text: qsTr("Yes")
+                    // VoiceOver: Qt 5.15 does nothing for a double tap on a Button without it
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.echelon_enable_virtual_bridge()
                 }
 
                 Button {
                     text: qsTr("No")
+                    Accessible.onPressAction: clicked()
                     onClicked: rootItem.echelon_dismiss_enable_prompt()
                 }
             }
