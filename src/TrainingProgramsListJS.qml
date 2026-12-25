@@ -756,6 +756,7 @@ ColumnLayout {
                                 rightPadding: 8
                                 implicitWidth: moreRow.implicitWidth + leftPadding + rightPadding
                                 text: descriptionBlock.expanded ? qsTr("Show less") : qsTr("Show more")
+                                Accessible.onPressAction: clicked()
                                 onClicked: {
                                     descriptionBlock.expanded = !descriptionBlock.expanded
                                     if (!descriptionBlock.expanded)

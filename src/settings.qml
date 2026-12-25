@@ -7680,6 +7680,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Button {
                                     id: resetTrixterXDreambikeSteeringAnglesReset
                                     text: "RESET"
+                                    Accessible.onPressAction: clicked()
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: {
                                         settings.trixter_xdream_bike_steering_l = -settings.trixter_xdream_bike_steering_max

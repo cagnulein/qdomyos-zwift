@@ -438,6 +438,7 @@ Page {
                     Accessible.description: qsTr("Record a new lap")
                     Accessible.focusable: page.enabled && !window.modalOpen && rootItem.lap
                     Accessible.ignored: !page.enabled || window.modalOpen
+                    Accessible.onPressAction: if (lap.enabled) lap.clicked()
                 }
                 ColorOverlay {
                     anchors.fill: lap

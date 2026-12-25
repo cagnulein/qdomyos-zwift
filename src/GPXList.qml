@@ -355,6 +355,7 @@ ColumnLayout {
                      anchors.leftMargin: 5
                      text: "←"
                      Accessible.name: qsTr("Parent folder")
+                     Accessible.onPressAction: clicked()
                      onClicked: folderModel.folder = folderModel.parentFolder
                 }
             }
@@ -710,6 +711,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 50
             text: qsTr("Other folders")
+            Accessible.onPressAction: clicked()
             onClicked: gpxPage.openOtherFolders()
         }
 

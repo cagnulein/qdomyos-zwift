@@ -2423,6 +2423,8 @@ ApplicationWindow {
                     text: modelData
                     checkable: true
                     checked: mapsTypeSwitch.mapPage !== null && mapsTypeSwitch.mapPage.mapsType === modelData
+                    Accessible.ignored: window.modalOpen
+                    Accessible.onPressAction: clicked()
                     width: 48
                     height: 48
                     font: Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontPx(14),

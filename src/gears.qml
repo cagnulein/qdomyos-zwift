@@ -920,6 +920,7 @@ ScrollView {
                                 height: parent.height
                                 focusPolicy: Qt.NoFocus
                                 Accessible.name: qsTr("Gear") + " " + gear
+                                Accessible.onPressAction: clicked()
                                 // checked on the chosen row, so a screen reader says it; a press
                                 // toggles it, so the binding is put back after choosing the row
                                 checkable: true
