@@ -246,6 +246,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // iOS with VoiceOver: the top of the keyboard while a native field of several lines is edited, -1 without it.
+    // Set in ios_app_delegate.mm, Qt.inputMethod.keyboardRectangle is empty for that keyboard
+    property real nativeKeyboardTop: -1
     // Modern look: from Stop to the answer to "How was this workout?" (Home.qml), after which the screenshot of
     // the workout is taken. The question about the clipboard workout waits: open under that card, it was in it
     property bool workoutRatingPending: false
