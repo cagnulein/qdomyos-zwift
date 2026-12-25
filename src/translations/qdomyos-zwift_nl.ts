@@ -10763,6 +10763,14 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Preset Speed 10</source>
         <translation>Voorinstelling snelheid 10</translation>
     </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (fiets)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Huidig tempo per mijl of kilometer op basis van de fietssnelheid, met het gemiddelde en maximale tempo op de tweede regel (fiets)</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
