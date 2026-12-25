@@ -68,8 +68,8 @@ struct QLowEnergyController {
     Error error(){return NoError;}
     QString errorString(){return {};}
 };
-struct Valid {bool isValid(){return true;}};
-struct QBluetoothUuid {enum {ClientCharacteristicConfiguration=0x2902};};
+struct Valid {bool isValid() const{return true;}};
+struct QBluetoothUuid {enum {ClientCharacteristicConfiguration=0x2902}; int value=3; bool operator!=(const QBluetoothUuid &other) const {return value!=other.value;} QString toString() const{return {};}};
 struct QLowEnergyDescriptor {
     int identity=1;
     QString name() const {return "CCCD";}
@@ -82,6 +82,8 @@ struct QLowEnergyService {
 };
 struct QLowEnergyCharacteristic:Valid {
     int identity=1;
+    int uuidValue=3;
+    QBluetoothUuid uuid() const {QBluetoothUuid u; u.value=uuidValue; return u;}
     QLowEnergyDescriptor descriptor(int) {return {};}
     bool operator!=(const QLowEnergyCharacteristic &other) const {return identity!=other.identity;}
 };
@@ -155,3 +157,4 @@ struct homeform {
     void Start();
     void Start_inner(bool send) {if(send) bluetoothManager->device()->start(); paused=false;}
 };
+

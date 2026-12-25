@@ -236,6 +236,14 @@ program += r'''
   z.characteristicChanged({},QByteArray{char(0x55),char(0x1d),10,0,0,0,0,0,0,2,0,0,0});
   assert(z.service.writes.empty() && z.firstCharacteristicChanged);
   z.signalSender=nullptr;
+  // iOS may deliver a distinct characteristic wrapper for the same UUID.
+  // Its object identity must not discard live telemetry from the current service.
+  QLowEnergyCharacteristic live; live.identity=2;
+  z.characteristicChanged(live,QByteArray{char(0x55),char(0x1d),10,0,0,0,0,0,0,2,0,0,0});
+  assert(!z.firstCharacteristicChanged && z.Speed.value()==2.0);
+  QLowEnergyCharacteristic other; other.uuidValue=4;
+  z.characteristicChanged(other,QByteArray{char(0x55),char(0x1d),10,0,0,0,0,0,0,3,0,0,0});
+  assert(z.Speed.value()==2.0);
   QLowEnergyDescriptor unrelated; unrelated.identity=2;
   z.descriptorWritten(unrelated,QByteArray::fromHex("0000"));
   assert(z.service.writes.empty());
@@ -310,3 +318,4 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run(['c++','-std=c++11','-Wall','-Wextra',str(cpp),'-o',str(executable)],check=True)
     subprocess.run([str(executable)],check=True)
 print('PASS: full capture, 185s idle, 3 Start requests, controls, notifications, reconnect, speed and legacy profiles')
+

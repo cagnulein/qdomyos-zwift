@@ -317,8 +317,17 @@ void paferstreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void paferstreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                             const QByteArray &newValue) {
-    if (bhZx20DualKit && (sender() != gattCommunicationChannelService || characteristic != gattNotify1Characteristic))
-        return;
+    if (bhZx20DualKit) {
+        if (sender() != gattCommunicationChannelService) {
+            emit debug(QStringLiteral("ZX20 notification ignored: stale service"));
+            return;
+        }
+        if (!characteristic.isValid() || characteristic.uuid() != gattNotify1Characteristic.uuid()) {
+            emit debug(QStringLiteral("ZX20 notification ignored: unexpected characteristic ") +
+                       characteristic.uuid().toString());
+            return;
+        }
+    }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     QSettings settings;
     QString heartRateBeltName =
@@ -677,3 +686,4 @@ bool paferstreadmill::autoStartWhenSpeedIsGreaterThenZero() {
     else
         return false;
 }
+
