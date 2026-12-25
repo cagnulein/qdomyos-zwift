@@ -759,6 +759,7 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     QZNativeTextView *_textView;
     CGRect _keyboard; // on the screen
     QZNativeClip *_clip;
+    UILabel *_hint; // the placeholder of the QML field, which is behind the native one
     CADisplayLink *_link;
     QPointer<QQuickItem> _item;
     QPointer<QQuickItem> _interrupted; // the item whose editing a popup has ended, until VoiceOver is back on it
@@ -805,6 +806,10 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
         _clip = [[QZNativeClip alloc] initWithFrame:CGRectZero];
         _clip.clipsToBounds = YES;
         [_clip addSubview:_field];
+        // not the placeholder of UITextField: VoiceOver would read it a second time, after the accessibilityHint
+        _hint = [[UILabel alloc] initWithFrame:CGRectZero];
+        _hint.isAccessibilityElement = NO;
+        [_clip addSubview:_hint];
         [self keepFirstResponder];
         [self standAmongElements];
         [[NSNotificationCenter defaultCenter] addObserver:self
@@ -954,7 +959,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     if (field != _field) {
         [_field removeFromSuperview];
         _field = field;
-        [_clip addSubview:_field];
+        [_clip insertSubview:_field belowSubview:_hint];
     }
     [self scrollAboveKeyboard];
 
@@ -988,6 +993,7 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
         _textView.selectedRange = NSMakeRange(_textView.text.length, 0);
         [_textView scrollRangeToVisible:_textView.selectedRange];
     }
+    [self takeHint];
     [qtView addSubview:_clip]; // above the web views; its place for VoiceOver: standAmongElements
     // The keyboard comes only for the key window. Qt makes its window that one when it activates it
     // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
@@ -1091,6 +1097,13 @@ static UIColor *qzColor(const QColor &color) {
     _field.textAlignment = alignment == Qt::AlignRight     ? NSTextAlignmentRight
                            : alignment == Qt::AlignHCenter ? NSTextAlignmentCenter
                                                            : NSTextAlignmentNatural;
+    // a password field of UiTextField.qml has a placeholder that it does not draw
+    const QVariant drawn = _item->property("shownPlaceholder");
+    _hint.text = (drawn.isValid() ? drawn : _item->property("placeholderText")).toString().toNSString();
+    _hint.font = [UIFont systemFontOfSize:font.pixelSize() > 0 ? font.pixelSize() : 16];
+    _hint.textColor = qzColor(_item->property("placeholderTextColor").value<QColor>());
+    _hint.textAlignment = _field.textAlignment;
+    _hint.numberOfLines = _field == _textView ? 0 : 1;
     if (_field == _textView) {
         _textView.textContainerInset =
             UIEdgeInsetsMake(_item->property("topPadding").toReal(), _item->property("leftPadding").toReal(),
@@ -1216,13 +1229,30 @@ static UIColor *qzColor(const QColor &color) {
     if (CGRectEqualToRect(frame, _field.frame))
         return;
     _field.frame = frame;
+    [self takeHint];
     if (_field == _textView)
         [_textView scrollRangeToVisible:_textView.selectedRange];
+}
+
+// Inside the paddings: at the top of several lines, in the middle of one
+- (void)takeHint {
+    // centred, it would be behind the caret (UiTextField.qml)
+    _hint.hidden = _field.text.length > 0 || _field.textAlignment == NSTextAlignmentCenter;
+    if (_hint.hidden || !_item)
+        return;
+    const CGRect all = _field.frame;
+    const CGFloat left = _item->property("leftPadding").toReal();
+    const CGFloat width = MAX(0, all.size.width - left - _item->property("rightPadding").toReal());
+    const CGFloat needed = [_hint sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height;
+    const CGFloat top = _field == _textView ? _item->property("topPadding").toReal()
+                                            : MAX(0, (all.size.height - needed) / 2);
+    _hint.frame = CGRectMake(all.origin.x + left, all.origin.y + top, width, needed);
 }
 
 // The change of a field of one line goes to the one of QML as a commit that replaces the whole text
 // (QQuickTextInput::inputMethodEvent): a value its validator refuses is undone there, and onTextEdited may shorten it
 - (void)textChanged {
+    [self takeHint];
     if (!_item || _field.markedTextRange) // a word still composed (Chinese, Japanese) is not the text yet
         return;
     const QString typed = QString::fromNSString(_field.text ?: @"");
@@ -1255,6 +1285,7 @@ static UIColor *qzColor(const QColor &color) {
         return;
     qDebug() << "QZ VoiceOver native field: typed" << typed.length() << "characters, kept" << kept.length();
     _field.text = kept.toNSString();
+    [self takeHint];
     UITextPosition *position = [_field positionFromPosition:_field.beginningOfDocument
                                                      offset:_item->property("cursorPosition").toInt()];
     if (position)
