@@ -13,6 +13,11 @@
 #include "ios/ios_floating_metrics.h"
 #endif
 #include "localipaddress.h"
+#include "devices/dircon/dirconmanager.h"
+#include "mqttpublisher.h"
+#include "virtualdevices/virtualbike.h"
+#include "virtualdevices/virtualrower.h"
+#include "virtualdevices/virtualtreadmill.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <jni.h>
@@ -2865,6 +2870,230 @@ void homeform::answerModernOffer() {
 
 bool homeform::hasConnectedDevice() const {
     return bluetoothManager && bluetoothManager->device();
+}
+
+namespace {
+
+template <typename... Drivers> bool isOneOf(bluetoothdevice *device) {
+    return (dynamic_cast<Drivers *>(device) || ...);
+}
+
+// connected() of these drivers says nothing: it is always true (serial, USB, ANT+, ADB, the native iOS code) or
+// always the false of the base class
+bool connectionStateMissing(bluetoothdevice *device) {
+#ifdef Q_OS_IOS
+    if (isOneOf<eliteariafan, zwiftclickremote>(device))
+        return true;
+    if (isOneOf<echelonconnectsport>(device) &&
+        QSettings().value(QZSettings::ios_btdevice_native, QZSettings::default_ios_btdevice_native).toBool())
+        return true;
+#else
+    if (isOneOf<computrainerbike, kettlerusbbike, freebeatbike, csaferower, technogymmyruntreadmillrfcomm>(device))
+        return true;
+#endif
+    // looks for ConnectedState, which lasts only until the services are discovered: false during the ride
+    if (isOneOf<kettlerracersbike>(device))
+        return true;
+    return isOneOf<antbike, android_antbike, pelotonbike, nordictrackifitadbtreadmill, nordictrackifitadbbike,
+                   nordictrackifitadbelliptical, nordictrackifitadbrower, iconceptbike, iconceptelliptical,
+                   toorxtreadmill>(device);
+}
+
+CurrentSetup::Link linkOf(bluetoothdevice *device) {
+    if (isOneOf<fakebike, fakeelliptical, fakerower, faketreadmill>(device))
+        return CurrentSetup::Simulated;
+    if (connectionStateMissing(device))
+        return CurrentSetup::Unknown;
+    return device->connected() ? CurrentSetup::Connected : CurrentSetup::NotConnected;
+}
+
+} // namespace
+
+// Reads the live objects. The settings only tell which sensors are chosen, so that a chosen one that is not
+// connected is shown too; they never stand for something that works
+CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
+    CurrentSetup::Snapshot setup;
+    if (!bluetoothManager)
+        return setup;
+
+    QSettings settings;
+    const auto isOn = [&settings](const QString &key, bool defaultValue) {
+        return settings.value(key, defaultValue).toBool();
+    };
+    bluetoothdevice *device = bluetoothManager->device();
+
+    if (device) {
+        setup.trainer = true;
+        setup.trainerType = device->deviceType();
+        setup.trainerName = device->bluetoothDevice.name();
+        setup.trainerLink = linkOf(device);
+    } else {
+        setup.trainerName = bluetoothManager->gymModeDevice();
+        if (bluetoothManager->startedWithoutPermission())
+            setup.search = CurrentSetup::NoPermission;
+        else if (bluetoothManager->bluetoothOff())
+            setup.search = CurrentSetup::BluetoothOff;
+        else if (bluetoothManager->isSearching() || bluetoothManager->nextSearchMs())
+            setup.search = CurrentSetup::Searching;
+    }
+
+    const auto accessories = bluetoothManager->accessories();
+    for (const auto &accessory : accessories) {
+        CurrentSetup::Sensor sensor;
+        sensor.kind = accessory.first;
+        sensor.name = accessory.second->bluetoothDevice.name();
+        sensor.link = linkOf(accessory.second);
+        setup.sensors.append(sensor);
+    }
+
+    // chosen in the settings, but not found yet
+    const auto addChosen = [&setup, &settings](CurrentSetup::SensorKind kind, const QString &key,
+                                               const QString &defaultValue, bool isTrainer) {
+        const QString name = settings.value(key, defaultValue).toString();
+        if (name.isEmpty() || name.startsWith(QStringLiteral("Disabled")))
+            return;
+        for (const CurrentSetup::Sensor &found : qAsConst(setup.sensors)) {
+            if (found.kind == kind)
+                return;
+        }
+        CurrentSetup::Sensor sensor;
+        sensor.kind = kind;
+        sensor.name = name;
+        sensor.isTrainer = isTrainer;
+        sensor.found = false;
+        setup.sensors.append(sensor);
+    };
+    const QString speedSensor =
+        settings.value(QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name).toString();
+    const bool speedSensorAsBike = isOn(QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike) &&
+                                   !speedSensor.isEmpty() && !speedSensor.startsWith(QStringLiteral("Disabled"));
+    addChosen(CurrentSetup::HeartRate, QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name,
+              false);
+    addChosen(CurrentSetup::Cadence, QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name,
+              !speedSensorAsBike &&
+                  (isOn(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike) ||
+                   isOn(QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill)));
+    addChosen(CurrentSetup::Power, QZSettings::power_sensor_name, QZSettings::default_power_sensor_name,
+              isOn(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike) ||
+                  isOn(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill));
+    // with ss2k_peloton on bluetooth.cpp does not connect it
+    if (!isOn(QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton))
+        addChosen(CurrentSetup::SmartSpin2k, QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name,
+                  false);
+    addChosen(CurrentSetup::EliteRizer, QZSettings::elite_rizer_name, QZSettings::default_elite_rizer_name, false);
+    addChosen(CurrentSetup::EliteSterzo, QZSettings::elite_sterzo_smart_name,
+              QZSettings::default_elite_sterzo_smart_name, false);
+
+#if defined(Q_OS_ANDROID) || (defined(Q_OS_IOS) && !defined(IO_UNDER_QT))
+    // Heart rate that comes without a connection QZ can see: only its last value is known. The source is chosen as in
+    // bluetoothdevice::update_hr_from_external()
+    const auto addHeart = [&setup](CurrentSetup::SensorKind kind, int lastValue) {
+        CurrentSetup::Sensor sensor;
+        sensor.kind = kind;
+        sensor.link = CurrentSetup::Unknown;
+        sensor.lastValue = lastValue;
+        setup.sensors.append(sensor);
+    };
+    const bool noBelt = settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                            .toString()
+                            .startsWith(QStringLiteral("Disabled"));
+    const bool garmin = noBelt && isOn(QZSettings::garmin_companion, QZSettings::default_garmin_companion);
+#endif
+#ifdef Q_OS_ANDROID
+    const bool ant = isOn(QZSettings::ant_heart, QZSettings::default_ant_heart);
+    if (ant)
+        addHeart(CurrentSetup::AntHeart, KeepAwakeHelper::heart());
+    if (garmin) {
+        addHeart(CurrentSetup::GarminHeart,
+                 QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I"));
+    } else if (noBelt && !ant && wearHeartUsed) {
+        const int heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController",
+                                                                    "getHeart", "()I");
+        if (heart > 0) // without a value there may be no watch at all
+            addHeart(CurrentSetup::WearHeart, heart);
+    }
+#elif defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    lockscreen watch;
+    if (garmin)
+        addHeart(CurrentSetup::GarminHeart, watch.getHR());
+    else if (noBelt && watch.heartRate() > 0)
+        addHeart(CurrentSetup::AppleWatchHeart, int(watch.heartRate()));
+#endif
+
+    setup.virtualEnabled = isOn(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled);
+    if (virtualdevice *virtualDevice = device ? device->VirtualDevice() : nullptr) {
+        setup.virtualKind = dynamic_cast<virtualbike *>(virtualDevice)        ? CurrentSetup::VirtualBike
+                            : dynamic_cast<virtualtreadmill *>(virtualDevice) ? CurrentSetup::VirtualTreadmill
+                            : dynamic_cast<virtualrower *>(virtualDevice)     ? CurrentSetup::VirtualRower
+                                                                              : CurrentSetup::UnknownVirtual;
+        setup.virtualProtocol = virtualDevice->protocol();
+        setup.virtualName = virtualDevice->advertisedName();
+        setup.virtualHeart = virtualDevice->heartRoute();
+        setup.virtualGarmin = virtualDevice->garminUse();
+#ifdef Q_OS_WIN
+        // Qt, 6 too, cannot advertise on Windows (qlowenergycontroller_winrt.cpp, startAdvertising)
+        setup.virtualProtocol.clear();
+#endif
+#ifdef Q_OS_ANDROID
+        if (!setup.virtualProtocol.isEmpty()) { // its Bluetooth is used
+            setup.virtualBluetoothOff = virtualdevice::bluetoothOff();
+            // the GATT server could not be opened, or bluetooth_relaxed stopped the data
+            setup.virtualStopped = !virtualDevice->connected();
+            QStringList ownLinks{device->bluetoothDevice.address().toString()};
+            for (const auto &accessory : accessories)
+                ownLinks << accessory.second->bluetoothDevice.address().toString();
+            setup.virtualLink =
+                CurrentSetup::appLink(virtualDevice->appLinks(), virtualdevice::linkedDevices(), ownLinks);
+        }
+#else
+        setup.virtualLink = !virtualDevice->appConnectionKnown() ? CurrentSetup::Unknown
+                            : virtualDevice->appConnected()      ? CurrentSetup::Connected
+                                                                 : CurrentSetup::NotConnected;
+#endif
+        if (const DirconManager *dircon = virtualDevice->dircon()) {
+            setup.dircon.used = true;
+            if (const DirconProcessor *service = dircon->serviceInUse()) {
+                setup.dircon.name = service->name();
+                setup.dircon.listening = service->isListening();
+                setup.dircon.clients = service->clientsCount();
+            }
+        }
+    }
+#ifdef Q_OS_IOS
+    // the drivers, but for the treadmills, then start the native virtual bike themselves
+    // (lockscreen::virtualbike_ios()), without an object, once the trainer is connected
+    else if (device && setup.trainerType != TREADMILL && setup.trainerLink != CurrentSetup::NotConnected &&
+             isOn(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround) &&
+             isOn(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor))
+        setup.virtualKind = CurrentSetup::UnknownVirtual;
+#endif
+
+    const MyWhooshLink *openBikeControl = MyWhooshLink::instance();
+    if (openBikeControl && openBikeControl->isEnabled()) {
+        setup.openBikeControl.used = true;
+        setup.openBikeControl.listening = openBikeControl->isRunning();
+        setup.openBikeControl.clients = openBikeControl->clientsCount();
+    }
+
+    // main.cpp makes it a child of the bluetooth object, when a host is set
+    if (const MQTTPublisher *mqtt = bluetoothManager->findChild<MQTTPublisher *>()) {
+        setup.mqtt = true;
+        setup.mqttHost = mqtt->host();
+        setup.mqttConnected = mqtt->isConnected();
+    }
+
+    setup.pelotonLogin = pelotonLogin();
+    return setup;
+}
+
+void homeform::updateCurrentSetup() {
+    if (!m_currentSetupShown)
+        return;
+    const QVariantList rows = CurrentSetup::rows(currentSetupSnapshot());
+    if (rows != m_currentSetup) {
+        m_currentSetup = rows;
+        emit currentSetupChanged();
+    }
 }
 
 bool homeform::supportDeviceConnected() const {
@@ -8819,6 +9048,7 @@ void homeform::update() {
     }
 
     updateAndroidNotification(settings);
+    updateCurrentSetup();
 
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {

@@ -108,6 +108,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuel opsætning</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Træningsmaskine</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensorer</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuel enhed</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Forbindelser</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth er slået fra</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Søger efter enheden...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Søgningen er stoppet</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ingen træningsmaskine</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ingen sensorer</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Logget ind</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Ikke logget ind</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ingen forbindelser</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Løbebånd</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Romaskine</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Trappemaskine</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Sjippetov</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Tilsluttet</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Ikke tilsluttet</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simuleret</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Forbindelsesstatus ukendt, seneste værdi %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Forbindelsesstatus ukendt</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadence</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Effekt</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Blæser</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Venter på træningsmaskinen</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Starter, når en træningsmaskine er tilsluttet</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Kører ikke</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Kun via Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>App tilsluttet via Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ingen app tilsluttet via Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Sendes i træningsmaskinens data og som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Sendes i træningsmaskinens data; den separate tjeneste annonceres ikke</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Sendes kun i træningsmaskinens data</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Sendes kun som en separat tjeneste</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Sendes kun som en separat tjeneste, som ikke annonceres</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Sendes ikke</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Uret kan bruge QZ som skridtsensor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Uret kan bruge QZ som effektmåler</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Uret kan ikke bruge den: slå %1 til</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Bruges ikke af denne virtuelle enhed</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>App-forbindelser: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>App tilsluttet</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ingen app tilsluttet</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5037,6 +5232,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Settings</source>
         <translation>Indstillinger</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuel opsætning</translation>
     </message>
     <message>
         <source>Try the new interface</source>

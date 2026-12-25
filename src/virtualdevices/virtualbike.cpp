@@ -117,6 +117,18 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         h = new lockscreen();
         h->virtualbike_zwift_ios(
                                  settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool(), garmin_bluetooth_compatibility, zwift_play_emulator, watt_bike_emulator, virtual_device_tacx, steeringEnabled);
+        // the same order and names as in virtualbike_zwift.swift
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Cycling Power")
+                     : virtual_device_tacx          ? QStringLiteral("Tacx")
+                                                    : QStringLiteral("FTMS");
+        m_advertisedName = virtual_device_tacx && !garmin_bluetooth_compatibility ? QStringLiteral("Tacx Neo 17867")
+                                                                                 : QStringLiteral("QZ");
+        m_heartRoute.inData = m_heartRoute.service = !garmin_bluetooth_compatibility;
+        m_heartRoute.advertised =
+            !virtual_device_tacx &&
+            !settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool();
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminPowerMeter;
     } else
 
 #endif
@@ -708,6 +720,42 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             serviceDataChanged.addCharacteristic(charData);
         }
 
+        if (ifit)
+            m_protocol = QStringLiteral("iFit");
+        else if (echelon)
+            m_protocol = QStringLiteral("Echelon");
+        else if (heart_only)
+            m_protocol = QStringLiteral("Heart Rate");
+        else if (virtual_device_tacx)
+            m_protocol = QStringLiteral("Tacx");
+        else if (power)
+            m_protocol = QStringLiteral("Cycling Power");
+        else if (cadence)
+            m_protocol = QStringLiteral("Speed and Cadence");
+        else
+            m_protocol = QStringLiteral("FTMS");
+        m_advertisedName = nameOnAir(advertisingData.localName());
+        // the Tacx and FTMS modes send CharacteristicNotifier2AD2, Echelon has the heart rate in echelonWriteStatus()
+        m_heartRoute.inData = !ifit && (echelon || (!heart_only && (virtual_device_tacx || (!power && !cadence)) &&
+                                                    ftmsDataSent(Bike->deviceType())));
+        m_heartRoute.service = !this->noHeartService || heart_only;
+#ifdef Q_OS_ANDROID
+        // these modes are advertised by BleAdvertiser.java, without the heart rate service
+        m_heartRoute.advertised = !virtual_device_tacx && !echelon && !garminPowerMeter();
+#endif
+        if (garmin_bluetooth_compatibility) {
+            m_garminUse = garminPowerMeter() ? CurrentSetup::GarminPowerMeter : CurrentSetup::GarminNotUsed;
+#ifdef Q_OS_ANDROID
+            if (Bike->deviceType() == BIKE && !power && !echelon && !ifit && !heart_only)
+                m_garminUse = CurrentSetup::GarminNeedsPowerSensor;
+#endif
+        }
+#ifdef Q_OS_ANDROID
+        // BleAdvertiser.java renames the phone for Echelon
+        if (echelon && !virtual_device_tacx)
+            m_advertisedName = echelonAdvertisingName;
+#endif
+
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
         Q_ASSERT(leController);
@@ -765,6 +813,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         if (!this->noHeartService || heart_only) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                    serviceZwiftPlayBike, serviceBattery, serviceHR, serviceSteering});
 
         if (!echelon && !ifit) {
             if (!heart_only) {
@@ -2025,6 +2075,8 @@ void virtualbike::reconnect() {
 
     if (!this->noHeartService || heart_only)
         serviceHR = leController->addService(serviceDataHR);
+    followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                serviceZwiftPlayBike, serviceBattery, serviceHR, serviceSteering});
 #endif
 
     QLowEnergyAdvertisingParameters pars;

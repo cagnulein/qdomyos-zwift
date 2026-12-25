@@ -17,6 +17,7 @@
 #include <QtCore/qbytearray.h>
 #include <QtCore/qloggingcategory.h>
 
+#include "currentsetup.h"
 #include "devices/discoveryoptions.h"
 #include "qzsettings.h"
 
@@ -202,6 +203,9 @@ class bluetooth : public QObject, public SignalHandler {
     bluetoothdevice *device();
     bluetoothdevice *externalInclination() { return eliteRizer; }
     bluetoothdevice *heartRateDevice() { return heartRateBelt; }
+    // The sensors, fans and controllers QZ connects next to the trainer, for the Current setup page. The pointers
+    // are for the call only: any of them may be deleted later
+    QList<QPair<CurrentSetup::SensorKind, bluetoothdevice *>> accessories() const;
     QList<QBluetoothDeviceInfo> devices;
     QList<DirconDeviceInfo> dirconDevices() const;
     bool onlyDiscover = false;

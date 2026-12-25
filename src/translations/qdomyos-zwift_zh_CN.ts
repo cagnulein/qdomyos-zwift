@@ -108,6 +108,201 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>当前配置</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>健身器材</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>传感器</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>虚拟设备</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>蓝牙已关闭</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>正在搜索设备...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>搜索已停止</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>无健身器材</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>无传感器</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 直连</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>已登录</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未登录</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>无连接</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>健身车</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步机</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>椭圆机</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船机</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>登山机</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>跳绳</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>已连接</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未连接</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>模拟</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>连接状态未知，最后的值 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>连接状态未知</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心率</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>踏频</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>风扇</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>正在等待健身器材</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>连接健身器材后启动</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>未运行</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>仅通过 Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>应用已通过蓝牙连接</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>没有应用通过蓝牙连接</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>随器材数据发送，并作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>随器材数据发送，单独的服务不广播</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>仅随器材数据发送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>仅作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>仅作为单独的服务发送，该服务不广播</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>不发送</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>手表可以把 QZ 当作步频传感器</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>手表可以把 QZ 当作功率计</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>手表无法使用：请打开“%1”</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>此虚拟设备不使用</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>应用连接数：%1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>应用已连接</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>没有应用连接</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -5167,6 +5362,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>设置</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>当前配置</translation>
     </message>
     <message>
         <source>Try the new interface</source>
