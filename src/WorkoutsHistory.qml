@@ -1001,8 +1001,8 @@ Page {
 
                     // Emit signal with file URL for chart preview - same pattern as profiles.qml
                     console.log("Emitting fitfile_preview_clicked with path:", details.filePath)
-                    // Convert to URL like profiles.qml does with FolderListModel
-                    var fileUrl = "file://" + details.filePath
+                    // "file://" + path is not a valid URL on Windows
+                    var fileUrl = rootItem.localFileUrl(details.filePath)
                     console.log("Converted to URL:", fileUrl)
                     workoutHistoryPage.fitfile_preview_clicked(fileUrl)
 
