@@ -73,13 +73,14 @@ void ftmsrower::updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source) {
     if (pm5StrokeSource != PM5StrokeSource::None && pm5StrokeSource != source)
         return;
 
-    const uint32_t delta = pm5StrokeSource == PM5StrokeSource::None || raw < pm5LastRawStrokeCount
-                               ? raw : raw - pm5LastRawStrokeCount;
+    const uint32_t delta = raw < pm5LastRawStrokeCount ? raw : raw - pm5LastRawStrokeCount;
     pm5LastRawStrokeCount = raw;
     pm5StrokeSource = source;
+    StrokesCount.setConsoleCounter(raw);
     // Stroke count and RowState arrive in separate notifications.
     if (delta > 0) {
-        StrokesCount += delta;
+        // set as a whole, not +=: the first one is a total of the console (metric::firstTotal())
+        StrokesCount = StrokesCount.counter() + delta;
         lastStroke = QDateTime::currentDateTime();
     }
 }

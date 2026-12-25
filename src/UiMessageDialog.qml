@@ -44,7 +44,11 @@ Popup {
         answered = false
         if (!modern)
             nativeDialog.open()
+        // the modern card is modal: the web views move off the screen meanwhile (main.qml,
+        // popupsOverNativeViews); the native dialog of the classic look stays over them
+        window.popupOverNativeViewsShown(root)
     }
+    Component.onDestruction: window.popupOverNativeViewsHidden(root)
 
     function answer(button) {
         if (answered)
@@ -92,6 +96,7 @@ Popup {
     onAboutToHide: {
         if (nativeDialog.visible)
             nativeDialog.close()
+        window.popupOverNativeViewsHidden(root)
     }
     // The back key (or the code closing it) answers No once the card has gone: the answer often
     // asks the next question (the queued Garmin workouts), and an opening from aboutToHide is undone

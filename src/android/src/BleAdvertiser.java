@@ -30,6 +30,8 @@ import java.util.List;
 
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.bluetooth.le.AdvertiseData;
 import android.bluetooth.le.AdvertiseCallback;
 import android.bluetooth.le.AdvertiseSettings;
@@ -287,6 +289,20 @@ public class BleAdvertiser {
 
         QLog.d("BleAdvertiser", "Starting Tacx Neo 2T advertising");
         advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
+    }
+
+    // The addresses of the Bluetooth LE devices linked to the phone, whoever made the link, separated by spaces
+    public static String linkedDevices(Context context) {
+        StringBuilder addresses = new StringBuilder();
+        try {
+            BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+            for (BluetoothDevice device : bluetoothManager.getConnectedDevices(BluetoothProfile.GATT_SERVER)) {
+                addresses.append(device.getAddress()).append(' ');
+            }
+        } catch (Exception e) {
+            QLog.e("BleAdvertiser", "linkedDevices: " + e.toString());
+        }
+        return addresses.toString();
     }
 
     private static AdvertiseCallback advertiseCallback = new AdvertiseCallback() {

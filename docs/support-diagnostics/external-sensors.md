@@ -16,6 +16,8 @@
 - Temporarily configure only the sensor that should act as the primary bike input, restart QZ, and report whether the workout tiles appear.
 - Provide screenshots of the relevant sensor and manual-device settings so the selected Bluetooth names can be compared.
 - Enable QZ Debug Log, restart QZ, reproduce the discovery/startup problem, stop the session, and provide the generated log.
+- For a power-sensor-only bike, verify the actual advertised device is selected and saved in Power Sensor Name, not just that Power Sensor as a Bike is enabled. If a separate cadence accessory is required, keep the power source as the primary bike and select the cadence accessory without Cadence Sensor as a Bike. Compare power, cadence and speed before opening another app; record whether each source is actually connected and whether speed-based-on-power is enabled. See the [power-sensor setup FAQ](../faq/integrations.md).
+- For a MYX sensor on a build with dedicated MYX recognition, identify the actual startup handler before enabling generic sensor-as-bike roles. If the log shows the same sensor selected in a generic role, compare a restart with only the unintended speed/cadence/power accessory selections and their as-a-bike flags cleared, keeping other settings intact. The support comparison proposed dedicated automatic recognition with Bike Power Sensor off and power-based speed on; verify cadence and watts separately before opening a receiving app. This is a model-specific comparison, not a rule for a cadence-only bike.
 
 ### Why it matters
 
@@ -23,6 +25,9 @@
 - Multi-purpose speed/cadence sensors can advertise similarly while being mounted in different modes, so the physical role of each sensor must be known before interpreting the settings.
 - A stale or different **Manual Device** selection can conflict with the accessory selection and is easy to miss when only the normal sensor page is checked.
 - Verifying that the sensor works directly in another app separates a basic sensor/Bluetooth problem from a QZ device-selection or startup problem.
+- A reviewed BKOOL Air test showed live watts but zero speed/distance and no cadence notifications; a selected separate cadence sensor was absent from the log. A source-selection and wake-up comparison was requested, not yet confirmed. A MYX bike report similarly showed missing tiles after removing the cadence source; the actual saved power-sensor selection remained to be verified. Enabling a role flag does not establish that its source is connected.
+- A follow-up BKOOL Air test confirmed live watts, cadence, calculated speed and accumulating distance with the trainer selected as the primary power source and the separate cadence accessory retained. This confirms measurement and recording, not physical resistance control. In a separate power-source selection test, watts returned after selecting the actual Power Sensor device, but speed remained zero; verify speed source separately before assuming all metrics are recovered.
+
 
 ## Cadence intermittently drops to zero while power keeps updating
 
@@ -50,17 +55,21 @@
 - Trainer and external power-meter models, QZ build, receiving app, and whether the external meter is connected **to QZ**, not solely to the receiving app.
 - Screenshot of QZ **Power Sensor Name** and live power values displayed in QZ before starting an ERG interval.
 - One ERG target and the observed QZ power values during the interval.
+- Screenshot of **Settings > Bike Options > External Power Meter ERG Bias Compensation** and both **Zwift ERG Watt Up/Down Filter** values. The option was introduced by [PR #4969](https://github.com/cagnulein/qdomyos-zwift/pull/4969) and defaults to off (legacy behavior).
 
 ### If still unclear
 
-- Confirm the exact test build includes the intended power-match behavior, restart QZ with the external power sensor selected, and repeat a short controlled ERG interval.
+- Confirm the exact build includes #4969, that the trainer supports native ERG, and that both trainer and external power readings are positive. Restart QZ after changing the external sensor selection, if needed. Compare steady ERG intervals with the bias option off and on, keeping targets, cadence and filter values comparable; the bias option can be toggled without restarting QZ.
+- With bias compensation on, inspect `external ERG bias compensation` debug messages (`target`, `raw`, `external`, `bias`, `correction`, `final`) and `external ERG bias settling` messages. The correction is the negative of external-minus-raw five-second average power, bounded between minus the Down Filter and plus the Up Filter. The corrected trainer target is bounded at zero. No bias correction is applied during the first three seconds after a target change, or if either averaged power reading is nonpositive. Distinguish expected clamping and settling from missing sensor data or a trainer that does not respond to commands.
 - Send the QZ debug log and identify whether any separate trainer Bluetooth disconnects occurred.
-- If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps.
+- If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps. For stability comparisons, record the correction/filter limits and averaging window; separate steady intervals from target transitions and recovery periods. With existing workout data, compare mean absolute target error, proportion within a stated watt tolerance and fraction of samples at the correction limit using the same sample definition across runs. Ask whether physical resistance hunts or feels stable. A receiving-app FIT from the same session supplements the debug log.
 
 ### Why it matters
 
 - An external meter paired only to ROUVY or another receiving app does not establish that QZ can use its data for power matching.
 - A reviewed test log showed **Power Sensor Name = Disabled**, meaning the intended correction path was not active; Bluetooth disconnects were a separate issue.
+- A later external-power compensation comparison showed similar steady-target error during endurance and higher-power intervals, and the rider reported less hunting during the endurance session. A subsequent Saris/CycleOps Hammer A/B test of 30/15-second efforts found similar full-interval target errors with bias compensation off and on; the rider reported stable, usable behavior in both seated and standing efforts. This supports keeping the option opt-in and does not establish faster response or equivalent results on every trainer.
+- If the issue occurs only when the sensor bias exceeds the filter limits, compare the actual correction against the configured clamps rather than treating a limited correction as a failure. The [user-facing FAQ](../faq/integrations.md#how-can-i-improve-erg-power-matching-with-an-external-power-meter) explains the option and its limits.
 
 ## Bike tiles work with one external sensor but disappear when a second sensor is configured
 
@@ -94,13 +103,20 @@
 ### If still unclear
 
 - Re-pair the intended QZ virtual trainer and repeat a short steady-pedaling-to-stop test without changing cadence gains or physical-device settings.
+- For delayed rather than missing readings on an embedded console, compare a timed cadence change at the physical console, QZ's live tiles and the receiving watch. Record native workout state, QZ elapsed time and whether resistance and incline work independently. If foreground and background tests show the same delay, do not attribute it solely to app suspension. If the receiver records values tens of seconds late, compare the original receiver FIT timestamps and QZ debug log from the same session. Match each outgoing Cycling Power Measurement to the latest incoming value, measure sample age at the write and write intervals, then compare actual notification arrival on an independent scanner with the watch disconnected. Align clocks and distinguish write timestamps from delivery timestamps; a FIT-series offset is an estimate, not a measured BLE delivery delay.
 - If another compatible receiving app is already available, compare it in a separate session using the same QZ build, virtual profile and host. Record whether cadence works there and returns to zero on stopping. Note any difference in receiving-device platform; do not assume the comparison isolates the app alone.
 - Provide a QZ debug log spanning the same steady-to-idle sequence. If support needs protocol-level evidence, compare outgoing cadence/crank revolution counts and event timestamps, not only the incoming cadence tile.
+- For a Garmin watch paired to QZ as a Cycling Power sensor, verify the Garmin Bluetooth and Bike Power Sensor options where applicable. If power works but cadence does not, disconnect the watch from that sensor temporarily and use a separate BLE scanner to subscribe to Cycling Power Measurement (`0x2A63`, service `0x1818`). Capture the measurement flags, crank revolution count and event time at two comfortable cadences and at rest; include Cycling Power Feature (`0x2A65`) if available. Disconnect the scanner before restoring the watch pairing.
+
+- For Garmin running activities receiving QZ treadmill speed/distance over **ANT+ SDM/footpod**, distinguish cadence available in QZ from cadence the watch is expected to measure itself. Record watch model/firmware, activity profile, paired footpod and any sensor-source settings. If a candidate speed-only transmission is supplied, compare that mode with the normal footpod mode using the original watch FIT and QZ log from the same short test; record pace and cadence independently.
+- For a watch receiving virtual running speed/cadence, check whether QZ itself measures cadence or derives it from treadmill speed. At a comfortable fixed speed, compare QZ and watch cadence as the naturally observed step rate changes; do not infer a receiver fault from cadence that is already constant at the source. Record whether the watch can independently select its own cadence while retaining external speed/distance. A COROS report confirmed speed/distance but described a fixed received cadence; independent wrist-cadence selection was not established.
 
 ### Why it matters
 
-- Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly.
+- Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly. In a reviewed S15i gRPC test all 3,033 logged outgoing power payloads matched the latest incoming power, with median sample age of 121 ms at the write, while the receiver FIT showed power appearing only after tens of seconds. This rules out a stale-power backlog before those logged writes, not a delay within the Bluetooth stack or receiver. A subsequent independent iPhone scanner test did not show the progressive delay seen on the Garmin. This narrows the comparison to receiver-specific behavior or its interaction with the Bluetooth stack, not a proven Garmin defect. If a diagnostic revision varies only notification spacing, compare matching QZ logs and receiver FITs at both rates, with the same acquisition, payload format and Race Mode state. A slower-notification diagnostic build was prepared; its effect on the watch was still unverified.
+- In a reviewed Peloton-console test, Garmin power was restored after enabling its Bluetooth option, but cadence remained missing and a scanner capture appeared to show zero crank data. The next useful evidence was the exact console build and live QZ cadence in a matching debug log, rather than changing more pairing settings. The root cause remained open. A subsequent matching log still showed zero crank counters despite changing cadence, while a replay/integration test of the intended revision generated valid counters. Verify the exact APK filename, artifact/release and revision rather than relying on a shared version name before treating the discrepancy as a runtime defect.
 - In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
+- A Garmin running case still recorded zero cadence after a candidate speed-only ANT+ transmission test while treadmill speed/pace continued working. The ability to combine external footpod speed/distance with internal wrist cadence is a receiver capability question; do not assume that omitting transmitted cadence makes the watch fall back to its own sensor.
 
 ## A running footpod connects but does not deliver cadence notifications
 
@@ -132,9 +148,9 @@
 ### If still unclear
 
 - If the pod is supported by both integrations, compare separate short sessions using only one sensor selection at a time, keeping treadmill and other sources unchanged. Restart QZ between tests and record the actual selected source in each log. Do not select the same sensor twice.
-- Record the initial and final step counts, a brief stationary period, and stride-length readings with their units. Provide the original FIT or health summary only if the remaining issue concerns export rather than live counting.
+- Record the initial and final step counts, a brief stationary period, and stride-length readings with their units. If cadence is approximately half the manually counted steps/min and stride length is approximately double the expected length at the same speed, record **Doubling Cadence for Run** under Power Sensor Options. For a compatible running sensor, compare one short session with only that option changed and QZ restarted; check live cadence, stride length, and manually counted steps before considering an export conversion. Provide the original FIT or health summary only if the remaining issue concerns export rather than live counting.
 
 ### Why it matters
 
 - Cadence-derived estimates and directly received sensor samples can follow different paths. A correct session total does not establish that the instantaneous stride length is correct.
-- In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. Intermittently high stride-length values remained unexplained. This is a source-selection comparison, not a universal recommendation for every footpod.
+- In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. A follow-up confirmed that enabling Doubling Cadence for Run with the power-sensor selection produced stable stride length and a realistic step count matching manual counting, with counting stopping at rest. The log identified the actual sensor selection despite an initial contradictory description. This is a model-specific source and cadence-convention comparison, not a universal recommendation for every footpod.

@@ -4,6 +4,8 @@
 #include "devices/ftmsbike/ftmsbike.h"
 #include <QThread>
 #include <QDataStream>
+#include <QtEndian>
+#include <cstring>
 #include <QMetaEnum>
 #include <QSettings>
 #include <QtMath>
@@ -17,6 +19,37 @@
 #endif
 
 using namespace std::chrono_literals;
+
+// Elite steering GATT layout and handshake: see FortiusANT's public
+// node/steering-service interoperability implementation (GPL-3.0).
+namespace {
+QBluetoothUuid steeringUuid(const QString &shortId) {
+    return QBluetoothUuid(QStringLiteral("347b") + shortId + QStringLiteral("-7635-408b-8918-8ff3949ce592"));
+}
+QByteArray steeringFloat(float angle) {
+    quint32 bits = 0;
+    static_assert(sizeof(bits) == sizeof(angle), "Steering angle must be float32");
+    std::memcpy(&bits, &angle, sizeof(bits));
+    QByteArray result(4, 0);
+    qToLittleEndian(bits, reinterpret_cast<uchar *>(result.data()));
+    return result;
+}
+QByteArray steeringReply(const QByteArray &request) {
+    if (request.size() >= 6 && request.startsWith(QByteArray::fromHex("0312"))) {
+        const quint32 challenge = qFromLittleEndian<quint32>(reinterpret_cast<const uchar *>(request.constData() + 2));
+        const unsigned int shift = challenge % 11u;
+        const quint32 rotated = shift ? ((challenge << shift) | (challenge >> (32u - shift))) : challenge;
+        const quint32 response = rotated ^ (challenge + quint32(0x16fa5717));
+        QByteArray result = QByteArray::fromHex("031200000000");
+        qToLittleEndian(response, reinterpret_cast<uchar *>(result.data() + 2));
+        return result;
+    }
+    if (request.startsWith(QByteArray::fromHex("0313")))
+        return QByteArray::fromHex("0313ff");
+    return {};
+}
+}
+
 
 virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                          double bikeResistanceGain, bool forceClassicMode, DirconManager *existingDirconManager) {
@@ -49,6 +82,10 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
 
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
     bool watt_bike_emulator = settings.value(QZSettings::watt_bike_emulator, QZSettings::default_watt_bike_emulator).toBool();
+    steeringEnabled = Bike->deviceType() == BIKE && !heart_only && !echelon && !ifit &&
+                      !virtual_device_tacx && !garmin_bluetooth_compatibility &&
+                      settings.value(QZSettings::tile_steering_buttons_enabled, QZSettings::default_tile_steering_buttons_enabled).toBool();
+
 
     if (existingDirconManager) {
         attachDirconManager(existingDirconManager);
@@ -79,7 +116,19 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         qDebug() << "ios_zwift_workaround activated!";
         h = new lockscreen();
         h->virtualbike_zwift_ios(
-                                 settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool(), garmin_bluetooth_compatibility, zwift_play_emulator, watt_bike_emulator, virtual_device_tacx);
+                                 settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool(), garmin_bluetooth_compatibility, zwift_play_emulator, watt_bike_emulator, virtual_device_tacx, steeringEnabled);
+        // the same order and names as in virtualbike_zwift.swift
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Cycling Power")
+                     : virtual_device_tacx          ? QStringLiteral("Tacx")
+                                                    : QStringLiteral("FTMS");
+        m_advertisedName = virtual_device_tacx && !garmin_bluetooth_compatibility ? QStringLiteral("Tacx Neo 17867")
+                                                                                 : QStringLiteral("QZ");
+        m_heartRoute.inData = m_heartRoute.service = !garmin_bluetooth_compatibility;
+        m_heartRoute.advertised =
+            !virtual_device_tacx &&
+            !settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool();
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminPowerMeter;
     } else
 
 #endif
@@ -288,6 +337,32 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         }
 
         advertisingData.setServices(services);
+        if (steeringEnabled) {
+            // Keep the existing trainer advertisement intact. Put the 128-bit
+            // steering service in the scan response to stay within the BLE payload limit.
+            steeringScanResponse.setServices({steeringUuid(QStringLiteral("0001"))});
+            steeringScanResponse.setLocalName(advertisingData.localName());
+            serviceDataSteering.setType(QLowEnergyServiceData::ServiceTypePrimary);
+            serviceDataSteering.setUuid(steeringUuid(QStringLiteral("0001")));
+            auto addSteeringChar = [this](const QString &id, QLowEnergyCharacteristic::PropertyTypes properties,
+                                          const QByteArray &value) {
+                QLowEnergyCharacteristicData characteristic;
+                characteristic.setUuid(steeringUuid(id));
+                characteristic.setProperties(properties);
+                characteristic.setValue(value);
+                if (properties.testFlag(QLowEnergyCharacteristic::Notify) || properties.testFlag(QLowEnergyCharacteristic::Indicate))
+                    characteristic.addDescriptor(QLowEnergyDescriptorData(QBluetoothUuid::ClientCharacteristicConfiguration, QByteArray(2, 0)));
+                serviceDataSteering.addCharacteristic(characteristic);
+            };
+            addSteeringChar(QStringLiteral("0012"), QLowEnergyCharacteristic::Write, QByteArray(2, 0));
+            addSteeringChar(QStringLiteral("0013"), QLowEnergyCharacteristic::Read, QByteArray(1, char(0xff)));
+            addSteeringChar(QStringLiteral("0014"), QLowEnergyCharacteristic::Notify, QByteArray(1, 0));
+            addSteeringChar(QStringLiteral("0019"), QLowEnergyCharacteristic::Read, QByteArray(1, char(0xff)));
+            addSteeringChar(QStringLiteral("0030"), QLowEnergyCharacteristic::Notify, steeringFloat(0));
+            addSteeringChar(QStringLiteral("0031"), QLowEnergyCharacteristic::Write, QByteArray(1, 0));
+            addSteeringChar(QStringLiteral("0032"), QLowEnergyCharacteristic::Indicate, QByteArray(1, 0));
+        }
+
         //! [Advertising Data]
 
         if(virtual_device_tacx) {
@@ -645,9 +720,48 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             serviceDataChanged.addCharacteristic(charData);
         }
 
+        if (ifit)
+            m_protocol = QStringLiteral("iFit");
+        else if (echelon)
+            m_protocol = QStringLiteral("Echelon");
+        else if (heart_only)
+            m_protocol = QStringLiteral("Heart Rate");
+        else if (virtual_device_tacx)
+            m_protocol = QStringLiteral("Tacx");
+        else if (power)
+            m_protocol = QStringLiteral("Cycling Power");
+        else if (cadence)
+            m_protocol = QStringLiteral("Speed and Cadence");
+        else
+            m_protocol = QStringLiteral("FTMS");
+        m_advertisedName = nameOnAir(advertisingData.localName());
+        // the Tacx and FTMS modes send CharacteristicNotifier2AD2, Echelon has the heart rate in echelonWriteStatus()
+        m_heartRoute.inData = !ifit && (echelon || (!heart_only && (virtual_device_tacx || (!power && !cadence)) &&
+                                                    ftmsDataSent(Bike->deviceType())));
+        m_heartRoute.service = !this->noHeartService || heart_only;
+#ifdef Q_OS_ANDROID
+        // these modes are advertised by BleAdvertiser.java, without the heart rate service
+        m_heartRoute.advertised = !virtual_device_tacx && !echelon && !garminPowerMeter();
+#endif
+        if (garmin_bluetooth_compatibility) {
+            m_garminUse = garminPowerMeter() ? CurrentSetup::GarminPowerMeter : CurrentSetup::GarminNotUsed;
+#ifdef Q_OS_ANDROID
+            if (Bike->deviceType() == BIKE && !power && !echelon && !ifit && !heart_only)
+                m_garminUse = CurrentSetup::GarminNeedsPowerSensor;
+#endif
+        }
+#ifdef Q_OS_ANDROID
+        // BleAdvertiser.java renames the phone for Echelon
+        if (echelon && !virtual_device_tacx)
+            m_advertisedName = echelonAdvertisingName;
+#endif
+
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
         Q_ASSERT(leController);
+        if (steeringEnabled)
+            addSteeringService();
+
 
         if (service_changed)
             serviceChanged = leController->addService(serviceDataChanged);
@@ -699,6 +813,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         if (!this->noHeartService || heart_only) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                    serviceZwiftPlayBike, serviceBattery, serviceHR, serviceSteering});
 
         if (!echelon && !ifit) {
             if (!heart_only) {
@@ -752,10 +868,10 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                                                       "(Landroid/content/Context;)V",
                                                       QtAndroid::androidContext().object());
         } else {
-            leController->startAdvertising(pars, advertisingData, advertisingData);
+            leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
         }
 #else
-        leController->startAdvertising(pars, advertisingData, advertisingData);
+        leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
 #endif
 
         //! [Start Advertising]
@@ -810,7 +926,7 @@ void virtualbike::attachDirconManager(DirconManager *manager) {
             SLOT(dirconFtmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)));
     connect(dirconManager, SIGNAL(ftmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)), this,
             SIGNAL(ftmsCharacteristicChanged(QLowEnergyCharacteristic, QByteArray)));
-    connect(dirconManager, &DirconManager::clientDisconnected, this, &virtualbike::appClientDisconnected);
+    connect(dirconManager, &DirconManager::clientDisconnected, this, &virtualbike::dirconClientDisconnected);
 }
 
 DirconManager *virtualbike::detachDirconManager() {
@@ -1091,6 +1207,70 @@ void virtualbike::handleTacxCustomWrite(const QByteArray &newValue) {
     qDebug() << "Unhandled Tacx ANT custom opcode" << Qt::hex << messageId << page << newValue.toHex(' ');
 }
 
+void virtualbike::addSteeringService() {
+    serviceSteering = leController->addService(serviceDataSteering);
+    if (!serviceSteering)
+        return;
+    QObject::connect(serviceSteering, &QLowEnergyService::characteristicChanged, this,
+                     [this](const QLowEnergyCharacteristic &characteristic, const QByteArray &value) {
+        if (characteristic.uuid() != steeringUuid(QStringLiteral("0031")))
+            return;
+        const QByteArray reply = steeringReply(value);
+        if (!reply.isEmpty()) {
+            const auto tx = serviceSteering->characteristic(steeringUuid(QStringLiteral("0032")));
+            if (tx.isValid())
+                writeCharacteristic(serviceSteering, tx, reply);
+        }
+    });
+    QThread::msleep(100); // allow asynchronous service registration on Android
+}
+
+void virtualbike::publishSteeringAngle() {
+    if (!steeringEnabled || Bike->deviceType() != BIKE)
+        return;
+    const float angle = float(static_cast<bike *>(Bike)->currentSteeringAngle().value());
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    if (h) {
+        h->virtualbike_setSteeringAngle(angle);
+        return;
+    }
+#endif
+    if (!serviceSteering || !leController || leController->state() != QLowEnergyController::ConnectedState)
+        return;
+    const auto characteristic = serviceSteering->characteristic(steeringUuid(QStringLiteral("0030")));
+    if (characteristic.isValid())
+        writeCharacteristic(serviceSteering, characteristic, steeringFloat(angle));
+}
+
+int virtualbike::receiveBleFtmsFrame(const QLowEnergyCharacteristic &characteristic, const QByteArray &frame,
+                                    QByteArray &reply, bool forward) {
+    if (forward) {
+        lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
+        emit ftmsCharacteristicChanged(characteristic, frame);
+    }
+    return writeP2AD9->writeProcess(0x2AD9, frame, reply);
+}
+
+QByteArray virtualbike::decodeBleZwiftLoad(const QByteArray &receivedData) {
+    if (receivedData.startsWith(QByteArray::fromHex("0422"))) {
+        qint32 slopeValue = 0;
+        if (!CharacteristicWriteProcessor0003::decodeSInt(receivedData.mid(1), slopeValue))
+            return {};
+        QByteArray slope(2, 0);
+        slope[0] = quint8(qint16(slopeValue) & 0xFF);
+        slope[1] = quint8((qint16(slopeValue) >> 8) & 0xFF);
+        return QByteArray::fromHex("116901") + slope + QByteArray::fromHex("3228");
+    }
+    if (receivedData.startsWith(QByteArray::fromHex("0418"))) {
+        const auto powerValue = decodeVarint(receivedData, 2).value;
+        QByteArray power(2, 0);
+        power[0] = quint8(qint16(powerValue) & 0xFF);
+        power[1] = quint8((qint16(powerValue) >> 8) & 0xFF);
+        return QByteArray::fromHex("05") + power;
+    }
+    return {};
+}
+
 void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QByteArray reply;
     QSettings settings;
@@ -1113,11 +1293,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
     switch (characteristic.uuid().toUInt16()) {
 
     case 0x2AD9: // Fitness Machine Control Point
-        if (!echelon && !ifit) {
-            lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
-            emit ftmsCharacteristicChanged(characteristic, newValue);
-        }
-        if (writeP2AD9->writeProcess(0x2AD9, newValue, reply) == CP_OK) {
+        if (receiveBleFtmsFrame(characteristic, newValue, reply, !echelon && !ifit) == CP_OK) {
 
             QLowEnergyCharacteristic characteristic =
                 serviceFIT->characteristic((QBluetoothUuid::CharacteristicType)0x2AD9);
@@ -1497,13 +1673,9 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         else if (receivedData.startsWith(expectedHexArray5)) {
             qDebug() << "Zwift Play Ask 5";
 
-            qint32 slopeValue = 0;
-            if (!CharacteristicWriteProcessor0003::decodeSInt(receivedData.mid(1), slopeValue))
-                return; // Ignore invalid slope; do not apply a bogus zero grade.
-            double slopefloat = slopeValue;
-            QByteArray slope(2, 0);
-            slope[0] = quint8(qint16(slopefloat) & 0xFF);
-            slope[1] = quint8((qint16(slopefloat) >> 8) & 0x00FF);
+            const QByteArray frame = decodeBleZwiftLoad(receivedData);
+            if (frame.isEmpty())
+                return;
 
             QBluetoothUuid targetUuid = QBluetoothUuid(quint16(0x2ad9));
             QLowEnergyCharacteristic targetCharacteristic;
@@ -1516,7 +1688,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             }
 
             if (targetCharacteristic.isValid()) {
-                characteristicChanged(targetCharacteristic, QByteArray::fromHex("116901") + slope + QByteArray::fromHex("3228"));
+                characteristicChanged(targetCharacteristic, frame);
 
                 QByteArray response = CharacteristicWriteProcessor0003::encodeHubRidingData(Bike->wattsMetricforUI(), Bike->currentCadence().value(), 0,
                                                                       Bike->wattsMetricforUI(),
@@ -1555,10 +1727,9 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         else if (receivedData.startsWith(expectedHexArray8)) {
             qDebug() << "Zwift Play Ask 8";
 
-            QByteArray power(2, 0);
-            VarintResult Power = decodeVarint(receivedData, 2);
-            power[0] = quint8(qint16(Power.value) & 0xFF);
-            power[1] = quint8((qint16(Power.value) >> 8) & 0x00FF);
+            const QByteArray frame = decodeBleZwiftLoad(receivedData);
+            if (frame.isEmpty())
+                return;
 
             QBluetoothUuid targetUuid = QBluetoothUuid(quint16(0x2ad9));
             QLowEnergyCharacteristic targetCharacteristic;
@@ -1571,7 +1742,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             }
 
             if (targetCharacteristic.isValid()) {
-                characteristicChanged(targetCharacteristic, QByteArray::fromHex("05") + power);
+                characteristicChanged(targetCharacteristic, frame);
 
                 QByteArray response = CharacteristicWriteProcessor0003::encodeHubRidingData(Bike->wattsMetricforUI(), Bike->currentCadence().value(), 0,
                                                                       Bike->wattsMetricforUI(),
@@ -1810,9 +1981,15 @@ void virtualbike::writeCharacteristic(QLowEnergyService *service, const QLowEner
 }
 
 void virtualbike::appClientDisconnected() {
-    if (Bike->deviceType() == BIKE) {
+    if (!lastDirconFTMSFrameReceived && Bike->deviceType() == BIKE)
         ((bike *)Bike)->forgetAppCommand();
-    }
+    lastFTMSFrameReceived = 0;
+}
+
+void virtualbike::dirconClientDisconnected() {
+    if (!lastFTMSFrameReceived && Bike->deviceType() == BIKE)
+        ((bike *)Bike)->forgetAppCommand();
+    lastDirconFTMSFrameReceived = 0;
 }
 
 void virtualbike::reconnect() {
@@ -1848,6 +2025,8 @@ void virtualbike::reconnect() {
     leController->disconnectFromDevice();
 
 #ifndef Q_OS_IOS
+    if (steeringEnabled)
+        addSteeringService();
     if (service_changed) {
         serviceChanged = leController->addService(serviceDataChanged);
     }
@@ -1896,6 +2075,8 @@ void virtualbike::reconnect() {
 
     if (!this->noHeartService || heart_only)
         serviceHR = leController->addService(serviceDataHR);
+    followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
+                serviceZwiftPlayBike, serviceBattery, serviceHR, serviceSteering});
 #endif
 
     QLowEnergyAdvertisingParameters pars;
@@ -1918,10 +2099,10 @@ void virtualbike::reconnect() {
                                                   "(Landroid/content/Context;)V",
                                                   QtAndroid::androidContext().object());
     } else {
-        leController->startAdvertising(pars, advertisingData, advertisingData);
+        leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
     }
 #else
-    leController->startAdvertising(pars, advertisingData, advertisingData);
+    leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
 #endif
 }
 
@@ -1961,7 +2142,26 @@ bool virtualbike::garminPowerMeter() const {
 #endif
 }
 
+void virtualbike::receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode) {
+    if (frame.isEmpty())
+        return;
+    QSettings settings;
+    const auto opcode = static_cast<quint8>(frame.at(0));
+    if (opcode == FTMS_SET_TARGET_POWER) {
+        ergMode = true;
+        settings.setValue(QZSettings::zwift_erg, true);
+    } else if (opcode == FTMS_SET_TARGET_INCLINATION || opcode == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+               opcode == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
+        ergMode = false;
+        settings.setValue(QZSettings::zwift_erg, false);
+    }
+    lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
+    qDebug() << "FTMS rcv << " << frame.toHex(' ');
+    emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), frame);
+}
+
 void virtualbike::bikeProvider() {
+    publishSteeringAngle();
 
     QSettings settings;
     bool zwift_play_emulator = settings.value(QZSettings::zwift_play_emulator, QZSettings::default_zwift_play_emulator).toBool();
@@ -2004,22 +2204,8 @@ void virtualbike::bikeProvider() {
 
             uint8_t ftms_message[255];
             int ret = h->virtualbike_getLastFTMSMessage(ftms_message);
-            if (ret > 0) {
-                QSettings settings;
-                if (ftms_message[0] == FTMS_SET_TARGET_POWER) {
-                    settings.setValue(QZSettings::zwift_erg, true);
-                    erg_mode = true;
-                } else if (ftms_message[0] == FTMS_SET_TARGET_INCLINATION ||
-                           ftms_message[0] == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
-                           ftms_message[0] == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
-                    settings.setValue(QZSettings::zwift_erg, false);
-                    erg_mode = false;
-                }
-                lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
-                qDebug() << "FTMS rcv << " << QByteArray::fromRawData((char *)ftms_message, ret).toHex(' ');
-                emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(),
-                                               QByteArray::fromRawData((char *)ftms_message, ret));
-            }
+            if (ret > 0)
+                receiveIosFtmsFrame(QByteArray::fromRawData(reinterpret_cast<const char *>(ftms_message), ret), erg_mode);
             qDebug() << "last FTMS rcv" << lastFTMSFrameReceived;
             if (lastFTMSFrameReceived > 0 && Bike->deviceType() == BIKE &&
                 ((bike *)Bike)->targetPowerReleaseSupported()) {

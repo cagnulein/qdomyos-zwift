@@ -32,8 +32,19 @@ public class FloatingHandler {
     static public int _height;
     static public int _alpha;
     static public String _htmlPage = "floating.htm";
+    // TalkBack labels of the resize handle (FloatingWindowGFG), translated by QZ (homeform::floatingOpen)
+    static public String _resizeLabel = "Resize window";
+    static public String _largerLabel = "Larger window";
+    static public String _smallerLabel = "Smaller window";
 
-    public static void show(Context context, int port, int width, int height, int transparency, String htmlPage) {
+    public static void setResizeLabels(String resize, String larger, String smaller) {
+        _resizeLabel = resize;
+        _largerLabel = larger;
+        _smallerLabel = smaller;
+    }
+
+    // true if the window opened; without the overlay permission its system screen opens instead
+    public static boolean show(Context context, int port, int width, int height, int transparency, String htmlPage) {
         _context = context;
         _port = port;
         _width = width;
@@ -45,10 +56,12 @@ public class FloatingHandler {
             if (_intent == null)
                 _intent = new Intent(context, FloatingWindowGFG.class);
             context.startService(_intent);
+            return true;
         } else {
             Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + _context.getPackageName()));
             Activity a = (Activity) _context;
             a.startActivityForResult(intent, -1);
+            return false;
         }
     }
 

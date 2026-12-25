@@ -17,6 +17,7 @@
 - Close the manufacturer's app and any other app that may be connected to the machine, restart QZ, and report whether discovery changes.
 - Reproduce once with a controlled startup order: completely close QZ, power on or wake the machine first, wait until its Bluetooth name is visible in a scan, then open QZ. Report whether the machine's Bluetooth name appears in QZ.
 - Enable QZ Debug Log, reproduce the connection attempt, stop the session, and provide the generated log.
+- For a legacy BH/Pafers DualKit bike on Android, record the compatibility and wattage selections described in the [BH DualKit FAQ](../faq/device-compatibility.md#my-bh-spada-dual-with-a-dual-kit-bluetooth-module-is-not-found-by-qz-what-should-i-enable). Distinguish elapsed time to device discovery, service discovery/connection and first changing metric. Compare a QZ-only restart with optional virtual advertising disabled if the physical connection is intermittent; do not assume all detected modules use the same Bluetooth transport.
 
 ### Why it matters
 
@@ -25,6 +26,9 @@
 - Many fitness machines allow only one active Bluetooth client. Knowing which apps are open distinguishes QZ discovery problems from a connection already occupied by another app.
 - Platform and OS information helps separate device/protocol problems from platform-specific Bluetooth behavior.
 - A debug log is most useful after the basic topology and advertised device identity are known, so it should not be the first request in a simple discovery case.
+- A BH Artic Dual owner confirmed working speed, cadence and watts after enabling the two BH SPADA settings, but reported some very slow connections and some connected sessions without metrics. Support's analysis reported quick discovery followed by approximately two and a half minutes of service discovery in one successful session. The virtual-advertising comparison remained pending; finding the device quickly did not establish that the service was ready.
+- An Adidas C-1 Android report described a repeated first-run wizard and a device selection that did not persist despite confirmation. A newer Play Store beta restored connection and live cadence, power and resistance, followed by a working MyWhoosh connection. Check the installed build and persisted selection after restart before repeatedly clearing app data. This does not isolate which beta change resolved the symptom or establish that all displayed speed and incline values match the receiving app.
+- On a Yesoul G1M setup using two phones and a wired screen-casting connection, the display's activation prompts initially required the manufacturer's app. The owner confirmed casting continued after disconnecting that app while leaving the cable connected. If opening a manufacturer display app disrupts QZ metrics, distinguish display activation, wired screen mirroring and the app's separate direct bike BLE connection. Verify simultaneous live QZ metrics and display operation after releasing the manufacturer's BLE connection; do not assume every cast-capable revision works without activation or membership.
 
 
 ## The machine is not visible in QZ on iPhone or iPad
@@ -66,12 +70,18 @@
 - Compare only one setting change at a time, restarting between tests. If Manual Device is set to an unrelated connection mode, select the matching machine, restart QZ, and check live metrics before opening another training app.
 - If ANT Bike Garmin is enabled, run a short QZ-only pedaling test with that option disabled and QZ restarted, keeping the selected bike and other settings unchanged. Report whether live power and cadence appear. See the [bike troubleshooting FAQ](../faq/bike-troubleshooting.md) for the known configuration check.
 
+- For a previously working Echelon bike, record whether a specific device has been manually forced under **Bike Options > FTMS Bike**. If the intended connection uses the dedicated Echelon handler, compare a QZ-only restart with that conflicting selection cleared (Disabled); record resistance and live metrics separately. Do not clear the selector indiscriminately for genuine FTMS bikes.
+
 ### Why it matters
 
-- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected. A reviewed bike case supplied zero motion metrics on two phones even after power-cycling, while manual resistance still worked. A stalled GPX route was therefore not sufficient evidence of a route-parser fault; independent manufacturer-app telemetry was still needed to distinguish a machine-side problem from QZ initialization.
+- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected. A reviewed bike case supplied zero motion metrics on two phones even after power-cycling, while manual resistance still worked. A stalled GPX route was therefore not sufficient evidence of a route-parser fault; a follow-up reproduced the missing telemetry in the official app as well. That comparison narrowed the issue toward the machine/shared telemetry path, without identifying a failed component; the rider contacted the manufacturer.
 - In a confirmed case, selecting an unrelated Wi-Fi mode under Manual Device prevented bike metrics; choosing the matching bike mode restored the data. Recording the exact selected value is more useful than knowing only that a manual device was configured.
 - Conflicting model-specific and generic settings can route a device to an unsuitable parser.
 - Confirmed Bluetooth bike cases on both Android and iOS recovered their metrics after disabling ANT Bike Garmin. Collecting that option value helps distinguish an unintended device-selection path from a missing Bluetooth advertisement; linking Garmin Connect alone does not mean that ANT Bike Garmin is needed.
+- In an Echelon iOS support case, the user explicitly confirmed that clearing the forced FTMS Bike selection and restarting restored both resistance and metrics. The symptom alone did not establish a hardware or Bluetooth failure.
+- In a reviewed Echelon Sport Android case, the manufacturer app showed metrics but QZ still received none after clearing a forced FTMS selection and disabling conflicting sensor options. Updating to a newer QZ store beta restored live data. Preserve the exact build and QZ-only result when the physical machine works in its own app; the report did not isolate which beta change restored telemetry.
+- In a Kettler Racer S Android report, the support log review found that communication began but a console identification response never arrived and QZ closed the connection after waiting. Record the last completed initialization step and any timeout, distinguishing a connected console with no telemetry from failed discovery. A candidate retry/continue-initialization change was supplied; live cadence, power and speed after it remain unverified. Identify the actual BLE or legacy Bluetooth Classic handler before generalizing this handshake to another Racer S revision.
+- An iOS Echelon Stride 4S report described a brief connection followed by intermittent metrics in a 2.22 beta, while 2.21.6 worked on the same treadmill. The user supplied comparison logs and a candidate correction was prepared. Record the last working and first failing exact builds, host/OS, active profile, advertised name and whether the same host/settings were used; distinguish an initialization regression from a global radio or firmware fault. The correction's hardware result was pending.
 
 ## BLE device advertises FTMS but QZ connects without usable metrics
 
@@ -86,12 +96,16 @@
 - Disconnect nRF Connect completely, close other fitness apps, power-cycle the machine, and retest QZ alone while pedaling or running. Record whether the metrics change before opening MyWhoosh, Zwift, or another receiving app.
 - If the scan advertises Fitness Machine service `0x1826` but the connected GATT service list does not contain `0x1826`, capture the full connected-service list and characteristic UUIDs (including proprietary services such as `FFF0`). Do not infer FTMS telemetry support from the advertisement alone.
 - Provide a short QZ debug log covering connection and about ten seconds of active movement. If the discovered services suggest a proprietary protocol, compare the exact Bluetooth name with the current model-specific handler before considering a new parser.
+- If both FTMS and cycling speed/cadence handlers appear in the log, identify the device name associated with each connection. Check the actual Cadence Sensor and Heart Rate Belt Name selections separately from Cadence Sensor as a Bike; disabling the latter does not clear an accessory selection. For a test with the physical FTMS bike as the main device, remove only unintended duplicate selections of that same bike. Compare discovery, subscription to Indoor Bike Data (`0x2AD2`), and actual incoming notifications while pedaling. A privacy-filtered log with the handler, characteristic, timestamp and notification retained is sufficient for this initial comparison.
 
 ### Why it matters
 
 - BLE **advertising service UUIDs** and the **services discovered after a GATT connection** are different observations. The advertisement can mention FTMS even when the connected session does not expose usable FTMS characteristics.
 - The exact Bluetooth name can determine whether QZ chooses a model-specific handler or a generic FTMS path; a similar commercial model name is not sufficient evidence of protocol compatibility.
 - Separating a working BLE connection from live telemetry, and testing QZ before a receiving app, avoids investigating virtual pairing when the upstream data is missing.
+- In a reviewed Sunny bike case, clearing the cadence accessory selection eliminated the CSC handler but did not restore metrics: the FTMS characteristic was discovered and subscribed to, yet no characteristic-change events were reported. The same bike was still selected as the HR belt; clearing that selection was suggested but not yet validated. This distinguishes duplicate selection from absent telemetry without assuming that two handlers always conflict.
+- A Jasport C3 report described working native FTMS pairing in another app but a Found-only QZ state. Support identified the same bike selected as both FTMS Bike and FTMS Rower and an unintended rower handler despite the Indoor Bike Data characteristic being present. Clear the inappropriate rower selection and duplicate cadence/power selections of the bike, retain the intended FTMS Bike selection, restart and verify the actual handler and notifications. The settings correction is a diagnostic comparison, not a confirmed recovery on that model.
+
 
 ## Bike reports metrics but remote resistance support is uncertain
 
@@ -105,30 +119,35 @@
 
 - With other bike apps closed, provide an nRF Connect screenshot showing the bike's Bluetooth services and characteristics, including any FTMS control point.
 - Provide a QZ debug log covering one manual resistance request and the bike's response.
+- If FTMS control acquisition succeeds but resistance writes are rejected, record the configured **Use Resistance instead of Inclination** and **Resistance Compatibility** options when available in that build. For the applicable command-format problem, follow the [Merach S29 Aura FAQ](../faq/bike-troubleshooting.md#my-merach-s29-aura-reports-cadence-and-power-but-qz-cannot-change-resistance-what-should-i-try). Compare acquisition result, individual write responses, returned resistance levels and actual effort in a short QZ-only comparison, keeping pairing and scaling unchanged.
 
 ### Why it matters
 
 - Working telemetry does not prove remote resistance control is available.
 - Electronic buttons and FTMS service discovery do not by themselves establish which remote commands are accepted.
+- In the S29 Aura comparison the support analysis reported accepted requests with changing returned levels after enabling the compatible command format, versus rejected resistance writes despite successful initial control acquisition. Physical changes were confirmed locally. In a subsequent short Zwift ride, the owner reported automatic resistance levels increasing with route grade. This distinguishes acquisition, command encoding and downstream simulation; sustained hilly rides and other apps or models are not established by that brief confirmation.
 
 ## Trainer detected but workout metrics remain unavailable
 
 ### Provide first
 
 - Trainer model, Bluetooth device name, QZ version, operating system, and whether workout tiles are absent or show zero.
-- Screenshot of the FTMS Bike selection in Bike Options.
+- Screenshot of the QZ dashboard. If it shows the intended trainer name as **found** but remains on **Searching for your device** with no workout tiles, prioritize checking **Settings > Advanced Settings > Manual Device** before collecting logs or changing protocol settings.
+- Screenshot of **Manual Device** showing the exact selected value. Confirm that it is Disabled (automatic discovery) or the intended physical trainer's advertised name, not a Zwift Click, another accessory, or a previously selected machine.
+- Screenshot of the FTMS Bike selection in Bike Options, if relevant to the intended trainer.
 - Confirm whether live power and cadence appear in QZ before opening a receiving training app.
 
 ### If still unclear
 
-- Select the trainer explicitly under FTMS Bike, restart QZ, and test QZ alone.
+- For the found-but-no-tiles symptom, correct an unrelated Manual Device selection (select the actual trainer or Disabled), fully restart QZ with the intended trainer awake, and check if the workout tiles appear and update while pedaling. Test QZ alone before opening any receiving app.
+- If the Manual Device value is correct and the intended trainer uses the FTMS handler, consider selecting it explicitly under FTMS Bike, restart QZ, and test QZ alone. Do not force FTMS for a trainer using a dedicated non-FTMS handler.
 - Compare the behavior before and after connecting any external controllers.
 - Provide a debug log beginning before device discovery if the dashboard still has no live values.
 
 ### Why it matters
 
-- Bluetooth discovery does not establish that QZ selected a telemetry source.
-- Testing the trainer without other apps distinguishes incoming metric failures from downstream virtual-device pairing.
+- Bluetooth discovery does not establish that QZ selected a telemetry source. A found-device message can appear even when the Manual Device filter excludes that machine; an empty dashboard with the searching screen still visible is a strong reason to check this setting first, not proof that it is the cause.
+- Missing workout tiles indicate a different diagnostic stage from visible tiles showing zero values. Testing the trainer without other apps distinguishes upstream machine selection or metric failures from downstream virtual-device pairing.
 
 ## QZ discovers a different nearby fitness machine instead of the intended one
 
@@ -165,13 +184,16 @@
 - Capture a short debug log covering console discovery, the profile/login handshake, and the beginning of a workout. Report whether the console itself entered the logged-in workout state.
 - If a Life Fitness **bike** with a similar console/name is routed to a treadmill handler, include the actual selected QZ device class and the connected FTMS characteristic list: Indoor Bike Data (`0x2AD2`) versus Treadmill Data (`0x2ACD`), and whether a standard Control Point exists. Preserve the order of guest-login notifications and the first subsequent initialization error, with tokens and identifiers removed. Do not equate a console login response with a working telemetry parser.
 - Compare guest and account login only when the specific console and QZ build support those modes; change one mode at a time and restart QZ.
+- If a previously plausible ride suddenly shows an enormous distance, calorie or power jump when the console's HR grips are touched, collect a short bike log spanning grips untouched, HR acquired, and HR released. Compare Indoor Bike Data packet lengths and flags, field offsets and decoded metrics on both sides of each transition. Do not adjust distance or power gains to compensate for an apparent packet-layout change.
 
 ### Why it matters
 
 - On the supported Life Fitness login-based treadmill path, Bluetooth discovery and audio/HR pairing do not establish an authenticated workout session. Telemetry may be unavailable until the console's profile exchange completes.
 - Distinguishing an incomplete login handshake from a failed FTMS data parser prevents troubleshooting the wrong layer. A production-build log also cannot validate a handshake change present only in a test build.
-- A reviewed SE3HD bike test reached the guest-profile response but still failed FTMS initialization in the treadmill handler. The observed characteristic types and handler selection make classification a separate diagnostic checkpoint; a working bike parser was not established by that test.
+- A reviewed SE3HD bike test reached the guest-profile response but still failed FTMS initialization in the treadmill handler. A subsequent build showed both bike and treadmill handler activity, repeated BLE operation timeouts before guest login, and an empty FTMS service. Preserve the discovery callback order and the first service/characteristic discovery timeout, noting whether login was attempted at all; do not treat absent login responses as failed authentication if initialization never reached that step. A later SE3HD build eliminated the competing treadmill handler and successfully completed guest login, with plausible power, cadence, distance and speed during a sustained ride. Initial connection attempts still timed out at the start-login stage. Record failed versus successful attempt counts, per-stage timeout labels and whether telemetry remains stable after login; do not treat an intermittent initial handshake as a failed data mapping or repeatedly change calibration.
 - This is model-specific: see the [Life Fitness protocol scope](../../src/devices/lifefitnesstreadmill/LIFE_FITNESS_95T_PROTOCOL.md); do not assume every Life Fitness console requires the same exchange.
+- A subsequent SE3HD report confirmed first-attempt connection but an odometer jump on HR acquisition. The reported parser analysis identified 26-byte and 27-byte packet variants (flags `0x09FA` and `0x0BFA`) containing cadence despite its flag being cleared; the previous correction covered only the former. Re-decoding the latter produced plausible values. The corrected build still needed hardware validation, including return to the no-HR format. This is distinct from login reliability.
+
 
 ## Android Bluetooth scan finds no devices, not even the expected trainer
 
