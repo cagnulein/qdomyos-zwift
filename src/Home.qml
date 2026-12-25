@@ -1231,15 +1231,31 @@ HomeForm {
                                 anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
                                 anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
                                 anchors.right: hiddenCard.right
-                                anchors.rightMargin: 8 + 28 + 4
+                                anchors.rightMargin: 8 + 28 + 4 + (hiddenChart.item ? hiddenChart.item.nameRoom : 0)
                                 anchors.verticalCenter: hiddenIcon.verticalCenter
                                 text: hiddenTile.presetType !== "" ? tilePresetName(hiddenTile.presetType)
                                                                    : hiddenTile.tile ? hiddenTile.tile.name : ""
                                 color: hiddenTile.cardInk
                                 font.pixelSize: 13 * hiddenTile.zoom
                                 font.weight: Font.Medium
+                                fontSizeMode: hiddenTile.tile && hiddenTile.tile.chartFull ? Text.HorizontalFit : Text.FixedSize
+                                minimumPixelSize: 10 * hiddenTile.zoom
+                                verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                                 Accessible.ignored: true
+                            }
+                            Loader {
+                                id: hiddenChart
+                                active: hiddenTile.tile ? hiddenTile.tile.chartMetric !== "" : false
+                                width: hiddenCard.width
+                                height: hiddenCard.height
+                                sourceComponent: ChartTile {
+                                    tile: hiddenTile.tile
+                                    zoom: hiddenTile.zoom
+                                    badges: true
+                                    sample: true
+                                    infoRoom: hiddenInfo.info !== null ? 38 * hiddenInfo.s : 0
+                                }
                             }
                             Text {
                                 id: hiddenValue
@@ -1247,6 +1263,7 @@ HomeForm {
                                 y: 34 * hiddenTile.zoom
                                 width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
                                 height: 50 * hiddenTile.zoom
+                                visible: !hiddenChart.active
                                 text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
                                 color: hiddenTile.cardInk
                                 horizontalAlignment: Text.AlignHCenter
@@ -1262,6 +1279,7 @@ HomeForm {
                                 anchors.horizontalCenter: hiddenCard.horizontalCenter
                                 width: hiddenCard.width - 16 * hiddenTile.zoom
                                 height: 26 * hiddenTile.zoom
+                                visible: !hiddenChart.active
                                 text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
                                 color: window.ui.textMuted
                                 horizontalAlignment: Text.AlignHCenter
@@ -1707,6 +1725,19 @@ HomeForm {
                 sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
             }
 
+            // The chart of a tile: the value, AVG, MAX and the curve on the card of either look, which keeps the icon,
+            // the name and the - and + buttons
+            Component {
+                id: chartTileComponent
+                ChartTile {
+                    tile: modelData
+                    zoom: settings.ui_zoom / 100
+                    badges: window.ui.modern && editMode
+                    // the "i" of the tile (modernInfo): its centre 20 from the edge, half of 28, 4 of air
+                    infoRoom: badges && tileInfo(modelData) !== null ? 38 * Math.min(1, Math.max(zoom, 0.75)) : 0
+                }
+            }
+
             // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
             // for it (bluetoothSearchNow(), nothing with one connected), and it looks for the heart rate sensor
             // (homeform::reconnectHeartRateBelt()): the chosen one again or, with none chosen, one nearby to offer.
@@ -1738,7 +1769,8 @@ HomeForm {
                 // Edit mode: the remove circle and the drag handle get smaller with a tile below 100 %, to
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
-                readonly property bool zoned: !largeButton && valueFontColor !== "white"
+                // (with a chart the zones are under the curve)
+                readonly property bool zoned: !largeButton && valueFontColor !== "white" && chartMetric === ""
                 // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
                 // functions after it, shared with the cards of the tiles to add)
                 readonly property string presetType: tilePresetType(identificator, largeButton)
@@ -1793,12 +1825,17 @@ HomeForm {
                     anchors.leftMargin: (modernIcon.visible ? 6 : 12) * modernTile.zoom
                     anchors.right: modernCard.right
                     // edit mode: ends before the remove button (8 + 28 + 4)
-                    anchors.rightMargin: editMode ? 8 + 28 + 4 : 10 * modernTile.zoom
+                    // the full chart: before the value in the corner (ChartTile)
+                    anchors.rightMargin: (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom) + (modernChart.item ? modernChart.item.nameRoom : 0)
                     anchors.verticalCenter: modernIcon.verticalCenter
                     text: name
                     color: window.ui.textMuted
                     font.pixelSize: 13 * modernTile.zoom
                     font.weight: Font.Medium
+                    // the full chart leaves less room: a long name shrinks before it is cut
+                    fontSizeMode: chartFull ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: 10 * modernTile.zoom
+                    verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                     visible: !largeButton
                     Accessible.ignored: true
@@ -1818,7 +1855,7 @@ HomeForm {
                     fontSizeMode: Text.Fit
                     minimumPointSize: 10
                     font.bold: true
-                    visible: !largeButton
+                    visible: !largeButton && chartMetric === ""
                     Accessible.ignored: true
                 }
 
@@ -1835,8 +1872,16 @@ HomeForm {
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                    visible: !largeButton && !modernRelease.visible
+                    visible: !largeButton && !modernRelease.visible && chartMetric === ""
                     Accessible.ignored: true
+                }
+
+                Loader {
+                    id: modernChart
+                    width: modernCard.width
+                    height: modernCard.height
+                    active: chartMetric !== ""
+                    sourceComponent: chartTileComponent
                 }
 
                 // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
@@ -2276,7 +2321,7 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 10
                 font.bold: true
-                visible: !largeButton
+                visible: !largeButton && chartMetric === ""
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -2299,10 +2344,17 @@ HomeForm {
                 minimumPointSize: 7
                 font.bold: false
                 // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                visible: !largeButton && !targetPowerRelease.visible
+                visible: !largeButton && !targetPowerRelease.visible && chartMetric === ""
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
+            }
+            Loader {
+                id: classicChart
+                width: rect.width
+                height: rect.height
+                active: chartMetric !== ""
+                sourceComponent: chartTileComponent
             }
             // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
             RoundButton {
@@ -2330,8 +2382,9 @@ HomeForm {
                 id: myText
                 anchors {
                     top: myIcon.top
-                    horizontalCenter: settings.theme_tile_icon_enabled ? undefined : parent.horizontalCenter
-                    left: settings.theme_tile_icon_enabled ? parent.left : undefined
+                    // the full chart: the value is in the right corner, the name keeps to the left of it (ChartTile)
+                    horizontalCenter: settings.theme_tile_icon_enabled || chartFull ? undefined : parent.horizontalCenter
+                    left: settings.theme_tile_icon_enabled || chartFull ? parent.left : undefined
                 }
                 font.bold: true
                 font.pointSize: labelFontSize
@@ -2339,9 +2392,12 @@ HomeForm {
                 minimumPointSize: 8
                 color: "white"
                 text: name
-                horizontalAlignment: settings.theme_tile_icon_enabled ? Text.AlignLeft : Text.AlignHCenter
-                anchors.leftMargin: settings.theme_tile_icon_enabled ? 55 * settings.ui_zoom / 100 : 0
-                width: Math.max(40, parent.width - (settings.theme_tile_icon_enabled ? 61 : 12) * settings.ui_zoom / 100)
+                horizontalAlignment: settings.theme_tile_icon_enabled || chartFull ? Text.AlignLeft : Text.AlignHCenter
+                anchors.leftMargin: (settings.theme_tile_icon_enabled ? 55 : chartFull ? 10 : 0) * settings.ui_zoom / 100
+                width: Math.max(chartFull ? 20 : 40, parent.width - (settings.theme_tile_icon_enabled ? 61 : chartFull ? 16 : 12) * settings.ui_zoom / 100
+                                    - (classicChart.item ? classicChart.item.nameRoom : 0))
+                // the full chart: a name too long at the smallest size is cut, not drawn over the value
+                elide: chartFull ? Text.ElideRight : Text.ElideNone
                 height: 40 * settings.ui_zoom / 100
                 anchors.topMargin: 20 * settings.ui_zoom / 100
                 visible: !largeButton

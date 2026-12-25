@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1133,
+  "settingCount": 1135,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17864,6 +17864,54 @@
       "options": {
         "source": "expression",
         "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_charts",
+      "name": "Chart style",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "",
+      "defaultExpression": "\"\"",
+      "options": {
+        "source": "inline",
+        "values": [
+          "off",
+          "curve",
+          "full"
+        ],
+        "labels": [
+          "Off",
+          "Value and curve",
+          "Full tile chart"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_chart_minutes",
+      "name": "Minutes shown (all chart tiles)",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 5,
+      "defaultExpression": "5",
+      "options": {
+        "source": "inline",
+        "values": [
+          "3",
+          "5",
+          "10",
+          "20"
+        ]
       },
       "restartRequired": false
     }

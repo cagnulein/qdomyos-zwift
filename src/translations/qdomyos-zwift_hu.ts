@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 perc</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>most</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10786,6 +10797,26 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Aktuális tempó mérföldenként vagy kilométerenként a kerékpár sebességéből, a második sorban az átlagos és a legjobb tempó (kerékpár)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Diagram stílusa:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Megjelenített percek (minden diagram):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Érték és görbe</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Diagram a teljes csempén</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Ki</translation>
     </message>
 </context>
 <context>

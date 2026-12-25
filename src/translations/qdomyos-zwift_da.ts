@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nu</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10786,6 +10797,26 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Aktuelt tempo pr. mile eller kilometer ud fra cyklens hastighed, med gennemsnitligt og maksimalt tempo på anden linje (cykel)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Grafstil:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Viste minutter (alle grafer):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Værdi og kurve</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Graf på hele feltet</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fra</translation>
     </message>
 </context>
 <context>

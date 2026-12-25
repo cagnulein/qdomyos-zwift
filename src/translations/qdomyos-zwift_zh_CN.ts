@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分钟</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>现在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10878,6 +10889,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>根据单车速度计算的当前每英里或每公里配速，第二行显示平均配速和最快配速（单车）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>图表样式：</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>显示的分钟数（所有图表）：</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>数值和曲线</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>整块磁贴图表</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
     </message>
 </context>
 <context>

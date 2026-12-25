@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ara</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10714,6 +10725,26 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Estil del gràfic:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minuts mostrats (tots els gràfics):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valor i corba</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Gràfic a tota la rajola</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivat</translation>
     </message>
 </context>
 <context>

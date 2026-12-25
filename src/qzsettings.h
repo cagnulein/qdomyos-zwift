@@ -3784,6 +3784,19 @@ class QZSettings {
     static constexpr int default_tile_bike_pace_order = 86;
 
     /**
+     * @brief The tiles with a chart of the last minutes and its style: "watt:full,heart:curve". "curve" - the value
+     * with a curve under it, "full" - the chart over the whole tile. A tile that is not here has no chart.
+     * Read and written by homeform::tileChartStyle() and tileChartsWith()
+     */
+    static const QString tile_charts;
+    static const QString default_tile_charts;
+    /**
+     * @brief Minutes shown by the charts of the tiles
+     */
+    static const QString tile_chart_minutes;
+    static constexpr int default_tile_chart_minutes = 5;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

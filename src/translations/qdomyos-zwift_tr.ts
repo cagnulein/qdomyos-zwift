@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 dk</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>şimdi</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -10810,6 +10821,26 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Bisiklet hızından mil veya kilometre başına güncel tempo, ikinci satırda ortalama ve en yüksek tempo (bisiklet)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Grafik stili:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Gösterilen dakika (tüm grafikler):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Değer ve eğri</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Tüm kutucukta grafik</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Kapalı</translation>
     </message>
 </context>
 <context>
