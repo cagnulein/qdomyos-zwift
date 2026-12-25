@@ -207,6 +207,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool onlyDiscover = false;
     volatile bool homeformLoaded = false;
     // Notifies the Bluetooth manager when UI slots have been installed.
+    // On a desktop it goes through the devices found before that.
     // Defers only bonded Coach S direct SPP; fake devices retain normal startup.
     void onHomeformReady();
 

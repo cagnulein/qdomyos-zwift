@@ -1,5 +1,7 @@
 #include "gtest/gtest.h"
 
+#include <QCoreApplication>
+
 #include "Tools/testsettings.h"
 #include "bluetooth.h"
 #include "discoveryoptions.h"
@@ -64,4 +66,26 @@ TEST_F(FakeDeviceTests, OnlyTheFirstOneOnIsMade) {
 
 TEST_F(FakeDeviceTests, NoneOnNoneMade) {
     EXPECT_EQ("", made(0));
+}
+
+// On a desktop a device found while the main page is loading is only collected, and on Windows Qt reports a device
+// as found only once in a search
+TEST_F(FakeDeviceTests, ADeviceFoundBeforeTheMainPageIsReadyIsNotLost) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+
+    QStringList names;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                     [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+    EXPECT_TRUE(names.isEmpty()) << "made before the main page is ready";
+
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    bt.restart();
+    EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
 }
