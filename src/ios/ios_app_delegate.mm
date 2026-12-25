@@ -599,7 +599,7 @@ static BOOL qzUnderPopup(QQuickItem *item) {
 
 // The element of Qt that VoiceOver came to last, 0 when it is sent on to the native field over it
 static QAccessible::Id qzFocusedId = 0;
-// How many times it came to another element since an editing ended
+// How many times it came to another element since an editing began or ended
 static int qzFocusMoves = 0;
 
 @implementation QMacAccessibilityElement (QZFocusIntoView)
@@ -773,8 +773,8 @@ static QRectF qzShownRect(QQuickItem *item, QRectF rect) {
     BOOL _returned;   // ended by the Return key: the item gets the key too (onAccepted)
     BOOL _away;       // VoiceOver is in the page, which has had the field out of sight, not on the field or a key
     int _endings;     // counts them: what is done a second after one is not for the next one
-    int _openings;    // the same for them
-    BOOL _reached;    // VoiceOver has been on the field or a key since the opening
+    int _openings;    // counts them: the check a second after one is not for the next one
+    BOOL _reached;    // VoiceOver has been on the field, a key or another element not of Qt since the opening
     BOOL _quiet;      // ended because another element is activated: VoiceOver stays there
     QPointer<QQuickItem> _page; // has room added under its content for this field
     qreal _pageMargin;          // its bottomMargin without that room
@@ -953,7 +953,6 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     _window = item->window();
     _axid = axid;
     qzFocusedId = 0;
-    qzFocusMoves = 0;
     _returned = NO;
     _away = NO;
     _reached = NO;
@@ -1022,18 +1021,20 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     // the page can still move under the field: a turn of the phone, a scroll
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(takeFrame)];
     [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+    qzFocusMoves = 0;
     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _field);
-    // Seldom VoiceOver goes to another element of the page instead, which scrolls the field out of sight with the
-    // keyboard open. Once more then; not when it has been on the field, or moved on from there: that is the user
+    // Rarely, VoiceOver goes to another element of the page instead, and the page scrolls to it and takes the field out
+    // of sight, with the keyboard open. Then it is sent once more, but not if it has been on the field since the
+    // opening or has moved more than once: that is the user
     const int opening = ++_openings;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (!self->_item || opening != self->_openings || self->_reached || qzFocusMoves != 1 || !qzFocusedId ||
-            qzFocusedId == self->_axid || qzUnderPopup(self->_item))
+            qzFocusedId == self->_axid || !CGRectIsEmpty(self->_clip.frame) || qzUnderPopup(self->_item))
             return;
         qDebug() << "QZ VoiceOver native field: not on it after the opening";
         [self scrollAboveKeyboard];
         [self takeFrame];
-        if (!self->_item)
+        if (!self->_item || CGRectIsEmpty(self->_clip.frame))
             return;
         self->_away = YES;
         qzFocusedId = 0;
