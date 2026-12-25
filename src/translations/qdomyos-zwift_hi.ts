@@ -3837,6 +3837,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>विंडो छोटी करें</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>विंडो मिनिमाइज़ करें</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ वर्कआउट विंडो, मिनिमाइज़ की गई</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton का सवाल जवाब के इंतज़ार में है</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>दूसरी ओर ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>विंडो बंद करें</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>

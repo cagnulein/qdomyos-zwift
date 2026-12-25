@@ -3890,6 +3890,26 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Zmenšit okno</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimalizovat okno</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Okno tréninku QZ, minimalizované</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Otázka Peloton čeká na odpověď</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Přesunout na druhou stranu</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Zavřít okno</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Sklon (%)</translation>
     </message>

@@ -3890,6 +3890,26 @@ This may take a few moments on first startup.</source>
         <translation>Pencereyi küçült</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Pencereyi simge durumuna küçült</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ antrenman penceresi, simge durumunda</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton sorusu yanıt bekliyor</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Diğer tarafa taşı</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Pencereyi kapat</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Eğim (%)</translation>
     </message>

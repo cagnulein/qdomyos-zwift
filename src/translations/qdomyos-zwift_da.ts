@@ -3874,6 +3874,26 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Gør vinduet mindre</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimer vinduet</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-træningsvindue, minimeret</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-spørgsmål venter på svar</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Flyt til den anden side</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Luk vinduet</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Hældning (%)</translation>
     </message>
