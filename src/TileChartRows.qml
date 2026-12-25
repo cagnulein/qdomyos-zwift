@@ -9,7 +9,7 @@ ColumnLayout {
     id: rows
 
     // the page: chartStyleLabel, chartStyleLabels, chartMinutesLabel, chartMinutes
-    property var page
+    property var page: null
     // the title of the section, for a screen reader
     property string tileTitle
     // the stored values
@@ -34,7 +34,7 @@ ColumnLayout {
         Label {
             id: styleLabel
             Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-            text: rows.page.chartStyleLabel
+            text: rows.page ? rows.page.chartStyleLabel : ""
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
             horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -43,7 +43,7 @@ ColumnLayout {
             id: styleList
             Accessible.name: rows.tileTitle + ", " + styleLabel.text + " " + displayText
             model: ["off", "curve", "full"]
-            labels: rows.page.chartStyleLabels
+            labels: rows.page ? rows.page.chartStyleLabels : ({})
             savedText: rows.style
             fitWidestItem: true
             Layout.maximumWidth: rows.listMaxWidth(this, okStyleButton)
@@ -65,7 +65,7 @@ ColumnLayout {
         Label {
             id: minutesLabel
             Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-            text: rows.page.chartMinutesLabel
+            text: rows.page ? rows.page.chartMinutesLabel : ""
             wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
             Layout.fillWidth: true
             horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -73,7 +73,7 @@ ColumnLayout {
         UiComboBox {
             id: minutesList
             Accessible.name: rows.tileTitle + ", " + minutesLabel.text + " " + displayText
-            model: rows.page.chartMinutes
+            model: rows.page ? rows.page.chartMinutes : []
             savedText: rows.minutes
             Layout.fillHeight: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
