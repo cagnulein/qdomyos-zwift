@@ -2129,8 +2129,8 @@ void virtualbike::applyIosAppCommands(CharacteristicWriteProcessor2AD9 *writeP, 
 
 #ifdef Q_OS_ANDROID
 // Qt 5.15 ignores the interval of QLowEnergyAdvertisingParameters on Android and advertises once a second
-// (QTBUG-144275, fixed only in the dev branch of Qt 6), so a short scan often misses the bike. The packets are the
-// same as from Qt. The destructor stops this advertising.
+// (QTBUG-144275, fixed in Qt 6.12), so a short scan often misses the bike. The packets have the same fields as from
+// Qt. The destructor stops this advertising.
 void virtualbike::startAndroidAdvertising() {
     const auto serviceUuids = [](const QLowEnergyAdvertisingData &data) {
         QStringList uuids;

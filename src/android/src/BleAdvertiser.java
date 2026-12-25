@@ -256,7 +256,8 @@ public class BleAdvertiser {
         }
     }
 
-    // The packets of the Qt advertiser (name, TX power, services), but every 100 ms and not once a second.
+    // The same fields as from the Qt advertiser (name, TX power, services), but every 100 ms and not once a second,
+    // and with the power of the virtual treadmill and rower.
     // UUIDs separated by spaces; without scanResponseUuids the scan response repeats the main packet, as in Qt.
     public static void startAdvertisingServices(Context context, String serviceUuids, String scanResponseUuids) {
         BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
@@ -278,10 +279,12 @@ public class BleAdvertiser {
         AdvertiseData advertiseData = servicesData(serviceUuids, true);
         AdvertiseData scanResponse =
                 scanResponseUuids.isEmpty() ? advertiseData : servicesData(scanResponseUuids, false);
+        // the virtual treadmill and rower do not stop theirs, and a second start with the same callback is refused
+        stopAdvertising(context);
         try {
             advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
-        } catch (SecurityException e) {
-            QLog.e("BleAdvertiser", "No permission to advertise: " + e.getMessage());
+        } catch (RuntimeException e) { // no permission, or Bluetooth has just been switched off
+            QLog.e("BleAdvertiser", "Services advertising failed: " + e.toString());
         }
     }
 
