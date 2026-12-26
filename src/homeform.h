@@ -18,6 +18,7 @@
 #include "trainprogram.h"
 #include "workoutmodel.h"
 #include "fitbackupwriter.h"
+#include "workoutuploadqueue.h"
 #include <QChart>
 #include <QColor>
 #include <QGraphicsScene>
@@ -895,6 +896,8 @@ class homeform : public QObject {
 
 private:
     void saveFit(bool closing);
+    void askWorkoutUpload();
+    WorkoutUpload currentWorkoutUpload(const QString &file) const;
     void clearWebViewCache();
     void handleGarminFtpValues(int cyclingFtp, const QString &cyclingCreateTime,
                                int runningFtp, const QString &runningCreateTime);
@@ -1323,7 +1326,6 @@ public:
     QOAuth2AuthorizationCodeFlow *intervalsicu = nullptr;
     QNetworkAccessManager *intervalsicuManager = nullptr;
     QOAuthHttpServerReplyHandler *intervalsicuReplyHandler = nullptr;
-    QNetworkReply *replyIntervalsICU = nullptr;
     QString intervalsicuAthleteId;
     QString intervalsicuAuthCode;
 
@@ -1366,7 +1368,7 @@ public:
     QString m_toastRequested = "";
     // the last toast the voice of TTS already said (onToastRequested): not announced a second time
     QString m_toastSaidByTts;
-    QString pendingWorkoutUpload;
+    WorkoutUploadQueue workoutUploads;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
     bool m_garminFtpPromptRequested = false;
@@ -1488,17 +1490,16 @@ public:
     QString strava_code;
     QOAuth2AuthorizationCodeFlow *strava_connect();
     void strava_refreshtoken();
-    QNetworkReply *replyStrava;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
-    bool strava_upload_file(const QByteArray &data, const QString &remotename);
+    bool strava_upload_file(const QByteArray &data, WorkoutUpload &workout);
     QString stravaAuthUrl;
     bool stravaAuthWebVisible;
 
     // Intervals.icu methods
     QOAuth2AuthorizationCodeFlow *intervalsicu_connect();
     void intervalsicu_refreshtoken();
-    bool intervalsicu_upload_file(const QByteArray &data, const QString &remotename);
+    bool intervalsicu_upload_file(const QByteArray &data, const WorkoutUpload &workout);
     void intervalsicu_download_todays_workout();
     void intervalsicu_download_workout_completed(QNetworkReply *reply);
     QString intervalsicuAuthUrl;
@@ -1620,7 +1621,7 @@ public:
     void errorOccurredUploadStrava(QNetworkReply::NetworkError code);
     // Intervals.icu slots
     void intervalsicu_connect_clicked();
-    void intervalsicu_upload_file_prepare();
+    void intervalsicu_upload_file_prepare(const WorkoutUpload &workout);
     void intervalsicu_download_todays_workout_clicked();
     void onIntervalsICUGranted();
     void onIntervalsICUAuthorizeWithBrowser(const QUrl &url);
@@ -1655,8 +1656,8 @@ public:
     void bluetoothDeviceDisconnected();
     void onToastRequested(QString message);
     void onTrainingProgramIntervalTransition();
-    void strava_upload_file_prepare();
-    void garmin_upload_file_prepare();
+    void strava_upload_file_prepare(WorkoutUpload &workout);
+    void garmin_upload_file_prepare(const QString &file);
     void garmin_download_todays_workout();
     void handleRestoreDefaultWheelDiameter();
     void StartFromDevice();  // Called when physical start button pressed on hardware
@@ -1715,7 +1716,7 @@ public:
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
-    void workoutUploadRequested(bool strava, bool garmin, bool intervals);
+    void workoutUploadRequested(bool strava, bool garmin, bool intervals, const QDateTime &saved);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);
     void garminWorkoutPromptNameChanged(QString value);

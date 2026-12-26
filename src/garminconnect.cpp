@@ -26,6 +26,8 @@ GarminConnect::GarminConnect(QObject *parent)
     , m_manager(new QNetworkAccessManager(this))
     , m_domain("garmin.com")
 {
+    // The requests are waited for: a server that stops answering must not hold back the next upload question
+    m_manager->setTransferTimeout();
     loadTokensFromSettings();
 }
 

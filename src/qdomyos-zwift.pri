@@ -971,6 +971,7 @@ devices/yesoulbike/yesoulbike.h \
 scanrecordresult.h \
 windows_zwift_incline_paddleocr_thread.h \
 workoutimport.h \
+workoutuploadqueue.h \
 zwiftworkout.h
 
 

@@ -1939,6 +1939,7 @@
 		8A55AD20C6936E085932580C /* fit_speed_zone_mesg_listener.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_speed_zone_mesg_listener.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_speed_zone_mesg_listener.hpp"; sourceTree = "<absolute>"; };
 		8B0816603DB339FD29187CF0 /* trainprogram.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = trainprogram.h; path = "/Users/cagnulein/qdomyos-zwift/src/trainprogram.h"; sourceTree = "<absolute>"; };
 		A1B2C3D4E5F60718293A4B5E /* workoutimport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutimport.h; path = ../src/workoutimport.h; sourceTree = "<group>"; };
+		6226A0F1E2D3C4B5A6978801 /* workoutuploadqueue.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutuploadqueue.h; path = ../src/workoutuploadqueue.h; sourceTree = "<group>"; };
 		8B4D3E8297D9B0A3F6D0E502 /* fit_exercise_title_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_exercise_title_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_exercise_title_mesg.hpp"; sourceTree = "<absolute>"; };
 		8D4707FE7D1DA58A70A11CF8 /* lockscreen.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = lockscreen.h; path = "/Users/cagnulein/qdomyos-zwift/src/macos/lockscreen.h"; sourceTree = "<absolute>"; };
 		8DD3B05BF7374DC62BC3BA4A /* qdomyoszwift_plugin_import.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = qdomyoszwift_plugin_import.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/qdomyoszwift_plugin_import.cpp"; sourceTree = "<absolute>"; };
@@ -3130,6 +3131,7 @@
 				F21213E1557D542A5833B7C4 /* mainwindow.h */,
 				8B0816603DB339FD29187CF0 /* trainprogram.h */,
 				A1B2C3D4E5F60718293A4B5E /* workoutimport.h */,
+				6226A0F1E2D3C4B5A6978801 /* workoutuploadqueue.h */,
 				1C92B50A87636149B47EB993 /* trxappgateusbtreadmill.h */,
 				68418A2D51B69FC30BF5A41C /* virtualbike.h */,
 				35E903698E72424585D33829 /* virtualtreadmill.h */,

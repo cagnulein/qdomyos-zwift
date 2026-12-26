@@ -1498,20 +1498,39 @@ ApplicationWindow {
         y: Math.round((parent.height - height) / 2)
         padding: 16
         property bool answered: false
+        // the question about the next workout, while the answered one still closes
+        property var nextQuestion: null
 
         Connections {
             target: rootItem
-            function onWorkoutUploadRequested(strava, garmin, intervals) {
-                uploadDialog.answered = false
-                stravaChoice.visible = stravaChoice.checked = strava
-                garminChoice.visible = garminChoice.checked = garmin
-                intervalsChoice.visible = intervalsChoice.checked = intervals
-                uploadDialog.open()
+            function onWorkoutUploadRequested(strava, garmin, intervals, saved) {
+                var question = { strava: strava, garmin: garmin, intervals: intervals, saved: saved }
+                if (uploadDialog.visible)
+                    uploadDialog.nextQuestion = question
+                else
+                    uploadDialog.ask(question)
+            }
+        }
+
+        function ask(question) {
+            answered = false
+            savedLabel.text = question.saved.toLocaleString(Qt.locale(), Locale.ShortFormat)
+            stravaChoice.visible = stravaChoice.checked = question.strava
+            garminChoice.visible = garminChoice.checked = question.garmin
+            intervalsChoice.visible = intervalsChoice.checked = question.intervals
+            open()
+        }
+        onClosed: {
+            if (nextQuestion) {
+                var question = nextQuestion
+                nextQuestion = null
+                ask(question)
             }
         }
 
         function answer(upload) {
-            if (answered) return
+            // opened: the second tap of a double tap must not answer the next question, which opens at once
+            if (answered || !opened) return
             answered = true
             close()
             rootItem.answerWorkoutUpload(upload && stravaChoice.checked,
@@ -1537,6 +1556,12 @@ ApplicationWindow {
                     text: qsTr("Upload workout?")
                     font.pixelSize: window.ui.fontTitle
                     font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                }
+                // when the workout was saved: another one may be asked about next
+                Label {
+                    id: savedLabel
+                    width: parent.width
                     wrapMode: Text.Wrap
                 }
                 CheckBox { id: stravaChoice; width: parent.width; text: "Strava" }

@@ -1127,7 +1127,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         innerTemplateManager->followWebTheme(ui);
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
-    QObject::connect(stack, SIGNAL(intervalsicu_upload_file_prepare()), this, SLOT(intervalsicu_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_download_todays_workout_clicked()), this, SLOT(intervalsicu_download_todays_workout_clicked()));
 
     qDebug() << "homeform constructor events linked";
@@ -11702,7 +11701,7 @@ void homeform::saveFit(bool closing) {
             }
         }
 
-        pendingWorkoutUpload.clear();
+        WorkoutUpload workout = currentWorkoutUpload(filename);
         const QString mode = settings.value(QZSettings::strava_upload_mode, QZSettings::default_strava_upload_mode).toString();
         if (mode.startsWith(QStringLiteral("Request"))) {
             // No interactive consent is possible during shutdown. Keep the local FIT.
@@ -11710,25 +11709,21 @@ void homeform::saveFit(bool closing) {
                 qDebug() << "Workout upload: Request skipped during shutdown";
                 return;
             }
-            const bool strava = isStravaLoggedIn();
-            const bool garmin = isGarminUploadConfigured();
-            const bool intervals = isIntervalsICUUploadConfigured();
-            if (strava || garmin || intervals) {
-                pendingWorkoutUpload = filename;
-                qDebug() << "Workout upload: requesting destinations";
-                emit workoutUploadRequested(strava, garmin, intervals);
-            }
+            if (workoutUploads.add(workout))
+                askWorkoutUpload();
+            else
+                qDebug() << "Workout upload: queued" << filename;
             return;
         }
 
         // Disabled historically applies only to Strava.
         if (mode.startsWith(QStringLiteral("Always")) && isStravaLoggedIn())
-            strava_upload_file_prepare();
+            strava_upload_file_prepare(workout);
 
         // Garmin Connect upload (if enabled)
         bool garmin_enabled = settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool();
         if (garmin_enabled && !settings.value(QZSettings::garmin_email, QZSettings::default_garmin_email).toString().isEmpty()) {
-            garmin_upload_file_prepare();
+            garmin_upload_file_prepare(filename);
         }
 
         // Intervals.icu upload (OAuth)
@@ -11737,33 +11732,64 @@ void homeform::saveFit(bool closing) {
         if (intervalsicu_enabled) {
             // Check for access token
             if (!settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty()) {
-                intervalsicu_upload_file_prepare();
+                intervalsicu_upload_file_prepare(workout);
             }
         }
     }
 }
 
 void homeform::answerWorkoutUpload(bool strava, bool garmin, bool intervals) {
-    if (pendingWorkoutUpload.isEmpty() || pendingWorkoutUpload != lastFitFileSaved)
+    // Consume this answer before any uploader can enter a nested event loop.
+    WorkoutUpload workout;
+    if (!workoutUploads.take(workout))
         return;
 
-    // Consume this answer before any uploader can enter a nested event loop.
-    const QString file = pendingWorkoutUpload;
-    pendingWorkoutUpload.clear();
+    qDebug() << "Workout upload: answer for" << workout.file << strava << garmin << intervals;
     if (strava && isStravaLoggedIn())
-        strava_upload_file_prepare();
-    if (intervals && file == lastFitFileSaved && isIntervalsICUUploadConfigured())
-        intervalsicu_upload_file_prepare();
-    if (garmin && file == lastFitFileSaved && isGarminUploadConfigured())
-        garmin_upload_file_prepare();
+        strava_upload_file_prepare(workout);
+    if (intervals && isIntervalsICUUploadConfigured())
+        intervalsicu_upload_file_prepare(workout);
+    if (garmin && isGarminUploadConfigured())
+        garmin_upload_file_prepare(workout.file);
+
+    if (workoutUploads.finish())
+        askWorkoutUpload();
 }
 
-void homeform::strava_upload_file_prepare() {
-    qDebug() << lastFitFileSaved;
-    QFile f(lastFitFileSaved);
+// Asks where to upload the first workout that waits, with the services configured now.
+void homeform::askWorkoutUpload() {
+    const bool strava = isStravaLoggedIn();
+    const bool garmin = isGarminUploadConfigured();
+    const bool intervals = isIntervalsICUUploadConfigured();
+    if (!strava && !garmin && !intervals) {
+        workoutUploads.clear();
+        return;
+    }
+    const WorkoutUpload &workout = workoutUploads.first();
+    qDebug() << "Workout upload: requesting destinations" << workout.file;
+    emit workoutUploadRequested(strava, garmin, intervals, workout.saved);
+}
+
+WorkoutUpload homeform::currentWorkoutUpload(const QString &file) const {
+    WorkoutUpload workout;
+    workout.file = file;
+    workout.saved = QDateTime::currentDateTime();
+    if (bluetoothManager && bluetoothManager->device())
+        workout.deviceType = bluetoothManager->device()->deviceType();
+    workout.activityName = stravaPelotonActivityName;
+    workout.instructorName = stravaPelotonInstructorName;
+    workout.description = activityDescription;
+    if (pelotonHandler)
+        workout.pelotonRideId = pelotonHandler->current_ride_id;
+    return workout;
+}
+
+void homeform::strava_upload_file_prepare(WorkoutUpload &workout) {
+    qDebug() << workout.file;
+    QFile f(workout.file);
     f.open(QFile::OpenModeFlag::ReadOnly);
     QByteArray fitfile = f.readAll();
-    strava_upload_file(fitfile, lastFitFileSaved);
+    strava_upload_file(fitfile, workout);
     f.close();
 }
 
@@ -11976,13 +12002,14 @@ void homeform::strava_refreshtoken() {
     data += QStringLiteral("&grant_type=refresh_token");
 
     // make request
-    if (manager) {
-
-        delete manager;
-        manager = nullptr;
-    }
-    manager = new QNetworkAccessManager(this);
-    QNetworkReply *reply = manager->post(request, data.toLatin1());
+    // After a login the old manager holds a second exchange of the same code, queued by replyDataReceived(): dropped here
+    delete manager;
+    manager = nullptr;
+    // Not shared: a second refresh would delete it and leave the loop below waiting for ever
+    QNetworkAccessManager refreshManager;
+    // A server that stops answering must not hold back the question about the next workout
+    refreshManager.setTransferTimeout();
+    QNetworkReply *reply = refreshManager.post(request, data.toLatin1());
 
     // blocking request
     QEventLoop loop;
@@ -12022,8 +12049,9 @@ void homeform::strava_refreshtoken() {
     setToastRequested(QObject::tr("Strava Login OK!"));
 }
 
-bool homeform::strava_upload_file(const QByteArray &data, const QString &remotename) {
+bool homeform::strava_upload_file(const QByteArray &data, WorkoutUpload &workout) {
 
+    const QString remotename = workout.file;
     strava_refreshtoken();
 
     QSettings settings;
@@ -12058,24 +12086,25 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
 
     QString prefix = QStringLiteral("");
     if (settings.value(QZSettings::strava_date_prefix, QZSettings::default_strava_date_prefix).toBool())
-        prefix = " " + QDate::currentDate().toString(Qt::TextDate);
+        prefix = " " + workout.saved.date().toString(Qt::TextDate);
 
     // use metadata config if the user selected it
     QString activityName =
         QStringLiteral(" ") + settings.value(QZSettings::strava_suffix, QZSettings::default_strava_suffix).toString();
-    if (!stravaPelotonActivityName.isEmpty()) {
-        activityName = stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName + activityName;
+    if (!workout.activityName.isEmpty()) {
+        activityName = workout.activityName + QStringLiteral(" - ") + workout.instructorName + activityName;
         if (pelotonHandler &&
             settings.value(QZSettings::peloton_description_link, QZSettings::default_peloton_description_link).toBool())
-            activityDescription =
+            // kept in the workout: the Intervals.icu upload that follows sends it too
+            workout.description =
                 QStringLiteral("https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=") +
-                pelotonHandler->current_ride_id;
+                workout.pelotonRideId;
     } else {
         QString activityLabel = QStringLiteral("Ride");
-        if (bluetoothManager && bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
+        if (workout.deviceType >= 0) {
+            if (workout.deviceType == TREADMILL) {
                 activityLabel = QStringLiteral("Run");
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
+            } else if (workout.deviceType == ROWING) {
                 activityLabel = QStringLiteral("Row");
             }
         } else {
@@ -12095,8 +12124,8 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
                                       QVariant(QStringLiteral("form-data; name=\"description\"")));
     activityDescriptionPart.setHeader(QNetworkRequest::ContentTypeHeader,
                                       QVariant(QStringLiteral("text/plain;charset=utf-8")));
-    activityDescriptionPart.setBody(activityDescription.toUtf8());
-    if (activityDescription != QLatin1String("")) {
+    activityDescriptionPart.setBody(workout.description.toUtf8());
+    if (workout.description != QLatin1String("")) {
         multiPart->append(activityDescriptionPart);
     }
 
@@ -12125,13 +12154,9 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
 
     // this must be performed asynchronously and call made
     // to notifyWriteCompleted(QString remotename, QString message) when done
-    if (manager) {
-
-        delete manager;
-        manager = 0;
-    }
-    manager = new QNetworkAccessManager(this);
-    replyStrava = manager->post(request, multiPart);
+    // A manager of its own: deleting a shared one would abort the upload of the previous workout.
+    QNetworkAccessManager *uploadManager = new QNetworkAccessManager(this);
+    QNetworkReply *replyStrava = uploadManager->post(request, multiPart);
 
    connect(replyStrava, &QNetworkReply::uploadProgress,
             [](qint64 bytesSent, qint64 bytesTotal) {
@@ -12143,10 +12168,12 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 13, 0))
     connect(replyStrava, &QNetworkReply::errorOccurred, this, &homeform::errorOccurredUploadStrava);
 #endif
+    connect(replyStrava, &QNetworkReply::finished, uploadManager, &QObject::deleteLater);
     return true;
 }
 
 void homeform::errorOccurredUploadStrava(QNetworkReply::NetworkError code) {
+    QNetworkReply *replyStrava = qobject_cast<QNetworkReply *>(QObject::sender());
     qDebug() << "Strava upload error details:";
     qDebug() << "Error code:" << code;
     if(replyStrava) {
@@ -13085,7 +13112,8 @@ void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {
         return;
     }
 
-    strava_upload_file(f.readAll(), filePath);
+    WorkoutUpload workout = currentWorkoutUpload(filePath);
+    strava_upload_file(f.readAll(), workout);
 }
 
 void homeform::uploadHistoricalWorkoutToGarmin(const QString &filePath) {
@@ -13121,7 +13149,7 @@ void homeform::uploadHistoricalWorkoutToIntervalsICU(const QString &filePath) {
         return;
     }
 
-    intervalsicu_upload_file(f.readAll(), filePath);
+    intervalsicu_upload_file(f.readAll(), currentWorkoutUpload(filePath));
 }
 
 void homeform::strava_logout() {
@@ -13194,8 +13222,7 @@ void homeform::clearWebViewCache() {
 #endif
 }
 
-void homeform::garmin_upload_file_prepare() {
-    const QString file = lastFitFileSaved;
+void homeform::garmin_upload_file_prepare(const QString &file) {
     qDebug() << "Garmin upload file prepare" << file;
 
     QSettings settings;
@@ -14469,12 +14496,10 @@ void homeform::intervalsicu_refreshtoken() {
     data += QStringLiteral("&refresh_token=") + settings.value(QZSettings::intervalsicu_refreshtoken).toString();
     data += QStringLiteral("&grant_type=refresh_token");
 
-    if (intervalsicuManager) {
-        delete intervalsicuManager;
-        intervalsicuManager = nullptr;
-    }
-    intervalsicuManager = new QNetworkAccessManager(this);
-    QNetworkReply *reply = intervalsicuManager->post(request, data.toLatin1());
+    // Not shared and with a timeout, as in strava_refreshtoken()
+    QNetworkAccessManager refreshManager;
+    refreshManager.setTransferTimeout();
+    QNetworkReply *reply = refreshManager.post(request, data.toLatin1());
 
     QEventLoop loop;
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
@@ -14499,9 +14524,9 @@ void homeform::intervalsicu_refreshtoken() {
     }
 }
 
-void homeform::intervalsicu_upload_file_prepare() {
-    qDebug() << "Intervals.icu upload prepare:" << lastFitFileSaved;
-    QFile f(lastFitFileSaved);
+void homeform::intervalsicu_upload_file_prepare(const WorkoutUpload &workout) {
+    qDebug() << "Intervals.icu upload prepare:" << workout.file;
+    QFile f(workout.file);
     if (!f.open(QFile::OpenModeFlag::ReadOnly)) {
         qDebug() << "Failed to open FIT file for Intervals.icu upload";
         return;
@@ -14510,10 +14535,11 @@ void homeform::intervalsicu_upload_file_prepare() {
     QByteArray fitfile = f.readAll();
     f.close();
 
-    intervalsicu_upload_file(fitfile, lastFitFileSaved);
+    intervalsicu_upload_file(fitfile, workout);
 }
 
-bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &remotename) {
+bool homeform::intervalsicu_upload_file(const QByteArray &data, const WorkoutUpload &workout) {
+    const QString remotename = workout.file;
     intervalsicu_refreshtoken();
 
     QSettings settings;
@@ -14546,17 +14572,17 @@ bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &r
     // Build activity name
     QString prefix = QStringLiteral("");
     if (settings.value(QZSettings::intervalsicu_date_prefix, QZSettings::default_intervalsicu_date_prefix).toBool()) {
-        prefix = QDate::currentDate().toString(Qt::TextDate) + " ";
+        prefix = workout.saved.date().toString(Qt::TextDate) + " ";
     }
 
     QString activityName;
-    if (!stravaPelotonActivityName.isEmpty()) {
-        activityName = stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName;
+    if (!workout.activityName.isEmpty()) {
+        activityName = workout.activityName + QStringLiteral(" - ") + workout.instructorName;
     } else {
-        if (bluetoothManager && bluetoothManager->device()) {
-            if (bluetoothManager->device()->deviceType() == TREADMILL) {
+        if (workout.deviceType >= 0) {
+            if (workout.deviceType == TREADMILL) {
                 activityName = prefix + QStringLiteral("Run");
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
+            } else if (workout.deviceType == ROWING) {
                 activityName = prefix + QStringLiteral("Row");
             } else {
                 activityName = prefix + QStringLiteral("Ride");
@@ -14581,11 +14607,11 @@ bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &r
     }
 
     // Add description if available
-    if (!activityDescription.isEmpty()) {
+    if (!workout.description.isEmpty()) {
         QHttpPart descPart;
         descPart.setHeader(QNetworkRequest::ContentDispositionHeader,
                           QVariant(QStringLiteral("form-data; name=\"description\"")));
-        descPart.setBody(activityDescription.toUtf8());
+        descPart.setBody(workout.description.toUtf8());
         multiPart->append(descPart);
     }
 
@@ -14598,12 +14624,9 @@ bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &r
     filePart.setBody(data);
     multiPart->append(filePart);
 
-    if (intervalsicuManager) {
-        delete intervalsicuManager;
-        intervalsicuManager = nullptr;
-    }
-    intervalsicuManager = new QNetworkAccessManager(this);
-    replyIntervalsICU = intervalsicuManager->post(request, multiPart);
+    // A manager of its own, as in strava_upload_file()
+    QNetworkAccessManager *uploadManager = new QNetworkAccessManager(this);
+    QNetworkReply *replyIntervalsICU = uploadManager->post(request, multiPart);
 
     connect(replyIntervalsICU, &QNetworkReply::uploadProgress,
             [](qint64 bytesSent, qint64 bytesTotal) {
@@ -14616,6 +14639,7 @@ bool homeform::intervalsicu_upload_file(const QByteArray &data, const QString &r
     connect(replyIntervalsICU, &QNetworkReply::errorOccurred,
             this, &homeform::errorOccurredUploadIntervalsICU);
 #endif
+    connect(replyIntervalsICU, &QNetworkReply::finished, uploadManager, &QObject::deleteLater);
 
     qDebug() << "Intervals.icu upload started (OAuth)";
     return true;
@@ -14640,6 +14664,7 @@ void homeform::writeFileCompletedIntervalsICU() {
 }
 
 void homeform::errorOccurredUploadIntervalsICU(QNetworkReply::NetworkError code) {
+    QNetworkReply *replyIntervalsICU = qobject_cast<QNetworkReply *>(QObject::sender());
     qDebug() << "Intervals.icu upload error details:";
     qDebug() << "Error code:" << code;
 

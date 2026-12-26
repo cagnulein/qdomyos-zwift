@@ -6,7 +6,7 @@ from android_ui_test import PKG, adb, shell, wait_for
 
 def cases(fixtures):
     for look in ("classic", "modern"):
-        for action in ("skip", "garmin", "quit"):
+        for action in ("skip", "garmin", "quit", "two"):
             yield look + "_" + action, (look, action)
 
 
@@ -50,6 +50,82 @@ def local_fits():
     return shell('for f in /sdcard/Documents/QZ/fit/*.fit; do if [ -s "$f" ]; then echo "$f"; fi; done')
 
 
+def web_command(message):
+    # What the web page and a remote do: no touch, so the open question stays open.
+    import websocket
+    # QZ listens on a new port at each start and saves it.
+    conf = shell(f"run-as {PKG} cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'").splitlines()
+    key = "template_inner_QZWS_port="
+    server = next(line[len(key):].strip() for line in conf if line.startswith(key))
+    port = adb("forward", "tcp:0", "tcp:" + server).decode().strip()
+    try:
+        ws = websocket.create_connection("ws://127.0.0.1:" + port + "/floating-ws", timeout=15,
+                                         suppress_origin=True)
+        ws.send(json.dumps({"msg": message}))
+        time.sleep(1)
+        ws.close()
+    finally:
+        adb("forward", "--remove", "tcp:" + port, check=False)
+
+
+def two_workouts(ui, look, dismiss, question, visible, tap):
+    """The second workout is saved while the question about the first one is open."""
+    def log():
+        return adb("logcat", "-d").decode(errors="replace")
+
+    def questions():
+        return log().count("Workout upload: requesting destinations")
+
+    def names():
+        return [path.split("/")[-1] for path in local_fits().splitlines()]
+
+    first = names()
+    assert len(first) == 1, first
+    ui.shot("question")
+    # "Sat Dec 26 12_33_10 2026.fit"
+    minute = first[0].split("_")[1]
+    web_command("start")
+    time.sleep(8)
+    # The question shows the time without seconds: the two workouts must differ in it.
+    wait_for(lambda: shell("date", "+%M") != minute, "next minute")
+    web_command("stop")
+    wait_for(lambda: len(names()) == 2, "second local FIT", 30)
+    second = [name for name in names() if name not in first]
+    # Health Connect can open over QZ after this Stop too
+    assert wait_for(question, "question still open", 30) == dismiss
+    if dismiss == "Skip":
+        assert uploads() == [0, 0, 0], uploads()
+    else:
+        wait_for(lambda: uploads() == [0, 2, 2], "automatic uploads of the baseline", 30)
+    ui.shot("second-saved")
+    if dismiss == "Skip":
+        tap("Strava")
+        tap("Intervals.icu")
+        tap("Upload")
+    elif look == "modern":
+        # As in run(): the WebView of an older baseline covers the question. Back answers No.
+        shell("input", "keyevent", "KEYCODE_BACK")
+    else:
+        tap(dismiss)
+    if ui.variant == "after":
+        wait_for(lambda: questions() == 2 and visible(dismiss), "question about the second workout", 45)
+    else:
+        time.sleep(8)
+    # The same checkpoint on both sides, as compare_ui_videos.py requires.
+    ui.shot("first-answered")
+    if ui.variant == "after":
+        tap(dismiss)
+    wait_for(lambda: not visible(dismiss), "questions closed", 15)
+    time.sleep(3)
+    garmin = [line for line in log().splitlines() if "Garmin upload file prepare" in line]
+    sent = ["first" if first[0] in line else "second" if second[0] in line else line for line in garmin]
+    (ui.out / (ui.variant + "-uploads.json")).write_text(json.dumps(
+        {"after_answer": uploads(), "fits": first + second, "garmin": sent, "questions": questions()}, indent=2))
+    if ui.variant == "after":
+        assert sent == ["first"], garmin
+        assert questions() == 2
+
+
 def quit_workout(ui):
     # Exercise the actual Qt shutdown path, not am force-stop (which bypasses it).
     assert not local_fits(), "unexpected FIT before quit"
@@ -88,13 +164,12 @@ def run(ui, case):
     wait_for(lambda: visible("Pause"), "ride running")
     time.sleep(5)
     ui.shot("ride")
+    adb("logcat", "-G", "16M", check=False)
     adb("logcat", "-c")
     if case[1] == "quit":
         quit_workout(ui)
         return
     tap("Stop")
-    candidate = ui.variant == "after"
-    dismiss = "Skip" if candidate else "No"
     # On a fresh API 36 emulator Health Connect can open over QZ after Stop.
     # Dismiss only its system activity, never the upload question underneath.
     def question():
@@ -103,9 +178,15 @@ def run(ui, case):
         if "healthconnect.controller" in focus:
             shell("input", "keyevent", "KEYCODE_BACK")
             return False
-        return visible(dismiss)
+        return next((label for label in ("Skip", "No") if visible(label)), None)
 
-    wait_for(question, "upload question", 30)
+    dismiss = wait_for(question, "upload question", 30)
+    # By the question itself: "before" can also be an earlier build with the picker.
+    candidate = dismiss == "Skip"
+    assert candidate or ui.variant == "before"
+    if case[1] == "two":
+        two_workouts(ui, case[0], dismiss, question, visible, tap)
+        return
     def checked():
         return {node.get("content-desc") for node in ui.tree().iter("node")
                 if node.get("checked") == "true" and node.get("content-desc") in
@@ -149,6 +230,6 @@ def run(ui, case):
 def compare(out):
     for name, case in cases(None):
         data = json.loads((out / name / "after-uploads.json").read_text())
-        assert data["after_answer"] == [0, int(case[1] == "garmin"), 0]
+        assert data["after_answer"] == [0, int(case[1] in ("garmin", "two")), 0]
         if case[1] == "quit":
             assert data["fits"] and not data["prompt_requested"], data
