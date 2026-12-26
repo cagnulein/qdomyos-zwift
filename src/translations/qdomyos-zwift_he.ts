@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>החליקו שמאלה או ימינה כדי להחליף תרשים</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>החלפת תרשימים אוטומטית</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>הפסקת ההחלפה האוטומטית של תרשימים</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>סה״כ עלייה מצטברת</translation>
     </message>
@@ -9671,6 +9681,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>בעמוד התרשימים, בתרשים החי במסך הראשי ובתרשימים בדוא״ל האימון, הציגו את קווי ההספק, קצב הדיווש והמהירות כממוצע נע בחלון הזמן שנבחר במקום ערכים גולמיים בכל שנייה. בתרשים החי זהו ממוצע השניות האחרונות עד כל נקודה. אוטומטי: 3 שניות במהלך האימון; לאחר עצירה, 3 שניות ועוד 2 לכל 30 דקות מלאות של אימון, עד 15. ממוצעים, ערכי מקסימום, אזורים, התפלגות ההספק וקובץ FIT עדיין משתמשים בערכים הגולמיים. ברירת המחדל היא כבוי.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>החלפה אוטומטית של תרשימים (שניות):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>כמה זמן כל תרשים מוצג במסך מלא לפני המעבר לתרשים הבא, מ-1 עד 60 שניות. כדי להתחיל, פתחו תרשים במסך מלא והקישו על לחצן ההפעלה בפינה הימנית העליונה. ברירת המחדל היא 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

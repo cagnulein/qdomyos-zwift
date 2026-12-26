@@ -3029,6 +3029,16 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <translation>Vaihda kaaviota pyyhkäisemällä vasemmalle tai oikealle</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Vaihda kaavioita automaattisesti</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Lopeta kaavioiden automaattinen vaihto</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kokonaisnousu</translation>
     </message>
@@ -9745,6 +9755,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Piirtää kaaviosivulla, päänäytön reaaliaikaisessa kaaviossa ja harjoitussähköpostin kaavioissa tehon, kadenssin ja nopeuden viivat valitun aikaikkunan liukuvana keskiarvona sekuntikohtaisten raaka-arvojen sijaan. Reaaliaikaisessa kaaviossa käytetään kutakin pistettä edeltävien sekuntien keskiarvoa. Automaattinen: harjoituksen aikana 3 sekuntia; pysäytyksen jälkeen 3 sekuntia ja 2 lisää jokaista täyttä 30 harjoitusminuuttia kohti, enintään 15. Keskiarvot, maksimit, alueet, tehojakauma ja FIT-tiedosto käyttävät edelleen raaka-arvoja. Oletus: pois.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Kaavioiden automaattinen vaihto (sekuntia):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Kuinka kauan kukin kaavio näkyy koko näytöllä ennen seuraavaa, 1–60 sekuntia. Aloita vaihto avaamalla kaavio koko näytölle ja napauttamalla oikean yläkulman toistopainiketta. Oletus on 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

@@ -3029,6 +3029,16 @@ Do you want to update QZ settings?</source>
         <translation>Σύρετε αριστερά ή δεξιά για εναλλαγή γραφημάτων</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Αυτόματη εναλλαγή γραφημάτων</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Διακοπή αυτόματης εναλλαγής γραφημάτων</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Συνολική υψομετρική άνοδος</translation>
     </message>
@@ -9745,6 +9755,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Στη σελίδα γραφημάτων, στο ζωντανό γράφημα της κύριας οθόνης και στα γραφήματα του email προπόνησης, οι γραμμές ισχύος, συχνότητας και ταχύτητας εμφανίζονται ως κινητός μέσος όρος του επιλεγμένου διαστήματος αντί των ακατέργαστων τιμών ανά δευτερόλεπτο. Στο ζωντανό γράφημα χρησιμοποιείται ο μέσος όρος των τελευταίων δευτερολέπτων έως κάθε σημείο. Αυτόματο: 3 δευτερόλεπτα κατά την προπόνηση· μετά τη Διακοπή, 3 δευτερόλεπτα συν 2 για κάθε πλήρη 30 λεπτά προπόνησης, έως 15. Οι μέσοι όροι, τα μέγιστα, οι ζώνες, η κατανομή ισχύος και το αρχείο FIT χρησιμοποιούν ακόμα τις ακατέργαστες τιμές. Προεπιλογή: ανενεργό.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Αυτόματη εναλλαγή γραφημάτων (δευτερόλεπτα):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Πόση ώρα μένει κάθε γράφημα σε πλήρη οθόνη πριν από το επόμενο, από 1 έως 60 δευτερόλεπτα. Για να ξεκινήσει η εναλλαγή, ανοίξτε ένα γράφημα σε πλήρη οθόνη και πατήστε το κουμπί αναπαραγωγής στην επάνω δεξιά γωνία. Προεπιλογή: 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

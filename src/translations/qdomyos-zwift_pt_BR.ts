@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>Deslize para a esquerda ou direita para alternar os gráficos</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Alternar os gráficos automaticamente</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Parar de alternar os gráficos automaticamente</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Ganho de elevação acumulado</translation>
     </message>
@@ -9671,6 +9681,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Na página Gráficos, no gráfico ao vivo da tela principal e nos gráficos do e-mail de treino, exibe as linhas de potência, cadência e velocidade como média móvel na janela escolhida em vez dos valores brutos segundo a segundo. No gráfico ao vivo, é a média dos últimos segundos até cada ponto. Automático: 3 segundos durante o treino; após Parar, 3 segundos mais 2 a cada 30 minutos completos de treino, até 15. Médias, máximos, zonas, distribuição de potência e o arquivo FIT continuam usando os valores brutos. O padrão é Desativado.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Alternância automática dos gráficos (segundos):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Quanto tempo cada gráfico fica em tela cheia antes do próximo, de 1 a 60 segundos. Para iniciar a alternância, abra um gráfico em tela cheia e toque no botão de reprodução no canto superior direito. O padrão é 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

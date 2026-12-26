@@ -3029,6 +3029,16 @@ Actualizezi setările QZ?</translation>
         <translation>Glisează la stânga sau la dreapta pentru a schimba graficele</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Schimbă graficele automat</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Oprește schimbarea automată a graficelor</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Diferență de nivel pozitivă cumulată</translation>
     </message>
@@ -9745,6 +9755,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Pe pagina Grafice, în graficul live de pe ecranul principal și în graficele din e-mailul antrenamentului, afișează puterea, cadența și viteza ca medie mobilă în intervalul ales, în locul valorilor brute pe secundă. În graficul live se folosește media ultimelor secunde până la fiecare punct. Automat: 3 secunde în timpul antrenamentului; după apăsarea butonului Oprește, 3 secunde plus 2 pentru fiecare 30 de minute complete de antrenament, până la 15. Mediile, maximele, zonele, distribuția puterii și fișierul FIT folosesc în continuare valorile brute. Implicit: dezactivat.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Schimbarea automată a graficelor (secunde):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Cât timp rămâne fiecare grafic pe ecran complet înainte de următorul, de la 1 la 60 de secunde. Pentru a porni schimbarea, deschide un grafic pe ecran complet și atinge butonul de redare din colțul din dreapta sus. Valoarea implicită este 5.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>

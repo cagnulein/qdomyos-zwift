@@ -2816,6 +2816,16 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>왼쪽이나 오른쪽으로 스와이프하여 그래프를 전환하세요</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>그래프 자동 전환</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>그래프 자동 전환 중지</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>평균</translation>
     </message>
@@ -7017,6 +7027,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>그래프 페이지, 메인 화면의 실시간 그래프와 운동 이메일의 그래프에서 파워, 케이던스, 속도 선을 초 단위 원시 값 대신 선택한 구간의 이동 평균으로 그립니다. 실시간 그래프에서는 각 지점까지(해당 지점 포함) 최근 몇 초의 평균입니다. 자동: 운동 중에는 3초, 정지 후에는 3초에 운동 30분마다 2초를 더한 값(최대 15초). 평균, 최대값, 구간, 파워 분포와 FIT 파일은 계속 원시 값을 사용합니다. 기본값은 끔입니다.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>그래프 자동 전환(초):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>전체 화면 그래프가 다음 그래프로 넘어가기 전까지 표시되는 시간입니다(1~60초). 전환을 시작하려면 그래프를 전체 화면으로 열고 오른쪽 위의 재생 버튼을 누르세요. 기본값은 5입니다.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>

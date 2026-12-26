@@ -2796,6 +2796,16 @@ Do you want to update QZ settings?</source>
         <translation>Гортайте вліво або вправо, щоб перемикати графіки</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Перемикати графіки автоматично</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Зупинити автоматичне перемикання графіків</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Триває тренування Peloton!</translation>
     </message>
@@ -7161,6 +7171,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>На сторінці «Графіки», на графіку головного екрана під час тренування і в графіках листа про тренування лінії потужності, каденсу та швидкості малюються ковзним середнім за вибране вікно, а не посекундними вихідними значеннями. На графіку головного екрана це середнє за останні секунди до кожної точки включно. «Авто»: під час тренування – 3 секунди; після «Стоп» – 3 секунди й ще 2 за кожні повні 30 хвилин тренування, не більше 15. Середні, максимуми, зони, розподіл потужності та файл FIT і далі рахуються за вихідними значеннями. Типово – «Вимк.».</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Автоперемикання графіків (секунди):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Скільки секунд показувати кожен графік на весь екран до переходу до наступного, від 1 до 60. Щоб запустити перемикання, розгорніть графік на весь екран і натисніть кнопку відтворення в правому верхньому куті. Типово – 5.</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
