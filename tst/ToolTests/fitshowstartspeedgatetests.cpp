@@ -115,6 +115,7 @@ protected:
         void allowControl() { setAutoResistance(true); }
         double pendingSpeed() const { return requestSpeed; }
         void clearSpeed() { requestSpeed = -1; }
+        void setControllerTarget(double speed) { requestSpeed = speed; }
     };
 
     void feedStatus(TestTreadmill &treadmill, quint8 status, quint8 speed, quint8 incline = 0) {
@@ -679,4 +680,29 @@ TEST_F(FitShowTreadmillFeedbackTest, V11HigherConsoleSpeedBeforeWriteCancelsRest
     ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 15, 2);
     EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11RunningAtZeroBeforeWriteCancelsRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 0, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11CancellingRestorePreservesNewControllerTarget) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.setControllerTarget(3.0);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 15, 2);
+    EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
 }

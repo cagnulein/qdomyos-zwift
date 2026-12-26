@@ -269,8 +269,10 @@ void fitshowtreadmill::clearFsResume() {
     m_fsAppResume = false;
     m_fsV11EndResumeAt = -1;
     if (m_fsRestoreSpeedAt >= 0) {
-        requestSpeed = -1;
+        if (requestSpeed == m_fsRestoreSpeed)
+            requestSpeed = -1;
         m_fsRestoreSpeedAt = -1;
+        m_fsRestoreSpeed = -1;
     }
 }
 
@@ -379,13 +381,16 @@ void fitshowtreadmill::update() {
         // once when the BLE queue is free instead of queuing motor retries.
         if (m_fsRestoreSpeedAt >= 0) {
             const qint64 now = m_fsResumeClock.elapsed();
-            if (!canSendTarget || !autoResistanceEnable || CURRENT_STATUS != FITSHOW_STATUS_RUNNING ||
+            // The base treadmill controller can replace requestSpeed directly.
+            if (requestSpeed != m_fsRestoreSpeed || !canSendTarget || !autoResistanceEnable ||
+                CURRENT_STATUS != FITSHOW_STATUS_RUNNING ||
                 now < m_fsRestoreSpeedAt || now - m_fsRestoreSpeedAt > 1500)
                 clearFsResume();
         }
         if (requestSpeed != -1 && canSendTarget && (m_fsRestoreSpeedAt < 0 || bufferWrite.isEmpty())) {
             const bool restoreOnce = m_fsRestoreSpeedAt >= 0;
             m_fsRestoreSpeedAt = -1;
+            m_fsRestoreSpeed = -1;
             if (requestSpeed != rawSpeed.value()) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
                 double inc = rawInclination.value();
@@ -643,7 +648,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         const int previousStatus = CURRENT_STATUS;
         CURRENT_STATUS = par;
         if (m_fsRestoreSpeedAt >= 0 &&
-            (par != FITSHOW_STATUS_RUNNING || (full_len >= 16 && array[2] > MIN_SPEED)))
+            (par != FITSHOW_STATUS_RUNNING || full_len < 16 || array[2] != MIN_SPEED))
             clearFsResume();
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         // A genuine paused status is sufficient confirmation even if the
@@ -745,15 +750,17 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         const double physicalStartLimit = qMax(1.0, (MIN_SPEED / 10.0) * miles) + 0.2;
                         if (m_fsResume.awaitingMotion() && !m_fsAppResume && motorSpeed > physicalStartLimit)
                             clearFsResume();
-                        if (resumingThroughEnd && !atMinimumSpeed)
+                        if ((resumingThroughEnd || supportsFsPauseV11()) && !atMinimumSpeed)
                             clearFsResume();
                         const double restore = m_fsResume.motion(
                             motorSpeed, now, autoResistanceEnable,
                             requestSpeed != -1 || requestStart != -1 || requestStop != -1 || requestPause != -1);
                         if (restore > 0.0) {
                             requestSpeed = restore; // Raw motor speed: do not reapply gain.
-                            if (supportsFsPauseV11())
+                            if (supportsFsPauseV11()) {
                                 m_fsRestoreSpeedAt = now;
+                                m_fsRestoreSpeed = restore;
+                            }
                             emit debug(QStringLiteral("FitShow resume: restoring motor speed ") + QString::number(restore));
                         }
                         if (restore > 0.0) {
