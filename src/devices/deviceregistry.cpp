@@ -37,6 +37,39 @@ bool DeviceRegistry::toorxBike(const QSettings &settings, bool toorx_ftms) {
            !toorx_ftms;
 }
 
+static bool startsWithAny(const QString &name, const QStringList &prefixes) {
+    for (const QString &prefix : prefixes) {
+        if (name.startsWith(prefix, Qt::CaseInsensitive))
+            return true;
+    }
+    return false;
+}
+
+// The dash after the model is part of the prefix: Merach-MR636D- is another model.
+bool DeviceRegistry::isMerachFitShowBike(const QString &advertisedName) {
+    static const QStringList prefixes = {
+        QStringLiteral("Merach MR-667-"), QStringLiteral("Merach-MR636-"), QStringLiteral("Merach-Swan-"),
+        QStringLiteral("MR-S30.1-"),      QStringLiteral("MR-S30.2-"),     QStringLiteral("MR-S700.1-"),
+        QStringLiteral("Nilox-XB1-"),     QStringLiteral("JY-XS30-")};
+    return startsWithAny(advertisedName, prefixes);
+}
+
+bool DeviceRegistry::isMerachFitShowRower(const QString &advertisedName) {
+    static const QStringList prefixes = {QStringLiteral("Merach-Q1-"), QStringLiteral("MR-R280-"),
+                                         QStringLiteral("MR-R60N.1-"), QStringLiteral("MR-RS3.2-"),
+                                         QStringLiteral("MR-RS3N.1-"), QStringLiteral("Nilox-XR1-"),
+                                         QStringLiteral("JY-XR5-")};
+    return startsWithAny(advertisedName, prefixes);
+}
+
+bool DeviceRegistry::isMerachFitShowTreadmill(const QString &advertisedName) {
+    static const QStringList prefixes = {QStringLiteral("MR-T12.2-"),  QStringLiteral("MR-T12.3-"),
+                                         QStringLiteral("Merach-X1-"), QStringLiteral("Nilox-XN1-"),
+                                         QStringLiteral("Nilox-XN2-"), QStringLiteral("Nilox-XN3-"),
+                                         QStringLiteral("JY-XT5-"),    QStringLiteral("JY-XT55-")};
+    return startsWithAny(advertisedName, prefixes);
+}
+
 static QString advertisedName(const QBluetoothDeviceInfo &device) {
 #ifdef Q_OS_ANDROID
     // as in bluetooth::deviceDiscovered(): yesoul bikes on Android 13 advertise no name, only their manufacturer data
@@ -824,6 +857,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
         {QStringLiteral("fitplusrower"), ROWING, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("MRK-R28-")) ||
                      c.upperName.startsWith(QStringLiteral("MRK-R02-")) ||
+                     isMerachFitShowRower(c.name) ||
                      c.upperName.startsWith(QStringLiteral("XWROW-"))) &&
                     !c.isConfiguredFtmsRowerDevice;
          }},
@@ -1124,6 +1158,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
              return ((c.name.startsWith(QStringLiteral("FS-")) && c.fitplus_bike && !c.fitshow_rower) ||
                      c.name.startsWith(QStringLiteral("X100-")) || (c.upperName.startsWith("H9110 OSAKA")) ||
                      c.upperName.startsWith(QStringLiteral("YPOO-D3")) ||
+                     isMerachFitShowBike(c.name) ||
                      (c.name.startsWith(QStringLiteral("MRK-")) &&
                       !c.upperName.startsWith(QStringLiteral("MRK-T12-"))));
          }},
@@ -1141,6 +1176,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("WT08-")) ||
                      c.upperName.startsWith(QStringLiteral("WT08C-")) ||
                      c.upperName.startsWith(QStringLiteral("MRK-T12-")) ||
+                     isMerachFitShowTreadmill(c.name) ||
                      (c.upperName.startsWith(QStringLiteral("NOBLEPRO CONNECT")) &&
                       !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.name.startsWith(QStringLiteral("SW")) && c.name.length() == 14 && !c.name.contains('(') &&

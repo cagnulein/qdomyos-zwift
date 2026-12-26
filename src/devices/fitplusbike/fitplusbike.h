@@ -45,6 +45,7 @@ class fitplusbike : public bike {
     static double pelotonResistanceFromBikeLevel(double resistance, double maxResistance, double gain, double offset);
 
   private:
+    friend class MerachFitShowTestAccess;
     resistance_t max_resistance = 24;
     void btinit();
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
