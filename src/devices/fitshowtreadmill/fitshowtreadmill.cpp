@@ -167,6 +167,12 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
 void fitshowtreadmill::stop(bool pause) {
     // Clear a previous pending Pause when a real Stop supersedes it.
     pauseFallbackAllowed = pause;
+    if (fs_connected) {
+        if (pause)
+            m_fsPauseSpeed.pause(rawSpeed.value());
+        else
+            m_fsPauseSpeed.clear();
+    }
     requestPause = pause ? 1 : -1;
     treadmill::stop(pause);
 }
@@ -174,6 +180,7 @@ void fitshowtreadmill::stop(bool pause) {
 void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         cancelPendingStartTarget(QStringLiteral("disconnected"));
+        m_fsPauseSpeed.clear();
         emit disconnected();
         return;
     }
@@ -268,9 +275,16 @@ void fitshowtreadmill::update() {
                 0x00,
                 0x00 // mode-dependent value (u16le)
             };       // to verify
+            const double resumeSpeed = fs_connected ? m_fsPauseSpeed.take() : -1.0;
+            if (resumeSpeed > 0.0 && requestSpeed == -1 && requestStop == -1) {
+                // A fresh user/workout speed request takes precedence over the saved speed.
+                requestSpeed = resumeSpeed;
+                emit debug(QStringLiteral("FitShow resume: holding previous speed until RUNNING"));
+            }
             m_startSpeedGate.startSent();
             scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
-            forceSpeedOrIncline(lastSpeed, lastInclination);
+            // Do not send the saved speed during the countdown, where some controllers ignore it.
+            forceSpeedOrIncline(resumeSpeed > 0.0 ? 0.5 : lastSpeed, lastInclination);
             emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
 
             lastStart = QDateTime::currentMSecsSinceEpoch();
@@ -525,6 +539,19 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 double speed = array[2] / 10.0;
                 double incline = (int8_t)array[3];
+                if (fs_connected) {
+                    if (par == FITSHOW_STATUS_RUNNING && speed > 0.0) {
+                        // Only restore after the belt has actually stopped and then
+                        // started physically; never issue a Start from this path.
+                        const double resumeSpeed = m_fsPauseSpeed.takeAfterPhysicalResume();
+                        if (resumeSpeed > 0.0 && requestSpeed == -1 && requestStart == -1 && requestStop == -1) {
+                            requestSpeed = resumeSpeed;
+                            emit debug(QStringLiteral("FitShow physical resume: restoring previous speed"));
+                        }
+                    } else if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED || par == FITSHOW_STATUS_END) {
+                        m_fsPauseSpeed.stopped();
+                    }
+                }
                 uint16_t seconds_elapsed = anyrun ? array[4] * 60 + array[5] : array[4] | array[5] << 8;
                 double distance = (anyrun ? (array[7] | array[6] << 8) : (array[6] | array[7] << 8)) / 10.0;
                 double kcal = anyrun ? (array[9] | array[8] << 8) : (array[8] | array[9] << 8);
@@ -603,6 +630,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 if (noblepro_connected)
                     incline /= 2;
 
+                rawInclination = incline;
                 Inclination = treadmillInclinationOverrideForRawFeedback(incline);
                 if (Inclination.value() != incline) {
                     emit inclinationChanged(0, incline);
@@ -649,6 +677,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 IS_STATUS_STUDY = true;
             } else if (par == FITSHOW_STATUS_ERROR) {
                 cancelPendingStartTarget(QStringLiteral("treadmill error"));
+                m_fsPauseSpeed.clear();
                 if (len > 2) {
                     IS_STATUS_ERRO = true;
                     ERRNO = array[2];
@@ -656,6 +685,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 }
             } else if (par == FITSHOW_STATUS_SAFETY) {
                 cancelPendingStartTarget(QStringLiteral("safety key removed"));
+                m_fsPauseSpeed.clear();
                 ERRNO = 100;
                 IS_STATUS_SAFETY = true;
                 sendSportData();

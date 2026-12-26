@@ -89,6 +89,7 @@ class fitshowtreadmill : public treadmill {
     double minStepInclination() override;
 
   private:
+    friend class FitShowTreadmillFeedbackTest;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline);
     void cancelPendingStartTarget(const QString &reason);
@@ -135,6 +136,7 @@ class fitshowtreadmill : public treadmill {
     bool IS_STATUS_SAFETY = false;
     bool IS_RUNNING = false;
     FitShowStartSpeedGate m_startSpeedGate;
+    FitShowPauseSpeed m_fsPauseSpeed;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;
