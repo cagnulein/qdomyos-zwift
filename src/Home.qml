@@ -1807,8 +1807,11 @@ HomeForm {
             }
             setPlaces(p)
         }
-        // The list of a move that has not come is not for a later one: neither its tiles nor the place of the page
+        // The list of a move that has not come is not for a later one: neither its tiles nor the place of the page. The
+        // tiles go back to the places of the list in use: the numbers of appModel are of it
         function forgetMove() {
+            if (moveSent)
+                placesFromList()
             moveSent = false
             keptContentY = NaN
         }
