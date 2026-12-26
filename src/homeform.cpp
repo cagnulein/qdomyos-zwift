@@ -4255,7 +4255,18 @@ QString homeform::tileChartsWith(const QString &charts, const QString &metric, c
     return entries.join(QLatin1Char(','));
 }
 
-// The tiles that can show a chart: those with a history (SessionLine::history)
+// The history (SessionLine::history) the curve of a tile is drawn from. The curve has no scale, so a tile that follows
+// a recorded metric has the curve of that one: the pace is the speed (faster is higher), Watt/Kg and METS go up and
+// down with the power (bluetoothdevice::calculateMETS)
+QString homeform::tileChartHistory(const QString &metric) {
+    if (metric == QLatin1String("pace"))
+        return QStringLiteral("speed");
+    if (metric == QLatin1String("watt_kg") || metric == QLatin1String("mets"))
+        return QStringLiteral("watt");
+    return metric;
+}
+
+// The tiles that can show a chart and their names in tile_charts
 QList<homeform::ChartableTile> homeform::chartableTiles() const {
     return {{watt, QStringLiteral("watt")},
             {heart, QStringLiteral("heart")},
@@ -4263,7 +4274,10 @@ QList<homeform::ChartableTile> homeform::chartableTiles() const {
             {speed, QStringLiteral("speed")},
             {inclination, QStringLiteral("inclination")},
             {resistance, QStringLiteral("resistance")},
-            {peloton_resistance, QStringLiteral("peloton_resistance")}};
+            {peloton_resistance, QStringLiteral("peloton_resistance")},
+            {pace, QStringLiteral("pace")},
+            {wattKg, QStringLiteral("watt_kg")},
+            {mets, QStringLiteral("mets")}};
 }
 
 QString homeform::tileChartMetric(QObject *tile) const {
@@ -4296,8 +4310,8 @@ void homeform::updateTileCharts() {
     const int minutes = settings.value(QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes).toInt();
     for (const ChartableTile &entry : chartableTiles()) {
         const QString style = tileChartStyle(charts, entry.metric);
-        entry.tile->setChart(style == QLatin1String("off") ? QString() : entry.metric, style == QLatin1String("full"),
-                             minutes);
+        entry.tile->setChart(style == QLatin1String("off") ? QString() : tileChartHistory(entry.metric),
+                             style == QLatin1String("full"), minutes);
     }
 }
 
@@ -9540,9 +9554,8 @@ void homeform::update() {
             }
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
-        mets->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
+        mets->setAverages(QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1),
+                          QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
         lapElapsed->setValue(bluetoothManager->device()->lapElapsedTime().toString(QStringLiteral("h:mm:ss")));
         // the same unit strings as the tile names in homeform::setTileNames()
         lapElapsed->setSecondLine(QString::number(bluetoothManager->device()->lapOdometer() * unit_conversion, 'f', 2) +
@@ -9550,9 +9563,8 @@ void homeform::update() {
         avgWatt->setValue(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0));
         avgWattLap->setValue(QString::number(bluetoothManager->device()->wattsMetric().lapAverage(), 'f', 0));
         wattKg->setValue(QString::number(bluetoothManager->device()->wattKg().value(), 'f', 1));
-        wattKg->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
+        wattKg->setAverages(QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1),
+                            QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
         QLocale locale = QLocale::system();
 
         // Format the time based on the locale
@@ -9640,9 +9652,8 @@ void homeform::update() {
                     ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
@@ -9864,9 +9875,8 @@ void homeform::update() {
                     ((stairclimber *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
@@ -9958,8 +9968,8 @@ void homeform::update() {
 
             // bike has no pace of its own: bluetoothdevice computes it from the speed
             this->pace->setValue(paceOrDash(bluetoothManager->device()->currentPace()));
-            this->pace->setSecondLine(QObject::tr("AVG: ") + paceOrDash(bluetoothManager->device()->averagePace()) +
-                                      QObject::tr(" MAX: ") + paceOrDash(bluetoothManager->device()->maxPace()));
+            this->pace->setAverages(paceOrDash(bluetoothManager->device()->averagePace()),
+                                    paceOrDash(bluetoothManager->device()->maxPace()));
 
             bool pelotoncadence =
                 settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
@@ -10084,9 +10094,8 @@ void homeform::update() {
             this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
             this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((rower *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((rower *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
@@ -10255,9 +10264,8 @@ void homeform::update() {
                         ((jumprope *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
                 else
                     this->pace->setValue(QString(QChar(0x2013)));
-                this->pace->setSecondLine(
-                    QObject::tr("AVG: ") + paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()) +
-                    QObject::tr(" MAX: ") + paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                this->pace->setAverages(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()),
+                                        paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
                 this->avg_pace->setValue(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()));
                 this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                               paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
@@ -10279,9 +10287,8 @@ void homeform::update() {
                     ((elliptical *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));

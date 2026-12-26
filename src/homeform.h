@@ -1020,6 +1020,8 @@ public:
     // setting with another style for that tile
     Q_INVOKABLE static QString tileChartStyle(const QString &charts, const QString &metric);
     Q_INVOKABLE static QString tileChartsWith(const QString &charts, const QString &metric, const QString &style);
+    // The metric of SessionLine::history its curve is drawn from
+    static QString tileChartHistory(const QString &metric);
     // The name of a tile in tile_charts, empty for a tile that has no chart to show
     Q_INVOKABLE QString tileChartMetric(QObject *tile) const;
     // Edit mode of the home page (ChartTilePanel.qml): the chart of one tile and the minutes of all of them, stored
