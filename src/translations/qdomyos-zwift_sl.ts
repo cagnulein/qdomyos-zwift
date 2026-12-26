@@ -687,6 +687,10 @@ Ali želite vklopiti zahtevane storitve?</translation>
         <source>Remove tile: %1</source>
         <translation>Odstrani ploščico: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Možnosti grafikona: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
