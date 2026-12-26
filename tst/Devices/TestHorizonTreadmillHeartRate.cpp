@@ -39,6 +39,10 @@ class Horizon74ControlTestAccess {
     static bool inclinationReported(const horizontreadmill &device) { return device.horizon74InclinationReported; }
     static bool sendIncline(horizontreadmill &device, double target) { return device.shouldSendInclination(target); }
     static bool allowPreamble(const horizontreadmill &device) { return device.allowFtmsStartPreamble(); }
+    static quint64 generation(const horizontreadmill &device) { return device.horizon74StopGeneration; }
+    static bool continueWrite(const horizontreadmill &device, bool guarded, quint64 generation) {
+        return device.continueFtmsWrite(guarded, generation);
+    }
     static void feed(horizontreadmill &device, const QByteArray &packet) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2ACD), packet);
     }
@@ -232,6 +236,20 @@ TEST_F(HorizonTreadmillHeartRateTest, Horizon74StartDoesNotDiscardPendingStop) {
     EXPECT_FALSE(Horizon74ControlTestAccess::allowPreamble(device));
     device.changeInclinationAutomatic(4, 4);
     EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74StopCancelsAnInFlightPreambleEvenAfterResume) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    const quint64 beforeStop = Horizon74ControlTestAccess::generation(device);
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    device.stop(false);
+    EXPECT_FALSE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, false, beforeStop));
+    Horizon74ControlTestAccess::finishStop(device);
+    device.start();
+    EXPECT_FALSE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, true, Horizon74ControlTestAccess::generation(device)));
 }
 
 TEST_F(HorizonTreadmillHeartRateTest, Horizon74DetectsWhenFtmsInclinationIsAbsent) {

@@ -989,6 +989,10 @@ bool horizontreadmill::allowFtmsStartPreamble() const {
     return !(horizon74FtmsControl() && horizon74AutomaticStopped);
 }
 
+bool horizontreadmill::continueFtmsWrite(bool guarded, quint64 generation) const {
+    return !guarded || generation == horizon74StopGeneration;
+}
+
 void horizontreadmill::start() {
     if (!horizon74FtmsControl() || requestStop == -1)
         horizon74AutomaticStopped = false;
@@ -997,6 +1001,7 @@ void horizontreadmill::start() {
 
 void horizontreadmill::stop(bool pause) {
     if (!pause && horizon74FtmsControl()) {
+        ++horizon74StopGeneration;
         horizon74AutomaticStopped = true;
         requestStart = -1;
         requestPause = -1;
@@ -1394,6 +1399,8 @@ bool horizontreadmill::domyosTcNeedsFtmsPreamble() {
 }
 
 void horizontreadmill::forceSpeed(double requestSpeed) {
+    const bool guardStop = horizon74FtmsControl();
+    const quint64 stopGeneration = horizon74StopGeneration;
     if (gattCustomService && HORIZON_T202_04) {
         horizonT20204ForceSpeed(requestSpeed);
         return;
@@ -1460,10 +1467,14 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
+            if (!continueFtmsWrite(guardStop, stopGeneration))
+                return;
             if (allowFtmsStartPreamble()) {
                 write[0] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "start simulation",
                                     false, false);
+                if (!continueFtmsWrite(guardStop, stopGeneration))
+                    return;
             }
         }
 
@@ -1493,6 +1504,8 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
 
 // example frame: 55aa3800030603005d0b0a0000
 void horizontreadmill::forceIncline(double requestIncline) {
+    const bool guardStop = horizon74FtmsControl();
+    const quint64 stopGeneration = horizon74StopGeneration;
     if (gattCustomService && HORIZON_T202_04) {
         horizonT20204ForceIncline(requestIncline);
         return;
@@ -1551,10 +1564,14 @@ void horizontreadmill::forceIncline(double requestIncline) {
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
+            if (!continueFtmsWrite(guardStop, stopGeneration))
+                return;
             if (allowFtmsStartPreamble()) {
                 write[0] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "start simulation",
                                     false, false);
+                if (!continueFtmsWrite(guardStop, stopGeneration))
+                    return;
             }
         }
 

@@ -83,10 +83,12 @@ class horizontreadmill : public treadmill {
     bool HORIZON_T202_04 = false;
     bool horizon74AutomaticStopped = false;
     bool horizon74InclinationReported = false;
+    quint64 horizon74StopGeneration = 0;
     bool horizon74Model() const;
     bool horizon74FtmsControl() const;
     bool shouldSendInclination(double target);
     bool allowFtmsStartPreamble() const;
+    bool continueFtmsWrite(bool guarded, quint64 generation) const;
     QList<uint16_t> horizonT20204PendingAcks; // (type << 8) | cmd
     int8_t horizonT20204Metric = -1;          // console units: -1 unknown, 0 mph, 1 km/h
     QList<uint16_t> horizonT20204ImperialSpeeds;
