@@ -5882,6 +5882,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Estonca</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Letonca</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovence</translation>
     </message>

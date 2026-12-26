@@ -5866,6 +5866,10 @@ Må QZ ændre værdien?
         <translation>Estisk</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lettisk</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovensk</translation>
     </message>
