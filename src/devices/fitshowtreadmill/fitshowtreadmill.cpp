@@ -664,10 +664,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                     m_fsResume.statusResume(now);
                     emit debug(QStringLiteral("FitShow resume: transitional END after pause"));
                 }
-                const bool v11EndResume = par == FITSHOW_STATUS_END && m_fsV11EndResumeAt >= 0 &&
+                const bool v11EndResume = par == FITSHOW_STATUS_END &&
+                    (previousStatus == FITSHOW_STATUS_PAUSED || previousStatus == FITSHOW_STATUS_END) &&
+                    m_fsV11EndResumeAt >= 0 &&
                     now >= m_fsV11EndResumeAt && now - m_fsV11EndResumeAt <= 15000 &&
                     requestStop == -1 && requestPause == -1;
                 if (par == FITSHOW_STATUS_RUNNING) {
+                    m_fsV11EndResumeAt = -1;
                     const bool resumeConfirmed = !m_fsAwaitingResumeStart || m_fsResumeStartObserved;
                     if (resumeConfirmed && m_fsAwaitingResumeStart)
                         discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
