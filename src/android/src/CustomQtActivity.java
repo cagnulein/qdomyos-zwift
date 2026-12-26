@@ -103,8 +103,8 @@ public class CustomQtActivity extends QtActivity {
     }
 
     // A new activity (not a recreated one) that brings the Peloton sign-in code from the browser: only
-    // the running Qt can use the code, a restart would lose it. The window itself is no better than
-    // before; normally the callback comes to onNewIntent() of the running activity, not here
+    // the running Qt can use the code, a restart would lose it. The window still hangs in this case, as
+    // without the restart; normally the callback comes to onNewIntent() of the running activity, not here
     private boolean resumesSignIn() {
         Intent intent = getIntent();
         return getLastNonConfigurationInstance() == null && intent != null
@@ -886,7 +886,7 @@ public class CustomQtActivity extends QtActivity {
         // Qt 5.15.0 serves one activity per process: QtActivityDelegate keeps the first one
         // (m_activity) and puts the content of a second into it. A second one comes in two ways:
         // - Android recreates the activity: its window stays blank (QTBUG-38971). configChanges in
-        //   AndroidManifest.xml avoids it for the changes Android names, but OnePlus (OxygenOS) also
+        //   AndroidManifest.xml avoids it for the changes listed there, but OnePlus (OxygenOS) also
         //   sends a bit of its own (0x04000000) with a system color change, and Android 11 and older
         //   recreate every activity on any overlay change, whatever configChanges says
         //   (ActivityThread.handleApplicationInfoChanged, e.g. switching the navigation mode);
