@@ -5814,6 +5814,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Latvia</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Lituania</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovenia</translation>
     </message>

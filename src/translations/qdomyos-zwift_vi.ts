@@ -5814,6 +5814,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Tiếng Latvia</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Tiếng Litva</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Tiếng Slovenia</translation>
     </message>

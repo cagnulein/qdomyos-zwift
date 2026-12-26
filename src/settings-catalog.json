@@ -15483,7 +15483,8 @@
           "sk",
           "sl",
           "et",
-          "lv"
+          "lv",
+          "lt"
         ],
         "labels": [
           "Auto (System)",
@@ -15521,7 +15522,8 @@
           "Slovak",
           "Slovenian",
           "Estonian",
-          "Latvian"
+          "Latvian",
+          "Lithuanian"
         ]
       },
       "restartRequired": false
