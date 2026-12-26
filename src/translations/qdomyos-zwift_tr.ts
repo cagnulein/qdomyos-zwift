@@ -5024,6 +5024,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SİYAH EKRAN</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempo seviyesi</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10925,6 +10929,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Kapalı</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton kürek tempo seviyesi</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Antrenman sırasında Peloton kürek tempo seviyesini ayarlayın.</translation>
     </message>
 </context>
 <context>

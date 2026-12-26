@@ -4974,6 +4974,10 @@ ja käynnistä QZ uudelleen</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MUSTA NÄYTTÖ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Vauhtitaso</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10829,6 +10833,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-soudun vauhtitaso</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Säädä Peloton-soudun vauhtitasoa harjoituksen aikana.</translation>
     </message>
 </context>
 <context>

@@ -5008,6 +5008,10 @@ og genstart QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SORT SKÆRM</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Temponiveau</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10901,6 +10905,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Fra</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roningens temponiveau</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Juster Peloton-roningens temponiveau under en træning.</translation>
     </message>
 </context>
 <context>

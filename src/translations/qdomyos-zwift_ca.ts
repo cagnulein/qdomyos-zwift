@@ -4974,6 +4974,10 @@ i reinicia QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>PANTALLA NEGRA</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivell de ritme</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10829,6 +10833,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Desactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivell de ritme de rem Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajusta el nivell de ritme de rem Peloton durant un entrenament.</translation>
     </message>
 </context>
 <context>

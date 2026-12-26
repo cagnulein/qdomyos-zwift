@@ -5032,6 +5032,10 @@ et redémarrez QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ÉCRAN NOIR</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Niveau d’allure</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10977,6 +10981,14 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Niveau d’allure rameur Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Réglez le niveau d’allure du rameur Peloton pendant un entraînement.</translation>
     </message>
 </context>
 <context>

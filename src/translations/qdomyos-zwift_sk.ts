@@ -4990,6 +4990,10 @@ a reštartujte QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ČIERNA OBRAZOVKA</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Úroveň tempa</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10881,6 +10885,14 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Vypnuté</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Úroveň tempa veslovania Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Upravte úroveň tempa veslovania Peloton počas tréningu.</translation>
     </message>
 </context>
 <context>

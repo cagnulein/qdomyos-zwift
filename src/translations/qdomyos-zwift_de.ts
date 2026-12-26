@@ -5032,6 +5032,10 @@ und QZ neu starten</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SCHWARZBILD</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempostufe</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10957,6 +10961,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-Rudertempostufe</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Passe die Peloton-Rudertempostufe während eines Trainings an.</translation>
     </message>
 </context>
 <context>

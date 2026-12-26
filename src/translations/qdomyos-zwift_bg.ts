@@ -4978,7 +4978,11 @@ and restart QZ</source>
             <source>Nav Right</source>
             <translation>Навигация надясно</translation>
         </message>
-    </context>
+        <message>
+        <source>Pace Level</source>
+        <translation>Ниво на темпото</translation>
+    </message>
+</context>
     <context>
         <name>main</name>
         <message>
@@ -10870,7 +10874,15 @@ Default: A = -0.96, B = 1.33</source>
             <source>Minutes shown (all chart tiles):</source>
             <translation>Показвани минути (всички плочки с графики):</translation>
         </message>
-    </context>
+        <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Ниво на темпото за гребане Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Регулирайте нивото на темпото за гребане Peloton по време на тренировка.</translation>
+    </message>
+</context>
     <context>
         <name>settings-treadmill-inclination-override</name>
         <message>

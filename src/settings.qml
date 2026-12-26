@@ -3198,6 +3198,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string tile_charts: ""
             property int tile_chart_minutes: 5
             property int chart_auto_advance_seconds: 5
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
 
         }
 
