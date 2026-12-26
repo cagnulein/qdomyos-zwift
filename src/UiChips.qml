@@ -7,33 +7,19 @@ Flow {
     id: chips
 
     property var values: []
-    // the texts of the values, in the same order
-    property var labels: values
     property var current
     // What the chips lie on (UiFrame needs an opaque fill)
     property color base: window.ui.surface
-    // A screen reader says it before the text of a chip: "Metric: Heart"
+    // A screen reader says it before the text of a chip: "Minutes shown: 5"
     property string caption: ""
     signal chosen(var value)
 
-    // of all the chips in one row, with the 8 after the last one
-    readonly property real rowWidth: {
-        var sum = 0
-        for (var i = 0; i < repeater.count; i++) {
-            var item = repeater.itemAt(i)
-            sum += item ? item.naturalWidth : 0
-        }
-        return sum
-    }
-
     Repeater {
-        id: repeater
         model: chips.values
         Item {
             id: chip
             readonly property bool selected: modelData === chips.current
-            readonly property real naturalWidth: Math.max(48, chipText.implicitWidth + 24) + 8
-            width: Math.min(naturalWidth, chips.width)
+            width: Math.min(Math.max(48, chipText.implicitWidth + 24) + 8, chips.width)
             height: Math.max(48, frame.height + 8)
 
             UiFrame {
@@ -61,7 +47,7 @@ Flow {
                     anchors.rightMargin: 8
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: chips.labels[index]
+                    text: modelData
                     color: window.ui.textMain
                     font.pixelSize: window.ui.fontLabelLarge
                     font.weight: Font.Medium

@@ -1733,10 +1733,11 @@ HomeForm {
                 barSnap.start()
             }
         }
-        // The panel opened or grew, the page turned, the tiles got another size: its tile stays in sight
+        // The panel opened or grew, the page turned: its tile stays in sight. Another size of the tiles closes it:
+        // the page would scroll the size buttons away from the finger
         onHeightChanged: showChartPanelTile()
         onTileColumnsChanged: showChartPanelTile()
-        onCellHeightChanged: showChartPanelTile()
+        onCellHeightChanged: chartPanelTile = null
         // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
         Connections {
             target: window
@@ -2904,8 +2905,9 @@ HomeForm {
                 var c = tileInfoPressedOn ? null : editControlAt(gridView.contentItem, mouseX, mouseY)
                 if (c) {
                     c.editAction()
-                } else if (!tileInfoPressedOn) {
-                    // the chart options of the tile under the finger; a tile without them or an empty place closes them
+                } else if (!tileInfoPressedOn && tileInfoWasFor === null) {
+                    // the chart options of the tile under the finger; a tile without them or an empty place closes
+                    // them (a tap that closed a tooltip does only that)
                     var tapped = indexAtMouse(mouseX, mouseY)
                     if (tapped !== -1 && rootItem.tileChartMetric(appModel[tapped]) !== "")
                         openChartPanel(appModel[tapped])

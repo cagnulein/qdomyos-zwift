@@ -10840,7 +10840,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Off</source>
-            <translation>Изкл.</translation>
+            <translation>Изключено</translation>
         </message>
         <message>
             <source>Value and curve</source>

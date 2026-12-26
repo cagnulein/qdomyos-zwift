@@ -42,6 +42,7 @@ Item {
     // Down to the edge of the window, under the system bar too (the page ends above it), the lower round corners
     // past it. The shadow of the chart strip (footerItem in Home.qml). The layer stays on while the panel is
     // hidden: turned off, it deletes the shadow at once, and Close hides the panel within the delivery of a touch
+    // (QTBUG-91272, see tileInfoTip in Home.qml)
     UiMenuBackground {
         anchors.fill: parent
         anchors.bottomMargin: -(radius + window.getBottomPadding())
@@ -162,9 +163,29 @@ Item {
                     // all as high as the one with the longest name
                     readonly property real nameHeight: Math.max(offCard.nameHeight, curveCard.nameHeight, fullCard.nameHeight)
                     readonly property real cardWidth: (styles.width - 2 * spacing) / 3
+                    // one size for the three names: with a large text the longest word was wider than its card
+                    readonly property real nameSize: Math.max(10, Math.min(window.ui.fontLabelLarge,
+                        nameMetrics.font.pixelSize * (cardWidth - 16) / nameMetrics.widestWord(offCard.text + " " + curveCard.text + " " + fullCard.text)))
+                    FontMetrics {
+                        id: nameMetrics
+                        font.pixelSize: 100
+                        font.weight: Font.Medium
+                        function widestWord(text) {
+                            var widest = 1
+                            var words = text.split(" ")
+                            for (var i = 0; i < words.length; i++) {
+                                // Thai, Chinese, Japanese and Korean lines break inside a word
+                                var code = words[i].charCodeAt(0)
+                                if (!(code >= 0x0E00 && code < 0x0E80) && code < 0x2E80)
+                                    widest = Math.max(widest, advanceWidth(words[i]))
+                            }
+                            return widest
+                        }
+                    }
                     ChartStyleCard {
                         id: offCard
                         style: "off"
+                        nameSize: cards.nameSize
                         width: cards.cardWidth
                         height: 68 + cards.nameHeight + 8
                         text: qsTranslate("settings-tiles", "Off")
@@ -175,6 +196,7 @@ Item {
                     ChartStyleCard {
                         id: curveCard
                         style: "curve"
+                        nameSize: cards.nameSize
                         width: cards.cardWidth
                         height: offCard.height
                         text: qsTranslate("settings-tiles", "Value and curve")
@@ -185,6 +207,7 @@ Item {
                     ChartStyleCard {
                         id: fullCard
                         style: "full"
+                        nameSize: cards.nameSize
                         width: cards.cardWidth
                         height: offCard.height
                         text: qsTranslate("settings-tiles", "Full tile chart")
