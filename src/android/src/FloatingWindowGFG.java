@@ -771,7 +771,7 @@ public class FloatingWindowGFG extends Service {
 	         canvas.drawCircle(center, center, 14 * density, paint);
 	         paint.setStrokeCap(Paint.Cap.ROUND);
 	         paint.setStrokeWidth(2.5f * density);
-	         canvas.drawLine(center - 6 * density, center + 2 * density, center + 6 * density, center + 2 * density, paint);
+	         canvas.drawLine(center - 6 * density, center, center + 6 * density, center, paint);
 	     }
 
 	     @Override
