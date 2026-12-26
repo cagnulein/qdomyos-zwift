@@ -3054,6 +3054,66 @@ Ar norite atnaujinti QZ nustatymus?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Padarykite šio puslapio ekrano kopiją. Tada visiškai uždarykite QZ, vėl ją atverkite ir palaukite, kol prisijungs treniruoklis.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Laikykite QZ atvertą ekrane.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Prijunkite QZ ir programėlę %1 prie to paties tinklo.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Paleiskite programėlę %1 kitame įrenginyje.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Programėlėje %1 įjunkite parinktį „%2“.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Pasirinkite įrenginį %1 du kartus: laukuose %2 ir %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Programėlėje %1 bėgimo greičio šaltiniu pasirinkite įrenginį %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Programėlėje %1 pasirinkite įrenginį %2 šiuose laukuose: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ arba šio įrenginio pavadinimas</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Šio įrenginio pavadinimas</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Programėlė %1 Android įrenginyje rodo kitą pavadinimą: QZ arba šio įrenginio pavadinimą.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Programėlėje %1 pridėkite įrangą ir pasirinkite gamintoją %2, o ne savo treniruoklio gamintoją.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Pasirinkite šį įrenginį.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Programėlėje %1 pasirinkite šį įrenginį, o ne savo treniruoklį, šiuose laukuose: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Programėlėje %1 irklavimo treniruokliu pasirinkite šį įrenginį.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Sveiki! Tai QZ</translation>
     </message>
@@ -3272,6 +3332,14 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Čia matysite pasirinktines konfigūracijas pagal pasirinktą funkciją.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Prijungti programėlę %1 prie QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Pavadinimas programėlėje %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
