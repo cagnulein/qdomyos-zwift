@@ -10133,8 +10133,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Швидкість</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>порядковий номер:</translation>
+        <source>Order index:</source>
+        <translation>Порядковий номер:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10547,16 +10547,16 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Пресет опору 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>значення:</translation>
+        <source>Value:</source>
+        <translation>Значення:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>підпис:</translation>
+        <source>Label:</source>
+        <translation>Підпис:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>колір:</translation>
+        <source>Color:</source>
+        <translation>Колір:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10631,8 +10631,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Пресет зони потужності 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>значення зони:</translation>
+        <source>Zone value:</source>
+        <translation>Значення зони:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

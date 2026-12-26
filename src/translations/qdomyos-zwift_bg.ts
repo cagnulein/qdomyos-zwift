@@ -10061,8 +10061,8 @@ Default: A = -0.96, B = 1.33</source>
             <translation>Скорост</translation>
         </message>
         <message>
-            <source>order index:</source>
-            <translation>пореден номер:</translation>
+            <source>Order index:</source>
+            <translation>Пореден номер:</translation>
         </message>
         <message>
             <source>OK</source>
@@ -10475,16 +10475,16 @@ Default: A = -0.96, B = 1.33</source>
             <translation>Предварително съпротивление 1</translation>
         </message>
         <message>
-            <source>value:</source>
-            <translation>стойност:</translation>
+            <source>Value:</source>
+            <translation>Стойност:</translation>
         </message>
         <message>
-            <source>label:</source>
-            <translation>етикет:</translation>
+            <source>Label:</source>
+            <translation>Етикет:</translation>
         </message>
         <message>
-            <source>color:</source>
-            <translation>цвят:</translation>
+            <source>Color:</source>
+            <translation>Цвят:</translation>
         </message>
         <message>
             <source>Please choose a color</source>
@@ -10559,8 +10559,8 @@ Default: A = -0.96, B = 1.33</source>
             <translation>Предварителна зона на мощност 1</translation>
         </message>
         <message>
-            <source>zone value:</source>
-            <translation>стойност на зоната:</translation>
+            <source>Zone value:</source>
+            <translation>Стойност на зоната:</translation>
         </message>
         <message>
             <source>Preset Power Zone 2</source>

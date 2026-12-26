@@ -10157,8 +10157,8 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Velocidade</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>índice de ordem:</translation>
+        <source>Order index:</source>
+        <translation>Índice de ordem:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10583,16 +10583,16 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Resistência Pré-definida 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valor:</translation>
+        <source>Value:</source>
+        <translation>Valor:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>rótulo:</translation>
+        <source>Label:</source>
+        <translation>Rótulo:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>cor:</translation>
+        <source>Color:</source>
+        <translation>Cor:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10667,8 +10667,8 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Zona de Potência Pré-definida 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valor da zona:</translation>
+        <source>Zone value:</source>
+        <translation>Valor da zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

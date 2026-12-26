@@ -10033,7 +10033,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็ว</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>ลำดับ:</translation>
     </message>
     <message>
@@ -10427,15 +10427,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation>แรงต้านที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>ค่า:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ป้ายกำกับ:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>สี:</translation>
     </message>
     <message>
@@ -10503,7 +10503,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>โซนกำลังที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ค่าโซน:</translation>
     </message>
     <message>

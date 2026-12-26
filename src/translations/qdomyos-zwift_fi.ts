@@ -10033,8 +10033,8 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Nopeus</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>järjestysnumero:</translation>
+        <source>Order index:</source>
+        <translation>Järjestysnumero:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10427,16 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Esiasetettu vastus 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>arvo:</translation>
+        <source>Value:</source>
+        <translation>Arvo:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>nimi:</translation>
+        <source>Label:</source>
+        <translation>Nimi:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>väri:</translation>
+        <source>Color:</source>
+        <translation>Väri:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10503,8 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Esiasetettu tehoalue 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>alueen arvo:</translation>
+        <source>Zone value:</source>
+        <translation>Alueen arvo:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

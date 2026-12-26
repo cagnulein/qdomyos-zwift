@@ -10033,8 +10033,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Tốc độ</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>số thứ tự:</translation>
+        <source>Order index:</source>
+        <translation>Số thứ tự:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10427,16 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Lực cản thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>giá trị:</translation>
+        <source>Value:</source>
+        <translation>Giá trị:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>nhãn:</translation>
+        <source>Label:</source>
+        <translation>Nhãn:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>màu:</translation>
+        <source>Color:</source>
+        <translation>Màu:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10503,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Vùng công suất thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>giá trị vùng:</translation>
+        <source>Zone value:</source>
+        <translation>Giá trị vùng:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

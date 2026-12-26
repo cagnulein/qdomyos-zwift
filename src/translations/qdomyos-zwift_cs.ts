@@ -10129,8 +10129,8 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Rychlost</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>pořadí:</translation>
+        <source>Order index:</source>
+        <translation>Pořadí:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10527,16 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Předvolba odporu 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>hodnota:</translation>
+        <source>Value:</source>
+        <translation>Hodnota:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>popisek:</translation>
+        <source>Label:</source>
+        <translation>Popisek:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>barva:</translation>
+        <source>Color:</source>
+        <translation>Barva:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10603,8 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Předvolba zóny výkonu 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>hodnota zóny:</translation>
+        <source>Zone value:</source>
+        <translation>Hodnota zóny:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

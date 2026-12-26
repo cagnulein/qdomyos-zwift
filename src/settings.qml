@@ -180,7 +180,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         }
 
         // Modern look, the title of a result: inside a card section that sectionOf leaves out,
-        // the card's title before it ("METS: order index"), except for the card's own switch,
+        // the card's title before it ("METS: Order index"), except for the card's own switch,
         // whose title already is the card's
         function modernTitle(entry) {
             var title = searchTitle(entry)
@@ -3646,7 +3646,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                                  (window.ui.modern ? modernResultContent.height : searchResultContent.implicitHeight) +
                                                  topPad + bottomPad) +
                                         blockBottom
-                        // With the card's title in front inside a card section ("METS: order index")
+                        // With the card's title in front inside a card section ("METS: Order index")
                         readonly property string titleText: window.ui.modern ? settingsPane.modernTitle(entry)
                                                                              : settingsPane.searchTitle(entry)
 
@@ -3824,8 +3824,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     spacing: 2
 
                                     Label {
-                                        // Body Large, Medium; a capital first letter - the fields of
-                                        // a tile preset are "value:" and "label:" on their page
+                                        // Body Large, Medium; a capital first letter: a name or its
+                                        // translation may start with a small one
                                         width: parent.width
                                         readonly property string plain: settingsPane.plainTitle(searchResultFrame.titleText)
                                         text: plain.charAt(0).toUpperCase() + plain.slice(1)

@@ -10129,8 +10129,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Hız</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sıra numarası:</translation>
+        <source>Order index:</source>
+        <translation>Sıra numarası:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10527,16 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Direnç ön ayarı 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>değer:</translation>
+        <source>Value:</source>
+        <translation>Değer:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiket:</translation>
+        <source>Label:</source>
+        <translation>Etiket:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>renk:</translation>
+        <source>Color:</source>
+        <translation>Renk:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10603,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Güç bölgesi ön ayarı 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>bölge değeri:</translation>
+        <source>Zone value:</source>
+        <translation>Bölge değeri:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

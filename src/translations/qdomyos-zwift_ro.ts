@@ -10033,8 +10033,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Viteză</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>poziție:</translation>
+        <source>Order index:</source>
+        <translation>Poziție:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10427,16 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare rezistență 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valoare:</translation>
+        <source>Value:</source>
+        <translation>Valoare:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etichetă:</translation>
+        <source>Label:</source>
+        <translation>Etichetă:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>culoare:</translation>
+        <source>Color:</source>
+        <translation>Culoare:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10503,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare zonă de putere 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valoarea zonei:</translation>
+        <source>Zone value:</source>
+        <translation>Valoarea zonei:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

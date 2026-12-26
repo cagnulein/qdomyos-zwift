@@ -162,8 +162,13 @@ def hide_ime():
         time.sleep(.5)
 
 
+def starts_with(prefix):
+    # The field labels are lower case ("value:") in an older baseline APK.
+    return lambda t: t.lower().startswith(prefix.lower())
+
+
 def edit_field(ui, prefix, value):
-    match = lambda t: t.startswith(prefix)
+    match = starts_with(prefix)
     tap_scroll(ui, match, prefix)
     replace_text(value)
     hide_ime()
@@ -198,14 +203,14 @@ def settings_case(ui):
     shell("input", "text", title.replace(" ", "%s"))
     hide_ime()
     ui.tap(lambda t: t == title or t.startswith(title + ":"), title + " search result")
-    value_prefix = title + ", value:"
+    value_prefix = title + ", Value:"
     # Search should expand the accordion; a disabled new preset may need enabling.
-    if not ui.node_point(lambda t: t.startswith(value_prefix)):
+    if not ui.node_point(starts_with(value_prefix)):
         tap_scroll(ui, lambda t: t == title or t.startswith(title + ","), title)
-    scroll_to(ui, lambda t: t.startswith(value_prefix), "preset value field")
+    scroll_to(ui, starts_with(value_prefix), "preset value field")
     ui.shot("preset-settings")
     edit_field(ui, value_prefix, "8.5")
-    edit_field(ui, title + ", label:", "SavedPreset")
+    edit_field(ui, title + ", Label:", "SavedPreset")
     ui.shot("saved-settings")
     # Restart without reinstalling: read the actual saved config and dashboard.
     restart(ui)
