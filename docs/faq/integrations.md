@@ -153,6 +153,8 @@ If the controllers appear connected but gear changes do not work in Kinomap, che
 
 If QZ does not detect the Zwift Ride/Play controller after enabling the option, fully restart QZ with the controller awake. The controller option is applied during QZ startup. In a confirmed support case, enabling the Zwift controller option before starting QZ restored virtual shifting in MyWhoosh; selecting **FTMS** when adding the QZ virtual trainer in Kinomap then made the same setup work there as well.
 
+**Van Rysel D500:** If QZ's virtual gear number changes and resistance changes when riding with QZ alone, but no longer changes with Kinomap controlling the trainer, update to a build containing the merged [FTMS simulation gear replay fix (#6355)](https://github.com/cagnulein/qdomyos-zwift/pull/6355). It reapplies the last accepted simulation grade immediately when a local virtual gear changes, rather than waiting for the next grade command from Kinomap. An Android D500 owner explicitly confirmed that virtual gearing worked again in Kinomap with the December 24, 2026 nightly APK. This confirms the resistance response in simulation mode, not ERG, MyWhoosh, or single-step button behavior. See the [Android test-build installation guidance](android.md).
+
 ## How do I connect an ART.IS Cross AS6 (ChangYow SM5081E BLE) to ROUVY through QZ over Wi-Fi?
 
 A rider confirmed this **two-device Android setup** with an **ART.IS Cross AS6** indoor bike (ChangYow SM5081E BLE, firmware 21, advertised as `AS6-0185`), QZ on a Xiaomi 11T Pro phone, and ROUVY on a Lenovo Android tablet. Both Android devices were on the **same home Wi-Fi network**.
