@@ -1,6 +1,6 @@
 # QDomyos-Zwift Translations
 
-This folder contains translation files for 30 languages.
+This folder contains translation files for 31 languages.
 
 ## Supported Languages
 
@@ -36,6 +36,7 @@ This folder contains translation files for 30 languages.
 | Danish | qdomyos-zwift_da.ts | da |
 | Hebrew | qdomyos-zwift_he.ts | he |
 | Catalan | qdomyos-zwift_ca.ts | ca |
+| Bulgarian | qdomyos-zwift_bg.ts | bg |
 
 Every language in this table has a file here, translated or not. The App Language list in the settings
 offers one once at least 50% of its strings are translated: a translation shows up there by itself, with

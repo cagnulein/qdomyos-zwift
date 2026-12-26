@@ -5768,6 +5768,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Katalan</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaria</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Cari pengaturan</translation>
     </message>

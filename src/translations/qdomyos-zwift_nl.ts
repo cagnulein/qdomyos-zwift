@@ -5840,6 +5840,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Catalaans</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaars</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Instellingen zoeken</translation>
     </message>

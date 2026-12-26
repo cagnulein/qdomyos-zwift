@@ -5840,6 +5840,10 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Katalánština</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulharština</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Hledat v nastavení</translation>
     </message>

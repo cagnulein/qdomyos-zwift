@@ -5824,6 +5824,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Katalán</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bolgár</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Keresés a beállításokban</translation>
     </message>

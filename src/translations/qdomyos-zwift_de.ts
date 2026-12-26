@@ -7009,6 +7009,10 @@ Darf QZ diesen Wert ändern?
         <translation>Katalanisch</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarisch</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Einstellungen durchsuchen</translation>
     </message>
