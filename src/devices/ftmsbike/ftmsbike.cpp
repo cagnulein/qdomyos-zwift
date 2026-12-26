@@ -573,8 +573,8 @@ void ftmsbike::zwiftPlayInit() {
 }
 
 void ftmsbike::forcePower(int16_t requestPower) {
-    const bool bodytoneSlope = usesSlopePowerForDevice(bluetoothDevice.name()) && m_slopeControlEnabled;
-    if((resistance_lvl_mode || TITAN_7000) && !MAGNUS && !SS2K && !bodytoneSlope) {
+    const bool slopePowerActive = usesSlopePowerForDevice(bluetoothDevice.name()) && m_slopeControlEnabled;
+    if((resistance_lvl_mode || TITAN_7000) && !MAGNUS && !SS2K && !slopePowerActive) {
         const resistance_t targetResistance = resistanceFromPowerRequest(requestPower);
         if (domyosKnobEnabled())
             changeResistance(targetResistance);
@@ -587,7 +587,7 @@ void ftmsbike::forcePower(int16_t requestPower) {
         write[2] = ((uint16_t)requestPower) >> 8;
 
         writeCharacteristic(write, sizeof(write), QStringLiteral("forcePower ") + QString::number(requestPower),
-                            false, bodytoneSlope);
+                            false, slopePowerActive);
 
         powerForced = true;
     }
@@ -632,8 +632,11 @@ void ftmsbike::changePower(int32_t power) {
         m_lastErgResistance = 0;
         m_pendingErgResistance = -1;
     }
-    if (usesSlopePowerForDevice(bluetoothDevice.name()) && !m_slopePowerChangeInProgress)
-        stopBodytoneSlopePower();
+    if (usesSlopePowerForDevice(bluetoothDevice.name()) && !m_slopePowerChangeInProgress) {
+        stopSlopePower();
+        if (bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0)
+            requestInclination = -100;
+    }
     if (SMARTBIKE_3DIGIT) {
         RequestedPower = power;
         return;
@@ -642,16 +645,18 @@ void ftmsbike::changePower(int32_t power) {
 }
 
 bool ftmsbike::usesSlopePowerForDevice(const QString &deviceName) {
-    // Bodytone Active 500 only: AB500SMS-0018 accepted target power in both directions
-    // in a Zwift HCI trace, while simulation grade changes left resistance stuck high.
+    // These FTMS bikes respond to target power, but simulation grade did not
+    // modulate resistance in the reported rides.
     return deviceName.startsWith(QStringLiteral("AB500SMS-"), Qt::CaseInsensitive) ||
-           deviceName.compare(QStringLiteral("AB500SMS"), Qt::CaseInsensitive) == 0;
+           deviceName.compare(QStringLiteral("AB500SMS"), Qt::CaseInsensitive) == 0 ||
+           deviceName.compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
 }
 
-void ftmsbike::stopBodytoneSlopePower() {
+void ftmsbike::stopSlopePower() {
     if (!m_slopeControlEnabled)
         return;
     m_slopeControlEnabled = false;
+    m_localSlopePower = false;
     m_lastSlopeTargetPower = -1;
     m_slopePowerTimer.invalidate();
     requestPower = -1;
@@ -701,6 +706,10 @@ bool ftmsbike::domyosKnobEnabled() const {
 
 bool ftmsbike::applyGearModifier() const {
     return !domyosKnobEnabled();
+}
+
+bool ftmsbike::slopeGearsScalePower() const {
+    return usesSlopePowerForDevice(bluetoothDevice.name());
 }
 
 bool ftmsbike::replayResistanceOnGearChange() const {
@@ -1101,13 +1110,24 @@ void ftmsbike::update() {
             lastPacketFromFTMS.clear();
         bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
 
-        const bool bodytone = usesSlopePowerForDevice(bluetoothDevice.name());
-        if (bodytone && m_slopeControlEnabled &&
-            (!autoResistance() || (virtualBike && !virtualBike->ftmsDeviceConnected()))) {
-            stopBodytoneSlopePower();
+        const bool kettler = bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
+        const bool supportsSlopePower = usesSlopePowerForDevice(bluetoothDevice.name());
+        if (supportsSlopePower && m_slopeControlEnabled &&
+            (!autoResistance() ||
+             (m_localSlopePower ? (ftmsConnected || requestStop != -1) :
+                                  (virtualBike && !virtualBike->ftmsDeviceConnected())))) {
+            stopSlopePower();
         }
-        const bool bodytoneSlope = bodytone && m_slopeControlEnabled;
-        if (bodytoneSlope) {
+        // GPX rides and local workouts supply grade directly to the bike.
+        if (kettler && !m_slopeControlEnabled && !ftmsConnected && autoResistance() &&
+            gattFTMSService && gattWriteCharControlPointId.isValid() &&
+            requestStop == -1 && requestPower == -1 && requestInclination != -100) {
+            m_localSlopePower = true;
+            m_slopeControlEnabled = true;
+            m_currentSlopePercent = requestInclination;
+        }
+        const bool slopePowerActive = supportsSlopePower && m_slopeControlEnabled;
+        if (slopePowerActive) {
             // Do not let slope-derived resistance requests (or gear-only writes)
             // compete with the native target-power controller.
             requestResistance = -1;
@@ -1275,7 +1295,7 @@ void ftmsbike::update() {
 
         // A new Matrix XR connection must not turn the initial gear change
         // (-1 -> 0) into an unsolicited resistance command before 2AD9 is ready.
-        if (!bodytoneSlope && (requestResistance != -1 ||
+        if (!slopePowerActive && (requestResistance != -1 ||
             (gearChanged && replayGearChange && (!FS_IB50 || !fsIb50PhysicalGearChangePending) &&
              !uses16BitResistanceForDevice(bluetoothDevice.name())))) {
             bool deferResistanceRequest = false;
@@ -1362,7 +1382,7 @@ void ftmsbike::update() {
         bool inclinationSent = false;
         double standaloneGrade = 0.0;
         const auto standaloneAction = standaloneInclinationForUpdate(
-            virtualBike && virtualBike->ftmsDeviceConnected(), bodytoneSlope, replayGearChange, standaloneGrade);
+            virtualBike && virtualBike->ftmsDeviceConnected(), slopePowerActive, replayGearChange, standaloneGrade);
         if (standaloneAction != StandaloneInclinationAction::None) {
             if (standaloneAction == StandaloneInclinationAction::NewRequest)
                 emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
@@ -1373,7 +1393,7 @@ void ftmsbike::update() {
         }
 
         const QByteArray gearReplay = pendingSimulationGearReplay(
-            ftmsConnected, replayGearChange && !domyosKnob && !bodytoneSlope,
+            ftmsConnected, replayGearChange && !domyosKnob && !slopePowerActive,
             zwiftPlayService && gears_zwift_ratio);
         if (!gearReplay.isEmpty()) {
             qDebug() << "injecting fake ftms frame in order to send the new gear value ASAP" << gearReplay.toHex(' ');
@@ -1454,7 +1474,7 @@ void ftmsbike::update() {
         bool power_sensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                                 .toString()
                                 .startsWith(QStringLiteral("Disabled"));
-        if (bodytoneSlope) {
+        if (slopePowerActive) {
             if (requestPower != -1 && gattFTMSService && gattWriteCharControlPointId.isValid() &&
                 gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
                 !isWriting && writeQueue.isEmpty()) {
@@ -2865,8 +2885,8 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
 
 // Keep the pre-existing standalone choice separate from virtual FTMS replay.
 ftmsbike::StandaloneInclinationAction ftmsbike::standaloneInclinationForUpdate(
-    bool ftmsConnected, bool bodytoneSlope, bool replayAllowed, double &grade) {
-    if (ftmsConnected || bodytoneSlope)
+    bool ftmsConnected, bool slopePowerActive, bool replayAllowed, double &grade) {
+    if (ftmsConnected || slopePowerActive)
         return StandaloneInclinationAction::None;
     if (requestInclination != -100) {
         grade = requestInclination + gearsModifier();
@@ -2968,6 +2988,8 @@ void ftmsbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
             // Never forward SIM to this bike. The virtual device's changeInclination
             // signal supplies the adjusted grade to the shared slope-power model.
             if (newValue.size() >= 7 && autoResistance()) {
+                if (m_localSlopePower)
+                    stopSlopePower();
                 if (!m_slopeControlEnabled) {
                     requestPower = -1;
                     lastPacketFromFTMS.clear();
@@ -2979,7 +3001,7 @@ void ftmsbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
         if (opcode == FTMS_SET_TARGET_POWER || opcode == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
             opcode == FTMS_SET_TARGET_INCLINATION || opcode == FTMS_RESET ||
             opcode == FTMS_STOP_PAUSE || opcode == FTMS_REQUEST_CONTROL) {
-            stopBodytoneSlopePower();
+            stopSlopePower();
         }
     }
 
@@ -3614,7 +3636,7 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
             }
         }
         if (usesSlopePowerForDevice(bluetoothDevice.name()))
-            stopBodytoneSlopePower();
+            stopSlopePower();
         connectBackLater();
     }
 }

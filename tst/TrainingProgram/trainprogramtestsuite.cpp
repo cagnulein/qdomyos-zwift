@@ -126,7 +126,10 @@ void TrainProgramTestSuite::test_ziproShredHighInclineXmlValuesArePreserved() {
 }
 
 namespace {
-class MapTestBike : public bike {};
+class MapTestBike : public bike {
+public:
+    void advanceDistance(double km) { Distance += km; }
+};
 
 trainrow routeRow(double latitude, double longitude) {
     trainrow row = timedRow(60);
@@ -194,4 +197,24 @@ void TrainProgramTestSuite::test_WorkoutWithoutCoordinatesHasNoMapStart() {
     EXPECT_FALSE(device.mapCoordinate().isValid());
 
     empty.sendMapStart(nullptr); // no equipment: nothing to do, no crash
+}
+
+void TrainProgramTestSuite::test_NewWorkoutDiscardsPreviousPosition() {
+    MapTestBike device;
+    device.advanceDistance(0.459788);
+    device.changeGeoPosition(QGeoCoordinate(51.2778367, -0.3263100, 45), 130, 130);
+    ASSERT_TRUE(device.currentCordinate().isValid());
+
+    trainprogram next({routeRow(51.278940666, -0.325786044)}, nullptr);
+    next.sendMapStart(&device);
+    device.clearStats();
+    device.resetWorkoutPosition();
+
+    EXPECT_FALSE(device.currentCordinate().isValid());
+    EXPECT_NEAR(device.mapCoordinate().latitude(), 51.278940666, 1e-8);
+    EXPECT_NEAR(device.mapCoordinate().longitude(), -0.325786044, 1e-8);
+
+    device.changeGeoPosition(QGeoCoordinate(51.278940666, -0.325786044, 45), 163, 163);
+    EXPECT_NEAR(device.currentCordinate().latitude(), 51.278940666, 1e-8);
+    EXPECT_NEAR(device.currentCordinate().longitude(), -0.325786044, 1e-8);
 }

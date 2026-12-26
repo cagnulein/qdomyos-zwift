@@ -177,6 +177,9 @@ class bike : public bluetoothdevice {
     // Physics-based power calculation from slope
     virtual double computeSlopeTargetPower(double gradePercent, double speedKmh);
 
+    // Some FTMS bikes adjust the final power rather than the simulated grade.
+    virtual bool slopeGearsScalePower() const { return false; }
+
     // Update power based on current slope and speed (called periodically)
     virtual void updateSlopeTargetPower(bool force = false);
 
