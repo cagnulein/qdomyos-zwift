@@ -98,6 +98,7 @@
 				    android:name=".ForegroundService"
 					 android:enabled="true"
                                          android:foregroundServiceType="connectedDevice"
+                                         android:stopWithTask="true"
                                          android:exported="false"></service>
                 <service
                     android:name=".WearableMessageListenerService"
@@ -113,7 +114,10 @@
                     </intent-filter>
                 </service>
 				<service android:name=".ChannelService"></service>
-				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true"/>
+				<!-- stopWithTask (here and on ForegroundService): removing the QZ task from Recents stops these services
+				     at once, so no restart is scheduled for them even when the process dies before QZ stops them itself
+				     (the system kills the app right after the swipe, as OxygenOS 16 does) -->
+				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true" android:stopWithTask="true"/>
 
             <service android:name="com.cgutman.androidremotedebugger.service.ShellService"
 				    android:enabled="true"

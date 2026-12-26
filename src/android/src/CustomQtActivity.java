@@ -1942,6 +1942,8 @@ public class CustomQtActivity extends QtActivity {
                     // OsmAnd shares every route as route.gpx: a new track must not replace the
                     // previous one. Size -1: only a file with the same content is the same track
                     localPath = ContentHelper.importContentToAppDirKeepExisting(this, uri, "", -1, destinationDir);
+                } else if (resultCode == RESULT_OK && requestCode == DOCUMENT_PICKER_TRAINING_REQUEST_CODE) {
+                    localPath = ContentHelper.importTrainingProgram(this, uri, destinationDir);
                 } else if (resultCode == RESULT_OK) {
                     localPath = ContentHelper.importContentToAppDir(this, uri, destinationDir);
                 }

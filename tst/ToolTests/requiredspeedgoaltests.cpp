@@ -36,3 +36,16 @@ TEST(RequiredSpeedGoal, PausedSessionInputsProduceSameAdvisoryValue) {
     EXPECT_EQ(before.state, after.state);
     EXPECT_DOUBLE_EQ(before.kmh, after.kmh);
 }
+
+TEST(RequiredSpeedGoal, ThreeIndependentTargetsShareSessionData) {
+    const auto first = calculate(19, 40, 1800, 9.0);
+    const auto second = calculate(17, 60, 1800, 9.0);
+    const auto third = calculate(15, 90, 1800, 9.0);
+    EXPECT_NEAR(first.kmh, 22.0, 1e-9);
+    EXPECT_NEAR(second.kmh, 16.0, 1e-9);
+    EXPECT_NEAR(third.kmh, 13.5, 1e-9);
+    const auto changed = calculate(18, 40, 1800, 9.0);
+    EXPECT_NE(first.kmh, changed.kmh);
+    EXPECT_DOUBLE_EQ(second.kmh, calculate(17, 60, 1800, 9.0).kmh);
+    EXPECT_DOUBLE_EQ(third.kmh, calculate(15, 90, 1800, 9.0).kmh);
+}

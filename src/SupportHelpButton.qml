@@ -115,6 +115,10 @@ Item {
         focus: true
         // Do not dismiss the report accidentally by tapping beside it.
         closePolicy: Popup.CloseOnEscape
+        // Opened from the home page: the chart under the tiles (a WebView) would be drawn over it
+        onAboutToShow: window.popupOverNativeViewsShown(supportDialog)
+        onAboutToHide: window.popupOverNativeViewsHidden(supportDialog)
+        Component.onDestruction: window.popupOverNativeViewsHidden(supportDialog)
         padding: 0
         margins: 0
 

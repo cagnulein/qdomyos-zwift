@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>現在</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -39,6 +50,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 はトレッドミルではなく、自転車またはエリプティカルだと応答しています。どちらですか？</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 はトレッドミルではなく、自転車だと応答しています。</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 はトレッドミルではなく自転車のデータを送っています。自転車の場合は「FTMS規格対応バイクの個別選択」で選んでください。</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>「自転車」でデータが出ない場合は、Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike を試し、次に Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike を試してください。</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>自転車</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>後で</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>今後表示しない</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +105,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>すべての開発者の皆様に&lt;br&gt;心より感謝いたします&lt;br&gt;（アルファベット順）:</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>トレーニング機器</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>センサー</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>バーチャルデバイス</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetoothがオフです</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>機器を検索しています...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>検索を停止しました</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>トレーニング機器なし</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>センサーなし</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect接続</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>サインイン済み</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未サインイン</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>接続なし</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>バイク</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>ステアクライマー</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>縄跳び</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>接続済み</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未接続</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>シミュレーション</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>接続状態不明、最後の値 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>接続状態不明</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心拍数</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>ケイデンス</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>パワー</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>トレーニング機器を待機中</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>トレーニング機器が接続されると開始します</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>停止中</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi経由のみ</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>アプリがBluetoothで接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetoothで接続中のアプリなし</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>トレーニング機器のデータと個別のサービスの両方で送信</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>トレーニング機器のデータで送信(個別のサービスはアドバタイズされません)</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>トレーニング機器のデータでのみ送信</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>個別のサービスでのみ送信</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>個別のサービスでのみ送信(アドバタイズされません)</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>送信されません</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>ウォッチはQZをフットポッドとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>ウォッチはQZをパワーメーターとして使えます</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>ウォッチでは使えません: 「%1」をオンにしてください</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>この仮想デバイスでは使われません</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>アプリの接続数: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>アプリ接続済み</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>接続中のアプリなし</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>バイクとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>トレッドミルとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>エリプティカルとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>ローイングマシンとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>ステアクライマーとして認識</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>縄跳びとして認識</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>検出されたその他すべてのBluetoothデバイス</translation>
     </message>
 </context>
 <context>
@@ -109,6 +393,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>心拍センサーが%1台見つかりました</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>マシンの心拍数を使用</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -180,6 +468,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>QZ は現在負荷を変更していません。「適用」：負荷レベル、目標負荷、プリセットのタイルで選んだレベルは、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ は現在速度と傾斜度を変更していません。「適用」：速度と傾斜度のタイル（プリセットを含む）の操作は、自動負荷がオフの間反映されます。アプリ（Zwift など）からのコマンドは引き続き無視されます。</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -320,6 +612,22 @@ Would you like to do that now?</source>
         <translation>QZ のメイン画面、サイドメニュー、設定、ウィザードが新しいデザインになりました。設定 &gt; UI・画面表示設定 からいつでも元に戻せます。</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>中断されたワークアウト</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>続ける</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>履歴に保存</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>続けますか?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>調整可能。現在の値： </translation>
     </message>
@@ -394,6 +702,38 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>タイルを削除: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>グラフの設定: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2492,6 +2832,16 @@ QZの設定を更新しますか?</translation>
         <translation>左右にスワイプしてグラフを切り替え</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>グラフを自動で切り替える</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>グラフの自動切り替えを停止</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Pelotonワークアウト進行中！</translation>
     </message>
@@ -3586,6 +3936,26 @@ This may take a few moments on first startup.</source>
         <translation>ウィンドウを小さくする</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>ウィンドウを最小化</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ ワークアウトウィンドウ、最小化中</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton の質問が回答を待っています</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>反対側に移動</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ウィンドウを閉じる</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>傾斜度 (%)</translation>
     </message>
@@ -4289,6 +4659,19 @@ This may take a few moments on first startup.</source>
         <translation>ワークアウトデータなし: %1。</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>中断されたワークアウトを履歴に保存しました。</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 のワークアウトが中断されました: %2。</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>機器が接続されるとワークアウトを再開します。</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>ワークアウト履歴のデータベースを開けませんでした。</translation>
     </message>
@@ -4317,6 +4700,16 @@ This may take a few moments on first startup.</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）: 心拍数がありません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）が見つかりません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>一時停止中</translation>
@@ -4335,6 +4728,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>負荷 %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4640,6 +5038,12 @@ This may take a few moments on first startup.</source>
         <translation>メールアプリを開けませんでした</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>「付近のデバイス」を許可して
+QZを再起動してください</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
@@ -4650,6 +5054,27 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4673,6 +5098,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>プログラムは正常に読み込まれました。開始をタップして始めましょう！</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>ルートを開始しました</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4935,6 +5364,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Intervals.icuにすでに接続されています。ログアウトしますか？</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>地図を表示するには、機器を接続してGPXルートを開いてください。</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>戻る</translation>
     </message>
@@ -4991,8 +5424,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>FITファイルを共有</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>タイルのロックを解除</translation>
+        <source>Edit tiles</source>
+        <translation>タイルを編集</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5007,12 +5440,20 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>自動負荷調整を有効にする</translation>
     </message>
     <message>
+        <source>More options</source>
+        <translation>その他のオプション</translation>
+    </message>
+    <message>
         <source>Profile: </source>
         <translation>プロファイル: </translation>
     </message>
     <message>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>現在の構成</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5227,6 +5668,18 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Done</source>
         <translation>完了</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>ビルド %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>ビルド %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -6394,6 +6847,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>グラフの自動切り替え（秒）:</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>全画面表示のグラフが次のグラフに切り替わるまでの時間（1〜60秒）です。切り替えを始めるには、グラフを全画面表示にして右上の再生ボタンをタップします。デフォルトは5です。</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>心拍数の分布</translation>
     </message>
@@ -6636,6 +7097,18 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Catalan</source>
         <translation>カタルーニャ語</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>スロベニア語</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>スロバキア語</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>ブルガリア語</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -7012,6 +7485,14 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Androidのみ：フローティングウィンドウの高さをdp（密度非依存ピクセル）で設定します。デフォルトは210です。</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>トレッドミルの Live Update の指標 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 以降: トレッドミルでは、ステータスバーのチップに「Live Update の指標 (Android)」の代わりにこの指標を表示します。既定値は総走行距離です。</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>
@@ -9018,6 +9499,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>有効にすると、バーチャルローイングマシンはFTMSではなくConcept2 PM5プロトコルを使用します。これにより、PM5ローイングマシンのみをサポートするMyWhooshのようなアプリとの互換性が確保されます。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>「%1」がオンの間は機能しません。</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>バーチャルトレッドミルを強制適用</translation>
     </message>
@@ -9175,11 +9660,23 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Fake Device</source>
+        <translation type="vanished">仮想デバイス（バイク）のシミュレート</translation>
+    </message>
+    <message>
+        <source>Fake Device (Bike)</source>
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>走行するには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>トレーニングが一時停止中または停止中の場合は、先に「スタート」を押してください。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9188,6 +9685,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにトレッドミルが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>動かすには、メイン画面の「速度」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9206,12 +9707,24 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにエリプティカルが接続されている状態をシミュレートします</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>自動では動きません。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>仮想ローイングマシンのシミュレート</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにローイングマシンが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>漕ぐには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>「%1」がオフの間、他のアプリはQZをバイクとして認識します。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9569,6 +10082,66 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>試験的な BLE プロトコルです。QZ を再起動してください。初回のテストではベルトの横に立ち、安全キーを取り付け、通信に失敗した場合は物理的な STOP ボタンを使用してください。</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>自転車のカロリーをサイクリングモデルで計算</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>ACSMのサイクリングモデルを使用して、パワーと体重からカロリーを推定します。オフにすると従来の計算式を使用します。自転車から報告されたカロリーと、有効な場合の心拍数によるカロリー計算が引き続き優先されます。</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS ネイティブワークアウトセッション（実験的機能）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone の画面がオフまたはロックされていても、対応する AirPods やその他の HealthKit ソースから心拍数を取得します。iOS 26 以降が必要です。確認が表示されたら、ロック中のワークアウトデータへのアクセスを許可してください。既定ではオフです。変更後は QZ を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度センサーの設定</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>速度センサーをバイクとして使用</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>車輪の速度をバイクの主速度として使用し、それを基に出力（ワット）を推定します。別のケイデンスセンサーはアクセサリーとして接続したままにできます。既定ではオフです。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度センサー：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>車輪に取り付けた Bluetooth CSC 速度センサーを選択してください。車輪の周長はギア設定から取得します。出力（ワット）は推定値であり、トレーナーで確認する必要があります。</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>外部パワーメーターのERG偏差補正</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>ネイティブERGと外部パワーメーターを搭載したバイクで、トレーナーとパワーメーターの測定値の差を補正します。上昇・下降ワットフィルターは各方向の補正量を制限します。デフォルトはオフ（従来の補正）です。</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USBバイク設定</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>最小抵抗時のADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>最大抵抗時のADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -9732,7 +10305,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>スピード</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>表示順番号:</translation>
     </message>
     <message>
@@ -10154,15 +10727,15 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット負荷強度 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>値：</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ラベル:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>カラー:</translation>
     </message>
     <message>
@@ -10238,7 +10811,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット パワーゾーン 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ゾーン値:</translation>
     </message>
     <message>
@@ -10396,6 +10969,74 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>対応する心拍ベルトからの心拍変動（HRV）を表示します。RMSSD値をミリ秒で表示します。</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>ワークアウト中にQZを黒いレイヤーで覆うボタンタイルです（OLED画面向け）。どこでも1.5秒間長押しすると解除されます。ストップを押したときや、トレーニングプログラムの終了時にも消えます。</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>プリセット速度 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>プリセット速度 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>プリセット速度 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>プリセット速度 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>プリセット速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>ペース（バイク）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>バイクの速度から求めた1マイルまたは1キロメートルあたりの現在のペース。2行目に平均ペースと最高ペース（バイク）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>グラフの形式:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>表示する分数 (すべてのグラフ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>値と曲線</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>タイル全体のグラフ</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

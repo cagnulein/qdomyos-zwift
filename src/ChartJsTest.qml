@@ -22,7 +22,8 @@ ColumnLayout {
     // hiding takes the view out of the window (QAndroidPlatformForeignWindow::setVisible destroys
     // its surface), the page was laid out for a wrong width and opened zoomed in
     property bool pageShown: !window.ui.modern
-    readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
+    // Off the screen too while a QML popup is open over it (main.qml, popupsOverNativeViews)
+    readonly property real offScreen: pageShown && window.nativeViewOffset === 0 ? 0 : Screen.width + Screen.height
     // A chart spread over the page (chartfullscreen.js): the page tells it to QZ in a message. The
     // app header folds away then (main.qml, headerToolbar.folded) and the page takes its room too
     property bool chartFullscreen: false
@@ -72,8 +73,9 @@ ColumnLayout {
         anchors.rightMargin: column1.offScreen
         // Classic look: down to the Close button, not over it. On Android and iOS the web view is
         // a native view drawn over everything QML draws: it hid the button, and on iOS VoiceOver
-        // still read it and sent its double tap to the button, which did nothing
-        anchors.bottomMargin: closeButton.visible ? closeButton.height : 0
+        // still read it and sent its double tap to the button, which did nothing.
+        // Above the toasts too, in both looks, for the same reason
+        anchors.bottomMargin: Math.max(closeButton.visible ? closeButton.height : 0, toast.room)
         visible: true
         onLoadingChanged: {
             if (loadRequest.errorString) {

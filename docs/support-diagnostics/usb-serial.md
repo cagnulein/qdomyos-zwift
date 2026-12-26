@@ -21,3 +21,19 @@
 - USB enumeration/permission, serial framing/baud rate, QZ metric decoding, and virtual Bluetooth advertising are separate failure points. A charging-only USB connection cannot be fixed by changing a Zwift pairing role.
 - The Kettler USB driver uses Android USB serial access and a configurable baud rate. Identifying the actual transport and setting is more useful than a Bluetooth scan for a wired machine.
 - A confirmed USB ergometer case recovered only after establishing a data-capable Android USB connection and selecting the correct serial baud rate. See the [device-compatibility FAQ](../faq/device-compatibility.md#my-older-kettler-usb-ergometer-shows-no-data-through-qz-on-android-what-should-i-check) for the resolved setup, not as a substitute for these intake checks.
+
+## Windows QZ closes during startup or cannot open the ergometer serial port
+
+### Provide first
+
+- Windows version, exact QZ build, ergometer model, configured serial port and baud rate. State whether QZ opens with the USB cable disconnected and whether Windows Bluetooth is enabled.
+- In Device Manager, note which Ports (COM & LPT) entry disappears and reappears when the stationary machine's USB cable is disconnected and reconnected; use that port, not a guessed COM number.
+
+### If still unclear
+
+- If QZ cannot start even with USB disconnected, retain its startup log and compare the Bluetooth adapter state first. If it starts with Bluetooth enabled, leave Bluetooth enabled for subsequent serial tests.
+- With QZ and other applications that might own the serial port closed, check whether a normal-user serial diagnostic can open and immediately close the confirmed port at its configured baud rate without sending any commands to the machine. Record the exact error or success. Then compare QZ's startup, port-open result, and first response in a matching debug log. Do not change port and baud rate simultaneously.
+
+### Why it matters
+
+- A reviewed Kettler Racer 9 investigation restored QZ startup by enabling Windows Bluetooth. The USB-to-UART entry was confirmed by disconnect/reconnect, and a separate serial-open test succeeded although QZ had reported failure. That isolates the QZ serial-open path for investigation; it is not proof that the device protocol responds. A more instrumented test build was prepared but not yet confirmed.

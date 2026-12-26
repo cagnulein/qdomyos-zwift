@@ -414,10 +414,9 @@ void nordictrackifitadbbike::processPendingDatagrams() {
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         // KCal = (((uint16_t)((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t) newValue.at(14)));
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
