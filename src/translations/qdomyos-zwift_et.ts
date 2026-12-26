@@ -3054,6 +3054,66 @@ Kas soovite QZ sätteid värskendada?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Tehke sellest lehest kuvatõmmis. Seejärel sulgege QZ täielikult, avage see uuesti ja oodake, kuni teie trenažöör ühendub.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Hoidke QZ ekraanil.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Ühendage QZ ja %1 samasse võrku.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Käivitage rakendus %1 teises seadmes.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Lülitage rakenduses %1 sisse %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Valige %1 kaks korda: väljadel %2 ja %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Valige rakenduses %1 jooksukiiruse allikaks %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Valige rakenduses %1 seade %2 järgmistel väljadel: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ või selle seadme nimi</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Selle seadme nimi</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 näitab Androidis teist nime: QZ või selle seadme nimi.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lisage rakenduses %1 seade ja valige margiks %2, mitte oma trenažööri mark.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Valige see seade.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Valige rakenduses %1 see seade, mitte oma trenažöör, järgmistel väljadel: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Valige rakenduses %1 see seade sõudeergomeetriks.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Tere tulemast QZ-sse</translation>
     </message>
@@ -3272,6 +3332,14 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Siin näete valitud funktsiooni põhjal kohandatud seadistusi.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Ühendage %1 QZ-ga</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Rakenduses %1 otsige</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
