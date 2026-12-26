@@ -137,8 +137,17 @@ protected:
     void clearQueue(TestTreadmill &treadmill) { treadmill.bufferWrite.clear(); treadmill.debugMsgs.clear(); }
     void queueStop(TestTreadmill &treadmill, bool pause) { treadmill.queueStopOrPause(pause); }
     void queueResumeFromStatus(TestTreadmill &treadmill) { treadmill.startTape(); }
+    bool waitingForRunning(const TestTreadmill &treadmill) { return treadmill.m_startSpeedGate.waitingForRunning(); }
+    void expireResume(TestTreadmill &treadmill) {
+        treadmill.expireFsResumeStart(treadmill.m_fsResumeStartAt + 15001);
+    }
     bool supportsV11(const TestTreadmill &treadmill) { return treadmill.supportsFsPauseV11(); }
     bool pauseQueued(const TestTreadmill &treadmill) { return treadmill.debugMsgs.contains(QStringLiteral("pause tape")); }
+    bool resumeQueued(const TestTreadmill &treadmill) { return treadmill.debugMsgs.contains(QStringLiteral("resume tape")); }
+    void queueOther(TestTreadmill &treadmill) {
+        const uint8_t other[] = {FITSHOW_SYS_DATA, FITSHOW_DATA_SPORT};
+        treadmill.scheduleWrite(other, sizeof(other), QStringLiteral("other"));
+    }
     void setDeviceName(TestTreadmill &treadmill, const QString &name) {
         treadmill.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
     }
@@ -441,4 +450,98 @@ TEST_F(FitShowTreadmillFeedbackTest, StartSupersedesQueuedV11Pause) {
     queueResumeFromStatus(treadmill);
     EXPECT_FALSE(pauseQueued(treadmill));
     EXPECT_TRUE(queued(treadmill).startsWith(QByteArray::fromHex("0a53010000000000000000")));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, OldPausedStatusDoesNotReleaseV11StartGate) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    ASSERT_TRUE(waitingForRunning(treadmill));
+    treadmill.changeSpeed(3.0);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
+    // An old RUNNING frame cannot prove the new Resume was dispatched.
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_FALSE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, MissingResumeStatusExpiresWithoutDelayedTarget) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    treadmill.changeSpeed(3.0);
+    ASSERT_TRUE(resumeQueued(treadmill));
+    expireResume(treadmill);
+    EXPECT_FALSE(resumeQueued(treadmill));
+    EXPECT_FALSE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, SupersededPauseIsRemovedBehindOtherQueuedMessages) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    clearQueue(treadmill);
+    queueOther(treadmill);
+    queueStop(treadmill, true);
+    ASSERT_TRUE(pauseQueued(treadmill));
+    queueResumeFromStatus(treadmill);
+    EXPECT_FALSE(pauseQueued(treadmill));
+    EXPECT_TRUE(queued(treadmill).startsWith(QByteArray::fromHex("025200")));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, StartStatusStopsResumeRetriesButKeepsGateUntilRunning) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    ASSERT_TRUE(resumeQueued(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    EXPECT_FALSE(resumeQueued(treadmill));
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    treadmill.changeSpeed(3.0);
+    expireResume(treadmill);
+    EXPECT_FALSE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, PauseAfterStartCancelsDeferredTarget) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    treadmill.changeSpeed(3.0);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    EXPECT_FALSE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, ResumeAcknowledgementAndRunningReleaseGate) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    // 53 09 acknowledgement; not sufficient alone without RUNNING.
+    feedPacket(treadmill, QByteArray::fromHex("0253095a03"));
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_FALSE(waitingForRunning(treadmill));
 }

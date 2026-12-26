@@ -155,6 +155,11 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
 }
 
 void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
+    if (m_fsAwaitingResumeStart)
+        discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
+    m_fsAwaitingResumeStart = false;
+    m_fsResumeStartObserved = false;
+    m_fsResumeStartAt = -1;
     if (!m_startSpeedGate.waitingForRunning())
         return;
 
@@ -191,6 +196,26 @@ void fitshowtreadmill::queueStartCommand(bool resumeV11) {
     }
 }
 
+void fitshowtreadmill::discardQueuedFsControl(uint8_t command) {
+    int offset = 0;
+    int index = 0;
+    while (offset < bufferWrite.size() && index < debugMsgs.size()) {
+        const int length = static_cast<uint8_t>(bufferWrite.at(offset));
+        if (offset + 1 + length > bufferWrite.size())
+            break;
+        if (length == 2 && static_cast<uint8_t>(bufferWrite.at(offset + 1)) == FITSHOW_SYS_CONTROL &&
+            static_cast<uint8_t>(bufferWrite.at(offset + 2)) == command) {
+            bufferWrite.remove(offset, length + 1);
+            debugMsgs.removeAt(index);
+            if (offset == 0)
+                retrySend = 0;
+        } else {
+            offset += length + 1;
+            ++index;
+        }
+    }
+}
+
 void fitshowtreadmill::startTape() {
     pauseFallbackAllowed = false;
     emit debug(QStringLiteral("starting..."));
@@ -198,15 +223,15 @@ void fitshowtreadmill::startTape() {
         lastSpeed = 0.5;
 
     // A superseded v1.1 Pause must not remain ahead of an explicit Start.
-    if (supportsFsPauseV11() && bufferWrite.size() >= 3 &&
-        static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
-        static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
-        static_cast<uint8_t>(bufferWrite.at(2)) == FITSHOW_CONTROL_PAUSE_V11)
-        removeFromBuffer();
+    if (supportsFsPauseV11())
+        discardQueuedFsControl(FITSHOW_CONTROL_PAUSE_V11);
 
     const bool resumeV11 = useFsResumeV11();
     const bool fsResume = prepareFsResume();
     m_startSpeedGate.startSent();
+    m_fsAwaitingResumeStart = resumeV11;
+    m_fsResumeStartObserved = false;
+    m_fsResumeStartAt = resumeV11 ? m_fsResumeClock.elapsed() : -1;
     queueStartCommand(resumeV11);
     // Do not reinitialise a genuine pause or send a zero incline on resume.
     if (!resumeV11)
@@ -215,6 +240,13 @@ void fitshowtreadmill::startTape() {
     lastStart = QDateTime::currentMSecsSinceEpoch();
     requestStart = -1;
     emit tapeStarted();
+}
+
+void fitshowtreadmill::expireFsResumeStart(qint64 now) {
+    if (m_fsAwaitingResumeStart && (now < m_fsResumeStartAt || now - m_fsResumeStartAt > 15000)) {
+        cancelPendingStartTarget(QStringLiteral("v1.1 resume status timeout"));
+        clearFsResume();
+    }
 }
 
 void fitshowtreadmill::queueStopOrPause(bool pauseRequested) {
@@ -321,6 +353,7 @@ void fitshowtreadmill::update() {
         // countdown without applying them. Keep the most recent requested
         // workout speed/incline until physical RUNNING status is confirmed.
         // Stop always wins over a pending target.
+        expireFsResumeStart(m_fsResumeClock.elapsed());
         if (requestStop != -1) {
             cancelPendingStartTarget(QStringLiteral("stop or pause requested"));
             requestSpeed = -1;
@@ -506,6 +539,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     const uint8_t *array_expected = (const uint8_t *)bufferWrite.constData() + 1;
     uint8_t len = full_len - 3;
     if (cmd != FITSHOW_SYS_STATUS && !bufferWrite.isEmpty() && *array_expected == cmd && *(array_expected + 1) == par) {
+        if (m_fsAwaitingResumeStart && cmd == FITSHOW_SYS_CONTROL && par == FITSHOW_CONTROL_RESUME_V11)
+            m_fsResumeStartObserved = true;
         removeFromBuffer();
     }
     if (cmd == FITSHOW_SYS_INFO) {
@@ -583,14 +618,15 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         // A genuine paused status is sufficient confirmation even if the
         // controller did not echo the v1.1 Pause command.
-        if (par == FITSHOW_STATUS_PAUSED && supportsFsPauseV11() && pauseFallbackAllowed &&
-            bufferWrite.size() >= 3 && static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
-            static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
-            static_cast<uint8_t>(bufferWrite.at(2)) == FITSHOW_CONTROL_PAUSE_V11) {
-            removeFromBuffer();
+        if (par == FITSHOW_STATUS_PAUSED && supportsFsPauseV11() && pauseFallbackAllowed) {
+            discardQueuedFsControl(FITSHOW_CONTROL_PAUSE_V11);
             pauseFallbackAllowed = false;
         }
         if (par == FITSHOW_STATUS_START) {
+            if (m_fsAwaitingResumeStart) {
+                discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
+                m_fsResumeStartObserved = true;
+            }
             if (fs_connected) {
                 const qint64 now = m_fsResumeClock.elapsed();
                 expireFsPause(now);
@@ -607,14 +643,23 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                    par == FITSHOW_STATUS_END) {
             if (full_len >= 16) {
                 if (par == FITSHOW_STATUS_RUNNING) {
+                    const bool resumeConfirmed = !m_fsAwaitingResumeStart || m_fsResumeStartObserved;
+                    if (resumeConfirmed && m_fsAwaitingResumeStart)
+                        discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
+                    if (resumeConfirmed) {
+                        m_fsAwaitingResumeStart = false;
+                        m_fsResumeStartObserved = false;
+                        m_fsResumeStartAt = -1;
+                    }
                     IS_RUNNING = true;
-                    if (m_startSpeedGate.waitingForRunning()) {
+                    if (resumeConfirmed && m_startSpeedGate.waitingForRunning()) {
                         m_startSpeedGate.runningConfirmed();
                         emit debug(QStringLiteral("FitShow startup: RUNNING confirmed; releasing deferred workout target"));
                     }
                 } else {
-                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED ||
-                        par == FITSHOW_STATUS_END)
+                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_END ||
+                        (par == FITSHOW_STATUS_PAUSED &&
+                         (!m_fsAwaitingResumeStart || m_fsResumeStartObserved)))
                         cancelPendingStartTarget(QStringLiteral("stopped before RUNNING"));
                     IS_STATUS_STUDY = false;
                     IS_STATUS_ERRO = false;
@@ -633,7 +678,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                             m_fsResume.statusPause();
                     } else if (par == FITSHOW_STATUS_END) {
                         clearFsResume();
-                    } else if (par == FITSHOW_STATUS_RUNNING) {
+                    } else if (par == FITSHOW_STATUS_RUNNING &&
+                               (!m_fsAwaitingResumeStart || m_fsResumeStartObserved)) {
                         const double miles = settings.value(QZSettings::fitshow_treadmill_miles,
                                                             QZSettings::default_fitshow_treadmill_miles).toBool() ? 1.60934 : 1.0;
                         const double motorSpeed = speed * miles;

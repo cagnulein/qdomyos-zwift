@@ -100,6 +100,8 @@ class fitshowtreadmill : public treadmill {
     bool useFsResumeV11() const;
     void queueStartCommand(bool resumeV11);
     void startTape();
+    void expireFsResumeStart(qint64 now);
+    void discardQueuedFsControl(uint8_t command);
     void queueStopOrPause(bool pauseRequested);
     void clearFsResume();
     void expireFsPause(qint64 now);
@@ -153,6 +155,9 @@ class fitshowtreadmill : public treadmill {
     bool m_fsSawStopping = false;
     bool m_fsHadPause = false;
     bool m_fsAppResume = false;
+    bool m_fsAwaitingResumeStart = false;
+    bool m_fsResumeStartObserved = false;
+    qint64 m_fsResumeStartAt = -1;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;
