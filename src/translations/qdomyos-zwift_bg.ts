@@ -289,6 +289,38 @@
             <source>No app connected</source>
             <translation>Няма свързано приложение</translation>
         </message>
+        <message>
+            <source>d MMMM</source>
+            <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+            <translation>d MMMM</translation>
+        </message>
+        <message>
+            <source>d MMMM yyyy</source>
+            <extracomment>The same with the year</extracomment>
+            <translation>d MMMM yyyy</translation>
+        </message>
+        <message>
+            <source>Last used: %1</source>
+            <extracomment>%1: a date, such as 3 December</extracomment>
+            <translation>Последно използване: %1</translation>
+        </message>
+        <message>
+            <source>Remove from the list</source>
+            <translation>Премахване от списъка</translation>
+        </message>
+        <message>
+            <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+            <translation>Да се премахне ли „%1“ от списъка? Ще се появи отново, когато се свърже.</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Премахни</translation>
+        </message>
+        <message>
+            <source>Remove %1 from the list</source>
+            <extracomment>%1: the name of a device</extracomment>
+            <translation>Премахни %1 от списъка</translation>
+        </message>
     </context>
     <context>
         <name>DeviceComboBox</name>
@@ -381,6 +413,10 @@
         <message>
             <source>Heart rate sensors found: %1</source>
             <translation>Намерени са сензори за пулс: %1</translation>
+        </message>
+        <message>
+            <source>Use the machine</source>
+            <translation>Пулс от уреда</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -670,6 +706,10 @@ Would you like to enable the required services?</source>
         <message>
             <source>Remove tile: %1</source>
             <translation>Премахни плочка: %1</translation>
+        </message>
+        <message>
+            <source>Chart options: %1</source>
+            <translation>Опции за графиката: %1</translation>
         </message>
     </context>
     <context>
@@ -3034,6 +3074,66 @@ Do you want to update QZ settings?</source>
     <context>
         <name>Wizard</name>
         <message>
+            <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+            <translation>Направете екранна снимка на тази страница. След това затворете QZ напълно, отворете го отново и изчакайте тренажорът да се свърже.</translation>
+        </message>
+        <message>
+            <source>Keep QZ on the screen.</source>
+            <translation>Дръжте QZ на екрана.</translation>
+        </message>
+        <message>
+            <source>Connect QZ and %1 to the same network.</source>
+            <translation>Свържете QZ и %1 към една и съща мрежа.</translation>
+        </message>
+        <message>
+            <source>Run %1 on another device.</source>
+            <translation>Стартирайте %1 на друго устройство.</translation>
+        </message>
+        <message>
+            <source>In %1, turn on %2.</source>
+            <translation>В %1 включете %2.</translation>
+        </message>
+        <message>
+            <source>Select %1 twice: as %2 and as %3.</source>
+            <translation>Изберете %1 два пъти: като %2 и като %3.</translation>
+        </message>
+        <message>
+            <source>In %1, select %2 as the running speed source.</source>
+            <translation>В %1 изберете %2 като източник на скоростта на бягане.</translation>
+        </message>
+        <message>
+            <source>In %1, select %2 as %3.</source>
+            <translation>В %1 изберете %2 като %3.</translation>
+        </message>
+        <message>
+            <source>QZ or the name of this device</source>
+            <translation>QZ или името на това устройство</translation>
+        </message>
+        <message>
+            <source>The name of this device</source>
+            <translation>Името на това устройство</translation>
+        </message>
+        <message>
+            <source>%1 on Android shows another name: QZ or the name of this device.</source>
+            <translation>%1 на Android показва друго име: QZ или името на това устройство.</translation>
+        </message>
+        <message>
+            <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+            <translation>В %1 добавете оборудване и изберете марката %2, а не марката на вашия тренажор.</translation>
+        </message>
+        <message>
+            <source>Select this device.</source>
+            <translation>Изберете това устройство.</translation>
+        </message>
+        <message>
+            <source>In %1, select this device, not your trainer, as %2.</source>
+            <translation>В %1 изберете това устройство, а не вашия тренажор, като %2.</translation>
+        </message>
+        <message>
+            <source>In %1, select this device as the rower.</source>
+            <translation>В %1 изберете това устройство като гребен тренажор.</translation>
+        </message>
+        <message>
             <source>Welcome to QZ</source>
             <translation>Добре дошли в QZ</translation>
         </message>
@@ -3252,6 +3352,14 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Here you will see custom configurations based on the selected feature.</source>
             <translation>Тук ще видите персонализирани конфигурации според избраната функция.</translation>
+        </message>
+        <message>
+            <source>Connect %1 to QZ</source>
+            <translation>Свързване на %1 с QZ</translation>
+        </message>
+        <message>
+            <source>In %1, look for</source>
+            <translation>В %1 търсете</translation>
         </message>
         <message>
             <source>Thank you for setting up QZ!</source>
@@ -4594,6 +4702,16 @@ The following questions will customize QZ for your equipment and goals.</source>
             <translation>Android позволява 5 търсения чрез Bluetooth за 30 сек; следващото започва след %1 сек</translation>
         </message>
         <message>
+            <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+            <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+            <translation>%1 (сензор за пулс): няма пулс. Уредът изпраща пулс %2 уд./мин. Да се използва ли той? Можете отново да изберете сензора в „Опции за пулса“.</translation>
+        </message>
+    <message>
+            <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+            <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+            <translation>%1 (сензор за пулс) не е намерен. Уредът изпраща пулс %2 уд./мин. Да се използва ли той? Можете отново да изберете сензора в „Опции за пулса“.</translation>
+        </message>
+        <message>
             <source>paused</source>
             <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
             <translation>на пауза</translation>
@@ -4960,7 +5078,11 @@ and restart QZ</source>
             <source>Nav Right</source>
             <translation>Навигация надясно</translation>
         </message>
-    </context>
+        <message>
+        <source>Pace Level</source>
+        <translation>Ниво на темпото</translation>
+    </message>
+</context>
     <context>
         <name>main</name>
         <message>
@@ -8016,6 +8138,30 @@ IMPORTANT NOTES:
             <translation>Каталонски</translation>
         </message>
         <message>
+            <source>Estonian</source>
+            <translation>Естонски</translation>
+        </message>
+        <message>
+            <source>Latvian</source>
+            <translation>Латвийски</translation>
+        </message>
+        <message>
+            <source>Lithuanian</source>
+            <translation>Литовски</translation>
+        </message>
+        <message>
+            <source>Croatian</source>
+            <translation>Хърватски</translation>
+        </message>
+        <message>
+            <source>Slovenian</source>
+            <translation>Словенски</translation>
+        </message>
+        <message>
+            <source>Slovak</source>
+            <translation>Словашки</translation>
+        </message>
+        <message>
             <source>Search settings</source>
             <translation>Търси настройки</translation>
         </message>
@@ -10808,7 +10954,35 @@ Default: A = -0.96, B = 1.33</source>
             <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
             <translation>Показва бутони за навигация наляво и надясно за приложения с OpenBikeControl, като MyWhoosh. Те избират посоки, вместо да управляват велосипеда.</translation>
         </message>
-    </context>
+        <message>
+            <source>Chart style:</source>
+            <translation>Вид на графиката:</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Изключено</translation>
+        </message>
+        <message>
+            <source>Value and curve</source>
+            <translation>Стойност и крива</translation>
+        </message>
+        <message>
+            <source>Full tile chart</source>
+            <translation>Графика на цялата плочка</translation>
+        </message>
+        <message>
+            <source>Minutes shown (all chart tiles):</source>
+            <translation>Показвани минути (всички плочки с графики):</translation>
+        </message>
+        <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Ниво на темпото за гребане Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Регулирайте нивото на темпото за гребане Peloton по време на тренировка.</translation>
+    </message>
+</context>
     <context>
         <name>settings-treadmill-inclination-override</name>
         <message>

@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>没有应用连接</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>M月d日</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>yyyy年M月d日</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>上次使用：%1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>从列表中移除</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>要从列表中移除“%1”吗？设备再次连接后会重新出现。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>从列表中移除 %1</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>发现心率传感器：%1 个</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>使用设备心率</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -698,6 +734,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>移除卡片：%1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>图表选项：%1</translation>
     </message>
 </context>
 <context>
@@ -3074,6 +3114,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>请截取本页面的屏幕截图。然后完全关闭 QZ，重新打开，等待健身器材连接。</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>请让 QZ 保持在屏幕上。</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>将 QZ 和 %1 连接到同一网络。</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>在另一台设备上运行 %1。</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>在 %1 中开启 %2。</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>选择 %1 两次：分别作为 %2 和 %3。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>在 %1 中，选择 %2 作为跑步速度来源。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>在 %1 中，选择 %2 作为 %3。</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ 或本设备的名称</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>本设备的名称</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android 版 %1 会显示另一个名称：QZ 或本设备的名称。</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>在 %1 中添加器材，品牌选择 %2，而不是您的健身器材的品牌。</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>选择本设备。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>在 %1 中，选择本设备（而不是您的健身器材）作为 %2。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>在 %1 中，选择本设备作为划船机。</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>欢迎使用 QZ</translation>
     </message>
@@ -3292,6 +3392,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>您将看到基于所选功能的自定义配置。</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>将 %1 连接到 QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>在 %1 中查找</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4668,6 +4776,16 @@ This may take a few moments on first startup.</source>
         <translation>Android 允许 30 秒内进行 5 次蓝牙搜索，下一次将在 %1 秒后开始</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心率传感器）：没有心率。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>未找到 %1（心率传感器）。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>已暂停</translation>
@@ -5017,6 +5135,10 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>黑屏</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>配速等级</translation>
     </message>
 </context>
 <context>
@@ -7131,6 +7253,30 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>加泰罗尼亚语</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>爱沙尼亚语</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>拉脱维亚语</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>立陶宛语</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>克罗地亚语</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>斯洛文尼亚语</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>斯洛伐克语</translation>
     </message>
     <message>
         <source>Bulgarian</source>
@@ -10951,6 +11097,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>关</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton 划船配速等级</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>在锻炼期间调整 Peloton 划船配速等级。</translation>
     </message>
 </context>
 <context>

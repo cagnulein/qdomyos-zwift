@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>Cap aplicació connectada</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM &apos;del&apos; yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Últim ús: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Treure de la llista</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Voleu treure «%1» de la llista? Tornarà quan es connecti de nou.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Treu</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Treu %1 de la llista</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>S’han trobat sensors de freqüència cardíaca: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Usa la de l’aparell</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -682,6 +718,10 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Treu la rajola: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opcions del gràfic: %1</translation>
     </message>
 </context>
 <context>
@@ -3046,6 +3086,66 @@ Vols actualitzar la configuració de QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fes una captura de pantalla d&apos;aquesta pàgina. Després tanca QZ del tot, torna&apos;l a obrir i espera que es connecti el teu aparell.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Mantén QZ a la pantalla.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Connecta QZ i %1 a la mateixa xarxa.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Executa %1 en un altre dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>A %1, activa %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selecciona %1 dues vegades: com a %2 i com a %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>A %1, selecciona %2 com a font de la velocitat de cursa.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>A %1, selecciona %2 com a %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ o el nom d&apos;aquest dispositiu</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>El nom d&apos;aquest dispositiu</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 a Android mostra un altre nom: QZ o el nom d&apos;aquest dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>A %1, afegeix un equipament i tria la marca %2, no la marca del teu aparell.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selecciona aquest dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>A %1, selecciona aquest dispositiu, no el teu aparell, com a %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>A %1, selecciona aquest dispositiu com a màquina de rem.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Et donem la benvinguda a QZ</translation>
     </message>
@@ -3216,6 +3316,14 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aquí veuràs configuracions personalitzades segons la funció seleccionada.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Connecta %1 a QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>A %1, busca</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4546,6 +4654,16 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Android permet 5 cerques de Bluetooth en 30 s; la següent comença d’aquí a %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor cardíac): no hi ha dades de freqüència cardíaca. L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>No s’ha trobat %1 (sensor cardíac). L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>en pausa</translation>
@@ -4955,6 +5073,10 @@ i reinicia QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>PANTALLA NEGRA</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivell de ritme</translation>
     </message>
 </context>
 <context>
@@ -5786,6 +5908,30 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Catalan</source>
         <translation>Català</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonià</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letó</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituà</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croat</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Eslovè</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Eslovac</translation>
     </message>
     <message>
         <source>Bulgarian</source>
@@ -10787,6 +10933,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Desactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivell de ritme de rem Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajusta el nivell de ritme de rem Peloton durant un entrenament.</translation>
     </message>
 </context>
 <context>

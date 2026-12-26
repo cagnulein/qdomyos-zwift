@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>कोई ऐप कनेक्ट नहीं है</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>पिछली बार इस्तेमाल: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>सूची से हटाएँ</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>क्या &quot;%1&quot; को सूची से हटाना है? दोबारा कनेक्ट होने पर यह वापस आ जाएगा।</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 को सूची से हटाएँ</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>हृदय गति सेंसर मिले: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>मशीन का उपयोग करें</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -679,6 +715,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>टाइल हटाएँ: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>चार्ट विकल्प: %1</translation>
     </message>
 </context>
 <context>
@@ -3039,6 +3079,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>इस पेज का स्क्रीनशॉट लें। फिर QZ को पूरी तरह बंद करें, दोबारा खोलें और अपनी मशीन के कनेक्ट होने की प्रतीक्षा करें।</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ को स्क्रीन पर खुला रखें।</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ और %1 को एक ही नेटवर्क से कनेक्ट करें।</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1 को किसी दूसरे डिवाइस पर चलाएँ।</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1 में %2 चालू करें।</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1 को दो बार चुनें: %2 के रूप में और %3 के रूप में।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1 में %2 को दौड़ने की गति के स्रोत के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1 में %2 को %3 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ या इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android पर %1 दूसरा नाम दिखाता है: QZ या इस डिवाइस का नाम।</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1 में उपकरण जोड़ें और ब्रांड %2 चुनें, अपनी मशीन का ब्रांड नहीं।</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>इस डिवाइस को चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1 में अपनी मशीन को नहीं, इस डिवाइस को %2 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1 में इस डिवाइस को रोइंग मशीन के रूप में चुनें।</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3201,6 +3301,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 को QZ से कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1 में यह खोजें</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4531,6 +4639,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर): हृदय गति उपलब्ध नहीं है। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर) नहीं मिला। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>विराम पर</translation>
@@ -4940,6 +5058,10 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>काली स्क्रीन</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>गति स्तर</translation>
     </message>
 </context>
 <context>
@@ -10709,6 +10831,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>बंद</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton रोइंग गति स्तर</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>वर्कआउट के दौरान Peloton रोइंग गति स्तर समायोजित करें।</translation>
     </message>
 </context>
 <context>

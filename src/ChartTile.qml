@@ -12,7 +12,7 @@ Item {
     property real zoom: 1
     // The edit mode has a round button in the top right corner of the card
     property bool badges: false
-    // The width the "i" of the edit mode takes in the bottom left corner of the card, 0 without it: AVG, MAX and the
+    // The width the button of the edit mode takes in the bottom left corner of the card, 0 without it: AVG, MAX and the
     // curve start after it
     property real infoRoom: 0
     // A card of the tiles to add: the value is a sample there, in the secondary colour as on the other cards,

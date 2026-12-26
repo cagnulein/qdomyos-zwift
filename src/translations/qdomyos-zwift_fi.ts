@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>Ei yhdistettyä sovellusta</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Viimeksi käytetty: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Poista luettelosta</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Poistetaanko ”%1” luettelosta? Se palaa, kun laite yhdistetään uudelleen.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Poista %1 luettelosta</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Sykesensoreita löytyi: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Käytä laitteen sykettä</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -682,6 +718,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Poista ruutu: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Kaavion asetukset: %1</translation>
     </message>
 </context>
 <context>
@@ -3046,6 +3086,66 @@ Haluatko päivittää QZ:n asetukset?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ota kuvakaappaus tästä sivusta. Sulje sitten QZ kokonaan, avaa se uudelleen ja odota, että kuntolaitteesi yhdistyy.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Pidä QZ näytöllä.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Yhdistä QZ ja %1 samaan verkkoon.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Käytä sovellusta %1 toisella laitteella.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Ota sovelluksessa %1 käyttöön %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Valitse %1 kahdesti: kohtiin %2 ja %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Valitse sovelluksessa %1 juoksunopeuden lähteeksi %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Valitse %2 sovelluksessa %1 kohtaan %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ tai tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 näyttää Androidissa toisen nimen: QZ tai tämän laitteen nimen.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lisää laite sovelluksessa %1 ja valitse merkiksi %2, ei oman kuntolaitteesi merkkiä.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Valitse tämä laite.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite, ei kuntolaitettasi, kohtaan %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite soutulaitteeksi.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Tervetuloa QZ:aan</translation>
     </message>
@@ -3216,6 +3316,14 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tässä näet valitulle toiminnolle mukautetut asetukset.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Yhdistä %1 QZ:aan</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Etsi sovelluksesta %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4546,6 +4654,16 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Android sallii 5 Bluetooth-hakua 30 sekunnissa, seuraava alkaa %1&#xa0;s kuluttua</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sykesensori): syketietoja ei saada. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Sensoria %1 ei löytynyt. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>tauolla</translation>
@@ -4955,6 +5073,10 @@ ja käynnistä QZ uudelleen</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MUSTA NÄYTTÖ</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Vauhtitaso</translation>
     </message>
 </context>
 <context>
@@ -5786,6 +5908,30 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Catalan</source>
         <translation>Katalaani</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Viro</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Liettua</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatia</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Sloveeni</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovakki</translation>
     </message>
     <message>
         <source>Bulgarian</source>
@@ -10787,6 +10933,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-soudun vauhtitaso</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Säädä Peloton-soudun vauhtitasoa harjoituksen aikana.</translation>
     </message>
 </context>
 <context>

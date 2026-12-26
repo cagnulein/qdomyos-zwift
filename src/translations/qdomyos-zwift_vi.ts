@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>Không có ứng dụng kết nối</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM, yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Dùng lần cuối: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Xóa khỏi danh sách</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Xóa &quot;%1&quot; khỏi danh sách? Thiết bị sẽ xuất hiện lại khi kết nối lại.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Xóa %1 khỏi danh sách</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Đã tìm thấy các cảm biến nhịp tim: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Dùng từ máy tập</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -682,6 +718,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Xóa ô: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Tùy chọn biểu đồ: %1</translation>
     </message>
 </context>
 <context>
@@ -3046,6 +3086,66 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Chụp màn hình trang này. Sau đó đóng hẳn QZ, mở lại và chờ máy tập của bạn kết nối.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Giữ QZ trên màn hình.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Kết nối QZ và %1 với cùng một mạng.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Chạy %1 trên thiết bị khác.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Trong %1, bật %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Chọn %1 hai lần: làm %2 và làm %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Trong %1, chọn %2 làm nguồn tốc độ chạy.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Trong %1, chọn %2 làm %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ hoặc tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 trên Android hiển thị tên khác: QZ hoặc tên của thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Trong %1, thêm thiết bị tập và chọn hãng %2, không chọn hãng của máy tập.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Chọn thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Trong %1, chọn thiết bị này, không chọn máy tập, làm %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Trong %1, chọn thiết bị này làm máy chèo thuyền.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Chào mừng đến với QZ</translation>
     </message>
@@ -3216,6 +3316,14 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tại đây sẽ hiển thị cấu hình riêng cho tính năng đã chọn.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Kết nối %1 với QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Trong %1, hãy tìm</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4546,6 +4654,16 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Android cho phép 5 lần tìm Bluetooth trong 30 s, lần tiếp theo bắt đầu sau %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (cảm biến nhịp tim): không có dữ liệu nhịp tim. Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Không tìm thấy %1 (cảm biến nhịp tim). Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>tạm dừng</translation>
@@ -4955,6 +5073,10 @@ rồi khởi động lại QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MÀN HÌNH ĐEN</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Mức nhịp độ</translation>
     </message>
 </context>
 <context>
@@ -5786,6 +5908,30 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Catalan</source>
         <translation>Tiếng Catalan</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Tiếng Estonia</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Tiếng Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Tiếng Litva</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Tiếng Croatia</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Tiếng Slovenia</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Tiếng Slovak</translation>
     </message>
     <message>
         <source>Bulgarian</source>
@@ -10787,6 +10933,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Mức nhịp độ chèo thuyền Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Điều chỉnh mức nhịp độ chèo thuyền Peloton trong khi tập luyện.</translation>
     </message>
 </context>
 <context>

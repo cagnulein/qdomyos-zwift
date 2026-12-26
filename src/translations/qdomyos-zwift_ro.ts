@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>Nicio aplicație conectată</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Ultima utilizare: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Elimină din listă</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Elimini „%1” din listă? Dispozitivul revine când se conectează din nou.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Elimină</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Elimină %1 din listă</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Senzori de puls găsiți: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Folosește aparatul</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -682,6 +718,10 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Elimină panoul: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opțiuni grafic: %1</translation>
     </message>
 </context>
 <context>
@@ -3046,6 +3086,66 @@ Actualizezi setările QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fă o captură de ecran a acestei pagini. Apoi închide complet QZ, deschide-l din nou și așteaptă să se conecteze aparatul tău.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Ține QZ pe ecran.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conectează QZ și %1 la aceeași rețea.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Rulează %1 pe alt dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>În %1, activează %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selectează %1 de două ori: ca %2 și ca %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>În %1, selectează %2 ca sursă a vitezei de alergare.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>În %1, selectează %2 ca %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ sau numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 pe Android afișează alt nume: QZ sau numele acestui dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>În %1, adaugă un echipament și alege marca %2, nu marca aparatului tău.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selectează acest dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>În %1, selectează acest dispozitiv, nu aparatul tău, ca %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>În %1, selectează acest dispozitiv ca aparat de vâslit.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Bun venit în QZ</translation>
     </message>
@@ -3216,6 +3316,14 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aici vei vedea configurări personalizate pe baza funcției alese.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectează %1 la QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>În %1, caută</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4546,6 +4654,16 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Android permite 5 căutări Bluetooth în 30&#xa0;s, următoarea începe în %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls): nu există date de puls. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls) nu a fost găsit. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>în pauză</translation>
@@ -4955,6 +5073,10 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ECRAN NEGRU</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivelul ritmului</translation>
     </message>
 </context>
 <context>
@@ -5786,6 +5908,30 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Catalan</source>
         <translation>Catalană</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonă</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letonă</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituaniană</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croată</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovenă</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovacă</translation>
     </message>
     <message>
         <source>Bulgarian</source>
@@ -10787,6 +10933,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivelul ritmului de vâslit Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajustează nivelul ritmului de vâslit Peloton în timpul unui antrenament.</translation>
     </message>
 </context>
 <context>

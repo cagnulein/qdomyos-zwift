@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>אין אפליקציה מחוברת</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d בMMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d בMMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>שימוש אחרון: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>הסרה מהרשימה</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>להסיר את &quot;%1&quot; מהרשימה? המכשיר יחזור כשיתחבר שוב.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>הסרה</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>הסרת %1 מהרשימה</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +425,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>נמצאו חיישני דופק: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>שימוש בדופק מהמכשיר</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -679,6 +715,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>הסר אריח: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>אפשרויות תרשים: %1</translation>
     </message>
 </context>
 <context>
@@ -3039,6 +3079,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>צלמו את המסך עם הדף הזה. לאחר מכן סגרו את QZ לגמרי, פתחו אותו שוב והמתינו עד שמכשיר האימון יתחבר.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>השאירו את QZ על המסך.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>חברו את QZ ואת %1 לאותה רשת.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>הפעילו את %1 במכשיר אחר.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>ב-%1, הפעילו את %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>בחרו את %1 פעמיים: בתור %2 ובתור %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>ב-%1, בחרו את %2 כמקור מהירות הריצה.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>ב-%1, בחרו את %2 בתור %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ או השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>‏%1 ב-Android מציג שם אחר: QZ או השם של המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>ב-%1, הוסיפו ציוד ובחרו את המותג %2, לא את המותג של מכשיר האימון שלכם.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>בחרו את המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה, לא את מכשיר האימון שלכם, בתור %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה כמכשיר חתירה.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3201,6 +3301,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>חיבור %1 ל-QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>ב-%1, חפשו</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4531,6 +4639,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק): אין נתוני דופק. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק) לא נמצא. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>מושהה</translation>
@@ -4940,6 +5058,10 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>מסך שחור</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>רמת קצב</translation>
     </message>
 </context>
 <context>
@@ -10709,6 +10831,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>כבוי</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>רמת קצב חתירה של Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>התאמת רמת קצב החתירה של Peloton במהלך אימון.</translation>
     </message>
 </context>
 <context>

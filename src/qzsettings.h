@@ -581,6 +581,11 @@ class QZSettings {
     static const QString tile_target_power_order;
     static constexpr int default_tile_target_power_order = 20;
 
+    static const QString tile_rower_pace_level_enabled;
+    static constexpr bool default_tile_rower_pace_level_enabled = false;
+    static const QString tile_rower_pace_level_order;
+    static constexpr int default_tile_rower_pace_level_order = 86;
+
     static const QString tile_target_zone_enabled;
     static constexpr bool default_tile_target_zone_enabled = false;
 
@@ -3898,4 +3903,5 @@ class QZSettings {
 };
 
 #endif
+
 
