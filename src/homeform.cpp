@@ -4256,21 +4256,45 @@ QString homeform::tileChartsWith(const QString &charts, const QString &metric, c
 }
 
 // The tiles that can show a chart: those with a history (SessionLine::history)
+QList<homeform::ChartableTile> homeform::chartableTiles() const {
+    return {{watt, QStringLiteral("watt")},
+            {heart, QStringLiteral("heart")},
+            {cadence, QStringLiteral("cadence")},
+            {speed, QStringLiteral("speed")},
+            {inclination, QStringLiteral("inclination")},
+            {resistance, QStringLiteral("resistance")},
+            {peloton_resistance, QStringLiteral("peloton_resistance")}};
+}
+
+QString homeform::tileChartMetric(QObject *tile) const {
+    for (const ChartableTile &entry : chartableTiles()) {
+        if (entry.tile == tile)
+            return entry.metric;
+    }
+    return QString();
+}
+
+void homeform::storeTileChart(const QString &metric, const QString &style, int minutes) {
+    QSettings settings;
+    const QString charts = settings.value(QZSettings::tile_charts, QZSettings::default_tile_charts).toString();
+    settings.setValue(QZSettings::tile_charts, tileChartsWith(charts, metric, style));
+    settings.setValue(QZSettings::tile_chart_minutes, minutes);
+}
+
+void homeform::setTileChart(QObject *tile, const QString &style, int minutes) {
+    const QString metric = tileChartMetric(tile);
+    if (metric.isEmpty())
+        return;
+    qDebug() << "setTileChart" << metric << style << minutes;
+    storeTileChart(metric, style, minutes);
+    updateTileCharts();
+}
+
 void homeform::updateTileCharts() {
-    const struct {
-        DataObject *tile;
-        QString metric;
-    } tiles[] = {{watt, QStringLiteral("watt")},
-                 {heart, QStringLiteral("heart")},
-                 {cadence, QStringLiteral("cadence")},
-                 {speed, QStringLiteral("speed")},
-                 {inclination, QStringLiteral("inclination")},
-                 {resistance, QStringLiteral("resistance")},
-                 {peloton_resistance, QStringLiteral("peloton_resistance")}};
     QSettings settings;
     const QString charts = settings.value(QZSettings::tile_charts, QZSettings::default_tile_charts).toString();
     const int minutes = settings.value(QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes).toInt();
-    for (const auto &entry : tiles) {
+    for (const ChartableTile &entry : chartableTiles()) {
         const QString style = tileChartStyle(charts, entry.metric);
         entry.tile->setChart(style == QLatin1String("off") ? QString() : entry.metric, style == QLatin1String("full"),
                              minutes);
