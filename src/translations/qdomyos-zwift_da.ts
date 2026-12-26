@@ -39,6 +39,69 @@
     </message>
 </context>
 <context>
+    <name>ColorComboBox</name>
+    <message>
+        <source>Other color…</source>
+        <translation>Anden farve…</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>Hvid</translation>
+    </message>
+    <message>
+        <source>Grey</source>
+        <translation>Grå</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Sort</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Guld</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Dark orange</source>
+        <translation>Mørkeorange</translation>
+    </message>
+    <message>
+        <source>Orange red</source>
+        <translation>Orangerød</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rød</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Pink</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>Lilla</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Blå</translation>
+    </message>
+    <message>
+        <source>Turquoise</source>
+        <translation>Turkis</translation>
+    </message>
+    <message>
+        <source>Lime green</source>
+        <translation>Limegrøn</translation>
+    </message>
+    <message>
+        <source>color code</source>
+        <translation>farvekode</translation>
+    </message>
+</context>
+<context>
     <name>ConsoleTypeHint</name>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>

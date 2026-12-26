@@ -962,7 +962,8 @@ HomeForm {
         if (count === 0)
             return
         var b = findEditButton(gridView.contentItem, adds, index)
-        if (b)
+        // VoiceOver stays where it is, as before accessibilityFocus() had a part for iOS
+        if (b && Qt.platform.os === "android")
             rootItem.accessibilityFocus(b)
     }
     Connections {

@@ -39,6 +39,69 @@
     </message>
 </context>
 <context>
+    <name>ColorComboBox</name>
+    <message>
+        <source>Other color…</source>
+        <translation>Άλλο χρώμα…</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>Λευκό</translation>
+    </message>
+    <message>
+        <source>Grey</source>
+        <translation>Γκρι</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Μαύρο</translation>
+    </message>
+    <message>
+        <source>Gold</source>
+        <translation>Χρυσό</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Πορτοκαλί</translation>
+    </message>
+    <message>
+        <source>Dark orange</source>
+        <translation>Σκούρο πορτοκαλί</translation>
+    </message>
+    <message>
+        <source>Orange red</source>
+        <translation>Πορτοκαλοκόκκινο</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Κόκκινο</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Ροζ</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>Μωβ</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Μπλε</translation>
+    </message>
+    <message>
+        <source>Turquoise</source>
+        <translation>Τιρκουάζ</translation>
+    </message>
+    <message>
+        <source>Lime green</source>
+        <translation>Πράσινο λάιμ</translation>
+    </message>
+    <message>
+        <source>color code</source>
+        <translation>κωδικός χρώματος</translation>
+    </message>
+</context>
+<context>
     <name>ConsoleTypeHint</name>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>

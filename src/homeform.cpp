@@ -17,9 +17,9 @@
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <jni.h>
-#include <QAccessible>
 #include <QAndroidJniObject>
 #endif
+#include <QAccessible>
 #include "fitdatabaseprocessor.h"
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -3327,9 +3327,9 @@ void homeform::announceForAccessibility(const QString &text) {
 #endif
 }
 
-// The page puts TalkBack's focus back after it made its items again (the edit mode of the home page,
-// a tile added or removed: the focused button is gone, and TalkBack went back to the top of the
-// page)
+// Android: the page puts TalkBack's focus back after it made its items again (the edit mode of the home
+// page, a tile added or removed: the focused button is gone, and TalkBack went back to the top of the
+// page). iOS: VoiceOver goes to the field for a color code (ColorComboBox)
 void homeform::accessibilityFocus(QObject *item) {
 #ifdef Q_OS_ANDROID
     if (!item || !QAccessible::isActive())
@@ -3339,6 +3339,12 @@ void homeform::accessibilityFocus(QObject *item) {
         return;
     QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "accessibilityFocus",
                                               "(I)V", jint(QAccessible::uniqueId(iface)));
+#elif defined(Q_OS_IOS)
+    // The Qt of the iOS build takes VoiceOver to the element of this event (qtbase-7a512d1267-a11y-focus.patch)
+    if (!item || !QAccessible::isActive())
+        return;
+    QAccessibleEvent event(item, QAccessible::Focus);
+    QAccessible::updateAccessibility(&event);
 #else
     Q_UNUSED(item)
 #endif
