@@ -846,22 +846,30 @@ ApplicationWindow {
         onTriggered: window.lapPromptVisible = false
     }
 
-    Timer {
-        interval: 1
-        repeat: false
-        running: (rootItem.toastRequested !== "")
-        onTriggered: {
-            if (window.isLapPromptMessage(rootItem.toastRequested)) {
-                window.lapPromptText = rootItem.toastRequested;
+    // Every message of homeform, in their order: two in a row are two toasts
+    function showPendingToasts() {
+        var pending = rootItem ? rootItem.takeToasts() : []
+        for (var i = 0; i < pending.length; i++) {
+            var message = pending[i].text
+            if (message === "")
+                continue
+            if (window.isLapPromptMessage(message)) {
+                window.lapPromptText = message;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
-                rootItem.announceForAccessibility(rootItem.toastRequested);
+                rootItem.announceForAccessibility(message);
             } else {
-                toast.show(rootItem.toastRequested);
+                toast.show(message, 0, pending[i].series);
             }
-            rootItem.toastRequested = "";
         }
+    }
+
+    // callLater: the messages of the start are shown once the window runs, not while homeform is being made
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onToastAdded() { Qt.callLater(window.showPendingToasts) }
     }
 
     Timer {
@@ -1944,7 +1952,7 @@ ApplicationWindow {
 
             } else {
                 console.log("coordinate is NOT valid for map");
-                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
+                toast.show(qsTr("To see the map, connect your equipment and open a GPX route."))
             }
         }
         function loadVideo() {

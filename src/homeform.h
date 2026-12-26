@@ -225,7 +225,6 @@ class homeform : public QObject {
     Q_PROPERTY(bool autoResistance READ autoResistance NOTIFY autoResistanceChanged WRITE setAutoResistance)
     Q_PROPERTY(bool stopRequested READ stopRequested NOTIFY stopRequestedChanged WRITE setStopRequestedChanged)
     Q_PROPERTY(bool startRequested READ startRequested NOTIFY startRequestedChanged WRITE setStartRequestedChanged)
-    Q_PROPERTY(QString toastRequested READ toastRequested NOTIFY toastRequestedChanged WRITE setToastRequested)
     // a workout import (file or folder) is copying or adding to the history
     Q_PROPERTY(bool fitImportRunning READ fitImportRunning NOTIFY fitImportRunningChanged)
     // a workout import is at file fitImportDone of fitImportTotal: copying the files out of the
@@ -785,7 +784,8 @@ class homeform : public QObject {
     int zwiftLogin() { return m_zwiftLoginState; }
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
-    QString toastRequested() { return m_toastRequested; }
+    // the messages since the last call, in their order: { text, series } (main.qml, showPendingToasts())
+    Q_INVOKABLE QVariantList takeToasts();
     bool stravaUploadRequested() { return m_stravaUploadRequested; }
     bool garminMfaRequested() { return m_garminMfaRequested; }
     bool garminWorkoutPromptRequested() { return m_garminWorkoutPromptRequested; }
@@ -857,7 +857,9 @@ class homeform : public QObject {
     void videoSeekPosition(int ms);      // in realtime
     void setVideoRate(double rate);
     void setMapsVisible(bool value);
-    void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
+    // series: a name for messages that follow each other (a progress, the readings of a sensor); a new one replaces
+    // the one on the screen instead of adding another toast
+    void setToastRequested(const QString &value, const QString &series = QString());
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
     void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
     // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
@@ -1555,9 +1557,9 @@ public:
     peloton *pelotonHandler = nullptr;
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
-    QString m_toastRequested = "";
-    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
-    QString m_toastSaidByTts;
+    QVariantList m_pendingToasts;
+    // the toasts the voice of TTS already said (onToastRequested): not announced a second time
+    QStringList m_toastsSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
@@ -1923,7 +1925,7 @@ public:
     void changeLabelHelp(bool value);
     void changePelotonAskStart(bool value);
     void changePelotonProvider(QString value);
-    void toastRequestedChanged(QString value);
+    void toastAdded();
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
