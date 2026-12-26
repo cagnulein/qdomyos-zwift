@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <utility>
+#include <QBluetoothAddress>
 
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
@@ -60,6 +61,26 @@ TEST_F(FtmsTreadmillControlTest, DecodesSpeedTargetsAcrossHighBitByteBoundaries)
         ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex(example.packet), reply), CP_OK);
         EXPECT_DOUBLE_EQ(treadmill.receivedSpeed, example.speed) << example.packet;
     }
+}
+
+TEST_F(FtmsTreadmillControlTest, Horizon74IgnoresRemoteTargetsAfterStopButKeepsManualIncline) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    horizontreadmill horizon(false, false);
+    horizon.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")),
+                                                  QStringLiteral("HORIZON 7.4AT 1AB4"), 0);
+    CharacteristicWriteProcessor2AD9 horizonProcessor(1, 0, &horizon, nullptr);
+    horizon.stop(false);
+    QByteArray reply;
+    ASSERT_EQ(horizonProcessor.writeProcess(0x2AD9, QByteArray::fromHex("031e00"), reply), CP_OK);
+    EXPECT_DOUBLE_EQ(horizon.requestedInclination(), -100);
+    horizon.changeInclination(2, 2);
+    EXPECT_DOUBLE_EQ(horizon.requestedInclination(), 2);
+    reply.clear();
+    ASSERT_EQ(horizonProcessor.writeProcess(0x2AD9, QByteArray::fromHex("032800"), reply), CP_OK);
+    EXPECT_DOUBLE_EQ(horizon.requestedInclination(), 2);
+    reply.clear();
+    ASSERT_EQ(horizonProcessor.writeProcess(0x2AD9, QByteArray::fromHex("02f401"), reply), CP_OK);
+    EXPECT_DOUBLE_EQ(horizon.requestedSpeed(), -1);
 }
 
 TEST_F(FtmsTreadmillControlTest, DecodesSignedInclineAndHighBitPositiveTargets) {
