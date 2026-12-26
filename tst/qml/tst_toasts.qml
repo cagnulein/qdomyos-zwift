@@ -101,6 +101,17 @@ Item {
             tryCompare(toast, "count", 0, 4000)
         }
 
+        function test_only_a_repeat_blinks() {
+            toast.show("same")
+            toast.show("step 1", 0, "steps")
+            tryVerify(function() { return item(0).opacity > 0.8 && item(1).opacity > 0.8 }, 2000)
+            toast.show("same")
+            toast.show("step 2", 0, "steps")
+            verify(item(1).opacity < 0.5, "the repeat")
+            verify(item(0).opacity > 0.8, "the series")
+            tryVerify(function() { return item(1).opacity > 0.8 }, 2000)
+        }
+
         function test_series_is_one_line() {
             toast.show("step 1", 0, "steps")
             toast.show("other")

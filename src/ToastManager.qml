@@ -17,7 +17,7 @@ ListView {
       * @param {string} text Text to show
       * @param {real} duration Duration to show in milliseconds, defaults to the time to read the text
       * @param {string} series Name of a series: its new message replaces the one on the screen. The same text
-      * again does not add a toast either, it stays longer
+      * again does not add a toast either: it blinks and stays longer
       */
     function show(text, duration, series) {
         // Always a number: a ListModel role takes its type from the first insert, so after one
@@ -73,6 +73,9 @@ ListView {
         // grows with every repeat of the message
         readonly property int timesShown: times
         function display() {
+            // the same text again: from almost transparent, show() fades it in from here
+            if (times > 1 && series === "")
+                opacity = 0.25;
             if (typeof duration === "undefined" || !(duration > 0)) {
                 show(text);
             }
