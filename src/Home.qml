@@ -736,7 +736,8 @@ HomeForm {
     // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
     // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
     readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "inclination",
-                                      "joul", "odometer", "pace", "speed", "steps"]
+                                      "joul", "numbers", "odometer", "pace", "rowing", "ruler", "speed",
+                                      "steps"]
     function monoTileIcon(source) {
         // the file name of the icon without the folder and ".png"
         var s = String(source)
