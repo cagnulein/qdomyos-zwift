@@ -42,6 +42,7 @@ SOURCES += \
         ToolTests/ksespinclinationtests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
+        ToolTests/fitshowcommandqueuetests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
