@@ -95,6 +95,7 @@ SOURCES += \
         Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
+        Devices/TestCompanionHeartRate.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestFtmsBikeDataHint.cpp \
         Devices/TestFreebeatBoomBikeParser.cpp \

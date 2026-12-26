@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "companionheartrate.h"
 #include "mywhooshlink.h"
 #include "devices/bike.h"
 #include <QTranslator>
@@ -1382,20 +1383,16 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                  QObject::connect(homeform::singleton()->iphone_socket, &QTcpSocket::readyRead, []() {
                                      QString rec = homeform::singleton()->iphone_socket->readAll();
                                      qDebug() << "iphone_socket received << " << rec;
-                                     QStringList fields = rec.split("#");
-                                     foreach (QString f, fields) {
-                                         if (f.contains("HR")) {
-                                             QStringList values = f.split("=");
-                                             if (values.length() > 1) {
-                                                 double hr = values[1].toDouble();
-                                                 emit homeform::singleton()->heartRate(hr);
+                                     const QString beltName = QSettings().value(
+                                         QZSettings::heart_rate_belt_name,
+                                         QZSettings::default_heart_rate_belt_name).toString();
+                                     dispatchCompanionHeartRate(rec, beltName, [](double hr) {
+                                         emit homeform::singleton()->heartRate(hr);
 #ifndef IO_UNDER_QT
-                                                 lockscreen ls;
-                                                 ls.setHeartRate((unsigned char)hr);
+                                         lockscreen ls;
+                                         ls.setHeartRate((unsigned char)hr);
 #endif
-                                             }
-                                         }
-                                     }
+                                     });
                                  });
 
                                  homeform::singleton()->iphone_address = address;
@@ -1427,20 +1424,16 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                  QObject::connect(homeform::singleton()->iphone_socket, &QTcpSocket::readyRead, []() {
                                      QString rec = homeform::singleton()->iphone_socket->readAll();
                                      qDebug() << "iphone_socket received << " << rec;
-                                     QStringList fields = rec.split("#");
-                                     foreach (QString f, fields) {
-                                         if (f.contains("HR")) {
-                                             QStringList values = f.split("=");
-                                             if (values.length() > 1) {
-                                                 double hr = values[1].toDouble();
-                                                 emit homeform::singleton()->heartRate(hr);
+                                     const QString beltName = QSettings().value(
+                                         QZSettings::heart_rate_belt_name,
+                                         QZSettings::default_heart_rate_belt_name).toString();
+                                     dispatchCompanionHeartRate(rec, beltName, [](double hr) {
+                                         emit homeform::singleton()->heartRate(hr);
 #ifndef IO_UNDER_QT
-                                                 lockscreen ls;
-                                                 ls.setHeartRate((unsigned char)hr);
+                                         lockscreen ls;
+                                         ls.setHeartRate((unsigned char)hr);
 #endif
-                                             }
-                                         }
-                                     }
+                                     });
                                  });
                                  homeform::singleton()->iphone_address = address;
                                  homeform::singleton()->iphone_socket->connectToHost(
@@ -8105,7 +8098,7 @@ void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     }
 #ifndef Q_OS_IOS
     // heart rate received from apple watch while QZ is running on a different device via TCP socket (iphone_socket)
-    connect(this, SIGNAL(heartRate(uint8_t)), b, SLOT(heartRate(uint8_t)));
+    connect(this, &homeform::heartRate, b, &bluetoothdevice::companionHeartRate);
 #endif
     if (auto csc = dynamic_cast<cscbike *>(b)) {
         connect(this, &homeform::manualCscBikeResistanceAdjusted, csc, &cscbike::onManualResistanceAdjusted,
@@ -9026,6 +9019,10 @@ void homeform::update() {
 
     QSettings settings;
     watchHeartTick();
+#ifndef Q_OS_IOS
+    if (bluetoothManager && bluetoothManager->device())
+        bluetoothManager->device()->checkCompanionHeartRate(QDateTime::currentMSecsSinceEpoch());
+#endif
     double currentHRZone = 1;
     double ftpZone = 1;
 
