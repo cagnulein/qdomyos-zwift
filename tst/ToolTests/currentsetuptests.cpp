@@ -71,7 +71,10 @@ std::vector<std::string> rowsOf(const Snapshot &setup, const char *section) {
         const QVariantMap row = variant.toMap();
         if (row.value(QStringLiteral("section")).toString() != QLatin1String(section))
             continue;
-        const QStringList parts{row.value(QStringLiteral("role")).toString(), row.value(QStringLiteral("name")).toString(),
+        QString name = row.value(QStringLiteral("name")).toString();
+        if (!row.value(QStringLiteral("mark")).toString().isEmpty())
+            name += QStringLiteral(" + ") + row.value(QStringLiteral("mark")).toString();
+        const QStringList parts{row.value(QStringLiteral("role")).toString(), name,
                                 row.value(QStringLiteral("state")).toString(),
                                 row.value(QStringLiteral("level")).toString(), row.value(QStringLiteral("key")).toString()};
         list.push_back(parts.join(QStringLiteral(" | ")).toUtf8().constData());
@@ -497,25 +500,103 @@ TEST(CurrentSetupTests, PreviousDevices) {
 
 TEST(CurrentSetupTests, AddDevice) {
     QList<CurrentSetup::Device> devices;
-    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "A", before)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "4C:00:12:01", before)));
     EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM-1", "B", before)));
     EXPECT_FALSE(CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM-1", "B", before)));
     EXPECT_EQ((std::vector<std::string>{"HRM-1", "BIKE-1"}), names(devices));
 
     // again on another day: first, once
-    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "A", today)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "4C:00:12:01", today)));
     EXPECT_EQ((std::vector<std::string>{"BIKE-1", "HRM-1"}), names(devices));
     EXPECT_EQ(today, devices.first().lastUsed);
 
-    // another name of the same address, then another address of the same name
-    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "A", today)));
-    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "Z", today)));
+    // another name of the same address, then the same name with an address that changes
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "4C:00:12:01", today)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "5C:00:12:09", today)));
     EXPECT_EQ((std::vector<std::string>{"BIKE-1 new", "HRM-1"}), names(devices));
 
     // no address: only the name tells
     EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-1", "", today)));
     EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-2", "", today)));
     EXPECT_EQ(4, devices.size());
+}
+
+// "same name", with the addresses of one: does the other one get its own row
+TEST(CurrentSetupTests, DevicesOfOneName) {
+    struct Pair {
+        const char *what;
+        const char *first;
+        const char *second;
+        int rows;
+    };
+    const std::vector<Pair> pairs{
+        {"two belts", "C0:FF:EE:00:12:01", "C0:FF:EE:00:12:02", 2},
+        {"two addresses of a maker", "00:11:22:00:12:01", "C0:11:22:00:12:02", 2},
+        {"two devices on iOS", "{00000000-0000-0000-0000-c0ffee001201}", "{40000000-0000-0000-0000-c0ffee001202}", 2},
+        {"an address that changes", "4A:00:12:01", "7F:00:12:02", 1},
+        {"one of them changes", "C0:FF:EE:00:12:01", "7f:00:12:02", 2},
+        {"no address", "C0:FF:EE:00:12:01", "", 1},
+        {"the same address", "C0:FF:EE:00:12:01", "C0:FF:EE:00:12:01", 1}};
+    for (const Pair &pair : pairs) {
+        SCOPED_TRACE(pair.what);
+        QList<CurrentSetup::Device> devices;
+        CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM", pair.first, before));
+        CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM", pair.second, today));
+        EXPECT_EQ(pair.rows, devices.size());
+    }
+
+    // one that changes its address takes its own old row, not the ones of the others
+    QList<CurrentSetup::Device> devices;
+    for (const char *address : {"C0:FF:EE:00:12:01", "C0:11:22:00:12:02", "4A:00:12:03", "7F:00:12:04"})
+        CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM", address, today));
+    ASSERT_EQ(3, devices.size());
+    EXPECT_EQ(QStringLiteral("7F:00:12:04"), devices.first().address);
+
+    // both in grey, with the end of the address; one of another name has none
+    Snapshot setup;
+    setup.today = today;
+    setup.previousDevices << device(CurrentSetup::HeartRate, "HRM", "C0:FF:EE:00:12:0a", today)
+                          << device(CurrentSetup::HeartRate, "HRM", "{00000000-0000-0000-0000-c0ffee001b02}", before)
+                          << device(CurrentSetup::HeartRate, "HRM-2", "C0:FF:EE:00:12:03", before);
+    const std::vector<std::string> grey{"No sensors |  |  | wait | ",
+                                        "Heart Rate | HRM + 12:0A | Last used: 26 December | old | ",
+                                        "Heart Rate | HRM + 1B02 | Last used: 3 December | old | ",
+                                        "Heart Rate | HRM-2 | Last used: 3 December | old | "};
+    EXPECT_EQ(grey, rowsOf(setup, "sensors"));
+
+    // one of them connected: the other one stays in grey
+    setup.sensors << sensor(CurrentSetup::HeartRate, "HRM", CurrentSetup::Connected);
+    setup.sensors.last().address = QStringLiteral("C0:FF:EE:00:12:0a");
+    const std::vector<std::string> one{"Heart Rate | HRM + 12:0A | Connected | ok | heart_rate_belt_name",
+                                       "Heart Rate | HRM + 1B02 | Last used: 3 December | old | ",
+                                       "Heart Rate | HRM-2 | Last used: 3 December | old | "};
+    EXPECT_EQ(one, rowsOf(setup, "sensors"));
+
+    // chosen by the name and not found: QZ takes any of them
+    setup.sensors.clear();
+    setup.sensors << chosen(CurrentSetup::HeartRate, "HRM");
+    EXPECT_EQ(2u, rowsOf(setup, "sensors").size());
+
+    // a second one found, not written yet: both have the end of the address
+    setup.previousDevices.removeAt(1);
+    setup.sensors.clear();
+    setup.sensors << sensor(CurrentSetup::HeartRate, "HRM", CurrentSetup::Connected);
+    setup.sensors.last().address = QStringLiteral("C0:FF:EE:00:12:0a");
+    setup.sensors << sensor(CurrentSetup::HeartRate, "HRM", CurrentSetup::NotConnected);
+    setup.sensors.last().address = QStringLiteral("C0:FF:EE:00:12:0c");
+    const std::vector<std::string> both{"Heart Rate | HRM + 12:0A | Connected | ok | heart_rate_belt_name",
+                                        "Heart Rate | HRM + 12:0C | Not connected | bad | heart_rate_belt_name",
+                                        "Heart Rate | HRM-2 | Last used: 3 December | old | "};
+    EXPECT_EQ(both, rowsOf(setup, "sensors"));
+
+    // two trainers
+    trainer(setup, TREADMILL, "RUN-1", CurrentSetup::Connected);
+    setup.trainerAddress = QStringLiteral("C0:FF:EE:00:12:04");
+    setup.previousDevices = {trainerDevice(TREADMILL, "RUN-1", "C0:FF:EE:00:12:04", today),
+                             trainerDevice(TREADMILL, "RUN-1", "C0:FF:EE:00:12:05", before)};
+    const std::vector<std::string> trainers{"Treadmill | RUN-1 + 12:04 | Connected | ok | filter_device",
+                                            "Treadmill | RUN-1 + 12:05 | Last used: 3 December | old | "};
+    EXPECT_EQ(trainers, rowsOf(setup, "trainer"));
 }
 
 TEST(CurrentSetupTests, SavedDevices) {

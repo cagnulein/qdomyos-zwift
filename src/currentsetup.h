@@ -64,6 +64,7 @@ class CurrentSetup {
         int lastValue = 0;      // of a source without a connection state, 0: none
         bool isTrainer = false; // used as the trainer: shown there only
         bool found = true;      // false: only chosen in the settings
+        QString address;        // bluetooth::deviceAddress(), empty when it is not found
     };
 
     // A server on the local network that apps connect to
@@ -84,8 +85,7 @@ class CurrentSetup {
         QDate lastUsed;
 
         QString id() const;
-        // One device may come with another address (a random one) or under another name
-        bool isSame(const Device &other) const;
+        bool isSame(const Device &other) const; // the same use too
     };
     // Puts the device first in the list, once. False: the list already had exactly this
     static bool addDevice(QList<Device> &devices, const Device &device);
@@ -96,6 +96,7 @@ class CurrentSetup {
         bool trainer = false;
         BLUETOOTH_TYPE trainerType = UNKNOWN;
         QString trainerName; // without a trainer: the one QZ looks for (gym mode), if any
+        QString trainerAddress;
         Link trainerLink = NotConnected;
         Search search = SearchStopped; // without a trainer
 
@@ -123,11 +124,15 @@ class CurrentSetup {
         QLocale locale = QLocale::c(); // of the texts: for the dates
     };
 
-    // {section: trainer|sensors|virtual|connections, icon, role, name, state, level: ok|bad|unknown|wait|old,
+    // {section: trainer|sensors|virtual|connections, icon, role, name, mark: the end of the address when another device
+    // has the same name, or empty, state, level: ok|bad|unknown|wait|old,
     // key: of the setting a tap opens, or empty, id: of a previous device (level old), to remove it}
     static QVariantList rows(const Snapshot &setup);
 
   private:
+    static bool sameDevice(const QString &name, const QString &address, const QString &otherName,
+                           const QString &otherAddress);
+    static QString mark(const QString &name, const QString &address, const Snapshot &setup);
     static QString trainerRole(BLUETOOTH_TYPE type);
     static const char *trainerIcon(BLUETOOTH_TYPE type);
     static QVariantList previousRows(const Snapshot &setup, bool trainers);

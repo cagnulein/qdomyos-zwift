@@ -112,7 +112,7 @@ Flickable {
                                 id: rowItem
                                 readonly property var row: sectionItem.rows[index] || ({})
                                 readonly property bool clickable: !!row.key
-                                readonly property string details: currentSetupPage.joined([row.name, row.state], " · ")
+                                readonly property string details: currentSetupPage.joined([row.name, row.mark, row.state], " · ")
                                 readonly property bool previous: row.level === "old"
                                 readonly property bool dotShown: !!row.state && row.level !== "wait" && !previous
 
@@ -220,7 +220,7 @@ Flickable {
                                     anchors.fill: parent
                                     onClicked: rowItem.open()
                                     Accessible.role: rowItem.clickable ? Accessible.Button : Accessible.StaticText
-                                    Accessible.name: currentSetupPage.joined([rowItem.row.role, rowItem.row.name, rowItem.row.state], ", ")
+                                    Accessible.name: currentSetupPage.joined([rowItem.row.role, rowItem.row.name, rowItem.row.mark, rowItem.row.state], ", ")
                                     Accessible.onPressAction: rowItem.open()
                                 }
 
@@ -229,7 +229,7 @@ Flickable {
                                     id: removeArea
                                     function ask() {
                                         removeDialog.deviceId = rowItem.row.id
-                                        removeDialog.deviceName = rowItem.row.name
+                                        removeDialog.deviceName = currentSetupPage.joined([rowItem.row.name, rowItem.row.mark], " · ")
                                         removeDialog.open()
                                     }
                                     visible: rowItem.previous
@@ -241,7 +241,7 @@ Flickable {
                                     onClicked: ask()
                                     Accessible.role: Accessible.Button
                                     //: %1: the name of a device
-                                    Accessible.name: qsTr("Remove %1 from the list").arg(rowItem.row.name || "")
+                                    Accessible.name: qsTr("Remove %1 from the list").arg(currentSetupPage.joined([rowItem.row.name, rowItem.row.mark], ", "))
                                     Accessible.onPressAction: ask()
 
                                     Rectangle {

@@ -3031,6 +3031,7 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         setup.trainer = true;
         setup.trainerType = device->deviceType();
         setup.trainerName = device->bluetoothDevice.name();
+        setup.trainerAddress = bluetooth::deviceAddress(device->bluetoothDevice);
         setup.trainerLink = linkOf(device);
     } else {
         setup.trainerName = bluetoothManager->gymModeDevice();
@@ -3047,6 +3048,7 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         CurrentSetup::Sensor sensor;
         sensor.kind = accessory.first;
         sensor.name = accessory.second->bluetoothDevice.name();
+        sensor.address = bluetooth::deviceAddress(accessory.second->bluetoothDevice);
         sensor.link = linkOf(accessory.second);
         setup.sensors.append(sensor);
     }

@@ -131,7 +131,9 @@ the same change:
 - **A driver whose `connected()` is always true or always false**: add it to `connectionStateMissing()` in `homeform.cpp`.
 
 In grey the page also shows the devices QZ was connected to before (written by `homeform::saveConnectedDevices()`),
-without the ones that have their own row now. They are removed only by hand.
+without the ones that have their own row now. They are removed only by hand. Two devices with the same name are two
+rows with the end of the address (`mark`), unless the address is one that changes (`sameDevice()`; not known on Apple
+platforms).
 
 Show the state of the running object. Read a saved setting only for what no object can tell, such as a sensor that is
 chosen but not found yet. Where QZ cannot know the state, say "Connection unknown". Add the new case to

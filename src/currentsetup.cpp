@@ -8,8 +8,10 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
     QVariantList list;
 
     if (setup.trainer) {
-        list << linkRow("trainer", trainerIcon(setup.trainerType), trainerRole(setup.trainerType), setup.trainerName,
-                        setup.trainerLink, 0, "filter_device");
+        QVariantMap map = linkRow("trainer", trainerIcon(setup.trainerType), trainerRole(setup.trainerType),
+                                  setup.trainerName, setup.trainerLink, 0, "filter_device");
+        map.insert(QStringLiteral("mark"), mark(setup.trainerName, setup.trainerAddress, setup));
+        list << map;
     } else {
         const QString state =
             setup.search == BluetoothOff ? tr("Bluetooth is off")
@@ -27,8 +29,11 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
 
     const int beforeSensors = list.size();
     for (const Sensor &sensor : setup.sensors) {
-        if (!sensor.isTrainer)
-            list << sensorRow(sensor, setup);
+        if (sensor.isTrainer)
+            continue;
+        QVariantMap map = sensorRow(sensor, setup);
+        map.insert(QStringLiteral("mark"), mark(sensor.name, sensor.address, setup));
+        list << map;
     }
     if (list.size() == beforeSensors)
         list << row("sensors", "favorite", tr("No sensors"), QString(), QString(), "wait", "");
@@ -67,9 +72,10 @@ QVariantList CurrentSetup::previousRows(const Snapshot &setup, bool trainers) {
             continue;
         // it has its own row now, whatever it was used as before: a cadence sensor may be the trainer now. A sensor
         // chosen as the trainer has no row until it is found, see rows()
-        bool shown = device.name == setup.trainerName;
+        bool shown = sameDevice(device.name, device.address, setup.trainerName, setup.trainerAddress);
         for (const Sensor &sensor : setup.sensors)
-            shown = shown || (!sensor.isTrainer && sensor.name == device.name);
+            shown = shown || (!sensor.isTrainer &&
+                              sameDevice(device.name, device.address, sensor.name, sensor.address));
         if (shown)
             continue;
 
@@ -96,6 +102,7 @@ QVariantList CurrentSetup::previousRows(const Snapshot &setup, bool trainers) {
         map.insert(QStringLiteral("level"), QStringLiteral("old"));
         map.insert(QStringLiteral("key"), QString());
         map.insert(QStringLiteral("id"), device.id());
+        map.insert(QStringLiteral("mark"), mark(device.name, device.address, setup));
         list << map;
     }
     return list;
@@ -109,7 +116,40 @@ QString CurrentSetup::Device::id() const {
 bool CurrentSetup::Device::isSame(const Device &other) const {
     if (isTrainer != other.isTrainer || (!isTrainer && sensorKind != other.sensorKind))
         return false;
-    return name == other.name || (!address.isEmpty() && address == other.address);
+    return sameDevice(name, address, other.name, other.address);
+}
+
+// Two belts or watches of one model may have the same name: then the address tells them apart. But a device may also
+// come with a new address each time, and must not get a new row for it: such an address starts with the bits 01
+// (0x40 to 0x7F). An address of a maker may start so too: two of those with one name stay one row. The UUID that Apple
+// platforms give does not show this: there such a device gets a new row
+bool CurrentSetup::sameDevice(const QString &name, const QString &address, const QString &otherName,
+                              const QString &otherAddress) {
+    const auto mayChange = [](const QString &text) {
+        bool ok = false; // false for a UUID, "{…"
+        const int first = text.left(2).toInt(&ok, 16);
+        return ok && first >> 6 == 1;
+    };
+    if (!address.isEmpty() && address == otherAddress)
+        return true;
+    return name == otherName &&
+           (address.isEmpty() || otherAddress.isEmpty() || (mayChange(address) && mayChange(otherAddress)));
+}
+
+// "HRM · 12:02" next to "HRM · A7:F0". A UUID, "{…-c0ffee001202}", gives its last 4 digits
+QString CurrentSetup::mark(const QString &name, const QString &address, const Snapshot &setup) {
+    const auto isAnother = [&](const QString &otherName, const QString &otherAddress) {
+        return otherName == name && !sameDevice(name, address, otherName, otherAddress);
+    };
+    bool found = isAnother(setup.trainerName, setup.trainerAddress);
+    for (const Sensor &sensor : setup.sensors)
+        found = found || isAnother(sensor.name, sensor.address);
+    for (const Device &device : setup.previousDevices)
+        found = found || isAnother(device.name, device.address);
+    if (!found)
+        return QString();
+    const bool uuid = address.startsWith(QLatin1Char('{'));
+    return QString(address).remove(QLatin1Char('}')).right(uuid ? 4 : 5).toUpper();
 }
 
 bool CurrentSetup::addDevice(QList<Device> &devices, const Device &device) {
