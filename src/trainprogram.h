@@ -1,6 +1,7 @@
 #ifndef TRAINPROGRAM_H
 #define TRAINPROGRAM_H
 #include "bluetooth.h"
+#include "workoutpreviewduration.h"
 #include <QGeoCoordinate>
 #include <QMutex>
 #include <QObject>
@@ -18,6 +19,12 @@
 #ifdef Q_CC_MSVC
 #include "zwift-api/zwift_messages.pb.h"
 #endif
+
+enum class treadmill_pid_hr_mode : int8_t {
+    Default = -1,
+    Speed = 0,
+    Inclination = 1
+};
 
 class trainrow {
   public:
@@ -52,10 +59,12 @@ class trainrow {
     int8_t zoneHR = -1;
     int16_t HRmin = -1;
     int16_t HRmax = -1;
+    treadmill_pid_hr_mode pidHrMode = treadmill_pid_hr_mode::Default;
     int16_t HRabove = -1;
     int16_t HRbelow = -1;
     double maxSpeed = -1;
     double minSpeed = -1;
+    double maxInclination = -1;
     int8_t maxResistance = -1;
     int32_t power = -1;
     bool rampIsFtpFraction = false;
@@ -110,6 +119,9 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     void applyCurrentStepSettings();
+    // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
+    // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
+    void sendMapStart(bluetoothdevice *device);
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;
@@ -128,7 +140,15 @@ class trainprogram : public QObject {
     bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
+    static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);
     static bool isBlockingTransitionRow(const trainrow &row);
+    static int previewRowDurationSeconds(const trainrow &row) {
+        return workoutpreview::rowSeconds(QTime(0, 0, 0).secsTo(row.duration), row.distance,
+                                          row.speed, isBlockingTransitionRow(row));
+    }
+    static QString pidHrModeToString(treadmill_pid_hr_mode mode);
+    static treadmill_pid_hr_mode pidHrModeFromString(const QString &value);
+    static treadmill_pid_hr_mode effectivePidHrMode(const trainrow &row, treadmill_pid_hr_mode globalMode);
     bool powerzoneWorkout() {
         foreach(trainrow r, rows) {
             if(r.power != -1) return true;
@@ -152,6 +172,8 @@ class trainprogram : public QObject {
     QList<trainrow> rows;
     QList<trainrow> loadedRows; // rows as loaded
     BLUETOOTH_TYPE loadedDeviceType = UNKNOWN;
+    bool isFitWorkout = false;
+    bool fitWorkoutMatchesDevice() const;
     QString description = "";
     QString tags = "";
     bool enabled = true;
@@ -189,6 +211,12 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
+    void programFinished();
+
+  public:
+    // The odometer of the equipment jumped without a metre covered (homeform::resumeUnfinishedWorkout())
+    void odometerJumped(double km) { lastOdometer += km; }
 
   private:
     void end();

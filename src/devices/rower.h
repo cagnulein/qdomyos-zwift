@@ -55,6 +55,8 @@ class rower : public bluetoothdevice {
     void resistanceRead(resistance_t resistance);
 
   protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
+    void workoutResumed(const QMap<QString, metric::State> &state) override;
     metric Resistance;
     metric RequestedResistance;
     metric RequestedPelotonResistance;
@@ -69,6 +71,7 @@ class rower : public bluetoothdevice {
     double CrankRevs = 0;
     double m_gears = 0;
     resistance_t lastRawRequestedResistanceValue = -1;
+    double lastRawRequestedResistanceDifficult = 1.0;
 
     metric m_pelotonResistance;
 

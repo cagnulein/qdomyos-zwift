@@ -39,6 +39,9 @@ class DirconManager : public QObject {
 
   public:
     double currentGear();
+    // The service apps use, for the Current setup page: the one with the most connections, without any the first,
+    // which is the trainer (the heart rate one may listen while the port of the trainer is taken)
+    const DirconProcessor *serviceInUse() const;
     explicit DirconManager(bluetoothdevice *t, int8_t bikeResistanceOffset = 4, double bikeResistanceGain = 1.0,
                            QObject *parent = nullptr);
   private slots:
@@ -46,6 +49,8 @@ class DirconManager : public QObject {
   signals:
     void changeInclination(double grade, double percentage);
     void ftmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
+    // the last app TCP connection to the DIRCON services closed
+    void clientDisconnected();
 };
 
 #endif // DIRCOMMANAGER_H

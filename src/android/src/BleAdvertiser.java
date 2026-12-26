@@ -30,6 +30,8 @@ import java.util.List;
 
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.bluetooth.le.AdvertiseData;
 import android.bluetooth.le.AdvertiseCallback;
 import android.bluetooth.le.AdvertiseSettings;
@@ -38,6 +40,8 @@ import java.util.UUID;
 
 public class BleAdvertiser {
     private static final UUID SERVICE_UUID = UUID.fromString("00001826-0000-1000-8000-00805f9b34fb");
+    private static final UUID RSC_SERVICE_UUID = UUID.fromString("00001814-0000-1000-8000-00805f9b34fb");
+    private static final UUID CYCLING_POWER_SERVICE_UUID = UUID.fromString("00001818-0000-1000-8000-00805f9b34fb");
     private static final UUID ECHELON_SERVICE_UUID = UUID.fromString("0bf669f0-45f2-11e7-9598-0800200c9a66");
     private static final String ECHELON_DEVICE_NAME = "ECHEX-5s-160880";
     // PM5 Concept2 UUIDs
@@ -79,13 +83,17 @@ public class BleAdvertiser {
                         .addServiceUuid(new ParcelUuid(ECHELON_SERVICE_UUID))
                         .build();
 
+                AdvertiseData scanResponse = new AdvertiseData.Builder()
+                        .setIncludeDeviceName(true)
+                        .build();
+
                 if (advertiser != null) {
                     try {
                         adapter.setName(deviceName != null && !deviceName.isEmpty() ? deviceName : ECHELON_DEVICE_NAME);
                     } catch (SecurityException | IllegalArgumentException e) {
                         QLog.e("BleAdvertiser", "Unable to set Echelon device name: " + e.getMessage());
                     }
-                    advertiser.startAdvertising(settings, advertiseData, advertiseCallback);
+                    advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
                 } else {
                     QLog.e("BleAdvertiser", "BluetoothLeAdvertiser is null for Echelon advertising");
                 }
@@ -192,6 +200,39 @@ public class BleAdvertiser {
         }
     }
 
+    // Garmin watches look for a foot pod by the RSC UUID in the main advertising packet.
+    public static void startAdvertisingFootPod(Context context) {
+        startAdvertisingGarminSensor(context, RSC_SERVICE_UUID);
+    }
+
+    // Same for a power meter: the Qt advertiser on Android advertises only once a second,
+    // and a Garmin watch did not find the power meter in that advertising.
+    public static void startAdvertisingCyclingPower(Context context) {
+        startAdvertisingGarminSensor(context, CYCLING_POWER_SERVICE_UUID);
+    }
+
+    private static void startAdvertisingGarminSensor(Context context, UUID serviceUuid) {
+        BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bluetoothManager != null) {
+            android.bluetooth.le.BluetoothLeAdvertiser advertiser = bluetoothManager.getAdapter().getBluetoothLeAdvertiser();
+
+            AdvertiseSettings settings = new AdvertiseSettings.Builder()
+                    .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+                    .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
+                    .setConnectable(true)
+                    .build();
+
+            AdvertiseData advertiseData = new AdvertiseData.Builder()
+                    .setIncludeDeviceName(true)
+                    .addServiceUuid(new ParcelUuid(serviceUuid))
+                    .build();
+
+            if (advertiser != null) {
+                advertiser.startAdvertising(settings, advertiseData, advertiseCallback);
+            }
+        }
+    }
+
     public static void startAdvertisingBike(Context context) {
         BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
         if (bluetoothManager != null) {
@@ -213,6 +254,50 @@ public class BleAdvertiser {
                 advertiser.startAdvertising(settings, advertiseData, advertiseCallback);
             }
         }
+    }
+
+    // The same fields as from the Qt advertiser (name, TX power, services), but every 100 ms and not once a second,
+    // and with the power of the virtual treadmill and rower.
+    // UUIDs separated by spaces; without scanResponseUuids the scan response repeats the main packet, as in Qt.
+    public static void startAdvertisingServices(Context context, String serviceUuids, String scanResponseUuids) {
+        BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bluetoothManager == null || bluetoothManager.getAdapter() == null) {
+            return;
+        }
+        android.bluetooth.le.BluetoothLeAdvertiser advertiser = bluetoothManager.getAdapter().getBluetoothLeAdvertiser();
+        if (advertiser == null) {
+            QLog.e("BleAdvertiser", "BluetoothLeAdvertiser is null");
+            return;
+        }
+
+        AdvertiseSettings settings = new AdvertiseSettings.Builder()
+                .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+                .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
+                .setConnectable(true)
+                .build();
+
+        AdvertiseData advertiseData = servicesData(serviceUuids, true);
+        AdvertiseData scanResponse =
+                scanResponseUuids.isEmpty() ? advertiseData : servicesData(scanResponseUuids, false);
+        // virtualbike::reconnect() starts it again, and a second start with the same callback is refused
+        stopAdvertising(context);
+        try {
+            advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
+        } catch (RuntimeException e) { // no permission, or Bluetooth has just been switched off
+            QLog.e("BleAdvertiser", "Services advertising failed: " + e.toString());
+        }
+    }
+
+    private static AdvertiseData servicesData(String serviceUuids, boolean includeTxPower) {
+        AdvertiseData.Builder data = new AdvertiseData.Builder()
+                .setIncludeDeviceName(true)
+                .setIncludeTxPowerLevel(includeTxPower);
+        for (String uuid : serviceUuids.split(" ")) {
+            if (!uuid.isEmpty()) {
+                data.addServiceUuid(ParcelUuid.fromString(uuid));
+            }
+        }
+        return data.build();
     }
 
     public static void startAdvertisingTacxNeo2T(Context context) {
@@ -248,6 +333,20 @@ public class BleAdvertiser {
 
         QLog.d("BleAdvertiser", "Starting Tacx Neo 2T advertising");
         advertiser.startAdvertising(settings, advertiseData, scanResponse, advertiseCallback);
+    }
+
+    // The addresses of the Bluetooth LE devices linked to the phone, whoever made the link, separated by spaces
+    public static String linkedDevices(Context context) {
+        StringBuilder addresses = new StringBuilder();
+        try {
+            BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+            for (BluetoothDevice device : bluetoothManager.getConnectedDevices(BluetoothProfile.GATT_SERVER)) {
+                addresses.append(device.getAddress()).append(' ');
+            }
+        } catch (Exception e) {
+            QLog.e("BleAdvertiser", "linkedDevices: " + e.toString());
+        }
+        return addresses.toString();
     }
 
     private static AdvertiseCallback advertiseCallback = new AdvertiseCallback() {

@@ -3,6 +3,7 @@
 #include "virtualdevices/virtualbike.h"
 
 #include <QBluetoothLocalDevice>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QMetaEnum>
@@ -27,6 +28,14 @@ fakebike::fakebike(bool noWriteResistance, bool noHeartService, bool noVirtualDe
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &fakebike::update);
     refresh->start(200ms);
+
+    QTimer::singleShot(5000, this, []() {
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(
+                QCoreApplication::translate("main", "Fake device (%1) is active. If this was unintentional, disable it in Settings.")
+                    .arg(QCoreApplication::translate("main", "Bike")));
+        }
+    });
 }
 
 void fakebike::update() {
@@ -49,7 +58,13 @@ void fakebike::update() {
     Speed.value(),fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), speedLimit());
     */
 
-    if (requestPower != -1) {
+    if (paused && requestPower != -1) {
+        // the rider stops pedalling while the workout is paused or stopped; on resume the requested
+        // power drives the bike again. Without a request the values come from the sensors: kept
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+    } else if (requestPower != -1) {
         // bepo70: don't know if this conversion is really needed, i would do it anyway.
         m_watt = (double)requestPower * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
         if(requestPower)
@@ -71,10 +86,9 @@ void fakebike::update() {
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                              // kg * 3.5) / 200 ) / 60
+                            QDateTime::currentDateTime()))));
     
     if (Cadence.value() > 0) {
         CrankRevs++;
@@ -153,7 +167,7 @@ void fakebike::update() {
         static double lastKcal = 0;
         if (KCal.value() < 0) // if the user pressed stop, the KCAL resets the accumulator
             lastKcal = abs(KCal.value());
-        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.value()) + lastKcal;
+        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.valueWithoutResumed()) + lastKcal;
     }
 
     if (requestResistance != -1 && requestResistance != currentResistance().value()) {
@@ -171,6 +185,8 @@ void fakebike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
 
 void fakebike::createVirtualBike(bool forceClassicMode, DirconManager *existingDirconManager) {
     emit debug(QStringLiteral("creating virtual bike interface..."));
+    // The advertising on Android has one callback for all: the old bike stops it, so it goes before the new one starts
+    this->setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE);
     auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService, 4, 1.0, forceClassicMode,
                                        existingDirconManager);
     connect(virtualBike, &virtualbike::changeInclination, this, &fakebike::changeInclinationRequested);
@@ -186,7 +202,7 @@ void fakebike::switchToClassicVirtualBikeBridge() {
     classicVirtualBridgeActive = true;
     if (homeform::singleton()) {
         homeform::singleton()->setEchelonBridgeSwitchPromptRequested(false);
-        homeform::singleton()->setToastRequested(QStringLiteral("Switching to classic Bluetooth bridge"));
+        homeform::singleton()->setToastRequested(QObject::tr("Switching to classic Bluetooth bridge"));
     }
 
 #ifdef Q_OS_IOS

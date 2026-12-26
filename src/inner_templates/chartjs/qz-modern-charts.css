@@ -1,0 +1,87 @@
+/* Modern look of the two chart pages: the charts of the workout (chartjs/chart.htm) and the
+   workout from the history (previewchart/chart.htm). The page in the app theme; the inline
+   styles of their markup need !important. The blocks - the workout, the summary, the chart
+   cards - are cards of the surface colour 8 px apart, without the lines and line breaks between
+   them; the classic look keeps those. Only rules under html.modern. */
+
+html.modern body,
+html.modern #watt_badge {
+    background-color: var(--qz-bg) !important;
+    font-family: Roboto, "Segoe UI", sans-serif;
+}
+html.modern body {
+    margin: 0;
+    padding: 12px 16px;
+}
+html.modern .workoutName,
+html.modern .instructorName,
+html.modern td[class^="summary_"] {
+    color: var(--qz-text) !important;
+    font-family: inherit !important;
+}
+html.modern .workoutStartDate,
+html.modern tr[align="center"],
+html.modern .watts_avg, html.modern .watts_max,
+html.modern .heart_avg, html.modern .heart_max {
+    color: var(--qz-muted) !important;
+    font-family: inherit !important;
+}
+html.modern td[class^="summary_"] {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    vertical-align: top;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+/* The summary in blocks: a label 2 px above its value, 16 px between the blocks; the values at the
+   top, so a value beside a wrapped one stays on its line */
+html.modern table[background] tr[align="center"] td,
+html.modern .summary_steps_table tr[align="center"] td {
+    padding-top: 16px;
+    padding-bottom: 2px;
+}
+html.modern table[background] tr[align="center"]:first-child td {
+    padding-top: 0;
+}
+html.modern hr,
+html.modern br {
+    display: none;
+}
+/* The summary: a filled card, the QZ logo in its middle as in the classic look */
+html.modern table[background] {
+    background-color: var(--qz-surface);
+    border-radius: var(--qz-radius-card, 16px);
+    padding: 12px 4px;
+    border-spacing: 0;
+    margin-top: 8px;
+}
+/* The step count below it (a table without the logo): the bottom of the same card */
+html.modern table[background][data-has-steps] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: 0;
+}
+html.modern .summary_steps_table {
+    background-color: var(--qz-surface);
+    border-radius: 0 0 var(--qz-radius-card, 16px) var(--qz-radius-card, 16px);
+    padding: 0 4px 12px;
+    border-spacing: 0;
+}
+/* The chart cards: the canvas fills them with the same colour (qzChartTheme.background) */
+html.modern div[style*="background-color:white"] {
+    background-color: var(--qz-surface) !important;
+    border-radius: var(--qz-radius-card, 16px) !important;
+    margin-top: 8px;
+}
+html.modern .watts_avg, html.modern .watts_max,
+html.modern .heart_avg, html.modern .heart_max {
+    padding: 6px 8px 0;
+}
+html.modern #loading {
+    background-color: var(--qz-bg) !important;
+}
+/* The ring of the workout from the history until its data arrives: the accent, as the
+   BusyIndicator of the app */
+html.modern #history-loading {
+    color: var(--qz-accent);
+}

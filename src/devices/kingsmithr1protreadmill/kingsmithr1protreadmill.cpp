@@ -350,8 +350,8 @@ void kingsmithr1protreadmill::characteristicChanged(const QLowEnergyCharacterist
     else {
         double sc = GetStepsFromPacket(value);
         StepCount = sc;
-        if(lastStepCount < StepCount.value()) {
-            double c = (StepCount.value() - lastStepCount) / (lastTimeStepCountChanged.msecsTo(QDateTime::currentDateTime()) / 60000.0);
+        if(lastStepCount < StepCount.counter()) {
+            double c = (StepCount.counter() - lastStepCount) / (lastTimeStepCountChanged.msecsTo(QDateTime::currentDateTime()) / 60000.0);
             if(c < 255)
                 cadenceRaw = c;
             Cadence = cadenceRaw.average5s();
@@ -493,7 +493,7 @@ void kingsmithr1protreadmill::serviceScanDone(void) {
             settings.setValue(QZSettings::ftms_treadmill, bluetoothDevice.name());
             qDebug() << "forcing FTMS treadmill since it has FTMS service but not the main kingsmith service";
             if(homeform::singleton())
-                homeform::singleton()->setToastRequested("FTMS treadmill found, restart the app to apply the change");
+                homeform::singleton()->setToastRequested(QObject::tr("FTMS treadmill found, restart the app to apply the change"));
             delete ftmsService;
         }
         return;
@@ -570,7 +570,7 @@ void kingsmithr1protreadmill::controllerStateChanged(QLowEnergyController::Contr
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 
