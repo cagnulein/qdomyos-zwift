@@ -2,6 +2,10 @@
 
 #include "devices/ftmsbike/ftmsbike.h"
 #include "devices/daumbike/daumbike.h"
+#ifdef Q_OS_IOS
+#include "devices/bluetooth.h"
+#include "devices/discoveryoptions.h"
+#endif
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "characteristics/characteristicwriteprocessor0003.h"
@@ -1142,3 +1146,44 @@ TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
     EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
     EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
 }
+
+TEST(DaumBikeTest, TcpEndpointSelectionIsCaseInsensitiveAndIgnoresWhitespace) {
+    EXPECT_TRUE(daumbike::isTcpEndpoint(QStringLiteral("TCP://192.168.178.210")));
+    EXPECT_TRUE(daumbike::isTcpEndpoint(QStringLiteral("  tcp://192.168.1.20:51955  ")));
+    EXPECT_FALSE(daumbike::isTcpEndpoint(QStringLiteral("COM1")));
+    EXPECT_FALSE(daumbike::isTcpEndpoint(QStringLiteral("/dev/ttyUSB0")));
+    EXPECT_FALSE(daumbike::isTcpEndpoint(QString()));
+}
+
+#ifdef Q_OS_IOS
+TEST(DaumBikeTest, ScanCompletionStartsTcpWithoutAnyBluetoothDevices) {
+    TestSettings settings("Roberto Viola", "QDomyos-Zwift Testing");
+    settings.activate();
+    settings.qsettings.setValue(QZSettings::daum_serialport, QStringLiteral("TCP://127.0.0.1:1"));
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    discoveryoptions options{};
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    ASSERT_NE(nullptr, dynamic_cast<daumbike *>(bt.device()));
+    bt.restart();
+    EXPECT_EQ(nullptr, bt.device());
+}
+
+TEST(DaumBikeTest, SerialPortDoesNotStartOnIos) {
+    TestSettings settings("Roberto Viola", "QDomyos-Zwift Testing");
+    settings.activate();
+    settings.qsettings.setValue(QZSettings::daum_serialport, QStringLiteral("COM1"));
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    discoveryoptions options{};
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+    bt.deviceDiscovered(QBluetoothDeviceInfo());
+    EXPECT_EQ(nullptr, bt.device());
+}
+#endif

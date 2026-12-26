@@ -35,11 +35,11 @@
 #include "devices/bowflextreadmill/bowflextreadmill.h"
 #include "devices/chronobike/chronobike.h"
 #include "devices/coresensor/coresensor.h"
+#include "devices/daumbike/daumbike.h"
 #ifndef Q_OS_IOS
 #include "devices/computrainerbike/computrainerbike.h"
 #include "devices/kettlerusbbike/kettlerusbbike.h"
 #include "devices/volavausbbike/volavausbbike.h"
-#include "devices/daumbike/daumbike.h"
 #include "devices/freebeatbike/freebeatbike.h"
 #include "devices/csaferower/csaferower.h"
 #include "devices/csafeelliptical/csafeelliptical.h"
@@ -301,11 +301,11 @@ class bluetooth : public QObject, public SignalHandler {
     fitshowtreadmill *fitshowTreadmill = nullptr;
     focustreadmill *focusTreadmill = nullptr;
     freebeatboombike *freebeatBoomBike = nullptr;
+    daumbike *daumBike = nullptr;
 #ifndef Q_OS_IOS
     computrainerbike *computrainerBike = nullptr;
     kettlerusbbike *kettlerUsbBike = nullptr;
     volavausbbike *volavaUsbBike = nullptr;
-    daumbike *daumBike = nullptr;
     freebeatbike *freebeatBike = nullptr;
     csaferower *csafeRower = nullptr;
     csafeelliptical *csafeElliptical = nullptr;

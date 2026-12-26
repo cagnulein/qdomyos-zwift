@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DA0100000000000000000001 /* daumbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = DA0100000000000000000003 /* daumbike.cpp */; };
+		DA0100000000000000000002 /* moc_daumbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = DA0100000000000000000006 /* moc_daumbike.cpp */; };
 		023642106C14651D2E1F4D5D /* dialogplugin in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = B9CCC4658EA620ABBD832E71 /* dialogplugin */; };
 		0317752B0C295CAB82D37E45 /* virtualtreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 3088C65BF5992B009FFC93B5 /* virtualtreadmill.cpp */; settings = {ATTRIBUTES = (); }; };
 		03909ECE1BEBAF9388D44088 /* qtquicktemplates2plugin in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = C92901A50585DAC2A5D43A2F /* qtquicktemplates2plugin */; };
@@ -842,6 +844,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		DA0100000000000000000003 /* daumbike.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = daumbike.cpp; path = ../src/devices/daumbike/daumbike.cpp; sourceTree = SOURCE_ROOT; };
+		DA0100000000000000000004 /* daumbike.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = daumbike.h; path = ../src/devices/daumbike/daumbike.h; sourceTree = SOURCE_ROOT; };
+		DA0100000000000000000005 /* DaumPremiumTCP.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = DaumPremiumTCP.h; path = ../src/devices/daumbike/DaumPremiumTCP.h; sourceTree = SOURCE_ROOT; };
+		DA0100000000000000000006 /* moc_daumbike.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_daumbike.cpp; sourceTree = "<group>"; };
 		008F20821C7E4D5F7DB55754 /* qmldbg_messages */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = qmldbg_messages; path = "$(QZ_QT_ROOT)/plugins/qmltooling/libqmldbg_messages$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		00A66E87B971A9455AEB1889 /* fit_field_definition.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_field_definition.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_field_definition.hpp"; sourceTree = "<absolute>"; };
 		00FB26C33AA756668FB601BC /* virtualbike.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = virtualbike.cpp; path = "/Users/cagnulein/qdomyos-zwift/src/virtualdevices/virtualbike.cpp"; sourceTree = "<absolute>"; };
@@ -2485,6 +2491,7 @@
 				87C5F0C526285E7D0067A1B5 /* moc_smtpclient.cpp */,
 				87C5F0C626285E7D0067A1B5 /* moc_stagesbike.cpp */,
 				877486F12FA8E80000A02AFD /* moc_kettlerc12bike.cpp */,
+				DA0100000000000000000006 /* moc_daumbike.cpp */,
 				E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */,
 				992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */,
 				E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */,
@@ -3045,6 +3052,9 @@
 				87C5F09C26285E5B0067A1B5 /* stagesbike.cpp */,
 				877486F32FA8E80000A02AFD /* kettlerc12bike.cpp */,
 				877486F42FA8E80000A02AFD /* kettlerc12bike.h */,
+				DA0100000000000000000003 /* daumbike.cpp */,
+				DA0100000000000000000004 /* daumbike.h */,
+				DA0100000000000000000005 /* DaumPremiumTCP.h */,
 				E5147F000000000000000001 /* kettlerclassicbike.cpp */,
 				E5147F000000000000000002 /* kettlerclassicbike.h */,
 				E5147F000000000000000003 /* kettlerclassicprotocol.cpp */,
@@ -4601,6 +4611,8 @@
 				87083D9626678EFA0072410D /* zwiftworkout.cpp in Compile Sources */,
 				87C5F0B826285E5F0067A1B5 /* stagesbike.cpp in Compile Sources */,
 				877486F22FA8E80000A02AFD /* kettlerc12bike.cpp in Compile Sources */,
+				DA0100000000000000000001 /* daumbike.cpp in Compile Sources */,
+				DA0100000000000000000002 /* moc_daumbike.cpp in Compile Sources */,
 				E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */,
 				E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */,
 				E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */,

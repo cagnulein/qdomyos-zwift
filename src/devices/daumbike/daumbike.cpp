@@ -30,14 +30,17 @@ daumbike::daumbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
 
     QString serialPort =
         settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString();
-    if (serialPort.trimmed().startsWith(QStringLiteral("tcp://"), Qt::CaseInsensitive)) {
+    if (isTcpEndpoint(serialPort)) {
         max_resistance = 600;
         premium = new DaumPremiumTCP(this, serialPort.trimmed());
         premium->start();
-    } else {
+    }
+#ifndef Q_OS_IOS
+    else {
         myDaum = new DaumUSB(this, serialPort, 9600);
         myDaum->start();
     }
+#endif
 
     ergModeSupported = true;
     initRequest = true;
@@ -79,8 +82,10 @@ daumbike::daumbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
 daumbike::~daumbike() {
     if (premium)
         premium->stop();
+#ifndef Q_OS_IOS
     if (myDaum)
         myDaum->stop();
+#endif
 }
 
 resistance_t daumbike::resistanceFromPowerRequest(uint16_t power) {
@@ -105,9 +110,12 @@ void daumbike::forceResistance(double requestResistance) {
         requestResistance = max_resistance;
     if (premium) {
         if (!noWriteResistance) premium->setPower(requestResistance);
-    } else if (myDaum) {
+    }
+#ifndef Q_OS_IOS
+    else if (myDaum) {
         myDaum->setPower(requestResistance);
     }
+#endif
     qDebug() << "daumbike power target" << requestResistance;
 }
 
@@ -188,8 +196,14 @@ void daumbike::update() {
             requestInclination = -100;
             return;
         }
-    } else {
+    }
+#ifndef Q_OS_IOS
+    else if (myDaum) {
         myDaum->getTelemetry(power, heartRate, cadence, speed, distance, gear, status);
+    }
+#endif
+    else {
+        return;
     }
 
     // The cockpit reports the physical gear even in Program 0 after the
@@ -283,8 +297,10 @@ resistance_t daumbike::pelotonToBikeResistance(int pelotonResistance) {
 
 void daumbike::btinit() {
     initDone = true;
+#ifndef Q_OS_IOS
     if (myDaum)
         myDaum->requestGearAdjustment();
+#endif
 }
 
 void daumbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
@@ -292,7 +308,11 @@ void daumbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 }
 
 bool daumbike::connected() {
+#ifdef Q_OS_IOS
+    return premium && premium->connected();
+#else
     return premium ? premium->connected() : (myDaum && myDaum->connected());
+#endif
 }
 
 uint16_t daumbike::watts() {

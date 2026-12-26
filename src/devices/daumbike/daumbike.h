@@ -12,7 +12,9 @@
 #include <QSettings>
 #include <QTimer>
 
+#ifndef Q_OS_IOS
 #include "DaumUSB.h"
+#endif
 #include "DaumPremiumTCP.h"
 #include "devices/bike.h"
 #include "devices/ftmsbike/ftmsbike.h"
@@ -35,6 +37,9 @@ class daumbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     resistance_t maxResistance() override { return max_resistance; }
     bool connected() override;
+    static bool isTcpEndpoint(const QString &port) {
+        return port.trimmed().startsWith(QStringLiteral("tcp://"), Qt::CaseInsensitive);
+    }
 
     void changeInclination(double grade, double percentage) override;
     void forceInclination(double inclination);
@@ -66,7 +71,9 @@ class daumbike : public bike {
     bool initRequest = false;
     bool noWriteResistance = false;
     bool noHeartService = false;
+#ifndef Q_OS_IOS
     DaumUSB *myDaum = nullptr;
+#endif
     DaumPremiumTCP *premium = nullptr;
     FtmsControlPointCommand m_lastFtmsCommand = FTMS_REQUEST_CONTROL;
 
