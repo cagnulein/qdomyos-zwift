@@ -94,6 +94,14 @@ public class CustomQtActivity extends QtActivity {
     // An activity of this process already handed itself to Qt (onCreate)
     private static boolean qtStartedInProcess = false;
 
+    // The event loop of Qt runs: from here on Qt can quit when its activity is destroyed
+    private static volatile boolean qtEventLoopRuns = false;
+
+    // Called by Qt from its own thread, from the event loop of main() (main.cpp)
+    public static void qtEventLoopStarted() {
+        qtEventLoopRuns = true;
+    }
+
     // A new activity (not a recreated one) that brings the Peloton sign-in code from the browser: only
     // the running Qt can use the code, a restart would lose it. The window itself is no better than
     // before; normally the callback comes to onNewIntent() of the running activity, not here
@@ -816,6 +824,22 @@ public class CustomQtActivity extends QtActivity {
                 watchWebViews(group.getChildAt(i));
             }
         }
+    }
+
+    // Qt 5.15.0 quits here and waits for the end of main() (QtActivityDelegate.onDestroy, terminateQt
+    // in androidjnimain.cpp). While main() still loads there is no event loop to quit: the main thread
+    // would wait for good, and the next start of the app, in the same process, would stay on the
+    // splash screen. So Qt is told not to quit, as for a recreated activity, and the process ends by
+    // itself: at once in onCreate() when a new activity already comes, else after a second.
+    @Override
+    protected void onDestroy() {
+        if (!qtEventLoopRuns) {
+            Log.w(TAG, "onDestroy: Qt still loads, ending the process without it");
+            onRetainNonConfigurationInstance();
+            new Handler(Looper.getMainLooper()).postDelayed(
+                    () -> Process.killProcess(Process.myPid()), 1000);
+        }
+        super.onDestroy();
     }
 
     @Override
