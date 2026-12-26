@@ -10105,8 +10105,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Sebesség</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sorszám:</translation>
+        <source>Order index:</source>
+        <translation>Sorszám:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10503,16 +10503,16 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított ellenállás</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>érték:</translation>
+        <source>Value:</source>
+        <translation>Érték:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>címke:</translation>
+        <source>Label:</source>
+        <translation>Címke:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>szín:</translation>
+        <source>Color:</source>
+        <translation>Szín:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10579,8 +10579,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított teljesítményzóna</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zónaérték:</translation>
+        <source>Zone value:</source>
+        <translation>Zónaérték:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

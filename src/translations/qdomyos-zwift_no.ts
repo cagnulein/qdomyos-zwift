@@ -10105,8 +10105,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Fart</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>rekkefølge:</translation>
+        <source>Order index:</source>
+        <translation>Rekkefølge:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10503,16 +10503,16 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Forhåndsvalg for motstand 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>verdi:</translation>
+        <source>Value:</source>
+        <translation>Verdi:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etikett:</translation>
+        <source>Label:</source>
+        <translation>Etikett:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>farge:</translation>
+        <source>Color:</source>
+        <translation>Farge:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10579,8 +10579,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Forhåndsvalg for effektsone 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>soneverdi:</translation>
+        <source>Zone value:</source>
+        <translation>Soneverdi:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

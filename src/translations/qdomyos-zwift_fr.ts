@@ -10173,8 +10173,8 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Vitesse</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>ordre d&apos;affichage :</translation>
+        <source>Order index:</source>
+        <translation>Ordre d&apos;affichage :</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10595,16 +10595,16 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Résistance prédéfinie 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valeur :</translation>
+        <source>Value:</source>
+        <translation>Valeur :</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>libellé :</translation>
+        <source>Label:</source>
+        <translation>Libellé :</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>couleur :</translation>
+        <source>Color:</source>
+        <translation>Couleur :</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10679,8 +10679,8 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Zone de puissance prédéfinie 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valeur de zone :</translation>
+        <source>Zone value:</source>
+        <translation>Valeur de zone :</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

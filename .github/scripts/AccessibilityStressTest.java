@@ -34,7 +34,7 @@ import java.util.Locale;
 
 public class AccessibilityStressTest {
     private static final String PACKAGE = "org.cagnulen.qdomyoszwift";
-    private static final String TILES_PAGE = "Speed, order index:";
+    private static final String TILES_PAGE = "Speed, Order index:";
     private static UiAutomation automation;
     private static volatile boolean reading = true;
     private static volatile long reads = 0;

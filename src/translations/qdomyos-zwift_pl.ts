@@ -10129,8 +10129,8 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Prędkość</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>indeks kolejności:</translation>
+        <source>Order index:</source>
+        <translation>Indeks kolejności:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10527,16 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Zaprogramowany opór 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>wartość:</translation>
+        <source>Value:</source>
+        <translation>Wartość:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etykieta:</translation>
+        <source>Label:</source>
+        <translation>Etykieta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>kolor:</translation>
+        <source>Color:</source>
+        <translation>Kolor:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10603,8 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Zaprogramowana strefa mocy 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>wartość strefy:</translation>
+        <source>Zone value:</source>
+        <translation>Wartość strefy:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

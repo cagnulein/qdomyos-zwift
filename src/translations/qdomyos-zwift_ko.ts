@@ -10129,7 +10129,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>속도</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>순서 번호:</translation>
     </message>
     <message>
@@ -10527,15 +10527,15 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>저항 프리셋 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>값:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>레이블:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>색상:</translation>
     </message>
     <message>
@@ -10603,7 +10603,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>파워 존 프리셋 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>존 값:</translation>
     </message>
     <message>

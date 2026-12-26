@@ -10129,8 +10129,8 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Snelheid</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>volgnummer:</translation>
+        <source>Order index:</source>
+        <translation>Volgnummer:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10527,16 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Voorinstelling weerstand 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>waarde:</translation>
+        <source>Value:</source>
+        <translation>Waarde:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>label:</translation>
+        <source>Label:</source>
+        <translation>Label:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>kleur:</translation>
+        <source>Color:</source>
+        <translation>Kleur:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10603,8 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Voorinstelling vermogenszone 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zonewaarde:</translation>
+        <source>Zone value:</source>
+        <translation>Zonewaarde:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

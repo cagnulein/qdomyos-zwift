@@ -10153,7 +10153,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Geschwindigkeit</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>Index der Reihenfolge:</translation>
     </message>
     <message>
@@ -10575,15 +10575,15 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Voreingestellter Widerstand 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>Wert:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>Beschriftung:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>Farbe:</translation>
     </message>
     <message>
@@ -10659,7 +10659,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Voreingestellte Leistungszone 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>Zonenwert:</translation>
     </message>
     <message>
