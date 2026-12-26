@@ -982,7 +982,9 @@ HomeForm {
         var index = chartPanelTile ? chartPanelIndex() : -1
         if (index < 0)
             return
-        var top = Math.floor(index / gridView.tileColumns) * gridView.cellHeight
+        // the rows first: the view lays them out later
+        gridView.forceLayout()
+        var top = gridView.rowsTop() + Math.floor(index / gridView.tileColumns) * gridView.cellHeight
         var y = Math.max(gridView.contentY, top + 123 * settings.ui_zoom / 100 + 8 - gridView.height)
         y = gridView.clampContentY(Math.min(y, top - 8))
         chartPanelScroll.stop()
@@ -1635,6 +1637,9 @@ HomeForm {
         // mode needs to be in here too. 320 - the default of Qt
         cacheBuffer: editMode && editAddSection.visible
                      ? Math.max(320, Math.ceil(editAddSection.height + cellHeight)) : 320
+        // The top of the first row: 0, but after a turn or another number of columns the view may keep its rows where
+        // they were and move its origin instead (a function: originY is worked out when it is read)
+        function rowsTop() { return originY + rowsRoom }
         // The bounds of contentY: the header lies above the first row (originY)
         function clampContentY(y) {
             var top = originY - topMargin
@@ -1733,10 +1738,10 @@ HomeForm {
                 barSnap.start()
             }
         }
-        // The panel opened or grew, the page turned: its tile stays in sight. Another size of the tiles closes it:
-        // the page would scroll the size buttons away from the finger
-        onHeightChanged: showChartPanelTile()
-        onTileColumnsChanged: showChartPanelTile()
+        // The panel opened or grew, the page turned: its tile stays in sight, once all of them are set.
+        // Another size of the tiles closes it: the page would scroll the size buttons away from the finger
+        onHeightChanged: Qt.callLater(showChartPanelTile)
+        onTileColumnsChanged: Qt.callLater(showChartPanelTile)
         onCellHeightChanged: chartPanelTile = null
         // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
         Connections {
@@ -1974,6 +1979,8 @@ HomeForm {
                     font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
+                    // small tiles: at its smallest size it is still wider than the room between the two
+                    elide: modernInfo.chartButtonOf ? Text.ElideRight : Text.ElideNone
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
                     visible: !largeButton && !modernRelease.visible && chartMetric === ""
                     Accessible.ignored: true
@@ -2822,9 +2829,10 @@ HomeForm {
         function indexAtMouse(mx, my, forDrop) {
             var cols = gridView.tileColumns
             // Modern look, edit mode: the header is the tile size row, not a tile
-            if (editMode && my + gridView.contentY < 0) return -1
+            var rowsY = my + gridView.contentY - gridView.rowsTop()
+            if (editMode && rowsY < 0) return -1
             // The gap above the first row counts as the first row
-            var adjustedY = Math.max(0, my + gridView.contentY)
+            var adjustedY = Math.max(0, rowsY)
             var col = Math.floor((mx - gridView.x) / gridView.cellWidth)
             if (col < 0 || col >= cols) return -1
             var row = Math.floor(adjustedY / gridView.cellHeight)
