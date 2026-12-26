@@ -395,6 +395,10 @@
         <translation>تم العثور على مستشعرات نبض القلب: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>استخدام نبض الجهاز</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>اتصال</translation>
     </message>
@@ -4529,6 +4533,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (مستشعر النبض): لا توجد قراءة للنبض. يرسل الجهاز نبضًا قدره %2 نبضة/د. هل تريد استخدامه بدلًا من ذلك؟ يمكنك اختيار المستشعر مجددًا في «Heart Rate Options».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>تعذر العثور على %1 (مستشعر النبض). يرسل الجهاز نبضًا قدره %2 نبضة/د. هل تريد استخدامه بدلًا من ذلك؟ يمكنك اختيار المستشعر مجددًا في «Heart Rate Options».</translation>
     </message>
     <message>
         <source>paused</source>

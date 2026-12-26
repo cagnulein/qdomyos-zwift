@@ -395,6 +395,10 @@
         <translation>Počet nájdených snímačov srdcového tepu: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Použiť tep zo zariadenia</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Pripojiť</translation>
     </message>
@@ -4620,6 +4624,16 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android povoľuje 5 hľadaní Bluetooth za 30 s, ďalšie sa začne o %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (snímač srdcového tepu): žiadny tep. Cvičebné zariadenie vysiela srdcový tep %2 tepov/min. Použiť ho namiesto snímača? Snímač môžete znova vybrať v časti „Možnosti srdcového tepu“.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (snímač srdcového tepu) sa nenašiel. Cvičebné zariadenie vysiela srdcový tep %2 tepov/min. Použiť ho namiesto snímača? Snímač môžete znova vybrať v časti „Možnosti srdcového tepu“.</translation>
     </message>
     <message>
         <source>paused</source>

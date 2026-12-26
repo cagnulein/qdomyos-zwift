@@ -39,6 +39,9 @@ class heartratebelt : public treadmill {
     QDateTime lastHeartRateTime;
     // When this sensor was created: a sensor still connecting has no heart rate yet but is not silent
     QDateTime createdTime = QDateTime::currentDateTime();
+    // Connected or waited for by bluetooth::reconnectHeartRateBelt() (a tap, a choice in the settings), not by itself
+    // at the start: when it sends nothing, the heart rate of the machine is offered
+    bool requestedByUser = false;
     // Another sensor was chosen: disconnects without the automatic reconnection
     void disconnectForGood();
 

@@ -395,6 +395,10 @@
         <translation>Найдено пульсометров: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Брать с тренажёра</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Подключить</translation>
     </message>
@@ -4654,6 +4658,16 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android разрешает 5 поисков Bluetooth за 30 с, следующий начнётся через %1 с</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (пульсометр): нет пульса. Тренажёр передаёт пульс: %2 уд/мин. Брать пульс с тренажёра? Вернуть пульсометр можно в «Параметрах пульса».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Не найдено: %1 (пульсометр). Тренажёр передаёт пульс: %2 уд/мин. Брать пульс с тренажёра? Вернуть пульсометр можно в «Параметрах пульса».</translation>
     </message>
     <message>
         <source>paused</source>

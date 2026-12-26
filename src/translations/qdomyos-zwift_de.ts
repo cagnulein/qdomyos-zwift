@@ -395,6 +395,10 @@
         <translation>Herzfrequenzsensoren gefunden: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Vom Gerät übernehmen</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Verbinden</translation>
     </message>
@@ -4662,6 +4666,16 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android erlaubt 5 Bluetooth-Suchen in 30 s, die nächste beginnt in %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (Herzfrequenzsensor): keine Herzfrequenz. Das Gerät sendet eine Herzfrequenz von %2 bpm. Stattdessen diese verwenden? Der Sensor lässt sich unter „Herzfrequenzoptionen“ wieder auswählen.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (Herzfrequenzsensor) nicht gefunden. Das Gerät sendet eine Herzfrequenz von %2 bpm. Stattdessen diese verwenden? Der Sensor lässt sich unter „Herzfrequenzoptionen“ wieder auswählen.</translation>
     </message>
     <message>
         <source>paused</source>

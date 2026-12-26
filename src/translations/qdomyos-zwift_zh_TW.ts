@@ -395,6 +395,10 @@
         <translation>找到心率感測器：%1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>使用器材心率</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>連線</translation>
     </message>
@@ -4544,6 +4548,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android 允許 30 秒內進行 5 次藍牙搜尋，下一次將在 %1 秒後開始</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心率感測器）：沒有心率資料。器材正在傳送心率：%2 bpm。要改用器材的心率嗎？可在「心率選項」中重新選擇感測器。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>找不到 %1（心率感測器）。器材正在傳送心率：%2 bpm。要改用器材的心率嗎？可在「心率選項」中重新選擇感測器。</translation>
     </message>
     <message>
         <source>paused</source>

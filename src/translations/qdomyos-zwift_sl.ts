@@ -395,6 +395,10 @@
         <translation>Najdeni merilniki srčnega utripa: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Uporabi utrip z naprave</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Poveži</translation>
     </message>
@@ -4620,6 +4624,16 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android dovoli 5 iskanj Bluetooth v 30 s, naslednje se začne čez %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (merilnik utripa): ni srčnega utripa. Vadbena naprava oddaja srčni utrip %2 utr/min. Ali ga želite uporabiti namesto merilnika? Merilnik lahko znova izberete v razdelku »Možnosti srčnega utripa«.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Ni bilo mogoče najti: %1 (merilnik utripa). Vadbena naprava oddaja srčni utrip %2 utr/min. Ali ga želite uporabiti namesto merilnika? Merilnik lahko znova izberete v razdelku »Možnosti srčnega utripa«.</translation>
     </message>
     <message>
         <source>paused</source>

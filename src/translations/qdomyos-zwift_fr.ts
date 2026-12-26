@@ -395,6 +395,10 @@
         <translation>Capteurs cardiaques trouvés : %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Utiliser la machine</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Connecter</translation>
     </message>
@@ -4662,6 +4666,16 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android autorise 5 recherches Bluetooth en 30 s, la prochaine commence dans %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (capteur cardiaque) : pas de fréquence cardiaque. La machine envoie une fréquence cardiaque de %2 bpm. L’utiliser à la place ? Vous pourrez choisir de nouveau le capteur dans « Options de fréquence cardiaque ».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (capteur cardiaque) introuvable. La machine envoie une fréquence cardiaque de %2 bpm. L’utiliser à la place ? Vous pourrez choisir de nouveau le capteur dans « Options de fréquence cardiaque ».</translation>
     </message>
     <message>
         <source>paused</source>

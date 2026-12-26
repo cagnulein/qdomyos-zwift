@@ -395,6 +395,10 @@
         <translation>Sykesensoreita löytyi: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Käytä laitteen sykettä</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Yhdistä</translation>
     </message>
@@ -4544,6 +4548,16 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android sallii 5 Bluetooth-hakua 30 sekunnissa, seuraava alkaa %1&#xa0;s kuluttua</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sykesensori): syketietoja ei saada. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Sensoria %1 ei löytynyt. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
     </message>
     <message>
         <source>paused</source>

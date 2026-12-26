@@ -73,6 +73,13 @@ class bluetoothdevice : public QObject {
     virtual metric currentHeart();
 
     /**
+     * @brief unusedDeviceHeart The last heart rate the device sent while a heart rate belt is selected, so it was not
+     * used; 0 when it sent none within withinMs, or with heart_ignore_builtin on. Offered when the belt is not found
+     * or sends nothing (homeform::offerMachineHeartRate()). Unit: beats per minute
+     */
+    int unusedDeviceHeart(qint64 withinMs = 3000) const;
+
+    /**
      * @brief currentSpeed Gets a metric object for getting and setting the speed. Units: km/h
      */
     virtual metric currentSpeed();
@@ -1009,6 +1016,12 @@ class bluetoothdevice : public QObject {
   protected:
     // useful to understand if a power sensor device for treadmill, it's a real one like the stryd or it's a dumb one like the runpod from Zwift
     bool powerReceivedFromPowerSensor = false;
+
+    // Keeps a device heart rate dropped because a belt is selected, for unusedDeviceHeart(); 0 or 0xFF (no heart
+    // rate in the packet) changes nothing. Heart itself is not touched.
+    void rememberUnusedDeviceHeart(double deviceHeart);
+    double lastUnusedDeviceHeart = 0;
+    qint64 lastUnusedDeviceHeartMs = 0;
 
     // Time (ms) of the last non-zero device heart rate set by updateHeartFromDeviceOrExternal().
     qint64 lastDeviceHeartRateMs = 0;

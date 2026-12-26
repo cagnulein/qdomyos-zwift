@@ -395,6 +395,10 @@
         <translation>Pulsmålere fundet: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Brug maskinens puls</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Tilslut</translation>
     </message>
@@ -4574,6 +4578,16 @@ Det kan tage et øjeblik ved første start.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android tillader 5 Bluetooth-søgninger på 30 s, den næste starter om %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulssensor): ingen puls. Træningsmaskinen sender en puls på %2 bpm. Vil du bruge den i stedet? Du kan vælge sensoren igen under »Pulsindstillinger«.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulssensor) blev ikke fundet. Træningsmaskinen sender en puls på %2 bpm. Vil du bruge den i stedet? Du kan vælge sensoren igen under »Pulsindstillinger«.</translation>
     </message>
     <message>
         <source>paused</source>

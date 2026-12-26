@@ -395,6 +395,10 @@
         <translation>S’han trobat sensors de freqüència cardíaca: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Usa la de l’aparell</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Connecta</translation>
     </message>
@@ -4544,6 +4548,16 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android permet 5 cerques de Bluetooth en 30 s; la següent comença d’aquí a %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor cardíac): no hi ha dades de freqüència cardíaca. L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>No s’ha trobat %1 (sensor cardíac). L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
     </message>
     <message>
         <source>paused</source>

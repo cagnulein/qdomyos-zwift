@@ -395,6 +395,10 @@
         <translation>심박 센서 %1개 발견</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>기구의 심박수 사용</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>연결</translation>
     </message>
@@ -4590,6 +4594,16 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android는 30초 동안 Bluetooth 검색을 5번까지 허용합니다. 다음 검색은 %1초 후에 시작됩니다</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1(심박 센서): 심박수 없음. 기구가 심박수 %2 bpm을 전송하고 있습니다. 대신 사용할까요? 센서는 &apos;심박수 옵션&apos;에서 다시 선택할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1(심박 센서)을(를) 찾을 수 없습니다. 기구가 심박수 %2 bpm을 전송하고 있습니다. 대신 사용할까요? 센서는 &apos;심박수 옵션&apos;에서 다시 선택할 수 있습니다.</translation>
     </message>
     <message>
         <source>paused</source>

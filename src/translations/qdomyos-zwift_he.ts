@@ -395,6 +395,10 @@
         <translation>נמצאו חיישני דופק: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>שימוש בדופק מהמכשיר</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>התחבר</translation>
     </message>
@@ -4529,6 +4533,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק): אין נתוני דופק. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק) לא נמצא. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
     </message>
     <message>
         <source>paused</source>

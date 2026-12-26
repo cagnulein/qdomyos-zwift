@@ -395,6 +395,10 @@
         <translation>Senzori de puls găsiți: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Folosește aparatul</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Conectează</translation>
     </message>
@@ -4544,6 +4548,16 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android permite 5 căutări Bluetooth în 30&#xa0;s, următoarea începe în %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls): nu există date de puls. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls) nu a fost găsit. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
     </message>
     <message>
         <source>paused</source>

@@ -395,6 +395,10 @@
         <translation>Bulunan nabız sensörleri: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Cihazın nabzını kullan</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Bağlan</translation>
     </message>
@@ -4590,6 +4594,16 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android 30 s içinde 5 Bluetooth aramasına izin verir, sonraki arama %1 s sonra başlar</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (nabız sensörü): nabız yok. Cihaz %2 bpm nabız gönderiyor. Bunun yerine o kullanılsın mı? Sensörü &quot;Nabız seçenekleri&quot; bölümünden yeniden seçebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Bulunamadı: %1 (nabız sensörü). Cihaz %2 bpm nabız gönderiyor. Bunun yerine o kullanılsın mı? Sensörü &quot;Nabız seçenekleri&quot; bölümünden yeniden seçebilirsiniz.</translation>
     </message>
     <message>
         <source>paused</source>

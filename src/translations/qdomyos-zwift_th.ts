@@ -395,6 +395,10 @@
         <translation>พบ​เซ็นเซอร์วัดชีพจร: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>ใช้ค่าจากเครื่อง</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>เชื่อมต่อ</translation>
     </message>
@@ -4544,6 +4548,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android อนุญาตให้ค้นหา Bluetooth ได้ 5 ครั้งใน 30 s ครั้งถัดไปจะเริ่มใน %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (เซ็นเซอร์ชีพจร): ไม่มีข้อมูลอัตราการ​เต้นหัวใจ เครื่องกำลังส่ง​อัตราการเต้นหัวใจ %2 bpm ต้องการใช้ค่านี้​แทนหรือไม่ คุณเลือกเซ็นเซอร์​ได้อีกครั้งใน &quot;ตัวเลือกอัตราการ​เต้นของหัวใจ&quot;</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>ไม่พบ %1 (เซ็นเซอร์ชีพจร) เครื่องกำลังส่ง​อัตราการเต้นหัวใจ %2 bpm ต้องการใช้ค่านี้​แทนหรือไม่ คุณเลือกเซ็นเซอร์​ได้อีกครั้งใน &quot;ตัวเลือกอัตราการ​เต้นของหัวใจ&quot;</translation>
     </message>
     <message>
         <source>paused</source>
