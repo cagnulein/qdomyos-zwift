@@ -107,9 +107,13 @@ Page {
         settings.rouvy_compatibility = app === "Rouvy"
         // Zwift reads a rower as a virtual bike, with Virtual Rower on it gets no power
         settings.virtual_device_rower = selectedOptions.step2 === "Rower" && app !== "Zwift"
-        // EXR gets no data from a PM5
-        if (app === "EXR")
-            settings.virtual_device_rower_pm5 = false
+        // MyWhoosh connects to a rower as a PM5, EXR gets no data from one, Kinomap takes a standard rower
+        if (selectedOptions.step2 === "Rower") {
+            if (app === "MyWhoosh")
+                settings.virtual_device_rower_pm5 = true
+            else if (app === "EXR" || app === "Kinomap")
+                settings.virtual_device_rower_pm5 = false
+        }
         // MyWhoosh Compatibility
         if (app === "Zwift" || app === "Rouvy")
             settings.wahoo_rgt_dircon = false
