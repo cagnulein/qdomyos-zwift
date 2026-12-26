@@ -155,7 +155,7 @@ void fakerower::update() {
         static double lastKcal = 0;
         if (KCal.value() < 0) // if the user pressed stop, the KCAL resets the accumulator
             lastKcal = abs(KCal.value());
-        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.value()) + lastKcal;
+        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.valueWithoutResumed()) + lastKcal;
     }
 
     if (requestResistance != -1 && requestResistance != currentResistance().value()) {

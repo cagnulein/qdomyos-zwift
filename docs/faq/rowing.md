@@ -160,3 +160,11 @@ Use a build containing the opt-in DKN support from [#6128](https://github.com/ca
 3. Enable **Cadence**, **Strokes Count** and **Stroke Length** in **Settings > Tiles Options** as desired. If using a Bluetooth heart-rate strap, select it separately under **Heart Rate Options > Heart Rate Belt Name**.
 
 The DKN owner confirmed closer agreement between dashboard and Strava distance after enabling direct distance, working heart rate after selecting the strap, and visible stroke metrics in iOS TestFlight build **2.22 (1823)**. The user also confirmed the exported readings looked correct. The driver reads cadence, pace and distance, estimates watts from pace, estimates total strokes from cadence over time, and derives average metres per stroke from workout distance and stroke count. These estimates are not direct console counters or the physical handle travel; independent console accuracy and pause/reset behavior were not confirmed on hardware. The driver is experimental and read-only; it does not offer remote resistance control. The confirmed iOS test does not establish Android or store-release availability.
+
+## Can I adjust the Peloton rowing pace level during a workout from the QZ dashboard?
+
+**TestFlight preview:** The adjustable rowing **Pace Level** tile is implemented in [PR #6438](https://github.com/cagnulein/qdomyos-zwift/pull/6438). It was confirmed by an iPhone tester in the December 22, 2026 TestFlight version distributed for that change; the PR is not yet merged into master. Do not expect this feature in builds that do not contain the change.
+
+In a build containing the feature, enable **Peloton Rowing Pace Level** under **Settings > Tiles**. With a Peloton rowing workout loaded, use the **+ / -** controls on the **Pace Level** tile to change the personal pace level from 1 to 10. QZ recalculates the workout's target pace ranges, including the current interval. The tester confirmed that the T.Zone, T.Pace (set to Average) and pace color updated dynamically. These are workout target adjustments, not changes to the physical rower's resistance or measured pace.
+
+This was a local iOS preview test, not confirmation of Android hardware compatibility, Bluetooth pairing with the Peloton app, or equivalent treadmill pace controls.

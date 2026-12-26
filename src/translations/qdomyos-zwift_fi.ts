@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nyt</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Suuret kiitokset&lt;br&gt;kaikille kehittäjille&lt;br&gt;(aakkosjärjestyksessä):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Nykyinen kokoonpano</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Harjoituslaite</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Anturit</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuaalilaite</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Yhteydet</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth on pois päältä</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Etsitään laitetta…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Haku pysäytetty</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ei harjoituslaitetta</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ei antureita</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Kirjautunut sisään</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Ei kirjautunut sisään</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ei yhteyksiä</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kuntopyörä</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Juoksumatto</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Soutulaite</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Porraskone</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Hyppynaru</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Yhdistetty</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Ei yhdistetty</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simuloitu</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Yhteyden tila tuntematon, viimeisin arvo %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Yhteyden tila tuntematon</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Syke</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadenssi</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Teho</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Tuuletin</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Odottaa harjoituslaitetta</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Käynnistyy, kun harjoituslaite on yhdistetty</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Ei käynnissä</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Vain Wi-Fin kautta</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Sovellus yhdistetty Bluetoothilla</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ei sovellusta yhdistettynä Bluetoothilla</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Lähetetään harjoituslaitteen tiedoissa ja erillisenä palveluna</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Lähetetään harjoituslaitteen tiedoissa; erillistä palvelua ei mainosteta</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Lähetetään vain harjoituslaitteen tiedoissa</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Lähetetään vain erillisenä palveluna</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Lähetetään vain erillisenä palveluna, jota ei mainosteta</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Ei lähetetä</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Kello voi käyttää QZ:aa jalka-anturina</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Kello voi käyttää QZ:aa tehomittarina</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Kello ei voi käyttää sitä: ota käyttöön %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tämä virtuaalilaite ei käytä sitä</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Sovellusyhteyksiä: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Sovellus yhdistetty</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ei yhdistettyä sovellusta</translation>
     </message>
 </context>
 <context>
@@ -187,6 +393,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Sykesensoreita löytyi: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Käytä laitteen sykettä</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -410,6 +620,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <translation>QZ ei nyt muuta vastusta. Käytä: Vastus-, tavoitevastus- ja esiasetusruutujen tasot tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ei nyt muuta nopeutta eikä kaltevuutta. Käytä: nopeus- ja kaltevuusruudut, myös esiasetukset, tulevat voimaan, vaikka automaattinen vastus pysyy pois käytöstä. Sovellusten (esimerkiksi Zwiftin) komennot ohitetaan edelleen.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Käytä</translation>
     </message>
@@ -424,6 +638,22 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ:n päänäytöllä, sivuvalikolla, asetuksilla ja ohjatulla toiminnolla on uusi ulkoasu. Voit vaihtaa takaisin milloin tahansa kohdassa Asetukset &gt; Käyttöliittymän yleiset asetukset.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Keskeneräinen harjoitus</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Jatka</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Tallenna historiaan</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Jatketaanko sitä?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -456,6 +686,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Poista ruutu: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Kaavion asetukset: %1</translation>
     </message>
 </context>
 <context>
@@ -2803,6 +3037,16 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <translation>Vaihda kaaviota pyyhkäisemällä vasemmalle tai oikealle</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Vaihda kaavioita automaattisesti</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Lopeta kaavioiden automaattinen vaihto</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kokonaisnousu</translation>
     </message>
@@ -3626,6 +3870,26 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Pienennä ikkunaa</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Pienennä ikkuna kuplaksi</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ:n harjoitusikkuna, pienennetty</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-kysymys odottaa vastausta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Siirrä toiselle puolelle</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Sulje ikkuna</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Kaltevuus (%)</translation>
     </message>
@@ -4195,6 +4459,19 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Ilman harjoitustietoja: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Keskeneräinen harjoitus tallennettiin historiaan.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Harjoitus (%1) keskeytyi: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Harjoitus jatkuu, kun laite on yhdistetty.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Harjoitustiedostoa ei voitu avata.</translation>
     </message>
@@ -4275,6 +4552,16 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android sallii 5 Bluetooth-hakua 30 sekunnissa, seuraava alkaa %1&#xa0;s kuluttua</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sykesensori): syketietoja ei saada. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Sensoria %1 ei löytynyt. Laite lähettää sykettä %2 bpm. Käytetäänkö sitä? Voit valita sensorin uudelleen kohdassa ”Sykeasetukset”.</translation>
     </message>
     <message>
         <source>paused</source>
@@ -4661,6 +4948,12 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>QZ on käynnissä</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Salli &quot;Lähellä olevat laitteet&quot;
+ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth on pois päältä</translation>
     </message>
@@ -4681,6 +4974,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MUSTA NÄYTTÖ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Vauhtitaso</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4695,6 +4992,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Ohjelma on ladattu. Paina Aloita, niin harjoitus alkaa!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Reitti alkoi</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5237,6 +5538,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Soutulaite</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Nykyinen kokoonpano</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Kokeile uutta käyttöliittymää</translation>
     </message>
@@ -5503,6 +5808,30 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Catalan</source>
         <translation>Katalaani</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Viro</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Liettua</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Sloveeni</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovakki</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaria</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -8305,6 +8634,10 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Kun asetus on käytössä, virtuaalinen soutulaite käyttää FTMS:n sijaan Concept2 PM5 -protokollaa. Näin se toimii myös sovellusten kanssa, jotka tukevat vain PM5-soutulaitteita, kuten MyWhoosh. Oletus: pois.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Ei toimi, kun ”%1” on käytössä.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Pakota virtuaalinen juoksumatto</translation>
     </message>
@@ -8515,6 +8848,10 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + päänäytön Tavoiteteho (W) -ruudussa.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Muut sovellukset näkevät QZ:n kuntopyöränä, kun ”%1” on pois käytöstä.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9486,6 +9823,14 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Piirtää kaaviosivulla, päänäytön reaaliaikaisessa kaaviossa ja harjoitussähköpostin kaavioissa tehon, kadenssin ja nopeuden viivat valitun aikaikkunan liukuvana keskiarvona sekuntikohtaisten raaka-arvojen sijaan. Reaaliaikaisessa kaaviossa käytetään kutakin pistettä edeltävien sekuntien keskiarvoa. Automaattinen: harjoituksen aikana 3 sekuntia; pysäytyksen jälkeen 3 sekuntia ja 2 lisää jokaista täyttä 30 harjoitusminuuttia kohti, enintään 15. Keskiarvot, maksimit, alueet, tehojakauma ja FIT-tiedosto käyttävät edelleen raaka-arvoja. Oletus: pois.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Kaavioiden automaattinen vaihto (sekuntia):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Kuinka kauan kukin kaavio näkyy koko näytöllä ennen seuraavaa, 1–60 sekuntia. Aloita vaihto avaamalla kaavio koko näytölle ja napauttamalla oikean yläkulman toistopainiketta. Oletus on 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Virtuaalinen vaihdeprofiili</translation>
     </message>
@@ -9772,8 +10117,8 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Nopeus</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>järjestysnumero:</translation>
+        <source>Order index:</source>
+        <translation>Järjestysnumero:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10166,16 +10511,16 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Esiasetettu vastus 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>arvo:</translation>
+        <source>Value:</source>
+        <translation>Arvo:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>nimi:</translation>
+        <source>Label:</source>
+        <translation>Nimi:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>väri:</translation>
+        <source>Color:</source>
+        <translation>Väri:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10242,8 +10587,8 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Esiasetettu tehoalue 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>alueen arvo:</translation>
+        <source>Zone value:</source>
+        <translation>Alueen arvo:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10456,6 +10801,42 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Esiasetettu nopeus 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Vauhti (pyörä)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nykyinen vauhti mailia tai kilometriä kohden pyörän nopeudesta, toisella rivillä keskimääräinen ja suurin vauhti (pyörä)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kaavion tyyli:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Näytettävät minuutit (kaikki kaaviot):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Arvo ja käyrä</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Koko ruudun kaavio</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-soudun vauhtitaso</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Säädä Peloton-soudun vauhtitasoa harjoituksen aikana.</translation>
     </message>
 </context>
 <context>

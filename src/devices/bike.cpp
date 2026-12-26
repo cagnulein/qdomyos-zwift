@@ -567,6 +567,12 @@ void bike::powerSensor(uint16_t power) { m_watt.setValue(power, false); }
 
 BLUETOOTH_TYPE bike::deviceType() { return BIKE; }
 
+QMap<QString, bluetoothdevice::WorkoutMetric> bike::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    r.insert(QStringLiteral("pelotonresistance"), {&m_pelotonResistance, metric::RESUME_AVERAGE});
+    return r;
+}
+
 void bike::clearStats() {
 
     moving.clear(true);

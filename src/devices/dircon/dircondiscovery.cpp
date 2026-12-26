@@ -42,6 +42,12 @@ void DirconDiscovery::startDiscovery() {
 void DirconDiscovery::stopDiscovery() {
     qDebug() << "DirconDiscovery: stopping mDNS discovery";
 
+    // deleteLater() leaves the browser alive until the event loop gets to it: a message read before that would
+    // still announce a service here, and onServiceAdded() would make a resolver without a server
+    if (mdnsBrowser) {
+        mdnsBrowser->disconnect(this);
+    }
+
     for (QMdnsEngine::Resolver *resolver : pendingResolvers.keys()) {
         resolver->deleteLater();
     }

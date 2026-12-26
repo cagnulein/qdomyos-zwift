@@ -375,7 +375,8 @@ void lockscreen::workoutTrackingUpdate(double speed, unsigned short cadence, uns
                                        unsigned char deviceType, double currentDistance, double totalKcal,
                                        double elevationGain, bool useMiles, unsigned char heartRate, int liveActivityHeartRate,
                                        const char *compactLeadingMetric, int compactLeadingValue, const char *compactTrailingMetric,
-                                       int compactTrailingValue) {
+                                       int compactTrailingValue, double interruptedDistance,
+                                       double interruptedCalories) {
     const double healthCadence = (deviceType == BIKE) ? cadence : cadence * 2.0;
     qDebug() << "Apple Health workout elevation gain:" << elevationGain;
     if(workoutTracking != nil && !appleWatchAppInstalled())
@@ -385,15 +386,23 @@ void lockscreen::workoutTrackingUpdate(double speed, unsigned short cadence, uns
     if (!ios_liveactivity::isLiveActivityRunning()) {
         ios_liveactivity::startLiveActivity("QZ", useMiles, compactLeadingMetric, compactTrailingMetric);
     }
-    ios_liveactivity::updateLiveActivity(speed, cadence, watt, liveActivityHeartRate, currentDistance, currentCalories, useMiles,
+    ios_liveactivity::updateLiveActivity(speed, cadence, watt, liveActivityHeartRate,
+                                         currentDistance + interruptedDistance, currentCalories + interruptedCalories, useMiles,
                                          compactLeadingMetric, compactLeadingValue, compactTrailingMetric,
                                          compactTrailingValue);
 }
 
-void lockscreen::virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx)
+void lockscreen::virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx, bool steering)
 {
-    _virtualbike_zwift = [[virtualbike_zwift alloc] initWithDisable_hr:disable_hr garmin_bluetooth_compatibility:garmin_bluetooth_compatibility zwift_play_emulator:zwift_play_emulator watt_bike_emulator:watt_bike_emulator tacx:tacx];
+    _virtualbike_zwift = [[virtualbike_zwift alloc] initWithDisable_hr:disable_hr garmin_bluetooth_compatibility:garmin_bluetooth_compatibility zwift_play_emulator:zwift_play_emulator watt_bike_emulator:watt_bike_emulator tacx:tacx steering:steering];
 }
+
+void lockscreen::virtualbike_setSteeringAngle(float angle)
+{
+    if (_virtualbike_zwift != nil)
+        [_virtualbike_zwift updateSteeringAngle:angle];
+}
+
 
 void lockscreen::virtualrower_ios()
 {

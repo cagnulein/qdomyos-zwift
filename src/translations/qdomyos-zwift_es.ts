@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ahora</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Muchísimas gracias a&lt;br&gt;todos los desarrolladores&lt;br&gt;(en orden alfabético):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuración actual</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Máquina</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensores</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositivo virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Conexiones</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth desactivado</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Buscando el dispositivo...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Búsqueda detenida</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ninguna máquina</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Ningún sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Conexión directa de Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sesión iniciada</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Sesión no iniciada</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Ninguna conexión</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de correr</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máquina de remo</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Escaladora</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Comba</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Conectado</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Desconectado</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulado</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Estado de la conexión desconocido, último valor %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Estado de la conexión desconocido</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadencia</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potencia</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Esperando la máquina</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Se inicia al conectar una máquina</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No está en marcha</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Solo por Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicación conectada por Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ninguna aplicación conectada por Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Se envía con los datos de la máquina y como servicio aparte</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Se envía con los datos de la máquina; el servicio aparte no se anuncia</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Se envía solo con los datos de la máquina</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Se envía solo como servicio aparte</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Se envía solo como servicio aparte, que no se anuncia</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>No se envía</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>El reloj puede usar QZ como podómetro</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>El reloj puede usar QZ como medidor de potencia</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>El reloj no puede usarlo: activa %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Este dispositivo virtual no lo usa</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Conexiones de aplicaciones: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicación conectada</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ninguna aplicación conectada</translation>
     </message>
 </context>
 <context>
@@ -189,6 +395,10 @@
         <translation>Sensores de frecuencia cardíaca encontrados: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Usar la del equipo</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Conectar</translation>
     </message>
@@ -258,6 +468,10 @@
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
         <translation>QZ no está cambiando la resistencia ahora. «Aplicar»: los niveles de los mosaicos Resistencia, Objetivo R. y de los preajustes se aplican mientras la resistencia automática siga desactivada. Los comandos de las apps (por ejemplo, Zwift) se siguen ignorando.</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no está cambiando la velocidad ni la inclinación ahora. «Aplicar»: los mosaicos de velocidad e inclinación, incluidos los preajustes, funcionan mientras la resistencia automática siga desactivada. Los comandos de las apps (por ejemplo, Zwift) se siguen ignorando.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -398,6 +612,22 @@ Would you like to do that now?</source>
         <translation>QZ tiene un nuevo aspecto para la pantalla principal, el menú lateral, los ajustes y el asistente. Puedes volver al anterior cuando quieras en Ajustes &gt; Opciones generales de la interfaz.</translation>
     </message>
     <message>
+        <source>Unfinished workout</source>
+        <translation>Entrenamiento sin terminar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Guardar en el historial</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>¿Continuarlo?</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Ajustable. Valor actual: </translation>
     </message>
@@ -472,6 +702,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Quitar mosaico: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opciones del gráfico: %1</translation>
     </message>
 </context>
 <context>
@@ -2570,6 +2804,16 @@ Do you want to update QZ settings?</source>
         <translation>Desliza a la izquierda o a la derecha para cambiar de gráfico</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Cambiar de gráfico automáticamente</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Detener el cambio automático de gráficos</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>¡Entrenamiento de Peloton en curso!</translation>
     </message>
@@ -3664,6 +3908,26 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Reducir la ventana</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimizar la ventana</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Ventana de entrenamiento de QZ, minimizada</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pregunta de Peloton pendiente de respuesta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mover al otro lado</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Cerrar la ventana</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Inclinación (%)</translation>
     </message>
@@ -4367,6 +4631,19 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Sin datos de entrenamiento: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>El entrenamiento sin terminar se ha guardado en el historial.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>El entrenamiento del %1 se interrumpió: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>El entrenamiento continuará cuando se conecte el equipo.</translation>
+    </message>
+    <message>
         <source>The workout history database could not be opened.</source>
         <translation>No se pudo abrir la base de datos del historial de entrenamientos.</translation>
     </message>
@@ -4393,6 +4670,16 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android permite 5 búsquedas Bluetooth en 30 s, la siguiente empieza en %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor de frecuencia cardíaca): sin frecuencia cardíaca. El equipo envía una frecuencia cardíaca de %2 ppm. ¿Usar esa? Puedes volver a elegir el sensor en «Opciones de frecuencia cardíaca».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor de frecuencia cardíaca) no encontrado. El equipo envía una frecuencia cardíaca de %2 ppm. ¿Usar esa? Puedes volver a elegir el sensor en «Opciones de frecuencia cardíaca».</translation>
     </message>
     <message>
         <source>paused</source>
@@ -4723,6 +5010,12 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>No se pudo abrir una aplicación de correo electrónico</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permite &quot;Dispositivos cercanos&quot;
+y reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth desactivado</translation>
     </message>
@@ -4738,6 +5031,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>PANTALLA NEGRA</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivel de ritmo</translation>
     </message>
 </context>
 <context>
@@ -4761,6 +5058,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>El programa se ha cargado correctamente. ¡Pulsa empezar para comenzar!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Ruta iniciada</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5109,6 +5410,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
     <message>
         <source>Settings</source>
         <translation>Ajustes</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuración actual</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -6550,6 +6855,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>En la página Gráficos, en el gráfico en vivo de la pantalla principal y en los gráficos del correo del entrenamiento, dibuja las líneas de potencia, cadencia y velocidad como una media móvil sobre la ventana elegida en lugar de los valores brutos segundo a segundo. En el gráfico en vivo es la media de los últimos segundos hasta cada punto, incluido. Auto: 3 segundos durante el entrenamiento; tras Detener, 3 segundos más 2 por cada 30 minutos completos del entrenamiento, hasta 15. Las medias, los máximos, las zonas, la distribución de potencia y el archivo FIT siguen usando los valores brutos. Por defecto: Apagado.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Cambio automático de gráficos (segundos):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Cuánto tiempo permanece cada gráfico a pantalla completa antes del siguiente, de 1 a 60 segundos. Para iniciar el cambio, abre un gráfico a pantalla completa y toca el botón de reproducción de la esquina superior derecha. El valor predeterminado es 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Distribución de la frecuencia cardíaca</translation>
     </message>
@@ -6800,6 +7113,30 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>Catalán</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonio</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letón</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituano</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Esloveno</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Eslovaco</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Búlgaro</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9102,6 +9439,10 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Cuando está activado, el remo virtual usará el protocolo Concept2 PM5 en lugar de FTMS. Esto proporciona compatibilidad con aplicaciones como Mywhoosh que solo admiten remos PM5. Por defecto está apagado.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>No funciona mientras la opción “%1” está activada.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Forzar cinta de correr virtual</translation>
     </message>
@@ -9320,6 +9661,10 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Para remar, activa el mosaico Potencia objetivo en Opciones de mosaicos y pulsa + en el mosaico Potencia obj.(W) de la pantalla principal.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Las demás aplicaciones ven QZ como una bicicleta mientras la opción “%1” está desactivada.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9900,8 +10245,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Velocidad</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>índice de orden:</translation>
+        <source>Order index:</source>
+        <translation>Índice de orden:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10326,16 +10671,16 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Resistencia preestablecida 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valor:</translation>
+        <source>Value:</source>
+        <translation>Valor:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiqueta:</translation>
+        <source>Label:</source>
+        <translation>Etiqueta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>color:</translation>
+        <source>Color:</source>
+        <translation>Color:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10410,8 +10755,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Zona de potencia preestablecida 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valor de zona:</translation>
+        <source>Zone value:</source>
+        <translation>Valor de zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10596,6 +10941,42 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocidad predefinida 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritmo (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmo actual por milla o kilómetro a partir de la velocidad de la bicicleta, con el ritmo medio y el máximo en la segunda línea (Bicicleta)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Estilo del gráfico:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minutos mostrados (todos los gráficos):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valor y curva</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Gráfico en todo el mosaico</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Apagado</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivel de ritmo de remo Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajusta el nivel de ritmo de remo de Peloton durante un entrenamiento.</translation>
     </message>
 </context>
 <context>

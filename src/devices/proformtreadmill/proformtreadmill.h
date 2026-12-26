@@ -40,9 +40,11 @@ class proformtreadmill : public treadmill {
     proformtreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     double minStepSpeed() override { return 0.1; }
+    bool isGenericMode() const { return genericMode; }
     // The 105 CST has a manually adjusted deck; this is user-entered, not telemetry.
+    bool hasManualInclination() const { return proform_treadmill_105_cst && !genericMode; }
     bool setManual105CstInclination(double value) {
-        if (!proform_treadmill_105_cst || genericMode)
+        if (!hasManualInclination())
             return false;
         Inclination = qBound(0.0, value, 15.0);
         return true;
@@ -94,6 +96,7 @@ class proformtreadmill : public treadmill {
     FitProProtocol::FieldIds genericPollFields() const;
     bool genericRetryWithoutPulse(GenericStep step);
     bool genericControlIdle() const;
+    friend class TreadmillCadenceTestAccess;
 
     QTimer *refresh;
     uint8_t counterPoll = 0;

@@ -613,7 +613,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("MERACH-U3")));
          }},
         {QStringLiteral("tacxneo2"), BIKE, [](const Context &c) {
-             return (c.upperName.startsWith("TACX ") || c.upperName.startsWith(QStringLiteral("THINK X")) ||
+             return (c.upperName.startsWith("TACX ") || c.upperName == QStringLiteral("NEO 2T") ||
+                     c.upperName.startsWith(QStringLiteral("THINK X")) ||
                      c.upperName.startsWith(QStringLiteral("THINK-")) ||
                      c.upperName.startsWith(QStringLiteral("THINK_")) ||
                      c.upperName.startsWith(QStringLiteral("53997-")) ||

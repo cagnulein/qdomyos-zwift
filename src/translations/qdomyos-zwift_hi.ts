@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 मिनट</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>अभी</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +105,201 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>मौजूदा सेटअप</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>ट्रेनर</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>सेंसर</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>वर्चुअल डिवाइस</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>कनेक्शन</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth बंद है</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>डिवाइस खोजा जा रहा है...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>खोज रुक गई</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>कोई ट्रेनर नहीं</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>कोई सेंसर नहीं</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo डायरेक्ट कनेक्ट</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>साइन इन है</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>साइन इन नहीं है</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>कोई कनेक्शन नहीं</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>साइकिल</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ट्रेडमिल</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>एलिप्टिकल</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>रोइंग मशीन</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>स्टेयर क्लाइंबर</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>रस्सी कूद</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>कनेक्ट नहीं है</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>सिम्युलेटेड</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>कनेक्शन की स्थिति अज्ञात, अंतिम मान %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>कनेक्शन की स्थिति अज्ञात</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>हृदय गति</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>कैडेंस</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>पावर</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>पंखा</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>ट्रेनर की प्रतीक्षा है</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>ट्रेनर कनेक्ट होने पर शुरू होता है</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>चालू नहीं है</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>केवल Wi-Fi पर</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>ऐप Bluetooth से कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>कोई ऐप Bluetooth से कनेक्ट नहीं है</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>ट्रेनर के डेटा में और अलग सेवा के रूप में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>ट्रेनर के डेटा में भेजी जाती है, अलग सेवा विज्ञापित नहीं होती</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>केवल ट्रेनर के डेटा में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>केवल अलग सेवा के रूप में भेजी जाती है</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>केवल अलग सेवा के रूप में भेजी जाती है, जो विज्ञापित नहीं होती</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>नहीं भेजी जाती</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>घड़ी QZ को फ़ुट पॉड के रूप में इस्तेमाल कर सकती है</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>घड़ी QZ को पावर मीटर के रूप में इस्तेमाल कर सकती है</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>घड़ी इसका इस्तेमाल नहीं कर सकती: %1 चालू करें</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>यह वर्चुअल डिवाइस इसका इस्तेमाल नहीं करता</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>ऐप कनेक्शन: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>ऐप कनेक्ट है</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>कोई ऐप कनेक्ट नहीं है</translation>
     </message>
 </context>
 <context>
@@ -187,6 +393,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>हृदय गति सेंसर मिले: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>मशीन का उपयोग करें</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -407,6 +617,10 @@ Would you like to enable the required services?</source>
         <translation>QZ अभी प्रतिरोध नहीं बदल रहा है। लागू करें: प्रतिरोध, लक्ष्य प्रतिरोध और प्रीसेट टाइलों के स्तर लागू होंगे जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ अभी गति और झुकाव नहीं बदल रहा है। लागू करें: गति और झुकाव की टाइलें, प्रीसेट सहित, काम करेंगी जबकि स्वचालित प्रतिरोध बंद रहेगा। ऐप्स (जैसे Zwift) के आदेश अब भी अनदेखे किए जाएंगे।</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>लागू करें</translation>
     </message>
@@ -421,6 +635,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ की मुख्य स्क्रीन, साइड मेनू, सेटिंग्स और विज़ार्ड का नया रूप है। आप सेटिंग्स &gt; सामान्य UI विकल्प में कभी भी पुराने रूप पर लौट सकते हैं।</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>अधूरा वर्कआउट</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>इतिहास में सहेजें</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>इसे जारी रखें?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -453,6 +683,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>टाइल हटाएँ: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>चार्ट विकल्प: %1</translation>
     </message>
 </context>
 <context>
@@ -2796,6 +3030,16 @@ Do you want to update QZ settings?</source>
         <translation>चार्ट बदलने के लिए बाएँ या दाएँ स्वाइप करें</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>चार्ट अपने आप बदलें</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>चार्ट का अपने आप बदलना रोकें</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>कुल चढ़ाई</translation>
     </message>
@@ -3611,6 +3855,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>विंडो छोटी करें</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>विंडो मिनिमाइज़ करें</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ वर्कआउट विंडो, मिनिमाइज़ की गई</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton का सवाल जवाब के इंतज़ार में है</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>दूसरी ओर ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>विंडो बंद करें</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4180,6 +4444,19 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>अधूरा वर्कआउट इतिहास में सहेजा गया।</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>%1 का वर्कआउट बीच में रुक गया: %2।</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>उपकरण कनेक्ट होते ही वर्कआउट जारी रहेगा।</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4260,6 +4537,16 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर): हृदय गति उपलब्ध नहीं है। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर) नहीं मिला। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
     </message>
     <message>
         <source>paused</source>
@@ -4646,6 +4933,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ चल रहा है</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>&quot;आस-पास मौजूद डिवाइस&quot; की अनुमति दें
+और QZ को फिर से शुरू करें</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth बंद है</translation>
     </message>
@@ -4666,6 +4959,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>काली स्क्रीन</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>गति स्तर</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4680,6 +4977,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>रूट शुरू हो गया</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -5184,6 +5485,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>रोइंग मशीन</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>मौजूदा सेटअप</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -8235,6 +8540,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>“%1” चालू रहने पर यह काम नहीं करता।</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8441,6 +8750,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>रोइंग के लिए, टाइल विकल्प में लक्ष्य पावर टाइल चालू करें और मुख्य स्क्रीन पर T.Power(W) टाइल पर + दबाएँ।</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>“%1” बंद रहने पर दूसरे ऐप QZ को बाइक के रूप में देखते हैं।</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9412,6 +9725,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>चार्ट पेज, मुख्य स्क्रीन के लाइव चार्ट और वर्कआउट ईमेल के चार्ट में पावर, कैडेंस और गति की रेखाएँ हर सेकंड के मूल मानों के बजाय चुनी हुई समयावधि के मूविंग एवरेज के रूप में दिखाएँ। लाइव चार्ट में हर बिंदु तक के पिछले सेकंड का औसत है। स्वचालित: वर्कआउट के दौरान 3 सेकंड; रोकने के बाद 3 सेकंड और हर पूरे 30 मिनट के लिए 2 सेकंड अतिरिक्त, अधिकतम 15। औसत, अधिकतम, ज़ोन, पावर वितरण और FIT फ़ाइल में मूल मान ही उपयोग होते हैं। डिफ़ॉल्ट बंद है।</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>चार्ट का अपने आप बदलना (सेकंड):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>पूर्ण स्क्रीन में हर चार्ट अगले चार्ट से पहले कितनी देर दिखे, 1 से 60 सेकंड। शुरू करने के लिए, कोई चार्ट पूर्ण स्क्रीन में खोलें और ऊपर दाएँ कोने में प्ले बटन पर टैप करें। डिफ़ॉल्ट 5 है।</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>वर्चुअल गियर प्रोफ़ाइल</translation>
     </message>
@@ -9698,7 +10019,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">गति</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10092,15 +10413,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10168,7 +10489,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10382,6 +10703,42 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>पेस (बाइक)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>बाइक की गति से प्रति मील या किलोमीटर मौजूदा पेस, दूसरी पंक्ति में औसत और अधिकतम पेस (बाइक)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>चार्ट की शैली:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>दिखाए गए मिनट (सभी चार्ट):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>मान और वक्र</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>पूरी टाइल का चार्ट</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>बंद</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton रोइंग गति स्तर</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>वर्कआउट के दौरान Peloton रोइंग गति स्तर समायोजित करें।</translation>
     </message>
 </context>
 <context>
