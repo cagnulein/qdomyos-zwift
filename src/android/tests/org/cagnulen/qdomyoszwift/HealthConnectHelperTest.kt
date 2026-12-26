@@ -679,6 +679,27 @@ class HealthConnectHelperTest {
         assertFalse(records.any { it is HeartRateVariabilityRmssdRecord })
     }
 
+    @Test
+    fun `buildRecords preserves workout and valid HRV when an outlier exceeds Health Connect limit`() {
+        val samples = JSONArray().apply {
+            put(makeSample(1_000L, speed = 5.0, heart = 120, hrv = 42.5))
+            put(makeSample(2_000L, speed = 5.0, heart = 121, hrv = 200.0))
+            put(makeSample(3_000L, speed = 5.0, heart = 122, hrv = 200.01))
+            put(makeSample(4_000L, speed = 5.0, heart = 123, distance = 0.1, hrv = 241.53771394068258))
+        }
+
+        val records = HealthConnectHelper.buildRecords(samples, "Run", TREADMILL, null)
+
+        assertEquals(1, records.filterIsInstance<ExerciseSessionRecord>().size)
+        assertEquals(1, records.filterIsInstance<DistanceRecord>().size)
+        assertEquals(1, records.filterIsInstance<HeartRateRecord>().size)
+        assertEquals(1, records.filterIsInstance<SpeedRecord>().size)
+        val hrvRecords = records.filterIsInstance<HeartRateVariabilityRmssdRecord>()
+        assertEquals(2, hrvRecords.size)
+        assertEquals(42.5, hrvRecords[0].heartRateVariabilityMillis, 0.001)
+        assertEquals(200.0, hrvRecords[1].heartRateVariabilityMillis, 0.001)
+    }
+
     // ── helpers ───────────────────────────────────────────────────────────────
 
     private fun makeSample(
