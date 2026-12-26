@@ -106,6 +106,14 @@ On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistan
 
 The X24 owner confirmed that physical resistance responded in both directions without changing settings or installing another APK. The reported log contained 25 accepted commands and no `STATE_INVALID` errors. This verifies manual resistance control with an active native workout, not final ERG accuracy or support for every GlassOS firmware. This procedure is for gRPC, not FitPro USB.
 
+### FreeMotion CoachBike: gRPC option for the newer iFIT interface
+
+A FreeMotion CoachBike owner with an Android 9 GlassOS console had no live bike telemetry using FitPro USB. Support recommended switching to the gRPC bike build (`android-debug-nordictrack-bike.apk`, from the December 24, 2026 nightly), because the console had the newer iFIT workout interface. Keep iFIT installed, signed in and running, start a manual workout in iFIT, and check live metrics in QZ before pairing the training app.
+
+After this guidance, the owner confirmed completing a MyWhoosh workout with QZ on the bike console and MyWhoosh on an iPhone, with good power readings and manual resistance adjustment while following power targets. No second QZ instance is required on the phone for that arrangement. Use both devices on the same local network and pair QZ's virtual trainer in MyWhoosh.
+
+The confirmation did not independently identify the installed APK or its build number. The verified outcome after the gRPC guidance is successful telemetry and manually adjusted resistance during the MyWhoosh workout; smooth automatic ERG control was not confirmed. This is not a blanket compatibility claim for all CoachBike firmware or the FitPro USB route.
+
 ### If you installed a FitPro USB build
 
 1. Make sure **iFIT is completely stopped**. Force-stop or disable it if necessary.
