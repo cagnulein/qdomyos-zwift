@@ -3054,6 +3054,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>請擷取本頁面的螢幕截圖。然後完全關閉 QZ，重新開啟，等待健身器材連線。</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>請讓 QZ 保持在螢幕上。</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>將 QZ 和 %1 連線到同一個網路。</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>在另一部裝置上執行 %1。</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>在 %1 中開啟 %2。</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>選取 %1 兩次：分別作為 %2 和 %3。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>在 %1 中，選取 %2 作為跑步速度來源。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>在 %1 中，選取 %2 作為 %3。</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ 或本裝置的名稱</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>本裝置的名稱</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android 版 %1 會顯示另一個名稱：QZ 或本裝置的名稱。</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>在 %1 中新增器材，品牌選擇 %2，而不是您的健身器材的品牌。</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>選取本裝置。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>在 %1 中，選取本裝置（而不是您的健身器材）作為 %2。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>在 %1 中，選取本裝置作為划船機。</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>歡迎使用 QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>您將在此看到依所選功能而定的自訂設定。</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>將 %1 連線到 QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>在 %1 中尋找</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

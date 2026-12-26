@@ -3054,6 +3054,66 @@ Actualizezi setările QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fă o captură de ecran a acestei pagini. Apoi închide complet QZ, deschide-l din nou și așteaptă să se conecteze aparatul tău.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Ține QZ pe ecran.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conectează QZ și %1 la aceeași rețea.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Rulează %1 pe alt dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>În %1, activează %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selectează %1 de două ori: ca %2 și ca %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>În %1, selectează %2 ca sursă a vitezei de alergare.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>În %1, selectează %2 ca %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ sau numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 pe Android afișează alt nume: QZ sau numele acestui dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>În %1, adaugă un echipament și alege marca %2, nu marca aparatului tău.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selectează acest dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>În %1, selectează acest dispozitiv, nu aparatul tău, ca %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>În %1, selectează acest dispozitiv ca aparat de vâslit.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Bun venit în QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aici vei vedea configurări personalizate pe baza funcției alese.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectează %1 la QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>În %1, caută</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

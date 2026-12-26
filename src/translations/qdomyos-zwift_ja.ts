@@ -3082,6 +3082,66 @@ QZの設定を更新しますか?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>このページのスクリーンショットを撮ってください。次にQZを完全に終了してもう一度開き、トレーニング機器が接続されるまで待ちます。</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZを画面に表示したままにしてください。</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZと%1を同じネットワークに接続してください。</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1は別のデバイスで実行してください。</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1で%2をオンにしてください。</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1を2回選択してください：%2として、さらに%3として。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1で、ランニング速度のソースとして%2を選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1で、%2を%3として選択してください。</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZまたはこのデバイスの名前</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>このデバイスの名前</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Androidの%1では別の名前が表示されます：QZまたはこのデバイスの名前</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1で機器を追加し、お使いの機器のブランドではなく、ブランド%2を選択してください。</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>このデバイスを選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1で、トレーニング機器ではなくこのデバイスを%2として選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1で、このデバイスをローイングマシンとして選択してください。</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZへようこそ</translation>
     </message>
@@ -3300,6 +3360,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>選択した機能に基づいたカスタム設定が表示されます。</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1をQZに接続</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1で探す名前</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

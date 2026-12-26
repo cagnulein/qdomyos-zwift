@@ -3054,6 +3054,66 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Chụp màn hình trang này. Sau đó đóng hẳn QZ, mở lại và chờ máy tập của bạn kết nối.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Giữ QZ trên màn hình.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Kết nối QZ và %1 với cùng một mạng.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Chạy %1 trên thiết bị khác.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Trong %1, bật %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Chọn %1 hai lần: làm %2 và làm %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Trong %1, chọn %2 làm nguồn tốc độ chạy.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Trong %1, chọn %2 làm %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ hoặc tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 trên Android hiển thị tên khác: QZ hoặc tên của thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Trong %1, thêm thiết bị tập và chọn hãng %2, không chọn hãng của máy tập.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Chọn thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Trong %1, chọn thiết bị này, không chọn máy tập, làm %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Trong %1, chọn thiết bị này làm máy chèo thuyền.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Chào mừng đến với QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tại đây sẽ hiển thị cấu hình riêng cho tính năng đã chọn.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Kết nối %1 với QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Trong %1, hãy tìm</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

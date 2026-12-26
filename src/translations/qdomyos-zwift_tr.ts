@@ -3082,6 +3082,66 @@ QZ ayarları güncellensin mi?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Bu sayfanın ekran görüntüsünü alın. Ardından QZ&apos;yi tamamen kapatın, yeniden açın ve spor aletinizin bağlanmasını bekleyin.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ&apos;yi ekranda açık tutun.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ ve %1 uygulamasını aynı ağa bağlayın.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1 uygulamasını başka bir cihazda çalıştırın.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1 uygulamasında %2 seçeneğini açın.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1 cihazını iki kez seçin: %2 olarak ve %3 olarak.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1 uygulamasında koşu hızı kaynağı olarak %2 cihazını seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1 uygulamasında %2 cihazını %3 olarak seçin.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ veya bu cihazın adı</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Bu cihazın adı</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android&apos;de %1 başka bir ad gösterir: QZ veya bu cihazın adı.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1 uygulamasında ekipman ekleyin ve spor aletinizin markasını değil, %2 markasını seçin.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Bu cihazı seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1 uygulamasında spor aletinizi değil, bu cihazı %2 olarak seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1 uygulamasında bu cihazı kürek makinesi olarak seçin.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZ&apos;ye hoş geldiniz</translation>
     </message>
@@ -3264,6 +3324,14 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Burada seçilen özelliğe göre özel ayarlar görüntülenir.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 uygulamasını QZ&apos;ye bağlayın</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1 uygulamasında şunu arayın</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

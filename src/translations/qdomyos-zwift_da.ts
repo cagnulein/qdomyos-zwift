@@ -3066,6 +3066,66 @@ Vil du opdatere QZ-indstillingerne?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Tag et skærmbillede af denne side. Luk derefter QZ helt, åbn den igen, og vent på, at din træningsmaskine opretter forbindelse.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Hold QZ på skærmen.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Forbind QZ og %1 til det samme netværk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Kør %1 på en anden enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Slå %2 til i %1.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Vælg %1 to gange: som %2 og som %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Vælg %2 som kilde til løbehastighed i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Vælg %2 som %3 i %1.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ eller navnet på denne enhed</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Navnet på denne enhed</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 på Android viser et andet navn: QZ eller navnet på denne enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Tilføj udstyr i %1, og vælg mærket %2, ikke mærket på din træningsmaskine.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Vælg denne enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Vælg denne enhed, ikke din træningsmaskine, som %2 i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Vælg denne enhed som romaskine i %1.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Velkommen til QZ</translation>
     </message>
@@ -3248,6 +3308,14 @@ De følgende spørgsmål tilpasser QZ til dit udstyr og dine mål.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Her ser du tilpassede indstillinger for den valgte funktion.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Forbind %1 med QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>I %1 skal du kigge efter</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

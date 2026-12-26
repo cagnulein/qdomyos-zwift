@@ -3054,6 +3054,66 @@ Perbarui pengaturan QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ambil tangkapan layar halaman ini. Lalu tutup QZ sepenuhnya, buka lagi, dan tunggu hingga alat latihan Anda terhubung.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Biarkan QZ tetap di layar.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Hubungkan QZ dan %1 ke jaringan yang sama.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Jalankan %1 di perangkat lain.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Di %1, aktifkan %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Pilih %1 dua kali: sebagai %2 dan sebagai %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Di %1, pilih %2 sebagai sumber kecepatan lari.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Di %1, pilih %2 sebagai %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ atau nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 di Android menampilkan nama lain: QZ atau nama perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Di %1, tambahkan peralatan dan pilih merek %2, bukan merek alat latihan Anda.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Pilih perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Di %1, pilih perangkat ini, bukan alat latihan Anda, sebagai %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Di %1, pilih perangkat ini sebagai mesin dayung.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Selamat datang di QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Di sini akan muncul konfigurasi kustom sesuai fitur yang dipilih.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Hubungkan %1 ke QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Di %1, cari</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

@@ -3054,6 +3054,66 @@ Haluatko päivittää QZ:n asetukset?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ota kuvakaappaus tästä sivusta. Sulje sitten QZ kokonaan, avaa se uudelleen ja odota, että kuntolaitteesi yhdistyy.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Pidä QZ näytöllä.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Yhdistä QZ ja %1 samaan verkkoon.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Käytä sovellusta %1 toisella laitteella.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Ota sovelluksessa %1 käyttöön %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Valitse %1 kahdesti: kohtiin %2 ja %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Valitse sovelluksessa %1 juoksunopeuden lähteeksi %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Valitse %2 sovelluksessa %1 kohtaan %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ tai tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 näyttää Androidissa toisen nimen: QZ tai tämän laitteen nimen.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lisää laite sovelluksessa %1 ja valitse merkiksi %2, ei oman kuntolaitteesi merkkiä.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Valitse tämä laite.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite, ei kuntolaitettasi, kohtaan %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite soutulaitteeksi.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Tervetuloa QZ:aan</translation>
     </message>
@@ -3224,6 +3284,14 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tässä näet valitulle toiminnolle mukautetut asetukset.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Yhdistä %1 QZ:aan</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Etsi sovelluksesta %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

@@ -3054,6 +3054,66 @@ Ali želite posodobiti nastavitve QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Naredite posnetek zaslona te strani. Nato popolnoma zaprite QZ, ga znova odprite in počakajte, da se vaš trenažer poveže.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ naj ostane na zaslonu.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Povežite QZ in %1 v isto omrežje.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Zaženite %1 v drugi napravi.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>V %1 vklopite %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Izberite %1 dvakrat: kot %2 in kot %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>V %1 izberite %2 kot vir hitrosti teka.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>V %1 izberite %2 kot %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ ali ime te naprave</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Ime te naprave</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 v sistemu Android prikaže drugo ime: QZ ali ime te naprave.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>V %1 dodajte opremo in izberite znamko %2, ne znamke svojega trenažerja.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Izberite to napravo.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>V %1 izberite to napravo, ne svojega trenažerja, kot %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>V %1 izberite to napravo kot veslaški trenažer.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Dobrodošli v QZ</translation>
     </message>
@@ -3272,6 +3332,14 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tukaj boste videli konfiguracije po meri glede na izbrano funkcijo.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Povezava %1 s QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>V %1 poiščite</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

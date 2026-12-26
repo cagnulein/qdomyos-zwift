@@ -98,6 +98,101 @@ Page {
         property bool garmin_companion: false
         property string filter_device: "Disabled"
         property bool weight_kg_unit: false
+        property bool rouvy_compatibility: false
+        property bool virtual_device_rower_pm5: false
+    }
+
+    // The compatibility modes of the chosen app: a mode left on for one app gets in the way of another
+    function setAppModes(app) {
+        settings.rouvy_compatibility = app === "Rouvy"
+        // Zwift reads a rower as a virtual bike, with Virtual Rower on it gets no power
+        settings.virtual_device_rower = selectedOptions.step2 === "Rower" && app !== "Zwift"
+        // EXR gets no data from a PM5
+        if (app === "EXR")
+            settings.virtual_device_rower_pm5 = false
+        // MyWhoosh Compatibility
+        if (app === "Zwift" || app === "Rouvy")
+            settings.wahoo_rgt_dircon = false
+        else if (app !== "Peloton")
+            settings.wahoo_rgt_dircon = true
+    }
+
+    function paddedId(id, digits) {
+        var text = String(id)
+        while (text.length < digits)
+            text = "0" + text
+        return text
+    }
+
+    // How to find QZ in the app chosen in the wizard: the name QZ shows there and the steps.
+    // null: no guide for this app with this trainer, the wizard goes straight to the last page.
+    // The names of the fields of the app are arguments, not a part of the text to translate
+    function connectGuide(app) {
+        var type = selectedOptions.step2
+        var ios = Qt.platform.os === "ios"
+        // QZ reads the modes when the trainer connects. The steps go away with QZ, so keep them
+        var restart = qsTr("Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.")
+        // iOS: an app does not find QZ in the background
+        if (ios)
+            restart += " " + qsTr("Keep QZ on the screen.")
+        var network = qsTr("Connect QZ and %1 to the same network.").arg(app)
+        var second = qsTr("Run %1 on another device.").arg(app)
+        // Wi-Fi: the names of DM_MACHINE_OP and DM_MACHINE_OP_ROUVY (dirconmanager.cpp)
+        var id = Number(settings.value("dircon_id", 0))
+        var kickr = "Wahoo KICKR " + paddedId(id, 4)
+        // Bluetooth: Android advertises the name of the device, iOS "QZ", but an app there may show
+        // the name of the device too. QZ has no way to advertise on Windows
+        var bluetooth = ios || Qt.platform.os === "android"
+        if (app === "Rouvy" && type === "Bike") {
+            var rouvy = [restart, network,
+                         qsTr("In %1, turn on %2.").arg(app).arg("Wi-Fi Connectivity"),
+                         qsTr("Select %1 twice: as %2 and as %3.").arg("ELITE AVANTI").arg("Smart Trainer").arg("Power")]
+            // Rouvy does not find QZ on the same phone; on a PC both work together
+            if (bluetooth)
+                rouvy.splice(1, 0, second)
+            return { name: "ELITE AVANTI " + paddedId(id === 0 ? 1234 : id, 5) + " W", steps: rouvy }
+        }
+        if (app === "Zwift" && type === "Treadmill")
+            return {
+                name: "Wahoo TREAD " + paddedId(id, 4),
+                steps: [restart, network,
+                        qsTr("In %1, select %2 as the running speed source.").arg(app).arg("Wahoo TREAD")]
+            }
+        if (app === "Zwift" && (type === "Bike" || type === "Rower"))
+            return {
+                name: kickr,
+                steps: [restart, network,
+                        qsTr("In %1, select %2 as %3.").arg(app).arg("Wahoo KICKR").arg("Power Source, Cadence, Resistance")]
+            }
+        var name = ios ? qsTr("QZ or the name of this device") : qsTr("The name of this device")
+        if (app === "MyWhoosh" && type === "Bike") {
+            var steps = [restart, second, network,
+                         qsTr("In %1, select %2 as %3.").arg(app).arg("Wahoo KICKR").arg("Power Source, Controllable")]
+            if (bluetooth)
+                steps.push(qsTr("%1 on Android shows another name: QZ or the name of this device.").arg(app))
+            return { name: kickr, steps: steps }
+        }
+        if (!bluetooth)
+            return null
+        if (app === "Kinomap")
+            return {
+                name: name,
+                steps: [restart, second,
+                        qsTr("In %1, add equipment and choose the brand %2, not the brand of your trainer.").arg(app).arg("FTMS"),
+                        qsTr("Select this device.")]
+            }
+        if (app === "TrainingPeaks Virtual" && type === "Bike")
+            return {
+                name: name,
+                steps: [restart,
+                        qsTr("In %1, select this device, not your trainer, as %2.").arg(app).arg("Power, Cadence, Controllable")]
+            }
+        if (app === "EXR" && type === "Rower")
+            return {
+                name: name,
+                steps: [restart, second, qsTr("In %1, select this device as the rower.").arg(app)]
+            }
+        return null
     }
 
     // The heart rate sensor bar saves its Connect from C++, and this copy does not read QSettings again:
@@ -197,7 +292,8 @@ Page {
                      font.weight: window.ui.modern ? Font.DemiBold : Font.Normal
                      text: wizardButton.text
                      color: window.ui.modern ? window.ui.textMain : wizardButton.textColor
-                     wrapMode: Text.WordWrap
+                     // Wrap: a word wider than the button breaks instead of sticking out
+                     wrapMode: Text.Wrap
                      horizontalAlignment: Text.AlignHCenter
                      verticalAlignment: Text.AlignVCenter
                  }
@@ -649,7 +745,7 @@ Page {
                         rowSpacing: window.ui.modern ? 8 : 20
                         columnSpacing: window.ui.modern ? 8 : 20
                         Repeater {
-                            model: ["Peloton", "Zwift", "MyWhoosh", "Rouvy", "Kinomap", "Indievelo", "Fulgaz", "EXR", QT_TR_NOOP("Other app"), QT_TR_NOOP("QZ Standalone")]
+                            model: ["Peloton", "Zwift", "MyWhoosh", "Rouvy", "Kinomap", "TrainingPeaks Virtual", "Fulgaz", "EXR", QT_TR_NOOP("Other app"), QT_TR_NOOP("QZ Standalone")]
                             delegate: WizardButton {
                                 // a bigger text: wider buttons, two of them still fit the screen.
                                 // Modern look: each column is half of the page column
@@ -658,14 +754,10 @@ Page {
                                 text: qsTr(modelData)
                                 onClicked: {
                                     selectedOptions.step3 = modelData
+                                    setAppModes(modelData)
                                     if (modelData === "Peloton") {
                                         stackViewLocal.push(pelotonLoginComponent)
                                     } else {
-                                        if(modelData === "Zwift") {
-                                            settings.wahoo_rgt_dircon = false
-                                        } else {
-                                            settings.wahoo_rgt_dircon = true
-                                        }
                                         stackViewLocal.push(zwiftComponent)
                                     }
                                 }
@@ -993,7 +1085,7 @@ Page {
             function goNext() {
                 settings.bike_resistance_offset = spinBoxResistanceOffset.value;
                 settings.speed_power_based = true;
-                stackViewLocal.push(finalStepComponent);
+                stackViewLocal.push(connectGuide(selectedOptions.step3) ? connectAppComponent : finalStepComponent);
             }
 
             WizardBar {
@@ -1634,6 +1726,145 @@ Page {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 primaryText: qsTr("Finish")
+                onBackClicked: stackViewLocal.pop()
+                onPrimaryClicked: goNext()
+            }
+        }
+    }
+
+    // How to find QZ in the chosen app: the name to look for on a card, the steps under it
+    Component {
+        id: connectAppComponent
+
+        Item {
+            id: connectAppPage
+            readonly property bool wizardLastStep: true
+            readonly property string app: selectedOptions.step3
+            readonly property var guide: connectGuide(app)
+            readonly property int textPx: window.ui.modern ? window.ui.fontBody : window.fontPx(20)
+            anchors.fill: parent
+            ScrollView {
+                id: stepScroll
+                contentWidth: availableWidth
+                topPadding: 16
+                // Modern look: 16 under the content, and the content ends above the button bar
+                bottomPadding: window.ui.modern ? 16 : 0
+                // Qt 5.15 keeps a stale implicit height after text wraps: size the content by the column itself
+                contentHeight: contentChildren[0].height
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.fill: parent
+                anchors.bottomMargin: window.ui.modern ? wizardPage.modernBarHeight : 0
+                ColumnLayout {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 20
+                    // Modern look: the gaps are the margins of the items (style guide)
+                    Binding on spacing { when: window.ui.modern; value: 0; restoreMode: Binding.RestoreBindingOrValue }
+                    width: window.ui.modern ? parent.width - 2 * wizardPage.modernMargin : parent.width * 0.9
+
+                    Text {
+                        wrapMode: Text.WordWrap
+                        horizontalAlignment: Text.AlignHCenter
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("Connect %1 to QZ").arg(connectAppPage.app)
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: text
+                        font.pixelSize: window.ui.modern ? window.ui.fontHeadline : window.fontPx(24)
+                        font.bold: true
+                        color: window.ui.ink("white")
+                    }
+
+                    UiFrame {
+                        Layout.topMargin: window.ui.modern ? 12 : 0
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: nameColumn.height + 32
+                        radius: window.ui.modern ? 16 : 5
+                        fill: window.ui.modern ? window.ui.surfaceHigh : "#424242"
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: qsTr("In %1, look for").arg(connectAppPage.app) + " " + connectAppPage.guide.name
+
+                        Column {
+                            id: nameColumn
+                            x: 16
+                            y: 16
+                            width: parent.width - 32
+                            spacing: 4
+                            Text {
+                                width: parent.width
+                                text: qsTr("In %1, look for").arg(connectAppPage.app)
+                                font.pixelSize: window.ui.fontCaption
+                                color: window.ui.modern ? window.ui.textMuted : "white"
+                                wrapMode: Text.WordWrap
+                            }
+                            Text {
+                                width: parent.width
+                                text: connectAppPage.guide.name
+                                font.pixelSize: window.ui.fontTitle
+                                font.bold: true
+                                color: window.ui.modern ? window.ui.textMain : "white"
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    // A Column, not items of the layout: a layout of Qt 5.15 loses the height of text
+                    // that wraps
+                    Column {
+                        id: stepList
+                        Layout.topMargin: window.ui.modern ? 16 : 0
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Repeater {
+                            model: connectAppPage.guide.steps
+                            delegate: Row {
+                                width: stepList.width
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: (index + 1) + ". " + modelData
+                                Text {
+                                    id: stepNumber
+                                    width: Math.round(connectAppPage.textPx * 1.5)
+                                    text: (index + 1) + "."
+                                    font.pixelSize: connectAppPage.textPx
+                                    font.bold: true
+                                    color: window.ui.modern ? window.ui.accent : "white"
+                                }
+                                Text {
+                                    width: parent.width - stepNumber.width
+                                    text: modelData
+                                    font.pixelSize: connectAppPage.textPx
+                                    color: window.ui.modern ? window.ui.textMain : "white"
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                        }
+                    }
+
+                    WizardButton {
+                        visible: !window.ui.modern
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("Next")
+                        onClicked: goNext()
+                    }
+
+                    WizardButton {
+                        visible: !window.ui.modern
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("Back")
+                        onClicked: stackViewLocal.pop()
+                    }
+                }
+            }
+
+            function goNext() {
+                stackViewLocal.push(finalStepComponent)
+            }
+
+            WizardBar {
+                flick: stepScroll.contentItem
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                primaryText: qsTr("Next")
                 onBackClicked: stackViewLocal.pop()
                 onPrimaryClicked: goNext()
             }

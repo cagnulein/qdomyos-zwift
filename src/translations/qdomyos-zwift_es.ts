@@ -3082,6 +3082,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Haz una captura de pantalla de esta página. Después cierra QZ por completo, ábrelo de nuevo y espera a que se conecte tu máquina.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Mantén QZ en pantalla.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conecta QZ y %1 a la misma red.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Ejecuta %1 en otro dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>En %1, activa %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selecciona %1 dos veces: como %2 y como %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>En %1, selecciona %2 como fuente de velocidad de carrera.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>En %1, selecciona %2 como %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ o el nombre de este dispositivo</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>El nombre de este dispositivo</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 en Android muestra otro nombre: QZ o el nombre de este dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>En %1, añade un equipo y elige la marca %2, no la marca de tu máquina.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selecciona este dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>En %1, selecciona este dispositivo, no tu máquina, como %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>En %1, selecciona este dispositivo como remo.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Bienvenido a QZ</translation>
     </message>
@@ -3300,6 +3360,14 @@ Las siguientes preguntas personalizarán QZ para tu equipo y tus objetivos.</tra
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aquí verás configuraciones personalizadas basadas en la función seleccionada.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectar %1 a QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>En %1, busca</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
