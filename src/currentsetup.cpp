@@ -1,18 +1,15 @@
 #include "currentsetup.h"
 #include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 QVariantList CurrentSetup::rows(const Snapshot &setup) {
     QVariantList list;
 
     if (setup.trainer) {
-        const char *icon = setup.trainerType == TREADMILL      ? "directions_run"
-                           : setup.trainerType == ROWING       ? "rowing"
-                           : setup.trainerType == ELLIPTICAL   ? "nordic_walking"
-                           : setup.trainerType == STAIRCLIMBER ? "directions_walk"
-                           : setup.trainerType == JUMPROPE     ? "fitness_center"
-                                                               : "pedal_bike";
-        list << linkRow("trainer", icon, trainerRole(setup.trainerType), setup.trainerName, setup.trainerLink, 0,
-                        "filter_device");
+        list << linkRow("trainer", trainerIcon(setup.trainerType), trainerRole(setup.trainerType), setup.trainerName,
+                        setup.trainerLink, 0, "filter_device");
     } else {
         const QString state =
             setup.search == BluetoothOff ? tr("Bluetooth is off")
@@ -26,6 +23,8 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
                     setup.search == Searching ? "wait" : "bad", "filter_device");
     }
 
+    list << previousRows(setup, true);
+
     const int beforeSensors = list.size();
     for (const Sensor &sensor : setup.sensors) {
         if (!sensor.isTrainer)
@@ -33,6 +32,7 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
     }
     if (list.size() == beforeSensors)
         list << row("sensors", "favorite", tr("No sensors"), QString(), QString(), "wait", "");
+    list << previousRows(setup, false);
 
     list << virtualRow(setup);
     if (setup.virtualKind != NoVirtual && setup.virtualKind != UnknownVirtual && !setup.virtualProtocol.isEmpty() &&
@@ -58,6 +58,110 @@ QVariantList CurrentSetup::rows(const Snapshot &setup) {
         list << row("connections", "sensors", tr("No connections"), QString(), QString(), "wait", "");
 
     return list;
+}
+
+QVariantList CurrentSetup::previousRows(const Snapshot &setup, bool trainers) {
+    QVariantList list;
+    for (const Device &device : setup.previousDevices) {
+        if (device.isTrainer != trainers)
+            continue;
+        // it has its own row now, whatever it was used as before: a cadence sensor may be the trainer now. A sensor
+        // chosen as the trainer has no row until it is found, see rows()
+        bool shown = device.name == setup.trainerName;
+        for (const Sensor &sensor : setup.sensors)
+            shown = shown || (!sensor.isTrainer && sensor.name == device.name);
+        if (shown)
+            continue;
+
+        QVariantMap map;
+        if (trainers) {
+            map = row("trainer", trainerIcon(device.trainerType), trainerRole(device.trainerType), device.name,
+                      QString(), "", "");
+        } else {
+            Sensor sensor;
+            sensor.kind = device.sensorKind;
+            sensor.name = device.name;
+            map = sensorRow(sensor, setup);
+        }
+        // the month as a word reads the same in every language, 5.10 does not
+        const QString format =
+            device.lastUsed.year() == setup.today.year()
+                //: A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language
+                ? tr("d MMMM")
+                //: The same with the year
+                : tr("d MMMM yyyy");
+        const QString date = setup.locale.toString(device.lastUsed, format);
+        //: %1: a date, such as 3 December
+        map.insert(QStringLiteral("state"), tr("Last used: %1").arg(date));
+        map.insert(QStringLiteral("level"), QStringLiteral("old"));
+        map.insert(QStringLiteral("key"), QString());
+        map.insert(QStringLiteral("id"), device.id());
+        list << map;
+    }
+    return list;
+}
+
+QString CurrentSetup::Device::id() const {
+    return (isTrainer ? QStringLiteral("trainer") : QString::number(sensorKind)) + QLatin1Char(' ') + address +
+           QLatin1Char(' ') + name;
+}
+
+bool CurrentSetup::Device::isSame(const Device &other) const {
+    if (isTrainer != other.isTrainer || (!isTrainer && sensorKind != other.sensorKind))
+        return false;
+    return name == other.name || (!address.isEmpty() && address == other.address);
+}
+
+bool CurrentSetup::addDevice(QList<Device> &devices, const Device &device) {
+    if (!devices.isEmpty() && devices.first().id() == device.id() &&
+        devices.first().trainerType == device.trainerType && devices.first().lastUsed == device.lastUsed)
+        return false;
+    for (int i = devices.size() - 1; i >= 0; i--) {
+        if (devices.at(i).isSame(device))
+            devices.removeAt(i);
+    }
+    devices.prepend(device);
+    return true;
+}
+
+QByteArray CurrentSetup::devicesToJson(const QList<Device> &devices) {
+    QJsonArray array;
+    for (const Device &device : devices) {
+        QJsonObject object;
+        if (device.isTrainer)
+            object.insert(QStringLiteral("trainer"), int(device.trainerType));
+        else
+            object.insert(QStringLiteral("sensor"), int(device.sensorKind));
+        object.insert(QStringLiteral("name"), device.name);
+        object.insert(QStringLiteral("address"), device.address);
+        object.insert(QStringLiteral("lastUsed"), device.lastUsed.toString(Qt::ISODate));
+        array.append(object);
+    }
+    return QJsonDocument(array).toJson(QJsonDocument::Compact);
+}
+
+QList<CurrentSetup::Device> CurrentSetup::devicesFromJson(const QByteArray &json) {
+    QList<Device> devices;
+    const QJsonArray array = QJsonDocument::fromJson(json).array();
+    for (const QJsonValue &item : array) {
+        const QJsonObject object = item.toObject();
+        Device device;
+        device.isTrainer = object.contains(QStringLiteral("trainer"));
+        const int kind = object.value(device.isTrainer ? QStringLiteral("trainer") : QStringLiteral("sensor")).toInt(-1);
+        device.name = object.value(QStringLiteral("name")).toString();
+        device.address = object.value(QStringLiteral("address")).toString();
+        device.lastUsed = QDate::fromString(object.value(QStringLiteral("lastUsed")).toString(), Qt::ISODate);
+        // a kind this version does not know: saved by a newer one
+        if (kind < 0 || kind > (device.isTrainer ? int(STAIRCLIMBER) : int(EliteSquare)) || device.name.isEmpty() ||
+            !device.lastUsed.isValid())
+            continue;
+        if (device.isTrainer)
+            device.trainerType = BLUETOOTH_TYPE(kind);
+        else
+            device.sensorKind = SensorKind(kind);
+        devices.append(device);
+    }
+    return devices;
 }
 
 CurrentSetup::Link CurrentSetup::appLink(const QStringList &then, const QStringList &now,
@@ -93,6 +197,23 @@ QString CurrentSetup::trainerRole(BLUETOOTH_TYPE type) {
         return tr("Jump Rope");
     default:
         return tr("Trainer");
+    }
+}
+
+const char *CurrentSetup::trainerIcon(BLUETOOTH_TYPE type) {
+    switch (type) {
+    case TREADMILL:
+        return "directions_run";
+    case ROWING:
+        return "rowing";
+    case ELLIPTICAL:
+        return "nordic_walking";
+    case STAIRCLIMBER:
+        return "directions_walk";
+    case JUMPROPE:
+        return "fitness_center";
+    default:
+        return "pedal_bike";
     }
 }
 

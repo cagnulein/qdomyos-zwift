@@ -398,6 +398,8 @@ class homeform : public QObject {
         m_currentSetupShown = shown;
         updateCurrentSetup();
     }
+    // Removes one of the previous devices (the id of its row) from the page; it comes back when it connects again
+    Q_INVOKABLE void removePreviousDevice(const QString &id);
 
     QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
@@ -1141,6 +1143,9 @@ public:
     // Applies the app language at once, without a restart: "auto", "en" or a translation code
     Q_INVOKABLE void setAppLanguage(const QString &language);
     static void loadAppTranslation(const QString &language);
+    // The locale of the texts shown, English without a translation: QLocale() is the one of the system, which may be
+    // in another language
+    static QLocale appLocale();
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
     // Edit mode of the home page: the tiles of this device type that are off, and a tile
     // (modelData of the grid or of hiddenTiles()) on, at the end, or off
@@ -1569,6 +1574,11 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    static QList<CurrentSetup::Device> loadPreviousDevices();
+    void savePreviousDevices();
+    QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
+    QSet<QString> m_savedDevices; // already there with the date of today
+    void saveConnectedDevices();
     bool m_heartRateSensorOfferOnTap = false;
     QVariantMap m_machineHeartRateOffer;
     QString m_machineHeartRateOfferSensor;

@@ -121,13 +121,17 @@ The "Current setup" page shows what QZ uses right now. `homeform::currentSetupSn
 the same change:
 
 - **A new sensor, fan or controller** in `bluetooth.cpp`: add it to `bluetooth::accessories()`, with its
-  `CurrentSetup::SensorKind` and its row in `sensorRow()`.
+  `CurrentSetup::SensorKind` and its row in `sensorRow()`. The numbers of `SensorKind` are saved: a new one goes to the
+  end, and `devicesFromJson()` checks against the last one.
 - **A new or changed mode of a virtual device**: set `m_protocol`, `m_advertisedName`, `m_heartRoute` and `m_garminUse`
   where the mode is chosen, in the Qt and in the native iOS branch. On Android `BleAdvertiser.java` advertises most of
   the modes: `m_heartRoute.advertised` follows it. Pass every new GATT service that notifies apps to `followApps()`,
   in `reconnect()` too.
 - **A new connection to other apps or services** (a server, a broker, a sign-in): add its row to the Connections section.
 - **A driver whose `connected()` is always true or always false**: add it to `connectionStateMissing()` in `homeform.cpp`.
+
+In grey the page also shows the devices QZ was connected to before (written by `homeform::saveConnectedDevices()`),
+without the ones that have their own row now. They are removed only by hand.
 
 Show the state of the running object. Read a saved setting only for what no object can tell, such as a sensor that is
 chosen but not found yet. Where QZ cannot know the state, say "Connection unknown". Add the new case to

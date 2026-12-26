@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>ไม่มีแอปที่เชื่อมต่อ</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>ใช้ล่าสุด: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>นำออกจากรายการ</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>นำ &quot;%1&quot; ออกจากรายการหรือไม่ อุปกรณ์จะกลับมาเมื่อเชื่อมต่ออีกครั้ง</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>นำออก</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>นำ %1 ออกจากรายการ</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>

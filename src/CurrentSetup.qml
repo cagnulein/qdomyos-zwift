@@ -1,9 +1,11 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.0
+import Qt.labs.platform 1.1 as P
 
-// What QZ uses now: the trainer, the sensors, the virtual device and the connections. Read only; a tap on a row
-// opens its setting. The rows come from CurrentSetup::rows() (currentsetup.cpp).
+// What QZ uses now: the trainer, the sensors, the virtual device and the connections. A tap on a row opens its
+// setting. In grey the devices QZ was connected to before, with a button to remove them from the page.
+// The rows come from CurrentSetup::rows() (currentsetup.cpp).
 Flickable {
     id: currentSetupPage
 
@@ -34,6 +36,18 @@ Flickable {
         rootItem.setCurrentSetupShown(true)
     }
     StackView.onDeactivating: rootItem.setCurrentSetupShown(false)
+
+    UiMessageDialog {
+        id: removeDialog
+        property string deviceId: ""
+        property string deviceName: ""
+        title: qsTr("Remove from the list")
+        text: qsTr("Remove '%1' from the list? It comes back when it connects again.").arg(deviceName)
+        buttons: P.MessageDialog.Yes | P.MessageDialog.Cancel
+        yesText: qsTr("Remove")
+        destructive: true
+        onAccepted: rootItem.removePreviousDevice(deviceId)
+    }
 
     Column {
         id: content
@@ -99,7 +113,8 @@ Flickable {
                                 readonly property var row: sectionItem.rows[index] || ({})
                                 readonly property bool clickable: !!row.key
                                 readonly property string details: currentSetupPage.joined([row.name, row.state], " · ")
-                                readonly property bool dotShown: !!row.state && row.level !== "wait"
+                                readonly property bool previous: row.level === "old"
+                                readonly property bool dotShown: !!row.state && row.level !== "wait" && !previous
 
                                 function open() {
                                     if (clickable)
@@ -126,13 +141,14 @@ Flickable {
                                     width: 40
                                     height: 40
                                     radius: 20
-                                    color: window.ui.alpha(window.ui.accent, 0.18)
+                                    color: rowItem.previous ? window.ui.alpha(currentSetupPage.mutedColor, 0.12)
+                                                            : window.ui.alpha(window.ui.accent, 0.18)
                                     UiIcon {
                                         anchors.centerIn: parent
                                         width: 22
                                         height: 22
                                         name: rowItem.row.icon || ""
-                                        color: window.ui.accent
+                                        color: rowItem.previous ? currentSetupPage.mutedColor : window.ui.accent
                                     }
                                 }
 
@@ -147,7 +163,7 @@ Flickable {
                                         width: parent.width
                                         text: rowItem.row.role || ""
                                         textFormat: Text.PlainText
-                                        color: currentSetupPage.textColor
+                                        color: rowItem.previous ? currentSetupPage.mutedColor : currentSetupPage.textColor
                                         font.pixelSize: currentSetupPage.modern ? window.ui.fontBody : window.ui.fontBase
                                         font.weight: currentSetupPage.modern ? Font.Medium : Font.Normal
                                         wrapMode: Text.Wrap
@@ -206,6 +222,41 @@ Flickable {
                                     Accessible.role: rowItem.clickable ? Accessible.Button : Accessible.StaticText
                                     Accessible.name: currentSetupPage.joined([rowItem.row.role, rowItem.row.name, rowItem.row.state], ", ")
                                     Accessible.onPressAction: rowItem.open()
+                                }
+
+                                // Above rowArea; its icon stands where the arrow of the other rows is
+                                MouseArea {
+                                    id: removeArea
+                                    function ask() {
+                                        removeDialog.deviceId = rowItem.row.id
+                                        removeDialog.deviceName = rowItem.row.name
+                                        removeDialog.open()
+                                    }
+                                    visible: rowItem.previous
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 4
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 48
+                                    height: 48
+                                    onClicked: ask()
+                                    Accessible.role: Accessible.Button
+                                    //: %1: the name of a device
+                                    Accessible.name: qsTr("Remove %1 from the list").arg(rowItem.row.name || "")
+                                    Accessible.onPressAction: ask()
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 24
+                                        visible: removeArea.pressed
+                                        color: window.ui.alpha(currentSetupPage.textColor, 0.10)
+                                    }
+                                    UiIcon {
+                                        anchors.centerIn: parent
+                                        width: 24
+                                        height: 24
+                                        name: "delete"
+                                        color: currentSetupPage.mutedColor
+                                    }
                                 }
                             }
                         }

@@ -4,6 +4,8 @@
 #include <utility>
 #include <vector>
 
+#include <QLocale>
+
 #include "currentsetup.h"
 
 // The "Current setup" page: what it shows for a state of QZ. A row is written "role | name | state | level | key".
@@ -408,4 +410,131 @@ TEST(CurrentSetupTests, EverySectionHasARow) {
         for (const char *section : {"trainer", "sensors", "virtual", "connections"})
             EXPECT_FALSE(rowsOf(setup, section).empty()) << section;
     }
+}
+
+// The devices QZ was connected to before, in grey under the ones in use
+
+namespace {
+
+CurrentSetup::Device device(int kind, const char *name, const char *address, const QDate &lastUsed) {
+    CurrentSetup::Device d;
+    d.sensorKind = CurrentSetup::SensorKind(kind);
+    d.name = QString::fromLatin1(name);
+    d.address = QString::fromLatin1(address);
+    d.lastUsed = lastUsed;
+    return d;
+}
+
+CurrentSetup::Device trainerDevice(BLUETOOTH_TYPE type, const char *name, const char *address, const QDate &lastUsed) {
+    CurrentSetup::Device d = device(0, name, address, lastUsed);
+    d.isTrainer = true;
+    d.trainerType = type;
+    return d;
+}
+
+std::vector<std::string> names(const QList<CurrentSetup::Device> &devices) {
+    std::vector<std::string> list;
+    for (const CurrentSetup::Device &d : devices)
+        list.push_back(d.name.toUtf8().constData());
+    return list;
+}
+
+const QDate today(2026, 12, 26);
+const QDate before(2026, 12, 3);
+
+} // namespace
+
+TEST(CurrentSetupTests, PreviousDevices) {
+    Snapshot setup;
+    setup.today = today;
+    trainer(setup, TREADMILL, "RUN-1", CurrentSetup::Connected);
+    setup.sensors << sensor(CurrentSetup::HeartRate, "HRM-1", CurrentSetup::Connected);
+    setup.previousDevices << trainerDevice(TREADMILL, "RUN-1", "A", today) << trainerDevice(BIKE, "BIKE-1", "B", before)
+                          << device(CurrentSetup::HeartRate, "HRM-1", "C", today)
+                          << device(CurrentSetup::HeartRate, "HRM-2", "D", QDate(2025, 11, 12))
+                          << device(CurrentSetup::Power, "POW-1", "E", before)
+                          // the same devices as something else before: in use now, so not in grey
+                          << device(CurrentSetup::Power, "HRM-1", "C", before)
+                          << device(CurrentSetup::Cadence, "RUN-1", "A", before)
+                          << trainerDevice(BIKE, "HRM-1", "C", before);
+
+    const std::vector<std::string> trainers{"Treadmill | RUN-1 | Connected | ok | filter_device",
+                                            "Bike | BIKE-1 | Last used: 3 December | old | "};
+    EXPECT_EQ(trainers, rowsOf(setup, "trainer"));
+    // the year only when it is not this one
+    const std::vector<std::string> sensors{"Heart Rate | HRM-1 | Connected | ok | heart_rate_belt_name",
+                                           "Heart Rate | HRM-2 | Last used: 12 November 2025 | old | ",
+                                           "Power | POW-1 | Last used: 3 December | old | "};
+    EXPECT_EQ(sensors, rowsOf(setup, "sensors"));
+
+    // nothing in use, and one of them chosen but not found: it has its own row
+    setup.trainer = false;
+    setup.trainerName.clear();
+    setup.sensors.clear();
+    setup.previousDevices = setup.previousDevices.mid(0, 5);
+    setup.sensors << chosen(CurrentSetup::HeartRate, "HRM-2");
+    EXPECT_EQ(3u, rowsOf(setup, "trainer").size());
+    const std::vector<std::string> waiting{"Heart Rate | HRM-2 | Waiting for the trainer | wait | heart_rate_belt_name",
+                                           "Heart Rate | HRM-1 | Last used: 26 December | old | ",
+                                           "Power | POW-1 | Last used: 3 December | old | "};
+    EXPECT_EQ(waiting, rowsOf(setup, "sensors"));
+
+    // a sensor chosen as the trainer has no row until it is found: it stays in grey
+    setup.sensors.clear();
+    setup.sensors << chosen(CurrentSetup::Power, "POW-1");
+    setup.sensors.last().isTrainer = true;
+    EXPECT_EQ("Power | POW-1 | Last used: 3 December | old | ", rowsOf(setup, "sensors").back());
+
+    setup.sensors.clear();
+    EXPECT_EQ("No sensors |  |  | wait | ", rowsOf(setup, "sensors").front());
+    EXPECT_EQ(4u, rowsOf(setup, "sensors").size());
+
+    // the month in the language of the texts, not of the system
+    setup.locale = QLocale(QStringLiteral("ru"));
+    EXPECT_EQ("Power | POW-1 | Last used: 3 \xd0\xb4\xd0\xb5\xd0\xba\xd0\xb0\xd0\xb1\xd1\x80\xd1\x8f | old | ",
+              rowsOf(setup, "sensors").back());
+}
+
+TEST(CurrentSetupTests, AddDevice) {
+    QList<CurrentSetup::Device> devices;
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "A", before)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM-1", "B", before)));
+    EXPECT_FALSE(CurrentSetup::addDevice(devices, device(CurrentSetup::HeartRate, "HRM-1", "B", before)));
+    EXPECT_EQ((std::vector<std::string>{"HRM-1", "BIKE-1"}), names(devices));
+
+    // again on another day: first, once
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1", "A", today)));
+    EXPECT_EQ((std::vector<std::string>{"BIKE-1", "HRM-1"}), names(devices));
+    EXPECT_EQ(today, devices.first().lastUsed);
+
+    // another name of the same address, then another address of the same name
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "A", today)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, trainerDevice(BIKE, "BIKE-1 new", "Z", today)));
+    EXPECT_EQ((std::vector<std::string>{"BIKE-1 new", "HRM-1"}), names(devices));
+
+    // no address: only the name tells
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-1", "", today)));
+    EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-2", "", today)));
+    EXPECT_EQ(4, devices.size());
+}
+
+TEST(CurrentSetupTests, SavedDevices) {
+    QList<CurrentSetup::Device> devices;
+    devices << trainerDevice(STAIRCLIMBER, "Step, \"1\"", "A", today)
+            << device(CurrentSetup::EliteSquare, "Square; =1", "", before);
+    devices[1].name += QChar(0x416); // not Latin
+    const QList<CurrentSetup::Device> read = CurrentSetup::devicesFromJson(CurrentSetup::devicesToJson(devices));
+    ASSERT_EQ(2, read.size());
+    for (int i = 0; i < 2; i++) {
+        SCOPED_TRACE(i);
+        EXPECT_EQ(devices[i].id(), read[i].id());
+        EXPECT_EQ(devices[i].trainerType, read[i].trainerType);
+        EXPECT_EQ(devices[i].lastUsed, read[i].lastUsed);
+    }
+
+    // the default, a broken value, a kind of a newer version, no name, no date
+    for (const char *value : {"", "[", "{}", "[1]", "[{\"sensor\":999,\"name\":\"X\",\"lastUsed\":\"2026-12-03\"}]",
+                              "[{\"trainer\":2,\"name\":\"\",\"lastUsed\":\"2026-12-03\"}]",
+                              "[{\"trainer\":2,\"name\":\"X\"}]", "[{\"name\":\"X\",\"lastUsed\":\"2026-12-03\"}]"})
+        EXPECT_TRUE(CurrentSetup::devicesFromJson(QByteArray(value)).isEmpty()) << value;
 }

@@ -3,7 +3,9 @@
 
 #include "bluetoothdevicetype.h"
 #include <QCoreApplication>
+#include <QDate>
 #include <QList>
+#include <QLocale>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
@@ -17,6 +19,7 @@ class CurrentSetup {
     // Unknown: the source gives no connection state, so the page says neither connected nor not connected
     enum Link { Connected, NotConnected, Unknown, Simulated };
     enum Search { Searching, SearchStopped, BluetoothOff, NoPermission };
+    // The numbers are saved, see Device: a new one goes to the end, and devicesFromJson() checks against the last one
     enum SensorKind {
         HeartRate,
         Cadence,
@@ -71,6 +74,24 @@ class CurrentSetup {
         int clients = 0;
     };
 
+    // A device QZ was connected to before, see homeform::saveConnectedDevices()
+    struct Device {
+        bool isTrainer = false;
+        BLUETOOTH_TYPE trainerType = UNKNOWN;
+        SensorKind sensorKind = HeartRate;
+        QString name;
+        QString address; // bluetooth::deviceAddress()
+        QDate lastUsed;
+
+        QString id() const;
+        // One device may come with another address (a random one) or under another name
+        bool isSame(const Device &other) const;
+    };
+    // Puts the device first in the list, once. False: the list already had exactly this
+    static bool addDevice(QList<Device> &devices, const Device &device);
+    static QByteArray devicesToJson(const QList<Device> &devices);
+    static QList<Device> devicesFromJson(const QByteArray &json);
+
     struct Snapshot {
         bool trainer = false;
         BLUETOOTH_TYPE trainerType = UNKNOWN;
@@ -96,14 +117,20 @@ class CurrentSetup {
         QString mqttHost;
         bool mqttConnected = false;
         int pelotonLogin = -1; // homeform::pelotonLogin(): -1 no answer yet, 0 failed, 1 signed in
+
+        QList<Device> previousDevices; // the ones in use too: rows() leaves them out
+        QDate today;
+        QLocale locale = QLocale::c(); // of the texts: for the dates
     };
 
-    // {section: trainer|sensors|virtual|connections, icon, role, name, state, level: ok|bad|unknown|wait,
-    // key: of the setting a tap opens, or empty}
+    // {section: trainer|sensors|virtual|connections, icon, role, name, state, level: ok|bad|unknown|wait|old,
+    // key: of the setting a tap opens, or empty, id: of a previous device (level old), to remove it}
     static QVariantList rows(const Snapshot &setup);
 
   private:
     static QString trainerRole(BLUETOOTH_TYPE type);
+    static const char *trainerIcon(BLUETOOTH_TYPE type);
+    static QVariantList previousRows(const Snapshot &setup, bool trainers);
     static QVariantMap row(const char *section, const char *icon, const QString &role, const QString &name,
                            const QString &state, const char *level, const char *key);
     static QVariantMap linkRow(const char *section, const char *icon, const QString &role, const QString &name,
