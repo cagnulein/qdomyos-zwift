@@ -14412,6 +14412,11 @@ QByteArray homeform::currentPelotonImage() {
     return QByteArray();
 }
 
+static bool excludeTreadmillEmailChart(const QString &chartName, bool treadmill) {
+    return treadmill && (chartName.endsWith(QStringLiteral("_resistance.png")) ||
+                         chartName.endsWith(QStringLiteral("_pelotonresistance.png")));
+}
+
 void homeform::sendMail() {
 
     QSettings settings;
@@ -14740,6 +14745,11 @@ void homeform::sendMail() {
 
     QList<QString> chartImagesFilenamesForMail;
     for (const QString &f : qAsConst(chartImagesFilenames)) {
+        // Keep collecting all chart captures for the existing completion count,
+        // but do not attach the bike-only resistance charts to treadmill emails.
+        const QString chartName = QFileInfo(f).fileName();
+        if (excludeTreadmillEmailChart(chartName, bluetoothManager->device()->deviceType() == TREADMILL))
+            continue;
         const QString tempChartImage = getWritableAppDir() + QUuid::createUuid().toString(QUuid::WithoutBraces) +
                                        QStringLiteral("_mail.jpg");
         if (QFile::copy(f, tempChartImage)) {

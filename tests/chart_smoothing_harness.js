@@ -45,6 +45,7 @@ function jquery(selector) {
         removeAttr() { return chain; },
         hide() { return chain; },
         show() { return chain; },
+        toggle() { return chain; },
         css() { return chain; },
         on() { return chain; },
         ready() { return chain; },

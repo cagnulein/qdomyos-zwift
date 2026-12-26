@@ -319,6 +319,10 @@
     ".summary_calories": "456 kcal",
     ".summary_distance": "12.3 km",
     ".summary_cadence_avg": "86 rpm",
+    ".summary_run_pace": "3:13 min/km",
+    ".summary_run_incline": "0.0 %",
+    ".summary_run_heart": "130 bpm",
+    ".summary_run_gap": "3:13 min/km",
     ".summary_elevation": "42 m"
    }
   }
