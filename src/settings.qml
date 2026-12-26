@@ -3313,7 +3313,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             { label: qsTr("Slovenian"), value: "sl" },
             { label: qsTr("Estonian"), value: "et" },
             { label: qsTr("Latvian"), value: "lv" },
-            { label: qsTr("Lithuanian"), value: "lt" }
+            { label: qsTr("Lithuanian"), value: "lt" },
+            { label: qsTr("Croatian"), value: "hr" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {

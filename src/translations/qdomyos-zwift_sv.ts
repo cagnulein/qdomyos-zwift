@@ -5874,6 +5874,10 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Litauiska</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Kroatiska</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovenska</translation>
     </message>

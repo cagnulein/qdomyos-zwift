@@ -5890,6 +5890,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Litouws</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Kroatisch</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveens</translation>
     </message>
