@@ -8142,6 +8142,10 @@ NOTE IMPORTANTI:
         <translation>Lettone</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Lituano</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveno</translation>
     </message>

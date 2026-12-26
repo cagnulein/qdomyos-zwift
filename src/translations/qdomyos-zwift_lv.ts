@@ -5822,6 +5822,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
         <translation>Katalāņu</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Lietuviešu</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovēņu</translation>
     </message>

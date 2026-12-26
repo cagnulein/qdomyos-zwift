@@ -7059,6 +7059,10 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Letton</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Lituanien</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovène</translation>
     </message>

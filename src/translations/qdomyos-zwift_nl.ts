@@ -5886,6 +5886,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Lets</translation>
     </message>
     <message>
+        <source>Lithuanian</source>
+        <translation>Litouws</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveens</translation>
     </message>

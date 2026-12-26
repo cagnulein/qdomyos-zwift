@@ -8042,6 +8042,10 @@ IMPORTANT NOTES:
             <translation>Латвийски</translation>
         </message>
         <message>
+            <source>Lithuanian</source>
+            <translation>Литовски</translation>
+        </message>
+        <message>
             <source>Slovenian</source>
             <translation>Словенски</translation>
         </message>
