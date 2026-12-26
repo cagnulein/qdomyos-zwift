@@ -168,15 +168,14 @@ Item {
                         nameMetrics.font.pixelSize * (cardWidth - 16) / nameMetrics.widestWord(offCard.text + " " + curveCard.text + " " + fullCard.text)))
                     FontMetrics {
                         id: nameMetrics
-                        font.pixelSize: 100
+                        font.pixelSize: window.ui.fontLabelLarge
                         font.weight: Font.Medium
                         function widestWord(text) {
                             var widest = 1
                             var words = text.split(" ")
                             for (var i = 0; i < words.length; i++) {
-                                // Thai, Chinese, Japanese and Korean lines break inside a word
-                                var code = words[i].charCodeAt(0)
-                                if (!(code >= 0x0E00 && code < 0x0E80) && code < 0x2E80)
+                                // Chinese, Japanese and Korean lines break inside a word
+                                if (words[i].charCodeAt(0) < 0x2E80)
                                     widest = Math.max(widest, advanceWidth(words[i]))
                             }
                             return widest
