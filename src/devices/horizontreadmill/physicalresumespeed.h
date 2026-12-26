@@ -29,6 +29,7 @@ public:
     }
     void cancel() { state = Idle; saved = -1; started = -1; }
     bool pending() const { return state != Idle; }
+    bool awaitingMotion() const { return state == AwaitMotion; }
 private:
     enum State { Idle, AwaitPause, Paused, AwaitMotion } state = Idle;
     double saved = -1;

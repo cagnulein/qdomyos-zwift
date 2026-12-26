@@ -19,6 +19,7 @@ fitshowtreadmill::fitshowtreadmill(uint32_t pollDeviceTime, bool noConsole, bool
                                    double forceInitInclination) {
     Q_UNUSED(noConsole)
 
+    m_fsResumeClock.start();
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     this->noHeartService = noHeartService;
@@ -164,14 +165,54 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
     m_startSpeedGate.cancel();
 }
 
+void fitshowtreadmill::clearFsResume() {
+    m_fsResume.cancel();
+    m_fsPauseAt = -1;
+    m_fsSawStopping = false;
+    m_fsAppResume = false;
+}
+
+void fitshowtreadmill::expireFsPause(qint64 now) {
+    // A snapshot from a long-abandoned pause must never affect a later start.
+    if (m_fsPauseAt >= 0 && (now < m_fsPauseAt || now - m_fsPauseAt > 15 * 60 * 1000))
+        clearFsResume();
+}
+
+bool fitshowtreadmill::prepareFsResume() {
+    const bool fsResume = fs_connected && m_fsHadPause;
+    if (fs_connected) {
+        const qint64 now = m_fsResumeClock.elapsed();
+        expireFsPause(now);
+        if (requestSpeed != -1)
+            clearFsResume();
+        else {
+            m_fsResume.statusResume(now);
+            m_fsAppResume = fsResume;
+        }
+        m_fsHadPause = false;
+    }
+    return fsResume;
+}
+
+void fitshowtreadmill::changeSpeed(double speed) {
+    // A later explicit or workout target always takes precedence.
+    clearFsResume();
+    treadmill::changeSpeed(speed);
+}
+
 void fitshowtreadmill::stop(bool pause) {
-    // Clear a previous pending Pause when a real Stop supersedes it.
     pauseFallbackAllowed = pause;
     if (fs_connected) {
-        if (pause)
-            m_fsPauseSpeed.pause(rawSpeed.value());
-        else
-            m_fsPauseSpeed.clear();
+        clearFsResume();
+        m_fsHadPause = pause;
+        const QDateTime now = QDateTime::currentDateTime();
+        const qint64 age = rawSpeed.lastChanged().msecsTo(now);
+        if (pause && requestStop == -1 && requestStart == -1 &&
+            rawSpeed.lastChanged().isValid() && age >= 0 && age <= 3000) {
+            m_fsResume.pauseRequested(rawSpeed.valueRaw());
+            if (m_fsResume.pending())
+                m_fsPauseAt = m_fsResumeClock.elapsed();
+        }
     }
     requestPause = pause ? 1 : -1;
     treadmill::stop(pause);
@@ -180,7 +221,8 @@ void fitshowtreadmill::stop(bool pause) {
 void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         cancelPendingStartTarget(QStringLiteral("disconnected"));
-        m_fsPauseSpeed.clear();
+        clearFsResume();
+        m_fsHadPause = false;
         emit disconnected();
         return;
     }
@@ -221,6 +263,8 @@ void fitshowtreadmill::update() {
             cancelPendingStartTarget(QStringLiteral("stop or pause requested"));
             requestSpeed = -1;
             requestInclination = -100;
+            if (fs_connected)
+                requestStart = -1;
         }
         const bool canSendTarget = m_startSpeedGate.canSendTarget(requestStart != -1, requestStop != -1);
 
@@ -275,16 +319,11 @@ void fitshowtreadmill::update() {
                 0x00,
                 0x00 // mode-dependent value (u16le)
             };       // to verify
-            const double resumeSpeed = fs_connected ? m_fsPauseSpeed.take() : -1.0;
-            if (resumeSpeed > 0.0 && requestSpeed == -1 && requestStop == -1) {
-                // A fresh user/workout speed request takes precedence over the saved speed.
-                requestSpeed = resumeSpeed;
-                emit debug(QStringLiteral("FitShow resume: holding previous speed until RUNNING"));
-            }
+            const bool fsResume = prepareFsResume();
             m_startSpeedGate.startSent();
             scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
-            // Do not send the saved speed during the countdown, where some controllers ignore it.
-            forceSpeedOrIncline(resumeSpeed > 0.0 ? 0.5 : lastSpeed, lastInclination);
+            // Resume at the minimum; restore only after fresh RUNNING telemetry.
+            forceSpeedOrIncline(fsResume ? 0.5 : lastSpeed, lastInclination);
             emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
 
             lastStart = QDateTime::currentMSecsSinceEpoch();
@@ -514,6 +553,14 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         CURRENT_STATUS = par;
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         if (par == FITSHOW_STATUS_START) {
+            if (fs_connected) {
+                const qint64 now = m_fsResumeClock.elapsed();
+                expireFsPause(now);
+                if (requestSpeed != -1 || requestStop != -1)
+                    clearFsResume();
+                else
+                    m_fsResume.statusResume(now);
+            }
             if (len > 2) {
                 COUNTDOWN_VALUE = array[2];
                 emit debug(QStringLiteral("CONTDOWN ") + QString::number(COUNTDOWN_VALUE));
@@ -540,16 +587,32 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 double speed = array[2] / 10.0;
                 double incline = (int8_t)array[3];
                 if (fs_connected) {
-                    if (par == FITSHOW_STATUS_RUNNING && speed > 0.0) {
-                        // Only restore after the belt has actually stopped and then
-                        // started physically; never issue a Start from this path.
-                        const double resumeSpeed = m_fsPauseSpeed.takeAfterPhysicalResume();
-                        if (resumeSpeed > 0.0 && requestSpeed == -1 && requestStart == -1 && requestStop == -1) {
-                            requestSpeed = resumeSpeed;
-                            emit debug(QStringLiteral("FitShow physical resume: restoring previous speed"));
+                    const qint64 now = m_fsResumeClock.elapsed();
+                    expireFsPause(now);
+                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED) {
+                        m_fsSawStopping = true;
+                        if (speed == 0.0)
+                            m_fsResume.statusPause();
+                    } else if (par == FITSHOW_STATUS_END) {
+                        clearFsResume();
+                    } else if (par == FITSHOW_STATUS_RUNNING) {
+                        const double miles = settings.value(QZSettings::fitshow_treadmill_miles,
+                                                            QZSettings::default_fitshow_treadmill_miles).toBool() ? 1.60934 : 1.0;
+                        const double motorSpeed = speed * miles;
+                        // If a physical restart already reports a higher speed, the
+                        // user may have changed it on the console; do not override it.
+                        const double physicalStartLimit = qMax(1.0, (MIN_SPEED / 10.0) * miles) + 0.2;
+                        if (m_fsResume.awaitingMotion() && !m_fsAppResume && motorSpeed > physicalStartLimit)
+                            clearFsResume();
+                        const double restore = m_fsResume.motion(
+                            motorSpeed, now, autoResistanceEnable,
+                            requestSpeed != -1 || requestStart != -1 || requestStop != -1 || requestPause != -1);
+                        if (restore > 0.0) {
+                            requestSpeed = restore; // Raw motor speed: do not reapply gain.
+                            emit debug(QStringLiteral("FitShow resume: restoring motor speed ") + QString::number(restore));
                         }
-                    } else if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED || par == FITSHOW_STATUS_END) {
-                        m_fsPauseSpeed.stopped();
+                        if (restore > 0.0)
+                            m_fsHadPause = false;
                     }
                 }
                 uint16_t seconds_elapsed = anyrun ? array[4] * 60 + array[5] : array[4] | array[5] << 8;
@@ -668,6 +731,11 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             }
         } else {
             if (par == FITSHOW_STATUS_NORMAL) {
+                // Some FS controllers send NORMAL instead of a zero-speed STOP packet.
+                if (fs_connected && m_fsSawStopping) {
+                    expireFsPause(m_fsResumeClock.elapsed());
+                    m_fsResume.statusPause();
+                }
                 sendSportData();
                 IS_STATUS_STUDY = false;
                 IS_STATUS_ERRO = false;
@@ -677,7 +745,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 IS_STATUS_STUDY = true;
             } else if (par == FITSHOW_STATUS_ERROR) {
                 cancelPendingStartTarget(QStringLiteral("treadmill error"));
-                m_fsPauseSpeed.clear();
+                clearFsResume();
                 if (len > 2) {
                     IS_STATUS_ERRO = true;
                     ERRNO = array[2];
@@ -685,7 +753,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 }
             } else if (par == FITSHOW_STATUS_SAFETY) {
                 cancelPendingStartTarget(QStringLiteral("safety key removed"));
-                m_fsPauseSpeed.clear();
+                clearFsResume();
                 ERRNO = 100;
                 IS_STATUS_SAFETY = true;
                 sendSportData();
@@ -1155,6 +1223,8 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         pauseFallbackAllowed = false;
+        clearFsResume();
+        m_fsHadPause = false;
         cancelPendingStartTarget(QStringLiteral("connection lost"));
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;

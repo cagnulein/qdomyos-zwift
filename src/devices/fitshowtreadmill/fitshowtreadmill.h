@@ -24,11 +24,13 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 
 #include "fitshowadvertisement.h"
 #include "fitshowstartspeedgate.h"
 #include "fitshowstopcommand.h"
+#include "devices/horizontreadmill/physicalresumespeed.h"
 #include "treadmill.h"
 #include "virtualdevices/virtualtreadmill.h"
 
@@ -84,6 +86,7 @@ class fitshowtreadmill : public treadmill {
     virtual ~fitshowtreadmill();
     bool connected() override;
     void stop(bool pause) override;
+    void changeSpeed(double speed) override;
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     double minStepInclination() override;
@@ -93,6 +96,9 @@ class fitshowtreadmill : public treadmill {
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline);
     void cancelPendingStartTarget(const QString &reason);
+    void clearFsResume();
+    void expireFsPause(qint64 now);
+    bool prepareFsResume();
     void btinit(bool startTape);
     void writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     bool writePayload(const uint8_t *data, uint8_t data_len, const QString &info = QString());
@@ -136,7 +142,12 @@ class fitshowtreadmill : public treadmill {
     bool IS_STATUS_SAFETY = false;
     bool IS_RUNNING = false;
     FitShowStartSpeedGate m_startSpeedGate;
-    FitShowPauseSpeed m_fsPauseSpeed;
+    PhysicalResumeSpeed m_fsResume;
+    QElapsedTimer m_fsResumeClock;
+    qint64 m_fsPauseAt = -1;
+    bool m_fsSawStopping = false;
+    bool m_fsHadPause = false;
+    bool m_fsAppResume = false;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;

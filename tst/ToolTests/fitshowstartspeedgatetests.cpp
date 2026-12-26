@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
-#include <limits>
 
 #include "devices/fitshowtreadmill/fitshowstartspeedgate.h"
 #include "devices/fitshowtreadmill/fitshowstopcommand.h"
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
+#include "Tools/testsettings.h"
 #include <QBluetoothAddress>
 #include <QBluetoothDeviceInfo>
 
@@ -98,34 +98,11 @@ TEST(FitShowStopCommand, StopAfterPauseDoesNotReusePauseCommand) {
     EXPECT_EQ(0x03, fitshowStopCommand(false, false));
 }
 
-TEST(FitShowPauseSpeed, RemembersSpeedAtPauseDespiteLaterDeceleration) {
-    FitShowPauseSpeed speed;
-    speed.pause(2.0);
-    EXPECT_DOUBLE_EQ(2.0, speed.take());
-    EXPECT_DOUBLE_EQ(-1.0, speed.take());
-}
-
-TEST(FitShowPauseSpeed, StopAndDisconnectCancelTheSavedSpeed) {
-    FitShowPauseSpeed speed;
-    speed.pause(2.5);
-    speed.clear();
-    EXPECT_DOUBLE_EQ(-1.0, speed.take());
-}
-
-TEST(FitShowPauseSpeed, DoesNotRestoreWhenAlreadyStopped) {
-    FitShowPauseSpeed speed;
-    speed.pause(0.0);
-    EXPECT_DOUBLE_EQ(-1.0, speed.take());
-}
-
-TEST(FitShowPauseSpeed, InvalidTelemetryIsNotSaved) {
-    FitShowPauseSpeed speed;
-    speed.pause(std::numeric_limits<double>::quiet_NaN());
-    EXPECT_DOUBLE_EQ(-1.0, speed.take());
-}
-
 class FitShowTreadmillFeedbackTest : public ::testing::Test {
 protected:
+    TestSettings testSettings{QStringLiteral("qz-fitshow-feedback-test"), QStringLiteral("qz-fitshow-feedback-test")};
+    void SetUp() override { testSettings.qsettings.clear(); testSettings.activate(); }
+    void TearDown() override { testSettings.qsettings.clear(); testSettings.deactivate(); }
     class TestTreadmill : public fitshowtreadmill {
     public:
         void makeController() {
@@ -133,10 +110,16 @@ protected:
                                             QStringLiteral("FS-TEST"), 0);
             m_control = QLowEnergyController::createCentral(info, this);
         }
+        void finishStop() { requestStop = -1; requestPause = -1; }
+        void allowControl() { setAutoResistance(true); }
+        double pendingSpeed() const { return requestSpeed; }
+        void clearSpeed() { requestSpeed = -1; }
     };
 
-    void feedRunning(TestTreadmill &treadmill, quint8 incline) {
+    void feedStatus(TestTreadmill &treadmill, quint8 status, quint8 speed, quint8 incline = 0) {
         QByteArray payload = QByteArray::fromHex("5103140005000000000000000000");
+        payload[1] = static_cast<char>(status);
+        payload[2] = static_cast<char>(speed);
         payload[3] = static_cast<char>(incline);
         quint8 checksum = 0;
         for (char byte : payload)
@@ -146,6 +129,30 @@ protected:
         frame += char(checksum);
         frame += char(3);
         treadmill.characteristicChanged(QLowEnergyCharacteristic(), frame);
+    }
+    void feedRunning(TestTreadmill &treadmill, quint8 incline) {
+        feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, incline);
+    }
+    void activateFs(TestTreadmill &treadmill) { treadmill.fs_connected = true; treadmill.MIN_SPEED = 8; }
+    void configureFs(TestTreadmill &treadmill) {
+        treadmill.makeController();
+        treadmill.allowControl();
+        activateFs(treadmill);
+        feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20);
+    }
+    void pauseAndStop(TestTreadmill &treadmill) {
+        treadmill.stop(true);
+        treadmill.finishStop();
+        feedStatus(treadmill, FITSHOW_STATUS_STOP, 18);
+        feedStatus(treadmill, FITSHOW_STATUS_NORMAL, 0);
+    }
+    void prepareAppResume(TestTreadmill &treadmill) { treadmill.prepareFsResume(); }
+    void expirePause(TestTreadmill &treadmill) { treadmill.expireFsPause(treadmill.m_fsPauseAt + 900001); }
+    void disconnectDriver(TestTreadmill &treadmill) {
+        treadmill.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+    void makeStartExpired(TestTreadmill &treadmill) {
+        treadmill.m_fsResume.statusResume(treadmill.m_fsResumeClock.elapsed() - 16000);
     }
     void queueSpeedWithFeedbackIncline(TestTreadmill &treadmill, double speed) {
         treadmill.forceSpeedOrIncline(speed, treadmill.rawInclination.value());
@@ -177,19 +184,148 @@ TEST_F(FitShowTreadmillFeedbackTest, InclineFeedbackCanReturnToZero) {
     EXPECT_EQ(0, quint8(command.at(4)));
 }
 
-TEST(FitShowPauseSpeed, PhysicalResumeRequiresStopBeforeRunning) {
-    FitShowPauseSpeed speed;
-    speed.pause(2.5);
-    EXPECT_DOUBLE_EQ(-1.0, speed.takeAfterPhysicalResume());
-    speed.stopped();
-    EXPECT_DOUBLE_EQ(2.5, speed.takeAfterPhysicalResume());
-    EXPECT_DOUBLE_EQ(-1.0, speed.takeAfterPhysicalResume());
+
+TEST_F(FitShowTreadmillFeedbackTest, PhysicalResumeRestoresOnceAfterStopAndStart) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
 }
 
-TEST(FitShowPauseSpeed, ExplicitStopCancelsPhysicalResume) {
-    FitShowPauseSpeed speed;
-    speed.pause(2.0);
-    speed.stopped();
-    speed.clear();
-    EXPECT_DOUBLE_EQ(-1.0, speed.takeAfterPhysicalResume());
+TEST_F(FitShowTreadmillFeedbackTest, StopWithMovingBeltIsNotEnoughToRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    treadmill.stop(true);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, AppResumeRestoresAfterRunning) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    prepareAppResume(treadmill);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, NoStartStatusMeansNoPhysicalRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, TimedOutStartCannotRestoreLater) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    makeStartExpired(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, AbandonedPauseCannotRestoreLater) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    expirePause(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, ExplicitSpeedOrStopCancelsSavedSpeed) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    treadmill.changeSpeed(3.0);
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20);
+    pauseAndStop(treadmill);
+    treadmill.stop(false);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, NonFsDriverDoesNotRestoreThisWay) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    treadmill.allowControl();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, PhysicalSpeedChangeIsNotOverridden) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 15);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, OldRunningPacketsAfterPauseDoNotEraseSnapshot) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    treadmill.stop(true);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20);
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18);
+    feedStatus(treadmill, FITSHOW_STATUS_NORMAL, 0);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, DisconnectCancelsSavedSpeed) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    disconnectDriver(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, MissingInitialSpeedDoesNotRestore) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    treadmill.allowControl();
+    activateFs(treadmill);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, DisabledControlDoesNotRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    treadmill.setAutoResistance(false);
+    feedStatus(treadmill, FITSHOW_STATUS_START, 3);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
 }
