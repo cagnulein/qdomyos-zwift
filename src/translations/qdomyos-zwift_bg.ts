@@ -10836,7 +10836,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Chart style:</source>
-            <translation>Стил на графиката:</translation>
+            <translation>Вид на графиката:</translation>
         </message>
         <message>
             <source>Off</source>
@@ -10852,7 +10852,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Minutes shown (all chart tiles):</source>
-            <translation>Показани минути (всички графики):</translation>
+            <translation>Показвани минути (всички плочки с графики):</translation>
         </message>
     </context>
     <context>
