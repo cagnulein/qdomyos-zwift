@@ -7033,6 +7033,10 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Catalan</translation>
     </message>
     <message>
+        <source>Slovenian</source>
+        <translation>Slovène</translation>
+    </message>
+    <message>
         <source>Slovak</source>
         <translation>Slovaque</translation>
     </message>
