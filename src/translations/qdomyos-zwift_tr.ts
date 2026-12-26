@@ -5860,6 +5860,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Katalanca</translation>
     </message>
     <message>
+        <source>Slovak</source>
+        <translation>Slovakça</translation>
+    </message>
+    <message>
         <source>Bulgarian</source>
         <translation>Bulgarca</translation>
     </message>

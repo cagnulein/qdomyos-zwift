@@ -5860,6 +5860,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Catalaans</translation>
     </message>
     <message>
+        <source>Slovak</source>
+        <translation>Slowaaks</translation>
+    </message>
+    <message>
         <source>Bulgarian</source>
         <translation>Bulgaars</translation>
     </message>
