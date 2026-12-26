@@ -638,3 +638,45 @@ TEST_F(FitShowTreadmillFeedbackTest, LegacyEndWithPositiveSpeedDoesNotRestore) {
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
     EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
 }
+
+TEST_F(FitShowTreadmillFeedbackTest, V11PhysicalStopAfterEndTransitionCancelsRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 0, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11ZeroSpeedEndDuringTransitionCancelsRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 0, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11StopBeforeSpeedWriteCancelsRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 0, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11HigherConsoleSpeedBeforeWriteCancelsRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 15, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}

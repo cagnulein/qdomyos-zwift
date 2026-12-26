@@ -126,7 +126,7 @@ bool fitshowtreadmill::writePayload(const uint8_t *array, uint8_t size, const QS
     return true;
 }
 
-void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIncline) {
+void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce) {
     if (MAX_SPEED > 0) {
         QSettings settings;
         // the treadmill send the speed in miles always
@@ -148,9 +148,12 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
 
         uint8_t writeIncline[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_TARGET_OR_RUN, (uint8_t)(requestSpeed + 0.5),
                                   (uint8_t)(requestIncline * (noblepro_connected ? 2.0 : 1.0))};
-        scheduleWrite(writeIncline, sizeof(writeIncline),
-                      QStringLiteral("forceSpeedOrIncline speed=") + QString::number(requestSpeed) +
-                          QStringLiteral(" incline=") + QString::number(requestIncline));
+        const QString info = QStringLiteral("forceSpeedOrIncline speed=") + QString::number(requestSpeed) +
+                             QStringLiteral(" incline=") + QString::number(requestIncline);
+        if (sendOnce)
+            writePayload(writeIncline, sizeof(writeIncline), info);
+        else
+            scheduleWrite(writeIncline, sizeof(writeIncline), info);
     }
 }
 
@@ -265,6 +268,10 @@ void fitshowtreadmill::clearFsResume() {
     m_fsSawStopping = false;
     m_fsAppResume = false;
     m_fsV11EndResumeAt = -1;
+    if (m_fsRestoreSpeedAt >= 0) {
+        requestSpeed = -1;
+        m_fsRestoreSpeedAt = -1;
+    }
 }
 
 void fitshowtreadmill::expireFsPause(qint64 now) {
@@ -368,7 +375,17 @@ void fitshowtreadmill::update() {
         }
         const bool canSendTarget = m_startSpeedGate.canSendTarget(requestStart != -1, requestStop != -1);
 
-        if (requestSpeed != -1 && canSendTarget) {
+        // A restored target is only valid for fresh RUNNING feedback. Send it
+        // once when the BLE queue is free instead of queuing motor retries.
+        if (m_fsRestoreSpeedAt >= 0) {
+            const qint64 now = m_fsResumeClock.elapsed();
+            if (!canSendTarget || !autoResistanceEnable || CURRENT_STATUS != FITSHOW_STATUS_RUNNING ||
+                now < m_fsRestoreSpeedAt || now - m_fsRestoreSpeedAt > 1500)
+                clearFsResume();
+        }
+        if (requestSpeed != -1 && canSendTarget && (m_fsRestoreSpeedAt < 0 || bufferWrite.isEmpty())) {
+            const bool restoreOnce = m_fsRestoreSpeedAt >= 0;
+            m_fsRestoreSpeedAt = -1;
             if (requestSpeed != rawSpeed.value()) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
                 double inc = rawInclination.value();
@@ -378,12 +395,16 @@ void fitshowtreadmill::update() {
                     inc = qRound(treadmillInclinationOverrideReverseMapped(requestInclination) * a) / a;
                     requestInclination = -100;
                 }
-                forceSpeedOrIncline(requestSpeed, inc);
+                const double target = requestSpeed;
+                requestSpeed = -1;
+                forceSpeedOrIncline(target, inc, restoreOnce);
+                if (restoreOnce)
+                    return;
             }
             requestSpeed = -1;
         }
 
-        if (requestInclination != -100 && canSendTarget) {
+        if (requestInclination != -100 && canSendTarget && m_fsRestoreSpeedAt < 0) {
             double inc = rawInclination.value();
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
@@ -621,6 +642,9 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     if (cmd == FITSHOW_SYS_STATUS) {
         const int previousStatus = CURRENT_STATUS;
         CURRENT_STATUS = par;
+        if (m_fsRestoreSpeedAt >= 0 &&
+            (par != FITSHOW_STATUS_RUNNING || (full_len >= 16 && array[2] > MIN_SPEED)))
+            clearFsResume();
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         // A genuine paused status is sufficient confirmation even if the
         // controller did not echo the v1.1 Pause command.
@@ -649,13 +673,14 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                    par == FITSHOW_STATUS_END) {
             if (full_len >= 16) {
                 const qint64 now = m_fsResumeClock.elapsed();
-                const double reportedSpeed = array[2] / 10.0;
+                expireFsResumeStart(now);
+                expireFsPause(now);
+                const bool atMinimumSpeed = MIN_SPEED > 0 && array[2] == MIN_SPEED;
                 // Some v1.1 FS consoles report END while starting from a
                 // confirmed pause, with the belt already at minimum speed.
                 // Treat it as a bounded transition only in that sequence.
                 const bool newV11EndResume = par == FITSHOW_STATUS_END && supportsFsPauseV11() &&
-                    previousStatus == FITSHOW_STATUS_PAUSED && reportedSpeed > 0.0 &&
-                    reportedSpeed <= qMax(1.0, MIN_SPEED / 10.0) + 0.2 &&
+                    previousStatus == FITSHOW_STATUS_PAUSED && atMinimumSpeed && rawSpeed.valueRaw() == 0.0 &&
                     requestStop == -1 && requestPause == -1 &&
                     ((m_fsAwaitingResumeStart && m_fsResumeStartObserved) ||
                      (m_fsHadPause && m_fsResume.pending()));
@@ -664,11 +689,12 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                     m_fsResume.statusResume(now);
                     emit debug(QStringLiteral("FitShow resume: transitional END after pause"));
                 }
-                const bool v11EndResume = par == FITSHOW_STATUS_END &&
+                const bool v11EndResume = par == FITSHOW_STATUS_END && atMinimumSpeed &&
                     (previousStatus == FITSHOW_STATUS_PAUSED || previousStatus == FITSHOW_STATUS_END) &&
                     m_fsV11EndResumeAt >= 0 &&
                     now >= m_fsV11EndResumeAt && now - m_fsV11EndResumeAt <= 15000 &&
                     requestStop == -1 && requestPause == -1;
+                const bool resumingThroughEnd = m_fsV11EndResumeAt >= 0;
                 if (par == FITSHOW_STATUS_RUNNING) {
                     m_fsV11EndResumeAt = -1;
                     const bool resumeConfirmed = !m_fsAwaitingResumeStart || m_fsResumeStartObserved;
@@ -698,12 +724,15 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 double speed = array[2] / 10.0;
                 double incline = (int8_t)array[3];
                 if (fs_connected) {
-                    const qint64 now = m_fsResumeClock.elapsed();
-                    expireFsPause(now);
                     if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED) {
-                        m_fsSawStopping = true;
-                        if (speed == 0.0)
-                            m_fsResume.statusPause();
+                        if (supportsFsPauseV11() && m_fsResume.awaitingMotion() &&
+                            (par == FITSHOW_STATUS_STOP || resumingThroughEnd))
+                            clearFsResume();
+                        else {
+                            m_fsSawStopping = true;
+                            if (speed == 0.0)
+                                m_fsResume.statusPause();
+                        }
                     } else if (par == FITSHOW_STATUS_END && !v11EndResume) {
                         clearFsResume();
                     } else if (par == FITSHOW_STATUS_RUNNING &&
@@ -716,11 +745,15 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         const double physicalStartLimit = qMax(1.0, (MIN_SPEED / 10.0) * miles) + 0.2;
                         if (m_fsResume.awaitingMotion() && !m_fsAppResume && motorSpeed > physicalStartLimit)
                             clearFsResume();
+                        if (resumingThroughEnd && !atMinimumSpeed)
+                            clearFsResume();
                         const double restore = m_fsResume.motion(
                             motorSpeed, now, autoResistanceEnable,
                             requestSpeed != -1 || requestStart != -1 || requestStop != -1 || requestPause != -1);
                         if (restore > 0.0) {
                             requestSpeed = restore; // Raw motor speed: do not reapply gain.
+                            if (supportsFsPauseV11())
+                                m_fsRestoreSpeedAt = now;
                             emit debug(QStringLiteral("FitShow resume: restoring motor speed ") + QString::number(restore));
                         }
                         if (restore > 0.0) {
@@ -845,6 +878,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             }
         } else {
             if (par == FITSHOW_STATUS_NORMAL) {
+                if (m_fsV11EndResumeAt >= 0) {
+                    cancelPendingStartTarget(QStringLiteral("idle during v1.1 resume"));
+                    clearFsResume();
+                }
                 // Some FS controllers send NORMAL instead of a zero-speed STOP packet.
                 if (fs_connected && m_fsSawStopping) {
                     expireFsPause(m_fsResumeClock.elapsed());

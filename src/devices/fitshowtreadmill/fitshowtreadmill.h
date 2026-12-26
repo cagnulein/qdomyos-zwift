@@ -94,7 +94,7 @@ class fitshowtreadmill : public treadmill {
   private:
     friend class FitShowTreadmillFeedbackTest;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
-    void forceSpeedOrIncline(double requestSpeed, double requestIncline);
+    void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
     void cancelPendingStartTarget(const QString &reason);
     bool supportsFsPauseV11() const;
     bool useFsResumeV11() const;
@@ -159,6 +159,7 @@ class fitshowtreadmill : public treadmill {
     bool m_fsResumeStartObserved = false;
     qint64 m_fsResumeStartAt = -1;
     qint64 m_fsV11EndResumeAt = -1;
+    qint64 m_fsRestoreSpeedAt = -1;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;
