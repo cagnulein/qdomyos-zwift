@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <QSettings>
+
+#include "Tools/testsettings.h"
 #include "homeform.h"
+#include "qzsettings.h"
 
 TEST(ChartTileTest, ATileHasNoChartUntilItIsSet) {
     DataObject tile(QString(), QString(), QStringLiteral("0"), false, QStringLiteral("watt"), 48, 16);
@@ -65,6 +69,26 @@ TEST(ChartTileTest, ChangesTheStyleOfOneTile) {
     EXPECT_EQ(QStringLiteral("watt:curve"), charts);
     // the last one off: the setting is as if it was never set
     EXPECT_EQ(QString(), homeform::tileChartsWith(charts, QStringLiteral("watt"), QStringLiteral("off")));
+}
+
+TEST(ChartTileTest, StoresTheStyleOfOneTileAndTheMinutesOfAll) {
+    TestSettings testSettings(QStringLiteral("QZTests"), QStringLiteral("ChartTile"));
+    testSettings.activate();
+    testSettings.qsettings.clear();
+
+    homeform::storeTileChart(QStringLiteral("watt"), QStringLiteral("full"), 10);
+    QSettings settings;
+    EXPECT_EQ(QStringLiteral("watt:full"), settings.value(QZSettings::tile_charts).toString());
+    EXPECT_EQ(10, settings.value(QZSettings::tile_chart_minutes).toInt());
+
+    homeform::storeTileChart(QStringLiteral("heart"), QStringLiteral("curve"), 20);
+    EXPECT_EQ(QStringLiteral("watt:full,heart:curve"), settings.value(QZSettings::tile_charts).toString());
+    EXPECT_EQ(20, settings.value(QZSettings::tile_chart_minutes).toInt());
+
+    homeform::storeTileChart(QStringLiteral("watt"), QStringLiteral("off"), 20);
+    EXPECT_EQ(QStringLiteral("heart:curve"), settings.value(QZSettings::tile_charts).toString());
+
+    testSettings.qsettings.clear();
 }
 
 TEST(ChartTileTest, NoRequestedInclineIsNotATargetOfZero) {

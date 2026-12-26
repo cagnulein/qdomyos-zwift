@@ -684,6 +684,10 @@ Would you like to enable the required services?</source>
         <source>Remove tile: %1</source>
         <translation>הסר אריח: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>אפשרויות תרשים: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

@@ -687,6 +687,10 @@ Chcete zapnúť požadované služby?</translation>
         <source>Remove tile: %1</source>
         <translation>Odstrániť dlaždicu: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Možnosti grafu: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

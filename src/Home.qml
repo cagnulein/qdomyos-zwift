@@ -8,6 +8,7 @@ import Qt.labs.platform 1.1
 import QtMultimedia 5.15
 
 HomeForm {
+    id: homePage
     objectName: "home"
     // Modern look: rootItem comes from C++ only after main.qml is loaded (main.cpp). Until
     // then every binding on it fails and leaves its default, visible, so the first frames
@@ -681,6 +682,8 @@ HomeForm {
     // The confirmation still open is answered by that Stop: left open, it was in the screenshot, and its
     // late answer finished the same workout again (with the RPE popup on: a second FIT file, the uploads repeated)
     function inner_stop() {
+        // not in the screenshot of the workout
+        chartPanelTile = null
         if (rpeFeelPopup.visible)
             stop_clicked(); // the answer to the card finishes the workout, keep what is chosen on it
         else if (stopConfirmationDialog.visible)
@@ -793,6 +796,7 @@ HomeForm {
         if (editMode && typeof rootItem !== "undefined" && rootItem) rootItem.releaseSteeringButtons()
         refreshHiddenTiles()
         tileInfoBadge = null
+        chartPanelTile = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
         keptContentY = NaN
         keptFocus = null
@@ -898,6 +902,8 @@ HomeForm {
     function showTileInfo(badge, tile, entry) {
         if (!entry || tileInfoWasFor === tile)
             return
+        // before the tooltip opens: the grid gets its height back, which closes a tooltip
+        chartPanelTile = null
         tileInfoTile = tile
         tileInfoEntry = entry
         tileInfoBadge = badge
@@ -908,11 +914,93 @@ HomeForm {
         if (tileInfoBadge === badge) {
             tileInfoBadge = null
         } else if (entry) {
+            chartPanelTile = null
             tileInfoTile = tile
             tileInfoEntry = entry
             tileInfoBadge = badge
         }
     }
+    // The tile whose chart options are open at the bottom of the page (ChartTilePanel), null - closed. The tile
+    // itself, not its place: a new appModel has the same objects in it
+    property QtObject chartPanelTile: null
+    // What it covers of the tiles: it lies over the video of the footer
+    readonly property real chartPanelRoom: chartPanelTile && chartPanel.item
+        ? Math.max(0, chartPanel.item.height - (footerItem.visible ? footerItem.height : 0)) : 0
+    onChartPanelTileChanged: {
+        if (chartPanelTile)
+            showChartPanelTile()
+        else
+            chartPanelScroll.stop()
+    }
+    NumberAnimation {
+        id: chartPanelScroll
+        target: gridView
+        property: "contentY"
+        duration: 150
+        easing.type: Easing.OutQuad
+    }
+    function openChartPanel(tile) {
+        chartPanelTile = tile
+        if (chartPanel.item)
+            rootItem.accessibilityFocus(chartPanel.item.heading)
+    }
+    // Close and Android Back: a screen reader goes back to the button that opened the panel
+    function closeChartPanel() {
+        var tile = chartPanelTile
+        chartPanelTile = null
+        var badge = findChartButton(gridView.contentItem, tile)
+        if (badge)
+            rootItem.accessibilityFocus(badge)
+    }
+    function findChartButton(item, tile) {
+        for (var i = 0; i < item.children.length; i++) {
+            var c = item.children[i]
+            if (c.chartButtonOf === tile && c.visible)
+                return c
+            var r = findChartButton(c, tile)
+            if (r)
+                return r
+        }
+        return null
+    }
+    // its label in the tile settings, without the unit the name on the tile may have
+    function chartPanelTitle(tile) {
+        if (!tile)
+            return ""
+        var entry = tileLabels[rootItem.tileEnabledKey(tile)]
+        return entry ? entry.label : tile.name
+    }
+    function chartPanelIndex() {
+        for (var i = 0; appModel && i < appModel.length; i++) {
+            if (appModel[i] === chartPanelTile)
+                return i
+        }
+        return -1
+    }
+    // Scrolls the grid just enough to show the whole tile of the panel, 8 above it
+    function showChartPanelTile() {
+        var index = chartPanelTile ? chartPanelIndex() : -1
+        if (index < 0)
+            return
+        // the rows first: the view lays them out later
+        gridView.forceLayout()
+        var top = gridView.rowsTop() + Math.floor(index / gridView.tileColumns) * gridView.cellHeight
+        var y = Math.max(gridView.contentY, top + 123 * settings.ui_zoom / 100 + 8 - gridView.height)
+        y = gridView.clampContentY(Math.min(y, top - 8))
+        chartPanelScroll.stop()
+        if (Math.abs(y - gridView.contentY) < 1)
+            return
+        chartPanelScroll.to = y
+        chartPanelScroll.start()
+    }
+    // Android Back, from navigateBack() in main.qml: the panel closes first, the edit mode stays
+    function handleBack() {
+        if (!chartPanelTile)
+            return false
+        closeChartPanel()
+        return true
+    }
+    StackView.onDeactivating: chartPanelTile = null
     // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
     // (after "+" the page jumped up). The place of the page is kept
     property real keptContentY: NaN
@@ -975,6 +1063,10 @@ HomeForm {
                 gridView.contentY = gridView.clampContentY(y)
             }
             focusAfterSort()
+            // the tile of the panel was removed, or it has another place
+            if (chartPanelTile && chartPanelIndex() < 0)
+                chartPanelTile = null
+            showChartPanelTile()
         }
     }
     // The tile size of the settings (ui_zoom), in steps of 5 %: through the same path as the
@@ -1453,6 +1545,9 @@ HomeForm {
         id: gridBox
         anchors.fill: parent
         anchors.topMargin: window.lockTiles ? 0 : -headerToolbar.contentHeight
+        // The panel of the chart options takes the bottom of the page; the grid ends there, and its tiles are drawn on
+        // for 28 more, behind the round corners of the panel (displayMarginEnd)
+        anchors.bottomMargin: Math.max(0, chartPanelRoom - 28)
         clip: true
         // The page background reaches up with it: behind the tiles there the window colour would
         // show, not the theme one
@@ -1468,6 +1563,8 @@ HomeForm {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.min(28, chartPanelRoom)
+        displayMarginEnd: Math.min(28, chartPanelRoom)
         // The tiles stretch to fill the row: the space left over by a whole number of columns
         // is shared between the columns, up to a quarter of the tile width, and what remains
         // centres the grid. Measured on the page, so the Android insets are excluded.
@@ -1540,6 +1637,9 @@ HomeForm {
         // mode needs to be in here too. 320 - the default of Qt
         cacheBuffer: editMode && editAddSection.visible
                      ? Math.max(320, Math.ceil(editAddSection.height + cellHeight)) : 320
+        // The top of the first row: 0, but after a turn or another number of columns the view may keep its rows where
+        // they were and move its origin instead (a function: originY is worked out when it is read)
+        function rowsTop() { return originY + rowsRoom }
         // The bounds of contentY: the header lies above the first row (originY)
         function clampContentY(y) {
             var top = originY - topMargin
@@ -1638,6 +1738,11 @@ HomeForm {
                 barSnap.start()
             }
         }
+        // The panel opened or grew, the page turned: its tile stays in sight, once all of them are set.
+        // Another size of the tiles closes it: the page would scroll the size buttons away from the finger
+        onHeightChanged: Qt.callLater(showChartPanelTile)
+        onTileColumnsChanged: Qt.callLater(showChartPanelTile)
+        onCellHeightChanged: chartPanelTile = null
         // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
         Connections {
             target: window
@@ -1733,8 +1838,8 @@ HomeForm {
                     tile: modelData
                     zoom: settings.ui_zoom / 100
                     badges: window.ui.modern && editMode
-                    // the "i" of the tile (modernInfo): its centre 20 from the edge, half of 28, 4 of air
-                    infoRoom: badges && tileInfo(modelData) !== null ? 38 * Math.min(1, Math.max(zoom, 0.75)) : 0
+                    // the button of the options (modernInfo): its centre 20 from the edge, half of 28, 4 of air
+                    infoRoom: badges ? 38 * Math.min(1, Math.max(zoom, 0.75)) : 0
                 }
             }
 
@@ -1787,8 +1892,10 @@ HomeForm {
                     height: 123 * modernTile.zoom
                     radius: 16 * modernTile.zoom
                     fill: window.ui.surface
-                    stroke: window.ui.alpha(window.ui.textMain, 0.06)
-                    strokeWidth: 1
+                    // the tile whose options are open
+                    readonly property bool chosen: chartPanelTile !== null && modelData === chartPanelTile
+                    stroke: chosen ? window.ui.accent : window.ui.alpha(window.ui.textMain, 0.06)
+                    strokeWidth: chosen ? 2 : 1
                     visible: !largeButton
                     Accessible.ignored: true
                 }
@@ -1862,7 +1969,8 @@ HomeForm {
                 Text {
                     anchors.top: modernValue.bottom
                     anchors.horizontalCenter: modernCard.horizontalCenter
-                    width: modernCard.width - 16 * modernTile.zoom
+                    // edit mode: between the button of the chart options and the drag handle
+                    width: modernCard.width - (modernInfo.chartButtonOf ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
                     height: 26 * modernTile.zoom
                     text: secondLine
                     color: window.ui.textMuted
@@ -1871,6 +1979,8 @@ HomeForm {
                     font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
+                    // small tiles: at its smallest size it is still wider than the room between the two
+                    elide: modernInfo.chartButtonOf ? Text.ElideRight : Text.ElideNone
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
                     visible: !largeButton && !modernRelease.visible && chartMetric === ""
                     Accessible.ignored: true
@@ -2159,16 +2269,23 @@ HomeForm {
                 // Edit mode: "i" in the bottom left corner, the mirror of the drag handle, on the
                 // tiles whose name differs from their label in the tile settings; a tap shows that
                 // label and the description there. 40 of touch around a circle of 28 (smaller with
-                // the tile, badgeScale), the tonal colour of the size buttons
+                // the tile, badgeScale), the tonal colour of the size buttons. On a tile that can
+                // show a chart it is the button of the chart options, and the description is there (ChartTilePanel)
                 Item {
                     id: modernInfo
                     readonly property real s: modernTile.badgeScale
                     // a button tile too (a preset: its button says only "Zone 1" or "3%"): declared after its
                     // large button, so above it, and that button is off in the edit mode (enabled: !editMode)
                     readonly property var info: editMode ? tileInfo(modelData) : null
+                    readonly property QtObject chartButtonOf: editMode && rootItem.tileChartMetric(modelData) !== "" ? modelData : null
                     property bool editControl: true
-                    function editAction() { showTileInfo(modernInfo, modelData, info) }
-                    visible: info !== null
+                    function editAction() {
+                        if (chartButtonOf)
+                            openChartPanel(modelData)
+                        else
+                            showTileInfo(modernInfo, modelData, info)
+                    }
+                    visible: info !== null || chartButtonOf !== null
                     // the touch area in the corner of the card, not past its edges (smaller tiles: the remove
                     // button of the tile on the left reaches into the gap); the centre of the circle 20 from
                     // the bottom left corner, as the handle on the right (cx, cy: also for the tooltip)
@@ -2188,8 +2305,19 @@ HomeForm {
                         // the "i" would be seen
                         color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent,
                                                                           modernTile.tonalButton ? 0.32 : 0.16))
+                        Loader {
+                            active: modernInfo.chartButtonOf !== null
+                            anchors.centerIn: parent
+                            width: 18 * modernInfo.s
+                            height: width
+                            sourceComponent: UiIcon {
+                                name: "tune"
+                                color: window.ui.accent
+                            }
+                        }
                         // "i" of a dot and a bar: the icon font has the info sign only in a circle
                         Rectangle {
+                            visible: modernInfo.chartButtonOf === null
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 7 * modernInfo.s
                             width: 3.5 * modernInfo.s
@@ -2199,6 +2327,7 @@ HomeForm {
                         }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
+                            visible: modernInfo.chartButtonOf === null
                             y: 12.5 * modernInfo.s
                             width: 3 * modernInfo.s
                             height: 9 * modernInfo.s
@@ -2208,10 +2337,16 @@ HomeForm {
                     }
                     Accessible.role: Accessible.Button
                     // the description in the name: TalkBack reads Accessible.description only with no name
-                    Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
+                    Accessible.name: chartButtonOf ? qsTr("Chart options: %1").arg(tileEditName(modelData))
+                                     : !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
                     Accessible.focusable: true
                     Accessible.ignored: !visible
-                    Accessible.onPressAction: tileInfoAccessAction(modernInfo, modelData, info)
+                    Accessible.onPressAction: {
+                        if (chartButtonOf)
+                            editAction()
+                        else
+                            tileInfoAccessAction(modernInfo, modelData, info)
+                    }
                 }
 
                 // Edit mode: remove the tile from the page (it goes to the tiles to add).
@@ -2487,7 +2622,10 @@ HomeForm {
         // Modern look: the shadow of the strip falls above the footer, so the chart and the
         // video clip themselves instead
         clip: !window.ui.modern
-        visible: rootItem.chartFooterVisible || rootItem.videoVisible
+        // The chart makes room for the panel of the chart options: a WebView is a native view, drawn over it. The video
+        // stays under the panel: hidden and shown again, it would start anew
+        readonly property bool chartShown: rootItem.chartFooterVisible && !chartPanelTile
+        visible: chartShown || rootItem.videoVisible
 
         // Modern look: the strip is the top of a bottom sheet holding the chart (T-441) –
         // surfaceHigh with rounded top corners and a soft shadow above, a pill in the middle;
@@ -2571,7 +2709,7 @@ HomeForm {
 
         Rectangle {
             id: chartFooterRectangle
-            visible: rootItem.chartFooterVisible
+            visible: footerItem.chartShown
             clip: window.ui.modern
             anchors.top: dragHandle.bottom
             anchors.left: parent.left
@@ -2691,9 +2829,10 @@ HomeForm {
         function indexAtMouse(mx, my, forDrop) {
             var cols = gridView.tileColumns
             // Modern look, edit mode: the header is the tile size row, not a tile
-            if (editMode && my + gridView.contentY < 0) return -1
+            var rowsY = my + gridView.contentY - gridView.rowsTop()
+            if (editMode && rowsY < 0) return -1
             // The gap above the first row counts as the first row
-            var adjustedY = Math.max(0, my + gridView.contentY)
+            var adjustedY = Math.max(0, rowsY)
             var col = Math.floor((mx - gridView.x) / gridView.cellWidth)
             if (col < 0 || col >= cols) return -1
             var row = Math.floor(adjustedY / gridView.cellHeight)
@@ -2715,8 +2854,10 @@ HomeForm {
             // Modern look, edit mode: a finger on a flicking page stops it, as a Flickable does, and
             // that tap only stops it: no control under the finger is pressed on release
             stoppedFlick = editMode && gridView.flicking
-            if (editMode)
+            if (editMode) {
                 gridView.cancelFlick()
+                chartPanelScroll.stop()
+            }
             // a press anywhere closes the tooltip of a tile
             var onTip = tileInfoTip.visible ? loc.mapToItem(tileInfoTip, mouseX, mouseY) : null
             tileInfoPressedOn = onTip !== null && onTip.x >= 0 && onTip.y >= 0
@@ -2736,7 +2877,11 @@ HomeForm {
         // where the finger came down: a slow scroll moves less than 5 px between two events
         property real pressY: 0
         // where the long press took the tile: the edge scroll starts from there
+        property real holdX: 0
         property real holdY: 0
+        // The long press closed the panel of the chart options and the finger has not moved since: with the whole page
+        // back the tiles may have moved under it, and lifting it is not a drop on another tile
+        property bool holdStill: false
         // the press stopped a flick of the page (edit mode)
         property bool stoppedFlick: false
 
@@ -2744,8 +2889,12 @@ HomeForm {
             // a hold on the tooltip of a tile takes no tile under it
             if (isSwiping || tileInfoPressedOn) return
             var idx = indexAtMouse(mouseX, mouseY)
+            holdX = mouseX
             holdY = mouseY
+            holdStill = idx !== -1 && chartPanelTile !== null
             if (idx !== -1) {
+                // the whole page for the tile to go to
+                chartPanelTile = null
                 startIndex = idx
                 newIndex = idx
                 currentId = appModel[idx].gridId
@@ -2762,12 +2911,21 @@ HomeForm {
             // to the control under it (remove, add, tile size)
             if (currentId === -1 && !isSwiping && !stoppedFlick && editMode) {
                 var c = tileInfoPressedOn ? null : editControlAt(gridView.contentItem, mouseX, mouseY)
-                if (c)
+                if (c) {
                     c.editAction()
+                } else if (!tileInfoPressedOn && tileInfoWasFor === null) {
+                    // the chart options of the tile under the finger; a tile without them or an empty place closes
+                    // them (a tap that closed a tooltip does only that)
+                    var tapped = indexAtMouse(mouseX, mouseY)
+                    if (tapped !== -1 && rootItem.tileChartMetric(appModel[tapped]) !== "")
+                        openChartPanel(appModel[tapped])
+                    else
+                        chartPanelTile = null
+                }
             }
             if (currentId !== -1) {
                 var idx = indexAtMouse(mouseX, mouseY, true)
-                if (idx !== -1 && idx !== startIndex) {
+                if (idx !== -1 && idx !== startIndex && !holdStill) {
                     // moveTile() sorts the tiles again and the new appModel puts the grid back at
                     // its top: the place of the page is kept, as after + and -
                     if (editMode)
@@ -2818,6 +2976,8 @@ HomeForm {
                 lastScrollY = mouseY
                 return
             }
+            if (Math.abs(mouseX - holdX) > 10 || Math.abs(mouseY - holdY) > 10)
+                holdStill = false
             var edgeZone = 80
             var nearBottom = mouseY > gridView.height - edgeZone
             var nearTop = mouseY < edgeZone
@@ -2835,6 +2995,30 @@ HomeForm {
 
             var idx = indexAtMouse(mouseX, mouseY)
             if (idx !== -1 && idx !== newIndex) newIndex = idx
+        }
+    }
+
+    // Edit mode: the chart options of a tile. On the page itself and above its footer (z 1): over the video there,
+    // and over loc, which takes the presses of the whole page
+    Loader {
+        id: chartPanel
+        parent: homePage
+        z: 2
+        active: editMode
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        sourceComponent: ChartTilePanel {
+            tile: chartPanelTile
+            title: chartPanelTitle(tile)
+            readonly property var info: tileInfo(tile)
+            description: info ? info.description : ""
+            twoColumns: chartPanel.parent.width > chartPanel.parent.height
+            // 60 % of the page at most, and the tile with 8 above and below it stays in sight - down to a height
+            // that still shows some of the options
+            maxHeight: Math.min(0.6 * chartPanel.parent.height,
+                                Math.max(160, chartPanel.parent.height - 123 * settings.ui_zoom / 100 - 16))
+            onCloseRequested: closeChartPanel()
         }
     }
 }

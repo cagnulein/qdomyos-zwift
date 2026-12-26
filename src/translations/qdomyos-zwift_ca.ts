@@ -687,6 +687,10 @@ Vols activar els serveis necessaris?</translation>
         <source>Remove tile: %1</source>
         <translation>Treu la rajola: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opcions del gràfic: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

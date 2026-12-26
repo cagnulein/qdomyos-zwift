@@ -703,6 +703,10 @@ Czy chcesz włączyć wymagane usługi?</translation>
         <source>Remove tile: %1</source>
         <translation>Usuń kafelek: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opcje wykresu: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

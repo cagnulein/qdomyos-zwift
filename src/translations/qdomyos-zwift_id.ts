@@ -687,6 +687,10 @@ Aktifkan layanan yang diperlukan?</translation>
         <source>Remove tile: %1</source>
         <translation>Hapus ubin: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opsi grafik: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

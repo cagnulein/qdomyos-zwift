@@ -1020,6 +1020,12 @@ public:
     // setting with another style for that tile
     Q_INVOKABLE static QString tileChartStyle(const QString &charts, const QString &metric);
     Q_INVOKABLE static QString tileChartsWith(const QString &charts, const QString &metric, const QString &style);
+    // The name of a tile in tile_charts, empty for a tile that has no chart to show
+    Q_INVOKABLE QString tileChartMetric(QObject *tile) const;
+    // Edit mode of the home page (ChartTilePanel.qml): the chart of one tile and the minutes of all of them, stored
+    // and shown at once
+    Q_INVOKABLE void setTileChart(QObject *tile, const QString &style, int minutes);
+    static void storeTileChart(const QString &metric, const QString &style, int minutes);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1415,6 +1421,11 @@ public:
     // the wheel circumference question was shown in this session (it stays pending until answered)
     bool m_wahooWheelQuestionShown = false;
     void setTileNames();
+    struct ChartableTile {
+        DataObject *tile;
+        QString metric;
+    };
+    QList<ChartableTile> chartableTiles() const;
     void updateTileCharts();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);

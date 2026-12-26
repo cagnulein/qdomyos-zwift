@@ -687,6 +687,10 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <source>Remove tile: %1</source>
         <translation>Fjern flis: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Diagramalternativer: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

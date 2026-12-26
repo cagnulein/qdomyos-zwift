@@ -687,6 +687,10 @@ Would you like to enable the required services?</source>
         <source>Remove tile: %1</source>
         <translation>移除資訊磚：%1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>圖表選項：%1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
