@@ -1738,6 +1738,8 @@ HomeForm {
             function onLockTilesChanged() {
                 listSnap.stop()
                 headerToolbar.barShift = 0
+                // a disabled MouseArea still gets the release of its press (Qt 5.15)
+                loc.putBack()
             }
         }
         Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
@@ -1747,17 +1749,81 @@ HomeForm {
 
         Accessible.ignored: true
 
+        // The place of each tile of the Repeater while and after one is moved: the tiles are not made again for it.
+        // Empty - each one at its number
+        property var places: []
+        // moveTile() was called: the next list has the same tiles in this order
+        property bool moveSent: false
+        // The tiles slide only to a place that a move gives them, not on a turn or another tile size
+        property bool sliding: false
+        function setPlaces(p) {
+            sliding = true
+            places = p
+            sliding = false
+        }
+        function movePlace(from, to) {
+            var p = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var at = places.length ? places[i] : i
+                if (at === from)
+                    at = to
+                else if (at > from && at <= to)
+                    at--
+                else if (at < from && at >= to)
+                    at++
+                p.push(at)
+            }
+            setPlaces(p)
+        }
+        // The places of the list; false when it has other tiles than the page
+        function placesFromList() {
+            var p = [], shown = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var tile = tileRepeater.itemAt(i), k = 0
+                while (k < appModel.length && appModel[k] !== tile.tileObject)
+                    k++
+                if (k === appModel.length)
+                    return false
+                p.push(k)
+                shown[k] = tile
+            }
+            if (p.length !== appModel.length)
+                return false
+            setPlaces(p)
+            // A screen reader goes by the order of the children, and an item given a parent becomes its last child
+            shown.push(tilesFooter)
+            for (k = 0; k < shown.length; k++) {
+                shown[k].parent = gridBox
+                shown[k].parent = gridView.contentItem
+            }
+            return true
+        }
+
         Repeater {
         id: tileRepeater
-        model: appModel
+        // Not bound to the model: the list that comes after a move leaves the tiles as they are
+        readonly property var tileList: appModel
+        onTileListChanged: {
+            loc.letGo()
+            var moved = gridView.moveSent
+            gridView.moveSent = false
+            if (moved && gridView.placesFromList())
+                return
+            gridView.places = []
+            model = tileList
+        }
         delegate: Item {
             id: id1
-            readonly property int row: Math.floor(index / gridView.tileColumns)
+            readonly property QtObject tileObject: modelData
+            readonly property int place: gridView.places.length ? gridView.places[index] : index
+            readonly property int row: Math.floor(place / gridView.tileColumns)
             readonly property bool filled: row >= gridView.firstRow - gridView.rowsAround
                                            && row <= gridView.lastRow + gridView.rowsAround
             onFilledChanged: { if (!filled) setSteeringHeld(false) }
-            x: (index % gridView.tileColumns) * gridView.cellWidth
+            x: (place % gridView.tileColumns) * gridView.cellWidth
             y: row * gridView.cellHeight
+            Behavior on x { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             width: gridView.cellWidth - gridView.tileGap
             height: 125 * settings.ui_zoom / 100
 
@@ -2356,8 +2422,8 @@ HomeForm {
                     id: modernRemove
                     property bool editControl: true
                     readonly property bool editAdds: false
-                    readonly property int editIndex: index
-                    function editAction() { setTileEnabled(modelData, false, index) }
+                    readonly property int editIndex: id1.place
+                    function editAction() { setTileEnabled(modelData, false, id1.place) }
                     visible: editMode
                     // the centre of the circle 22 from the top right corner (smaller with the tile, badgeScale)
                     x: modernCard.width - 22 * modernTile.badgeScale - width / 2
@@ -2777,9 +2843,31 @@ HomeForm {
 
     Item {
         id: ghostTile
-        visible: loc.currentId !== -1 && window.lockTiles
-        x: loc.mouseX - width / 2
-        y: loc.mouseY - height / 2
+        visible: (loc.currentId !== -1 || landing.running) && window.lockTiles
+        x: loc.mouseX - width / 2 + landX
+        y: loc.mouseY - height / 2 + landY
+        // The finger is lifted: from there to the place of the tile, fading out
+        property real landX: 0
+        property real landY: 0
+        function land(place) {
+            var to = gridView.contentItem.mapToItem(loc,
+                (place % gridView.tileColumns) * gridView.cellWidth + (gridView.cellWidth - gridView.tileGap) / 2,
+                Math.floor(place / gridView.tileColumns) * gridView.cellHeight + 123 * settings.ui_zoom / 200)
+            landingX.to = to.x - loc.mouseX
+            landingY.to = to.y - loc.mouseY
+            landing.restart()
+        }
+        ParallelAnimation {
+            id: landing
+            NumberAnimation { id: landingX; target: ghostTile; property: "landX"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { id: landingY; target: ghostTile; property: "landY"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { target: ghostTile; property: "opacity"; to: 0; duration: 200 }
+            onStopped: {
+                ghostTile.landX = 0
+                ghostTile.landY = 0
+                ghostTile.opacity = 1
+            }
+        }
         width: 85 * settings.ui_zoom / 100
         height: 63 * settings.ui_zoom / 100
         z: 200
@@ -2824,11 +2912,13 @@ HomeForm {
             } else {
                 running = false
             }
+            loc.carry()
         }
     }
 
     MouseArea {
         property int currentId: -1
+        // where the held tile stands now: the others have made room for it
         property int newIndex
         property int startIndex: -1
         property string tileName: ""
@@ -2855,6 +2945,34 @@ HomeForm {
             if (idx >= n) return forDrop ? n : -1
             return idx
         }
+        // The held tile goes to the place under the finger; past the end, the last one; where a drop moves nothing
+        // (beside the tiles, on the tile size row), back to its own
+        function carry() {
+            var idx = holdStill ? -1 : indexAtMouse(mouseX, mouseY, true)
+            idx = idx === -1 ? startIndex : Math.min(idx, tileRepeater.count - 1)
+            if (idx !== newIndex) {
+                gridView.movePlace(newIndex, idx)
+                newIndex = idx
+            }
+        }
+        // The held tile goes back to where it was taken
+        function putBack() {
+            if (currentId !== -1 && newIndex !== startIndex)
+                gridView.movePlace(newIndex, startIndex)
+            letGo()
+        }
+        // The edit mode was left or another list of tiles came while one was held: nothing to drop, and lifting the
+        // finger is no tap either
+        function letGo() {
+            if (currentId === -1)
+                return
+            autoScrollTimer.running = false
+            currentId = -1
+            startIndex = -1
+            isSwiping = true
+            fingerVelocity = 0
+            lastScrollY = mouseY
+        }
 
         id: loc
         enabled: window.lockTiles
@@ -2868,6 +2986,11 @@ HomeForm {
                 gridView.cancelFlick()
                 chartPanelScroll.stop()
             }
+            landing.stop()
+            // the list of the last move has not come (it does in 0.1 s, but not with the machine gone): the tiles stand
+            // as in the list in use, which the numbers below are of
+            if (gridView.moveSent)
+                gridView.placesFromList()
             // a press anywhere closes the tooltip of a tile
             var onTip = tileInfoTip.visible ? loc.mapToItem(tileInfoTip, mouseX, mouseY) : null
             tileInfoPressedOn = onTip !== null && onTip.x >= 0 && onTip.y >= 0
@@ -2934,14 +3057,16 @@ HomeForm {
                 }
             }
             if (currentId !== -1) {
+                carry()
                 var idx = indexAtMouse(mouseX, mouseY, true)
                 if (idx !== -1 && idx !== startIndex && !holdStill) {
-                    // moveTile() sorts the tiles again and the new appModel puts the grid back at
-                    // its top: the place of the page is kept, as after + and -
-                    if (editMode)
-                        keptContentY = gridView.contentY
-                    rootItem.moveTile(tileName, idx, startIndex)
+                    // moveTile() saves the order and sets a new appModel: the page keeps its place, as after + and -
+                    keptContentY = gridView.contentY
+                    gridView.moveSent = true
+                    // its name now: a changed one would move nothing
+                    rootItem.moveTile(appModel[startIndex].name, idx, startIndex)
                 }
+                ghostTile.land(newIndex)
             } else if (editMode && isSwiping && Date.now() - lastMoveTime < 100
                        && Math.abs(fingerVelocity) > 300) {
                 // the page goes on by the speed of the finger (Flickable.flick works on a grid that
@@ -2950,18 +3075,16 @@ HomeForm {
             }
             currentId = -1
             startIndex = -1
-            tileName = ""
             isSwiping = false
             tileInfoWasFor = null
             tileInfoPressedOn = false
         }
 
         // The press taken away (a popup, the app sent to the background): no release comes, so the
-        // edge scroll would run on and the next tap would still carry the held tile
+        // edge scroll would run on and the next tap would still carry the held tile. It goes back to its place
         onCanceled: {
             autoScrollTimer.running = false
-            currentId = -1
-            startIndex = -1
+            putBack()
             tileName = ""
             isSwiping = false
             stoppedFlick = false
@@ -3003,8 +3126,7 @@ HomeForm {
             else
                 autoScrollTimer.running = false
 
-            var idx = indexAtMouse(mouseX, mouseY)
-            if (idx !== -1 && idx !== newIndex) newIndex = idx
+            carry()
         }
     }
 
