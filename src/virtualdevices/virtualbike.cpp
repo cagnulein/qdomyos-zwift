@@ -851,6 +851,10 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         }
 
 #ifdef Q_OS_ANDROID
+        // The virtual treadmill and rower leave their advertising on, and BleAdvertiser refuses a second one
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
         if (virtual_device_tacx) {
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                       "startAdvertisingTacxNeo2T",
@@ -867,6 +871,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                                                       "startAdvertisingCyclingPower",
                                                       "(Landroid/content/Context;)V",
                                                       QtAndroid::androidContext().object());
+        } else if (!bluetooth_relaxed) {
+            startAndroidAdvertising();
         } else {
             leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
         }
@@ -2099,7 +2105,7 @@ void virtualbike::reconnect() {
                                                   "(Landroid/content/Context;)V",
                                                   QtAndroid::androidContext().object());
     } else {
-        leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
+        startAndroidAdvertising();
     }
 #else
     leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
@@ -2125,8 +2131,26 @@ void virtualbike::applyIosAppCommands(CharacteristicWriteProcessor2AD9 *writeP, 
     }
 }
 
-// A Garmin watch takes a power meter, not FTMS; on Android it is found only with the Java advertiser.
-// Bikes only: CharacteristicNotifier2A63 sends no power for ellipticals and rowers, so they keep the Qt advertiser.
+#ifdef Q_OS_ANDROID
+// Qt 5.15 ignores the interval of QLowEnergyAdvertisingParameters on Android and advertises once a second
+// (QTBUG-144275, fixed in Qt 6.12), so a short scan often misses the bike. The packets have the same fields as from
+// Qt. The destructor stops this advertising.
+void virtualbike::startAndroidAdvertising() {
+    const auto serviceUuids = [](const QLowEnergyAdvertisingData &data) {
+        QStringList uuids;
+        for (const QBluetoothUuid &uuid : data.services())
+            uuids << uuid.toString(QUuid::WithoutBraces);
+        return QAndroidJniObject::fromString(uuids.join(QLatin1Char(' ')));
+    };
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingServices",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V", QtAndroid::androidContext().object(),
+        serviceUuids(advertisingData).object<jstring>(), serviceUuids(steeringScanResponse).object<jstring>());
+}
+#endif
+
+// A Garmin watch takes a power meter, not FTMS; on Android it needs an advertising of its own.
+// Bikes only: CharacteristicNotifier2A63 sends no power for ellipticals and rowers, so they keep the ordinary one.
 bool virtualbike::garminPowerMeter() const {
 #ifdef Q_OS_ANDROID
     QSettings settings;
