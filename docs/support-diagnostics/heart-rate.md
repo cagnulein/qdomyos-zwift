@@ -105,6 +105,7 @@
 - The Watch sends HR to its paired iPhone; the second QZ instance depends on local-network communication, not direct Watch-to-iPad Bluetooth pairing.
 - In a confirmed multi-device case, enabling missing Local Network access for one QZ instance restored the HR relay. This should be checked before investigating trainer Bluetooth or a receiving training app.
 - A machine-provided HR value on the iPad can hide a correctly received external source. See the [Apple Watch/iPad FAQ](../faq/heart-rate.md) for setup guidance; this intake isolates the failing stage.
+- In an embedded Android console case, the armband was visible in Android Settings but not in QZ, while the alternative [Apple Watch/iPhone relay](../faq/heart-rate.md#can-qz-on-an-ipad-use-heart-rate-from-an-apple-watch-paired-to-an-iphone) successfully forwarded HR to the console. Direct console discovery remained unresolved. An extra activity appeared in Apple Fitness but not QZ's iPhone Workout History; distinguish the Watch's own recording from the console workout before troubleshooting uploads. Check the installed iPhone and Watch builds and the Watch's End Workout confirmation; the [Apple Watch FAQ](../faq/ios.md#can-i-use-qz-on-apple-watch-for-live-heart-rate-without-saving-a-duplicate-workout-to-apple-health) explains the Don't Save option. Its availability or success on this particular setup had not yet been confirmed.
 
 ## QZ receives heart rate, but Zwift shows no heart-rate value
 
