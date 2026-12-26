@@ -485,6 +485,24 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         &virtualrower::error);
 }
 
+// The next virtual device starts its own advertising and server: the ones of this device must not stay on air
+virtualrower::~virtualrower() {
+    rowerTimer.stop();
+
+    if (leController) {
+#ifdef Q_OS_ANDROID
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
+#endif
+        leController->disconnect(this);
+        leController->stopAdvertising();
+        leController->disconnectFromDevice();
+        delete leController;
+        leController = nullptr;
+    }
+}
+
 void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QByteArray reply;
     QSettings settings;
@@ -741,6 +759,8 @@ void virtualrower::reconnect() {
 
     qDebug() << QStringLiteral("virtualrower::reconnect") << "pm5Mode:" << pm5Mode;
     leController->disconnectFromDevice();
+    if (waitForClose(leController, [this]() { reconnect(); }))
+        return;
 
     const bool echelon =
         settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
@@ -757,6 +777,10 @@ void virtualrower::reconnect() {
         QThread::msleep(100);
     } else if (!echelon) {
         serviceFIT = leController->addService(serviceDataFIT);
+        // the commands of an app come to the new service only
+        if (serviceFIT)
+            QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
+                             &virtualrower::characteristicChanged);
         QThread::msleep(100); // give time to Android to add the service async.ly
     }
     if (echelon && !serviceDataEchelon.characteristics().isEmpty()) {
