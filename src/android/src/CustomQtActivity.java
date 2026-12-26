@@ -838,6 +838,11 @@ public class CustomQtActivity extends QtActivity {
             onRetainNonConfigurationInstance();
             new Handler(Looper.getMainLooper()).postDelayed(
                     () -> Process.killProcess(Process.myPid()), 1000);
+        } else {
+            // Qt quits only when it knows that it is suspended (terminateQt). Sent to the background before
+            // main() created the application, it only stored that state (updateApplicationState), so it is
+            // told once more; a repeated state changes nothing
+            QtNative.setApplicationState(QtActivityDelegate.ApplicationSuspended);
         }
         super.onDestroy();
     }
