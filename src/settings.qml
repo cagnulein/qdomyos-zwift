@@ -486,6 +486,11 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 return
             var flickable = reveal.flickable
             var target = reveal.target
+            // Modern look: a switch section itself (off, its settings not on the page yet) goes by
+            // its title, as one found by name. Turned on while lit it grows into a block, and the
+            // highlight went over all of it; now it stays on the switch row
+            if (target.linkedBoolSetting !== undefined)
+                target = findItem(target, function (item) { return item.objectName === "accordionTitle" }) || target
             // The whole row when the label sits in one (label, field, OK). A row only: a switch
             // in a small column with its description was lit with all of it
             var row = (target.parent && String(target.parent).indexOf("Row") >= 0 &&
