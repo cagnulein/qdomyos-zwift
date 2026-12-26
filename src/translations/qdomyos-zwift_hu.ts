@@ -5874,6 +5874,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Litván</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Horvát</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Szlovén</translation>
     </message>

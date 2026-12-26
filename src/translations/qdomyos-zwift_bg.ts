@@ -8046,6 +8046,10 @@ IMPORTANT NOTES:
             <translation>Литовски</translation>
         </message>
         <message>
+            <source>Croatian</source>
+            <translation>Хърватски</translation>
+        </message>
+        <message>
             <source>Slovenian</source>
             <translation>Словенски</translation>
         </message>

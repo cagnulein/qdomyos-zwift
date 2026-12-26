@@ -5834,6 +5834,10 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Litovščina</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Hrvaščina</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovenščina</translation>
     </message>

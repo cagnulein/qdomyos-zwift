@@ -5890,6 +5890,10 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Litevština</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Chorvatština</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovinština</translation>
     </message>

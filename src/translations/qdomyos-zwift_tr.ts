@@ -5890,6 +5890,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Litvanca</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Hırvatça</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovence</translation>
     </message>
