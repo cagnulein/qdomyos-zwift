@@ -5151,6 +5151,10 @@ un restartējiet QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Kadence (soļi/min)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Mērķa vēzieni/min</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

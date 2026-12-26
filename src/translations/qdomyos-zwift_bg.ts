@@ -5151,6 +5151,10 @@ and restart QZ</source>
             <source>Cadence (spm)</source>
             <translation>Каданс (кр./мин)</translation>
         </message>
+        <message>
+            <source>T.Stroke Rate</source>
+            <translation>Целева честота загр.</translation>
+        </message>
 </context>
 <context>
     <name>main</name>

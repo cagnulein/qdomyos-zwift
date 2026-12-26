@@ -5209,6 +5209,10 @@ e reinicie o QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Cadência (ppm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Remadas/min alvo</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

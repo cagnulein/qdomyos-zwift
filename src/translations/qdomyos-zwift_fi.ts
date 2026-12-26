@@ -5151,6 +5151,10 @@ ja käynnistä QZ uudelleen</translation>
         <source>Cadence (spm)</source>
         <translation>Kadenssi (spm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tavoitevetotiheys</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

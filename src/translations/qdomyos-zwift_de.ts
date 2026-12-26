@@ -5209,6 +5209,10 @@ und QZ neu starten</translation>
         <source>Cadence (spm)</source>
         <translation>Kadenz (spm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Z.Schlagfrequenz</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

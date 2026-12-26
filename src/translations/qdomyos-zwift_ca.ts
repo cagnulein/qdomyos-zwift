@@ -5151,6 +5151,10 @@ i reinicia QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Cadència (ppm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Palades/min obj.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
