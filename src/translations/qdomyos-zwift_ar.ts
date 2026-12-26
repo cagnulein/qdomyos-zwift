@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>اسحب يسارًا أو يمينًا للتبديل بين المخططات</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>تبديل المخططات تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>إيقاف التبديل التلقائي للمخططات</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>إجمالي الارتفاع المكتسب</translation>
     </message>
@@ -3835,6 +3845,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>تصغير النافذة</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>تقليص النافذة إلى فقاعة</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>نافذة تمرين QZ، مصغّرة</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>سؤال Peloton بانتظار الإجابة</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>نقل إلى الجانب الآخر</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>إغلاق النافذة</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -9673,6 +9703,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>في صفحة المخططات والمخطط المباشر للشاشة الرئيسية ومخططات البريد الإلكتروني للتمرين، تُرسم خطوط القدرة ومعدل التدوير والسرعة كمتوسط متحرك ضمن النافذة الزمنية المختارة بدلًا من القيم الخام لكل ثانية. في المخطط المباشر يُستخدم متوسط الثواني الأخيرة حتى كل نقطة. تلقائي: 3 ثوانٍ أثناء التمرين؛ بعد الإيقاف 3 ثوانٍ بالإضافة إلى ثانيتين لكل 30 دقيقة كاملة من التمرين، حتى 15 ثانية. تظل المتوسطات والقيم القصوى والمناطق وتوزيع القدرة وملف FIT مستندة إلى القيم الخام. الافتراضي هو الإيقاف.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>التبديل التلقائي للمخططات (بالثواني):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>مدة بقاء كل مخطط بملء الشاشة قبل الانتقال إلى التالي، من 1 إلى 60 ثانية. لبدء التبديل، افتح مخططًا بملء الشاشة واضغط على زر التشغيل في الزاوية العلوية اليمنى. القيمة الافتراضية 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>ملف التروس الافتراضية</translation>
     </message>
@@ -9959,7 +9997,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">السرعة</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10353,15 +10391,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10429,7 +10467,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

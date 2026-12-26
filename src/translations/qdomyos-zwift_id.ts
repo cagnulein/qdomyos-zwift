@@ -3029,6 +3029,16 @@ Perbarui pengaturan QZ?</translation>
         <translation>Geser ke kiri atau kanan untuk berganti grafik</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Ganti grafik secara otomatis</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Hentikan pergantian grafik otomatis</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Total kenaikan elevasi</translation>
     </message>
@@ -3850,6 +3860,26 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Smaller window</source>
         <translation>Perkecil jendela</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimalkan jendela</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Jendela latihan QZ, diminimalkan</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pertanyaan Peloton menunggu jawaban</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Pindahkan ke sisi lain</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Tutup jendela</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Catalan</source>
         <translation>Katalan</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaria</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Pada halaman Grafik, grafik langsung di layar utama, dan grafik dalam email latihan, tampilkan garis daya, kadens, dan kecepatan sebagai rata-rata bergerak selama jendela waktu yang dipilih, bukan nilai mentah per detik. Grafik langsung menggunakan rata-rata beberapa detik terakhir hingga tiap titik. Otomatis: 3 detik selama latihan; setelah Berhenti, 3 detik ditambah 2 untuk setiap 30 menit penuh latihan, hingga 15. Rata-rata, maksimum, zona, distribusi daya, dan berkas FIT tetap memakai nilai mentah. Bawaan: nonaktif.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Pergantian grafik otomatis (detik):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Berapa lama setiap grafik layar penuh ditampilkan sebelum grafik berikutnya, dari 1 hingga 60 detik. Untuk memulai, buka grafik dalam layar penuh lalu ketuk tombol putar di pojok kanan atas. Nilai bawaan adalah 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Profil gigi virtual</translation>
     </message>
@@ -10033,8 +10075,8 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Kecepatan</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>indeks urutan:</translation>
+        <source>Order index:</source>
+        <translation>Indeks urutan:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10469,16 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Preset resistansi 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>nilai:</translation>
+        <source>Value:</source>
+        <translation>Nilai:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>label:</translation>
+        <source>Label:</source>
+        <translation>Label:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>warna:</translation>
+        <source>Color:</source>
+        <translation>Warna:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10545,8 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Preset zona daya 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>nilai zona:</translation>
+        <source>Zone value:</source>
+        <translation>Nilai zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

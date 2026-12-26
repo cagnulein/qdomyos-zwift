@@ -44,6 +44,7 @@
 - A QZ log ending in a normal shutdown sequence does not establish whether the user closed the app or Android terminated it.
 - Short logs that stop before the reported failure cannot identify a later crash.
 - A platform bug report may capture a system-side process exit that QZ's own logger cannot record.
+- An Android Tunturi E60/ROUVY report described QZ exiting a few seconds after route start only when external virtual shifting was enabled. The reviewed log lacked a successful bike connection and external control commands, contained a long timestamp gap, then resumed in the same session. Android Notification and wakelock were enabled in the startup settings; verify that the notification is actually shown and that Android battery restrictions are disabled (see the [Android FAQ](../faq/android.md)). Record actual process termination versus stalled updates, and collect the log from the failed session before the next restart plus any system crash report. The gap, controller, battery settings and virtual-shifting comparison are diagnostic clues, not an established crash mechanism.
 
 ## iOS floating metrics (Picture in Picture) freezes or QZ exits when switching apps
 
@@ -70,3 +71,22 @@
 - In a follow-up comparison with Picture in Picture on and Keep Alive and HR off, the owner reported five rides without a crash using both Click v2 halves alone, but an almost immediate crash when Click v1 was also connected. Subsequent combinations of one v2 half and v1 completed several rides without a reported crash. Record the exact connected halves and controller versions and the number of successful runs; use existing crash evidence rather than deliberately repeating an unsafe failure. This does not prove a specific controller defect, a Bluetooth device-count limit, or that removing one controller is a universal fix.
 - A later experimental iOS build was reported to run for approximately three hours with Picture in Picture, Keep Alive, both Click v2 halves, Click v1 and HR connected, with reliable shifts and no crashes. The receiving ROUVY app was open but the rider explicitly had not performed a ROUVY ride. This is a useful extended connected-session observation, not an end-to-end ridden-workout or release validation. Record actual load, app-switching and receiving-app telemetry separately from idle connection duration.
 - The same accessory combination subsequently crashed almost immediately during an actual ROUVY ride on build 1829. With Picture in Picture and Keep Alive unchanged, HR and Click v1 connected but both Click v2 halves disconnected, the owner completed the ride without another reported crash. Support review described the earlier build 1749 and build 1829 crash reports as the same EXC_BAD_ACCESS class on the Qt BLE queue. The earlier connected-only success did not predict ridden stability; the reported matching stacks narrow the investigation but do not establish a race, a particular controller fault or a general workaround.
+- A subsequent ridden comparison reported three successful rides with Keep Alive, Picture in Picture, HR and both Click v2 halves active, with Click v1 disconnected. Adding the receiving app's ROUVY Companion produced a reported almost immediate QZ crash even without Click v1. After closing that companion and restarting QZ and ROUVY, the rider finished the ride. Record the companion's connection topology separately from physical Bluetooth accessories; this differs from the earlier three-controller comparison. The new crash and resource reports require build-matched review before identifying a common failing stack or cause. Neither Click v1 nor a particular direct Bluetooth accessory count is necessary for every reported exit.
+
+## iPhone becomes hot or drains battery rapidly during a QZ workout
+
+### Provide first
+
+- iPhone model, iOS and exact QZ build; approximate workout duration, battery percentage change, screen on/locked state, connected equipment, receiving apps and whether the phone is charging.
+- Report whether heat/battery use occurs only during a workout, while idle after finishing, or both. Note whether QZ's Live Activity remains visible after Stop.
+- Record Debug Log, Race Mode, iOS Background Keep Alive and Live Activity state. Include a cropped iOS Battery usage screenshot if available; do not share unrelated app or account details.
+
+### If still unclear
+
+- If the phone is already excessively hot, stop the test and let it cool; do not deliberately reproduce overheating. If conditions permit, use short comparable sessions and change just one option at a time: disable an unnecessary Debug Log, compare Race Mode off unless required for the receiving app, and separately compare Live Activity enabled versus disabled. Restart QZ after settings changes where applicable; restore desired settings after the comparison.
+- After Stop, check whether a lingering Live Activity can be dismissed. Compare battery usage during a similar idle period separately from active workout usage; display state, charging status and ambient conditions should be comparable.
+
+### Why it matters
+
+- Diagnostic logging, high-frequency metric updates, an active screen and ongoing background activity are separate potential contributors. A battery usage screenshot alone does not establish a QZ software defect or which option is responsible.
+- A WalkingPad X25/iPhone owner reported unusually high heat and rapid discharge. The logging, Race Mode and Live Activity comparisons were proposed, but their effects and the cause were not yet verified.

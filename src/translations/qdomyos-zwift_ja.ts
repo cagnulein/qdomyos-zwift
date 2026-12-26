@@ -2796,6 +2796,16 @@ QZの設定を更新しますか?</translation>
         <translation>左右にスワイプしてグラフを切り替え</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>グラフを自動で切り替える</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>グラフの自動切り替えを停止</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Pelotonワークアウト進行中！</translation>
     </message>
@@ -3888,6 +3898,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>ウィンドウを小さくする</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>ウィンドウを最小化</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ ワークアウトウィンドウ、最小化中</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton の質問が回答を待っています</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>反対側に移動</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6755,6 +6785,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>グラフの自動切り替え（秒）:</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>全画面表示のグラフが次のグラフに切り替わるまでの時間（1〜60秒）です。切り替えを始めるには、グラフを全画面表示にして右上の再生ボタンをタップします。デフォルトは5です。</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>心拍数の分布</translation>
     </message>
@@ -6997,6 +7035,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Catalan</source>
         <translation>カタルーニャ語</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>ブルガリア語</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10193,7 +10235,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>スピード</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>表示順番号:</translation>
     </message>
     <message>
@@ -10615,15 +10657,15 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット負荷強度 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>値：</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ラベル:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>カラー:</translation>
     </message>
     <message>
@@ -10699,7 +10741,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット パワーゾーン 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ゾーン値:</translation>
     </message>
     <message>

@@ -3022,6 +3022,16 @@ Do you want to update QZ settings?</source>
         <translation>החליקו שמאלה או ימינה כדי להחליף תרשים</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>החלפת תרשימים אוטומטית</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>הפסקת ההחלפה האוטומטית של תרשימים</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>סה״כ עלייה מצטברת</translation>
     </message>
@@ -3835,6 +3845,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>הקטנת החלון</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>מזעור החלון</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>חלון האימון של QZ, ממוזער</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>שאלה של Peloton ממתינה לתשובה</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>העברה לצד השני</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>סגירת החלון</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -9673,6 +9703,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>בעמוד התרשימים, בתרשים החי במסך הראשי ובתרשימים בדוא״ל האימון, הציגו את קווי ההספק, קצב הדיווש והמהירות כממוצע נע בחלון הזמן שנבחר במקום ערכים גולמיים בכל שנייה. בתרשים החי זהו ממוצע השניות האחרונות עד כל נקודה. אוטומטי: 3 שניות במהלך האימון; לאחר עצירה, 3 שניות ועוד 2 לכל 30 דקות מלאות של אימון, עד 15. ממוצעים, ערכי מקסימום, אזורים, התפלגות ההספק וקובץ FIT עדיין משתמשים בערכים הגולמיים. ברירת המחדל היא כבוי.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>החלפה אוטומטית של תרשימים (שניות):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>כמה זמן כל תרשים מוצג במסך מלא לפני המעבר לתרשים הבא, מ-1 עד 60 שניות. כדי להתחיל, פתחו תרשים במסך מלא והקישו על לחצן ההפעלה בפינה הימנית העליונה. ברירת המחדל היא 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>פרופיל הילוכים וירטואליים</translation>
     </message>
@@ -9959,7 +9997,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">מהירות</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10353,15 +10391,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10429,7 +10467,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -3029,6 +3029,16 @@ Do you want to update QZ settings?</source>
         <translation>ปัดไปทางซ้ายหรือ​ขวาเพื่อสลับกราฟ</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>สลับกราฟ​อัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>หยุดสลับกราฟ​อัตโนมัติ</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>ความสูงสะสมที่ไต่​ขึ้น</translation>
     </message>
@@ -3850,6 +3860,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>ย่อขนาดหน้าต่าง</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>ย่อหน้าต่างเป็นฟองลอย</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>หน้าต่างออกกำลังกาย QZ ย่ออยู่</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>คำถามจาก Peloton กำลังรอคำตอบ</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>ย้ายไปอีกด้าน</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ปิดหน้าต่าง</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>ภาษาคาตาลัน</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>บัลแกเรีย</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ในหน้ากราฟ กราฟสดบนหน้าจอ​หลัก และกราฟในอีเมล​การออกกำลังกาย ให้แสดงเส้นกำลัง แคเดนซ์ และความเร็วเป็น​ค่าเฉลี่ยเคลื่อนที่ใน​ช่วงเวลาที่เลือก​แทนค่าดิบรายวินาที สำหรับกราฟสดจะ​ใช้ค่าเฉลี่ยของ​วินาทีล่าสุดจนถึง​แต่ละจุด อัตโนมัติ: 3 วินาทีระหว่าง​ออกกำลังกาย หลังหยุด 3 วินาทีบวก 2 วินาทีต่อ​การออกกำลังกาย​ครบ 30 นาที สูงสุด 15 วินาที ค่าเฉลี่ย ค่าสูงสุด โซน การกระจายกำลัง และไฟล์ FIT ยังคงใช้ค่าดิบ ค่าเริ่มต้นคือปิด</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>สลับกราฟ​อัตโนมัติ (วินาที):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>ระยะเวลาที่กราฟ​แต่ละรายการแสดง​เต็มหน้าจอ​ก่อนเปลี่ยนเป็น​กราฟถัดไป ตั้งแต่ 1 ถึง 60 วินาที หากต้องการ​เริ่มสลับ ให้เปิดกราฟ​แบบเต็มหน้าจอ​แล้วแตะปุ่มเล่น​ที่มุมขวาบน ค่าเริ่มต้นคือ 5</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>โปรไฟล์​เกียร์เสมือน</translation>
     </message>
@@ -10033,7 +10075,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็ว</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>ลำดับ:</translation>
     </message>
     <message>
@@ -10427,15 +10469,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation>แรงต้านที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>ค่า:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ป้ายกำกับ:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>สี:</translation>
     </message>
     <message>
@@ -10503,7 +10545,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>โซนกำลังที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ค่าโซน:</translation>
     </message>
     <message>

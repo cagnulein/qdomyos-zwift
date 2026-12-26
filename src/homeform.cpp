@@ -1593,6 +1593,16 @@ Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingResized(JNIEnv 
     }
 }
 
+// the floating window was closed from its bubble (FloatingBubble): closed here, as with the Close of its page
+JNIEXPORT void JNICALL
+Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingClosed(JNIEnv *env, jclass clazz) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "floatingOpen", Qt::QueuedConnection);
+    }
+}
+
 // a workout import was picked: the copy is about to start, show it is running
 JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportStarted(JNIEnv *env, jclass clazz) {
@@ -1811,6 +1821,15 @@ void homeform::floatingOpen() {
             QAndroidJniObject::fromString(tr("Resize window")).object<jstring>(),
             QAndroidJniObject::fromString(tr("Larger window")).object<jstring>(),
             QAndroidJniObject::fromString(tr("Smaller window")).object<jstring>());
+        // and of the button that minimizes it and of its bubble
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/FloatingHandler", "setBubbleLabels",
+            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            QAndroidJniObject::fromString(tr("Minimize window")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("QZ workout window, minimized")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Peloton question waiting for an answer")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Move to the other side")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Close window")).object<jstring>());
 
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
@@ -1837,7 +1856,15 @@ void homeform::floatingRestyle() {
     // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
     // address): a change of theme, accent or look while the window is open closes it and opens it again
     if (floating_open) {
+        // a minimized window stays minimized, also one open only for its question: closing it clears the flags. In
+        // this order: an answer that minimizes the window meanwhile sets _minimized before it clears the other
+        const jboolean minimized =
+            QAndroidJniObject::getStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler",
+                                                        "_minimizeAfterAnswer") ||
+            QAndroidJniObject::getStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler", "_minimized");
         floatingOpen();
+        QAndroidJniObject::setStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler", "_minimized",
+                                                    minimized);
         floatingOpen();
     }
 #endif

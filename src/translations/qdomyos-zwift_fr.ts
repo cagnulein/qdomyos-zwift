@@ -2796,6 +2796,16 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>Balayez vers la gauche ou la droite pour changer de graphique</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Changer de graphique automatiquement</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Arrêter le changement automatique de graphique</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Entraînement Peloton en cours !</translation>
     </message>
@@ -3888,6 +3898,26 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Fenêtre plus petite</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Réduire la fenêtre</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Fenêtre d&apos;entraînement QZ, réduite</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Question Peloton en attente de réponse</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Déplacer de l&apos;autre côté</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Fermer la fenêtre</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6743,6 +6773,14 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Sur la page Graphiques, dans le graphique en direct de l’écran principal et dans les graphiques de l’e-mail d’entraînement, trace les courbes de puissance, de cadence et de vitesse en moyenne glissante sur la fenêtre choisie au lieu des valeurs brutes seconde par seconde. Dans le graphique en direct, c’est la moyenne des dernières secondes jusqu’à chaque point inclus. Auto : 3 secondes pendant l’entraînement ; après Stop, 3 secondes plus 2 pour chaque tranche complète de 30 minutes d’entraînement, jusqu’à 15. Les moyennes, les maximums, les zones, la répartition de la puissance et le fichier FIT utilisent toujours les valeurs brutes. Par défaut : Désactivé.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Changement automatique de graphique (secondes) :</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Durée d’affichage de chaque graphique en plein écran avant le suivant, de 1 à 60 secondes. Pour lancer le défilement, ouvrez un graphique en plein écran et touchez le bouton de lecture en haut à droite. La valeur par défaut est 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Répartition de la fréquence cardiaque</translation>
     </message>
@@ -6993,6 +7031,10 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Catalan</source>
         <translation>Catalan</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgare</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10173,8 +10215,8 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Vitesse</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>ordre d&apos;affichage :</translation>
+        <source>Order index:</source>
+        <translation>Ordre d&apos;affichage :</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10595,16 +10637,16 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Résistance prédéfinie 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valeur :</translation>
+        <source>Value:</source>
+        <translation>Valeur :</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>libellé :</translation>
+        <source>Label:</source>
+        <translation>Libellé :</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>couleur :</translation>
+        <source>Color:</source>
+        <translation>Couleur :</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10679,8 +10721,8 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Zone de puissance prédéfinie 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valeur de zone :</translation>
+        <source>Zone value:</source>
+        <translation>Valeur de zone :</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

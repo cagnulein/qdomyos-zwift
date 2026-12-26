@@ -180,7 +180,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         }
 
         // Modern look, the title of a result: inside a card section that sectionOf leaves out,
-        // the card's title before it ("METS: order index"), except for the card's own switch,
+        // the card's title before it ("METS: Order index"), except for the card's own switch,
         // whose title already is the card's
         function modernTitle(entry) {
             var title = searchTitle(entry)
@@ -486,6 +486,11 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 return
             var flickable = reveal.flickable
             var target = reveal.target
+            // Modern look: a switch section itself (off, its settings not on the page yet) goes by
+            // its title, as one found by name. Turned on while lit it grows into a block, and the
+            // highlight went over all of it; now it stays on the switch row
+            if (target.linkedBoolSetting !== undefined)
+                target = findItem(target, function (item) { return item.objectName === "accordionTitle" }) || target
             // The whole row when the label sits in one (label, field, OK). A row only: a switch
             // in a small column with its description was lit with all of it
             var row = (target.parent && String(target.parent).indexOf("Row") >= 0 &&
@@ -556,13 +561,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     // description - or the whole card of a tile, with their corners: M3 lights a
                     // list item whole, and a bar over the label alone cut the frame across
                     var shape = window.ui.modern ? (row.modernCard === true ? row : settingFrameOf(row)) : null
+                    // A switch section that is on (Enable Virtual Device) has no such frame: its switch
+                    // row is the top of a block of its own, already as wide as the block. Lit exactly,
+                    // with its own corners: the room added below ran over the outline of the block
+                    if (!shape && window.ui.modern && row.radius !== undefined)
+                        shape = row
                     if (shape) {
                         var p = shape.mapToItem(flickable, 0, 0)
                         x = p.x
                         y = p.y
                         width = shape.width
                         height = shape.height
-                        radius = shape === row ? row.cardRadius : shape.radius
+                        radius = row.modernCard === true ? row.cardRadius : shape.radius
                         return
                     }
                     radius = 12
@@ -3228,6 +3238,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int  tile_navigation_buttons_order: 96
             property string tile_charts: ""
             property int tile_chart_minutes: 5
+            property int chart_auto_advance_seconds: 5
 
         }
 
@@ -3677,7 +3688,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                                  (window.ui.modern ? modernResultContent.height : searchResultContent.implicitHeight) +
                                                  topPad + bottomPad) +
                                         blockBottom
-                        // With the card's title in front inside a card section ("METS: order index")
+                        // With the card's title in front inside a card section ("METS: Order index")
                         readonly property string titleText: window.ui.modern ? settingsPane.modernTitle(entry)
                                                                              : settingsPane.searchTitle(entry)
 
@@ -3855,8 +3866,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     spacing: 2
 
                                     Label {
-                                        // Body Large, Medium; a capital first letter - the fields of
-                                        // a tile preset are "value:" and "label:" on their page
+                                        // Body Large, Medium; a capital first letter: a name or its
+                                        // translation may start with a small one
                                         width: parent.width
                                         readonly property string plain: settingsPane.plainTitle(searchResultFrame.titleText)
                                         text: plain.charAt(0).toUpperCase() + plain.slice(1)
@@ -9690,6 +9701,53 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     Label {
                         text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            id: labelChartAutoAdvance
+                            text: qsTr("Automatic Chart Switching (seconds):")
+                            wrapMode: Text.WordWrap // too long for one line beside its field, in the classic look too
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: chartAutoAdvanceTextField
+                            decimals: 0
+                            minimum: 1
+                            maximum: 60
+                            savedText: settings.chart_auto_advance_seconds
+                            // the label already ends with ":" and is translated
+                            Accessible.name: labelChartAutoAdvance.text + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            onAccepted: if (valid) settings.chart_auto_advance_seconds = value
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            id: okChartAutoAdvanceButton
+                            text: qsTr("OK")
+                            enabled: chartAutoAdvanceTextField.valid && chartAutoAdvanceTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.chart_auto_advance_seconds = chartAutoAdvanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

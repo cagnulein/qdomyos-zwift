@@ -2800,6 +2800,16 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>A diagramok közötti váltáshoz pöccintsen balra vagy jobbra</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Diagramok automatikus váltása</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Diagramok automatikus váltásának leállítása</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ÁTL</translation>
     </message>
@@ -3872,6 +3882,26 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Ablak kicsinyítése</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Ablak kis méretre zárása</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ edzésablak, kis méretben</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-kérdés válaszra vár</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Áthelyezés a másik oldalra</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Ablak bezárása</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5814,6 +5844,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Katalán</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bolgár</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Keresés a beállításokban</translation>
     </message>
@@ -6977,6 +7011,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>A Diagramok oldalon, a főképernyő élő diagramján és az edzésről szóló e-mail diagramjain a teljesítmény, a pedálfordulat és a sebesség vonalát a választott ablakra vett mozgóátlagként rajzolja a másodpercenkénti nyers értékek helyett. Az élő diagramon ez az utolsó másodpercek átlaga az egyes pontokig, a pontot is beleértve. Automatikus: edzés közben 3 másodperc; Stop után 3 másodperc, plusz 2 az edzés minden teljes 30 percéért, legfeljebb 15. Az átlagok, a maximumok, a zónák, a teljesítményeloszlás és a FIT-fájl továbbra is a nyers értékeket használja. Alapértelmezés: Ki.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Diagramok automatikus váltása (másodperc):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Mennyi ideig látszik egy-egy teljes képernyős diagram a következő előtt, 1 és 60 másodperc között. A váltás indításához nyisson meg egy diagramot teljes képernyőn, és koppintson a jobb felső sarokban lévő lejátszás gombra. Az alapértelmezett érték 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -10105,8 +10147,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Sebesség</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sorszám:</translation>
+        <source>Order index:</source>
+        <translation>Sorszám:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10503,16 +10545,16 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított ellenállás</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>érték:</translation>
+        <source>Value:</source>
+        <translation>Érték:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>címke:</translation>
+        <source>Label:</source>
+        <translation>Címke:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>szín:</translation>
+        <source>Color:</source>
+        <translation>Szín:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10579,8 +10621,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított teljesítményzóna</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zónaérték:</translation>
+        <source>Zone value:</source>
+        <translation>Zónaérték:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

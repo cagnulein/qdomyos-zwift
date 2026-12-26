@@ -3029,6 +3029,16 @@ Do you want to update QZ settings?</source>
         <translation>向左或向右滑動以切換圖表</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>自動切換圖表</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>停止自動切換圖表</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累積爬升</translation>
     </message>
@@ -3850,6 +3860,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>縮小視窗</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>最小化視窗</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 訓練視窗，已最小化</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 問題等待回答</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>移至另一側</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>關閉視窗</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>加泰隆尼亞語</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>保加利亞文</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>在圖表頁面、主畫面即時圖表及訓練電子郵件圖表中，功率、踏頻與速度線條改以所選時間窗的移動平均值呈現，而非每秒原始值。即時圖表使用截至各點的最近數秒平均值。自動：訓練時 3 秒；停止後為 3 秒，每完整 30 分鐘訓練再加 2 秒，最多 15 秒。平均值、最大值、區間、功率分布及 FIT 檔案仍使用原始值。預設為關閉。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>自動切換圖表（秒）：</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>每個全螢幕圖表在切換到下一個之前顯示的時間，1 到 60 秒。若要開始切換，請以全螢幕開啟圖表，然後點按右上角的播放按鈕。預設值為 5。</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>虛擬變速設定檔</translation>
     </message>
@@ -10033,7 +10075,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>速度</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>排序索引：</translation>
     </message>
     <message>
@@ -10427,15 +10469,15 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>預設阻力 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>值：</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>標籤：</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>顏色：</translation>
     </message>
     <message>
@@ -10503,7 +10545,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>預設功率區間 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>區間值：</translation>
     </message>
     <message>

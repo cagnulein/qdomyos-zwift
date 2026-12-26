@@ -3029,6 +3029,16 @@ Vols actualitzar la configuració de QZ?</translation>
         <translation>Llisca a l’esquerra o a la dreta per canviar de gràfic</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Canvia de gràfic automàticament</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Atura el canvi automàtic de gràfics</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Desnivell positiu acumulat</translation>
     </message>
@@ -3850,6 +3860,26 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Smaller window</source>
         <translation>Redueix la finestra</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimitza la finestra</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Finestra d&apos;entrenament de QZ, minimitzada</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pregunta de Peloton pendent de resposta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mou a l&apos;altre costat</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Tanca la finestra</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Catalan</source>
         <translation>Català</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Búlgar</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>A la pàgina de gràfics, al gràfic en directe de la pantalla principal i als gràfics del correu d’entrenament, mostra les línies de potència, cadència i velocitat com una mitjana mòbil de la finestra triada en lloc dels valors bruts de cada segon. Al gràfic en directe és la mitjana dels darrers segons fins a cada punt. Automàtic: 3 segons durant l’entrenament; després de prémer Atura, 3 segons més 2 per cada 30 minuts complets d’entrenament, fins a 15. Les mitjanes, màxims, zones, distribució de potència i fitxer FIT continuen utilitzant valors bruts. Per defecte: desactivat.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Canvi automàtic de gràfics (segons):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Quant de temps es mostra cada gràfic a pantalla completa abans del següent, d’1 a 60 segons. Per iniciar el canvi, obre un gràfic a pantalla completa i toca el botó de reproducció de l’angle superior dret. Per defecte és 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Perfil de marxes virtuals</translation>
     </message>
@@ -10033,8 +10075,8 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Velocitat</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>índex d’ordre:</translation>
+        <source>Order index:</source>
+        <translation>Índex d’ordre:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10469,16 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Resistència predefinida 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valor:</translation>
+        <source>Value:</source>
+        <translation>Valor:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiqueta:</translation>
+        <source>Label:</source>
+        <translation>Etiqueta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>color:</translation>
+        <source>Color:</source>
+        <translation>Color:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10545,8 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Zona de potència predefinida 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valor de zona:</translation>
+        <source>Zone value:</source>
+        <translation>Valor de zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

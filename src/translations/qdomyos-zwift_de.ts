@@ -2796,6 +2796,16 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <translation>Zum Wechseln der Diagramme nach links oder rechts wischen</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Diagramme automatisch wechseln</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Automatischen Diagrammwechsel beenden</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton Workout läuft!</translation>
     </message>
@@ -3888,6 +3898,26 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Fenster verkleinern</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Fenster minimieren</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-Trainingsfenster, minimiert</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-Frage wartet auf eine Antwort</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Auf die andere Seite verschieben</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Fenster schließen</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6739,6 +6769,14 @@ Darf QZ diesen Wert ändern?
         <translation>Auf der Seite „Diagramme“, im Live-Diagramm des Hauptbildschirms und in den Diagrammen der Trainings-E-Mail werden die Linien für Leistung, Trittfrequenz und Geschwindigkeit als gleitender Durchschnitt über das gewählte Fenster gezeichnet statt mit den sekündlichen Rohwerten. Im Live-Diagramm ist es der Durchschnitt der letzten Sekunden bis einschließlich jedes Punkts. Auto: 3 Sekunden während des Trainings; nach Stopp 3 Sekunden plus 2 für jede volle halbe Stunde des Trainings, höchstens 15. Durchschnitte, Maxima, Zonen, die Leistungsverteilung und die FIT-Datei verwenden weiterhin die Rohwerte. Standard ist Aus.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatischer Diagrammwechsel (Sekunden):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Wie lange jedes Diagramm im Vollbild angezeigt wird, bevor das nächste folgt, von 1 bis 60 Sekunden. Zum Starten ein Diagramm im Vollbild öffnen und oben rechts auf die Wiedergabetaste tippen. Standard ist 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Herzfrequenzverteilung</translation>
     </message>
@@ -6989,6 +7027,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Catalan</source>
         <translation>Katalanisch</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarisch</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10153,7 +10195,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Geschwindigkeit</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>Index der Reihenfolge:</translation>
     </message>
     <message>
@@ -10575,15 +10617,15 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Voreingestellter Widerstand 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>Wert:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>Beschriftung:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>Farbe:</translation>
     </message>
     <message>
@@ -10659,7 +10701,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Voreingestellte Leistungszone 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>Zonenwert:</translation>
     </message>
     <message>

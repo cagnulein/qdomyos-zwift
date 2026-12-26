@@ -41,6 +41,7 @@ import org.cagnulen.qdomyoszwift.QLog;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.webkit.JavascriptInterface;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -94,6 +95,19 @@ public class FloatingWindowGFG extends Service {
 
 	 // the new size in dp, when a resize ends: QZ saves it (homeform.cpp)
 	 private static native void nativeOnFloatingResized(int widthDp, int heightDp);
+
+	 // Minimized (FloatingHandler._minimized): the window is transparent, its page stays connected, and the bubble
+	 // shows instead. The button for it is in the top left corner, with the drag margins as the resize handle: the top
+	 // right one has the buttons of the horizontal page.
+	 private FloatingBubble bubble;
+	 private MinimizeButtonView minimizeButton;
+	 // The second tap of a double tap on the bubble must not press a button of the page that opens under the
+	 // finger: the "+" of the treadmill speed, the Yes of a Peloton question
+	 private long expandedAt = 0;
+	 private View.OnTouchListener dragListener;
+
+	 // the bubble was closed: QZ closes the window, as with the Close of the page (homeform.cpp)
+	 private static native void nativeOnFloatingClosed();
 
          // Retrieve the user preference node for the package com.mycompany
          SharedPreferences sharedPreferences;
@@ -243,11 +257,23 @@ public class FloatingWindowGFG extends Service {
 		  // added to the WindowManager with all the parameters
 		  windowManager.addView(floatView, floatWindowLayoutParam);
 		  addResizeHandle();
+		  addMinimizeButton();
+		  bubble = new FloatingBubble(this, windowManager, sharedPreferences, LAYOUT_TYPE);
+		  if (FloatingHandler._minimized) {
+		      // opened again by a change of theme while it was minimized (homeform::floatingRestyle)
+		      minimize();
+		  }
+		  webView.setOnTouchListener(new View.OnTouchListener() {
+			   @Override
+			   public boolean onTouch(View v, MotionEvent event) {
+				    return event.getDownTime() - expandedAt < ViewConfiguration.getDoubleTapTimeout();
+				}
+		  });
 
 
 		  // Another feature of the floating window is, the window is movable.
 		  // The window can be moved at any position on the screen.
-		  floatView.setOnTouchListener(new View.OnTouchListener() {
+		  dragListener = new View.OnTouchListener() {
 			   final WindowManager.LayoutParams floatWindowLayoutUpdateParam = floatWindowLayoutParam;
 				int initialX;
 				int initialY;
@@ -335,7 +361,8 @@ public class FloatingWindowGFG extends Service {
 								}
 							return isDragging && isDraggingEnabled; // Consume the event only if we're dragging and dragging is enabled
 					}
-			});
+			};
+		  floatView.setOnTouchListener(dragListener);
 	 }
 
     // It is called when stopService()
@@ -346,6 +373,7 @@ public class FloatingWindowGFG extends Service {
 		  stopSelf();
 		  // Window is removed from the screen
 		  windowManager.removeView(floatView);
+		  bubble.hide();
 		  // and its page with it: otherwise the page stays alive (its timers, its connection to QZ) after the
 		  // window is gone, and a change of theme closes and opens the window again (homeform::floatingRestyle);
 		  // first the delayed tasks of the window (paddingTimeoutRunnable sets the margins of the WebView 5 s
@@ -358,6 +386,9 @@ public class FloatingWindowGFG extends Service {
 	 
 	 // Method to enable dragging temporarily for 5 seconds
 	 private void enableDraggingTemporarily() {
+	     if (FloatingHandler._minimized) {
+	         return;  // asked by the page for the tap on the answer that has just minimized the window
+	     }
 	     isDraggingEnabled = true;
 	     
 	     // Increase margin for better dragging experience
@@ -391,6 +422,7 @@ public class FloatingWindowGFG extends Service {
 	         floatWindowLayoutParam.height = currentHeight();
 	         keepInsideScreen();
 	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	         placeMinimizeButton();
 	         QLog.d("QZ", "Window expanded to height: " + floatWindowLayoutParam.height);
 	     }
 	 }
@@ -404,6 +436,7 @@ public class FloatingWindowGFG extends Service {
 	         moveToSavedY();
 	         keepInsideScreen();
 	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	         placeMinimizeButton();
 	         QLog.d("QZ", "Window restored to height: " + floatWindowLayoutParam.height);
 	     }
 	 }
@@ -437,15 +470,65 @@ public class FloatingWindowGFG extends Service {
 	         return;
 	     }
 	     questionHeightDp = heightDp;
+	     // while minimized the window does not open by itself: the bubble shows that a question waits
+	     bubble.setQuestion(heightDp > 0);
 	     int height = currentHeight();
-	     if (height == floatWindowLayoutParam.height) {
-	         return;
+	     if (height != floatWindowLayoutParam.height) {
+	         floatWindowLayoutParam.height = height;
+	         moveToSavedY();
+	         keepInsideScreen();
+	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	         QLog.d("QZ", "Window for a question of " + heightDp + " dp: height " + floatWindowLayoutParam.height);
 	     }
-	     floatWindowLayoutParam.height = height;
-	     moveToSavedY();
-	     keepInsideScreen();
+	     if (heightDp == 0 && FloatingHandler._minimizeAfterAnswer) {
+	         minimize();
+	     }
+	 }
+
+	 // The window gives its place to the bubble. It stays there, transparent and without touches: its page keeps
+	 // running, so its numbers are current when the window comes back, and it still tells when a Peloton question
+	 // comes. In a window that is not visible Chromium freezes the page after a while.
+	 private void minimize() {
+	     FloatingHandler._minimized = true;
+	     FloatingHandler._minimizeAfterAnswer = false;
+	     // the drag margins end now, not when their 5 s are over
+	     if (paddingTimeoutRunnable != null) {
+	         handler.removeCallbacks(paddingTimeoutRunnable);
+	     }
+	     isDraggingEnabled = false;
+	     setWebViewMargin(reducedMargin);
+	     showWindow(false);
+	     bubble.show(floatWindowLayoutParam.y, questionHeightDp > 0);
+	     QLog.d("QZ", "Floating window minimized");
+	 }
+
+	 private void showWindow(boolean show) {
+	     floatWindowLayoutParam.alpha = show ? 1 : 0;
+	     if (show) {
+	         floatWindowLayoutParam.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+	     } else {
+	         floatWindowLayoutParam.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+	     }
+	     floatView.setImportantForAccessibility(show ? View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+	             : View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
-	     QLog.d("QZ", "Window for a question of " + heightDp + " dp: height " + floatWindowLayoutParam.height);
+	 }
+
+	 // A tap on the bubble: the window comes back at its place and size
+	 void expandFromBubble() {
+	     FloatingHandler._minimized = false;
+	     FloatingHandler._minimizeAfterAnswer = questionHeightDp > 0;
+	     expandedAt = SystemClock.uptimeMillis();
+	     showWindow(true);
+	     bubble.hide();
+	     QLog.d("QZ", "Floating window expanded");
+	 }
+
+	 // The bubble was dropped on the "x", or closed by TalkBack
+	 void closeFromBubble() {
+	     bubble.hide();
+	     QLog.d("QZ", "Floating window closed from its bubble");
+	     nativeOnFloatingClosed();
 	 }
 
 	 private int dpToPx(int dp) {
@@ -551,7 +634,9 @@ public class FloatingWindowGFG extends Service {
 	             ((GradientDrawable) floatView.getBackground()).setCornerRadius(MODERN_CORNER_DP * displayMetrics.density);
 	         }
 	         sizeResizeHandle();
+	         placeMinimizeButton();
 	     }
+	     bubble.screenChanged();
 	     // a drag of the handle goes on from the new screen
 	     if (resizeHandle != null) {
 	         resizeHandle.restartFromHere();
@@ -625,6 +710,94 @@ public class FloatingWindowGFG extends Service {
 	     ConstraintLayout.LayoutParams labelParams = (ConstraintLayout.LayoutParams) resizeSizeLabel.getLayoutParams();
 	     labelParams.topMargin = dpToPx(4);
 	     resizeSizeLabel.setLayoutParams(labelParams);
+	 }
+
+	 private void addMinimizeButton() {
+	     minimizeButton = new MinimizeButtonView(this);
+	     ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(0, 0);
+	     params.leftToLeft = ConstraintLayout.LayoutParams.PARENT_ID;
+	     floatView.addView(minimizeButton, params);
+	     placeMinimizeButton();
+	 }
+
+	 // In the top left corner of the window. An open panel of the horizontal page has its Start/Pause there: the
+	 // button is on the bar under the panel then.
+	 private void placeMinimizeButton() {
+	     ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) minimizeButton.getLayoutParams();
+	     boolean onBar = horizontalLayout && isExpanded;
+	     params.topToTop = onBar ? ConstraintLayout.LayoutParams.UNSET : ConstraintLayout.LayoutParams.PARENT_ID;
+	     params.bottomToBottom = onBar ? ConstraintLayout.LayoutParams.PARENT_ID : ConstraintLayout.LayoutParams.UNSET;
+	     params.bottomMargin = onBar ? dpToPx(currentMarginDp + horizontalBarDp - RESIZE_HANDLE_DP) : 0;
+	     params.width = dpToPx(RESIZE_HANDLE_DP);
+	     params.height = dpToPx(RESIZE_HANDLE_DP);
+	     minimizeButton.setLayoutParams(params);
+	 }
+
+	 // The button that minimizes the window to the bubble: drawn and touched only with the drag margins, at rest
+	 // the corner of the page works as before. A drag that starts on it moves the window, as on the margin around.
+	 private class MinimizeButtonView extends View {
+	     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	     private final int touchSlop;
+	     private float downRawX;
+	     private float downRawY;
+	     private boolean moved;
+
+	     MinimizeButtonView(Context context) {
+	         super(context);
+	         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+	         setContentDescription(FloatingHandler._minimizeLabel);
+	         setClickable(true);
+	         setOnClickListener(new OnClickListener() {
+	             @Override
+	             public void onClick(View v) {
+	                 minimize();
+	             }
+	         });
+	     }
+
+	     @Override
+	     protected void onDraw(Canvas canvas) {
+	         if (!isDraggingEnabled) {
+	             return;
+	         }
+	         float density = getResources().getDisplayMetrics().density;
+	         float center = 20 * density;
+	         paint.setStyle(Paint.Style.FILL);
+	         paint.setColor(0xFF202124);
+	         canvas.drawCircle(center, center, 14 * density, paint);
+	         paint.setStyle(Paint.Style.STROKE);
+	         paint.setStrokeWidth(2 * density);
+	         paint.setColor(handleColor);
+	         canvas.drawCircle(center, center, 14 * density, paint);
+	         paint.setStrokeCap(Paint.Cap.ROUND);
+	         paint.setStrokeWidth(2.5f * density);
+	         canvas.drawLine(center - 6 * density, center, center + 6 * density, center, paint);
+	     }
+
+	     @Override
+	     public boolean onTouchEvent(MotionEvent event) {
+	         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+	             if (!isDraggingEnabled) {
+	                 return false;
+	             }
+	             moved = false;
+	             downRawX = event.getRawX();
+	             downRawY = event.getRawY();
+	         } else if (Math.abs(event.getRawX() - downRawX) > touchSlop
+	                 || Math.abs(event.getRawY() - downRawY) > touchSlop) {
+	             moved = true;
+	         }
+	         dragListener.onTouch(floatView, event);
+	         if (event.getActionMasked() == MotionEvent.ACTION_UP && !moved) {
+	             performClick();
+	         }
+	         return true;
+	     }
+
+	     @Override
+	     public CharSequence getAccessibilityClassName() {
+	         return Button.class.getName();
+	     }
 	 }
 
 	 // The screen in dp: the largest size the window can take
@@ -900,6 +1073,10 @@ public class FloatingWindowGFG extends Service {
 	     // the handle shows with the drag margins only
 	     if (resizeHandle != null) {
 	         resizeHandle.invalidate();
+	     }
+	     if (minimizeButton != null) {
+	         placeMinimizeButton();
+	         minimizeButton.invalidate();
 	     }
 	 }
 	 

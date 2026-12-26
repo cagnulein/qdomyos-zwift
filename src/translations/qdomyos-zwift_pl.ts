@@ -2816,6 +2816,16 @@ Zaktualizować ustawienia QZ?</translation>
         <translation>Przesuń w lewo lub w prawo, aby przełączać wykresy</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Przełączaj wykresy automatycznie</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Zatrzymaj automatyczne przełączanie wykresów</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ŚR.</translation>
     </message>
@@ -3888,6 +3898,26 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Zmniejsz okno</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Zminimalizuj okno</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Okno treningu QZ, zminimalizowane</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pytanie Peloton czeka na odpowiedź</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Przenieś na drugą stronę</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Zamknij okno</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5830,6 +5860,10 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Kataloński</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bułgarski</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Szukaj w ustawieniach</translation>
     </message>
@@ -7017,6 +7051,14 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Na stronie Wykresy, na wykresie na żywo na ekranie głównym i na wykresach w e-mailu z treningu linie mocy, kadencji i prędkości są rysowane jako średnia krocząca z wybranego okna zamiast surowych wartości z każdej sekundy. Na wykresie na żywo jest to średnia z ostatnich sekund do każdego punktu włącznie. Auto: 3 sekundy w trakcie treningu; po Stop 3 sekundy plus 2 za każde pełne 30 minut treningu, najwyżej 15. Średnie, maksima, strefy, rozkład mocy i plik FIT nadal korzystają z surowych wartości. Domyślnie: Wył.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatyczne przełączanie wykresów (sekundy):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Jak długo każdy wykres pozostaje na pełnym ekranie, zanim pojawi się następny, od 1 do 60 sekund. Aby rozpocząć przełączanie, otwórz wykres na pełnym ekranie i dotknij przycisku odtwarzania w prawym górnym rogu. Domyślnie 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -10129,8 +10171,8 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Prędkość</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>indeks kolejności:</translation>
+        <source>Order index:</source>
+        <translation>Indeks kolejności:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10569,16 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Zaprogramowany opór 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>wartość:</translation>
+        <source>Value:</source>
+        <translation>Wartość:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etykieta:</translation>
+        <source>Label:</source>
+        <translation>Etykieta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>kolor:</translation>
+        <source>Color:</source>
+        <translation>Kolor:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10645,8 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Zaprogramowana strefa mocy 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>wartość strefy:</translation>
+        <source>Zone value:</source>
+        <translation>Wartość strefy:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

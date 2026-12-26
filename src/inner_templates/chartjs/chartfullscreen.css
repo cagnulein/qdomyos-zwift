@@ -56,17 +56,46 @@ html.modern div.qz-fs-card.qz-fs-on {   /* over the rounded cards of the modern 
     width: 28px;
     height: 28px;
 }
+/* "i / N", a button with the play or pause icon: starts and stops the automatic switching */
 #qz_fs_counter {
     display: none;
     position: fixed;
-    top: 12px;
-    right: 16px;
+    top: 4px;
+    right: 8px;
     z-index: 91;
-    color: rgb(120,120,120);
-    color: var(--qz-text, rgb(120,120,120));   /* as the chart title next to it */
+    height: 40px;
+    margin: 0;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 20px;
+    background: rgba(128,128,128,0.25);
+    color: rgb(90,90,90);
+    color: var(--qz-text, rgb(90,90,90));   /* as the chart title next to it; classic: 5 : 1 on the pill */
     font: 600 20px Roboto, "Segoe UI", sans-serif;
+    line-height: 1;   /* not in px: Android enlarges those with the font size of the phone, out of the pill */
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
 }
-html.qz-fs #qz_fs_counter {
+#qz_fs_counter span:last-child {
+    vertical-align: middle;
+}
+#qz_fs_counter svg {
+    margin-right: 4px;
+    vertical-align: middle;
+}
+/* a touch target of 48 px around the 40 px button */
+#qz_fs_counter::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    bottom: -4px;
+    left: 0;
+}
+#qz_fs_counter:active {
+    background-color: rgba(128,128,128,0.45);
+}
+html.qz-fs #qz_fs_counter.on {
     display: block;
 }
 /* The swipe hint as the app's own toast (Toast.qml): a bar across the bottom 10 px from

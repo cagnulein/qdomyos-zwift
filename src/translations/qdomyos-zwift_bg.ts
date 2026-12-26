@@ -19,7 +19,7 @@
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Честота на движение</translation>
+            <translation>Каданс</translation>
         </message>
         <message>
             <source>Resistance</source>
@@ -49,11 +49,11 @@
         </message>
         <message>
             <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
-            <translation>%1 изпраща данни за велоергометър, а не за бягаща пътека. Ако е велоергометър, изберете го в FTMS Bike.</translation>
+            <translation>%1 изпраща данни за велоергометър, а не за бягаща пътека. Ако е велоергометър, изберете го в „FTMS велоергометър“.</translation>
         </message>
         <message>
             <source>No data with Bike? Then try Toorx FTMS Bike.</source>
-            <translation>Няма данни с Bike? Опитайте Toorx FTMS Bike.</translation>
+            <translation>Няма данни с „Велоергометър“? Опитайте Toorx FTMS Bike.</translation>
         </message>
         <message>
             <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
@@ -203,7 +203,7 @@
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Честота на движение</translation>
+            <translation>Каданс</translation>
         </message>
         <message>
             <source>Power</source>
@@ -223,7 +223,7 @@
         </message>
         <message>
             <source>Not running</source>
-            <translation>Не работи</translation>
+            <translation>Не е стартирано</translation>
         </message>
         <message>
             <source>Only over Wi-Fi</source>
@@ -451,11 +451,11 @@
         </message>
         <message>
             <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
-            <translation>QZ в момента не променя съпротивлението. Прилагане: стойностите от плочките за съпротивление, целево съпротивление и предварителни настройки се прилагат, докато автоматичното съпротивление остава изключено. Командите от приложения (например Zwift) продължават да се игнорират.</translation>
+            <translation>QZ в момента не променя съпротивлението. „Приложи“: стойностите от плочките за съпротивление, целево съпротивление и готови стойности се прилагат, докато автоматичното съпротивление остава изключено. Командите от приложения (например Zwift) продължават да се игнорират.</translation>
         </message>
         <message>
             <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
-            <translation>QZ в момента не променя скоростта и наклона. Прилагане: стойностите от плочките за скорост и наклон, включително предварителните настройки, се прилагат, докато автоматичното съпротивление остава изключено. Командите от приложения (например Zwift) продължават да се игнорират.</translation>
+            <translation>QZ в момента не променя скоростта и наклона. „Приложи“: стойностите от плочките за скорост и наклон, включително тези с готови стойности, се прилагат, докато автоматичното съпротивление остава изключено. Командите от приложения (например Zwift) продължават да се игнорират.</translation>
         </message>
         <message>
             <source>Apply</source>
@@ -535,11 +535,11 @@
         </message>
         <message>
             <source>OK</source>
-            <translation>Добре</translation>
+            <translation>Нормално</translation>
         </message>
         <message>
             <source>Good</source>
-            <translation>Добро</translation>
+            <translation>Добре</translation>
         </message>
         <message>
             <source>Very Good</source>
@@ -633,7 +633,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>Return to app</source>
-            <translation>Върни се в приложението</translation>
+            <translation>Върни на приложението</translation>
         </message>
         <message>
             <source>Give load control back to the app</source>
@@ -799,7 +799,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>Cadence:</source>
-            <translation>Честота на движение:</translation>
+            <translation>Каданс:</translation>
         </message>
         <message>
             <source>Resistance:</source>
@@ -978,7 +978,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>%1 (cadence sensor) connected!</source>
-            <translation>%1 (сензор за честота на движение) е свързан!</translation>
+            <translation>%1 (сензор за каданс) е свързан!</translation>
         </message>
         <message>
             <source>%1 (power sensor) connected!</source>
@@ -1090,7 +1090,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>Enable the 'Force Using FTMS' setting under the Settings-&gt;Treadmill Options-&gt;Horizon Treadmill options and restart the app</source>
-            <translation>Включете настройката „Force Using FTMS“ в Настройки → Опции за бягаща пътека → Опции за Horizon и рестартирайте приложението</translation>
+            <translation>Включете настройката „Принудително използване на FTMS“ в Настройки → Опции за бягаща пътека → Опции за бягаща пътека Horizon и рестартирайте приложението</translation>
         </message>
         <message>
             <source>Treadmill initialization completed!</source>
@@ -1106,7 +1106,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>T01_ device detected. If you see strange inclination values, enable 'IConcept FTMS Treadmill' in Treadmill Options settings.</source>
-            <translation>Открито е устройство T01_. Ако виждате странни стойности на наклона, включете „IConcept FTMS Treadmill“ в настройките за бягаща пътека.</translation>
+            <translation>Открито е устройство T01_. Ако виждате странни стойности на наклона, включете „FTMS бягаща пътека IConcept“ в „Опции за бягаща пътека“.</translation>
         </message>
         <message>
             <source>Current SmO2: %1% Previous SmO2: %2% THb: %3 g/dL</source>
@@ -1146,7 +1146,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>QZ is looking for %1. Please wake it up or change this device under the Manual Device setting in Advanced Settings.</source>
-            <translation>QZ търси %1. Моля, активирайте го или променете устройството в настройката Manual Device в Разширени настройки.</translation>
+            <translation>QZ търси %1. Моля, активирайте го или променете устройството в настройката „Ръчно избрано устройство“ в Разширени настройки.</translation>
         </message>
         <message>
             <source>Bluetooth name too long, change it to a 4 letters one in the android settings and use only A-Z or 0-9 characters</source>
@@ -1170,7 +1170,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source>AVG: </source>
-            <translation>СРЕДНО: </translation>
+            <translation>СР.: </translation>
         </message>
         <message>
             <source> MAX: </source>
@@ -1182,7 +1182,7 @@ Would you like to enable the required services?</source>
         </message>
         <message>
             <source> AVG: </source>
-            <translation> СРЕДНО: </translation>
+            <translation> СР.: </translation>
         </message>
         <message>
             <source>AutoLap %1</source>
@@ -1294,7 +1294,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Updated Garmin %1</source>
-            <translation>Обновена е стойността в Garmin: %1</translation>
+            <translation>Обновено от Garmin: %1</translation>
         </message>
         <message>
             <source> and </source>
@@ -1434,7 +1434,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Peloton desktop relay failed!</source>
-            <translation>Неуспешно препредаване от Peloton на компютъра!</translation>
+            <translation>Неуспешно локално препредаване за вход в Peloton!</translation>
         </message>
         <message>
             <source>Peloton Login OK!</source>
@@ -1466,7 +1466,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Lap received. Continuing workout.</source>
-            <translation>Получена е обиколка. Тренировката продължава.</translation>
+            <translation>Получен е сигнал за обиколка. Тренировката продължава.</translation>
         </message>
         <message>
             <source>Zwift Login OK!</source>
@@ -1650,7 +1650,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Allowed range: %1 to %2</source>
-            <translation>Допустим диапазон: %1 до %2</translation>
+            <translation>Допустим диапазон: от %1 до %2</translation>
         </message>
         <message>
             <source>Minimum: %1</source>
@@ -1762,7 +1762,7 @@ Do you want to update QZ settings?</source>
         <name>TemplateTcpClient</name>
         <message>
             <source>%1 Host:</source>
-            <translation>%1 хост:</translation>
+            <translation>Хост на %1:</translation>
         </message>
         <message>
             <source>%1 Port:</source>
@@ -2027,7 +2027,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>copy</source>
-            <translation>копирай</translation>
+            <translation>копие</translation>
         </message>
         <message>
             <source>Del</source>
@@ -2167,7 +2167,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Честота на движение</translation>
+            <translation>Каданс</translation>
         </message>
         <message>
             <source>Power</source>
@@ -2180,7 +2180,7 @@ Do you want to update QZ settings?</source>
         <message>
             <source>HR PID actuator</source>
             <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
-            <translation>Управление на пулса чрез PID</translation>
+            <translation>PID по пулс регулира</translation>
         </message>
         <message>
             <source>Default</source>
@@ -2266,7 +2266,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence (rpm)</source>
-            <translation>Честота на движение (в минута)</translation>
+            <translation>Каданс (об./мин)</translation>
         </message>
         <message>
             <source>Power (W)</source>
@@ -2510,7 +2510,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence (RPM)</source>
-            <translation>Честота на движение (в минута)</translation>
+            <translation>Каданс (об./мин)</translation>
         </message>
         <message>
             <source>Inclination (%)</source>
@@ -2542,11 +2542,11 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>AVG Cadence</source>
-            <translation>Средна честота на движение</translation>
+            <translation>Среден каданс</translation>
         </message>
         <message>
             <source>Max Cadence</source>
-            <translation>Максимална честота на движение</translation>
+            <translation>Максимален каданс</translation>
         </message>
         <message>
             <source>AVG Resistance</source>
@@ -2566,15 +2566,15 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Watts</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>Req. Watts</source>
-            <translation>Заявени ватове</translation>
+            <translation>Заявена мощност</translation>
         </message>
         <message>
             <source>Target R.</source>
-            <translation>Целево съпротивление</translation>
+            <translation>Целево съпр.</translation>
         </message>
         <message>
             <source>Target C.</source>
@@ -2606,7 +2606,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Cadence vs Target Cadence</source>
-            <translation>Честота на движение и целева честота</translation>
+            <translation>Каданс и целеви каданс</translation>
         </message>
         <message>
             <source>Power Distribution</source>
@@ -2756,6 +2756,16 @@ Do you want to update QZ settings?</source>
             <translation>Плъзнете наляво или надясно, за да смените графиката</translation>
         </message>
         <message>
+            <source>Switch charts automatically</source>
+            <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+            <translation>Автоматична смяна на графиките</translation>
+        </message>
+        <message>
+            <source>Stop switching charts automatically</source>
+            <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+            <translation>Спиране на автоматичната смяна на графиките</translation>
+        </message>
+        <message>
             <source>Peloton Workout in progress!</source>
             <translation>Тренировка в Peloton в ход!</translation>
         </message>
@@ -2810,7 +2820,7 @@ Do you want to update QZ settings?</source>
         <message>
             <source>P.OFFSET</source>
             <extracomment>Short uppercase tile label in the floating window: Peloton time offset (how far QZ is shifted against the Peloton class timeline). "P." stands for Peloton.</extracomment>
-            <translation>ОТМ. МОЩН.</translation>
+            <translation>ОТМ. PELOTON</translation>
         </message>
         <message>
             <source>GEARS</source>
@@ -2823,7 +2833,7 @@ Do you want to update QZ settings?</source>
         <message>
             <source>CLEAR</source>
             <extracomment>Short uppercase button label in the floating window: starts a new lap (calls Lap()), it does not clear or reset anything.</extracomment>
-            <translation>ИЗЧИСТИ</translation>
+            <translation>ОБИКОЛКА</translation>
         </message>
         <message>
             <source>GEAR -</source>
@@ -2930,11 +2940,11 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>ELEV.</source>
-            <translation>ИЗКАЧВАНЕ</translation>
+            <translation>ИЗКАЧВ.</translation>
         </message>
         <message>
             <source>CADENCE</source>
-            <translation>ЧЕСТОТА НА ДВИЖЕНИЕ</translation>
+            <translation>КАДАНС</translation>
         </message>
         <message>
             <source>PULSE</source>
@@ -2966,7 +2976,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Watt</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>Elapsed</source>
@@ -2990,7 +3000,7 @@ Do you want to update QZ settings?</source>
         </message>
         <message>
             <source>Allowed range: {min} to {max}</source>
-            <translation>Допустим диапазон: {min} до {max}</translation>
+            <translation>Допустим диапазон: от {min} до {max}</translation>
         </message>
         <message>
             <source>Minimum: {min}</source>
@@ -3193,7 +3203,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>QZ will read the inclination in real time from the Zwift app and will adjust the inclination on your treadmill. It doesn't work on workout</source>
-            <translation>QZ ще получава наклона в реално време от приложението Zwift и ще регулира наклона на бягащата пътека. Това не работи при тренировка.</translation>
+            <translation>QZ ще получава наклона в реално време от приложението Zwift и ще регулира наклона на бягащата пътека. Това не работи при структурирани тренировки.</translation>
         </message>
         <message>
             <source>Username</source>
@@ -3237,7 +3247,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Virtual shifting enabled! You can change gears using the gears tile in QZ directly, or you can also add a bluetooth remote or a Zwift Play or a Zwift Click to control it!</source>
-            <translation>Виртуалното превключване на предавки е включено! Можете да сменяте предавките директно от плочката в QZ или да добавите Bluetooth дистанционно, Zwift Play или Zwift Click.</translation>
+            <translation>Виртуалното превключване на предавки е включено! Можете да сменяте предавките директно от плочката за предавки в QZ или да добавите Bluetooth дистанционно, Zwift Play или Zwift Click.</translation>
         </message>
         <message>
             <source>Here you will see custom configurations based on the selected feature.</source>
@@ -3363,7 +3373,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Building momentum! 💪</source>
-            <translation>Набираш скорост! 💪</translation>
+            <translation>Набирате скорост! 💪</translation>
         </message>
         <message>
             <source>Three days strong! 🎯</source>
@@ -3653,7 +3663,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Watt</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>Resistance</source>
@@ -3719,7 +3729,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Set the resistance QZ should target at each incline. QZ interpolates automatically between points and uses the nearest endpoint outside the configured range. Changes are saved automatically.</source>
-            <translation>Задайте целевото съпротивление на QZ за всеки наклон. QZ автоматично интерполира между точките и използва най-близката крайна точка извън зададения диапазон. Промените се запазват автоматично.</translation>
+            <translation>Задайте съпротивлението, към което QZ да се стреми при всеки наклон. QZ автоматично интерполира между точките и използва най-близката крайна точка извън зададения диапазон. Промените се запазват автоматично.</translation>
         </message>
         <message>
             <source>Inclination (%)</source>
@@ -3754,7 +3764,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Enable this for simplified Wahoo protocol that adds gears directly to grade instead of using wheel diameter changes. Default is false.</source>
-            <translation>Включете за опростен протокол Wahoo, който добавя предавките директно към градиента, вместо да променя диаметъра на колелото. По подразбиране е изключено.</translation>
+            <translation>Включете за опростен протокол Wahoo, който добавя предавките директно към наклона, вместо да променя диаметъра на колелото. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Chainring Size</source>
@@ -3762,7 +3772,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Tooth count of your chainring on the bike you are currently riding on your trainer - enter 42 for Zwift Ride</source>
-            <translation>Брой зъби на предния венец на велосипеда, който използвате с тренажора — въведете 42 за Zwift Ride</translation>
+            <translation>Брой зъби на предния венец на велосипеда, който използвате с тренажора – въведете 42 за Zwift Ride</translation>
         </message>
         <message>
             <source>Cog Size</source>
@@ -3770,7 +3780,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Tooth count of your rear cog on your trainer - enter 14 if you have the Zwift Cog</source>
-            <translation>Брой зъби на задното зъбно колело на тренажора — въведете 14, ако имате Zwift Cog</translation>
+            <translation>Брой зъби на задното зъбно колело на тренажора – въведете 14, ако имате Zwift Cog</translation>
         </message>
         <message>
             <source>Virtual Wheel Size</source>
@@ -3782,7 +3792,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Preset Gear Profiles</source>
-            <translation>Предварителни профили за предавки</translation>
+            <translation>Готови профили за предавки</translation>
         </message>
         <message>
             <source>Select a profile...</source>
@@ -3840,6 +3850,26 @@ The following questions will customize QZ for your equipment and goals.</source>
             <translation>По-малък прозорец</translation>
         </message>
         <message>
+            <source>Minimize window</source>
+            <translation>Минимизирай прозореца</translation>
+        </message>
+        <message>
+            <source>QZ workout window, minimized</source>
+            <translation>Прозорец за тренировка на QZ, минимизиран</translation>
+        </message>
+        <message>
+            <source>Peloton question waiting for an answer</source>
+            <translation>Въпрос от Peloton чака отговор</translation>
+        </message>
+        <message>
+            <source>Move to the other side</source>
+            <translation>Премести на другата страна</translation>
+        </message>
+        <message>
+            <source>Close window</source>
+            <translation>Затвори прозореца</translation>
+        </message>
+        <message>
             <source>Inclination (%)</source>
             <translation>Наклон (%)</translation>
         </message>
@@ -3849,7 +3879,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Cadence (rpm)</source>
-            <translation>Честота на движение (в минута)</translation>
+            <translation>Каданс (об./мин)</translation>
         </message>
         <message>
             <source>Elev. Gain (%1)</source>
@@ -3901,7 +3931,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>T.Cadence(rpm)</source>
-            <translation>Целева честота (в минута)</translation>
+            <translation>Целеви каданс (об./мин)</translation>
         </message>
         <message>
             <source>T.Power(W)</source>
@@ -3925,7 +3955,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>AVG Watt Lap</source>
-            <translation>Средни ватове за обиколка</translation>
+            <translation>Средна мощност за обиколка</translation>
         </message>
         <message>
             <source>Watt/Kg</source>
@@ -3945,11 +3975,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>KJouls</source>
-            <translation>Килоджаули</translation>
+            <translation>Работа (kJ)</translation>
         </message>
         <message>
             <source>Elapsed</source>
-            <translation>Изминало</translation>
+            <translation>Изминало време</translation>
         </message>
         <message>
             <source>Moving T.</source>
@@ -3961,7 +3991,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Lap Elapsed</source>
-            <translation>Изминало за обиколка</translation>
+            <translation>Време на обиколката</translation>
         </message>
         <message>
             <source>Time to Next</source>
@@ -3994,7 +4024,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Peloton Rem.</source>
-            <translation>Оставащо Peloton</translation>
+            <translation>Ост. време Peloton</translation>
         </message>
         <message>
             <source>Strokes Count</source>
@@ -4026,7 +4056,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Power Avg</source>
-            <translation>Средна мощност</translation>
+            <translation>Осредн. мощност</translation>
         </message>
         <message>
             <source>Off</source>
@@ -4044,7 +4074,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Gear -</source>
             <extracomment>Button tile on the home page: one virtual gear down</extracomment>
-            <translation>Предавка −</translation>
+            <translation>Предавка -</translation>
         </message>
         <message>
             <source>ERG MODE</source>
@@ -4092,7 +4122,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Core Temp</source>
             <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
-            <translation>Вътрешна температура</translation>
+            <translation>Темп. на тялото</translation>
         </message>
         <message>
             <source>HR Zone %1</source>
@@ -4127,7 +4157,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Sequence</source>
             <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
-            <translation>Последователност</translation>
+            <translation>Поредни скокове</translation>
         </message>
         <message>
             <source>Jumps Count</source>
@@ -4183,7 +4213,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Moder.</source>
             <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-            <translation>Умер.</translation>
+            <translation>Умерено</translation>
         </message>
         <message>
             <source>Power</source>
@@ -4192,7 +4222,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Chall.</source>
             <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-            <translation>Трудно</translation>
+            <translation>Усилено</translation>
         </message>
         <message>
             <source>Max</source>
@@ -4257,15 +4287,15 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>, cadence </source>
-            <translation>, честота на движение </translation>
+            <translation>, каданс </translation>
         </message>
         <message>
             <source>, Average cadence </source>
-            <translation>, средна честота на движение </translation>
+            <translation>, среден каданс </translation>
         </message>
         <message>
             <source>, Max cadence </source>
-            <translation>, максимална честота на движение </translation>
+            <translation>, максимален каданс </translation>
         </message>
         <message>
             <source>, elevation </source>
@@ -4369,7 +4399,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>, target cadence </source>
-            <translation>, целева честота на движение </translation>
+            <translation>, целеви каданс </translation>
         </message>
         <message>
             <source>, target power </source>
@@ -4492,11 +4522,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Watts</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>AVG Watts</source>
-            <translation>Средни ватове</translation>
+            <translation>Средна мощност</translation>
         </message>
         <message>
             <source>The workout file could not be copied.</source>
@@ -4716,11 +4746,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         </message>
         <message>
             <source>Average Cadence: %1</source>
-            <translation>Средна честота на движение: %1</translation>
+            <translation>Среден каданс: %1</translation>
         </message>
         <message>
             <source>Max Cadence: %1</source>
-            <translation>Максимална честота на движение: %1</translation>
+            <translation>Максимален каданс: %1</translation>
         </message>
         <message>
             <source>Average Resistance: %1</source>
@@ -4894,7 +4924,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <message>
             <source>Allow "Nearby devices"
 and restart QZ</source>
-            <translation>Разрешете „Устройства наблизо“
+            <translation>Разрешете „Устройства в близост“
 и рестартирайте QZ</translation>
         </message>
         <message>
@@ -4947,7 +4977,7 @@ and restart QZ</source>
         </message>
         <message>
             <source>Press back again to exit</source>
-            <translation>Натиснете назад още веднъж за изход</translation>
+            <translation>Натиснете „Назад“ още веднъж за изход</translation>
         </message>
         <message>
             <source>Program has been loaded correctly. Press start to begin!</source>
@@ -5107,7 +5137,7 @@ Do you want to delete the file?</source>
             <source>The bike has been unlocked and cadence is flowing.
 
 Do you want to switch to the classic Bluetooth bridge for this session?</source>
-            <translation>Велоергометърът е отключен и данните за честотата на движение се получават.
+            <translation>Велоергометърът е отключен и данните за каданса се получават.
 
 Искате ли да преминете към класическия Bluetooth мост за тази тренировка?</translation>
         </message>
@@ -5127,7 +5157,7 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
             <source>Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.
 
 </source>
-            <translation>Включете Virtual Echelon в експерименталните настройки и рестартирайте QZ, след което отворете официалното приложение Echelon на отделно устройство и се свържете веднъж с велоергометъра.
+            <translation>Включете „Виртуален Echelon“ в експерименталните настройки и рестартирайте QZ, след което отворете официалното приложение Echelon на отделно устройство и се свържете веднъж с велоергометъра.
 
 </translation>
         </message>
@@ -5141,7 +5171,7 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
         </message>
         <message>
             <source>You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?</source>
-            <translation>Трябва да повтаряте това за всяка тренировка. Искате ли да включите настройката Virtual Echelon сега?</translation>
+            <translation>Трябва да повтаряте това за всяка тренировка. Искате ли да включите настройката „Виртуален Echelon“ сега?</translation>
         </message>
         <message>
             <source>Yes</source>
@@ -5190,8 +5220,8 @@ No: QZ keeps it as a treadmill and won't ask again (a bike can still be set by h
         <message>
             <source>Yes: QZ enables "FitShow Rower" and closes, open it again to connect to it as a rower.
 No: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: "FitShow Rower" in Rower Options).</source>
-            <translation>Да: QZ включва „FitShow Rower“ и се затваря; отворете го отново, за да се свърже като с гребен тренажор.
-Не: QZ го запазва като бягаща пътека и няма да пита отново (можете да зададете гребен тренажор ръчно чрез „FitShow Rower“ в опциите за гребен тренажор).</translation>
+            <translation>Да: QZ включва „Гребен тренажор FitShow“ и се затваря; отворете го отново, за да се свърже като с гребен тренажор.
+Не: QZ го запазва като бягаща пътека и няма да пита отново (можете да зададете гребен тренажор ръчно чрез „Гребен тренажор FitShow“ в опциите за гребен тренажор).</translation>
         </message>
         <message>
             <source>You are already connected to Peloton. Do you want to log out?</source>
@@ -5399,7 +5429,7 @@ No: QZ keeps it as a treadmill and won't ask again (a rower can still be set by 
         </message>
         <message>
             <source>QDomyos-Zwift - Fitness Equipment Bridge</source>
-            <translation>QDomyos-Zwift — мост за фитнес уреди</translation>
+            <translation>QDomyos-Zwift – мост за фитнес уреди</translation>
         </message>
         <message>
             <source>Camera Cutout</source>
@@ -5467,11 +5497,11 @@ In the next window, allow access to the QZ folder.</source>
 Allow QZ to change it?
 
 No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt; Wahoo Options), and virtual gears work through the grade. With Yes you can undo it later there: turn on that option and, with the trainer connected, tap Restore Default Setting to the Trainer.</source>
-            <translation>За да симулира виртуални предавки, QZ променя обиколката на колелото, запазена в тренажора. Тази стойност може да остане след затваряне на QZ и да повлияе на други приложения.
+            <translation>За да симулира виртуални предавки, QZ променя обиколката на колелото, запазена в тренажора. Тази стойност може да остане в тренажора след затваряне на QZ и да повлияе на работата му в други приложения.
 
 Разрешавате ли на QZ да я промени?
 
-Не: QZ включва Without Wheel Diameter Protocol (Настройки &gt; Опции за велосипед &gt; Опции за Wahoo) и виртуалните предавки работят чрез градиента. При Да можете по-късно да отмените промяната там: включете тази опция и при свързан тренажор натиснете Restore Default Setting to the Trainer.</translation>
+Не: QZ включва „Без протокол за диаметър на колелото“ (Настройки &gt; Опции за велоергометър &gt; Опции за Wahoo) и виртуалните предавки работят чрез наклона. При „Да“ можете по-късно да отмените промяната там: включете тази опция и при свързан тренажор натиснете „Възстанови настройката по подразбиране на тренажора“.</translation>
         </message>
         <message>
             <source>Fake device (%1) is active. If this was unintentional, disable it in Settings.</source>
@@ -5624,7 +5654,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <name>proformtreadmill</name>
         <message>
             <source>FitPro generic communication failed. Use the treadmill's physical STOP button.</source>
-            <translation>Общата комуникация с FitPro се провали. Използвайте физическия бутон STOP на бягащата пътека.</translation>
+            <translation>Комуникацията по общия протокол FitPro се провали. Използвайте физическия бутон STOP на бягащата пътека.</translation>
         </message>
         <message>
             <source>FitPro remote control rejected. Use the treadmill console.</source>
@@ -5739,7 +5769,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Heart Belt Name:</source>
-            <translation>Име на колана за пулс:</translation>
+            <translation>Име на пулсовия колан:</translation>
         </message>
         <message>
             <source>Apple Watch users: leave it disabled! Just open the app on your watch</source>
@@ -5771,7 +5801,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Override Heart Rate Max Calc.</source>
-            <translation>Отмени изчисляването на максималния пулс</translation>
+            <translation>Замени изчисления максимален пулс</translation>
         </message>
         <message>
             <source>Max Heart Rate</source>
@@ -5787,7 +5817,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>This prevents your bike or treadmill from sending its calories-burned calculation to QZ and defaults to QZ's more accurate calculation.</source>
-            <translation>Това не позволява на велосипеда или бягащата пътека да изпраща изчислените от уреда изгорени калории към QZ и използва изчислението на QZ.</translation>
+            <translation>Това не позволява на велосипеда или бягащата пътека да изпраща изчислените от уреда изгорени калории към QZ и използва по-точното изчисление на QZ.</translation>
         </message>
         <message>
             <source>Calculate Active Calories Only</source>
@@ -5815,23 +5845,23 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Session 1 Watt:</source>
-            <translation>Сесия 1 — ватове:</translation>
+            <translation>Сесия 1 – ватове:</translation>
         </message>
         <message>
             <source>Session 1 HR:</source>
-            <translation>Сесия 1 — пулс:</translation>
+            <translation>Сесия 1 – пулс:</translation>
         </message>
         <message>
             <source>Session 2 Watt:</source>
-            <translation>Сесия 2 — ватове:</translation>
+            <translation>Сесия 2 – ватове:</translation>
         </message>
         <message>
             <source>Session 2 HR:</source>
-            <translation>Сесия 2 — пулс:</translation>
+            <translation>Сесия 2 – пулс:</translation>
         </message>
         <message>
             <source>Expand the bars to the right to display the options under this setting. These settings are used to calculate power (watts) for bikes that do not have power meters. Instead QZ estimates power from your cadence and heart rate. You can calibrate how QZ calculates your power from heart rate as follows: If you know that at a stable pace you produce 100W of power at a heart rate of 150 BPM and 150W at 170 BPM, you can add these values under Sessions 1 and 2 Watt and HR and QZ will calculate your power based on that trend line.</source>
-            <translation>Разгънете лентите вдясно, за да видите опциите. Тези настройки се използват за изчисляване на мощността при велосипеди без измервател на мощност. QZ я оценява според честотата на движение и пулса ви. Можете да калибрирате изчислението: ако знаете, че при устойчиво темпо произвеждате 100 W при пулс 150 уд./мин и 150 W при 170 уд./мин, въведете тези стойности в полетата за ватове и пулс за сесии 1 и 2. QZ ще изчислява мощността според тази зависимост.</translation>
+            <translation>Разгънете лентите вдясно, за да видите опциите. Тези настройки се използват за изчисляване на мощността при велосипеди без измервател на мощност. QZ я оценява според каданса и пулса ви. Можете да калибрирате изчислението: ако знаете, че при устойчиво темпо произвеждате 100 W при пулс 150 уд./мин и 150 W при 170 уд./мин, въведете тези стойности в полетата за ватове и пулс за сесии 1 и 2. QZ ще изчислява мощността според тази зависимост.</translation>
         </message>
         <message>
             <source>Bike Options</source>
@@ -5843,7 +5873,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>QZ calculates speed based on your pedal cadence (RPMs). Enable this setting if you want your speed to be calculated based on your power output (watts), as Zwift and some other apps do. Default is off.</source>
-            <translation>QZ изчислява скоростта според честотата на въртене на педалите. Включете тази настройка, ако искате скоростта да се изчислява според мощността във ватове, както в Zwift и някои други приложения. По подразбиране е изключена.</translation>
+            <translation>QZ изчислява скоростта според каданса на педалите (об./мин). Включете тази настройка, ако искате скоростта да се изчислява според мощността във ватове, както в Zwift и някои други приложения. По подразбиране е изключена.</translation>
         </message>
         <message>
             <source>Restore Gears on Startup</source>
@@ -5863,7 +5893,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Specify a particular gear value to be restored at startup. This will override the 'Restore Gears on Startup' setting.</source>
-            <translation>Задайте конкретна стойност на предавката за възстановяване при стартиране. Тя има предимство пред настройката за възстановяване на предавките при стартиране.</translation>
+            <translation>Задайте конкретна стойност на предавката за възстановяване при стартиране. Тя има предимство пред настройката „Възстанови предавките при стартиране“.</translation>
         </message>
         <message>
             <source>Rolling Resistance Factor</source>
@@ -5891,7 +5921,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Enable this setting ONLY when using Zwift in ERG (workout) Mode. QZ will communicate the target resistance (or automatically adjust your resistance if your bike has this capability) to match the target watts based on your cadence (RPM). In ERG Mode, the changes in road slope will not affect target resistance, as is the case in Simulation Mode. Default is off.</source>
-            <translation>Включвайте САМО когато използвате Zwift в режим ERG (тренировка). QZ ще предава целевото съпротивление или ще го регулира автоматично, ако уредът позволява това, така че да достигнете целевите ватове според честотата на движение. В режим ERG промените в наклона на пътя не влияят на целевото съпротивление, за разлика от симулационния режим. По подразбиране е изключено.</translation>
+            <translation>Включвайте тази настройка САМО когато използвате Zwift в режим ERG (тренировка). QZ ще предава целевото съпротивление или ще го регулира автоматично, ако уредът позволява това, така че да достигнете целевите ватове според каданса (об./мин). В режим ERG промените в наклона на пътя не влияят на целевото съпротивление, за разлика от симулационния режим. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Zwift Resistance Offset:</source>
@@ -5915,7 +5945,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.</source>
-            <translation>(За велосипеди и бягащи пътеки при използване на настройката „пътека като велосипед“.) Мащабира съпротивлението от велосипеда или скоростта от пътеката, преди да ги изпрати към Zwift. По подразбиране е 1.</translation>
+            <translation>(За велосипеди и бягащи пътеки при използване на настройката „Бягаща пътека като велосипед“.) Мащабира съпротивлението от велосипеда или скоростта от пътеката, преди да ги изпрати към Zwift. По подразбиране е 1.</translation>
         </message>
         <message>
             <source>Zwift ERG Watt Up Filter:</source>
@@ -5991,7 +6021,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>GR7 Cadence Multiplier:</source>
-            <translation>Множител на честотата на движение GR7:</translation>
+            <translation>Множител на каданса GR7:</translation>
         </message>
         <message>
             <source>Echelon Bike Options</source>
@@ -6095,12 +6125,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Cadence Filter:</source>
-            <translation>Филтър на честотата на движение:</translation>
+            <translation>Филтър на каданса:</translation>
         </message>
         <message>
             <source>Fix Calories/Km to Console</source>
             <extracomment>Domyos bike switch: QZ sends its own calories and distance values to the bike console display.</extracomment>
-            <translation>Коригирай калориите/километрите към конзолата</translation>
+            <translation>Коригирай калориите/километрите според конзолата</translation>
         </message>
         <message>
             <source>Bike 500 wattage profile</source>
@@ -6168,7 +6198,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Ant+ Cadence</source>
-            <translation>ANT+ честота на движение</translation>
+            <translation>ANT+ каданс</translation>
         </message>
         <message>
             <source>Turn this on if you need to use ANT+ along with Bluetooth. Power is also sent.</source>
@@ -6340,7 +6370,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>By default, QZ treats Spin-UPS in Power Zone rides as an increasing ramp to warm you up. You can disable this, to leave the resistance up to you.</source>
-            <translation>По подразбиране QZ третира Spin-ups в часовете Power Zone като постепенно увеличаване за загряване. Можете да изключите това и сами да определяте съпротивлението.</translation>
+            <translation>По подразбиране QZ третира Spin-ups в часовете Power Zone като постепенно нарастващо натоварване за загряване. Можете да изключите това и сами да определяте съпротивлението.</translation>
         </message>
         <message>
             <source>Peloton Auto Sync (Experimental)</source>
@@ -6396,7 +6426,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
-            <translation>Позволява на Garmin или друг спортен часовник да използва QZ като Bluetooth сензор: сензор за крачки при пътека или измервател на мощност при велосипед (в Android включете и Bike Power Sensor). Часовникът трябва да бъде сдвоен чрез Bluetooth с телефона или таблета, на който работи QZ: ако не намира QZ, сдвоете ги веднъж, добавете сензора на часовника и приемете заявката за сдвояване. Ако Garmin Connect на същия телефон е свързан с часовника, спрете приложението принудително два или три пъти, докато часовникът се свързва; по-лесно е с отделен телефон или таблет без Garmin Connect. Докато QZ работи като сензор за часовника, Zwift го вижда чрез Bluetooth само като сензор за крачки или мощност, а не като управляем уред.</translation>
+            <translation>Позволява на Garmin или друг спортен часовник да използва QZ като Bluetooth сензор: сензор за крачки при пътека или измервател на мощност при велосипед (в Android включете и „Сензор за мощност на велосипед“). Часовникът трябва да бъде сдвоен чрез Bluetooth с телефона или таблета, на който работи QZ: ако не намира QZ, сдвоете ги веднъж, добавете сензора на часовника и приемете заявката за сдвояване. Ако Garmin Connect на същия телефон е свързан с часовника, спрете приложението принудително два или три пъти, докато часовникът се свързва; по-лесно е с отделен телефон или таблет без Garmin Connect. Докато QZ работи като сензор за часовника, Zwift го вижда чрез Bluetooth само като сензор за крачки или мощност, а не като управляем уред.</translation>
         </message>
         <message>
             <source>Enable Companion App</source>
@@ -6516,7 +6546,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Turn on and enter your choices for workout time (in minutes and seconds) and the maximum and minimum speed, incline (treadmill), and resistance (bike) and QZ will randomly change your speed and resistance or incline accordingly for the period of time you have selected.</source>
-            <translation>Включете и въведете желаното време за тренировка (в минути и секунди) и минималните и максималните скорост, наклон за пътека и съпротивление за велосипед. QZ ще ги променя на случаен принцип през избраното време.</translation>
+            <translation>Включете и въведете желаното време за тренировка (в минути и секунди) и минималните и максималните стойности на скоростта, наклона (за пътека) и съпротивлението (за велосипед). QZ ще ги променя на случаен принцип през избраното време.</translation>
         </message>
         <message>
             <source>Treadmill Options</source>
@@ -6653,7 +6683,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
-            <translation>Разгънете лентите вдясно, за да видите опциите. Изберете конкретния си модел, ако е в списъка, и оставете останалите настройки по подразбиране. При проблем или въпрос за настройките на вашия уред отворете заявка в GitHub или попитайте общността в групата на QZ във Facebook.</translation>
+            <translation>Разгънете лентите вдясно, за да видите опциите. Изберете конкретния си модел, ако е в списъка, и оставете останалите настройки по подразбиране. При проблем или въпрос за настройките на вашия уред натиснете тук, за да отворите заявка за поддръжка в GitHub, или попитайте общността в групата на QZ във Facebook.</translation>
         </message>
         <message>
             <source>Proform/Nordictrack Options</source>
@@ -6737,7 +6767,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Turn on if you want to use kilograms (kg) for weight instead of pounds (lbs). Useful for UK users who use miles for distance but kg for weight.</source>
-            <translation>Включете, ако искате теглото да е в килограми вместо във фунтове. Полезно е за потребители, които използват мили за разстояние и кг за тегло.</translation>
+            <translation>Включете, ако искате теглото да е в килограми вместо във фунтове. Полезно е за потребители във Великобритания, които използват мили за разстояние, но кг за тегло.</translation>
         </message>
         <message>
             <source>Disabled</source>
@@ -6877,7 +6907,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Left Power:</source>
-            <translation>Ляв бутон за захранване:</translation>
+            <translation>Ляв бутон Power:</translation>
         </message>
         <message>
             <source>Right Controller Buttons</source>
@@ -6905,7 +6935,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Right Power:</source>
-            <translation>Десен бутон за захранване:</translation>
+            <translation>Десен бутон Power:</translation>
         </message>
         <message>
             <source>Note: Left and Right paddles are fixed to Steer Left/Right and cannot be configured</source>
@@ -6913,7 +6943,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>In ERG Mode or during a Power Zone workout on Peloton, the app sends a “target output” request. If the output requested doesn’t match your current output (calculated using cadence and resistance level), your target resistance will change to help you get closer to the target output. If the filter is set to higher values, you will get less adjustment of the target resistance and you will have to increase your cadence to match the target output. The Up and Down Watt Filter settings are the upper and lower margin before the adjustment of resistance is communicated. Example: if the up and down filters are set to 10 and the target output is 100 watts, a change of your resistance will only be communicated if your bike produces less than 90 watts or more than 110 watts. Default is 10.</source>
-            <translation>В режим ERG или по време на Power Zone тренировка в Peloton приложението изпраща заявка за целева мощност. Ако тя не съвпада с текущата мощност, изчислена от честотата на движение и съпротивлението, целевото съпротивление ще се промени, за да ви приближи до целта. При по-високи стойности на филтъра съпротивлението се регулира по-малко и трябва да увеличите честотата на движение. Филтрите за увеличаване и намаляване на ватове задават горната и долната граница преди да се изпрати промяна на съпротивлението. Например при филтри 10 и цел 100 W промяна ще се изпрати само под 90 W или над 110 W. По подразбиране е 10.</translation>
+            <translation>В режим ERG или по време на Power Zone тренировка в Peloton приложението изпраща заявка за целева мощност. Ако тя не съвпада с текущата мощност, изчислена от каданса и нивото на съпротивление, целевото съпротивление ще се промени, за да ви приближи до целта. При по-високи стойности на филтъра съпротивлението се регулира по-малко и трябва да увеличите каданса. Филтрите за увеличаване и намаляване на ватове задават горната и долната граница, преди да се изпрати промяна на съпротивлението. Например при филтри 10 и цел 100 W промяна ще се изпрати само под 90 W или над 110 W. По подразбиране е 10.</translation>
         </message>
         <message>
             <source>Applies a multiplier to the gears. Default is 1.</source>
@@ -6941,7 +6971,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Enable automatic gear shifting based on cadence thresholds. When enabled, QZ will automatically shift gears up or down based on your pedaling cadence.</source>
-            <translation>Включва автоматична смяна на предавките според праговете на честотата на движение. QZ автоматично ще превключва нагоре или надолу според честотата на въртене на педалите.</translation>
+            <translation>Включва автоматична смяна на предавките според праговете на каданса. QZ автоматично ще превключва нагоре или надолу според каданса ви.</translation>
         </message>
         <message>
             <source>Profile:</source>
@@ -6965,19 +6995,19 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Cruise - Gear Up Cadence (RPM):</source>
-            <translation>Круиз — честота на движение за по-висока предавка (об./мин):</translation>
+            <translation>Круиз – каданс за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Cruise - Gear Up Time (seconds):</source>
-            <translation>Круиз — време за по-висока предавка (секунди):</translation>
+            <translation>Круиз – време за по-висока предавка (секунди):</translation>
         </message>
         <message>
             <source>Cruise - Gear Down Cadence (RPM):</source>
-            <translation>Круиз — честота на движение за по-ниска предавка (об./мин):</translation>
+            <translation>Круиз – каданс за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Cruise - Gear Down Time (seconds):</source>
-            <translation>Круиз — време за по-ниска предавка (секунди):</translation>
+            <translation>Круиз – време за по-ниска предавка (секунди):</translation>
         </message>
         <message>
             <source>Climb Profile Settings</source>
@@ -6985,19 +7015,19 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Climb - Gear Up Cadence (RPM):</source>
-            <translation>Изкачване — честота на движение за по-висока предавка (об./мин):</translation>
+            <translation>Изкачване – каданс за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Climb - Gear Up Time (seconds):</source>
-            <translation>Изкачване — време за по-висока предавка (секунди):</translation>
+            <translation>Изкачване – време за по-висока предавка (секунди):</translation>
         </message>
         <message>
             <source>Climb - Gear Down Cadence (RPM):</source>
-            <translation>Изкачване — честота на движение за по-ниска предавка (об./мин):</translation>
+            <translation>Изкачване – каданс за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Climb - Gear Down Time (seconds):</source>
-            <translation>Изкачване — време за по-ниска предавка (секунди):</translation>
+            <translation>Изкачване – време за по-ниска предавка (секунди):</translation>
         </message>
         <message>
             <source>Sprint Profile Settings</source>
@@ -7005,23 +7035,23 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Sprint - Gear Up Cadence (RPM):</source>
-            <translation>Спринт — честота на движение за по-висока предавка (об./мин):</translation>
+            <translation>Спринт – каданс за по-висока предавка (об./мин):</translation>
         </message>
         <message>
             <source>Sprint - Gear Up Time (seconds):</source>
-            <translation>Спринт — време за по-висока предавка (секунди):</translation>
+            <translation>Спринт – време за по-висока предавка (секунди):</translation>
         </message>
         <message>
             <source>Sprint - Gear Down Cadence (RPM):</source>
-            <translation>Спринт — честота на движение за по-ниска предавка (об./мин):</translation>
+            <translation>Спринт – каданс за по-ниска предавка (об./мин):</translation>
         </message>
         <message>
             <source>Sprint - Gear Down Time (seconds):</source>
-            <translation>Спринт — време за по-ниска предавка (секунди):</translation>
+            <translation>Спринт – време за по-ниска предавка (секунди):</translation>
         </message>
         <message>
             <source>If you have a generic FTMS bike and the tiles don't appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-            <translation>Ако имате общ FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
+            <translation>Ако имате стандартен FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
         </message>
         <message>
             <source>Wahoo Options</source>
@@ -7029,7 +7059,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Since this bike doesn't send resistance over Bluetooth, QZ is calculating it using cadence and wattage. The result could be a little 'jumpy' and so, with this setting, you can filter the resistance tile value. The unit is a pure resistance level, so putting 5 means that you will see a resistance changes only when the resistance is changing by 5 levels.</source>
-            <translation>Тъй като този велосипед не изпраща съпротивление чрез Bluetooth, QZ го изчислява от честотата на движение и мощността. Резултатът може да варира рязко, затова тази настройка филтрира стойността в плочката за съпротивление. Единицата е ниво на съпротивление: при 5 промяна ще се покаже само когато съпротивлението се промени с 5 нива.</translation>
+            <translation>Тъй като този велосипед не изпраща съпротивление чрез Bluetooth, QZ го изчислява от каданса и мощността. Резултатът може да варира рязко, затова тази настройка филтрира стойността в плочката за съпротивление. Единицата е ниво на съпротивление: при 5 промяна ще се покаже само когато съпротивлението се промени с 5 нива.</translation>
         </message>
         <message>
             <source>Physical resistance knob controls QZ gears</source>
@@ -7137,7 +7167,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Choose the floating window layout type. Classic uses the standard floating.htm file, while Horizontal uses the hfloating.htm file for horizontal layout.</source>
-            <translation>Изберете подредбата на плаващия прозорец. Класическият използва стандартния файл floating.htm, а хоризонталният — hfloating.htm.</translation>
+            <translation>Изберете подредбата на плаващия прозорец. Класическият използва стандартния файл floating.htm, а хоризонталният – hfloating.htm.</translation>
         </message>
         <message>
             <source>Open Floating on a Browser</source>
@@ -7177,7 +7207,15 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-            <translation>На страницата с графики, графиката в реално време на основния екран и графиките в имейла за тренировката линиите за мощност, честота на движение и скорост се чертаят като пълзяща средна за избрания период вместо чрез стойностите за всяка секунда. В графиката в реално време се използва средната стойност за последните секунди до всяка точка. Автоматично: 3 секунди по време на тренировката; след Стоп — 3 секунди плюс 2 за всеки пълни 30 минути, до 15. Средните и максималните стойности, зоните, разпределението на мощността и FIT файлът продължават да използват суровите данни. По подразбиране е изключено.</translation>
+            <translation>На страницата с графики, графиката в реално време на основния екран и графиките в имейла за тренировката линиите за мощност, каданс и скорост се чертаят като пълзяща средна за избрания период вместо чрез стойностите за всяка секунда. В графиката в реално време се използва средната стойност за последните секунди до всяка точка. Автоматично: 3 секунди по време на тренировката; след Стоп – 3 секунди плюс 2 за всеки пълни 30 минути, до 15. Средните и максималните стойности, зоните, разпределението на мощността и FIT файлът продължават да използват суровите данни. По подразбиране е изключено.</translation>
+        </message>
+        <message>
+            <source>Automatic Chart Switching (seconds):</source>
+            <translation>Автоматична смяна на графиките (секунди):</translation>
+        </message>
+        <message>
+            <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+            <translation>Колко време всяка графика остава на цял екран преди следващата, от 1 до 60 секунди. За да започне смяната, отворете графика на цял екран и докоснете бутона за възпроизвеждане в горния десен ъгъл. По подразбиране е 5.</translation>
         </message>
         <message>
             <source>Heart Rate Distribution</source>
@@ -7289,7 +7327,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>This setting enables the AI (Artificial Intelligence) on the QZ Companion AI app that will read the Peloton workout screen and will adjust the Peloton offset in order to stay in sync in realtime with your Peloton workout.</source>
-            <translation>Настройката включва изкуствен интелект в QZ Companion AI, който прочита екрана на тренировката в Peloton и коригира отместването за синхронизация в реално време.</translation>
+            <translation>Настройката включва изкуствен интелект в QZ Companion AI, който прочита екрана на тренировката в Peloton и коригира отместването на Peloton за синхронизация в реално време.</translation>
         </message>
         <message>
             <source>Zwift Play &amp; Click Settings</source>
@@ -7305,7 +7343,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.</source>
-            <translation>Предоставя виртуални предавки от интерфейса на Zwift за всички велосипеди. Конфигурирайте в Zwift виртуалното устройство Wahoo от QZ за мощност и честота на движение, а устройството QZ — за съпротивление. Трябва да е изключено за MyWhoosh. По подразбиране е изключено.</translation>
+            <translation>Предоставя виртуални предавки от интерфейса на Zwift за всички велосипеди. Конфигурирайте в Zwift виртуалното устройство Wahoo от QZ за мощност и каданс, а устройството QZ – за съпротивление. Трябва да е изключено за MyWhoosh. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Align Gear Value on Both Zwift and QZ</source>
@@ -7321,7 +7359,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         </message>
         <message>
             <source>Define the number of delay seconds between each inclination change from Zwift. This value can't be less than 5. Default: 5</source>
-            <translation>Задава броя секунди закъснение между промените на наклона от Zwift. Не може да е под 5. По подразбиране: 5.</translation>
+            <translation>Задайте броя секунди закъснение между промените на наклона от Zwift. Не може да е под 5. По подразбиране: 5.</translation>
         </message>
         <message>
             <source>Rouvy Options</source>
@@ -7483,7 +7521,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>Fraction of zone above the target zone where 'Pushy' mode stops pushing. 0.8 means the PID stops pushing at zone+0.8. Default: 0.8.</source>
-            <translation>Частта от зоната над целевата зона, при която режимът „Настойчив“ спира да увеличава усилието. 0.8 означава, че PID спира при зона+0.8. По подразбиране: 0.8.</translation>
+            <translation>Частта от зоната над целевата зона, при която режимът „Настойчив“ спира да увеличава усилието. 0.8 означава, че PID спира да увеличава усилието при зона+0.8. По подразбиране: 0.8.</translation>
         </message>
         <message>
             <source>PID Ignore Inclination</source>
@@ -7543,7 +7581,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>Turn this on to read the distance directly from the treadmill instead of calculating it from speed. Some treadmills report distance more accurately than the speed-based calculation. Default is off.</source>
-            <translation>Включете, за да се получава разстоянието директно от пътеката вместо да се изчислява от скоростта. Някои пътеки отчитат разстоянието по-точно. По подразбиране е изключено.</translation>
+            <translation>Включете, за да се получава разстоянието директно от пътеката, вместо да се изчислява от скоростта. Някои пътеки отчитат разстоянието по-точно от изчислението по скоростта. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Direct Distance: add only the increase</source>
@@ -7551,7 +7589,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>Works with Direct Distance from Treadmill. Turn this on if the distance counter of your treadmill keeps running between workouts or starts again from 0 when the treadmill is switched off: only the distance walked during the workout is added, not what the treadmill counted before QZ connected. Default is off.</source>
-            <translation>Работи с „Разстояние директно от пътеката“. Включете, ако броячът на пътеката продължава между тренировките или започва от 0 след изключване: добавя се само изминатото по време на тренировката разстояние, без отчетеното преди свързването на QZ. По подразбиране е изключено.</translation>
+            <translation>Работи с „Разстояние директно от пътеката“. Включете, ако броячът на пътеката продължава да брои между тренировките или започва отново от 0 след изключване: добавя се само изминатото по време на тренировката разстояние, без отчетеното преди свързването на QZ. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Max. Speed:</source>
@@ -7567,7 +7605,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>This overrides the minimum speed value of your treadmill (in order to limit the min speed). Default is 0 km/h (0 mph)</source>
-            <translation>Заменя минималната скорост на пътеката. По подразбиране е 0 км/ч (0 мили/ч).</translation>
+            <translation>Заменя минималната скорост на пътеката, за да ограничи скоростта отдолу. По подразбиране е 0 км/ч (0 мили/ч).</translation>
         </message>
         <message>
             <source>Step Count Gain:</source>
@@ -7575,7 +7613,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>Multiplier applied to the step count calculated from cadence for calibration. Increase above 1.0 to count more steps, decrease below 1.0 to count fewer steps. Default is 1.0.</source>
-            <translation>Множител за калибриране на броя крачки, изчислен от честотата на стъпките. Увеличете над 1.0 за повече крачки или намалете под 1.0 за по-малко. По подразбиране е 1.0.</translation>
+            <translation>Множител за калибриране на броя крачки, изчислен от каданса. Увеличете над 1.0 за повече крачки или намалете под 1.0 за по-малко. По подразбиране е 1.0.</translation>
         </message>
         <message>
             <source>Simulate Inclination with Speed</source>
@@ -7583,7 +7621,7 @@ Please enter it below:</source>
         </message>
         <message>
             <source>If you have a generic FTMS bike and the tiles doesn't appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-            <translation>Ако имате общ FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
+            <translation>Ако имате стандартен FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
         </message>
         <message>
             <source>KingSmith Options</source>
@@ -7719,11 +7757,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor as a Treadmill</source>
-            <translation>Сензор за стъпки като бягаща пътека</translation>
+            <translation>Сензор за каданс като бягаща пътека</translation>
         </message>
         <message>
             <source>If your equipment doesn’t have Bluetooth, these settings allow you to use a cadence sensor so it will work with QZ as a bike or treadmill. Default is off.</source>
-            <translation>Ако уредът няма Bluetooth, тези настройки позволяват използване на сензор за честота на движение, така че да работи с QZ като велосипед или пътека. По подразбиране е изключено.</translation>
+            <translation>Ако уредът няма Bluetooth, тези настройки позволяват използване на сензор за каданс, така че да работи с QZ като велосипед или пътека. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Power sensor speed correction threshold (%):</source>
@@ -7735,11 +7773,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Use cadence from the power sensor</source>
-            <translation>Използвай честотата на движение от сензора за мощност</translation>
+            <translation>Използвай каданса от сензора за мощност</translation>
         </message>
         <message>
             <source>If you have a Bluetooth treadmill and also a power sensor (like Stryd) connected to QZ and you want to use the cadence from the power sensor instead of the cadence of the treadmill, enable this. This is useful when the treadmill cadence sensor is unreliable at low speeds (walking/jogging). Default: disabled.</source>
-            <translation>Ако имате Bluetooth пътека и свързан към QZ сензор за мощност като Stryd и искате да използвате неговите стъпки в минута вместо тези от пътеката, включете опцията. Полезно е, когато сензорът на пътеката е ненадежден при ниска скорост (ходене или леко бягане). По подразбиране е изключено.</translation>
+            <translation>Ако имате Bluetooth пътека и свързан към QZ сензор за мощност като Stryd и искате да използвате неговия каданс вместо този от пътеката, включете опцията. Полезно е, когато сензорът за каданс на пътеката е ненадежден при ниска скорост (ходене или леко бягане). По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Heart</source>
@@ -7771,7 +7809,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Assign each physical button to Gear Up, Gear Down or Disabled. Applies before the Swap sides option above.</source>
-            <translation>Задайте на всеки физически бутон по-висока предавка, по-ниска предавка или изключено. Прилага се преди опцията за размяна на страните по-горе.</translation>
+            <translation>Задайте на всеки физически бутон по-висока предавка, по-ниска предавка или „Изключено“. Прилага се преди опцията „Размени страните“ по-горе.</translation>
         </message>
         <message>
             <source>Left Shifter Up (LS1):</source>
@@ -7799,7 +7837,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Power Up (LB):</source>
-            <translation>Увеличаване на мощността (LB):</translation>
+            <translation>Power Up (LB):</translation>
         </message>
         <message>
             <source>Ride On (RB):</source>
@@ -8104,7 +8142,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Use a custom mapping when QZ converts virtual-app inclination into resistance.</source>
-            <translation>Използвай персонализирано съответствие, когато QZ преобразува наклона от виртуално приложение в съпротивление.</translation>
+            <translation>Използвайте персонализирано съответствие, когато QZ преобразува наклона от виртуално приложение в съпротивление.</translation>
         </message>
         <message>
             <source>One inclination|resistance pair per line. QZ interpolates between points and clamps outside the configured range.</source>
@@ -8120,11 +8158,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Camera Action</source>
-            <translation>Действие за камерата</translation>
+            <translation>Ракурс на камерата</translation>
         </message>
         <message>
             <source>Emote Action</source>
-            <translation>Действие за емоция</translation>
+            <translation>Текуща емоция</translation>
         </message>
         <message>
             <source>Wattbike Emulator</source>
@@ -8148,7 +8186,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Chart Position</source>
-            <translation>Позиция на графиката за честота на движение</translation>
+            <translation>Позиция на графиката за каданс</translation>
         </message>
         <message>
             <source>Power Distribution Chart Position</source>
@@ -8200,7 +8238,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>ft/in</source>
-            <translation>фута/инча</translation>
+            <translation>фут/инч</translation>
         </message>
         <message>
             <source>cm</source>
@@ -8240,7 +8278,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Toputure Bikes</source>
-            <translation>Велосипеди Toputure Bike</translation>
+            <translation>Велосипеди Toputure</translation>
         </message>
         <message>
             <source>Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.</source>
@@ -8272,7 +8310,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
-            <translation>Само за iOS: изберете двата показателя в компактната лента Dynamic Island за Live Activities. По подразбиране пулсът е отляво, а мощността — отдясно.</translation>
+            <translation>Само за iOS: изберете двата показателя в компактната лента Dynamic Island за Live Activities. По подразбиране пулсът е отляво, а мощността – отдясно.</translation>
         </message>
         <message>
             <source>Android Live Update Metric:</source>
@@ -8312,7 +8350,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>PID HR actuator:</source>
-            <translation>Управление на пулса чрез PID:</translation>
+            <translation>PID по пулс регулира:</translation>
         </message>
         <message>
             <source>Speed</source>
@@ -8320,7 +8358,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
-            <translation>QZ управлява бягащата пътека или велосипеда, за да ви поддържа в избрана зона на пулса. Общата настройка за PID управление на пулса избира скорост или наклон за пътеките; интервал в тренировката може да я замени в редактора. Плочката PID HR променя само целевата зона на пулса.</translation>
+            <translation>QZ управлява бягащата пътека или велосипеда, за да ви поддържа в избрана зона на пулса. Общата настройка „PID по пулс регулира“ избира скорост или наклон за пътеките; интервал в тренировката може да я замени в редактора на тренировки. Плочката „PID зона на пулса“ променя само целевата зона на пулса.</translation>
         </message>
         <message>
             <source>PID 'Pushy'</source>
@@ -8580,7 +8618,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Manual Device:</source>
-            <translation>Ръчно устройство:</translation>
+            <translation>Ръчно избрано устройство:</translation>
         </message>
         <message>
             <source>Allows you to force QZ to connect to your equipment (see “Bluetooth Troubleshooting” below). Default is “Disabled.”</source>
@@ -8608,7 +8646,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>You can increase/decrease your watt output for moving your avatar faster/slower in Zwift or other similar apps as a way of calibrating your equipment. For example, to use a rower to cycle in Zwift, you could double your watt output to better match your cycling speed by entering 2. The number you enter is a multiplier applied to your actual watts.</source>
-            <translation>Можете да увеличите или намалите мощността за калибриране на уреда и движение на аватара в Zwift или подобни приложения. Например, за гребен тренажор във Zwift въведете 2, за да удвоите мощността. Въведеното число е множител на действителните ватове.</translation>
+            <translation>Можете да увеличите или намалите мощността, за да се движи аватарът ви по-бързо или по-бавно в Zwift и подобни приложения, като калибрирате уреда. Например, за да карате колело в Zwift с гребен тренажор, можете да въведете 2 и да удвоите мощността, така че да съответства по-добре на скоростта при колоездене. Въведеното число е множител на действителните ватове.</translation>
         </message>
         <message>
             <source>Speed Offset</source>
@@ -8624,23 +8662,23 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>You can increase/decrease your speed output for moving your avatar faster/slower in Zwift or other apps as a way of calibrating your equipment if your equipment outputs speed but not watts. For example, to use a rower to cycle in Zwift, you could double your speed output to better match your cycling speed. The number you enter is a multiplier applied to your actual speed.</source>
-            <translation>Можете да увеличите или намалите скоростта за калибриране, ако уредът отчита скорост, но не и мощност. Например можете да удвоите скоростта на гребен тренажор за колоездене в Zwift. Въведеното число е множител на действителната скорост.</translation>
+            <translation>Можете да увеличите или намалите скоростта, за да се движи аватарът ви по-бързо или по-бавно в Zwift и други приложения, като така калибрирате уреда, ако той отчита скорост, но не и мощност. Например, за да карате колело в Zwift с гребен тренажор, можете да удвоите скоростта, така че да съответства по-добре на скоростта при колоездене. Въведеното число е множител на действителната скорост.</translation>
         </message>
         <message>
             <source>Cadence Offset</source>
-            <translation>Отместване на честотата на движение</translation>
+            <translation>Отместване на каданса</translation>
         </message>
         <message>
             <source>You can increase/decrease your cadence output. The number you enter as an Offset adds that amount to your cadence.</source>
-            <translation>Можете да увеличите или намалите честотата на движение. Въведеното отместване се добавя към честотата на движение.</translation>
+            <translation>Можете да увеличите или намалите каданса. Въведеното отместване се добавя към каданса.</translation>
         </message>
         <message>
             <source>Cadence Gain:</source>
-            <translation>Коефициент на честотата на движение:</translation>
+            <translation>Коефициент на каданса:</translation>
         </message>
         <message>
             <source>You can increase/decrease your cadence output as a way of calibrating your equipment if your equipment outputs cadence but not watts. The number you enter is a multiplier applied to your actual cadence.</source>
-            <translation>Можете да увеличите или намалите честотата на движение за калибриране, ако уредът отчита честота на движение, но не и мощност. Въведеното число е множител на действителния честота на движение.</translation>
+            <translation>Можете да увеличите или намалите каданса за калибриране, ако уредът отчита каданс, но не и мощност. Въведеното число е множител на действителния каданс.</translation>
         </message>
         <message>
             <source>Strava</source>
@@ -8656,7 +8694,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Default is “QZ.” Please leave this set to default so that other Strava users will see the QZ; a tiny bit of advertising that helps promote the app and support its development. If you choose to remove it, please consider contributing to the developer’s Patreon or Buy Me a Coffee accounts or just subscribe to the Swag bag in the left side bar to allow me to continue developing and supporting the app.</source>
-            <translation>По подразбиране е „QZ“. Моля, оставете го така, за да виждат и други потребители на Strava QZ — това малко популяризира приложението и подпомага развитието му. Ако го премахнете, обмислете подкрепа чрез Patreon, Buy Me a Coffee или абонамент за Swag Bag в лявата лента, за да продължа разработката и поддръжката.</translation>
+            <translation>По подразбиране е „QZ“. Моля, оставете го така, за да виждат и други потребители на Strava QZ – това малко популяризира приложението и подпомага развитието му. Ако го премахнете, обмислете подкрепа чрез Patreon, Buy Me a Coffee или абонамент за Swag Bag в лявата лента, за да продължа разработката и поддръжката.</translation>
         </message>
         <message>
             <source>Strava External Browser Auth</source>
@@ -8676,7 +8714,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Append the Virtual Tag to the Strava Activity</source>
-            <translation>Добави виртуален етикет към активността в Strava</translation>
+            <translation>Добави етикета за виртуална активност в Strava</translation>
         </message>
         <message>
             <source>Date Prefix on Strava Workout</source>
@@ -8684,7 +8722,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Allows you to change resistance during auto-follow mode using the volume buttons of the device running QZ, Bluetooth headphones or a Bluetooth remote. Changes made using these external controls will be visible in the Gears tile. This is a VERY USEFUL feature! Default is off.</source>
-            <translation>Позволява промяна на съпротивлението в режим на автоматично следване чрез бутоните за звук на устройството с QZ, Bluetooth слушалки или дистанционно. Промените ще се виждат в плочката за предавки. По подразбиране е изключено.</translation>
+            <translation>Позволява промяна на съпротивлението в режим на автоматично следване чрез бутоните за звук на устройството с QZ, Bluetooth слушалки или дистанционно. Промените ще се виждат в плочката за предавки. Това е МНОГО ПОЛЕЗНА функция! По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Instant Power on Pause</source>
@@ -8720,7 +8758,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>This prevents your fitness device from sending its wattage calculation to QZ and defaults to QZ’s more accurate calculation.</source>
-            <translation>Предотвратява изпращането на изчислената от уреда мощност към QZ и използва изчислението на QZ.</translation>
+            <translation>Предотвратява изпращането на изчислената от уреда мощност към QZ и използва по-точното изчисление на QZ.</translation>
         </message>
         <message>
             <source>Use Resistance instead of Inclination</source>
@@ -8768,7 +8806,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Watt</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>Weight Loss</source>
@@ -8776,7 +8814,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>AVG Watt</source>
-            <translation>Средни ватове</translation>
+            <translation>Средна мощност</translation>
         </message>
         <message>
             <source>FTP</source>
@@ -8788,11 +8826,11 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Jouls</source>
-            <translation>Джаули</translation>
+            <translation>Работа (kJ)</translation>
         </message>
         <message>
             <source>Lap Elapsed</source>
-            <translation>Изминало за обиколка</translation>
+            <translation>Време на обиколката</translation>
         </message>
         <message>
             <source>Elapsed</source>
@@ -8820,7 +8858,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Target Cadence</source>
-            <translation>Целева честота на движение</translation>
+            <translation>Целеви каданс</translation>
         </message>
         <message>
             <source>Target Power</source>
@@ -8848,7 +8886,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
-            <translation>Android 16 и по-нови: при пътека този показател се показва в лентата на състоянието вместо общия показател за Live Update. По подразбиране е одометър.</translation>
+            <translation>Android 16 и по-нови: при бягаща пътека този показател се показва в лентата на състоянието вместо „Показател за Live Update в Android“. По подразбиране е одометър.</translation>
         </message>
         <message>
             <source>Inclination Delay:</source>
@@ -8864,7 +8902,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor Options</source>
-            <translation>Опции за сензор за честота на движение</translation>
+            <translation>Опции за сензор за каданс</translation>
         </message>
         <message>
             <source>Don't touch these settings if your bike works properly!</source>
@@ -8872,19 +8910,19 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Cadence Sensor as a Bike</source>
-            <translation>Сензор за честота на движение като велосипед</translation>
+            <translation>Сензор за каданс като велосипед</translation>
         </message>
         <message>
             <source>Cadence Sensor:</source>
-            <translation>Сензор за честота на движение:</translation>
+            <translation>Сензор за каданс:</translation>
         </message>
         <message>
             <source>Use this setting to connect QZ to your cadence sensor. Default is Disabled.</source>
-            <translation>Използвайте тази настройка, за да свържете QZ със сензора за честота на движение. По подразбиране е изключено.</translation>
+            <translation>Използвайте тази настройка, за да свържете QZ със сензора за каданс. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Wheel ratio is the multiplier used by QZ to calculate your speed based on your cadence. For example, if you enter 1 for your wheel ratio and you are riding at a cadence of 30, QZ will display your speed as 30 km/h. The default of 0.33 is correct for most bikes.</source>
-            <translation>Съотношението на колелото е множителят, с който QZ изчислява скоростта според честотата на движение. Например при съотношение 1 и честота на движение 30 QZ показва 30 км/ч. Стойността 0.33 по подразбиране е подходяща за повечето велосипеди.</translation>
+            <translation>Съотношението на колелото е множителят, с който QZ изчислява скоростта според каданса. Например при съотношение 1 и каданс 30 QZ показва 30 км/ч. Стойността 0.33 по подразбиране е подходяща за повечето велосипеди.</translation>
         </message>
         <message>
             <source>Enable special wattage calculation for Rogue Echo Bike: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Default is off.</source>
@@ -8904,7 +8942,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Watt 1:</source>
-            <translation>Ватове 1:</translation>
+            <translation>Мощност 1:</translation>
         </message>
         <message>
             <source>Resistance Level 2:</source>
@@ -8912,7 +8950,7 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Watt 2:</source>
-            <translation>Ватове 2:</translation>
+            <translation>Мощност 2:</translation>
         </message>
         <message>
             <source>QZ will build a linear equation from the two resistance/watt points and clamp the effective resistance using the existing Min. Resistance and Max. Resistance settings.</source>
@@ -8940,19 +8978,19 @@ IMPORTANT NOTES:
         </message>
         <message>
             <source>Doubling Cadence for Run</source>
-            <translation>Удвояване на стъпките в минута при бягане</translation>
+            <translation>Удвояване на каданса при бягане</translation>
         </message>
         <message>
             <source>Some power sensors send cadence divided by 2. This setting will fix this behavior.</source>
-            <translation>Някои сензори за мощност изпращат честотата на движение, разделен на 2. Тази настройка коригира това.</translation>
+            <translation>Някои сензори за мощност изпращат каданса, разделен на 2. Тази настройка коригира това.</translation>
         </message>
         <message>
             <source>Half Cadence on Strava</source>
-            <translation>Половин честота на движение в Strava</translation>
+            <translation>Половин каданс в Strava</translation>
         </message>
         <message>
             <source>Divide the cadence sent to Strava by 2.</source>
-            <translation>Разделя изпращания към Strava честота на движение на 2.</translation>
+            <translation>Разделя на 2 каданса, изпращан към Strava.</translation>
         </message>
         <message>
             <source>Use speed from the power sensor</source>
@@ -9006,7 +9044,7 @@ Examples with these values:
 If both A and B are 0, QZ will use the default formula: 9.8 × weight × (inclination/100).
 
 Default: A = -0.96, B = 1.33</source>
-            <translation>Персонализирани коефициенти за изчисляване на наклона на сензора за мощност по формулата: vwatts = (A + B × speed) × inclination.
+            <translation>Персонализирани коефициенти за изчисляване на добавката за наклон към мощността от сензора по формулата: vwatts = (A + B × speed) × inclination.
 
 За сензори Stryd използвайте: A = -0.96, B = 1.33
 
@@ -9072,35 +9110,35 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Resistance Sample 1</source>
-            <translation>Пример за съпротивление 1</translation>
+            <translation>Съпротивление, измерване 1</translation>
         </message>
         <message>
             <source>Shift Step Sample 1</source>
-            <translation>Пример за стъпка на превключване 1</translation>
+            <translation>Стъпка на превключване, измерване 1</translation>
         </message>
         <message>
             <source>Resistance Sample 2</source>
-            <translation>Пример за съпротивление 2</translation>
+            <translation>Съпротивление, измерване 2</translation>
         </message>
         <message>
             <source>Shift Step Sample 2</source>
-            <translation>Пример за стъпка на превключване 2</translation>
+            <translation>Стъпка на превключване, измерване 2</translation>
         </message>
         <message>
             <source>Resistance Sample 3</source>
-            <translation>Пример за съпротивление 3</translation>
+            <translation>Съпротивление, измерване 3</translation>
         </message>
         <message>
             <source>Shift Step Sample 3</source>
-            <translation>Пример за стъпка на превключване 3</translation>
+            <translation>Стъпка на превключване, измерване 3</translation>
         </message>
         <message>
             <source>Resistance Sample 4</source>
-            <translation>Пример за съпротивление 4</translation>
+            <translation>Съпротивление, измерване 4</translation>
         </message>
         <message>
             <source>Shift Step Sample 4</source>
-            <translation>Пример за стъпка на превключване 4</translation>
+            <translation>Стъпка на превключване, измерване 4</translation>
         </message>
         <message>
             <source>Fitmetria Fitfan™ Options</source>
@@ -9196,7 +9234,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>TTS (Text to Speech) Settings 🔊</source>
-            <translation>Настройки за преобразуване на текст в реч 🔊</translation>
+            <translation>Настройки за TTS (преобразуване на текст в реч) 🔊</translation>
         </message>
         <message>
             <source>Maps 🗺️</source>
@@ -9280,7 +9318,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>When enabled, forces QZ to impersonate a virtual treadmill regardless of the original device type. This allows any device (bike, rower, elliptical, etc.) to appear as a treadmill to third party apps. Default is off.</source>
-            <translation>Принуждава QZ да се представя като виртуална бягаща пътека независимо от типа на оригиналния уред. Така всеки уред може да се появи като пътека в приложения на трети страни. По подразбиране е изключено.</translation>
+            <translation>При включване принуждава QZ да се представя като виртуална бягаща пътека независимо от типа на оригиналния уред. Така всеки уред (велосипед, гребен тренажор, елиптичен тренажор и т.н.) може да се появи като пътека в приложения на трети страни. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Zwift Force Resistance</source>
@@ -9372,11 +9410,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Run Cadence Sensor</source>
-            <translation>Сензор за стъпки в минута при бягане</translation>
+            <translation>Сензор за каданс при бягане</translation>
         </message>
         <message>
             <source>Forces the virtual Bluetooth bridge to send only the cadence information instead of the full FTMS metrics. Default is off.</source>
-            <translation>Принуждава виртуалния Bluetooth мост да изпраща само честотата на движение вместо всички FTMS показатели. По подразбиране е изключено.</translation>
+            <translation>Принуждава виртуалния Bluetooth мост да изпраща само информацията за каданса вместо всички FTMS показатели. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Template Settings</source>
@@ -9396,7 +9434,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>This MUST be always ON on an iOS device. Turning it OFF will lead to unexpected crashes of QZ. Default is on.</source>
-            <translation>Тази настройка ТРЯБВА винаги да е включена на устройство с iOS. Изключването ѝ може да доведе до неочаквани сривове на QZ. По подразбиране е включена.</translation>
+            <translation>Тази настройка ТРЯБВА винаги да е включена на устройство с iOS. Изключването ѝ ще доведе до неочаквани сривове на QZ. По подразбиране е включена.</translation>
         </message>
         <message>
             <source>iOS Bluetooth Device Native</source>
@@ -9412,11 +9450,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-            <translation>Симулира свързване на QZ с велосипед. При включване QZ изчислява калориите според пулса. Примери: записване на данни от Peloton за тренировки без свързан уред, като йога или силови упражнения; подреждане на плочките без свързване на уред; използване на приложението QZ за Apple Watch без свързан уред.</translation>
+            <translation>Симулира свързване на QZ с велосипед. При включване QZ изчислява калориите според пулса. Примери: записване на данни от часове в Peloton без свързан уред, като йога или силови упражнения; подреждане на плочките без свързване на уред; използване на приложението QZ за Apple Watch без свързан уред.</translation>
         </message>
         <message>
             <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-            <translation>За да карате, включете плочката за целева мощност в опциите за плочки и натиснете + на плочката T.Power(W) на основния екран.</translation>
+            <translation>За да карате, включете плочката „Целева мощност“ в „Опции за плочките“ и натиснете + на плочката „Целева мощност (W)“ на основния екран.</translation>
         </message>
         <message>
             <source>If the workout is paused or stopped, press Start first.</source>
@@ -9436,11 +9474,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
-            <translation>Използвай стъпките в минута от Apple Watch за скоростта на симулираната пътека</translation>
+            <translation>Използвай каданса от Apple Watch за скоростта на симулираната пътека</translation>
         </message>
         <message>
             <source>iOS only. For Fake Treadmill mode: when no physical treadmill is connected, derives Speed from Apple Watch step cadence using the Wheel Ratio under Accessories &gt; Cadence Sensor Options. The cycling default is far too high for running - try 0.04-0.15 depending on pace, from walking to running, and tune to taste. Useful with apps like Kinomap or Zwift. Default is off.</source>
-            <translation>Само за iOS. В режим на симулирана пътека, когато няма свързана физическа пътека, изчислява скоростта от стъпките в минута, отчетени от Apple Watch, чрез съотношението на колелото в Аксесоари &gt; Опции за сензор за честота на движение. Стойността по подразбиране за колоездене е твърде висока за бягане — опитайте 0.04–0.15 според темпото и я коригирайте. Полезно за Kinomap или Zwift. По подразбиране е изключено.</translation>
+            <translation>Само за iOS. В режим на симулирана пътека, когато няма свързана физическа пътека, изчислява скоростта от каданса на крачките, отчетен от Apple Watch, чрез съотношението на колелото в Аксесоари &gt; Опции за сензор за каданс. Стойността по подразбиране за колоездене е твърде висока за бягане – опитайте 0.04–0.15 според темпото (от ходене до бягане) и я коригирайте. Полезно за Kinomap или Zwift. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Fake Elliptical</source>
@@ -9464,7 +9502,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-            <translation>За да гребете, включете плочката за целева мощност в опциите за плочки и натиснете + на T.Power(W) на основния екран.</translation>
+            <translation>За да гребете, включете плочката „Целева мощност“ в „Опции за плочките“ и натиснете + на плочката „Целева мощност (W)“ на основния екран.</translation>
         </message>
         <message>
             <source>Other apps see a bike while “%1” is off.</source>
@@ -9500,7 +9538,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Turn this on to save a debug log to your device for use when requesting help with a bug.</source>
-            <translation>Включете, за да запазвате диагностичен журнал на устройството при търсене на помощ за проблем.</translation>
+            <translation>Включете, за да запазвате на устройството диагностичен журнал, който да използвате, когато търсите помощ за проблем.</translation>
         </message>
         <message>
             <source>Clear History</source>
@@ -9528,7 +9566,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Hidden on its page with the current settings</source>
-            <translation>Скрито на страницата си при текущите настройки</translation>
+            <translation>Скрита на страницата си при текущите настройки</translation>
         </message>
         <message>
             <source>Turn on “%1” to change this setting</source>
@@ -9556,7 +9594,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Uses an account-free synthetic Life Fitness profile. When enabled, username, password and cached account data are ignored; use only for supported guest-login testing.</source>
-            <translation>Използва синтетичен профил Life Fitness без акаунт. При включване потребителското име, паролата и кешираните данни за акаунта се игнорират; използвайте само за поддържано тестване като гост.</translation>
+            <translation>Използва синтетичен профил Life Fitness без акаунт. При включване потребителското име, паролата и кешираните данни за акаунта се игнорират; използвайте само за тестване на поддържания вход като гост.</translation>
         </message>
         <message>
             <source>Workout History Charts</source>
@@ -9576,7 +9614,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Честота на движение</translation>
+            <translation>Каданс</translation>
         </message>
         <message>
             <source>Power Distribution</source>
@@ -9616,7 +9654,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence Gain</source>
-            <translation>Коефициент на честотата на движение</translation>
+            <translation>Коефициент на каданса</translation>
         </message>
         <message>
             <source>Multiplier applied only to the stroke rate sent by the Virtual Rower. Default is 1.0; use 0.25 to convert BikeERG RPM to the requested EXR stroke rate.</source>
@@ -9624,7 +9662,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Offset added after the gain. Default is 0.0. QZ's internal cadence display and workout metrics remain unchanged.</source>
-            <translation>Отместване, добавяно след коефициента. По подразбиране е 0.0. Вътрешното показване на честотата на движение и показателите на тренировката в QZ не се променят.</translation>
+            <translation>Отместване, добавяно след коефициента. По подразбиране е 0.0. Вътрешното показване на каданса и показателите на тренировката в QZ не се променят.</translation>
         </message>
         <message>
             <source>iOS Background Keep Alive</source>
@@ -9648,7 +9686,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Uses the Inclination Delay setting to limit how often QZ sends Daum resistance and power updates. Default: 0 seconds.</source>
-            <translation>Използва настройката за закъснение на наклона, за да ограничи честотата на изпращане на промените в съпротивлението и мощността на Daum. По подразбиране: 0 секунди.</translation>
+            <translation>Използва настройката „Закъснение на наклона“, за да ограничи честотата на изпращане на промените в съпротивлението и мощността на Daum. По подразбиране: 0 секунди.</translation>
         </message>
         <message>
             <source>Inclination Filter (%):</source>
@@ -9668,7 +9706,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-            <translation>За пътеки, чиято конзола не отчита калории. Калориите се изчисляват от скоростта на лентата, наклона, теглото, височината, възрастта и пола чрез модел за ходене под скоростта на преход към бягане и модел за бягане над нея. Изключете, за да използвате стойността според мощността. Конзола, която отчита калории, външен сензор за мощност и включеното изчисляване според пулса продължават да имат предимство.</translation>
+            <translation>За пътеки, чиято конзола не отчита калории. Калориите се изчисляват от скоростта на лентата, наклона, теглото, височината, възрастта и пола чрез модел за ходене под скоростта на преход към бягане (зависи от ръста ви) и модел за бягане над нея. Изключете, за да използвате стойността според мощността. Конзола, която отчита калории, външен сензор за мощност (Stryd и др.) и „Изчислявай калориите според пулса“, когато е включено, продължават да имат предимство.</translation>
         </message>
         <message>
             <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
@@ -9712,7 +9750,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-            <translation>Калибриране на управлението (използвайте стойностите от плочката при калибриране по подразбиране)</translation>
+            <translation>Калибриране на управлението (използвайте стойностите от плочката за управление при калибриране по подразбиране)</translation>
         </message>
         <message>
             <source>Unadjusted steering angle that is 100% left.</source>
@@ -9784,7 +9822,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-            <translation>С приложението QZ на часовник Wear OS часовникът измерва пулса само по време на тренировка и заспива между тренировките, за да пести батерия. Изключете, за да измерва винаги когато QZ е отворено на телефона, например при уреди, които не отчитат скорост или честота на движение.</translation>
+            <translation>С приложението QZ на часовник Wear OS часовникът измерва пулса само по време на тренировка и заспива между тренировките, за да пести батерия. Изключете, за да измерва винаги когато QZ е отворено на телефона, например при уреди, които не отчитат скорост или каданс.</translation>
         </message>
         <message>
             <source>Shimano Di2 Options</source>
@@ -9796,7 +9834,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-            <translation>Използвайте бутоните на ръкохватките Di2 за смяна на предавките в QZ. В E-TUBE Project задайте един бутон за D-FLY Ch1 (нагоре) и един за D-FLY Ch2 (надолу), след което затворете E-TUBE, за да може дерайльорът да се свърже.</translation>
+            <translation>Използвайте бутоните на ръкохватките Di2 за смяна на предавките в QZ. В E-TUBE Project задайте един бутон за D-FLY Ch1 (по-висока предавка) и един за D-FLY Ch2 (по-ниска предавка), след което затворете E-TUBE, за да може дерайльорът да се свърже.</translation>
         </message>
         <message>
             <source>Swap Ch1 / Ch2</source>
@@ -9804,7 +9842,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Ch1 becomes gear down and Ch2 gear up.</source>
-            <translation>Ch1 става по-ниска предавка, а Ch2 — по-висока.</translation>
+            <translation>Ch1 става по-ниска предавка, а Ch2 – по-висока.</translation>
         </message>
         <message>
             <source>ProForm/NordicTrack Generic (Experimental)</source>
@@ -9828,7 +9866,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
-            <translation>Получава пулса от поддържани AirPods или други източници на HealthKit дори когато екранът на iPhone е изключен или заключен. Изисква iOS 26 или по-нова версия. Ако бъдете попитани, разрешете достъп до данните за тренировка при заключване. По подразбиране е изключено. Рестартирайте QZ след промяната.</translation>
+            <translation>Получава пулса от поддържани AirPods или други източници на HealthKit дори когато екранът на iPhone е изключен или заключен. Изисква iOS 26 или по-нова версия. Ако бъдете попитани, разрешете достъп до данните за тренировка при заключено устройство. По подразбиране е изключено. Рестартирайте QZ след промяната.</translation>
         </message>
         <message>
             <source>Speed Sensor Options</source>
@@ -9840,7 +9878,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
-            <translation>Използва скоростта на колелото като основна скорост на велосипеда и оценява ватовете според нея. Отделен сензор за честота на движение може да остане свързан като аксесоар. По подразбиране е изключено.</translation>
+            <translation>Използва скоростта на колелото като основна скорост на велосипеда и оценява ватовете според нея. Отделен сензор за каданс може да остане свързан като аксесоар. По подразбиране е изключено.</translation>
         </message>
         <message>
             <source>Speed Sensor:</source>
@@ -9896,7 +9934,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-            <translation>Само за по-стария гребен тренажор DKN TC174. Изключете FTMS Bike и FTMS Rower и рестартирайте QZ. Диагностична поддръжка само за четене.</translation>
+            <translation>Само за по-стария гребен тренажор DKN TC174. Изключете „FTMS велоергометър“ и „FTMS гребен тренажор“ и рестартирайте QZ. Диагностична поддръжка само за четене.</translation>
         </message>
         <message>
             <source>Bulgarian</source>
@@ -9915,7 +9953,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Click on a field and press a key to assign a shortcut. Press Backspace to clear. Preset fields follow the same left-to-right order as the preset buttons.</source>
-            <translation>Щракнете върху поле и натиснете клавиш, за да зададете комбинация. Натиснете Backspace за изчистване. Полетата за предварителни настройки следват същия ред отляво надясно като бутоните.</translation>
+            <translation>Щракнете върху поле и натиснете клавиш, за да зададете комбинация. Натиснете Backspace за изчистване. Полетата за готовите стойности следват същия ред отляво надясно като техните бутони.</translation>
         </message>
         <message>
             <source>None</source>
@@ -9923,7 +9961,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>General Controls</source>
-            <translation>Общи контроли</translation>
+            <translation>Общо управление</translation>
         </message>
         <message>
             <source>Start / Pause</source>
@@ -9963,7 +10001,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Target Controls</source>
-            <translation>Целеви контроли</translation>
+            <translation>Управление на целите</translation>
         </message>
         <message>
             <source>Target Resistance + / -</source>
@@ -10023,7 +10061,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Power Avg Toggle</source>
-            <translation>Превключване на средна мощност</translation>
+            <translation>Превключване на осредняването на мощността</translation>
         </message>
         <message>
             <source>Auto-Resistance Toggle</source>
@@ -10035,19 +10073,19 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Preset Resistance</source>
-            <translation>Предварително съпротивление</translation>
+            <translation>Готово съпротивление</translation>
         </message>
         <message>
             <source>Preset Speed</source>
-            <translation>Предварителна скорост</translation>
+            <translation>Готова скорост</translation>
         </message>
         <message>
             <source>Preset Inclination</source>
-            <translation>Предварителен наклон</translation>
+            <translation>Готов наклон</translation>
         </message>
         <message>
             <source>Preset Power Zone</source>
-            <translation>Предварителна зона на мощност</translation>
+            <translation>Готова зона на мощност</translation>
         </message>
     </context>
     <context>
@@ -10061,8 +10099,8 @@ Default: A = -0.96, B = 1.33</source>
             <translation>Скорост</translation>
         </message>
         <message>
-            <source>order index:</source>
-            <translation>пореден номер:</translation>
+            <source>Order index:</source>
+            <translation>Пореден номер:</translation>
         </message>
         <message>
             <source>OK</source>
@@ -10082,19 +10120,19 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Cadence</source>
-            <translation>Честота на движение</translation>
+            <translation>Каданс</translation>
         </message>
         <message>
             <source>Enable Cadence color</source>
-            <translation>Включи цвета на честотата на движение</translation>
+            <translation>Включи цвета на каданса</translation>
         </message>
         <message>
             <source>Bike pedal cadence changes color to indicate how your cadence compares to the cadence called out in Peloton classes. The tile displays the following colors: white if there is no target cadence in the program, red if your cadence is lower than the target, green if your cadence matches the target, and orange if your cadence is higher than the target.</source>
-            <translation>Честотата на въртене на педалите променя цвета си според целевия честота на движение в часовете на Peloton. Плочката е бяла, ако няма целеви честота на движение, червена, ако сте под него, зелена при съвпадение и оранжева, ако сте над него.</translation>
+            <translation>Кадансът на педалиране променя цвета си според това как се съотнася с каданса, обявяван в часовете на Peloton. Плочката е бяла, ако в програмата няма целеви каданс, червена, ако вашият каданс е под целевия, зелена при съвпадение и оранжева, ако е над него.</translation>
         </message>
         <message>
             <source>Bike pedal cadence in rotations per minute (RPM) or Treadmill cadence if a shoe-mounted cadence sensor or Apple Watch QZ app is used.</source>
-            <translation>Честота на въртене на педалите в обороти в минута или стъпки в минута на бягащата пътека, ако се използва сензор на обувката или приложението QZ за Apple Watch.</translation>
+            <translation>Каданс на педалиране в обороти в минута (об./мин) или каданс на бягащата пътека, ако се използва сензор за каданс на обувката или приложението QZ за Apple Watch.</translation>
         </message>
         <message>
             <source>Elevation Gain</source>
@@ -10158,7 +10196,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Watt</source>
-            <translation>Ватове</translation>
+            <translation>Мощност</translation>
         </message>
         <message>
             <source>Enable Watt color</source>
@@ -10166,7 +10204,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Displays the watts generated by your current effort. Watt is also referred to as output (for example, in Peloton). If your equipment does not communicate watts, QZ will calculate watts using resistance and cadence.</source>
-            <translation>Показва ватовете, генерирани от текущото усилие. Ватовете се наричат и мощност или output, например в Peloton. Ако уредът не изпраща ватове, QZ ги изчислява от съпротивлението и честотата на движение.</translation>
+            <translation>Показва ватовете, генерирани от текущото усилие. Ватовете се наричат и мощност или output, например в Peloton. Ако уредът не изпраща ватове, QZ ги изчислява от съпротивлението и каданса.</translation>
         </message>
         <message>
             <source>Tiles Options</source>
@@ -10182,7 +10220,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>AVG Watt</source>
-            <translation>Средни ватове</translation>
+            <translation>Средна мощност</translation>
         </message>
         <message>
             <source>Average watts produced for the session.</source>
@@ -10190,11 +10228,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>AVG Watt Lap</source>
-            <translation>Средни ватове за обиколка</translation>
+            <translation>Средна мощност за обиколка</translation>
         </message>
         <message>
             <source>Percentage of current FTP and current FTP zone.</source>
-            <translation>Процент от текущия FTP и текуща FTP зона.</translation>
+            <translation>Процент от текущия FTP и текущата FTP зона.</translation>
         </message>
         <message>
             <source>Heart</source>
@@ -10218,7 +10256,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Jouls</source>
-            <translation>Джаули</translation>
+            <translation>Работа (kJ)</translation>
         </message>
         <message>
             <source>Cumulative power produced during the session in kilojoules.</source>
@@ -10246,7 +10284,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Allows you to sync resistance and cadence target changes with the Peloton coach’s callouts. If the targets are changing in QZ after the coach’s callouts, use the ‘+’ button to add seconds (essentially speeding QZ up). Use the ‘-’ button to slow QZ down. Use this tile in conjunction with the Remaining Time/Row tile (see below).</source>
-            <translation>Позволява синхронизиране на промените на целевото съпротивление и честота на движение с указанията на инструктора в Peloton. Ако целите се променят в QZ след указанията, използвайте „+“, за да добавите секунди и да ускорите QZ. Използвайте „-“, за да го забавите. Използвайте заедно с плочката за оставащо време/ред.</translation>
+            <translation>Позволява синхронизиране на промените на целевото съпротивление и целевия каданс с указанията на инструктора в Peloton. Ако целите се променят в QZ след указанията, използвайте „+“, за да добавите секунди и да ускорите QZ. Използвайте „-“, за да го забавите. Използвайте заедно с плочката „Оставащо време/ред“ (вижте по-долу).</translation>
         </message>
         <message>
             <source>Peloton Remaining</source>
@@ -10286,11 +10324,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Target Cadence</source>
-            <translation>Целева честота на движение</translation>
+            <translation>Целеви каданс</translation>
         </message>
         <message>
             <source>Displays target cadence.</source>
-            <translation>Показва целевата честота на движение.</translation>
+            <translation>Показва целевия каданс.</translation>
         </message>
         <message>
             <source>Target Power</source>
@@ -10326,7 +10364,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.</source>
-            <translation>Изчислява мощността във ватове, разделена на теглото ви. Това е основният показател, който Zwift и подобни приложения използват за виртуалната скорост. ЗАБЕЛЕЖКА: Той е по-подходящ от самите ватове за сравняване на усилието с други потребители.</translation>
+            <translation>Изчислява мощността във ватове, разделена на теглото ви. Това е основният показател, който Zwift и подобни приложения използват за виртуалната скорост. ЗАБЕЛЕЖКА: Той е много по-подходящ от самите ватове за сравняване на усилието с други потребители. Затова класацията на Peloton, която използва само мощността (output), е несъвършена.</translation>
         </message>
         <message>
             <source>Gears</source>
@@ -10334,7 +10372,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Allows you to change resistance while in Auto-Follow Mode.This tile allows you override the target resistance sent by third-party apps. For example, you would use the Gears Tile to increase resistance and generate more watts for sprinting in Zwift.</source>
-            <translation>Позволява промяна на съпротивлението при автоматично следване и замяна на целевото съпротивление от приложения на трети страни. Например използвайте плочката, за да увеличите съпротивлението и мощността за спринт в Zwift.</translation>
+            <translation>Позволява промяна на съпротивлението при автоматично следване и замяна на целевото съпротивление от приложения на трети страни. Например използвайте плочката „Предавки“, за да увеличите съпротивлението и мощността за спринт в Zwift.</translation>
         </message>
         <message>
             <source>Gears Big Buttons</source>
@@ -10355,7 +10393,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Displays the time remaining until the next cadence and/or resistance interval.</source>
-            <translation>Показва оставащото време до следващия интервал за честота на движение и/или съпротивление.</translation>
+            <translation>Показва оставащото време до следващия интервал за каданс и/или съпротивление.</translation>
         </message>
         <message>
             <source>Next Rows</source>
@@ -10372,7 +10410,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Displays metabolic equivalents (METs), a measurement of energy expenditure and amount of oxygen used by the body compared to the body at rest. (e.g., 4 METS requires the body to use 4 times as much oxygen than when at rest, which means it requires more energy and burns more calories).</source>
-            <translation>Показва метаболитни еквиваленти (MET) — разхода на енергия и кислород спрямо покой. Например 4 MET изисква четири пъти повече кислород от покой, съответно повече енергия и калории.</translation>
+            <translation>Показва метаболитни еквиваленти (MET) – мярка за разхода на енергия и използвания от тялото кислород спрямо покой. Например при 4 MET тялото има нужда от четири пъти повече кислород, отколкото в покой, съответно изразходва повече енергия и изгаря повече калории.</translation>
         </message>
         <message>
             <source>Target METS</source>
@@ -10428,7 +10466,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>(Elite Rizer only) Allows control of the incline of external inclination equipment.</source>
-            <translation>(Само за Elite Rizer) Позволява управление на наклона на външно устройство.</translation>
+            <translation>(Само за Elite Rizer) Позволява управление на наклона на външно устройство за наклон.</translation>
         </message>
         <message>
             <source>Stride Length</source>
@@ -10436,7 +10474,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>(requires a compatible footpod with accelerometer; treadmill only) Displays stride while walking or running.</source>
-            <translation>(Изисква съвместим сензор за обувка с акселерометър; само за пътека) Показва крачката при ходене или бягане.</translation>
+            <translation>(Изисква съвместим сензор за обувка с акселерометър; само за пътека) Показва дължината на крачката при ходене или бягане.</translation>
         </message>
         <message>
             <source>Ground Contact</source>
@@ -10472,19 +10510,19 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Preset Resistance 1</source>
-            <translation>Предварително съпротивление 1</translation>
+            <translation>Готово съпротивление 1</translation>
         </message>
         <message>
-            <source>value:</source>
-            <translation>стойност:</translation>
+            <source>Value:</source>
+            <translation>Стойност:</translation>
         </message>
         <message>
-            <source>label:</source>
-            <translation>етикет:</translation>
+            <source>Label:</source>
+            <translation>Етикет:</translation>
         </message>
         <message>
-            <source>color:</source>
-            <translation>цвят:</translation>
+            <source>Color:</source>
+            <translation>Цвят:</translation>
         </message>
         <message>
             <source>Please choose a color</source>
@@ -10492,23 +10530,23 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Preset Resistance 2</source>
-            <translation>Предварително съпротивление 2</translation>
+            <translation>Готово съпротивление 2</translation>
         </message>
         <message>
             <source>Preset Resistance 3</source>
-            <translation>Предварително съпротивление 3</translation>
+            <translation>Готово съпротивление 3</translation>
         </message>
         <message>
             <source>Preset Resistance 4</source>
-            <translation>Предварително съпротивление 4</translation>
+            <translation>Готово съпротивление 4</translation>
         </message>
         <message>
             <source>Preset Resistance 5</source>
-            <translation>Предварително съпротивление 5</translation>
+            <translation>Готово съпротивление 5</translation>
         </message>
         <message>
             <source>Preset Speed 1</source>
-            <translation>Предварителна скорост 1</translation>
+            <translation>Готова скорост 1</translation>
         </message>
         <message>
             <source>mph</source>
@@ -10520,75 +10558,75 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Preset Speed 2</source>
-            <translation>Предварителна скорост 2</translation>
+            <translation>Готова скорост 2</translation>
         </message>
         <message>
             <source>Preset Speed 3</source>
-            <translation>Предварителна скорост 3</translation>
+            <translation>Готова скорост 3</translation>
         </message>
         <message>
             <source>Preset Speed 4</source>
-            <translation>Предварителна скорост 4</translation>
+            <translation>Готова скорост 4</translation>
         </message>
         <message>
             <source>Preset Speed 5</source>
-            <translation>Предварителна скорост 5</translation>
+            <translation>Готова скорост 5</translation>
         </message>
         <message>
             <source>Preset Inclination 1</source>
-            <translation>Предварителен наклон 1</translation>
+            <translation>Готов наклон 1</translation>
         </message>
         <message>
             <source>Preset Inclination 2</source>
-            <translation>Предварителен наклон 2</translation>
+            <translation>Готов наклон 2</translation>
         </message>
         <message>
             <source>Preset Inclination 3</source>
-            <translation>Предварителен наклон 3</translation>
+            <translation>Готов наклон 3</translation>
         </message>
         <message>
             <source>Preset Inclination 4</source>
-            <translation>Предварителен наклон 4</translation>
+            <translation>Готов наклон 4</translation>
         </message>
         <message>
             <source>Preset Inclination 5</source>
-            <translation>Предварителен наклон 5</translation>
+            <translation>Готов наклон 5</translation>
         </message>
         <message>
             <source>Preset Power Zone 1</source>
-            <translation>Предварителна зона на мощност 1</translation>
+            <translation>Готова зона на мощност 1</translation>
         </message>
         <message>
-            <source>zone value:</source>
-            <translation>стойност на зоната:</translation>
+            <source>Zone value:</source>
+            <translation>Стойност на зоната:</translation>
         </message>
         <message>
             <source>Preset Power Zone 2</source>
-            <translation>Предварителна зона на мощност 2</translation>
+            <translation>Готова зона на мощност 2</translation>
         </message>
         <message>
             <source>Preset Power Zone 3</source>
-            <translation>Предварителна зона на мощност 3</translation>
+            <translation>Готова зона на мощност 3</translation>
         </message>
         <message>
             <source>Preset Power Zone 4</source>
-            <translation>Предварителна зона на мощност 4</translation>
+            <translation>Готова зона на мощност 4</translation>
         </message>
         <message>
             <source>Preset Power Zone 5</source>
-            <translation>Предварителна зона на мощност 5</translation>
+            <translation>Готова зона на мощност 5</translation>
         </message>
         <message>
             <source>Preset Power Zone 6</source>
-            <translation>Предварителна зона на мощност 6</translation>
+            <translation>Готова зона на мощност 6</translation>
         </message>
         <message>
             <source>Preset Power Zone 7</source>
-            <translation>Предварителна зона на мощност 7</translation>
+            <translation>Готова зона на мощност 7</translation>
         </message>
         <message>
             <source>Power zone presets allow quick access to specific training zones with customizable labels and values.</source>
-            <translation>Предварителните зони на мощност дават бърз достъп до определени тренировъчни зони с персонализирани етикети и стойности.</translation>
+            <translation>Готовите зони на мощност дават бърз достъп до определени тренировъчни зони с персонализирани етикети и стойности.</translation>
         </message>
         <message>
             <source>Heart Rate Time in Zone 1+</source>
@@ -10640,11 +10678,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Core Temperature</source>
-            <translation>Вътрешна температура</translation>
+            <translation>Вътрешна температура на тялото</translation>
         </message>
         <message>
             <source>Shows Core, Body Temperature and Heat Strain Index from a Core Temperature sensor.</source>
-            <translation>Показва вътрешна температура, телесна температура и индекс на топлинно натоварване от сензор Core Temperature.</translation>
+            <translation>Показва вътрешната температура на тялото, температурата на кожата и индекса на топлинно натоварване от сензор Core Temperature.</translation>
         </message>
         <message>
             <source>Heat Time in Zone 1</source>
@@ -10680,7 +10718,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Auto Virtual Shifting Cruise</source>
-            <translation>Автоматични виртуални предавки — Круиз</translation>
+            <translation>Автоматични виртуални предавки – Круиз</translation>
         </message>
         <message>
             <source>Button tile to switch automatic virtual shifting to Cruise profile.</source>
@@ -10688,7 +10726,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Auto Virtual Shifting Climb</source>
-            <translation>Автоматични виртуални предавки — Изкачване</translation>
+            <translation>Автоматични виртуални предавки – Изкачване</translation>
         </message>
         <message>
             <source>Button tile to switch automatic virtual shifting to Climb profile.</source>
@@ -10696,7 +10734,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Auto Virtual Shifting Sprint</source>
-            <translation>Автоматични виртуални предавки — Спринт</translation>
+            <translation>Автоматични виртуални предавки – Спринт</translation>
         </message>
         <message>
             <source>Button tile to switch automatic virtual shifting to Sprint profile.</source>
@@ -10716,7 +10754,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
-            <translation>Показва вариабилността на пулса (HRV) от съвместим гръден колан. Показва стойността RMSSD в милисекунди.</translation>
+            <translation>Показва вариабилността на пулса (HRV) от съвместим пулсов колан. Показва стойността RMSSD в милисекунди.</translation>
         </message>
         <message>
             <source>Black screen</source>
@@ -10728,23 +10766,23 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Preset Speed 6</source>
-            <translation>Предварителна скорост 6</translation>
+            <translation>Готова скорост 6</translation>
         </message>
         <message>
             <source>Preset Speed 7</source>
-            <translation>Предварителна скорост 7</translation>
+            <translation>Готова скорост 7</translation>
         </message>
         <message>
             <source>Preset Speed 8</source>
-            <translation>Предварителна скорост 8</translation>
+            <translation>Готова скорост 8</translation>
         </message>
         <message>
             <source>Preset Speed 9</source>
-            <translation>Предварителна скорост 9</translation>
+            <translation>Готова скорост 9</translation>
         </message>
         <message>
             <source>Preset Speed 10</source>
-            <translation>Предварителна скорост 10</translation>
+            <translation>Готова скорост 10</translation>
         </message>
         <message>
             <source>Pace (Bike)</source>
@@ -10962,7 +11000,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Summary Each Seconds:</source>
-            <translation>Обобщение на всеки секунди:</translation>
+            <translation>Обобщение на всеки (секунди):</translation>
         </message>
         <message>
             <source>OK</source>
@@ -10994,15 +11032,15 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Actual Cadence</source>
-            <translation>Текуща честота на движение</translation>
+            <translation>Текущ каданс</translation>
         </message>
         <message>
             <source>Average Cadence</source>
-            <translation>Средна честота на движение</translation>
+            <translation>Среден каданс</translation>
         </message>
         <message>
             <source>Max Cadence</source>
-            <translation>Максимална честота на движение</translation>
+            <translation>Максимален каданс</translation>
         </message>
         <message>
             <source>Actual Elevation</source>
@@ -11070,11 +11108,11 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Actual Jouls</source>
-            <translation>Текущи джаули</translation>
+            <translation>Текуща работа</translation>
         </message>
         <message>
             <source>Actual Elapsed</source>
-            <translation>Текущо изминало време</translation>
+            <translation>Изминало време</translation>
         </message>
         <message>
             <source>Actual Peloton Resistance</source>
@@ -11094,7 +11132,7 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
             <source>Actual Target Cadence</source>
-            <translation>Текуща целева честота на движение</translation>
+            <translation>Текущ целеви каданс</translation>
         </message>
         <message>
             <source>Actual Target Power</source>

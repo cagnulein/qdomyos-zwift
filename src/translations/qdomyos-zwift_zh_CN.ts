@@ -2796,6 +2796,16 @@ Do you want to update QZ settings?</source>
         <translation>左右滑动切换图表</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>自动切换图表</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>停止自动切换图表</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton 训练进行中！</translation>
     </message>
@@ -3888,6 +3898,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>缩小窗口</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>最小化窗口</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 锻炼窗口，已最小化</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 问题等待回答</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>移到另一侧</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>关闭窗口</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6831,6 +6861,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>在“图表”页面、主屏幕的实时图表和训练邮件的图表中，功率、踏频和速度曲线按所选窗口的移动平均绘制，而不是逐秒的原始值。主屏幕的实时图表取截至每个点（含该点）最近若干秒的平均值。自动：训练中为 3 秒；停止后为 3 秒，训练每满 30 分钟再加 2 秒，最多 15 秒。平均值、最大值、区间、功率分布和 FIT 文件仍使用原始值。默认为关。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>自动切换图表（秒）：</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>每个全屏图表在切换到下一个之前显示的时间，1 到 60 秒。要开始切换，请全屏打开一个图表，然后点按右上角的播放按钮。默认值为 5。</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>心率分布</translation>
     </message>
@@ -7093,6 +7131,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>加泰罗尼亚语</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>保加利亚语</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10189,7 +10231,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>速度</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>排序索引：</translation>
     </message>
     <message>
@@ -10611,15 +10653,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation>预设阻力 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>值:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>标签:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>颜色:</translation>
     </message>
     <message>
@@ -10695,7 +10737,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>预设功率区 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>区域值：</translation>
     </message>
     <message>

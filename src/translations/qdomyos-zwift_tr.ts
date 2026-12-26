@@ -2816,6 +2816,16 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Grafikler arasında geçiş için sola veya sağa kaydırın</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Grafikleri otomatik değiştir</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Otomatik grafik değişimini durdur</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ORT.</translation>
     </message>
@@ -3888,6 +3898,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>Pencereyi küçült</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Pencereyi simge durumuna küçült</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ antrenman penceresi, simge durumunda</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton sorusu yanıt bekliyor</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Diğer tarafa taşı</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Pencereyi kapat</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5830,6 +5860,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Katalanca</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarca</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Ayarlarda ara</translation>
     </message>
@@ -7017,6 +7051,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Grafikler sayfasında, ana ekrandaki canlı grafikte ve antrenman e-postasının grafiklerinde güç, kadans ve hız çizgileri saniye saniye ham değerler yerine seçilen pencere üzerinden hareketli ortalama olarak çizilir. Canlı grafikte bu, her noktaya kadar (nokta dahil) son saniyelerin ortalamasıdır. Otomatik: antrenman sırasında 3 saniye; Durdur&apos;dan sonra 3 saniye ve antrenmanın her tam 30 dakikası için 2 saniye daha, en fazla 15. Ortalamalar, maksimumlar, bölgeler, güç dağılımı ve FIT dosyası yine ham değerleri kullanır. Varsayılan: Kapalı.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Otomatik grafik değişimi (saniye):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Tam ekrandaki her grafiğin bir sonrakine geçmeden önce ne kadar gösterileceği, 1 ile 60 saniye arasında. Değişimi başlatmak için bir grafiği tam ekran açın ve sağ üst köşedeki oynat düğmesine dokunun. Varsayılan değer 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -10129,8 +10171,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Hız</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sıra numarası:</translation>
+        <source>Order index:</source>
+        <translation>Sıra numarası:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10527,16 +10569,16 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Direnç ön ayarı 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>değer:</translation>
+        <source>Value:</source>
+        <translation>Değer:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiket:</translation>
+        <source>Label:</source>
+        <translation>Etiket:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>renk:</translation>
+        <source>Color:</source>
+        <translation>Renk:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10603,8 +10645,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Güç bölgesi ön ayarı 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>bölge değeri:</translation>
+        <source>Zone value:</source>
+        <translation>Bölge değeri:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

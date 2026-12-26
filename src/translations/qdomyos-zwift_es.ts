@@ -2796,6 +2796,16 @@ Do you want to update QZ settings?</source>
         <translation>Desliza a la izquierda o a la derecha para cambiar de gráfico</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Cambiar de gráfico automáticamente</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Detener el cambio automático de gráficos</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>¡Entrenamiento de Peloton en curso!</translation>
     </message>
@@ -3888,6 +3898,26 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Reducir la ventana</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimizar la ventana</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Ventana de entrenamiento de QZ, minimizada</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pregunta de Peloton pendiente de respuesta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mover al otro lado</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Cerrar la ventana</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6803,6 +6833,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>En la página Gráficos, en el gráfico en vivo de la pantalla principal y en los gráficos del correo del entrenamiento, dibuja las líneas de potencia, cadencia y velocidad como una media móvil sobre la ventana elegida en lugar de los valores brutos segundo a segundo. En el gráfico en vivo es la media de los últimos segundos hasta cada punto, incluido. Auto: 3 segundos durante el entrenamiento; tras Detener, 3 segundos más 2 por cada 30 minutos completos del entrenamiento, hasta 15. Las medias, los máximos, las zonas, la distribución de potencia y el archivo FIT siguen usando los valores brutos. Por defecto: Apagado.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Cambio automático de gráficos (segundos):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Cuánto tiempo permanece cada gráfico a pantalla completa antes del siguiente, de 1 a 60 segundos. Para iniciar el cambio, abre un gráfico a pantalla completa y toca el botón de reproducción de la esquina superior derecha. El valor predeterminado es 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Distribución de la frecuencia cardíaca</translation>
     </message>
@@ -7053,6 +7091,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>Catalán</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Búlgaro</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10161,8 +10203,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Velocidad</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>índice de orden:</translation>
+        <source>Order index:</source>
+        <translation>Índice de orden:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10587,16 +10629,16 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Resistencia preestablecida 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valor:</translation>
+        <source>Value:</source>
+        <translation>Valor:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiqueta:</translation>
+        <source>Label:</source>
+        <translation>Etiqueta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>color:</translation>
+        <source>Color:</source>
+        <translation>Color:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10671,8 +10713,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Zona de potencia preestablecida 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valor de zona:</translation>
+        <source>Zone value:</source>
+        <translation>Valor de zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

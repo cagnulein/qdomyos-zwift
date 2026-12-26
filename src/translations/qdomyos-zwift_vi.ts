@@ -3029,6 +3029,16 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Vuốt sang trái hoặc phải để đổi biểu đồ</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Tự động chuyển biểu đồ</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Dừng tự động chuyển biểu đồ</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Tổng độ cao tích lũy</translation>
     </message>
@@ -3850,6 +3860,26 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Smaller window</source>
         <translation>Cửa sổ nhỏ hơn</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Thu nhỏ cửa sổ thành bong bóng</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Cửa sổ tập luyện QZ, đã thu nhỏ</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Câu hỏi của Peloton đang chờ trả lời</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Chuyển sang phía bên kia</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Đóng cửa sổ</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Catalan</source>
         <translation>Tiếng Catalan</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Tiếng Bulgaria</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Trên trang Biểu đồ, biểu đồ trực tiếp của màn hình chính và biểu đồ trong email buổi tập, vẽ các đường công suất, guồng chân và tốc độ dưới dạng trung bình trượt trong khoảng thời gian đã chọn thay cho giá trị thô từng giây. Trên biểu đồ trực tiếp, đó là trung bình của những giây cuối tính đến mỗi điểm. Tự động: 3 giây khi tập; sau khi Dừng, 3 giây cộng thêm 2 cho mỗi 30 phút tập đầy đủ, tối đa 15. Giá trị trung bình, tối đa, vùng, phân bố công suất và tệp FIT vẫn dùng giá trị thô. Mặc định là Tắt.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Tự động chuyển biểu đồ (giây):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Thời gian mỗi biểu đồ hiển thị toàn màn hình trước khi sang biểu đồ tiếp theo, từ 1 đến 60 giây. Để bắt đầu, hãy mở một biểu đồ toàn màn hình rồi chạm vào nút phát ở góc trên bên phải. Mặc định là 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Cấu hình số ảo</translation>
     </message>
@@ -10033,8 +10075,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Tốc độ</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>số thứ tự:</translation>
+        <source>Order index:</source>
+        <translation>Số thứ tự:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10469,16 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Lực cản thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>giá trị:</translation>
+        <source>Value:</source>
+        <translation>Giá trị:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>nhãn:</translation>
+        <source>Label:</source>
+        <translation>Nhãn:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>màu:</translation>
+        <source>Color:</source>
+        <translation>Màu:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10545,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Vùng công suất thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>giá trị vùng:</translation>
+        <source>Zone value:</source>
+        <translation>Giá trị vùng:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

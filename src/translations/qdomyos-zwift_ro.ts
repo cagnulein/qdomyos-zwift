@@ -3029,6 +3029,16 @@ Actualizezi setările QZ?</translation>
         <translation>Glisează la stânga sau la dreapta pentru a schimba graficele</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Schimbă graficele automat</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Oprește schimbarea automată a graficelor</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Diferență de nivel pozitivă cumulată</translation>
     </message>
@@ -3850,6 +3860,26 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Smaller window</source>
         <translation>Micșorează fereastra</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimizează fereastra</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Fereastra de antrenament QZ, minimizată</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Întrebare Peloton în așteptarea unui răspuns</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mută pe cealaltă parte</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Închide fereastra</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5756,6 +5786,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Catalan</source>
         <translation>Catalană</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgară</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9747,6 +9781,14 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Pe pagina Grafice, în graficul live de pe ecranul principal și în graficele din e-mailul antrenamentului, afișează puterea, cadența și viteza ca medie mobilă în intervalul ales, în locul valorilor brute pe secundă. În graficul live se folosește media ultimelor secunde până la fiecare punct. Automat: 3 secunde în timpul antrenamentului; după apăsarea butonului Oprește, 3 secunde plus 2 pentru fiecare 30 de minute complete de antrenament, până la 15. Mediile, maximele, zonele, distribuția puterii și fișierul FIT folosesc în continuare valorile brute. Implicit: dezactivat.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Schimbarea automată a graficelor (secunde):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Cât timp rămâne fiecare grafic pe ecran complet înainte de următorul, de la 1 la 60 de secunde. Pentru a porni schimbarea, deschide un grafic pe ecran complet și atinge butonul de redare din colțul din dreapta sus. Valoarea implicită este 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Profil de trepte virtuale</translation>
     </message>
@@ -10033,8 +10075,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Viteză</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>poziție:</translation>
+        <source>Order index:</source>
+        <translation>Poziție:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10427,16 +10469,16 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare rezistență 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valoare:</translation>
+        <source>Value:</source>
+        <translation>Valoare:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etichetă:</translation>
+        <source>Label:</source>
+        <translation>Etichetă:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>culoare:</translation>
+        <source>Color:</source>
+        <translation>Culoare:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10503,8 +10545,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare zonă de putere 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valoarea zonei:</translation>
+        <source>Zone value:</source>
+        <translation>Valoarea zonei:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>

@@ -332,3 +332,11 @@ Yes, on a QZ build containing the merged [Shimano Di2 D-FLY controller integrati
 3. Connect the trainer to QZ, enable the **Gears** tile and check the gear number when pressing the hood buttons. Ch1 shifts up and Ch2 shifts down; enable **Swap Ch1 / Ch2** if you prefer the opposite direction.
 
 The buttons control QZ's virtual gears, not the physical derailleur configuration. A long press counts as one shift. The implementation was tested on an Ultegra R8100 Di2 (RD-R8150) with QZ on Android, a Saris H3 and Zwift. Other groupsets and iOS hardware behavior are not established by that test. Use a build containing the change and compatible wireless D-FLY hardware.
+
+## What does the Zwift Treadmill Climb Portal option do?
+
+**Settings > Zwift Options > Zwift Treadmill Climb Portal** is a screen-reading (OCR) option, not an incline multiplier. The Windows OCR implementation selects a dedicated Climb Portal screenshot-processing script instead of the normal incline OCR script. Android also has a Zwift screen-capture OCR path; this option is not a general requirement for receiving incline data from Zwift over another connection.
+
+If QZ already receives automatic incline from Zwift without OCR, leave **Zwift Treadmill Climb Portal** off. An iPhone/iPad setup owner explicitly confirmed that enabling it stopped incline response in Zwift's Climb Portal and disabling it restored control. Restart QZ after changing the setting.
+
+For grade scaling, use **Zwift Inclination Gain** in **Advanced Settings** instead: 1 leaves the received grade unchanged, while 0.5 halves it. The same owner reported matching the displayed Climb Portal grade at gain 1 but using gain 0.5 on normal courses; these are setup-specific values, not universal targets. Check the [incline gain and offset guidance](treadmill-troubleshooting.md#zwift-incline-through-qz-feels-about-twice-as-steep-as-expected-what-should-i-change) and verify small changes safely. Separate [QZ profiles](profiles.md) can retain different gain settings if needed.

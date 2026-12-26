@@ -2800,6 +2800,16 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Svep åt vänster eller höger för att byta diagram</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Byt diagram automatiskt</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Stoppa automatiskt byte av diagram</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>MEDEL</translation>
     </message>
@@ -3872,6 +3882,26 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Gör fönstret mindre</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimera fönstret</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-träningsfönster, minimerat</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-fråga väntar på svar</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Flytta till andra sidan</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Stäng fönstret</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -5814,6 +5844,10 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Katalanska</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgariska</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Sök i inställningar</translation>
     </message>
@@ -6977,6 +7011,14 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>På sidan Diagram, i livediagrammet på huvudskärmen och i diagrammen i träningsmejlet ritas linjerna för effekt, kadens och hastighet som ett glidande medelvärde över det valda fönstret i stället för de råa värdena sekund för sekund. I livediagrammet är det medelvärdet av de senaste sekunderna till och med varje punkt. Auto: 3 sekunder under träningen; efter Stopp 3 sekunder plus 2 för varje hel halvtimme av träningen, högst 15. Medelvärden, maxvärden, zoner, effektfördelningen och FIT-filen använder fortfarande de råa värdena. Standard är Av.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatiskt byte av diagram (sekunder):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Hur länge varje diagram visas i helskärm innan nästa kommer, från 1 till 60 sekunder. Starta bytet genom att öppna ett diagram i helskärm och trycka på uppspelningsknappen uppe till höger. Standard är 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -10105,8 +10147,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastighet</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>ordningsnummer:</translation>
+        <source>Order index:</source>
+        <translation>Ordningsnummer:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10503,16 +10545,16 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Förinställt motstånd 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>värde:</translation>
+        <source>Value:</source>
+        <translation>Värde:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etikett:</translation>
+        <source>Label:</source>
+        <translation>Etikett:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>färg:</translation>
+        <source>Color:</source>
+        <translation>Färg:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10579,8 +10621,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Förinställd effektzon 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zonvärde:</translation>
+        <source>Zone value:</source>
+        <translation>Zonvärde:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
