@@ -556,13 +556,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     // description - or the whole card of a tile, with their corners: M3 lights a
                     // list item whole, and a bar over the label alone cut the frame across
                     var shape = window.ui.modern ? (row.modernCard === true ? row : settingFrameOf(row)) : null
+                    // A switch section that is on (Enable Virtual Device) has no such frame: its switch
+                    // row is the top of a block of its own, already as wide as the block. Lit exactly,
+                    // with its own corners: the room added below ran over the outline of the block
+                    if (!shape && window.ui.modern && row.radius !== undefined)
+                        shape = row
                     if (shape) {
                         var p = shape.mapToItem(flickable, 0, 0)
                         x = p.x
                         y = p.y
                         width = shape.width
                         height = shape.height
-                        radius = shape === row ? row.cardRadius : shape.radius
+                        radius = row.modernCard === true ? row.cardRadius : shape.radius
                         return
                     }
                     radius = 12
