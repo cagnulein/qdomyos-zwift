@@ -5201,6 +5201,10 @@ QZを再起動してください</translation>
         <source>Nav Right</source>
         <translation>右へナビゲーション</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>ケイデンス (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

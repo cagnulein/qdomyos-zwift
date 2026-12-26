@@ -5128,6 +5128,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>التنقل يمينًا</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>الإيقاع (خطوة/د)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

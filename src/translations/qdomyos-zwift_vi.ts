@@ -5143,6 +5143,10 @@ rồi khởi động lại QZ</translation>
         <source>Nav Right</source>
         <translation>Điều hướng phải</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Guồng chân (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

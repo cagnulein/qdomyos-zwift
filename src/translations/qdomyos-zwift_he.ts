@@ -5128,6 +5128,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>ניווט ימינה</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>קדנס (צעד/דק&apos;)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

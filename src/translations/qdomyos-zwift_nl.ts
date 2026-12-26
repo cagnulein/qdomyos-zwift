@@ -5193,6 +5193,10 @@ en herstart QZ</translation>
         <source>Nav Right</source>
         <translation>Naar rechts navigeren</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadans (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5193,6 +5193,10 @@ a restartujte QZ</translation>
         <source>Nav Right</source>
         <translation>Navigovat doprava</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadence (kr/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

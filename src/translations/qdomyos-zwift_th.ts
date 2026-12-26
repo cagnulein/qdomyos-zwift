@@ -5143,6 +5143,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>นำทางขวา</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>แคเดนซ์ (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

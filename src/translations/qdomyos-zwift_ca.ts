@@ -5143,6 +5143,10 @@ i reinicia QZ</translation>
         <source>Nav Right</source>
         <translation>Navega a la dreta</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadència (ppm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
