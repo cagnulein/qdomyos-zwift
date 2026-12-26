@@ -5878,6 +5878,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>카탈루냐어</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>에스토니아어</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>슬로베니아어</translation>
     </message>

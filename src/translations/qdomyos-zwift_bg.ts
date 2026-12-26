@@ -8034,6 +8034,10 @@ IMPORTANT NOTES:
             <translation>Каталонски</translation>
         </message>
         <message>
+            <source>Estonian</source>
+            <translation>Естонски</translation>
+        </message>
+        <message>
             <source>Slovenian</source>
             <translation>Словенски</translation>
         </message>

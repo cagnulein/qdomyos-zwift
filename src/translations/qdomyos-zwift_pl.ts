@@ -5878,6 +5878,10 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Kataloński</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estoński</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Słoweński</translation>
     </message>

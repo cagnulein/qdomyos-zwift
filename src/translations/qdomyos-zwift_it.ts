@@ -8134,6 +8134,10 @@ NOTE IMPORTANTI:
         <translation>Catalano</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estone</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveno</translation>
     </message>

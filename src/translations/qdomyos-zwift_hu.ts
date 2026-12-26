@@ -5862,6 +5862,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Katalán</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Észt</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Szlovén</translation>
     </message>

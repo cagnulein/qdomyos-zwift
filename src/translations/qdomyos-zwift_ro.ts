@@ -5806,6 +5806,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Catalană</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estonă</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovenă</translation>
     </message>

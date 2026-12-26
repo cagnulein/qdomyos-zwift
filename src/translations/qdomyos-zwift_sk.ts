@@ -5822,6 +5822,10 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
         <translation>Katalánčina</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estónčina</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovinčina</translation>
     </message>
