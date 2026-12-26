@@ -7055,6 +7055,10 @@ QZ がこの値を変更することを許可しますか？
         <translation>カタルーニャ語</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>エストニア語</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>スロベニア語</translation>
     </message>

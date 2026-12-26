@@ -5878,6 +5878,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Catalaans</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estisch</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveens</translation>
     </message>
