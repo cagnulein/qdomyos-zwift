@@ -1053,6 +1053,8 @@ HomeForm {
             tileInfoBadge = null
             var y = keptContentY
             keptContentY = NaN
+            // the page may still be on its way to the tile of an arrow key (goToTile)
+            listSnap.stop()
             // the new tiles and the new height of the footer are in the bounds already (both set before this)
             gridView.contentY = isNaN(y) ? -gridView.topMargin : gridView.clampContentY(y)
             focusAfterSort()
@@ -1584,16 +1586,43 @@ HomeForm {
         contentHeight: Math.ceil(tileRepeater.count / tileColumns) * cellHeight + tilesFooter.height
         flickableDirection: Flickable.VerticalFlick
         focus: true
-        // The arrows of a keyboard or a remote scroll the page by a row
+        // The arrows of a keyboard or a remote go from tile to tile and scroll the page to it, as in a GridView: the
+        // header with the first row, the footer with the last one. Past the ends the key is left to others
         Keys.enabled: interactive
-        Keys.onUpPressed: scrollByRow(-1)
-        Keys.onDownPressed: scrollByRow(1)
-        function scrollByRow(rows) {
-            listSnap.to = clampContentY((listSnap.running ? listSnap.to : contentY) + rows * cellHeight)
+        Keys.onUpPressed: (event)=> { event.accepted = goToTile(keyTile - tileColumns) }
+        Keys.onDownPressed: (event)=> { event.accepted = goToTile(keyTile + tileColumns) }
+        Keys.onLeftPressed: (event)=> { event.accepted = goToTile(keyTile - 1) }
+        Keys.onRightPressed: (event)=> { event.accepted = goToTile(keyTile + 1) }
+        property int keyTile: 0
+        function goToTile(place) {
+            if (place < 0 || place >= tileRepeater.count)
+                return false
+            keyTile = place
+            var row = Math.floor(place / tileColumns), lastTiles = Math.floor((tileRepeater.count - 1) / tileColumns)
+            var top = row === 0 ? -topMargin : row * cellHeight
+            var bottom = row === lastTiles ? contentHeight + bottomMargin : (row + 1) * cellHeight
+            listSnap.to = clampContentY(Math.min(top, Math.max(listSnap.running ? listSnap.to : contentY, bottom - height)))
             listSnap.restart()
+            return true
         }
-        // Only the rows on the page and 320 above and below it (as the cacheBuffer of a GridView) have the insides of
-        // their tiles: all of them would be twice the elements and the time on every new list
+        // The tiles on the page have their insides at once, those 320 above and below it (as the cacheBuffer of a
+        // GridView) one by one between the frames: all together a new list would take twice the time. Not with
+        // Loader.asynchronous: one destroyed before it is ready may crash (QTBUG-86255, fixed in Qt 5.15.16 and 6.1)
+        Timer {
+            id: tileFiller
+            interval: 1
+            repeat: true
+            onTriggered: {
+                for (var i = 0; i < tileRepeater.count; i++) {
+                    var tile = tileRepeater.itemAt(i)
+                    if (tile && tile.near && !tile.filled) {
+                        tile.filled = true
+                        return
+                    }
+                }
+                stop()
+            }
+        }
         readonly property int firstRow: Math.floor(contentY / cellHeight)
         readonly property int lastRow: Math.floor((contentY + height) / cellHeight)
         readonly property int rowsAround: Math.ceil(320 / cellHeight)
@@ -1724,10 +1753,12 @@ HomeForm {
         onHeightChanged: Qt.callLater(showChartPanelTile)
         onTileColumnsChanged: {
             // The width of a turned page comes before its height: for that moment the new, fewer rows end above the
-            // bottom of the page and Flickable scrolls it up. The place is set again once both are there
-            var y = contentY
+            // bottom of the page and Flickable scrolls it up. The place is set again once both are there, the top of
+            // the page as the top: the header may have got higher
+            var y = contentY, top = y < 1 - topMargin
+            listSnap.stop()
             Qt.callLater(function() {
-                gridView.contentY = gridView.clampContentY(y)
+                gridView.contentY = top ? -gridView.topMargin : gridView.clampContentY(y)
                 showChartPanelTile()
             })
         }
@@ -1740,6 +1771,7 @@ HomeForm {
                 headerToolbar.barShift = 0
                 // a disabled MouseArea still gets the release of its press (Qt 5.15)
                 loc.putBack()
+                gridView.forgetMove()
             }
         }
         Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
@@ -1775,6 +1807,11 @@ HomeForm {
             }
             setPlaces(p)
         }
+        // The list of a move that has not come is not for a later one: neither its tiles nor the place of the page
+        function forgetMove() {
+            moveSent = false
+            keptContentY = NaN
+        }
         // The places of the list; false when it has other tiles than the page
         function placesFromList() {
             var p = [], shown = []
@@ -1807,6 +1844,7 @@ HomeForm {
             loc.letGo()
             var moved = gridView.moveSent
             gridView.moveSent = false
+            gridView.keyTile = 0
             if (moved && gridView.placesFromList())
                 return
             gridView.places = []
@@ -1817,9 +1855,15 @@ HomeForm {
             readonly property QtObject tileObject: modelData
             readonly property int place: gridView.places.length ? gridView.places[index] : index
             readonly property int row: Math.floor(place / gridView.tileColumns)
-            readonly property bool filled: row >= gridView.firstRow - gridView.rowsAround
-                                           && row <= gridView.lastRow + gridView.rowsAround
-            onFilledChanged: { if (!filled) setSteeringHeld(false) }
+            readonly property bool inSight: row >= gridView.firstRow && row <= gridView.lastRow
+            readonly property bool near: row >= gridView.firstRow - gridView.rowsAround
+                                         && row <= gridView.lastRow + gridView.rowsAround
+            // a row more on each side: its shadow, a tile that slides off the page
+            readonly property bool drawn: row >= gridView.firstRow - 1 && row <= gridView.lastRow + 1
+            // The insides once made stay, and rest away from the page (the Loader below)
+            property bool filled: false
+            onInSightChanged: { if (inSight) filled = true }
+            onNearChanged: { if (near && !filled) tileFiller.start() }
             x: (place % gridView.tileColumns) * gridView.cellWidth
             y: row * gridView.cellHeight
             Behavior on x { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -1875,7 +1919,7 @@ HomeForm {
                 NumberAnimation { to:  2; duration: 60 }
                 NumberAnimation { to: -2; duration: 120 }
                 NumberAnimation { to:  0; duration: 60 }
-                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles
+                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles && id1.drawn
                 loops: Animation.Infinite; alwaysRunToEnd: true
             }
 
@@ -1892,8 +1936,11 @@ HomeForm {
             Loader {
                 anchors.fill: parent
                 active: id1.filled
-                // The rows around the page are made between the frames, one that comes on the page is there at once
-                asynchronous: id1.row < gridView.firstRow || id1.row > gridView.lastRow
+                // Flickable draws all it has, also off the page. Away from it the insides are hidden, and the chart does
+                // not paint; near it they are only not drawn: a screen reader goes on to their buttons. The tile
+                // itself is always there for it
+                visible: id1.near
+                opacity: id1.drawn ? 1 : 0
                 sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
             }
 
@@ -2488,7 +2535,7 @@ HomeForm {
 
             Timer {
                 id: toggleIconTimer
-                interval: 500; running: true; repeat: true
+                interval: 500; running: id1.near; repeat: true
                 onTriggered: { if(identificator === "inclination" && rootItem.autoInclinationEnabled()) myIcon.visible = !myIcon.visible; else myIcon.visible = settings.theme_tile_icon_enabled && !largeButton; }
             }
 
@@ -3028,6 +3075,9 @@ HomeForm {
             if (idx !== -1) {
                 // the whole page for the tile to go to
                 chartPanelTile = null
+                // held for longer than the list of the last move takes: it will not come
+                if (gridView.moveSent)
+                    gridView.forgetMove()
                 startIndex = idx
                 newIndex = idx
                 currentId = appModel[idx].gridId
