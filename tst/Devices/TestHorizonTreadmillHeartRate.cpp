@@ -43,6 +43,7 @@ class Horizon74ControlTestAccess {
     static bool continueWrite(const horizontreadmill &device, bool guarded, quint64 generation) {
         return device.continueFtmsWrite(guarded, generation);
     }
+    static void syncStopped(horizontreadmill &device, bool stopped) { device.syncWorkoutStopState(stopped); }
     static void feed(horizontreadmill &device, const QByteArray &packet) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2ACD), packet);
     }
@@ -250,6 +251,27 @@ TEST_F(HorizonTreadmillHeartRateTest, Horizon74StopCancelsAnInFlightPreambleEven
     device.start();
     EXPECT_FALSE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
     EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, true, Horizon74ControlTestAccess::generation(device)));
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74RecreatedAfterStopKeepsAutomaticTargetsSuspended) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    Horizon74ControlTestAccess::syncStopped(device, true);
+    EXPECT_TRUE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    device.start();
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, RecreatedOtherModelIsNotSuspendedByHorizonWorkaround) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.8AT 1234"));
+    Horizon74ControlTestAccess::syncStopped(device, true);
+    EXPECT_FALSE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
 }
 
 TEST_F(HorizonTreadmillHeartRateTest, Horizon74DetectsWhenFtmsInclinationIsAbsent) {

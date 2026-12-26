@@ -86,6 +86,7 @@ class horizontreadmill : public treadmill {
     quint64 horizon74StopGeneration = 0;
     bool horizon74Model() const;
     bool horizon74FtmsControl() const;
+    void syncWorkoutStopState(bool stopped);
     bool shouldSendInclination(double target);
     bool allowFtmsStartPreamble() const;
     bool continueFtmsWrite(bool guarded, quint64 generation) const;

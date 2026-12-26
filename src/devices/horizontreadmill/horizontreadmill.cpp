@@ -981,6 +981,13 @@ bool horizontreadmill::horizon74FtmsControl() const {
                           QZSettings::default_horizon_treadmill_force_ftms).toBool();
 }
 
+void horizontreadmill::syncWorkoutStopState(bool stopped) {
+    // Bluetooth may replace this driver object after a rescan. Do not lose an
+    // already completed QZ Stop and allow an old external target to restart it.
+    if (stopped && horizon74FtmsControl())
+        horizon74AutomaticStopped = true;
+}
+
 bool horizontreadmill::shouldSendInclination(double target) {
     return target != currentInclination().value() || (horizon74FtmsControl() && !horizon74InclinationReported);
 }
@@ -3093,6 +3100,8 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        if (homeform::singleton())
+            syncWorkoutStopState(homeform::singleton()->workoutStopped());
         vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
         if (vision_treadmill) {
             qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
