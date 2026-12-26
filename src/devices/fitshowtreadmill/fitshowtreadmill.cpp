@@ -165,6 +165,68 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
     m_startSpeedGate.cancel();
 }
 
+bool fitshowtreadmill::supportsFsPauseV11() const {
+    return fs_connected && bluetoothDevice.name().startsWith(QStringLiteral("FS-"), Qt::CaseInsensitive) &&
+           IS_PAUSE && !merach_t12_connected;
+}
+
+bool fitshowtreadmill::useFsResumeV11() const {
+    return supportsFsPauseV11() && CURRENT_STATUS == FITSHOW_STATUS_PAUSED;
+}
+
+void fitshowtreadmill::queueStartCommand(bool resumeV11) {
+    if (resumeV11) {
+        const uint8_t resume[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_RESUME_V11};
+        scheduleWrite(resume, sizeof(resume), QStringLiteral("resume tape"));
+    } else {
+        const uint8_t start[] = {
+            FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_READY_OR_START,
+            (FITSHOW_TREADMILL_SPORT_ID >> 0) & 0xFF,
+            (FITSHOW_TREADMILL_SPORT_ID >> 8) & 0xFF,
+            (FITSHOW_TREADMILL_SPORT_ID >> 16) & 0xFF,
+            (FITSHOW_TREADMILL_SPORT_ID >> 24) & 0xFF,
+            FITSHOW_SYS_MODE_NORMAL, 0x00, 0x00, 0x00
+        };
+        scheduleWrite(start, sizeof(start), QStringLiteral("init_start"));
+    }
+}
+
+void fitshowtreadmill::startTape() {
+    pauseFallbackAllowed = false;
+    emit debug(QStringLiteral("starting..."));
+    if (lastSpeed == 0.0)
+        lastSpeed = 0.5;
+
+    // A superseded v1.1 Pause must not remain ahead of an explicit Start.
+    if (supportsFsPauseV11() && bufferWrite.size() >= 3 &&
+        static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
+        static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
+        static_cast<uint8_t>(bufferWrite.at(2)) == FITSHOW_CONTROL_PAUSE_V11)
+        removeFromBuffer();
+
+    const bool resumeV11 = useFsResumeV11();
+    const bool fsResume = prepareFsResume();
+    m_startSpeedGate.startSent();
+    queueStartCommand(resumeV11);
+    // Do not reinitialise a genuine pause or send a zero incline on resume.
+    if (!resumeV11)
+        forceSpeedOrIncline(fsResume ? 0.5 : lastSpeed, lastInclination);
+    emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
+    lastStart = QDateTime::currentMSecsSinceEpoch();
+    requestStart = -1;
+    emit tapeStarted();
+}
+
+void fitshowtreadmill::queueStopOrPause(bool pauseRequested) {
+    pauseFallbackAllowed = pauseRequested;
+    const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected, supportsFsPauseV11());
+    const bool sendStop = command == FITSHOW_CONTROL_STOP;
+    lastStop = QDateTime::currentMSecsSinceEpoch();
+    const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
+    emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
+    scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
+}
+
 void fitshowtreadmill::clearFsResume() {
     m_fsResume.cancel();
     m_fsPauseAt = -1;
@@ -300,36 +362,8 @@ void fitshowtreadmill::update() {
             }
             requestInclination = -100;
         }
-        if (requestStart != -1) {
-            pauseFallbackAllowed = false;
-            emit debug(QStringLiteral("starting..."));
-            if (lastSpeed == 0.0) {
-                lastSpeed = 0.5;
-            }
-
-            uint8_t startTape1[] = {
-                FITSHOW_SYS_CONTROL,
-                FITSHOW_CONTROL_READY_OR_START,
-                (FITSHOW_TREADMILL_SPORT_ID >> 0) & 0xFF,
-                (FITSHOW_TREADMILL_SPORT_ID >> 8) & 0xFF,
-                (FITSHOW_TREADMILL_SPORT_ID >> 16) & 0xFF,
-                (FITSHOW_TREADMILL_SPORT_ID >> 24) & 0xFF,
-                FITSHOW_SYS_MODE_NORMAL,
-                0x00, // number of blocks (u8)
-                0x00,
-                0x00 // mode-dependent value (u16le)
-            };       // to verify
-            const bool fsResume = prepareFsResume();
-            m_startSpeedGate.startSent();
-            scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
-            // Resume at the minimum; restore only after fresh RUNNING telemetry.
-            forceSpeedOrIncline(fsResume ? 0.5 : lastSpeed, lastInclination);
-            emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
-
-            lastStart = QDateTime::currentMSecsSinceEpoch();
-            requestStart = -1;
-            emit tapeStarted();
-        }
+        if (requestStart != -1)
+            startTape();
         if (requestStop != -1) {
             // The workout's paused state is not the requested action:
             // Stop pressed after Pause must still send the physical Stop command.
@@ -337,13 +371,7 @@ void fitshowtreadmill::update() {
             requestPause = -1;
             requestStop = -1;
 
-            pauseFallbackAllowed = pauseRequested;
-            const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected);
-            const bool sendStop = command == FITSHOW_CONTROL_STOP;
-            lastStop = QDateTime::currentMSecsSinceEpoch();
-            const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
-            emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
-            scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
+            queueStopOrPause(pauseRequested);
         }
 
         if (retrySend >= 6 && bufferWrite.size() >= 3 && !debugMsgs.isEmpty()) { // 3 attempts
@@ -359,7 +387,8 @@ void fitshowtreadmill::update() {
             if (static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
                 static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
                 fitshowShouldFallbackToStop(static_cast<uint8_t>(bufferWrite.at(2)),
-                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1)) {
+                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1,
+                                            supportsFsPauseV11())) {
                 bufferWrite[2] = static_cast<char>(FITSHOW_CONTROL_STOP);
                 debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
                 pauseFallbackAllowed = false;
@@ -502,13 +531,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         } else if (par == FITSHOW_INFO_INCLINE) {
             if (full_len < 7) {
                 MAX_INCLINE = 0;
+                IS_PAUSE = false;
                 emit debug(QStringLiteral("Incline not supported"));
             } else {
                 MAX_INCLINE = full_array[3];
                 MIN_INCLINE = full_array[4];
-                if (full_len > 7 && (full_array[5] & 0x2) != 0x0) {
-                    IS_PAUSE = true;
-                }
+                IS_PAUSE = full_len > 7 && (full_array[5] & 0x2) != 0x0;
+                emit debug(QStringLiteral("FitShow v1.1 Pause advertised: ") + QString::number(IS_PAUSE));
                 emit debug(QStringLiteral("Incline between ") + QString::number(MIN_INCLINE) + QStringLiteral(" and ") +
                            QString::number(MAX_INCLINE));
             }
@@ -552,6 +581,15 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     if (cmd == FITSHOW_SYS_STATUS) {
         CURRENT_STATUS = par;
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
+        // A genuine paused status is sufficient confirmation even if the
+        // controller did not echo the v1.1 Pause command.
+        if (par == FITSHOW_STATUS_PAUSED && supportsFsPauseV11() && pauseFallbackAllowed &&
+            bufferWrite.size() >= 3 && static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
+            static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
+            static_cast<uint8_t>(bufferWrite.at(2)) == FITSHOW_CONTROL_PAUSE_V11) {
+            removeFromBuffer();
+            pauseFallbackAllowed = false;
+        }
         if (par == FITSHOW_STATUS_START) {
             if (fs_connected) {
                 const qint64 now = m_fsResumeClock.elapsed();
@@ -1223,6 +1261,8 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         pauseFallbackAllowed = false;
+        IS_PAUSE = false;
+        CURRENT_STATUS = FITSHOW_STATUS_NORMAL;
         clearFsResume();
         m_fsHadPause = false;
         cancelPendingStartTarget(QStringLiteral("connection lost"));

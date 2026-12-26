@@ -3183,6 +3183,26 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool nordictrack_tseries8_treadmill: false
             property bool bike_calories_model: false
 
+            property bool external_erg_bias_compensation: false
+            property bool ios_native_workout_session: false
+            property bool tile_black_screen_enabled: false
+            property int tile_black_screen_order: 85
+            property string speed_sensor_name: "Disabled"
+            property bool speed_sensor_as_bike: false
+
+            property bool dkn_h2o_ar_tc174: false
+            property double gears_max: 999.0
+            property double gears_min: -999.0
+            property bool tile_bike_pace_enabled: false
+            property int tile_bike_pace_order: 86
+            property bool tile_steering_buttons_enabled: false
+            property int  tile_steering_buttons_order: 98
+            property bool tile_navigation_buttons_enabled: false
+            property int  tile_navigation_buttons_order: 96
+            property string tile_charts: ""
+            property int tile_chart_minutes: 5
+            property int chart_auto_advance_seconds: 5
+
             // Optional outbound device commands; row/index defaults preserve legacy profiles.
             property double treadmill_inclination_override_device_command_0: 0.0
             property double treadmill_inclination_override_device_command_05: 0.5
@@ -3220,25 +3240,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property real treadmill_speed_decrease_anticipation: 0.0
             property int peloton_auto_start_delay: 0
 
-            property bool external_erg_bias_compensation: false
-            property bool ios_native_workout_session: false
-            property bool tile_black_screen_enabled: false
-            property int tile_black_screen_order: 85
-            property string speed_sensor_name: "Disabled"
-            property bool speed_sensor_as_bike: false
-
-            property bool dkn_h2o_ar_tc174: false
-            property double gears_max: 999.0
-            property double gears_min: -999.0
-            property bool tile_bike_pace_enabled: false
-            property int tile_bike_pace_order: 86
-            property bool tile_steering_buttons_enabled: false
-            property int  tile_steering_buttons_order: 98
-            property bool tile_navigation_buttons_enabled: false
-            property int  tile_navigation_buttons_order: 96
-            property string tile_charts: ""
-            property int tile_chart_minutes: 5
-            property int chart_auto_advance_seconds: 5
 
         }
 

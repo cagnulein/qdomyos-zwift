@@ -108,6 +108,7 @@ protected:
         void makeController() {
             const QBluetoothDeviceInfo info(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
                                             QStringLiteral("FS-TEST"), 0);
+            bluetoothDevice = info;
             m_control = QLowEnergyController::createCentral(info, this);
         }
         void finishStop() { requestStop = -1; requestPause = -1; }
@@ -129,6 +130,17 @@ protected:
         frame += char(checksum);
         frame += char(3);
         treadmill.characteristicChanged(QLowEnergyCharacteristic(), frame);
+    }
+    void feedPacket(TestTreadmill &treadmill, const QByteArray &frame) {
+        treadmill.characteristicChanged(QLowEnergyCharacteristic(), frame);
+    }
+    void clearQueue(TestTreadmill &treadmill) { treadmill.bufferWrite.clear(); treadmill.debugMsgs.clear(); }
+    void queueStop(TestTreadmill &treadmill, bool pause) { treadmill.queueStopOrPause(pause); }
+    void queueResumeFromStatus(TestTreadmill &treadmill) { treadmill.startTape(); }
+    bool supportsV11(const TestTreadmill &treadmill) { return treadmill.supportsFsPauseV11(); }
+    bool pauseQueued(const TestTreadmill &treadmill) { return treadmill.debugMsgs.contains(QStringLiteral("pause tape")); }
+    void setDeviceName(TestTreadmill &treadmill, const QString &name) {
+        treadmill.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
     }
     void feedRunning(TestTreadmill &treadmill, quint8 incline) {
         feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, incline);
@@ -328,4 +340,105 @@ TEST_F(FitShowTreadmillFeedbackTest, DisabledControlDoesNotRestore) {
     feedStatus(treadmill, FITSHOW_STATUS_START, 3);
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8);
     EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST(FitShowStopCommand, FsPauseV11DoesNotChangeOtherCommands) {
+    EXPECT_EQ(0x0a, fitshowStopCommand(true, false, true));
+    EXPECT_EQ(0x03, fitshowStopCommand(false, false, true));
+    EXPECT_EQ(0x06, fitshowStopCommand(true, false, false));
+    EXPECT_EQ(0x0a, fitshowStopCommand(true, true, false));
+    EXPECT_TRUE(fitshowShouldFallbackToStop(0x0a, true, true));
+    EXPECT_FALSE(fitshowShouldFallbackToStop(0x0a, true, false));
+    EXPECT_FALSE(fitshowShouldFallbackToStop(0x0a, false, true));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, AdvertisedFsPauseUsesV11AndTrueResumeUses09) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    // Exact INFO_INCLINE response from the device: configuration bit 1 is set.
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    EXPECT_TRUE(supportsV11(treadmill));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    EXPECT_EQ(QByteArray::fromHex("02530a"), queued(treadmill));
+    // The device acknowledges the v1.1 Pause command.
+    feedPacket(treadmill, QByteArray::fromHex("02530a5903"));
+    EXPECT_FALSE(pauseQueued(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    EXPECT_EQ(QByteArray::fromHex("025309"), queued(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, PausedStatusAlsoConfirmsUnacknowledgedPause) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    EXPECT_TRUE(pauseQueued(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+    EXPECT_FALSE(pauseQueued(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, FsWithoutCapabilityKeepsLegacyPauseAndStart) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    // Same response, but with pause support bit cleared.
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00005c03"));
+    EXPECT_FALSE(supportsV11(treadmill));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    EXPECT_EQ(QByteArray::fromHex("025306"), queued(treadmill));
+    clearQueue(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_NORMAL, 0);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    EXPECT_TRUE(queued(treadmill).startsWith(QByteArray::fromHex("0a53010000000000000000")));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, NonFsCapabilityDoesNotChangePauseProtocol) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    setDeviceName(treadmill, QStringLiteral("TR510-T"));
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    EXPECT_FALSE(supportsV11(treadmill));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    EXPECT_EQ(QByteArray::fromHex("025306"), queued(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, ExplicitStopAndIdleStartRemainLegacyOnV11Device) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    clearQueue(treadmill);
+    queueStop(treadmill, false);
+    EXPECT_EQ(QByteArray::fromHex("025303"), queued(treadmill));
+    clearQueue(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_NORMAL, 0);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    EXPECT_TRUE(queued(treadmill).startsWith(QByteArray::fromHex("0a53010000000000000000")));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, PauseCapabilityIsClearedWhenConfigurationChanges) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    EXPECT_TRUE(supportsV11(treadmill));
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00005c03"));
+    EXPECT_FALSE(supportsV11(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, StartSupersedesQueuedV11Pause) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    EXPECT_TRUE(pauseQueued(treadmill));
+    queueResumeFromStatus(treadmill);
+    EXPECT_FALSE(pauseQueued(treadmill));
+    EXPECT_TRUE(queued(treadmill).startsWith(QByteArray::fromHex("0a53010000000000000000")));
 }

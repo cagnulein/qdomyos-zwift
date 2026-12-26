@@ -96,6 +96,11 @@ class fitshowtreadmill : public treadmill {
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline);
     void cancelPendingStartTarget(const QString &reason);
+    bool supportsFsPauseV11() const;
+    bool useFsResumeV11() const;
+    void queueStartCommand(bool resumeV11);
+    void startTape();
+    void queueStopOrPause(bool pauseRequested);
     void clearFsResume();
     void expireFsPause(qint64 now);
     bool prepareFsResume();
