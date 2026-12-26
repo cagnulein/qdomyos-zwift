@@ -5092,6 +5092,10 @@ QZ를 다시 시작하세요</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>검은 화면</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>페이스 레벨</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5956,6 +5960,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Lithuanian</source>
         <translation>리투아니아어</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>크로아티아어</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10989,6 +10997,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Off</source>
         <translation>끔</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton 로잉 페이스 레벨</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>운동 중 Peloton 로잉 페이스 레벨을 조절합니다.</translation>
     </message>
 </context>
 <context>

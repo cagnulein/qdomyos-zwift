@@ -5042,6 +5042,10 @@ and restart QZ</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>หน้าจอดำ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>ระดับเพซ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5884,6 +5888,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Lithuanian</source>
         <translation>ลิทัวเนีย</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>โครเอเชีย</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10893,6 +10901,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>ปิด</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>ระดับเพซการพาย Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>ปรับระดับเพซการพาย Peloton ระหว่างออกกำลังกาย</translation>
     </message>
 </context>
 <context>

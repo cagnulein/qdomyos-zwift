@@ -5100,6 +5100,10 @@ e riavvia QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SCHERMO NERO</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Livello ritmo</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8214,6 +8218,10 @@ NOTE IMPORTANTI:
         <translation>Lituano</translation>
     </message>
     <message>
+        <source>Croatian</source>
+        <translation>Croato</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveno</translation>
     </message>
@@ -11017,6 +11025,14 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Off</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Livello ritmo canottaggio Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Regola il livello di ritmo del canottaggio Peloton durante un allenamento.</translation>
     </message>
 </context>
 <context>

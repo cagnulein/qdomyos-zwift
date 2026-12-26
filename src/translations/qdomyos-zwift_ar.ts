@@ -5027,6 +5027,10 @@ and restart QZ</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>شاشة سوداء</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>مستوى الوتيرة</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10795,6 +10799,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>إيقاف</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>مستوى وتيرة التجديف في Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>اضبط مستوى وتيرة التجديف في Peloton أثناء التمرين.</translation>
     </message>
 </context>
 <context>

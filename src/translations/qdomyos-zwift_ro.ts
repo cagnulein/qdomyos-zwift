@@ -5042,6 +5042,10 @@ and restart QZ</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ECRAN NEGRU</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivelul ritmului</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5884,6 +5888,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Lithuanian</source>
         <translation>Lituaniană</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croată</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10893,6 +10901,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivelul ritmului de vâslit Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajustează nivelul ritmului de vâslit Peloton în timpul unui antrenament.</translation>
     </message>
 </context>
 <context>

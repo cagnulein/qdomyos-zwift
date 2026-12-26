@@ -5058,6 +5058,10 @@ un restartējiet QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MELNS EKRĀNS</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempa līmenis</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5888,6 +5892,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Catalan</source>
         <translation>Katalāņu</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Horvātu</translation>
     </message>
     <message>
         <source>Lithuanian</source>
@@ -10945,6 +10953,14 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Izslēgts</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton airēšanas tempa līmenis</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Pielāgojiet Peloton airēšanas tempa līmeni treniņa laikā.</translation>
     </message>
 </context>
 <context>

@@ -3198,6 +3198,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string tile_charts: ""
             property int tile_chart_minutes: 5
             property int chart_auto_advance_seconds: 5
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
 
         }
 
@@ -3313,7 +3315,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             { label: qsTr("Slovenian"), value: "sl" },
             { label: qsTr("Estonian"), value: "et" },
             { label: qsTr("Latvian"), value: "lv" },
-            { label: qsTr("Lithuanian"), value: "lt" }
+            { label: qsTr("Lithuanian"), value: "lt" },
+            { label: qsTr("Croatian"), value: "hr" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {

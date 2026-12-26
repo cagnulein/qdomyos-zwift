@@ -5100,6 +5100,10 @@ e reinicie o QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>TELA PRETA</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nível de ritmo</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7161,6 +7165,10 @@ Permitir que o QZ altere esse valor?
     <message>
         <source>Lithuanian</source>
         <translation>Lituano</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croata</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -11029,6 +11037,14 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Desligado</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nível de ritmo de remo Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajuste o nível de ritmo de remo Peloton durante um treino.</translation>
     </message>
 </context>
 <context>

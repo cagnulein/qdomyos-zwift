@@ -5092,6 +5092,10 @@ en herstart QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ZWART SCHERM</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Temponiveau</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5956,6 +5960,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Lithuanian</source>
         <translation>Litouws</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatisch</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10989,6 +10997,14 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Uit</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roeitemponiveau</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Pas het Peloton-roeitemponiveau aan tijdens een training.</translation>
     </message>
 </context>
 <context>

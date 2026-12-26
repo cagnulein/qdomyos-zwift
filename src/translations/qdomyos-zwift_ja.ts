@@ -5100,6 +5100,10 @@ QZを再起動してください</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>黒い画面</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>ペースレベル</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7133,6 +7137,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Lithuanian</source>
         <translation>リトアニア語</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>クロアチア語</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -11061,6 +11069,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Off</source>
         <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton ローイングのペースレベル</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>ワークアウト中に Peloton ローイングのペースレベルを調整します。</translation>
     </message>
 </context>
 <context>

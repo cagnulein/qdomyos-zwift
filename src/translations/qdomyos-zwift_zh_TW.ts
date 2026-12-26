@@ -5042,6 +5042,10 @@ and restart QZ</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>黑色螢幕</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>配速等級</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5884,6 +5888,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Lithuanian</source>
         <translation>立陶宛文</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>克羅埃西亞文</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10893,6 +10901,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Off</source>
         <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton 划船配速等級</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>在訓練期間調整 Peloton 划船配速等級。</translation>
     </message>
 </context>
 <context>

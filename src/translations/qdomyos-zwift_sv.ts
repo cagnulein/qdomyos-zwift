@@ -5076,6 +5076,10 @@ och starta om QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SVART SKÄRM</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Temponivå</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5940,6 +5944,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Lithuanian</source>
         <translation>Litauiska</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatiska</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10965,6 +10973,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Av</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roddens temponivå</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Justera Peloton-roddens temponivå under ett träningspass.</translation>
     </message>
 </context>
 <context>

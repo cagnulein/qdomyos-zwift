@@ -5058,6 +5058,10 @@ ir paleiskite QZ iš naujo</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>JUODAS EKRANAS</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempo lygis</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5888,6 +5892,10 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
     <message>
         <source>Catalan</source>
         <translation>Katalonų</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatų</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -10945,6 +10953,14 @@ Numatyta: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Išjungta</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton irklavimo tempo lygis</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Treniruotės metu reguliuokite Peloton irklavimo tempo lygį.</translation>
     </message>
 </context>
 <context>
