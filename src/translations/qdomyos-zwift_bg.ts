@@ -8016,6 +8016,10 @@ IMPORTANT NOTES:
             <translation>Каталонски</translation>
         </message>
         <message>
+            <source>Slovenian</source>
+            <translation>Словенски</translation>
+        </message>
+        <message>
             <source>Slovak</source>
             <translation>Словашки</translation>
         </message>

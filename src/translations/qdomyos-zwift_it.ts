@@ -8116,6 +8116,10 @@ NOTE IMPORTANTI:
         <translation>Catalano</translation>
     </message>
     <message>
+        <source>Slovenian</source>
+        <translation>Sloveno</translation>
+    </message>
+    <message>
         <source>Slovak</source>
         <translation>Slovacco</translation>
     </message>

@@ -5860,6 +5860,10 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Katalánština</translation>
     </message>
     <message>
+        <source>Slovenian</source>
+        <translation>Slovinština</translation>
+    </message>
+    <message>
         <source>Slovak</source>
         <translation>Slovenština</translation>
     </message>
