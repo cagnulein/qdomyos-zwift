@@ -709,31 +709,31 @@ Pretende ativar os serviços necessários?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Objetivo de velocidade necessária</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Média pretendida (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocidade média pretendida</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Duração total (minutos)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Duração total em minutos</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Apenas informativo. Não altera a velocidade da passadeira.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar objetivo de velocidade</translation>
     </message>
 </context>
 <context>
@@ -5062,19 +5062,19 @@ e reinicie o QZ</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vel. necessária (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vel. necessária %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo esgotado</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Média %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10996,15 +10996,15 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocidade necessária (média pretendida)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocidade necessária %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Apenas passadeira. Mostra a velocidade necessária para atingir a média pretendida na duração escolhida. Toque no bloco para alterar os objetivos; não controla a passadeira.</translation>
     </message>
 </context>
 <context>

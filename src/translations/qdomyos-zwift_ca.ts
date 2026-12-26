@@ -693,31 +693,31 @@ Vols activar els serveis necessaris?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Objectiu de velocitat necessària</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mitjana objectiu (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat mitjana objectiu</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Durada total (minuts)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Durada total en minuts</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Només informatiu. No canvia la velocitat de la cinta.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Edita l’objectiu de velocitat</translation>
     </message>
 </context>
 <context>
@@ -5004,19 +5004,19 @@ i reinicia QZ</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vel. necessària (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vel. necessària %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Temps exhaurit</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Mitjana %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10860,15 +10860,15 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat necessària (mitjana objectiu)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat necessària %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Només per a cinta de córrer. Mostra la velocitat necessària per assolir la mitjana objectiu en la durada triada. Toca la rajola per canviar els objectius; no controla la cinta.</translation>
     </message>
 </context>
 <context>

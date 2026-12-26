@@ -709,31 +709,31 @@ Chcete zapnout požadované služby?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Cíl požadované rychlosti</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cílový průměr (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Cílová průměrná rychlost</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Celková doba (minuty)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Celková doba v minutách</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pouze informativní údaj. Nemění rychlost pásu.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Upravit cíl rychlosti</translation>
     </message>
 </context>
 <context>
@@ -5054,19 +5054,19 @@ a restartujte QZ</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Potřebná rychlost (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Potřebná rychlost %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Čas vypršel</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Prům. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10956,15 +10956,15 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Potřebná rychlost (cílový průměr)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Potřebná rychlost %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pouze běžecký pás. Zobrazuje rychlost potřebnou k dosažení cílového průměru ve zvolené době. Klepnutím na dlaždici změníte cíle; pás neovládá.</translation>
     </message>
 </context>
 <context>

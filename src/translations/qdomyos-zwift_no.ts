@@ -693,31 +693,31 @@ Vil du slå på de nødvendige tjenestene?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Mål for nødvendig hastighet</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mål for gjennomsnitt (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ønsket gjennomsnittshastighet</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Total tid (minutter)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Total tid i minutter</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun veiledende. Endrer ikke hastigheten på tredemøllen.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre hastighetsmål</translation>
     </message>
 </context>
 <context>
@@ -5038,19 +5038,19 @@ og start QZ på nytt</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nødvendig hastighet (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nødvendig hastighet %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiden er ute</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Snitt %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10932,15 +10932,15 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nødvendig hastighet (ønsket snitt)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nødvendig hastighet %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tredemølle. Viser hastigheten som kreves for å nå ønsket gjennomsnitt innen valgt tid. Trykk på flisen for å endre målene; den styrer ikke tredemøllen.</translation>
     </message>
 </context>
 <context>

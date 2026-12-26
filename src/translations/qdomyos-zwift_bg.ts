@@ -681,31 +681,31 @@ Would you like to enable the required services?</source>
         </message>
         <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Цел за необходимата скорост</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Целева средна скорост (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Целева средна скорост</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Обща продължителност (минути)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Обща продължителност в минути</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Само за информация. Не променя скоростта на пътеката.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактиране на целта за скорост</translation>
     </message>
 </context>
     <context>
@@ -5008,19 +5008,19 @@ and restart QZ</source>
         </message>
         <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Необх. скорост (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Необх. скорост %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Времето изтече</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Средно %1 / %2 мин</translation>
     </message>
 </context>
     <context>
@@ -10900,15 +10900,15 @@ Default: A = -0.96, B = 1.33</source>
         </message>
         <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Необходима скорост (целева средна)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Необходима скорост %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Само за бягаща пътека. Показва скоростта, необходима за достигане на целевата средна стойност за избраното време. Докоснете плочката за промяна на целите; тя не управлява пътеката.</translation>
     </message>
 </context>
     <context>

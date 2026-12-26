@@ -693,31 +693,31 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaaditun nopeuden tavoite</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekeskiarvo (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoiteltu keskinopeus</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisaika (minuuttia)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisaika minuutteina</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain tiedoksi. Ei muuta juoksumaton nopeutta.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Muokkaa nopeustavoitetta</translation>
     </message>
 </context>
 <context>
@@ -5004,19 +5004,19 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaadittu nopeus (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaadittu nopeus %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika päättyi</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiarvo %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10860,15 +10860,15 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaadittu nopeus (tavoitekeskiarvo)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaadittu nopeus %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain juoksumatolle. Näyttää nopeuden, jolla tavoitekeskiarvo saavutetaan valitussa ajassa. Muuta tavoitteita napauttamalla ruutua; se ei ohjaa juoksumattoa.</translation>
     </message>
 </context>
 <context>
