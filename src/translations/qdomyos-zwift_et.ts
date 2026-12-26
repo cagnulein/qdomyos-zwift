@@ -5822,6 +5822,10 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Katalaani</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Läti</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveeni</translation>
     </message>

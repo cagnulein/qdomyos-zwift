@@ -8138,6 +8138,10 @@ NOTE IMPORTANTI:
         <translation>Estone</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lettone</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveno</translation>
     </message>

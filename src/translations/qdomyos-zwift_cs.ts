@@ -5882,6 +5882,10 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Estonština</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lotyština</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slovinština</translation>
     </message>

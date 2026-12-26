@@ -15482,7 +15482,8 @@
           "bg",
           "sk",
           "sl",
-          "et"
+          "et",
+          "lv"
         ],
         "labels": [
           "Auto (System)",
@@ -15519,7 +15520,8 @@
           "Bulgarian",
           "Slovak",
           "Slovenian",
-          "Estonian"
+          "Estonian",
+          "Latvian"
         ]
       },
       "restartRequired": false

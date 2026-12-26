@@ -7087,6 +7087,10 @@ Permitir que o QZ altere esse valor?
         <translation>Estoniano</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Letão</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Esloveno</translation>
     </message>

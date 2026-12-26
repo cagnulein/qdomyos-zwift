@@ -5882,6 +5882,10 @@ Mag QZ deze waarde wijzigen?
         <translation>Estisch</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lets</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Sloveens</translation>
     </message>

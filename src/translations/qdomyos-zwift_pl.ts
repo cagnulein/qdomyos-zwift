@@ -5882,6 +5882,10 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Estoński</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Łotewski</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Słoweński</translation>
     </message>

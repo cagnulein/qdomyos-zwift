@@ -5866,6 +5866,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Észt</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lett</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Szlovén</translation>
     </message>

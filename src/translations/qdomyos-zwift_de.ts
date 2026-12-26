@@ -7051,6 +7051,10 @@ Darf QZ diesen Wert ändern?
         <translation>Estnisch</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Lettisch</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Slowenisch</translation>
     </message>

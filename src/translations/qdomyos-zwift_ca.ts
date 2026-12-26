@@ -5810,6 +5810,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Estonià</translation>
     </message>
     <message>
+        <source>Latvian</source>
+        <translation>Letó</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Eslovè</translation>
     </message>
