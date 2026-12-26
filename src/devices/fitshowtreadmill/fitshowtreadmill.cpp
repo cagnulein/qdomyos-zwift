@@ -264,6 +264,7 @@ void fitshowtreadmill::clearFsResume() {
     m_fsPauseAt = -1;
     m_fsSawStopping = false;
     m_fsAppResume = false;
+    m_fsV11EndResumeAt = -1;
 }
 
 void fitshowtreadmill::expireFsPause(qint64 now) {
@@ -290,7 +291,11 @@ bool fitshowtreadmill::prepareFsResume() {
 
 void fitshowtreadmill::changeSpeed(double speed) {
     // A later explicit or workout target always takes precedence.
+    // Keep an already confirmed startup gate while a newer target replaces
+    // the saved speed; transient END frames must not discard that target.
+    const qint64 transitionAt = m_startSpeedGate.waitingForRunning() ? m_fsV11EndResumeAt : -1;
     clearFsResume();
+    m_fsV11EndResumeAt = transitionAt;
     treadmill::changeSpeed(speed);
 }
 
@@ -614,6 +619,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         }
     }
     if (cmd == FITSHOW_SYS_STATUS) {
+        const int previousStatus = CURRENT_STATUS;
         CURRENT_STATUS = par;
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         // A genuine paused status is sufficient confirmation even if the
@@ -642,6 +648,25 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         } else if (par == FITSHOW_STATUS_RUNNING || par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED ||
                    par == FITSHOW_STATUS_END) {
             if (full_len >= 16) {
+                const qint64 now = m_fsResumeClock.elapsed();
+                const double reportedSpeed = array[2] / 10.0;
+                // Some v1.1 FS consoles report END while starting from a
+                // confirmed pause, with the belt already at minimum speed.
+                // Treat it as a bounded transition only in that sequence.
+                const bool newV11EndResume = par == FITSHOW_STATUS_END && supportsFsPauseV11() &&
+                    previousStatus == FITSHOW_STATUS_PAUSED && reportedSpeed > 0.0 &&
+                    reportedSpeed <= qMax(1.0, MIN_SPEED / 10.0) + 0.2 &&
+                    requestStop == -1 && requestPause == -1 &&
+                    ((m_fsAwaitingResumeStart && m_fsResumeStartObserved) ||
+                     (m_fsHadPause && m_fsResume.pending()));
+                if (newV11EndResume) {
+                    m_fsV11EndResumeAt = now;
+                    m_fsResume.statusResume(now);
+                    emit debug(QStringLiteral("FitShow resume: transitional END after pause"));
+                }
+                const bool v11EndResume = par == FITSHOW_STATUS_END && m_fsV11EndResumeAt >= 0 &&
+                    now >= m_fsV11EndResumeAt && now - m_fsV11EndResumeAt <= 15000 &&
+                    requestStop == -1 && requestPause == -1;
                 if (par == FITSHOW_STATUS_RUNNING) {
                     const bool resumeConfirmed = !m_fsAwaitingResumeStart || m_fsResumeStartObserved;
                     if (resumeConfirmed && m_fsAwaitingResumeStart)
@@ -657,7 +682,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         emit debug(QStringLiteral("FitShow startup: RUNNING confirmed; releasing deferred workout target"));
                     }
                 } else {
-                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_END ||
+                    if (par == FITSHOW_STATUS_STOP || (par == FITSHOW_STATUS_END && !v11EndResume) ||
                         (par == FITSHOW_STATUS_PAUSED &&
                          (!m_fsAwaitingResumeStart || m_fsResumeStartObserved)))
                         cancelPendingStartTarget(QStringLiteral("stopped before RUNNING"));
@@ -676,7 +701,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         m_fsSawStopping = true;
                         if (speed == 0.0)
                             m_fsResume.statusPause();
-                    } else if (par == FITSHOW_STATUS_END) {
+                    } else if (par == FITSHOW_STATUS_END && !v11EndResume) {
                         clearFsResume();
                     } else if (par == FITSHOW_STATUS_RUNNING &&
                                (!m_fsAwaitingResumeStart || m_fsResumeStartObserved)) {
@@ -695,8 +720,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                             requestSpeed = restore; // Raw motor speed: do not reapply gain.
                             emit debug(QStringLiteral("FitShow resume: restoring motor speed ") + QString::number(restore));
                         }
-                        if (restore > 0.0)
+                        if (restore > 0.0) {
                             m_fsHadPause = false;
+                            m_fsV11EndResumeAt = -1;
+                        }
                     }
                 }
                 uint16_t seconds_elapsed = anyrun ? array[4] * 60 + array[5] : array[4] | array[5] << 8;

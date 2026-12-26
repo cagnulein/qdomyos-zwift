@@ -168,6 +168,17 @@ protected:
         feedStatus(treadmill, FITSHOW_STATUS_NORMAL, 0);
     }
     void prepareAppResume(TestTreadmill &treadmill) { treadmill.prepareFsResume(); }
+    void pauseV11(TestTreadmill &treadmill) {
+        feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+        treadmill.stop(true);
+        treadmill.finishStop();
+        feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
+        feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
+        clearQueue(treadmill);
+    }
+    void expireEndTransition(TestTreadmill &treadmill) {
+        treadmill.m_fsV11EndResumeAt = treadmill.m_fsResumeClock.elapsed() - 15001;
+    }
     void expirePause(TestTreadmill &treadmill) { treadmill.expireFsPause(treadmill.m_fsPauseAt + 900001); }
     void disconnectDriver(TestTreadmill &treadmill) {
         treadmill.controllerStateChanged(QLowEnergyController::UnconnectedState);
@@ -544,4 +555,86 @@ TEST_F(FitShowTreadmillFeedbackTest, ResumeAcknowledgementAndRunningReleaseGate)
     EXPECT_TRUE(waitingForRunning(treadmill));
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
     EXPECT_FALSE(waitingForRunning(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11AppResumeEndThenRunningRestoresOnce) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    queueResumeFromStatus(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0253095a03"));
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11PhysicalResumeEndThenRunningRestoresOnce) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11ActualEndAtZeroDoesNotRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 0, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11EndTransitionTimesOutAndCannotRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    expireEndTransition(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11StopAndNewTargetWinDuringEndTransition) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseV11(treadmill);
+    queueResumeFromStatus(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0253095a03"));
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    treadmill.changeSpeed(3.0);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    EXPECT_TRUE(waitingForRunning(treadmill));
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
+    pauseV11(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    treadmill.stop(false);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, LegacyEndWithPositiveSpeedDoesNotRestore) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    pauseAndStop(treadmill);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
 }

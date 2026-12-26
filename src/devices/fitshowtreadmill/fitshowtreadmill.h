@@ -158,6 +158,7 @@ class fitshowtreadmill : public treadmill {
     bool m_fsAwaitingResumeStart = false;
     bool m_fsResumeStartObserved = false;
     qint64 m_fsResumeStartAt = -1;
+    qint64 m_fsV11EndResumeAt = -1;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;
