@@ -3847,6 +3847,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>הקטנת החלון</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>מזעור החלון</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>חלון האימון של QZ, ממוזער</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>שאלה של Peloton ממתינה לתשובה</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>העברה לצד השני</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>סגירת החלון</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>

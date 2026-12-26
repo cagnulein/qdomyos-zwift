@@ -3900,6 +3900,26 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Finestra più piccola</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Riduci a icona la finestra</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Finestra di allenamento QZ, ridotta a icona</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Domanda di Peloton in attesa di risposta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Sposta sull&apos;altro lato</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Chiudi la finestra</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Inclinazione (%)</translation>
     </message>

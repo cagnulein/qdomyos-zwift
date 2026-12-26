@@ -3900,6 +3900,26 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Fenster verkleinern</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Fenster minimieren</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-Trainingsfenster, minimiert</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-Frage wartet auf eine Antwort</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Auf die andere Seite verschieben</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Fenster schließen</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Neigung (%)</translation>
     </message>

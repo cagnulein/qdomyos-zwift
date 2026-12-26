@@ -3900,6 +3900,26 @@ This may take a few moments on first startup.</source>
         <translation>ウィンドウを小さくする</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>ウィンドウを最小化</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ ワークアウトウィンドウ、最小化中</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton の質問が回答を待っています</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>反対側に移動</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ウィンドウを閉じる</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>傾斜度 (%)</translation>
     </message>

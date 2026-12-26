@@ -3850,6 +3850,26 @@ The following questions will customize QZ for your equipment and goals.</source>
             <translation>По-малък прозорец</translation>
         </message>
         <message>
+            <source>Minimize window</source>
+            <translation>Минимизирай прозореца</translation>
+        </message>
+        <message>
+            <source>QZ workout window, minimized</source>
+            <translation>Прозорец за тренировка на QZ, минимизиран</translation>
+        </message>
+        <message>
+            <source>Peloton question waiting for an answer</source>
+            <translation>Въпрос от Peloton чака отговор</translation>
+        </message>
+        <message>
+            <source>Move to the other side</source>
+            <translation>Премести на другата страна</translation>
+        </message>
+        <message>
+            <source>Close window</source>
+            <translation>Затвори прозореца</translation>
+        </message>
+        <message>
             <source>Inclination (%)</source>
             <translation>Наклон (%)</translation>
         </message>

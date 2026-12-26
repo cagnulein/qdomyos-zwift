@@ -3900,6 +3900,26 @@ This may take a few moments on first startup.</source>
         <translation>창 작게</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>창 최소화</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 운동 창, 최소화됨</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 질문이 답변을 기다리는 중</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>반대쪽으로 이동</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>창 닫기</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>경사도 (%)</translation>
     </message>

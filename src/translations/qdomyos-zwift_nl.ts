@@ -3900,6 +3900,26 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Venster verkleinen</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Venster minimaliseren</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-trainingsvenster, geminimaliseerd</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Vraag van Peloton wacht op antwoord</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Naar de andere kant verplaatsen</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Venster sluiten</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Hellingsgraad (%)</translation>
     </message>

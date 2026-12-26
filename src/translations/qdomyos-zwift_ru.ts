@@ -3900,6 +3900,26 @@ This may take a few moments on first startup.</source>
         <translation>Уменьшить окно</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Свернуть окно</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Окно тренировки QZ, свёрнуто</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Вопрос Peloton ждёт ответа</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Переместить на другую сторону</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Закрыть окно</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Наклон (%)</translation>
     </message>

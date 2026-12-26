@@ -3884,6 +3884,26 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Ablak kicsinyítése</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Ablak kis méretre zárása</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ edzésablak, kis méretben</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-kérdés válaszra vár</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Áthelyezés a másik oldalra</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Ablak bezárása</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Emelkedés (%)</translation>
     </message>

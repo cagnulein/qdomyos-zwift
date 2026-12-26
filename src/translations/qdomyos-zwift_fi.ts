@@ -3862,6 +3862,26 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Pienennä ikkunaa</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Pienennä ikkuna kuplaksi</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ:n harjoitusikkuna, pienennetty</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-kysymys odottaa vastausta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Siirrä toiselle puolelle</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Sulje ikkuna</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Kaltevuus (%)</translation>
     </message>

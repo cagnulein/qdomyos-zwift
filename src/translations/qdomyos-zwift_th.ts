@@ -3862,6 +3862,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>ย่อขนาดหน้าต่าง</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>ย่อหน้าต่างเป็นฟองลอย</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>หน้าต่างออกกำลังกาย QZ ย่ออยู่</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>คำถามจาก Peloton กำลังรอคำตอบ</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>ย้ายไปอีกด้าน</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ปิดหน้าต่าง</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>ความชัน (%)</translation>
     </message>

@@ -3900,6 +3900,26 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Diminuir janela</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimizar janela</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Janela de treino do QZ, minimizada</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pergunta do Peloton a aguardar resposta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mover para o outro lado</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Fechar janela</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Inclinação (%)</translation>
     </message>

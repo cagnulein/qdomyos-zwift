@@ -3862,6 +3862,26 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Perkecil jendela</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimalkan jendela</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Jendela latihan QZ, diminimalkan</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pertanyaan Peloton menunggu jawaban</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Pindahkan ke sisi lain</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Tutup jendela</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Kemiringan (%)</translation>
     </message>

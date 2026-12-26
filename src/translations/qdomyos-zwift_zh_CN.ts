@@ -3900,6 +3900,26 @@ This may take a few moments on first startup.</source>
         <translation>缩小窗口</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>最小化窗口</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 锻炼窗口，已最小化</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 问题等待回答</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>移到另一侧</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>关闭窗口</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>坡度（%）</translation>
     </message>

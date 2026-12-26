@@ -3862,6 +3862,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>縮小視窗</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>最小化視窗</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 訓練視窗，已最小化</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 問題等待回答</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>移至另一側</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>關閉視窗</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>坡度（%）</translation>
     </message>
