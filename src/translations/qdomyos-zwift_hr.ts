@@ -301,6 +301,38 @@
         <source>No app connected</source>
         <translation>Nijedna aplikacija nije povezana</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d. MMMM yyyy.</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Zadnji put korišteno: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Ukloni s popisa</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Ukloniti „%1” s popisa? Uređaj će se opet pojaviti kad se ponovno poveže.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Ukloni</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Ukloni %1 s popisa</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
