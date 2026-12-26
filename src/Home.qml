@@ -43,7 +43,7 @@ HomeForm {
         Accessible.role: Accessible.Pane
         Accessible.ignored: true
     }
-    // The Start/Stop row is the header of the grid (see GridView.header below), so it scrolls with
+    // The Start/Stop row is the header of the grid (gridView below), so it scrolls with
     // the tiles as one page. It spans the page, not just the grid, so its buttons stay centred
     topBar.x: -gridView.x
     topBar.width: gridBox.width
@@ -982,9 +982,7 @@ HomeForm {
         var index = chartPanelTile ? chartPanelIndex() : -1
         if (index < 0)
             return
-        // the rows first: the view lays them out later
-        gridView.forceLayout()
-        var top = gridView.rowsTop() + Math.floor(index / gridView.tileColumns) * gridView.cellHeight
+        var top = Math.floor(index / gridView.tileColumns) * gridView.cellHeight
         var y = Math.max(gridView.contentY, top + 123 * settings.ui_zoom / 100 + 8 - gridView.height)
         y = gridView.clampContentY(Math.min(y, top - 8))
         chartPanelScroll.stop()
@@ -1001,8 +999,8 @@ HomeForm {
         return true
     }
     StackView.onDeactivating: chartPanelTile = null
-    // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
-    // (after "+" the page jumped up). The place of the page is kept
+    // sortTiles() sets a new appModel and the page goes back to its top; after a tile added, removed or moved in
+    // the edit mode it keeps its place, this one
     property real keptContentY: NaN
     // The add or remove button that was pressed is gone with the old model, and TalkBack went back
     // to the top of the page: the focus goes to the button now in its place - the next tile to add,
@@ -1053,15 +1051,12 @@ HomeForm {
         function onTilesSorted() {
             refreshHiddenTiles()
             tileInfoBadge = null
-            if (!isNaN(keptContentY)) {
-                var y = keptContentY
-                keptContentY = NaN
-                // the new model and the new height of the footer are in the grid already (both set
-                // before this signal); forceLayout() makes sure nothing is left to lay out before
-                // clampContentY() reads the bounds of the new list
-                gridView.forceLayout()
-                gridView.contentY = gridView.clampContentY(y)
-            }
+            var y = keptContentY
+            keptContentY = NaN
+            // the page may still be on its way to the tile of an arrow key (goToTile)
+            listSnap.stop()
+            // the new tiles and the new height of the footer are in the bounds already (both set before this)
+            gridView.contentY = isNaN(y) ? -gridView.topMargin : gridView.clampContentY(y)
             focusAfterSort()
             // the tile of the panel was removed, or it has another place
             if (chartPanelTile && chartPanelIndex() < 0)
@@ -1480,7 +1475,7 @@ HomeForm {
         visible: tileInfoBadge !== null && tileInfoEntry !== null
         // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
         // press (to the tile a screen reader moves to - scrolledByPage, scrollItemIntoView() of main.cpp;
-        // the status line of a workout coming or going - onRowsRoomChanged), resized (rotation) or its
+        // the status line of a workout coming or going - onTopMarginChanged), resized (rotation) or its
         // tiles resized (the size buttons pressed by a screen reader: at 100 % and above the badge keeps
         // its size) closes it
         Connections {
@@ -1546,7 +1541,7 @@ HomeForm {
         anchors.fill: parent
         anchors.topMargin: window.lockTiles ? 0 : -headerToolbar.contentHeight
         // The panel of the chart options takes the bottom of the page; the grid ends there, and its tiles are drawn on
-        // for 28 more, behind the round corners of the panel (displayMarginEnd)
+        // for 28 more, behind the round corners of the panel (gridView does not clip)
         anchors.bottomMargin: Math.max(0, chartPanelRoom - 28)
         clip: true
         // The page background reaches up with it: behind the tiles there the window colour would
@@ -1558,13 +1553,15 @@ HomeForm {
         }
     }
 
-    GridView {
+    // The tiles of the page: a Flickable that places them itself, not a GridView, which has one size for all its
+    // cells. A row of the tiles is at its number * cellHeight, the header lies above the first one, in topMargin,
+    // the footer below the last one
+    Flickable {
         parent: gridBox
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.min(28, chartPanelRoom)
-        displayMarginEnd: Math.min(28, chartPanelRoom)
         // The tiles stretch to fill the row: the space left over by a whole number of columns
         // is shared between the columns, up to a quarter of the tile width, and what remains
         // centres the grid. Measured on the page, so the Android insets are excluded.
@@ -1582,16 +1579,56 @@ HomeForm {
         // Columns counted on the whole page, as before the margins: on a 360 dp phone the margins
         // would leave one column instead of two. The tiles get narrower there instead (165 dp)
         readonly property int tileColumns: Math.max(1, Math.floor(parent.width / tileBaseWidth))
-        cellWidth: Math.floor(Math.min(tileRowWidth / tileColumns, tileBaseWidth * 1.25))
+        readonly property real cellWidth: Math.floor(Math.min(tileRowWidth / tileColumns, tileBaseWidth * 1.25))
         width: tileColumns * cellWidth
         anchors.horizontalCenterOffset: tileGap / 2
-        cellHeight: 130 * settings.ui_zoom / 100
+        readonly property real cellHeight: 130 * settings.ui_zoom / 100
+        contentHeight: Math.ceil(tileRepeater.count / tileColumns) * cellHeight + tilesFooter.height
+        flickableDirection: Flickable.VerticalFlick
         focus: true
-        model: appModel
-        // While the tiles are being moved the gap above the first row is part of the content,
-        // so it scrolls away with the tiles instead of staying as an empty band. Modern look: the
-        // tile size row takes its place in the header (editRoom)
-        topMargin: window.lockTiles && !window.ui.modern ? 30 : 0
+        // The arrows of a keyboard or a remote go from tile to tile and scroll the page to it, as in a GridView: the
+        // header with the first row, the footer with the last one. Past the ends the key is left to others
+        Keys.enabled: interactive
+        Keys.onUpPressed: (event)=> { event.accepted = goToTile(keyTile - tileColumns) }
+        Keys.onDownPressed: (event)=> { event.accepted = goToTile(keyTile + tileColumns) }
+        Keys.onLeftPressed: (event)=> { event.accepted = goToTile(keyTile - 1) }
+        Keys.onRightPressed: (event)=> { event.accepted = goToTile(keyTile + 1) }
+        property int keyTile: 0
+        function goToTile(place) {
+            if (place < 0 || place >= tileRepeater.count)
+                return false
+            keyTile = place
+            var row = Math.floor(place / tileColumns), lastTiles = Math.floor((tileRepeater.count - 1) / tileColumns)
+            var top = row === 0 ? -topMargin : row * cellHeight
+            var bottom = row === lastTiles ? contentHeight + bottomMargin : (row + 1) * cellHeight
+            listSnap.to = clampContentY(Math.min(top, Math.max(listSnap.running ? listSnap.to : contentY, bottom - height)))
+            listSnap.restart()
+            return true
+        }
+        // The tiles on the page have their insides at once, those 320 above and below it (as the cacheBuffer of a
+        // GridView) one by one between the frames: all together a new list would take twice the time. Not with
+        // Loader.asynchronous: one destroyed before it is ready may crash (QTBUG-86255, fixed in Qt 5.15.16 and 6.1)
+        Timer {
+            id: tileFiller
+            interval: 1
+            repeat: true
+            onTriggered: {
+                for (var i = 0; i < tileRepeater.count; i++) {
+                    var tile = tileRepeater.itemAt(i)
+                    if (tile && tile.near && !tile.filled) {
+                        tile.filled = true
+                        return
+                    }
+                }
+                stop()
+            }
+        }
+        readonly property int firstRow: Math.floor(contentY / cellHeight)
+        readonly property int lastRow: Math.floor((contentY + height) / cellHeight)
+        readonly property int rowsAround: Math.ceil(320 / cellHeight)
+        // The room of the header. While the tiles are being moved the gap above the first row scrolls away with the
+        // tiles instead of staying as an empty band. Modern look: the tile size row takes its place (editRoom)
+        topMargin: window.lockTiles && !window.ui.modern ? 30 : rowsRoom
         // Modern look: while the support button "?" is in the corner the list goes on under the
         // last row by the button and its 16 dp margin (main.qml), so at the end it covers no tile
         bottomMargin: window.ui.modern && window.supportHelpShown ? 56 + 16 : 0
@@ -1610,58 +1647,31 @@ HomeForm {
         readonly property real rowsRoom: window.lockTiles ? (window.ui.modern ? editRoom : 0)
                                          : barRoom + (modernControlsShown ? modernTilesTop
                                                       : rootItem.topBarHeight + (window.ui.modern && !modernInfoShown ? 12 : 30))
-        header: Item {
+        // Before the tiles, so under them, as in the page before: the help text below the row (shown while
+        // searching) reaches down over the tiles
+        Item {
+            y: -height
             width: gridView.width
             height: gridView.rowsRoom
-            // Under the tiles, as in the page before: the help text below the row (shown while
-            // searching) reaches down over the tiles. GridView would put the header at z 1, over them
-            z: -1
             Component.onCompleted: {
                 topBar.parent = this
                 editSizeCard.parent = this
             }
         }
-        // Modern look, edit mode: the tiles that are off, below the tiles
-        footer: Item {
-            width: gridView.width
-            height: editAddSection.visible ? editAddSection.height : 0
-            Component.onCompleted: editAddSection.parent = this
-        }
-        // Modern look, edit mode: deep in the tiles to add the page lies more than two rows
-        // below the last tile, and Qt 5.15 GridView loops then: such a jump drops the delegates and
-        // makes the last row again (qquickgridview.cpp v5.15.0:495-510), the cleanup keeps one of
-        // them (588-610), and a new delegate asks for another fill a frame later
-        // (qquickitemview.cpp v5.15.0:1801-1808) - delegates made and dropped for ever, the window never idles.
-        // The same in 6.8.2 (qquickgridview.cpp:481-496). A cache as tall as the section keeps the
-        // tiles within reach, so the jump never comes. Any other room under the tiles in the edit
-        // mode needs to be in here too. 320 - the default of Qt
-        cacheBuffer: editMode && editAddSection.visible
-                     ? Math.max(320, Math.ceil(editAddSection.height + cellHeight)) : 320
-        // The top of the first row: 0, but after a turn or another number of columns the view may keep its rows where
-        // they were and move its origin instead (a function: originY is worked out when it is read)
-        function rowsTop() { return originY + rowsRoom }
-        // The bounds of contentY: the header lies above the first row (originY)
+        // The bounds of contentY: the header lies above the first row
         function clampContentY(y) {
-            var top = originY - topMargin
-            return Math.max(top, Math.min(originY + contentHeight + bottomMargin - height, y))
+            return Math.max(-topMargin, Math.min(contentHeight + bottomMargin - height, y))
         }
-        // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap
-        function keepAtTop() {
-            if (contentY <= 0)
-                contentY = -topMargin - rowsRoom
-        }
-        onTopMarginChanged: keepAtTop()
+        // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap.
         // Modern look: the status line comes and goes with a loaded workout, and the room above
         // the first row with it. Only a list at the top goes to the new top; a scrolled one keeps
         // its tiles where they are (the first row at the edge of the shown area has contentY <= 0
         // as well)
-        property real lastRowsRoom: 0
-        onRowsRoomChanged: {
-            if (!window.ui.modern)
-                keepAtTop()
-            else if (contentY <= -topMargin - lastRowsRoom + 1)
-                contentY = -topMargin - rowsRoom
-            lastRowsRoom = rowsRoom
+        property real lastTopMargin: 0
+        onTopMarginChanged: {
+            if (contentY <= (window.ui.modern ? 1 - lastTopMargin : 0))
+                contentY = -topMargin
+            lastTopMargin = topMargin
         }
         // Modern look before connection: the grid is still empty and the "searching" state
         // (HomeForm modernEmpty) is in its header: the grid does not scroll then, the state does
@@ -1686,13 +1696,13 @@ HomeForm {
 
         // The app toolbar slides away while the tiles scroll down and comes back as soon as they
         // scroll up, 1:1 with them (Material "scroll|enterAlways"): it hangs over the grid
-        // (main.qml), so the tiles never move under the finger. scrolledNow, not contentY: at
-        // start originY follows contentY later. Past the top or the end the view only springs
-        // back, which does not move the toolbar, and at the top it is always shown
-        readonly property real scrolledNow: contentY - originY
+        // (main.qml), so the tiles never move under the finger. Past the top or the end the view only
+        // springs back, which does not move the toolbar, and at the top it is always shown
+        readonly property real scrolledNow: contentY + topMargin
+        readonly property real scrollRange: Math.max(topMargin + contentHeight + bottomMargin - height, 0)
         property real lastBarScroll: 0
         onScrolledNowChanged: {
-            var s = Math.min(Math.max(scrolledNow, 0), Math.max(contentHeight + bottomMargin - height, 0))
+            var s = Math.min(Math.max(scrolledNow, 0), scrollRange)
             var d = s - lastBarScroll
             lastBarScroll = s
             if (window.lockTiles || barSnap.running)
@@ -1719,7 +1729,7 @@ HomeForm {
             var b = headerToolbar.barShift, h = headerToolbar.contentHeight
             // the end of the list: with the room under the last row (bottomMargin) while the
             // support button is shown, or the toolbar snap pulled that row back under the button
-            var maxS = Math.max(contentHeight + bottomMargin - height, 0)
+            var maxS = scrollRange
             var s = Math.min(Math.max(scrolledNow, 0), maxS)
             if (s > 0 && s < h) {
                 // The toolbar follows the list back to the top by itself (barShift <= s). A list
@@ -1727,7 +1737,7 @@ HomeForm {
                 // only as far as the list, so the last row stays in view
                 var end = Math.min(h, maxS)
                 var hide = b >= end / 2
-                listSnap.to = originY + (hide ? end : 0)
+                listSnap.to = (hide ? end : 0) - topMargin
                 listSnap.start()
                 if (hide) {
                     barSnap.to = end
@@ -1741,7 +1751,17 @@ HomeForm {
         // The panel opened or grew, the page turned: its tile stays in sight, once all of them are set.
         // Another size of the tiles closes it: the page would scroll the size buttons away from the finger
         onHeightChanged: Qt.callLater(showChartPanelTile)
-        onTileColumnsChanged: Qt.callLater(showChartPanelTile)
+        onTileColumnsChanged: {
+            // The width of a turned page comes before its height: for that moment the new, fewer rows end above the
+            // bottom of the page and Flickable scrolls it up. The place is set again once both are there, the top of
+            // the page as the top: the header may have got higher
+            var y = contentY, top = y < 1 - topMargin
+            listSnap.stop()
+            Qt.callLater(function() {
+                gridView.contentY = top ? -gridView.topMargin : gridView.clampContentY(y)
+                showChartPanelTile()
+            })
+        }
         onCellHeightChanged: chartPanelTile = null
         // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
         Connections {
@@ -1749,6 +1769,9 @@ HomeForm {
             function onLockTilesChanged() {
                 listSnap.stop()
                 headerToolbar.barShift = 0
+                // a disabled MouseArea still gets the release of its press (Qt 5.15)
+                loc.putBack()
+                gridView.forgetMove()
             }
         }
         Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
@@ -1758,8 +1781,96 @@ HomeForm {
 
         Accessible.ignored: true
 
+        // The place of each tile of the Repeater while and after one is moved: the tiles are not made again for it.
+        // Empty - each one at its number
+        property var places: []
+        // moveTile() was called: the next list has the same tiles in this order
+        property bool moveSent: false
+        // The tiles slide only to a place that a move gives them, not on a turn or another tile size
+        property bool sliding: false
+        function setPlaces(p) {
+            sliding = true
+            places = p
+            sliding = false
+        }
+        function movePlace(from, to) {
+            var p = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var at = places.length ? places[i] : i
+                if (at === from)
+                    at = to
+                else if (at > from && at <= to)
+                    at--
+                else if (at < from && at >= to)
+                    at++
+                p.push(at)
+            }
+            setPlaces(p)
+        }
+        // The list of a move that has not come is not for a later one: neither its tiles nor the place of the page. The
+        // tiles go back to the places of the list in use: the numbers of appModel are of it
+        function forgetMove() {
+            if (moveSent)
+                placesFromList()
+            moveSent = false
+            keptContentY = NaN
+        }
+        // The places of the list; false when it has other tiles than the page
+        function placesFromList() {
+            var p = [], shown = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var tile = tileRepeater.itemAt(i), k = 0
+                while (k < appModel.length && appModel[k] !== tile.tileObject)
+                    k++
+                if (k === appModel.length)
+                    return false
+                p.push(k)
+                shown[k] = tile
+            }
+            if (p.length !== appModel.length)
+                return false
+            setPlaces(p)
+            // A screen reader goes by the order of the children, and an item given a parent becomes its last child
+            shown.push(tilesFooter)
+            for (k = 0; k < shown.length; k++) {
+                shown[k].parent = gridBox
+                shown[k].parent = gridView.contentItem
+            }
+            return true
+        }
+
+        Repeater {
+        id: tileRepeater
+        // Not bound to the model: the list that comes after a move leaves the tiles as they are
+        readonly property var tileList: appModel
+        onTileListChanged: {
+            loc.letGo()
+            var moved = gridView.moveSent
+            gridView.moveSent = false
+            gridView.keyTile = 0
+            if (moved && gridView.placesFromList())
+                return
+            gridView.places = []
+            model = tileList
+        }
         delegate: Item {
             id: id1
+            readonly property QtObject tileObject: modelData
+            readonly property int place: gridView.places.length ? gridView.places[index] : index
+            readonly property int row: Math.floor(place / gridView.tileColumns)
+            readonly property bool inSight: row >= gridView.firstRow && row <= gridView.lastRow
+            readonly property bool near: row >= gridView.firstRow - gridView.rowsAround
+                                         && row <= gridView.lastRow + gridView.rowsAround
+            // a row more on each side: its shadow, a tile that slides off the page
+            readonly property bool drawn: row >= gridView.firstRow - 1 && row <= gridView.lastRow + 1
+            // The insides once made stay, and rest away from the page (the Loader below)
+            property bool filled: false
+            onInSightChanged: { if (inSight) filled = true }
+            onNearChanged: { if (near && !filled) tileFiller.start() }
+            x: (place % gridView.tileColumns) * gridView.cellWidth
+            y: row * gridView.cellHeight
+            Behavior on x { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             width: gridView.cellWidth - gridView.tileGap
             height: 125 * settings.ui_zoom / 100
 
@@ -1811,7 +1922,7 @@ HomeForm {
                 NumberAnimation { to:  2; duration: 60 }
                 NumberAnimation { to: -2; duration: 120 }
                 NumberAnimation { to:  0; duration: 60 }
-                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles
+                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles && id1.drawn
                 loops: Animation.Infinite; alwaysRunToEnd: true
             }
 
@@ -1827,6 +1938,12 @@ HomeForm {
             // look with the page open replaces the tile
             Loader {
                 anchors.fill: parent
+                active: id1.filled
+                // Flickable draws all it has, also off the page. Away from it the insides are hidden, and the chart does
+                // not paint; near it they are only not drawn: a screen reader goes on to their buttons. The tile
+                // itself is always there for it
+                visible: id1.near
+                opacity: id1.drawn ? 1 : 0
                 sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
             }
 
@@ -2355,8 +2472,8 @@ HomeForm {
                     id: modernRemove
                     property bool editControl: true
                     readonly property bool editAdds: false
-                    readonly property int editIndex: index
-                    function editAction() { setTileEnabled(modelData, false, index) }
+                    readonly property int editIndex: id1.place
+                    function editAction() { setTileEnabled(modelData, false, id1.place) }
                     visible: editMode
                     // the centre of the circle 22 from the top right corner (smaller with the tile, badgeScale)
                     x: modernCard.width - 22 * modernTile.badgeScale - width / 2
@@ -2421,7 +2538,7 @@ HomeForm {
 
             Timer {
                 id: toggleIconTimer
-                interval: 500; running: true; repeat: true
+                interval: 500; running: id1.near; repeat: true
                 onTriggered: { if(identificator === "inclination" && rootItem.autoInclinationEnabled()) myIcon.visible = !myIcon.visible; else myIcon.visible = settings.theme_tile_icon_enabled && !largeButton; }
             }
 
@@ -2609,6 +2726,16 @@ HomeForm {
             }
             }
         }
+        }
+
+        // Modern look, edit mode: the tiles that are off, below the tiles
+        Item {
+            id: tilesFooter
+            y: gridView.contentHeight - height
+            width: gridView.width
+            height: editAddSection.visible ? editAddSection.height : 0
+            Component.onCompleted: editAddSection.parent = this
+        }
     }
 
     footer: Item {
@@ -2766,9 +2893,31 @@ HomeForm {
 
     Item {
         id: ghostTile
-        visible: loc.currentId !== -1 && window.lockTiles
-        x: loc.mouseX - width / 2
-        y: loc.mouseY - height / 2
+        visible: (loc.currentId !== -1 || landing.running) && window.lockTiles
+        x: loc.mouseX - width / 2 + landX
+        y: loc.mouseY - height / 2 + landY
+        // The finger is lifted: from there to the place of the tile, fading out
+        property real landX: 0
+        property real landY: 0
+        function land(place) {
+            var to = gridView.contentItem.mapToItem(loc,
+                (place % gridView.tileColumns) * gridView.cellWidth + (gridView.cellWidth - gridView.tileGap) / 2,
+                Math.floor(place / gridView.tileColumns) * gridView.cellHeight + 123 * settings.ui_zoom / 200)
+            landingX.to = to.x - loc.mouseX
+            landingY.to = to.y - loc.mouseY
+            landing.restart()
+        }
+        ParallelAnimation {
+            id: landing
+            NumberAnimation { id: landingX; target: ghostTile; property: "landX"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { id: landingY; target: ghostTile; property: "landY"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { target: ghostTile; property: "opacity"; to: 0; duration: 200 }
+            onStopped: {
+                ghostTile.landX = 0
+                ghostTile.landY = 0
+                ghostTile.opacity = 1
+            }
+        }
         width: 85 * settings.ui_zoom / 100
         height: 63 * settings.ui_zoom / 100
         z: 200
@@ -2813,11 +2962,13 @@ HomeForm {
             } else {
                 running = false
             }
+            loc.carry()
         }
     }
 
     MouseArea {
         property int currentId: -1
+        // where the held tile stands now: the others have made room for it
         property int newIndex
         property int startIndex: -1
         property string tileName: ""
@@ -2829,10 +2980,9 @@ HomeForm {
         function indexAtMouse(mx, my, forDrop) {
             var cols = gridView.tileColumns
             // Modern look, edit mode: the header is the tile size row, not a tile
-            var rowsY = my + gridView.contentY - gridView.rowsTop()
-            if (editMode && rowsY < 0) return -1
+            if (editMode && my + gridView.contentY < 0) return -1
             // The gap above the first row counts as the first row
-            var adjustedY = Math.max(0, rowsY)
+            var adjustedY = Math.max(0, my + gridView.contentY)
             var col = Math.floor((mx - gridView.x) / gridView.cellWidth)
             if (col < 0 || col >= cols) return -1
             var row = Math.floor(adjustedY / gridView.cellHeight)
@@ -2844,6 +2994,34 @@ HomeForm {
             if (idx < 0) return -1
             if (idx >= n) return forDrop ? n : -1
             return idx
+        }
+        // The held tile goes to the place under the finger; past the end, the last one; where a drop moves nothing
+        // (beside the tiles, on the tile size row), back to its own
+        function carry() {
+            var idx = holdStill ? -1 : indexAtMouse(mouseX, mouseY, true)
+            idx = idx === -1 ? startIndex : Math.min(idx, tileRepeater.count - 1)
+            if (idx !== newIndex) {
+                gridView.movePlace(newIndex, idx)
+                newIndex = idx
+            }
+        }
+        // The held tile goes back to where it was taken
+        function putBack() {
+            if (currentId !== -1 && newIndex !== startIndex)
+                gridView.movePlace(newIndex, startIndex)
+            letGo()
+        }
+        // The edit mode was left or another list of tiles came while one was held: nothing to drop, and lifting the
+        // finger is no tap either
+        function letGo() {
+            if (currentId === -1)
+                return
+            autoScrollTimer.running = false
+            currentId = -1
+            startIndex = -1
+            isSwiping = true
+            fingerVelocity = 0
+            lastScrollY = mouseY
         }
 
         id: loc
@@ -2858,6 +3036,11 @@ HomeForm {
                 gridView.cancelFlick()
                 chartPanelScroll.stop()
             }
+            landing.stop()
+            // the list of the last move has not come (it does in 0.1 s, but not with the machine gone): the tiles stand
+            // as in the list in use, which the numbers below are of
+            if (gridView.moveSent)
+                gridView.placesFromList()
             // a press anywhere closes the tooltip of a tile
             var onTip = tileInfoTip.visible ? loc.mapToItem(tileInfoTip, mouseX, mouseY) : null
             tileInfoPressedOn = onTip !== null && onTip.x >= 0 && onTip.y >= 0
@@ -2895,6 +3078,9 @@ HomeForm {
             if (idx !== -1) {
                 // the whole page for the tile to go to
                 chartPanelTile = null
+                // held for longer than the list of the last move takes: it will not come
+                if (gridView.moveSent)
+                    gridView.forgetMove()
                 startIndex = idx
                 newIndex = idx
                 currentId = appModel[idx].gridId
@@ -2924,14 +3110,16 @@ HomeForm {
                 }
             }
             if (currentId !== -1) {
+                carry()
                 var idx = indexAtMouse(mouseX, mouseY, true)
                 if (idx !== -1 && idx !== startIndex && !holdStill) {
-                    // moveTile() sorts the tiles again and the new appModel puts the grid back at
-                    // its top: the place of the page is kept, as after + and -
-                    if (editMode)
-                        keptContentY = gridView.contentY
-                    rootItem.moveTile(tileName, idx, startIndex)
+                    // moveTile() saves the order and sets a new appModel: the page keeps its place, as after + and -
+                    keptContentY = gridView.contentY
+                    gridView.moveSent = true
+                    // its name now: a changed one would move nothing
+                    rootItem.moveTile(appModel[startIndex].name, idx, startIndex)
                 }
+                ghostTile.land(newIndex)
             } else if (editMode && isSwiping && Date.now() - lastMoveTime < 100
                        && Math.abs(fingerVelocity) > 300) {
                 // the page goes on by the speed of the finger (Flickable.flick works on a grid that
@@ -2940,18 +3128,16 @@ HomeForm {
             }
             currentId = -1
             startIndex = -1
-            tileName = ""
             isSwiping = false
             tileInfoWasFor = null
             tileInfoPressedOn = false
         }
 
         // The press taken away (a popup, the app sent to the background): no release comes, so the
-        // edge scroll would run on and the next tap would still carry the held tile
+        // edge scroll would run on and the next tap would still carry the held tile. It goes back to its place
         onCanceled: {
             autoScrollTimer.running = false
-            currentId = -1
-            startIndex = -1
+            putBack()
             tileName = ""
             isSwiping = false
             stoppedFlick = false
@@ -2993,8 +3179,7 @@ HomeForm {
             else
                 autoScrollTimer.running = false
 
-            var idx = indexAtMouse(mouseX, mouseY)
-            if (idx !== -1 && idx !== newIndex) newIndex = idx
+            carry()
         }
     }
 
