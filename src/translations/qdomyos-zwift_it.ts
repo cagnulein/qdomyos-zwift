@@ -8078,6 +8078,10 @@ NOTE IMPORTANTI:
         <translation>Catalano</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaro</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Cerca impostazioni</translation>
     </message>

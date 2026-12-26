@@ -7027,6 +7027,10 @@ Permitir que o QZ altere esse valor?
         <translation>Catalão</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Búlgaro</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Buscar configurações</translation>
     </message>

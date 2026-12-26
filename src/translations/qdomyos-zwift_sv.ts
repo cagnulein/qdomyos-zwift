@@ -5814,6 +5814,10 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Katalanska</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgariska</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Sök i inställningar</translation>
     </message>

@@ -5830,6 +5830,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Katalanca</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarca</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Ayarlarda ara</translation>
     </message>

@@ -6995,6 +6995,10 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Catalan</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Bulgare</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Rechercher les paramètres</translation>
     </message>

@@ -5758,6 +5758,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Tiếng Catalan</translation>
     </message>
     <message>
+        <source>Bulgarian</source>
+        <translation>Tiếng Bulgaria</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Tìm kiếm cài đặt</translation>
     </message>
