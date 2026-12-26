@@ -675,6 +675,10 @@ Would you like to enable the required services?</source>
             <source>Remove tile: %1</source>
             <translation>Премахни плочка: %1</translation>
         </message>
+        <message>
+            <source>Chart options: %1</source>
+            <translation>Опции за графиката: %1</translation>
+        </message>
     </context>
     <context>
         <name>HomeForm.ui</name>
@@ -10829,6 +10833,26 @@ Default: A = -0.96, B = 1.33</source>
         <message>
             <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
             <translation>Показва бутони за навигация наляво и надясно за приложения с OpenBikeControl, като MyWhoosh. Те избират посоки, вместо да управляват велосипеда.</translation>
+        </message>
+        <message>
+            <source>Chart style:</source>
+            <translation>Стил на графиката:</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Изкл.</translation>
+        </message>
+        <message>
+            <source>Value and curve</source>
+            <translation>Стойност и крива</translation>
+        </message>
+        <message>
+            <source>Full tile chart</source>
+            <translation>Графика на цялата плочка</translation>
+        </message>
+        <message>
+            <source>Minutes shown (all chart tiles):</source>
+            <translation>Показани минути (всички графики):</translation>
         </message>
     </context>
     <context>

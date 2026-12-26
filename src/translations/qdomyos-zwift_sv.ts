@@ -687,6 +687,10 @@ Vill du aktivera de tjänster som krävs?</translation>
         <source>Remove tile: %1</source>
         <translation>Ta bort panel: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Diagramalternativ: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

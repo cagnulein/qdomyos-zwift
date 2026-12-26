@@ -687,6 +687,10 @@ Activezi serviciile necesare?</translation>
         <source>Remove tile: %1</source>
         <translation>Elimină panoul: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opțiuni grafic: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

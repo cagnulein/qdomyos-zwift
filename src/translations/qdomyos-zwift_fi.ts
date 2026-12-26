@@ -687,6 +687,10 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <source>Remove tile: %1</source>
         <translation>Poista ruutu: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Kaavion asetukset: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

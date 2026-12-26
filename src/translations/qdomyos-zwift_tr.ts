@@ -703,6 +703,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <source>Remove tile: %1</source>
         <translation>Kutucuğu kaldır: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Grafik seçenekleri: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

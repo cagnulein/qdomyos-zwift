@@ -703,6 +703,10 @@ Pretende ativar os serviços necessários?</translation>
         <source>Remove tile: %1</source>
         <translation>Remover bloco: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opções do gráfico: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

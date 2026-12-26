@@ -703,6 +703,10 @@ Vuoi attivare i servizi necessari?</translation>
         <source>Remove tile: %1</source>
         <translation>Rimuovi riquadro: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Opzioni del grafico: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

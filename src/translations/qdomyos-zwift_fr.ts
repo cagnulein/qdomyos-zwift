@@ -703,6 +703,10 @@ Souhaitez-vous activer les services nécessaires ?</translation>
         <source>Remove tile: %1</source>
         <translation>Retirer la tuile : %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Options du graphique : %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

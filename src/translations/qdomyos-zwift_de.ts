@@ -703,6 +703,10 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
         <source>Remove tile: %1</source>
         <translation>Kachel entfernen: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Diagrammoptionen: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

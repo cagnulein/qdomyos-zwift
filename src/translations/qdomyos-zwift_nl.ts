@@ -703,6 +703,10 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
         <source>Remove tile: %1</source>
         <translation>Tegel verwijderen: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Grafiekopties: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

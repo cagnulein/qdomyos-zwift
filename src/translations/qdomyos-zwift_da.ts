@@ -687,6 +687,10 @@ Vil du aktivere de nødvendige tjenester?</translation>
         <source>Remove tile: %1</source>
         <translation>Fjern felt: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Indstillinger for graf: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

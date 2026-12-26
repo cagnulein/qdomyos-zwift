@@ -687,6 +687,10 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
         <source>Remove tile: %1</source>
         <translation>Csempe eltávolítása: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Diagram beállításai: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

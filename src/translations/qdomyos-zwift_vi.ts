@@ -687,6 +687,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <source>Remove tile: %1</source>
         <translation>Xóa ô: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Tùy chọn biểu đồ: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

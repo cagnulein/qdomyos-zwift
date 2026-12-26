@@ -703,6 +703,10 @@ Would you like to enable the required services?</source>
         <source>Remove tile: %1</source>
         <translation>타일 제거: %1</translation>
     </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>그래프 옵션: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>

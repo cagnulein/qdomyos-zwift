@@ -1,0 +1,223 @@
+import QtQuick 2.12
+import QtQuick.Controls 2.5
+
+// Modern look, edit mode of the home page: the chart of a tile at the bottom of the page, over the tiles. The options
+// are the ones of the tile settings (TileChartRows); a tap stores and shows them at once (homeform::setTileChart), there
+// is no OK. The page is not dimmed and stays usable: the tile changes in sight, a tap on another tile that can show a
+// chart brings its options here
+Item {
+    id: panel
+
+    // The tile, null: closed
+    property QtObject tile: null
+    property string title: ""
+    // What the tile settings say about the tile, where its name does not say it already
+    property string description: ""
+    // The page leaves room for the tile above the panel; what does not fit scrolls
+    property real maxHeight: 0
+    // The page is wider than high: the style and the minutes side by side
+    property bool twoColumns: false
+    signal closeRequested()
+
+    // where a screen reader starts
+    readonly property Item heading: titleText
+
+    readonly property string styleCaption: qsTranslate("settings-tiles", "Chart style:")
+    readonly property string minutesCaption: qsTranslate("settings-tiles", "Minutes shown (all chart tiles):")
+    // as homeform::tileChartStyle
+    readonly property string style: !tile || tile.chartMetric === "" ? "off" : tile.chartFull ? "full" : "curve"
+
+    function store(newStyle, minutes) {
+        if (tile)
+            rootItem.setTileChart(tile, newStyle, minutes)
+    }
+
+    visible: tile !== null
+    height: Math.min(header.height + scroller.contentHeight, maxHeight)
+    onTileChanged: scroller.contentY = 0
+    // Android: a finger of TalkBack between the controls finds the panel, not the tile under it. No name: there is
+    // nothing to read here, and iOS makes no element of it that would lie over the controls
+    Accessible.role: Accessible.Pane
+
+    // Down to the edge of the window, under the system bar too (the page ends above it), the lower round corners
+    // past it. The shadow of the chart strip (footerItem in Home.qml). The layer stays on while the panel is
+    // hidden: turned off, it deletes the shadow at once, and Close hides the panel within the delivery of a touch
+    UiMenuBackground {
+        anchors.fill: parent
+        anchors.bottomMargin: -(radius + window.getBottomPadding())
+        radius: 28
+        shadowOffset: -1
+        shadowOpacity: window.ui.dark ? 0.45 : 0.10
+        layer.enabled: true
+        Accessible.ignored: true
+    }
+    // The panel takes the presses on it, not the tiles under it
+    MouseArea {
+        anchors.fill: parent
+        Accessible.ignored: true
+    }
+
+    Item {
+        id: header
+        width: parent.width
+        height: Math.max(56, titleText.implicitHeight + 24)
+        Text {
+            id: titleText
+            x: 16
+            width: closeButton.x - x
+            anchors.verticalCenter: parent.verticalCenter
+            text: panel.title
+            color: window.ui.textMain
+            font.pixelSize: window.ui.fontTitle
+            font.weight: Font.Medium
+            elide: Text.ElideRight
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+            Accessible.focusable: true
+        }
+        // 48 of touch around an icon of 24, which ends 16 from the edge
+        Item {
+            id: closeButton
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 48
+            height: 48
+            Rectangle {
+                anchors.centerIn: parent
+                width: 40
+                height: 40
+                radius: 20
+                color: window.ui.textMuted
+                opacity: 0.10
+                visible: closeArea.pressed
+            }
+            UiIcon {
+                anchors.centerIn: parent
+                name: "close"
+                color: window.ui.textMuted
+            }
+            MouseArea {
+                id: closeArea
+                anchors.fill: parent
+                onClicked: panel.closeRequested()
+                Accessible.ignored: true
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTranslate("WorkoutsHistory", "Close")
+            Accessible.focusable: true
+            Accessible.onPressAction: panel.closeRequested()
+        }
+    }
+
+    Flickable {
+        id: scroller
+        anchors.top: header.bottom
+        anchors.bottom: parent.bottom
+        width: parent.width
+        contentHeight: body.height + 16
+        clip: true
+        // a node of its own: TalkBack does not find the options scrolled out of it
+        Accessible.role: Accessible.Pane
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.AutoFlickIfNeeded
+        ScrollIndicator.vertical: ScrollIndicator {}
+
+        Item {
+            id: body
+            x: 16
+            width: panel.width - 32
+            // To the bottom of the last chips: they are 8 above the end of their touch area
+            height: Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
+
+            Text {
+                id: descriptionText
+                visible: text !== ""
+                width: parent.width
+                text: panel.description
+                color: window.ui.textMuted
+                font.pixelSize: window.ui.fontCaption
+                wrapMode: Text.WordWrap
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+                Accessible.focusable: true
+            }
+            Column {
+                id: styles
+                y: descriptionText.visible ? descriptionText.height + 12 : 0
+                width: panel.twoColumns ? (parent.width - 24) * 0.6 : parent.width
+                spacing: 4
+                Text {
+                    width: parent.width
+                    text: panel.styleCaption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                    Accessible.ignored: true
+                }
+                Row {
+                    id: cards
+                    spacing: 8
+                    // all as high as the one with the longest name
+                    readonly property real nameHeight: Math.max(offCard.nameHeight, curveCard.nameHeight, fullCard.nameHeight)
+                    readonly property real cardWidth: (styles.width - 2 * spacing) / 3
+                    ChartStyleCard {
+                        id: offCard
+                        style: "off"
+                        width: cards.cardWidth
+                        height: 68 + cards.nameHeight + 8
+                        text: qsTranslate("settings-tiles", "Off")
+                        caption: panel.styleCaption
+                        selected: panel.style === style
+                        onChosen: panel.store(style, panel.tile.chartMinutes)
+                    }
+                    ChartStyleCard {
+                        id: curveCard
+                        style: "curve"
+                        width: cards.cardWidth
+                        height: offCard.height
+                        text: qsTranslate("settings-tiles", "Value and curve")
+                        caption: panel.styleCaption
+                        selected: panel.style === style
+                        onChosen: panel.store(style, panel.tile.chartMinutes)
+                    }
+                    ChartStyleCard {
+                        id: fullCard
+                        style: "full"
+                        width: cards.cardWidth
+                        height: offCard.height
+                        text: qsTranslate("settings-tiles", "Full tile chart")
+                        caption: panel.styleCaption
+                        selected: panel.style === style
+                        onChosen: panel.store(style, panel.tile.chartMinutes)
+                    }
+                }
+            }
+            Column {
+                id: minutes
+                // The caption says that they are of all the charts
+                x: panel.twoColumns ? styles.width + 24 : 0
+                y: panel.twoColumns ? styles.y : styles.y + styles.height + 16
+                width: parent.width - x
+                Text {
+                    width: parent.width
+                    text: panel.minutesCaption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                    Accessible.ignored: true
+                }
+                UiChips {
+                    width: parent.width + 8
+                    base: window.ui.surfaceHigh
+                    caption: panel.minutesCaption
+                    values: [3, 5, 10, 20]
+                    current: panel.tile ? panel.tile.chartMinutes : 0
+                    onChosen: (value) => panel.store(panel.style, value)
+                }
+            }
+        }
+    }
+}
