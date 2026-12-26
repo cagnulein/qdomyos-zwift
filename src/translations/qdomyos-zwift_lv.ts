@@ -3054,6 +3054,66 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Uzņemiet šīs lapas ekrānuzņēmumu. Pēc tam pilnībā aizveriet QZ, atveriet to vēlreiz un pagaidiet, līdz trenažieris izveido savienojumu.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Turiet QZ atvērtu ekrānā.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Pievienojiet QZ un lietotni %1 vienam un tam pašam tīklam.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Palaidiet lietotni %1 citā ierīcē.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Lietotnē %1 ieslēdziet %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Izvēlieties %1 divreiz: kā %2 un kā %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Lietotnē %1 izvēlieties %2 kā skriešanas ātruma avotu.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Lietotnē %1 izvēlieties %2 šajos laukos: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ vai šīs ierīces nosaukums</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Šīs ierīces nosaukums</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Lietotne %1 Android ierīcē rāda citu nosaukumu: QZ vai šīs ierīces nosaukumu.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lietotnē %1 pievienojiet aprīkojumu un izvēlieties zīmolu %2, nevis sava trenažiera zīmolu.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Izvēlieties šo ierīci.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Lietotnē %1 izvēlieties šo ierīci, nevis savu trenažieri, šajos laukos: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Lietotnē %1 izvēlieties šo ierīci kā airēšanas trenažieri.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Laipni lūdzam QZ</translation>
     </message>
@@ -3272,6 +3332,14 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Šeit redzēsiet pielāgotas konfigurācijas, kas balstītas uz izvēlēto funkciju.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Savienot lietotni %1 ar QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Lietotnē %1 jāmeklē</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
