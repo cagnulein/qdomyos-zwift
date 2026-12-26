@@ -95,7 +95,8 @@ public class CustomQtActivity extends QtActivity {
     private static boolean qtStartedInProcess = false;
 
     // A new activity (not a recreated one) that brings the Peloton sign-in code from the browser: only
-    // the running Qt can use the code, a restart would lose it
+    // the running Qt can use the code, a restart would lose it. The window itself is no better than
+    // before; normally the callback comes to onNewIntent() of the running activity, not here
     private boolean resumesSignIn() {
         Intent intent = getIntent();
         return getLastNonConfigurationInstance() == null && intent != null
@@ -853,23 +854,24 @@ public class CustomQtActivity extends QtActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Qt 5.15.0 serves one activity per process: it keeps the first one (QtActivityDelegate
-        // m_activity) and never draws into a second, so that one stays blank or on the splash screen.
-        // A second one comes in two ways:
-        // - Android recreates the activity (QTBUG-38971). configChanges in AndroidManifest.xml avoids
-        //   it for the changes Android names, but OnePlus (OxygenOS) also sends a bit of its own
-        //   (0x04000000) with a system color change, and Android 11 and older recreate every activity
-        //   on any overlay change, whatever configChanges says
+        // Qt 5.15.0 serves one activity per process: QtActivityDelegate keeps the first one
+        // (m_activity) and puts the content of a second into it. A second one comes in two ways:
+        // - Android recreates the activity: its window stays blank (QTBUG-38971). configChanges in
+        //   AndroidManifest.xml avoids it for the changes Android names, but OnePlus (OxygenOS) also
+        //   sends a bit of its own (0x04000000) with a system color change, and Android 11 and older
+        //   recreate every activity on any overlay change, whatever configChanges says
         //   (ActivityThread.handleApplicationInfoChanged, e.g. switching the navigation mode);
         // - the app is started again with FLAG_ACTIVITY_CLEAR_TASK while it runs: on Android 17
         //   SystemUI does it after an update, 0.7 s after "Open" of the installer started the app.
+        //   Qt then starts itself again, and the main thread waits for the Qt thread, busy with
+        //   main() (QtNative.startApplication, QtThread.run): the splash screen stays for good.
         // Qt 6.8 restarts the whole app when it is already started in the process (qtbase 7602f71aa6,
         // QTBUG-124786); the same here.
         if (qtStartedInProcess && !resumesSignIn()) {
             Log.w(TAG, "onCreate: Qt already runs in this process, restarting the app");
             startActivity(Intent.makeRestartActivityTask(getComponentName()));
             // Not exit(): it runs the static destructors of Qt while its threads run, or still start,
-            // and they can abort the process or hang (see aboutToQuit in main.cpp)
+            // and they can abort the process (see aboutToQuit in main.cpp)
             Process.killProcess(Process.myPid());
             return;
         }
