@@ -3054,6 +3054,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>ถ่ายภาพหน้าจอของหน้านี้ไว้ จากนั้นปิด QZ ให้สนิท เปิดอีกครั้ง แล้วรอให้เครื่องออกกำลังกายเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>เปิด QZ ค้างไว้บนหน้าจอ</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>เชื่อมต่อ QZ และ %1 กับเครือข่ายเดียวกัน</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>เปิด %1 บนอุปกรณ์อื่น</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>ใน %1 ให้เปิด %2</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>เลือก %1 สองครั้ง: เป็น %2 และเป็น %3</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>ใน %1 ให้เลือก %2 เป็นแหล่งข้อมูลความเร็วในการวิ่ง</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>ใน %1 ให้เลือก %2 เป็น %3</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ หรือชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>ชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 บน Android จะแสดงชื่ออื่น: QZ หรือชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>ใน %1 ให้เพิ่มอุปกรณ์แล้วเลือกยี่ห้อ %2 ไม่ใช่ยี่ห้อของเครื่องออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>เลือกอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>ใน %1 ให้เลือกอุปกรณ์นี้ ไม่ใช่เครื่องออกกำลังกาย เป็น %2</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>ใน %1 ให้เลือกอุปกรณ์นี้เป็นเครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>ยินดีต้อนรับสู่ QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>การตั้งค่าสำหรับ​ฟีเจอร์ที่เลือกจะ​แสดงที่นี่</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>เชื่อมต่อ %1 กับ QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>ใน %1 ให้มองหา</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

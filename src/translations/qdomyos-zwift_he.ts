@@ -3047,6 +3047,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>צלמו את המסך עם הדף הזה. לאחר מכן סגרו את QZ לגמרי, פתחו אותו שוב והמתינו עד שמכשיר האימון יתחבר.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>השאירו את QZ על המסך.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>חברו את QZ ואת %1 לאותה רשת.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>הפעילו את %1 במכשיר אחר.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>ב-%1, הפעילו את %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>בחרו את %1 פעמיים: בתור %2 ובתור %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>ב-%1, בחרו את %2 כמקור מהירות הריצה.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>ב-%1, בחרו את %2 בתור %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ או השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>‏%1 ב-Android מציג שם אחר: QZ או השם של המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>ב-%1, הוסיפו ציוד ובחרו את המותג %2, לא את המותג של מכשיר האימון שלכם.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>בחרו את המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה, לא את מכשיר האימון שלכם, בתור %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה כמכשיר חתירה.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3209,6 +3269,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>חיבור %1 ל-QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>ב-%1, חפשו</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

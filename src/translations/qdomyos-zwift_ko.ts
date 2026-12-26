@@ -3082,6 +3082,66 @@ QZ 설정을 업데이트하시겠습니까?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>이 페이지의 스크린샷을 찍으세요. 그런 다음 QZ를 완전히 종료하고 다시 연 뒤 운동 기구가 연결될 때까지 기다리세요.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ를 화면에 켜 두세요.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ와 %1을(를) 같은 네트워크에 연결하세요.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1을(를) 다른 기기에서 실행하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1에서 %2을(를) 켜세요.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1을(를) 두 번 선택하세요: %2(으)로 한 번, %3(으)로 한 번.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1에서 달리기 속도 소스로 %2을(를) 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1에서 %2을(를) %3(으)로 선택하세요.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ 또는 이 기기의 이름</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>이 기기의 이름</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android용 %1에는 다른 이름이 표시됩니다: QZ 또는 이 기기의 이름.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1에서 장비를 추가하고 운동 기구의 브랜드가 아니라 %2 브랜드를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>이 기기를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1에서 운동 기구가 아니라 이 기기를 %2(으)로 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1에서 이 기기를 로잉 머신으로 선택하세요.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZ에 오신 것을 환영합니다</translation>
     </message>
@@ -3264,6 +3324,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>선택한 기능에 맞는 설정이 여기에 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1을(를) QZ에 연결</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1에서 찾을 이름</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

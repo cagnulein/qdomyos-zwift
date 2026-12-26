@@ -3082,6 +3082,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Сделайте снимок экрана с этой страницей. Затем полностью закройте QZ, откройте снова и дождитесь подключения тренажёра.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Не сворачивайте QZ.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Подключите QZ и %1 к одной сети.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Запустите %1 на другом устройстве.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>В %1 включите %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Выберите %1 дважды: как %2 и как %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>В %1 выберите %2 как источник скорости бега.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>В %1 выберите %2 как %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ или имя этого устройства</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Имя этого устройства</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 на Android показывает другое имя: QZ или имя этого устройства.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>В %1 добавьте оборудование и выберите марку %2, а не марку своего тренажёра.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Выберите это устройство.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>В %1 выберите это устройство, а не свой тренажёр, как %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>В %1 выберите это устройство как гребной тренажёр.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Добро пожаловать в QZ</translation>
     </message>
@@ -3300,6 +3360,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Здесь появятся настройки для выбранной функции.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Подключение %1 к QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>В %1 ищите</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

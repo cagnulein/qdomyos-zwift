@@ -3066,6 +3066,66 @@ Szeretné frissíteni a QZ beállításait?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Készítsen képernyőképet erről az oldalról. Ezután zárja be teljesen a QZ-t, nyissa meg újra, és várja meg, amíg az edzőgép csatlakozik.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Tartsa a QZ-t a képernyőn.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Csatlakoztassa a QZ-t és a(z) %1 alkalmazást ugyanahhoz a hálózathoz.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Futtassa a(z) %1 alkalmazást egy másik eszközön.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>A(z) %1 alkalmazásban kapcsolja be ezt: %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Válassza ki kétszer ezt: %1 – egyszer mint %2, egyszer mint %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>A(z) %1 alkalmazásban a futási sebesség forrásaként ezt válassza: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>A(z) %1 alkalmazásban ezt válassza: %2, a következőként: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ vagy ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>A(z) %1 Androidon más nevet mutat: a QZ-t vagy ennek az eszköznek a nevét.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>A(z) %1 alkalmazásban adjon hozzá egy gépet, és a(z) %2 márkát válassza, ne az edzőgépe márkáját.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Válassza ki ezt az eszközt.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza a következőként: %2, és ne az edzőgépét.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza evezőgépként.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Üdvözöljük a QZ-ben</translation>
     </message>
@@ -3248,6 +3308,14 @@ A következő kérdésekkel a QZ-t az edzőgépéhez és a céljaihoz szabhatja.
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Itt jelennek majd meg a kiválasztott funkcióhoz tartozó egyéni konfigurációk.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 csatlakoztatása a QZ-hez</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Ezt keresse itt: %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

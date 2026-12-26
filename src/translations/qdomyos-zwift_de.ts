@@ -3082,6 +3082,66 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Machen Sie einen Screenshot dieser Seite. Schließen Sie dann QZ vollständig, öffnen Sie es wieder und warten Sie, bis Ihr Trainingsgerät verbunden ist.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Lassen Sie QZ auf dem Bildschirm geöffnet.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Verbinden Sie QZ und %1 mit demselben Netzwerk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Starten Sie %1 auf einem anderen Gerät.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Schalten Sie %2 in %1 ein.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Wählen Sie %1 zweimal aus: als %2 und als %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Wählen Sie %2 in %1 als Quelle für die Laufgeschwindigkeit aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Wählen Sie %2 in %1 als %3 aus.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ oder der Name dieses Geräts</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Der Name dieses Geräts</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 auf Android zeigt einen anderen Namen: QZ oder den Namen dieses Geräts.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Fügen Sie in %1 ein Gerät hinzu und wählen Sie die Marke %2, nicht die Marke Ihres Trainingsgeräts.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Wählen Sie dieses Gerät aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Wählen Sie in %1 dieses Gerät, nicht Ihr Trainingsgerät, als %2 aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Wählen Sie in %1 dieses Gerät als Rudergerät aus.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Willkommen bei QZ</translation>
     </message>
@@ -3300,6 +3360,14 @@ Die folgenden Fragen passen QZ an Ihre Ausrüstung und Ziele an.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Hier sehen Sie benutzerdefinierte Konfigurationen basierend auf der ausgewählten Funktion.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 mit QZ verbinden</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Suchen Sie in %1 nach</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

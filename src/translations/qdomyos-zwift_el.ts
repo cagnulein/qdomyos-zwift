@@ -3054,6 +3054,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Τραβήξτε ένα στιγμιότυπο οθόνης αυτής της σελίδας. Έπειτα κλείστε εντελώς το QZ, ανοίξτε το ξανά και περιμένετε να συνδεθεί το όργανο γυμναστικής σας.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Κρατήστε το QZ στην οθόνη.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Συνδέστε το QZ και το %1 στο ίδιο δίκτυο.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Εκτελέστε το %1 σε άλλη συσκευή.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Στο %1, ενεργοποιήστε το %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Επιλέξτε το %1 δύο φορές: ως %2 και ως %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Στο %1, επιλέξτε το %2 ως πηγή ταχύτητας τρεξίματος.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Στο %1, επιλέξτε το %2 ως %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ ή το όνομα αυτής της συσκευής</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Το όνομα αυτής της συσκευής</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Το %1 στο Android εμφανίζει άλλο όνομα: QZ ή το όνομα αυτής της συσκευής.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Στο %1, προσθέστε εξοπλισμό και επιλέξτε τη μάρκα %2, όχι τη μάρκα του οργάνου σας.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Επιλέξτε αυτήν τη συσκευή.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Στο %1, επιλέξτε αυτήν τη συσκευή, όχι το όργανό σας, ως %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Στο %1, επιλέξτε αυτήν τη συσκευή ως κωπηλατικό.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Καλώς ήρθατε στο QZ</translation>
     </message>
@@ -3224,6 +3284,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Εδώ θα δείτε προσαρμοσμένες ρυθμίσεις για την επιλεγμένη λειτουργία.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Σύνδεση του %1 με το QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Στο %1, αναζητήστε</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

@@ -3047,6 +3047,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>التقط لقطة شاشة لهذه الصفحة. ثم أغلق QZ تمامًا وافتحه مرة أخرى وانتظر حتى يتصل جهاز التمرين.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>أبقِ QZ ظاهرًا على الشاشة.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>صِل QZ و%1 بالشبكة نفسها.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>شغّل %1 على جهاز آخر.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>في %1، فعّل %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>اختر %1 مرتين: كـ %2 وكـ %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>في %1، اختر %2 كمصدر لسرعة الجري.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>في %1، اختر %2 كـ %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ أو اسم هذا الجهاز</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>اسم هذا الجهاز</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>يعرض %1 على Android اسمًا آخر: QZ أو اسم هذا الجهاز.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>في %1، أضف جهاز تمرين واختر العلامة التجارية %2، وليس العلامة التجارية لجهاز التمرين.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>اختر هذا الجهاز.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>في %1، اختر هذا الجهاز، وليس جهاز التمرين، كـ %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>في %1، اختر هذا الجهاز كجهاز تجديف.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3209,6 +3269,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>توصيل %1 بـ QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>في %1، ابحث عن</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>

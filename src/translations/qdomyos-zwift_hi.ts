@@ -3047,6 +3047,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>इस पेज का स्क्रीनशॉट लें। फिर QZ को पूरी तरह बंद करें, दोबारा खोलें और अपनी मशीन के कनेक्ट होने की प्रतीक्षा करें।</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ को स्क्रीन पर खुला रखें।</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ और %1 को एक ही नेटवर्क से कनेक्ट करें।</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1 को किसी दूसरे डिवाइस पर चलाएँ।</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1 में %2 चालू करें।</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1 को दो बार चुनें: %2 के रूप में और %3 के रूप में।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1 में %2 को दौड़ने की गति के स्रोत के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1 में %2 को %3 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ या इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android पर %1 दूसरा नाम दिखाता है: QZ या इस डिवाइस का नाम।</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1 में उपकरण जोड़ें और ब्रांड %2 चुनें, अपनी मशीन का ब्रांड नहीं।</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>इस डिवाइस को चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1 में अपनी मशीन को नहीं, इस डिवाइस को %2 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1 में इस डिवाइस को रोइंग मशीन के रूप में चुनें।</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3209,6 +3269,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 को QZ से कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1 में यह खोजें</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
