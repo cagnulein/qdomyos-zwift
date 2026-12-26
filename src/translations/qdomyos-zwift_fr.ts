@@ -709,31 +709,31 @@ Souhaitez-vous activer les services nécessaires ?</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Objectif de vitesse nécessaire</translation>
     </message>
     <message>
         <source>Target average (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Moyenne cible (%1/h)</translation>
     </message>
     <message>
         <source>Target average speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Vitesse moyenne cible</translation>
     </message>
     <message>
         <source>Total duration (minutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée totale (minutes)</translation>
     </message>
     <message>
         <source>Total duration in minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée totale en minutes</translation>
     </message>
     <message>
         <source>Advisory only. Does not change treadmill speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>À titre indicatif uniquement. Ne modifie pas la vitesse du tapis.</translation>
     </message>
     <message>
         <source>Edit speed goal</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier l’objectif de vitesse</translation>
     </message>
 </context>
 <context>
@@ -5062,19 +5062,19 @@ et redémarrez QZ</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vit. nécessaire (%1/h)</translation>
     </message>
     <message>
         <source>Req. Speed %1 (%2/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vit. nécessaire %1 (%2/h)</translation>
     </message>
     <message>
         <source>Time up</source>
-        <translation type="unfinished"></translation>
+        <translation>Temps écoulé</translation>
     </message>
     <message>
         <source>Avg %1 / %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>Moy. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11008,15 +11008,15 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vitesse nécessaire (moyenne cible)</translation>
     </message>
     <message>
         <source>Required Speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vitesse nécessaire %1</translation>
     </message>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tapis de course uniquement. Affiche la vitesse nécessaire pour atteindre une moyenne cible à la durée choisie. Touchez la tuile pour modifier les objectifs ; elle ne commande jamais le tapis.</translation>
     </message>
 </context>
 <context>
