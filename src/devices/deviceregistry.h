@@ -105,6 +105,18 @@ class DeviceRegistry {
 
     /** @brief A Toorx protocol bike chosen in the settings (toorx_bike or one of its models), unless toorx_ftms. */
     static bool toorxBike(const QSettings &settings, bool toorx_ftms);
+
+    // Merach, Nilox and JY machines that the MERACH phone app controls over the FitShow service (FFF0). Their names do
+    // not start with MRK-, which has rules of its own.
+
+    /** @brief One of these bikes, by its advertised name. */
+    static bool isMerachFitShowBike(const QString &advertisedName);
+
+    /** @brief One of these rowers, by its advertised name. */
+    static bool isMerachFitShowRower(const QString &advertisedName);
+
+    /** @brief One of these treadmills, by its advertised name. */
+    static bool isMerachFitShowTreadmill(const QString &advertisedName);
 };
 
 #endif // DEVICEREGISTRY_H

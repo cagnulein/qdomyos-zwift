@@ -1,4 +1,5 @@
 #include "fitshowtreadmill.h"
+#include "devices/deviceregistry.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #endif
@@ -269,7 +270,7 @@ void fitshowtreadmill::update() {
                 0x00 // mode-dependent value (u16le)
             };       // to verify
             m_startSpeedGate.startSent();
-            scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
+            scheduleStart(startTape1, sizeof(startTape1));
             forceSpeedOrIncline(lastSpeed, lastInclination);
             emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
 
@@ -753,22 +754,36 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     }
 }
 
+void fitshowtreadmill::scheduleStart(const uint8_t *ready, uint8_t ready_len) {
+    // To start the belt, the MERACH app sends 53 09 before and after the ready command. It never does on connecting.
+    const uint8_t start[] = {FITSHOW_SYS_CONTROL, 0x09};
+    if (merach_start_on_request)
+        scheduleWrite(start, sizeof(start), QStringLiteral("Merach start"));
+    scheduleWrite(ready, ready_len, QStringLiteral("init_start"));
+    if (merach_start_on_request)
+        scheduleWrite(start, sizeof(start), QStringLiteral("Merach start"));
+}
+
 void fitshowtreadmill::btinit(bool startTape) {
     if (merach_t12_connected) {
         // Replay the official Merach app initialization before using FitShow control.
-        if (!gattMerachUnlockService || !gattMerachUnlockCharacteristic.isValid()) {
+        if (gattMerachUnlockService && gattMerachUnlockCharacteristic.isValid()) {
+            const QByteArray unlock = QByteArray::fromHex("aa01000155");
+            gattMerachUnlockService->writeCharacteristic(gattMerachUnlockCharacteristic, unlock);
+            emit debug(QStringLiteral(" >> ") + unlock.toHex(' ') + QStringLiteral(" // Merach unlock"));
+        } else {
             emit debug(QStringLiteral("Merach T12 unlock characteristic missing"));
-            return;
+            // the app writes the unlock only when the machine has the characteristic
+            if (!merach_start_on_request)
+                return;
         }
-        const QByteArray unlock = QByteArray::fromHex("aa01000155");
-        gattMerachUnlockService->writeCharacteristic(gattMerachUnlockCharacteristic, unlock);
-        emit debug(QStringLiteral(" >> ") + unlock.toHex(' ') + QStringLiteral(" // Merach unlock"));
         const uint8_t model[] = {FITSHOW_SYS_INFO, FITSHOW_INFO_MODEL};
         const uint8_t incline[] = {FITSHOW_SYS_INFO, FITSHOW_INFO_INCLINE};
         const uint8_t prepare[] = {FITSHOW_SYS_CONTROL, 0x09};
         scheduleWrite(model, sizeof(model), QStringLiteral("Merach model"));
         scheduleWrite(incline, sizeof(incline), QStringLiteral("Merach incline limits"));
-        scheduleWrite(prepare, sizeof(prepare), QStringLiteral("Merach prepare"));
+        if (!merach_start_on_request)
+            scheduleWrite(prepare, sizeof(prepare), QStringLiteral("Merach prepare"));
         initDone = true;
         return;
     }
@@ -845,10 +860,12 @@ void fitshowtreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     if (merach_t12_connected) {
         if (gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
-            !gattMerachUnlockService || gattMerachUnlockService->state() != QLowEnergyService::ServiceDiscovered)
+            (gattMerachUnlockService ? gattMerachUnlockService->state() != QLowEnergyService::ServiceDiscovered
+                                     : !merach_start_on_request))
             return;
-        gattMerachUnlockCharacteristic = gattMerachUnlockService->characteristic(
-            QBluetoothUuid(QStringLiteral("59554c55-0000-6666-8888-4d4552414348")));
+        if (gattMerachUnlockService)
+            gattMerachUnlockCharacteristic = gattMerachUnlockService->characteristic(
+                QBluetoothUuid(QStringLiteral("59554c55-0000-6666-8888-4d4552414348")));
     }
 
     if (state == QLowEnergyService::ServiceDiscovered) {
@@ -1061,7 +1078,8 @@ void fitshowtreadmill::error(QLowEnergyController::Error err) {
 void fitshowtreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     emit debug(QStringLiteral("Found new device: ") + device.name() + QStringLiteral(" (") +
                device.address().toString() + ')');
-    if (device.name().toUpper().startsWith(QStringLiteral("MRK-T12-"))) {
+    merach_start_on_request = DeviceRegistry::isMerachFitShowTreadmill(device.name());
+    if (device.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) || merach_start_on_request) {
         merach_t12_connected = true;
     } else if (device.name().toUpper().startsWith(QStringLiteral("FS-")) ||
         device.name().toUpper().startsWith(QStringLiteral("TR510-T"))) {

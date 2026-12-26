@@ -1,4 +1,5 @@
 #include "fitplusbike.h"
+#include "devices/deviceregistry.h"
 #include "homeform.h"
 #include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
@@ -1043,7 +1044,7 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         bluetoothDevice = device;
 
-        if (device.name().startsWith(QStringLiteral("MRK-"))) {
+        if (device.name().startsWith(QStringLiteral("MRK-")) || DeviceRegistry::isMerachFitShowBike(device.name())) {
             qDebug() << QStringLiteral("merach_MRK workaround enabled!");
             merach_MRK = true;
             if (device.name().startsWith(QStringLiteral("MRK-S29M-"))) {

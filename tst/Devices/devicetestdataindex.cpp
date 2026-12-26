@@ -501,6 +501,70 @@ void DeviceTestDataIndex::Initialize() {
         ->excluding<horizontreadmill>();
 
 
+    // Merach, Nilox and JY bikes that the MERACH app controls over FitShow
+    RegisterNewDeviceTestData(DeviceIndex::FitPlusBike_MerachFitShow)
+        ->expectDevice<fitplusbike>()
+        ->acceptDeviceNames({"Merach MR-667-", "Merach-MR636-", "Merach-Swan-", "MR-S30.1-", "MR-S30.2-",
+                             "MR-S700.1-", "Nilox-XB1-", "JY-XS30-"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("Merach-MR636D-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-S700.2-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-S30.1", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable) {
+                configurations.push_back(info);
+                return;
+            }
+            for (const QString &key : {QZSettings::ftms_bike, QZSettings::ftms_treadmill}) {
+                DeviceDiscoveryInfo chosen(info);
+                chosen.setValue(key, info.DeviceName());
+                configurations.push_back(chosen);
+            }
+        });
+
+    // Rowers of the same kind
+    RegisterNewDeviceTestData(DeviceIndex::FitPlusRower_MerachFitShow)
+        ->expectDevice<fitplusrower>()
+        ->acceptDeviceNames({"Merach-Q1-", "MR-R280-", "MR-R60N.1-", "MR-RS3.2-", "MR-RS3N.1-", "Nilox-XR1-",
+                             "JY-XR5-"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-R40N.1-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-R280", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable) {
+                configurations.push_back(info);
+                return;
+            }
+            for (const QString &key : {QZSettings::ftms_bike, QZSettings::ftms_treadmill}) {
+                DeviceDiscoveryInfo chosen(info);
+                chosen.setValue(key, info.DeviceName());
+                configurations.push_back(chosen);
+            }
+        });
+
+    // Merach, Nilox and JY treadmills that the MERACH app controls over FitShow
+    RegisterNewDeviceTestData(DeviceIndex::FitShowMerachTreadmills)
+        ->expectDevice<fitshowtreadmill>()
+        ->acceptDeviceNames({"MR-T12.2-", "MR-T12.3-", "Merach-X1-", "Nilox-XN1-", "Nilox-XN2-", "Nilox-XN3-",
+                             "JY-XT5-", "JY-XT55-"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-T60A.1-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MR-T12.2", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable) {
+                configurations.push_back(info);
+                return;
+            }
+            for (const QString &key : {QZSettings::ftms_bike, QZSettings::ftms_treadmill}) {
+                DeviceDiscoveryInfo chosen(info);
+                chosen.setValue(key, info.DeviceName());
+                configurations.push_back(chosen);
+            }
+        });
+
     // FitShow SW
     RegisterNewDeviceTestData(DeviceIndex::FitShowSW)
         ->expectDevice<fitshowtreadmill>()

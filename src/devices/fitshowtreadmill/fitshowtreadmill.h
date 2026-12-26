@@ -89,10 +89,12 @@ class fitshowtreadmill : public treadmill {
     double minStepInclination() override;
 
   private:
+    friend class MerachFitShowTestAccess;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline);
     void cancelPendingStartTarget(const QString &reason);
     void btinit(bool startTape);
+    void scheduleStart(const uint8_t *ready, uint8_t ready_len);
     void writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     bool writePayload(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     void scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info = QString());
@@ -167,6 +169,8 @@ class fitshowtreadmill : public treadmill {
     bool fs_connected = false;
     bool tunturi_t80_connected = false;
     bool merach_t12_connected = false;
+    // The other Merach treadmills: no log from one, so 53 09 goes out as in the app, on a start and not on connecting.
+    bool merach_start_on_request = false;
     QLowEnergyService *gattMerachUnlockService = nullptr;
     QLowEnergyCharacteristic gattMerachUnlockCharacteristic;
 
