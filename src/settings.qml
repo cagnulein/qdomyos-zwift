@@ -3211,6 +3211,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int tile_rower_pace_level_order: 86
             property string tile_sizes: ""
             property string ftms_hint_device: ""
+            property string tile_averages_hidden: ""
 
         }
 

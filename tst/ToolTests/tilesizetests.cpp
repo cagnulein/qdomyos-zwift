@@ -78,3 +78,58 @@ TEST(TileSizeTest, AChangeKeepsTheOtherTilesAndDropsTheRest) {
     // all the entries of the tile, the empty ones
     EXPECT_EQ(QStringLiteral("heart:2x2,watt:2x1"), sizesWith(",watt:1x2, heart:2x2 ,Watt:2x2,:2x2,,", "watt", QSize(2, 1)));
 }
+
+TEST(TileAveragesTest, AreShownUntilTheyAreHidden) {
+    DataObject tile(QString(), QString(), QStringLiteral("0"), false, QStringLiteral("watt"), 48, 16);
+    int notifications = 0;
+    QObject::connect(&tile, &DataObject::averagesShownChanged, [&] { ++notifications; });
+    EXPECT_TRUE(tile.property("averagesShown").toBool());
+
+    tile.setAveragesShown(false);
+    EXPECT_FALSE(tile.property("averagesShown").toBool());
+    EXPECT_EQ(1, notifications);
+
+    // every update of the tiles sets it again
+    tile.setAveragesShown(false);
+    EXPECT_EQ(1, notifications);
+
+    // the numbers stay there for the classic look
+    tile.setAverages(QStringLiteral("180"), QStringLiteral("320"));
+    EXPECT_FALSE(tile.property("averagesShown").toBool());
+    EXPECT_EQ(QStringLiteral("320"), tile.averages().value(QStringLiteral("maximum")).toString());
+    EXPECT_FALSE(tile.secondLine().isEmpty());
+}
+
+static bool averagesHidden(const char *hidden, const char *name) {
+    return homeform::tileAveragesHidden(QString::fromLatin1(hidden), QString::fromLatin1(name));
+}
+
+TEST(TileAveragesTest, ReadsTheHiddenOnes) {
+    EXPECT_TRUE(averagesHidden("watt,heart", "watt"));
+    EXPECT_TRUE(averagesHidden("watt,heart", "heart"));
+    EXPECT_FALSE(averagesHidden("watt,heart", "speed"));
+    EXPECT_FALSE(averagesHidden("", "watt"));
+    // not a part of another name
+    EXPECT_FALSE(averagesHidden("watt_kg", "watt"));
+    EXPECT_FALSE(averagesHidden("watt", "watt_kg"));
+    // spaces and capitals of a file edited by hand
+    EXPECT_TRUE(averagesHidden(" Watt , heart", "watt"));
+    // a tile without a name of its own
+    EXPECT_FALSE(averagesHidden(",,", ""));
+}
+
+static QString hiddenWith(const char *hidden, const char *name, bool shown) {
+    return homeform::tileAveragesHiddenWith(QString::fromLatin1(hidden), QString::fromLatin1(name), shown);
+}
+
+TEST(TileAveragesTest, ChangesOneTile) {
+    EXPECT_EQ(QStringLiteral("watt"), hiddenWith("", "watt", false));
+    EXPECT_EQ(QStringLiteral("watt,heart"), hiddenWith("watt", "heart", false));
+    EXPECT_EQ(QStringLiteral("watt"), hiddenWith("watt", "watt", false));
+    EXPECT_EQ(QStringLiteral("heart"), hiddenWith("watt,heart", "watt", true));
+    // the last one shown again: the setting is as if it was never set
+    EXPECT_EQ(QString(), hiddenWith("watt", "watt", true));
+    EXPECT_EQ(QString(), hiddenWith("", "watt", true));
+    // a tile this version does not know stays, the empty and the double entries go
+    EXPECT_EQ(QStringLiteral("tomorrow,heart"), hiddenWith("tomorrow,,Watt, heart,watt", "watt", true));
+}
