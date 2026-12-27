@@ -3974,6 +3974,39 @@ void homeform::accessibilityOrderChanged(QObject *item) {
 #endif
 }
 
+// A ListView keeps the item of a row that its model moves (qquicklistview.cpp v5.15.2:3585, 3626) and leaves it at its
+// old place among the children of contentItem, the order VoiceOver goes in. Qt 6.12 calls stackAfter() for the rows, but
+// only in a list with sections (qtdeclarative b9e11d14c1); other lists wait for QTBUG-140463 and QTBUG-87073. An item
+// keeps its parent, so a field being edited keeps the focus. Done with VoiceOver off too: it may be turned on later on
+// the same page. On Android sortViewDelegates() (main.cpp) sorts by the place on the screen
+void homeform::accessibilityRowsMoved(QObject *listView) {
+#ifdef Q_OS_IOS
+    if (!listView)
+        return;
+    QQuickItem *content = qvariant_cast<QQuickItem *>(listView->property("contentItem"));
+    if (!content)
+        return;
+    // itemAtIndex() knows of the move only after the layout, which would come with the next frame
+    QMetaObject::invokeMethod(listView, "forceLayout");
+    const QList<QQuickItem *> before = content->childItems();
+    const int count = listView->property("count").toInt();
+    QQuickItem *previous = nullptr;
+    for (int i = 0; i < count; ++i) {
+        QQuickItem *row = nullptr;
+        QMetaObject::invokeMethod(listView, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, i));
+        if (!row || row->parentItem() != content)
+            continue;
+        if (previous)
+            row->stackAfter(previous);
+        previous = row;
+    }
+    if (content->childItems() != before)
+        accessibilityOrderChanged(content);
+#else
+    Q_UNUSED(listView)
+#endif
+}
+
 void homeform::onTrainingProgramIntervalTransition() {
     QSettings settings;
     if (settings.value(QZSettings::trainprogram_sound_on_segment,
