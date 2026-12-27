@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy. MMMM d.</translation>
     </message>
     <message>
@@ -5112,6 +5111,22 @@ majd indítsa újra a QZ-t</translation>
         <source>Pace Level</source>
         <translation>Tempószint</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5833,6 +5848,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Az általános FitPro-protokoll kommunikációja sikertelen. Használja a futópad fizikai STOP gombját.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10134,6 +10153,30 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11013,6 +11056,26 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Edzés közben állítsd be a Peloton evezési tempószintet.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy년 M월 d일</translation>
     </message>
     <message>
@@ -5128,6 +5127,22 @@ QZ를 다시 시작하세요</translation>
         <source>Pace Level</source>
         <translation>페이스 레벨</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5849,6 +5864,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>범용 FitPro 프로토콜 통신에 실패했습니다. 트레드밀의 물리적 STOP 버튼을 사용하세요.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10158,6 +10177,30 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11037,6 +11080,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>운동 중 Peloton 로잉 페이스 레벨을 조절합니다.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5078,6 +5077,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>Επίπεδο ρυθμού</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5777,6 +5792,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Η επικοινωνία μέσω του γενικού πρωτοκόλλου FitPro απέτυχε. Χρησιμοποιήστε το φυσικό κουμπί STOP του διαδρόμου.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10062,6 +10081,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10941,6 +10984,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Προσαρμόστε το επίπεδο ρυθμού κωπηλασίας Peloton κατά την προπόνηση.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
