@@ -5201,6 +5201,10 @@ en herstart QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Cadans (spm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doelslagfrequentie</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

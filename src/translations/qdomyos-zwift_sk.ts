@@ -5151,6 +5151,10 @@ a reštartujte QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Kadencia (kr./min)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cieľ. zábery/min</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

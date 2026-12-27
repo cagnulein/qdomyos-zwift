@@ -5209,6 +5209,10 @@ e riavvia QZ</translation>
         <source>Cadence (spm)</source>
         <translation>Cadenza (spm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>T.Freq. di vogata</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

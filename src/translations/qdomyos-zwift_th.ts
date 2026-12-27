@@ -5151,6 +5151,10 @@ and restart QZ</source>
         <source>Cadence (spm)</source>
         <translation>แคเดนซ์ (spm)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>อัตราการพายเป้า</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

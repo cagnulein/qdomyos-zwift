@@ -5136,6 +5136,10 @@ and restart QZ</source>
         <source>Cadence (spm)</source>
         <translation>קדנס (צעד/דק&apos;)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>קצב חתירה יעד</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

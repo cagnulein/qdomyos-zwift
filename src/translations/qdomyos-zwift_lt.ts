@@ -5151,6 +5151,10 @@ ir paleiskite QZ iš naujo</translation>
         <source>Cadence (spm)</source>
         <translation>Kadencija (žing./min)</translation>
     </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tiksl. yriai/min</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
