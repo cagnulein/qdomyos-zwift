@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>גודל</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -716,8 +723,8 @@ Would you like to enable the required services?</source>
         <translation>הסר אריח: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>אפשרויות תרשים: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>אפשרויות אריח: %1</translation>
     </message>
 </context>
 <context>
@@ -1822,6 +1829,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>רוחב %1, גובה %2</translation>
     </message>
 </context>
 <context>

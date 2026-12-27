@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>ขนาด</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -719,8 +726,8 @@ Would you like to enable the required services?</source>
         <translation>นำไทล์ออก: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>ตัวเลือกกราฟ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>ตัวเลือกไทล์: %1</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1836,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>พอร์ต %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>กว้าง %1 สูง %2</translation>
     </message>
 </context>
 <context>

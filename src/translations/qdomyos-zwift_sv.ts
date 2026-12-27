@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Storlek</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -719,8 +726,8 @@ Vill du aktivera de tjänster som krävs?</translation>
         <translation>Ta bort panel: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramalternativ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Panelalternativ: %1</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1836,13 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port för %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredd %1, höjd %2</translation>
     </message>
 </context>
 <context>
