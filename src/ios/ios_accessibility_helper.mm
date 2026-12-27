@@ -516,9 +516,8 @@ void ios_accessibility_helper::setWorkoutEditorClosedCallback(WorkoutEditorClose
     s_workoutEditorClosedCallback = cb;
 }
 
-// Not by an ObjectShow event: the plugin with our patches posts a LayoutChangedNotification with nil for it, and
-// VoiceOver left a tile that was moved for the first element of the page. With no notification at all VoiceOver
-// stayed, but its next swipe went to the old neighbour, which it had asked for before
+// Not by an ObjectShow event of some item: nothing was shown, and the plugin with our patches names no element in the
+// notification it posts for one. Here it is the element VoiceOver is on
 void ios_accessibility_helper::accessibilityOrderChanged(QWindow *window) {
     UIView *view = window && window->handle() ? (__bridge UIView *)reinterpret_cast<void *>(window->winId()) : nil;
     if (![view respondsToSelector:@selector(clearAccessibleCache)])
