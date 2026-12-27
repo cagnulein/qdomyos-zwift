@@ -589,6 +589,37 @@ TEST_F(FitShowTreadmillFeedbackTest, V11PhysicalResumeEndThenRunningRestoresOnce
     EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
 }
 
+// Halil's log contains an app resume first, followed by another pause and a
+// physical resume. The paused console reports incline 0, then END reports 2.
+TEST_F(FitShowTreadmillFeedbackTest, V11AppResumeFollowedByPhysicalResumeRestoresBoth) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    treadmill.stop(true);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0253095a03"));
+    for (int i = 0; i < 8; ++i) feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
+    treadmill.stop(true);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    clearQueue(treadmill);
+    for (int i = 0; i < 8; ++i) feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+    treadmill.clearSpeed();
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
 TEST_F(FitShowTreadmillFeedbackTest, V11ActualEndAtZeroDoesNotRestore) {
     TestTreadmill treadmill;
     configureFs(treadmill);
