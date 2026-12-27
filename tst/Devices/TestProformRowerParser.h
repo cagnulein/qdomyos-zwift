@@ -43,24 +43,24 @@ QList<QByteArray> q750rPaceFrames() {
             frame(QByteArray::fromHex("ff0f"), body.mid(18, 15))};
 }
 void send750r(proformrower &target, quint16 distance, quint16 strokes, bool corrupt = false) {
-        QByteArray body = QByteArray::fromHex(
-            "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
-        body[12] = static_cast<char>(distance & 0xff);
-        body[13] = static_cast<char>(distance >> 8);
-        body[46] = static_cast<char>(strokes & 0xff);
-        body[47] = static_cast<char>(strokes >> 8);
-        unsigned int checksum = 0;
-        for (int i = 4; i < body.size() - 1; ++i)
-            checksum += static_cast<quint8>(body.at(i));
-        body[49] = static_cast<char>((checksum + (corrupt ? 1 : 0)) & 0xff);
-        const QList<QByteArray> frames = {
-            frame(QByteArray::fromHex("fe023204"), QByteArray(16, '\0')),
-            frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
-            frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
-            frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
-        for (const QByteArray &part : frames)
-            EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
-                        Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
+    QByteArray body = QByteArray::fromHex(
+        "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
+    body[12] = static_cast<char>(distance & 0xff);
+    body[13] = static_cast<char>(distance >> 8);
+    body[46] = static_cast<char>(strokes & 0xff);
+    body[47] = static_cast<char>(strokes >> 8);
+    unsigned int checksum = 0;
+    for (int i = 4; i < body.size() - 1; ++i)
+        checksum += static_cast<quint8>(body.at(i));
+    body[49] = static_cast<char>((checksum + (corrupt ? 1 : 0)) & 0xff);
+    const QList<QByteArray> frames = {
+        frame(QByteArray::fromHex("fe023204"), QByteArray(16, '\0')),
+        frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
+        frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
+        frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
+    for (const QByteArray &part : frames)
+        EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
+                    Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
 }
 } // namespace
 
