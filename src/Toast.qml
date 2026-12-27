@@ -86,17 +86,16 @@ Rectangle {
         }
     }
 
-    Text {
+    // in the classic look too: the system font of an older Android has no U+2715 and draws a box
+    UiIcon {
         visible: root.untilTapped
-        width: 48
-        height: parent.height
         anchors.right: parent.right
-        text: "\u2715"
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 24
+        height: 24
+        name: "close"
         color: message.color
-        font.pixelSize: window.ui.modern ? window.ui.fontTitle : 18
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        Accessible.ignored: true
     }
 
     // the whole message, not only the cross. A timed message takes no taps: the page under it does
