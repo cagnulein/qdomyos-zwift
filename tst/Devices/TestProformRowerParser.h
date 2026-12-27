@@ -50,6 +50,8 @@ TEST(ProformRowerTelemetryParserTest, ReadsCadenceAndStrokeCountFromComplete750r
     EXPECT_EQ(metrics.cadence, 10);
     EXPECT_TRUE(metrics.hasStrokeCount);
     EXPECT_EQ(metrics.strokeCount, 1);
+    EXPECT_TRUE(metrics.hasDistance);
+    EXPECT_EQ(metrics.distanceRaw, 19);
     EXPECT_FALSE(metrics.hasSpeed);
 }
 
