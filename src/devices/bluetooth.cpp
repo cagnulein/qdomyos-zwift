@@ -744,6 +744,20 @@ void bluetooth::stopDiscovery() {
         qDebug() << "bluetooth::stopDiscovery() called when discoveryAgent is not defined. ";
 }
 
+void bluetooth::endDiscovery() {
+    rescanTimer.stop();
+    discoveryTimeout.stop();
+    bluetoothOffPoll.stop();
+    heartRateSensorScanTimer.stop();
+    // disconnected too, not only stopped: a device found just before is still on its way as a queued event
+    stopHeartRateBeltDiscovery();
+    if (dirconDiscovery)
+        dirconDiscovery->disconnect(this);
+    if (discoveryAgent)
+        discoveryAgent->disconnect(this);
+    stopDiscovery();
+}
+
 void bluetooth::canceled() {
     debug(QStringLiteral("BTLE scanning stops"));
     deviceListScan = false;
