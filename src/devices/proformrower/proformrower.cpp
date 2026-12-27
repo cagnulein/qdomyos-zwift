@@ -84,6 +84,9 @@ bool ProformRowerTelemetryParser::consumeFragment(const QByteArray &fragment, Pr
         return false;
 
     if (response.size() == 50 && response.startsWith(QByteArray::fromHex("0104022e142e0202"))) {
+        telemetry.distanceRaw = static_cast<uint16_t>(static_cast<uint8_t>(response.at(12))) |
+                                (static_cast<uint16_t>(static_cast<uint8_t>(response.at(13))) << 8);
+        telemetry.hasDistance = true;
         telemetry.strokeCount = static_cast<uint16_t>(static_cast<uint8_t>(response.at(46))) |
                                 (static_cast<uint16_t>(static_cast<uint8_t>(response.at(47))) << 8);
         telemetry.cadence = static_cast<uint8_t>(response.at(48));
