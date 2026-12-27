@@ -573,8 +573,7 @@
                 }
                 window.addEventListener("resize", fitWindowToQuestion);
                 document.addEventListener("qz-translations-updated", fitWindowToQuestion);
-                // A touch of Yes or No does not show the drag margins (the touchstart listener of the document below):
-                // they narrow the page, the text can wrap to one more line and the button moves away under the finger
+                // A touch of Yes or No does not show the drag margins (the touchstart listener of the document below)
                 Array.prototype.forEach.call(document.querySelectorAll(".confirm-box button"), function (button) {
                   button.addEventListener("touchstart", function (event) { event.stopPropagation(); });
                 });
@@ -629,7 +628,7 @@
                   }
                 });
 
-                // The drag margins change the width of the page and the labels of the controls panel wrap
+                // The resize handle and a rotation change the width of the page and the labels of the controls panel wrap
                 // differently: ask for the window height of the panel as it is now
                 function fitWindowToControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
