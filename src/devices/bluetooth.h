@@ -218,6 +218,10 @@ class bluetooth : public QObject, public SignalHandler {
     // Defers only bonded Coach S direct SPP; fake devices retain normal startup.
     void onHomeformReady();
 
+    // The search is over and the sensors and controllers on in the settings were not all found: connects the fitness
+    // machine among the devices found without them
+    void stopWaitingForAccessories();
+
     // Search for the equipment, for the status line on the home page
     bool isSearching() const;
     qint64 nextSearchMs() const { return nextRescanMs; }
