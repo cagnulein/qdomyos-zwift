@@ -3816,10 +3816,15 @@ void homeform::setToastRequested(const QString &value, const QString &series) {
     emit toastAdded();
 }
 
-void homeform::setToastUntilTapped(const QString &value) {
-    m_pendingToasts.append(QVariantMap{{QStringLiteral("text"), value}, {QStringLiteral("untilTapped"), true}});
+void homeform::setToastUntilTapped(const QString &value, const QString &series) {
+    m_pendingToasts.append(QVariantMap{{QStringLiteral("text"), value},
+                                       {QStringLiteral("series"), series},
+                                       {QStringLiteral("untilTapped"), true}});
     emit toastAdded();
 }
+
+// in the same queue as the messages: a message sent before it is cleared, one sent after it stays
+void homeform::clearToasts(const QString &series) { setToastRequested(QString(), series); }
 
 QVariantList homeform::takeToasts() {
     const QVariantList toasts = m_pendingToasts;
@@ -8950,6 +8955,8 @@ bool homeform::updateTargetPowerOverride(bike *device) {
 
 void homeform::clearTargetPowerOverride() {
     m_overridePower = false;
+    if (m_overridePowerWarned)
+        clearToasts(QStringLiteral("target power"));
     m_overridePowerWarned = false;
     if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
         ((bike *)bluetoothManager->device())->setTargetPowerOverrideActive(false);
@@ -10426,7 +10433,8 @@ void homeform::update() {
                         bluetoothManager->device()->autoResistance())) {
                     m_overridePowerWarned = true;
                     qDebug() << QStringLiteral("target power tile is overriding the external app commands");
-                    setToastUntilTapped(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."));
+                    setToastUntilTapped(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."),
+                                        QStringLiteral("target power"));
                 }
             }
 
@@ -14808,7 +14816,7 @@ void homeform::garmin_upload_file_prepare() {
 
     // Final check before upload
     if (!garminConnect || !garminConnect->isAuthenticated()) {
-        setToastRequested(QObject::tr("Garmin: Not authenticated. Please login first."));
+        setToastUntilTapped(QObject::tr("Garmin: Not authenticated. Please login first."));
         return;
     }
 

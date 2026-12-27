@@ -177,6 +177,25 @@ Item {
             verify(toast.room >= 48)
         }
 
+        // the reason is gone (the bike is connected): the message goes too, the others stay
+        function test_clear_a_series() {
+            toast.show("restart the bike", 0, "connection", true)
+            toast.show("update the firmware", 0, "", true)
+            toast.clear("")
+            compare(toast.count, 2)
+            toast.clear("connection")
+            compare(texts(), ["update the firmware"])
+        }
+
+        function test_new_text_of_a_series_until_tapped() {
+            toast.show("restart the bike", 0, "connection", true)
+            toast.show("restart the treadmill", 0, "connection", true)
+            compare(texts(), ["restart the treadmill"])
+            compare(window.spoken, ["restart the bike", "restart the treadmill"])
+            wait(400)
+            compare(item(0).opacity, 1)
+        }
+
         // the page under a timed message still gets the tap
         function test_timed_message_takes_no_tap() {
             toast.show("connected", 1500)

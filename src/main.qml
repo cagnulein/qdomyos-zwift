@@ -847,8 +847,10 @@ ApplicationWindow {
         var pending = rootItem ? rootItem.takeToasts() : []
         for (var i = 0; i < pending.length; i++) {
             var message = pending[i].text
-            if (message === "")
+            if (message === "") {
+                toast.clear(pending[i].series)
                 continue
+            }
             if (window.isLapPromptMessage(message)) {
                 window.lapPromptText = message;
                 window.lapPromptVisible = true;
@@ -1593,6 +1595,11 @@ ApplicationWindow {
         target: rootItem
         ignoreUnknownSignals: true
         function onRestartToApplyRequested(message) {
+            // one question at a time: the restart is the same
+            if (popupRestartAppDetected.visible) {
+                toast.show(message, 0, "", true);
+                return;
+            }
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }

@@ -172,9 +172,17 @@ void stagesbike::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
     if(gatt == QBluetoothUuid((quint16)0x1826)) {
         QSettings settings;
+        // a power sensor, also one used as the bike, stays one after a restart (bluetooth.cpp picks it by the power
+        // sensor name): nothing to ask
+        const bool powerSensorAsBike =
+            settings.value(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike).toBool() &&
+            bluetoothDevice.name().startsWith(
+                settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString());
+        const bool ask = !noVirtualDevice && !powerSensorAsBike &&
+                         settings.value(QZSettings::ftms_bike, QZSettings::default_ftms_bike).toString() != bluetoothDevice.name();
         settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
         qDebug() << "forcing FTMS bike since it has FTMS";
-        if(homeform::singleton())
+        if(ask && homeform::singleton())
             homeform::singleton()->requestRestartToApply(QObject::tr("FTMS bike found, restart the app to apply the change!"));
     }
 }

@@ -33,7 +33,7 @@ ListView {
                 shown = i;
         }
         // still there, and it was read out already
-        if (shown >= 0 && model.get(shown).stay)
+        if (shown >= 0 && model.get(shown).stay && model.get(shown).text === text)
             return;
         if (shown >= 0)
             model.set(shown, {text: text, duration: time, series: name, stay: stay, times: model.get(shown).times + 1});
@@ -42,6 +42,16 @@ ListView {
         // The toast is drawn by QML only: a screen reader (TalkBack, VoiceOver) says nothing about it
         if (typeof rootItem !== "undefined" && rootItem) {
             rootItem.announceForAccessibility(text);
+        }
+    }
+
+    /**
+      * @brief Removes the toast of a series: what it told about is over
+      */
+    function clear(series) {
+        for (var i = model.count - 1; i >= 0; i--) {
+            if (series && model.get(i).series === series)
+                model.remove(i);
         }
     }
 
@@ -80,12 +90,12 @@ ListView {
     delegate: Toast {
         // grows with every repeat of the message
         readonly property int timesShown: times
-        untilTapped: stay
         onTapped: {
             root.tappedAt[text] = Date.now();
             root.model.remove(index);
         }
         function display() {
+            untilTapped = stay;
             // the same text again: from almost transparent, show() fades it in from here
             if (times > 1 && series === "")
                 opacity = 0.25;
