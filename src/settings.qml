@@ -3213,6 +3213,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string ftms_hint_device: ""
             property bool treadmill_ftms_stop_saves_workout: false
             property string tile_averages_hidden: ""
+            property bool proform_rower_750r_distance_conversion: false
 
         }
 
@@ -16764,6 +16765,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     }
                                     window.settings_restart_to_apply = true;
                                 }
+                            }
+                            IndicatorOnlySwitch {
+                                text: qsTr("750R distance correction (divide by 1.609344)")
+                                checked: settings.proform_rower_750r_distance_conversion
+                                enabled: settings.proform_rower_750r
+                                Layout.fillWidth: true
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                onClicked: { settings.proform_rower_750r_distance_conversion = checked; window.settings_restart_to_apply = true; }
+                            }
+                            Label {
+                                text: qsTr("Use if the 750R distance is about 1.6 times the console distance. Requires restarting QZ. To record the console distance in FIT, enable Direct Distance from Treadmill.")
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
                             UiSettingsRow {
                                 spacing: 10

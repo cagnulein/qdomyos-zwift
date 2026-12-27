@@ -84,6 +84,9 @@ bool ProformRowerTelemetryParser::consumeFragment(const QByteArray &fragment, Pr
         return false;
 
     if (response.size() == 50 && response.startsWith(QByteArray::fromHex("0104022e142e0202"))) {
+        telemetry.distanceRaw = static_cast<uint16_t>(static_cast<uint8_t>(response.at(12))) |
+                                (static_cast<uint16_t>(static_cast<uint8_t>(response.at(13))) << 8);
+        telemetry.hasDistance = true;
         telemetry.strokeCount = static_cast<uint16_t>(static_cast<uint8_t>(response.at(46))) |
                                 (static_cast<uint16_t>(static_cast<uint8_t>(response.at(47))) << 8);
         telemetry.cadence = static_cast<uint8_t>(response.at(48));
@@ -103,6 +106,9 @@ bool ProformRowerTelemetryParser::consumeFragment(const QByteArray &fragment, Pr
 
 proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
     QSettings settings;
+    distance750rScale = settings.value(QZSettings::proform_rower_750r_distance_conversion,
+                                       QZSettings::default_proform_rower_750r_distance_conversion).toBool()
+                            ? 1.0 / 1609.344 : 1.0 / 1000.0;
     sportRlPfrw48120 =
         settings.value(QZSettings::proform_rower_sport_rl_pfrw48120,
                        QZSettings::default_proform_rower_sport_rl_pfrw48120).toBool();
@@ -114,6 +120,22 @@ proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &proformrower::update);
     refresh->start(200ms);
+}
+
+void proformrower::clearStats() {
+    rower::clearStats();
+    if (!sportRlPfrw48120 && QSettings().value(QZSettings::proform_rower_750r,
+                                               QZSettings::default_proform_rower_750r).toBool()) {
+        StrokesCount.clear(true);
+        baselineOnFirst750rFrame = !distance750rCounter.hasValue();
+    }
+}
+
+void proformrower::setLap() {
+    rower::setLap();
+    if (!sportRlPfrw48120 && QSettings().value(QZSettings::proform_rower_750r,
+                                               QZSettings::default_proform_rower_750r).toBool())
+        StrokesCount.setLap(true);
 }
 
 void proformrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
@@ -685,10 +707,27 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
         settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool()) {
         ProformRowerTelemetry telemetry;
         if (telemetry750rParser.consumeFragment(newValue, telemetry)) {
+            const bool is750r = settings.value(QZSettings::proform_rower_750r,
+                                                QZSettings::default_proform_rower_750r).toBool() && !sportRlPfrw48120;
             if (telemetry.hasCadence)
                 Cadence = telemetry.cadence;
-            if (telemetry.hasStrokeCount)
-                StrokesCount = telemetry.strokeCount;
+            if (telemetry.hasStrokeCount) {
+                StrokesCount = is750r ? strokes750rCounter.observe(telemetry.strokeCount, !isPaused())
+                                      : telemetry.strokeCount;
+                if (is750r)
+                    StrokesCount.setConsoleCounter(strokes750rCounter.lastAccepted());
+            }
+            if (is750r && telemetry.hasDistance) {
+                Distance = distance750rCounter.observe(telemetry.distanceRaw, !isPaused()) * distance750rScale;
+                Distance.setConsoleCounter(distance750rCounter.lastAccepted() * distance750rScale);
+                if (baselineOnFirst750rFrame) {
+                    if (!isContinuedWorkout()) {
+                        Distance.clear(true);
+                        StrokesCount.clear(true);
+                    }
+                    baselineOnFirst750rFrame = false;
+                }
+            }
             if (telemetry.hasSpeed)
                 Speed = telemetry.speedKmh;
         }
@@ -742,7 +781,8 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
     // KCal = (((uint16_t)((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t) newValue.at(14)));
     // Distance += ((Speed.value() / 3600000.0) *
     // ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
-    Distance = (((uint16_t)(((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t)newValue.at(14)))) / 1000.0;
+    if (!settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool() || sportRlPfrw48120)
+        Distance = (((uint16_t)(((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t)newValue.at(14)))) / 1000.0;
 
     lastRefreshCharacteristicChanged = now;
 
@@ -764,7 +804,7 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
     // debug("Current Distance: " + QString::number(distance));
     emit debug(QStringLiteral("Current Watt: ") + QString::number(watts()));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }

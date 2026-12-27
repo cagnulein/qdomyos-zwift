@@ -31,10 +31,52 @@
 struct ProformRowerTelemetry {
     bool hasCadence = false;
     bool hasStrokeCount = false;
+    bool hasDistance = false;
     bool hasSpeed = false;
     uint8_t cadence = 0;
     uint16_t strokeCount = 0;
+    uint16_t distanceRaw = 0;
     double speedKmh = 0;
+};
+
+// Preserve a device counter across a confirmed reset; one low packet is not enough.
+class ProformRowerCounter {
+  public:
+    uint32_t observe(uint16_t raw, bool count) {
+        if (!initialized) {
+            initialized = true;
+            last = raw;
+            total = raw;
+            return total;
+        }
+        if (raw >= last) {
+            if (count)
+                total += raw - last;
+            last = raw;
+            pending = false;
+        } else if (pending && raw > candidate && 2u * raw < last) {
+            if (count) {
+                // The 16-bit counter may wrap rather than reset.
+                total += (last > 65000 && raw < 512) ? 65536u - last + raw : raw;
+            }
+            last = raw;
+            pending = false;
+        } else if (2u * raw < last) {
+            if (!pending || raw < candidate)
+                candidate = raw;
+            pending = true;
+        }
+        return total;
+    }
+    uint16_t lastAccepted() const { return last; }
+    bool hasValue() const { return initialized; }
+
+  private:
+    bool initialized = false;
+    bool pending = false;
+    uint16_t last = 0;
+    uint16_t candidate = 0;
+    uint32_t total = 0;
 };
 
 class ProformRowerTelemetryParser {
@@ -58,6 +100,8 @@ class proformrower : public rower {
   public:
     proformrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    void clearStats() override;
+    void setLap() override;
 
   private:
     const resistance_t max_resistance = 24;
@@ -82,6 +126,10 @@ class proformrower : public rower {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     ProformRowerTelemetryParser telemetry750rParser;
+    ProformRowerCounter distance750rCounter;
+    ProformRowerCounter strokes750rCounter;
+    bool baselineOnFirst750rFrame = false;
+    double distance750rScale = 0.001;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
     uint16_t m_watts = 0;
