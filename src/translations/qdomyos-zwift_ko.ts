@@ -9,6 +9,24 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1분</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>현재</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>크기</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -94,6 +112,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>모든 개발자분들께&lt;br&gt;깊이 감사드립니다&lt;br&gt;(알파벳순):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>운동 기기</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>센서</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>가상 기기</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth가 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>기기를 검색하는 중…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>검색이 중지됨</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>운동 기기 없음</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>센서 없음</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 직접 연결</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>로그인됨</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>로그인되지 않음</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>연결 없음</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>러닝머신</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉머신</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>스텝퍼</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>줄넘기</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>연결됨</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>시뮬레이션</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>연결 상태 알 수 없음, 마지막 값 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>연결 상태 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>심박수</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>케이던스</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>파워</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>선풍기</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>운동 기기 대기 중</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>운동 기기가 연결되면 시작됩니다</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>실행 중이 아님</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Wi-Fi로만</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Bluetooth로 앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetooth로 연결된 앱 없음</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>운동 기기 데이터와 별도 서비스로 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>운동 기기 데이터로 전송됨, 별도 서비스는 알리지 않음</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>운동 기기 데이터로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>별도 서비스로만 전송됨</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>별도 서비스로만 전송됨, 이 서비스는 알리지 않음</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>전송되지 않음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>시계가 QZ를 풋팟으로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>시계가 QZ를 파워미터로 사용할 수 있음</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>시계가 사용할 수 없음: %1 켜기</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>이 가상 기기에서는 사용되지 않음</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>앱 연결 수: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>앱 연결됨</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>연결된 앱 없음</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>M월 d일</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>yyyy년 M월 d일</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>마지막 사용: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>목록에서 제거</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>목록에서 &quot;%1&quot;을(를) 제거할까요? 다시 연결되면 목록에 다시 나타납니다.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>제거</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>목록에서 %1 제거</translation>
     </message>
 </context>
 <context>
@@ -187,6 +431,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>심박 센서 %1개 발견</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>기구의 심박수 사용</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -492,6 +740,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>타일 제거: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>타일 옵션: %1</translation>
     </message>
 </context>
 <context>
@@ -1603,6 +1855,13 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
 </context>
 <context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>너비 %1, 높이 %2</translation>
+    </message>
+</context>
+<context>
     <name>TrainingProgramsList</name>
     <message>
         <source>Delete workout?</source>
@@ -2610,6 +2869,16 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>왼쪽이나 오른쪽으로 스와이프하여 그래프를 전환하세요</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>그래프 자동 전환</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>그래프 자동 전환 중지</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>평균</translation>
     </message>
@@ -2858,6 +3127,66 @@ QZ 설정을 업데이트하시겠습니까?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>이 페이지의 스크린샷을 찍으세요. 그런 다음 QZ를 완전히 종료하고 다시 연 뒤 운동 기구가 연결될 때까지 기다리세요.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ를 화면에 켜 두세요.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ와 %1을(를) 같은 네트워크에 연결하세요.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1을(를) 다른 기기에서 실행하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1에서 %2을(를) 켜세요.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1을(를) 두 번 선택하세요: %2(으)로 한 번, %3(으)로 한 번.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1에서 달리기 속도 소스로 %2을(를) 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1에서 %2을(를) %3(으)로 선택하세요.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ 또는 이 기기의 이름</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>이 기기의 이름</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android용 %1에는 다른 이름이 표시됩니다: QZ 또는 이 기기의 이름.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1에서 장비를 추가하고 운동 기구의 브랜드가 아니라 %2 브랜드를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>이 기기를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1에서 운동 기구가 아니라 이 기기를 %2(으)로 선택하세요.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1에서 이 기기를 로잉 머신으로 선택하세요.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZ에 오신 것을 환영합니다</translation>
     </message>
@@ -3040,6 +3369,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>선택한 기능에 맞는 설정이 여기에 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1을(를) QZ에 연결</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1에서 찾을 이름</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3682,6 +4019,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>창 작게</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>창 최소화</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 운동 창, 최소화됨</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 질문이 답변을 기다리는 중</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>반대쪽으로 이동</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>창 닫기</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4356,6 +4713,16 @@ This may take a few moments on first startup.</source>
         <translation>Android는 30초 동안 Bluetooth 검색을 5번까지 허용합니다. 다음 검색은 %1초 후에 시작됩니다</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1(심박 센서): 심박수 없음. 기구가 심박수 %2 bpm을 전송하고 있습니다. 대신 사용할까요? 센서는 &apos;심박수 옵션&apos;에서 다시 선택할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1(심박 센서)을(를) 찾을 수 없습니다. 기구가 심박수 %2 bpm을 전송하고 있습니다. 대신 사용할까요? 센서는 &apos;심박수 옵션&apos;에서 다시 선택할 수 있습니다.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>일시 중지됨</translation>
@@ -4770,6 +5137,26 @@ QZ를 다시 시작하세요</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>검은 화면</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>페이스 레벨</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>왼쪽으로 조향</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>오른쪽으로 조향</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>왼쪽으로 탐색</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>오른쪽으로 탐색</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5042,6 +5429,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Settings</source>
         <translation>설정</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>현재 구성</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5488,6 +5879,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>범용 FitPro 프로토콜 통신에 실패했습니다. 트레드밀의 물리적 STOP 버튼을 사용하세요.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro 원격 제어가 거부되었습니다. 트레드밀 콘솔을 사용하세요.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5618,6 +6013,34 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Catalan</source>
         <translation>카탈루냐어</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>에스토니아어</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>라트비아어</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>리투아니아어</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>크로아티아어</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>슬로베니아어</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>슬로바키아어</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>불가리아어</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -6807,6 +7230,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>그래프 페이지, 메인 화면의 실시간 그래프와 운동 이메일의 그래프에서 파워, 케이던스, 속도 선을 초 단위 원시 값 대신 선택한 구간의 이동 평균으로 그립니다. 실시간 그래프에서는 각 지점까지(해당 지점 포함) 최근 몇 초의 평균입니다. 자동: 운동 중에는 3초, 정지 후에는 3초에 운동 30분마다 2초를 더한 값(최대 15초). 평균, 최대값, 구간, 파워 분포와 FIT 파일은 계속 원시 값을 사용합니다. 기본값은 끔입니다.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>그래프 자동 전환(초):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>전체 화면 그래프가 다음 그래프로 넘어가기 전까지 표시되는 시간입니다(1~60초). 전환을 시작하려면 그래프를 전체 화면으로 열고 오른쪽 위의 재생 버튼을 누르세요. 기본값은 5입니다.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -9760,6 +10191,30 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>최대 기어:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>허용되는 최대 기어 값입니다. 기본값은 999입니다.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>최소 기어:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>허용되는 최소 기어 값입니다. 기본값은 -999입니다.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, 실험적)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>구형 DKN TC174 로잉 머신 전용입니다. FTMS Bike와 FTMS Rower를 비활성화로 설정하고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -9919,7 +10374,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>속도</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>순서 번호:</translation>
     </message>
     <message>
@@ -10317,15 +10772,15 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>저항 프리셋 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>값:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>레이블:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>색상:</translation>
     </message>
     <message>
@@ -10393,7 +10848,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>파워 존 프리셋 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>존 값:</translation>
     </message>
     <message>
@@ -10603,6 +11058,62 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Preset Speed 10</source>
         <translation>속도 프리셋 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>자전거 속도로 계산한 마일 또는 킬로미터당 현재 페이스, 두 번째 줄에 평균 및 최고 페이스(자전거)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>그래프 스타일:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>표시할 시간(분, 모든 그래프):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>값과 곡선</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>타일 전체 그래프</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton 로잉 페이스 레벨</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>운동 중 Peloton 로잉 페이스 레벨을 조절합니다.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>정렬 순서:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>큰 조향 버튼</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>연결된 앱에서 좌우로 조향할 수 있는 버튼을 대시보드에 표시합니다. Zwift용 가상 Bluetooth 조향 서비스를 활성화하려면 QZ를 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>큰 탐색 버튼</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhoosh와 같은 OpenBikeControl 앱용 왼쪽 및 오른쪽 탐색 버튼을 표시합니다. 이 버튼은 자전거를 조향하는 대신 경로 방향을 선택합니다.</translation>
     </message>
 </context>
 <context>

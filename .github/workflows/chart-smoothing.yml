@@ -19,6 +19,9 @@ on:
       - 'tests/live_chart_smoothing_harness.js'
       - 'src/inner_templates/chartjs/globals.js'
       - 'tests/test_live_chart_time_axis.py'
+      - 'src/inner_templates/chartjs/chartfullscreen.js'
+      - 'tests/test_chart_auto_advance.py'
+      - 'tests/chart_auto_advance_harness.js'
       - '.github/workflows/chart-smoothing.yml'
   workflow_dispatch:
 
@@ -53,3 +56,7 @@ jobs:
       # the time axis of the live charts: a round step of time, m:ss in the first hour
       - name: Test the time axis of the live charts
         run: python3 -m unittest -v tests/test_live_chart_time_axis.py
+
+      # the charts of a full screen switch by themselves after a tap on the counter, with the period of the settings
+      - name: Test the automatic switching of the full screen charts
+        run: python3 -m unittest -v tests/test_chart_auto_advance.py
