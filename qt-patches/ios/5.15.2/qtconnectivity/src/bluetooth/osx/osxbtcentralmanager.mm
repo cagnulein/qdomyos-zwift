@@ -176,6 +176,7 @@ struct QZGattRequest : OSXBluetooth::LERequest {
     OSXBluetooth::CharHash charMap;
     OSXBluetooth::DescHash descMap;
     QZNativeGattRegistry gattRegistry;
+    QZGattRecovery recovery;
 
     QLowEnergyHandle lastValidHandle;
 
@@ -1279,16 +1280,12 @@ struct QZGattRequest : OSXBluetooth::LERequest {
 - (void)handleReadWriteError:(NSError *)error
 {
     Q_ASSERT(notifier);
-
-    switch (error.code) {
-    case 0x05: // GATT_INSUFFICIENT_AUTHORIZATION
-    case 0x0F: // GATT_INSUFFICIENT_ENCRYPTION
-        emit notifier->CBManagerError(QLowEnergyController::AuthorizationError);
-        [self detach];
-        break;
-    default:
-        break;
-    }
+    // CBErrorDomain cancellation (including our watchdog) is not an ATT error.
+    if (!qzGattAuthorizationFailure([error.domain isEqualToString:CBATTErrorDomain],
+                                     static_cast<int>(error.code)))
+        return;
+    emit notifier->CBManagerError(QLowEnergyController::AuthorizationError);
+    [self detach];
 }
 
 // CBCentralManagerDelegate (the real one).
@@ -1301,6 +1298,21 @@ struct QZGattRequest : OSXBluetooth::LERequest {
 #pragma clang diagnostic ignored "-Wunguarded-availability-new"
 
     const auto state = central.state;
+    if (state == CBManagerStateResetting) {
+        if (!recovery.begin())
+            return;
+        [self logGatt:"adapter-reset-invalidates-session" handle:0 object:nullptr];
+        const bool hadPeripheral = peripheral != nil;
+        [self reset];
+        [peripheral setDelegate:nil];
+        [peripheral release];
+        peripheral = nil;
+        managerState = CentralManagerUpdating;
+        disconnectPending = false;
+        if (hadPeripheral && notifier)
+            emit notifier->disconnected();
+        return;
+    }
     qCDebug(QT_BT_OSX) << "QZ-GATT-SESSION-v2 adapter-state" << int(state) << deviceUuid;
 #if QT_IOS_PLATFORM_SDK_EQUAL_OR_ABOVE(__IPHONE_10_0) || QT_OSX_PLATFORM_SDK_EQUAL_OR_ABOVE(__MAC_10_13)
     if (state == CBManagerStateUnknown
@@ -1366,7 +1378,9 @@ struct QZGattRequest : OSXBluetooth::LERequest {
 #else
     if (state == CBCentralManagerStatePoweredOn) {
 #endif
+        recovery.finish();
         if (managerState == CentralManagerUpdating && !disconnectPending) {
+            [self logGatt:"adapter-powered-on-retrieve" handle:0 object:nullptr];
             managerState = CentralManagerIdle;
             [self retrievePeripheralAndConnect];
         }
@@ -1383,7 +1397,7 @@ struct QZGattRequest : OSXBluetooth::LERequest {
     Q_UNUSED(central)
     Q_UNUSED(aPeripheral)
 
-    if (managerState != OSXBluetooth::CentralManagerConnecting) {
+    if (aPeripheral != peripheral || managerState != OSXBluetooth::CentralManagerConnecting) {
         // We called cancel but before disconnected, managed to connect?
         return;
     }

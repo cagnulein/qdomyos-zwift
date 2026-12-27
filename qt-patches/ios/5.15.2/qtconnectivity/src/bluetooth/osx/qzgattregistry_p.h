@@ -24,3 +24,22 @@ private:
     Token epoch = 1;
     std::vector<Reference> entries;
 };
+
+
+// Keep repeated adapter reset notifications idempotent on the serial LE queue.
+class QZGattRecovery {
+public:
+    bool begin() {
+        if (pending) return false;
+        pending = true;
+        return true;
+    }
+    void finish() { pending = false; }
+private:
+    bool pending = false;
+};
+
+inline bool qzGattAuthorizationFailure(bool attDomain, int code)
+{
+    return attDomain && (code == 0x05 || code == 0x0f);
+}
