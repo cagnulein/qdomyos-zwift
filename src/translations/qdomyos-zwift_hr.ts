@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Veličina</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -715,8 +722,8 @@ Would you like to enable the required services?</source>
         <translation>Dodaj pločicu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Mogućnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Mogućnosti pločice: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
@@ -1829,6 +1836,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Port (%1):</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, visina %2</translation>
     </message>
 </context>
 <context>

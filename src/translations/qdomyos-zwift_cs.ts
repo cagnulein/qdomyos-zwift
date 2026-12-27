@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -735,8 +742,8 @@ Chcete zapnout požadované služby?</translation>
         <translation>Odebrat dlaždici: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Možnosti grafu: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Možnosti dlaždice: %1</translation>
     </message>
 </context>
 <context>
@@ -1845,6 +1852,13 @@ Aktualizovat nastavení QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>šířka %1, výška %2</translation>
     </message>
 </context>
 <context>

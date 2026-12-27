@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Izmērs</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -715,8 +722,8 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
         <translation>Pievienot flīzi: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Grafika opcijas: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Flīzes opcijas: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
@@ -1829,6 +1836,13 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 ports:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>platums %1, augstums %2</translation>
     </message>
 </context>
 <context>

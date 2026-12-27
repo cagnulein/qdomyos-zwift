@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -719,8 +726,8 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <translation>Poista ruutu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Kaavion asetukset: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Ruudun asetukset: %1</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1836,13 @@ Haluatko päivittää QZ:n asetukset?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Portti %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>leveys %1, korkeus %2</translation>
     </message>
 </context>
 <context>

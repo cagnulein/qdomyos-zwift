@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Kích thước</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -719,8 +726,8 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>Xóa ô: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Tùy chọn biểu đồ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Tùy chọn ô: %1</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1836,13 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Cổng %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>rộng %1, cao %2</translation>
     </message>
 </context>
 <context>

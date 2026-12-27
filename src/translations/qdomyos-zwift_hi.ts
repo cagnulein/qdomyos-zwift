@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>आकार</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -716,8 +723,8 @@ Would you like to enable the required services?</source>
         <translation>टाइल हटाएँ: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>चार्ट विकल्प: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>टाइल के विकल्प: %1</translation>
     </message>
 </context>
 <context>
@@ -1822,6 +1829,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>चौड़ाई %1, ऊँचाई %2</translation>
     </message>
 </context>
 <context>
