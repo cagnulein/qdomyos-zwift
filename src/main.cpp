@@ -1285,10 +1285,11 @@ struct NodeData {
     // a page (pageFlickable()) that can be scrolled forward (down) or backward (up)
     bool pageForward = false;
     bool pageBackward = false;
-    // a text field that can be edited (editKind()): pasted into; the one with the keyboard focus also set
-    // and selected, and it gives its text, but for a password
+    // a text field that can be edited (editKind()): pasted into; the one with the keyboard focus (editing)
+    // gives its text, but for a password, and is also set and selected (replaceable)
     bool editActions = false;
     bool editing = false;
+    bool replaceable = false;
     bool password = false;
     QString text;
 };
@@ -1516,10 +1517,14 @@ static NodeData nodeData(jint objectId) {
     // the settings would say "72" and no more "Player Weight: 72". Not of a password field: Qt 5.15's value
     // of a field is its text property (qaccessiblequickitem.cpp:372-379, 5.15.0), the password itself,
     // which echoMode only hides on the screen
+    data.password = data.editableText && item && accessibleTextEdit::isPassword(item);
     if (data.editActions) {
-        data.password = accessibleTextEdit::isPassword(item);
         data.editing = data.focused;
+        data.replaceable = accessibleTextEdit::isReplaceable(item, data.editing);
     }
+    // nor how long a password is, or what part of it is selected
+    if (data.password)
+        data.hasSelection = false;
     if (data.editing && !data.password) {
         const accessibleTextEdit::Content content =
             accessibleTextEdit::content(item, iface->text(QAccessible::Value));
@@ -1600,6 +1605,7 @@ static jmethodID setEditableMethod = nullptr;
 static jmethodID setHeadingMethod = nullptr;
 static jmethodID setTextMethod = nullptr;
 static jmethodID setInputTypeMethod = nullptr;
+static jmethodID setPasswordMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1794,6 +1800,8 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         // InputType.TYPE_CLASS_TEXT, for a password with TYPE_TEXT_VARIATION_PASSWORD
         if (setInputTypeMethod)
             env->CallVoidMethod(node, setInputTypeMethod, jint(data.password ? 0x00000081 : 0x00000001));
+        if (setPasswordMethod)
+            env->CallVoidMethod(node, setPasswordMethod, jboolean(data.password));
         if (data.editing && !data.password && setTextMethod) {
             jstring text =
                 env->NewString(reinterpret_cast<const jchar *>(data.text.constData()), jsize(data.text.size()));
@@ -1802,11 +1810,11 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         }
         if (data.editActions)
             env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionPaste));
-        if (data.editing) {
+        if (data.replaceable) {
             env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetText));
             env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetSelection));
         }
-        if (data.editActions && !data.password && data.selectionStart != data.selectionEnd) {
+        if (data.editActions && data.hasSelection && data.selectionStart != data.selectionEnd) {
             env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCut));
             env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCopy));
         }
@@ -1872,6 +1880,7 @@ static void registerOverQt() {
     setHeadingMethod = findMethod(nodeClass, "setHeading", "(Z)V");
     setTextMethod = findMethod(nodeClass, "setText", "(Ljava/lang/CharSequence;)V");
     setInputTypeMethod = findMethod(nodeClass, "setInputType", "(I)V");
+    setPasswordMethod = findMethod(nodeClass, "setPassword", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1901,7 +1910,27 @@ static void registerOverQt() {
     qDebug() << "accessibility: Qt's accessibility functions run on the Qt thread";
 }
 
+// The accessible id of the text field being edited (nodeData()), or -1 (Qt thread)
+static jint editedField() {
+    const QQuickWindow *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
+    QQuickItem *item = window ? window->activeFocusItem() : nullptr;
+    QAccessibleInterface *iface = item ? QAccessible::queryAccessibleInterface(item) : nullptr;
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText)
+        return -1;
+    const jint id = jint(QAccessible::uniqueId(iface));
+    return nodeData(id).editing ? id : -1;
+}
+
 } // namespace androidAccessibility
+
+// CustomQtActivity: the text field the keyboard types into, for the input focus of the services
+// (QtEditTextDelegate); -1 when there is none or the Qt thread is busy
+extern "C" JNIEXPORT jint JNICALL
+Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleEditedField(JNIEnv *env, jclass clazz) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    return androidAccessibility::runOnQtThread(jint(-1), [] { return androidAccessibility::editedField(); });
+}
 #endif
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
@@ -2055,12 +2084,13 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                                                       "accessibilityNameChanged", "(I)V", jint(pressed));
         return;
     }
-    // The text field being edited gives its text and cursor (androidAccessibility::nodeData()): when it
-    // takes the keyboard focus, and from then when its cursor moves or a word is composed in it, the
+    // The text field being edited gives its text, cursor and selection (androidAccessibility::nodeData()):
+    // when it takes the keyboard focus, and from then on at each change of them and of the focus, the
     // services read it anew. Else a service would put its next word into the text it read before the user
-    // typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea
-    // sends no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word
-    // being composed
+    // typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea sends
+    // no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word being
+    // composed or for the focus it loses. Several signals of one change start the timer once, and what it
+    // does changes no field, so it does not come back here
     if (event->type() == QAccessible::Focus || event->type() == QAccessible::TextCaretMoved ||
         event->type() == QAccessible::TextUpdated) {
         QQuickItem *field = qobject_cast<QQuickItem *>(event->object());
@@ -2068,8 +2098,11 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         if (iface && iface->isValid() && iface->role() == QAccessible::EditableText &&
             (field->inherits("QQuickTextInput") || field->inherits("QQuickTextEdit"))) {
             QTimer *timer = accessibilityRefreshTimer();
-            QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            QObject::connect(field, SIGNAL(textChanged()), timer, SLOT(start()), Qt::UniqueConnection);
             QObject::connect(field, SIGNAL(preeditTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            QObject::connect(field, SIGNAL(selectedTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            QObject::connect(field, SIGNAL(activeFocusChanged(bool)), timer, SLOT(start()), Qt::UniqueConnection);
             startAccessibilityRefresh();
         }
         return;

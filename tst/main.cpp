@@ -142,7 +142,8 @@ static int runUiButtonPressProbe(int argc, char *argv[])
 }
 
 // The edits Voice Access asks for on Android (accessibletextedit.h), on a real TextField and TextArea. Each
-// failed check is printed; the exit code is their number
+// failed check is printed; the exit code is their number. The fields are in no window, so they have no
+// keyboard focus and the reset of the keyboard in run() is not tested here
 static int runAccessibleTextEditProbe(int argc, char *argv[])
 {
     using namespace accessibleTextEdit;
@@ -152,13 +153,13 @@ static int runAccessibleTextEditProbe(int argc, char *argv[])
 
     QQmlEngine engine;
     QQmlComponent component(&engine);
-    component.setData("import QtQuick 2.14\n"
+    component.setData("import QtQuick 2.12\n"
                       "import QtQuick.Controls 2.12\n"
                       "Item {\n"
                       "    property int edits: 0\n"
                       "    TextField { objectName: \"plain\"; text: \"pulse\"; onTextEdited: parent.edits++ }\n"
                       "    TextField { objectName: \"number\"; text: \"72\"; maximumLength: 4\n"
-                      "        validator: RegularExpressionValidator { regularExpression: /^\\d+$/ } }\n"
+                      "        validator: IntValidator { bottom: 0; top: 9999 } }\n"
                       "    TextField { objectName: \"password\"; text: \"secret\"; echoMode: TextInput.Password }\n"
                       "    TextArea { objectName: \"area\"; text: \"one\" }\n"
                       "}\n",
@@ -228,13 +229,20 @@ static int runAccessibleTextEditProbe(int argc, char *argv[])
     check(edit(number, ActionSetText, "12345") && text(number) == "1234", "text cut to maximumLength");
 
     check(isPassword(password) && !isPassword(plain) && !isPassword(area), "password told");
-    check(edit(password, ActionSetSelection, QString(), 0, 6) && !edit(password, ActionCopy) && !edit(password, ActionCut),
-          "password not copied");
-    check(edit(password, ActionSetText, "other") && text(password) == "other", "password set");
+    check(!edit(password, ActionSetText, "other") && text(password) == "secret", "password not replaced");
+    check(!edit(password, ActionSetSelection, QString(), 0, 6), "password not selected");
+    QMetaObject::invokeMethod(password, "selectAll");
+    check(!edit(password, ActionCopy) && !edit(password, ActionCut) && text(password) == "secret", "password not copied");
+    password->setProperty("text", QString());
+    check(edit(password, ActionSetText, "other") && text(password) == "other", "password set in an empty field");
 
     check(edit(area, ActionSetText, "one\ntwo") && text(area) == "one\ntwo" && cursor(area) == 7, "text area set");
     check(edit(area, ActionSetSelection, QString(), 4, 7) && area->property("selectedText").toString() == "two",
           "text area selection");
+    check(edit(area, ActionSetText, "new") && text(area) == "new" && cursor(area) == 3,
+          "text area replaced from its second line");
+    QMetaObject::invokeMethod(area, "undo");
+    check(text(area) == "one\ntwo", "text area undone at once");
 
     return failed;
 }
