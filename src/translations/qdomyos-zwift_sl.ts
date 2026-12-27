@@ -5199,6 +5199,16 @@ in znova zaženite QZ</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Povp. %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenca (skok/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cilj. kad. (skok/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

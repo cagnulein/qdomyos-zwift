@@ -5199,6 +5199,16 @@ ja käynnistä QZ uudelleen</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Keskiarvo %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenssi (hyp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Tavoitekadenssi (hyp/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
