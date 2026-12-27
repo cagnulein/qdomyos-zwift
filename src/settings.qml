@@ -14567,7 +14567,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.treadmill_ftms_stop_saves_workout
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: settings.treadmill_ftms_stop_saves_workout = checked
                     }
 
