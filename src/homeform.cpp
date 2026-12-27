@@ -2158,6 +2158,17 @@ void homeform::backup() {
     }
 }
 
+double homeform::sessionDistance(bluetoothdevice *dev, bool advance) {
+    QSettings settings;
+    if (settings.value(QZSettings::treadmill_direct_distance,
+                       QZSettings::default_treadmill_direct_distance).toBool() || qobject_cast<fitshowrower *>(dev))
+        return dev->odometer();
+    const double speed = dev->currentSpeed().value();
+    if (advance && speed > 0 && !isinf(speed))
+        dev->addCurrentDistance1s(speed / 3600.0);
+    return dev->currentDistance1s().value();
+}
+
 namespace {
 // Shorter than this is a connection, not a workout to ask about
 const int MIN_UNFINISHED_SECONDS = 60;
@@ -2195,12 +2206,8 @@ struct LineTotals {
     double distance, calories, ascent, descent, elapsed, strokes, steps;
 };
 LineTotals lineTotals(bluetoothdevice *dev) {
-    QSettings settings;
-    const bool consoleDistance = settings.value(QZSettings::treadmill_direct_distance,
-                                                QZSettings::default_treadmill_direct_distance).toBool() ||
-                                 qobject_cast<fitshowrower *>(dev);
     LineTotals t;
-    t.distance = consoleDistance ? dev->odometer() : dev->currentDistance1s().value();
+    t.distance = homeform::sessionDistance(dev, false);
     t.calories = dev->calories().value();
     t.ascent = dev->elevationGain().value();
     t.descent = dev->negativeElevationGain().value();
@@ -12028,15 +12035,7 @@ void homeform::update() {
                 }
             }
 
-            bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
-            double distance1s = 0;
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
-                distance1s = bluetoothManager->device()->odometer();
-            } else {
-                if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
-                    bluetoothManager->device()->addCurrentDistance1s((bluetoothManager->device()->currentSpeed().value() / 3600.0));
-                distance1s = bluetoothManager->device()->currentDistance1s().value();
-            }
+            const double distance1s = sessionDistance(bluetoothManager->device(), true);
 
             qDebug() << "Current Distance 1s:" << distance1s << bluetoothManager->device()->currentSpeed().value() << watts;
 

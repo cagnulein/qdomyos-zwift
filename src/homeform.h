@@ -316,6 +316,8 @@ class homeform : public QObject {
 
   public:
     static homeform *singleton() { return m_singleton; }
+    // Select the distance recorded in a session; advance integrates speed only when requested.
+    static double sessionDistance(bluetoothdevice *dev, bool advance);
     bluetooth *bluetoothManager;
     QQmlApplicationEngine *getEngine() { return engine; }
 

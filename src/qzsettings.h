@@ -2306,6 +2306,8 @@ class QZSettings {
     static constexpr bool default_proform_rower_sport_rl = false;
     static const QString proform_rower_750r;
     static constexpr bool default_proform_rower_750r = false;
+    static const QString proform_rower_750r_distance_conversion;
+    static constexpr bool default_proform_rower_750r_distance_conversion = false;
     static const QString proform_rower_sport_rl_pfrw48120;
     static constexpr bool default_proform_rower_sport_rl_pfrw48120 = false;
 

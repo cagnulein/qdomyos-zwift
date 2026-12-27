@@ -106,6 +106,9 @@ bool ProformRowerTelemetryParser::consumeFragment(const QByteArray &fragment, Pr
 
 proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
     QSettings settings;
+    distance750rScale = settings.value(QZSettings::proform_rower_750r_distance_conversion,
+                                       QZSettings::default_proform_rower_750r_distance_conversion).toBool()
+                            ? 1.0 / 1609.344 : 1.0 / 1000.0;
     sportRlPfrw48120 =
         settings.value(QZSettings::proform_rower_sport_rl_pfrw48120,
                        QZSettings::default_proform_rower_sport_rl_pfrw48120).toBool();
@@ -715,8 +718,8 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
                     StrokesCount.setConsoleCounter(strokes750rCounter.lastAccepted());
             }
             if (is750r && telemetry.hasDistance) {
-                Distance = distance750rCounter.observe(telemetry.distanceRaw, !isPaused()) / 1000.0;
-                Distance.setConsoleCounter(distance750rCounter.lastAccepted() / 1000.0);
+                Distance = distance750rCounter.observe(telemetry.distanceRaw, !isPaused()) * distance750rScale;
+                Distance.setConsoleCounter(distance750rCounter.lastAccepted() * distance750rScale);
                 if (baselineOnFirst750rFrame) {
                     if (!isContinuedWorkout()) {
                         Distance.clear(true);

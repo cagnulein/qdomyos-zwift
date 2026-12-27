@@ -4,6 +4,14 @@
 
 #include <QByteArray>
 #include <QtGlobal>
+#include <QTemporaryDir>
+#include <fstream>
+#include <vector>
+#include "homeform.h"
+#include "qfit.h"
+#include "fit_decode.hpp"
+#include "fit_session_mesg.hpp"
+#include "fit_lap_mesg.hpp"
 
 #include "Tools/testsettings.h"
 #include "devices/proformrower/proformrower.h"
@@ -33,6 +41,26 @@ QList<QByteArray> q750rPaceFrames() {
     return {frame(QByteArray::fromHex("fe022103"), QByteArray(16, '\0')),
             frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
             frame(QByteArray::fromHex("ff0f"), body.mid(18, 15))};
+}
+void send750r(proformrower &target, quint16 distance, quint16 strokes, bool corrupt = false) {
+        QByteArray body = QByteArray::fromHex(
+            "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
+        body[12] = static_cast<char>(distance & 0xff);
+        body[13] = static_cast<char>(distance >> 8);
+        body[46] = static_cast<char>(strokes & 0xff);
+        body[47] = static_cast<char>(strokes >> 8);
+        unsigned int checksum = 0;
+        for (int i = 4; i < body.size() - 1; ++i)
+            checksum += static_cast<quint8>(body.at(i));
+        body[49] = static_cast<char>((checksum + (corrupt ? 1 : 0)) & 0xff);
+        const QList<QByteArray> frames = {
+            frame(QByteArray::fromHex("fe023204"), QByteArray(16, '\0')),
+            frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
+            frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
+            frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
+        for (const QByteArray &part : frames)
+            EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
+                        Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
 }
 } // namespace
 
@@ -154,51 +182,31 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
     settings.qsettings.setValue(QZSettings::proform_rower_750r, true);
     settings.qsettings.sync();
     proformrower device(false, true);
-    const auto send = [&](proformrower &target, quint16 distance, quint16 strokes, bool corrupt = false) {
-        QByteArray body = QByteArray::fromHex(
-            "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
-        body[12] = static_cast<char>(distance & 0xff);
-        body[13] = static_cast<char>(distance >> 8);
-        body[46] = static_cast<char>(strokes & 0xff);
-        body[47] = static_cast<char>(strokes >> 8);
-        unsigned int checksum = 0;
-        for (int i = 4; i < body.size() - 1; ++i)
-            checksum += static_cast<quint8>(body.at(i));
-        body[49] = static_cast<char>((checksum + (corrupt ? 1 : 0)) & 0xff);
-        const QList<QByteArray> frames = {
-            frame(QByteArray::fromHex("fe023204"), QByteArray(16, '\0')),
-            frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
-            frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
-            frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
-        for (const QByteArray &part : frames)
-            EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
-                        Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
-    };
     // A user can start before the first telemetry arrives; existing console totals are the baseline.
     proformrower startedBeforeTelemetry(false, true);
     startedBeforeTelemetry.clearStats();
-    send(startedBeforeTelemetry, 1000, 100);
-    send(startedBeforeTelemetry, 1015, 101);
+    send750r(startedBeforeTelemetry, 1000, 100);
+    send750r(startedBeforeTelemetry, 1015, 101);
     EXPECT_NEAR(startedBeforeTelemetry.odometer(), 0.015, 0.000001);
     EXPECT_EQ(startedBeforeTelemetry.currentStrokesCount().value(), 1);
-    send(device, 1000, 100);
+    send750r(device, 1000, 100);
     device.clearStats();
-    send(device, 1579, 122);
+    send750r(device, 1579, 122);
     EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 22);
-    send(device, 0, 122); // zero on its own does not erase the warmup
-    send(device, 1579, 122); // a transient zero recovered
+    send750r(device, 0, 122); // zero on its own does not erase the warmup
+    send750r(device, 1579, 122); // a transient zero recovered
     EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
-    send(device, 0, 122);
-    send(device, 14, 1);
-    send(device, 28, 2);
+    send750r(device, 0, 122);
+    send750r(device, 14, 1);
+    send750r(device, 28, 2);
     EXPECT_NEAR(device.odometer(), 0.607, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 24);
     device.setLap();
-    send(device, 42, 3);
+    send750r(device, 42, 3);
     EXPECT_NEAR(device.currentStrokesCount().lapValue(), 1, 0.000001);
-    send(device, 0, 3); // Stop and bad frames cannot erase or advance the totals
-    send(device, 500, 300, true);
+    send750r(device, 0, 3); // Stop and bad frames cannot erase or advance the totals
+    send750r(device, 500, 300, true);
     EXPECT_NEAR(device.odometer(), 0.621, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 25);
     const auto state = device.workoutState();
@@ -206,19 +214,94 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
     EXPECT_EQ(state.value(QStringLiteral("strokes")).counter, 3);
     // Continue after a reconnect when the console retained its counters.
     proformrower resumed(false, true);
-    send(resumed, 42, 3);
+    send750r(resumed, 42, 3);
     resumed.resumeWorkout(state, resumed.workoutCounters());
     EXPECT_NEAR(resumed.odometer(), 0.621, 0.000001);
     EXPECT_EQ(resumed.currentStrokesCount().value(), 25);
-    send(resumed, 50, 4);
+    send750r(resumed, 50, 4);
     EXPECT_NEAR(resumed.odometer(), 0.629, 0.000001);
     EXPECT_EQ(resumed.currentStrokesCount().value(), 26);
     device.clearStats();
     EXPECT_NEAR(device.odometer(), 0, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 0);
-    send(device, 50, 4);
+    send750r(device, 50, 4);
     EXPECT_NEAR(device.odometer(), 0.008, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 1);
+}
+
+TEST(ProformRowerTelemetryParserTest, ConvertedDirectDistanceReachesFitAndLaps) {
+    TestSettings settings(QStringLiteral("QZ ProForm Rower Tests"), QStringLiteral("750R Direct FIT"));
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::proform_rower_750r, true);
+    settings.qsettings.setValue(QZSettings::proform_rower_750r_distance_conversion, true);
+    settings.qsettings.setValue(QZSettings::treadmill_direct_distance, true);
+    settings.qsettings.setValue(QZSettings::speed_gain, 0.621371);
+    settings.qsettings.sync();
+    proformrower device(false, true);
+    for (const auto &part : q750rPaceFrames())
+        ASSERT_TRUE(QMetaObject::invokeMethod(&device, "characteristicChanged", Qt::DirectConnection,
+                    Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
+    const double speed = device.currentSpeed().value();
+    ASSERT_GT(speed, 0);
+    QTemporaryDir temp;
+    ASSERT_TRUE(temp.isValid());
+    QList<SessionLine> session;
+    const QDateTime start = QDateTime::currentDateTime();
+    const quint16 raw[] = {0, 1579, 0, 14, 8014, 0};
+    const quint16 strokes[] = {0, 122, 122, 1, 612, 612};
+    for (int i = 0; i < 6; ++i) {
+        send750r(device, raw[i], strokes[i]);
+        const double distance = homeform::sessionDistance(&device, true);
+        EXPECT_NEAR(distance, device.odometer(), 0.000001);
+        EXPECT_NEAR(homeform::sessionDistance(&device, false), distance, 0.000001);
+        session.append(SessionLine(speed, 0, distance, 100, 0, 0, 100, 0, 20, 0,
+                       0, 0, i, i == 1, strokes[i], 20, 20, 0, QGeoCoordinate(),
+                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                       QList<double>(), start.addSecs(i)));
+    }
+    EXPECT_NEAR(device.currentDistance1s().value(), 0, 0.000001);
+    EXPECT_NEAR(device.odometer(), 9593.0 / 1609.344, 0.000001);
+    EXPECT_NEAR(device.currentSpeed().value(), speed, 0.000001);
+    const QString path = temp.filePath(QStringLiteral("rower-direct.fit"));
+    qfit::save(path, session, ROWING, QFIT_PROCESS_NONE, FIT_SPORT_ROWING);
+    struct DistanceReader : fit::MesgListener {
+        double total = -1;
+        std::vector<double> laps;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() == FIT_MESG_NUM_SESSION)
+                total = fit::SessionMesg(mesg).GetTotalDistance();
+            else if (mesg.GetNum() == FIT_MESG_NUM_LAP)
+                laps.push_back(fit::LapMesg(mesg).GetTotalDistance());
+        }
+    } reader;
+    std::ifstream input(path.toStdString(), std::ios::binary);
+    ASSERT_TRUE(input.is_open());
+    fit::Decode decoder;
+    ASSERT_TRUE(decoder.Read(input, reader));
+    EXPECT_NEAR(reader.total, 9593.0 / 1.609344, 0.1);
+    ASSERT_EQ(reader.laps.size(), 2u);
+    EXPECT_NEAR(reader.laps[0], 1579.0 / 1.609344, 0.1);
+    EXPECT_NEAR(reader.laps[1], 8014.0 / 1.609344, 0.1);
+
+    // The default integration path still uses speed and never modifies the odometer.
+    settings.qsettings.setValue(QZSettings::treadmill_direct_distance, false);
+    settings.qsettings.sync();
+    EXPECT_NEAR(homeform::sessionDistance(&device, true), speed / 3600.0, 0.000001);
+    EXPECT_NEAR(homeform::sessionDistance(&device, true), 2 * speed / 3600.0, 0.000001);
+    EXPECT_NEAR(device.odometer(), 9593.0 / 1609.344, 0.000001);
+    settings.qsettings.setValue(QZSettings::treadmill_direct_distance, true);
+    settings.qsettings.sync();
+    EXPECT_NEAR(homeform::sessionDistance(&device, true), 9593.0 / 1609.344, 0.000001);
+
+    // The correction is opt-in and fixed when the driver connects.
+    settings.qsettings.setValue(QZSettings::proform_rower_750r_distance_conversion, false);
+    settings.qsettings.sync();
+    proformrower unconverted(false, true);
+    send750r(unconverted, 0, 0);
+    send750r(unconverted, 1579, 122);
+    EXPECT_NEAR(unconverted.odometer(), 1.579, 0.000001);
+    EXPECT_NEAR(device.odometer(), 9593.0 / 1609.344, 0.000001);
 }
 
 TEST(ProformRowerTelemetryParserTest, CounterHandlesRolloverDuplicatesAndPause) {
