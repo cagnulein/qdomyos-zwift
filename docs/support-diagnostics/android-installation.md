@@ -65,6 +65,8 @@
 - A proprietary console may show live values through its own application while QZ cannot read the shared USB-HID or serial interface. FitPro and gRPC builds have **opposite iFIT-state requirements**, so confirming the build and whether iFIT reclaims control is essential.
 - Physical controls, QZ commands, and telemetry are separate paths; testing them independently avoids mistaking a port-ownership conflict for an external training-app problem.
 - A startup log and the manufacturer's app state distinguish serial access contention from missing decoding or control support.
+- A NordicTrack S22i Gen 5 (console part 392570, Android 7.1.2) owner confirmed installing and launching the direct FitPro bike build, but all live readings stayed at zero despite working physical resistance/incline buttons and the main iFIT workout services being stopped. This is not the previously confirmed older Android 5.1.1 configuration. Check the console-specific TDF Companion IP setting (`localhost` for the intended local-console path), the selected APK and complete USB permission/initialization log before stopping additional services. A follow-up confirmed live speed, cadence, power, resistance and incline and a working local WebSocket consumer on this console. Which setting or other change restored telemetry was not established; physical remote control was not tested. A trial interruption is a separate issue.
+- On an older NordicTrack S22i (NTEX02117, Android 5.1.1), readings initially appeared and then all dropped to zero while QZ stayed open. The owner reported that disabling Garmin Options restored cycling data. If telemetry initially works, compare the same local acquisition path with unused Garmin integration options disabled before diagnosing USB contention. Record which options differ and whether the drop recurs; the individual trigger and underlying mechanism were not established.
 
 ## No QZ debug file appears on an embedded Android console
 
@@ -89,6 +91,7 @@
 - Identify the console hardware, exact console APK variant and build, and the platform/build of the second QZ instance. Describe which instance connects to the physical machine and which is expected to connect to a published virtual device.
 - Confirm that cadence/power (bike) or speed/incline (treadmill) are already live on the console before attempting the second connection.
 - For NordicTrack/ProForm bike installations, report **TDF Companion IP** separately on the console and the receiving phone/computer; distinguish a local `localhost` value used by the FitPro console from a saved legacy Companion IP on the receiver. Screenshot the receiver's **Manual Device** selection and the actual virtual-device name it discovers.
+- Ask what the second device is intended to do (display metrics, control the workout, or relay watch HR). A full direct-console QZ installation can run local workouts without the obsolete treadmill Companion. Verify local telemetry and safe separate local actuator tests before troubleshooting a phone that may be needed only for HR.
 
 ### If still unclear
 
@@ -99,6 +102,7 @@
 
 - The legacy Companion IP can select a different connection path before discovery of the intended virtual device. In a confirmed console-to-Mac case, clearing the receiver's old IP and selecting the virtual device restored cadence and power without changing the console.
 - A working direct-console hardware link does not establish that its virtual-device client works; resolving those stages independently avoids changing a healthy USB connection. See the [NordicTrack/ProForm console FAQ](../faq/nordictrack-ifit.md) for the separate console setup requirements.
+- A reviewed NordicTrack 1250 console test obtained live speed/incline with the gRPC build after the direct USB build failed. The phone still showed zero; Apple Watch-to-phone-to-console HR delivery and automatic workout control were not yet confirmed. On that console, Home returned to Android's desktop and Recents listed QZ but not iFIT. Preserve the working gRPC configuration and running iFIT; the absence of an iFIT task in Recents is not proof that the service stopped, and a launcher replacement is not an appropriate diagnostic prerequisite.
 
 ## An embedded console opens USB-HID but the FitPro session never starts
 
@@ -116,3 +120,5 @@
 ### Why it matters
 
 - In a reviewed elliptical report, the USB-HID transport opened but the initial FitPro V2 session failed with a USB write returning -1, before any metrics could be acquired. An opened transport does not establish a working protocol session; the cause of the write failure and any gRPC alternative remained unverified.
+- A FreeMotion CoachBike direct FitPro report similarly identified a startup USB write failure despite USB permission and discovery. After a normal power cycle and force-stop of the two relevant iFIT workout apps, QZ still showed Connecting with zero power/cadence. No visible iFIT relaunch was observed; background process or interface ownership remained unverified. Successful virtual LAN pairing in the same setup did not imply successful USB acquisition. Use the existing startup capture and process/interface evidence rather than repeatedly stopping or removing system services.
+- In a FreeMotion CoachBike follow-up, support reported that the same direct USB handshake failed again before valid telemetry while native iFIT readings worked. The [CoachBike gRPC FAQ](../faq/nordictrack-ifit.md#freemotion-coachbike-grpc-option-for-the-newer-ifit-interface) records the alternative-transport outcome. After a repeat initialization failure and verification of the newer iFIT interface, compare native manual-workout readings with QZ over the appropriate alternative transport before connecting MyWhoosh. Correct power readings and manual resistance were reported, but automatic ERG remained choppy and the exact installed APK was not confirmed. Distinguish the successful alternative path from an actual USB repair, and evaluate ERG separately rather than returning to repeated USB force-stop tests.

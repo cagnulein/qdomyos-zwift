@@ -154,6 +154,28 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(matches[1]["alternate_match"]["frame"],5)
         self.assertFalse(matches[1]["alternate_match"]["within_match_tolerance"])
 
+    def test_repeated_dialog_matches_before_intervening_dashboard(self):
+        modal = bytes([20] * 4)
+        earlier_modal = bytes([22] * 4)
+        dashboard = bytes([80] * 4)
+        rpe = bytes([150] * 4)
+        frames = [earlier_modal] * 4 + [dashboard] * 3 + [modal] * 3 + [rpe] * 2
+        points = [{"name": "cancel-dialog", "seconds": 2/videos.FPS},
+                  {"name": "dashboard", "seconds": 5/videos.FPS},
+                  {"name": "confirm-dialog", "seconds": 8/videos.FPS},
+                  {"name": "rpe-dialog", "seconds": 10/videos.FPS}]
+        # The second modal is the better pixel match, but choosing it for
+        # Cancel would strand the dashboard checkpoint in the past.
+        matches = videos.match_checkpoints(points, frames, [modal, dashboard, modal, rpe])
+        self.assertEqual([p["frame"] for p in matches], [2, 5, 8, 10])
+        self.assertEqual(matches[0]["pixel_error"], 2)
+        self.assertTrue(all(p["pixel_error"] <= videos.MAX_MATCH_ERROR for p in matches))
+        # Never accept a missing intervening dashboard, even if the two
+        # dialogs themselves are visually identical.
+        with self.assertRaises(ValueError):
+            videos.match_checkpoints(points, [modal] * 10 + [rpe] * 2,
+                                     [modal, dashboard, modal, rpe])
+
     def test_content_matching_rejects_missing_or_out_of_order_states(self):
         frames = [bytes([20]*4)]*3 + [bytes([80]*4)]*3
         points = [{"name":"a","seconds":1},{"name":"b","seconds":2}]

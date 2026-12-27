@@ -465,7 +465,7 @@ void kingsmithr2treadmill::characteristicChanged(const QLowEnergyCharacteristic 
 
         if (props.value("RunningTotalTime", -1) == 0 &&
             props.value("RunningSteps", -1) == 0 &&
-            Distance.value() > 0) {
+            Distance.valueWithoutResumed() > 0) {
             emit debug(QStringLiteral("stop button pressed on treadmill!"));
             emit buttonHWStop();
         }
@@ -598,8 +598,8 @@ void kingsmithr2treadmill::serviceScanDone(void) {
         emit debug(QStringLiteral("Kingsmith BLE communication service not found; disconnecting and retrying"));
         if (missingCommunicationServiceCount < 3 && ++missingCommunicationServiceCount == 3 &&
             homeform::singleton()) {
-            homeform::singleton()->setToastRequested(
-                QObject::tr("Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill."));
+            homeform::singleton()->setToastUntilTapped(
+                QObject::tr("Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill."), QStringLiteral("connection"));
         }
         m_control->disconnectFromDevice();
         return;

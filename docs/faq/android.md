@@ -54,14 +54,18 @@ Pinching changes the displayed content size, not the floating window dimensions.
 
 ## A QZ Android test build will not extract or says it conflicts with the installed package. What should I do?
 
-Two different installation problems need different fixes:
+If the downloaded artifact ZIP reports **Unexpected end of archive** or fails to extract completely, download it again from the original GitHub Actions artifact link and extract the new download before installing the APK.
 
-1. If the downloaded artifact ZIP reports **Unexpected end of archive** or fails to extract completely, **download it again** from the build's original GitHub Actions artifact link and extract the new download before installing the APK.
-2. If the APK extracts but Android reports that the new package **conflicts with the existing package**, an existing QZ installation may use a different signing certificate. Android will not install a differently signed APK as an in-place update.
-3. **Back up or export important QZ settings, profiles, and workout data first**, if they are stored locally and you need to keep them. Uninstalling the current QZ app can delete its local data.
-4. Only if the normal update is blocked by that package/signature conflict, uninstall the existing QZ installation, install the extracted test APK, and restore your saved settings as needed.
+When switching from an installed QZ app to a GitHub test APK, follow this standard procedure:
 
-Normally, compatible QZ Android builds can be installed over an existing installation without losing settings. **Do not uninstall by default.** In a confirmed support case, downloading the artifact again fixed the incomplete ZIP, and removing the conflicting existing installation allowed the test APK to be installed and run.
+1. Save a QZ settings backup and copy it somewhere outside the app's data folder. Also export or separately copy any profiles and workout files you need to keep. See [settings backup and restore](settings.md).
+2. Verify that the backup copies are accessible before uninstalling.
+3. Uninstall the existing QZ app, install the extracted test APK, and restore the saved settings in QZ.
+4. Restart QZ, check that the required settings were restored, and reconnect the equipment.
+
+The Play Store app and a test APK may be signed differently, so Android may reject an in-place installation with a package conflict. Uninstalling can delete local QZ data; a settings backup alone does not include every workout or profile. Compatible APKs signed with the same certificate can support in-place updates, but use the backup/reinstall/restore procedure when switching to a GitHub test build.
+
+A Play Store update notification does not establish that the store build includes a fix from a separate test APK. Confirm that the fix is included before returning to the store version, and make a fresh backup before switching again.
 
 ## My Echelon console running QZ disconnects from the bike about 30 seconds after connecting. Could the virtual Bluetooth device be involved?
 

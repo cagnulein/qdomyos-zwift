@@ -27,8 +27,10 @@
 // could resume it if the command toggles. The echo of a written step, or a
 // paused status (10, or 8 in the short frame) answering a poll sent after the
 // write, completes the Pause. The Merach T12 Pause (53 0A) keeps the ordinary
-// policy and never becomes Stop. A later Start, Stop or a disconnect removes
-// the pending Pause from the queue (cancelPause()).
+// policy and never becomes Stop. FS devices advertising the v1.1 Pause get
+// 53 0A with the ordinary policy too, and Stop after the third write; the driver
+// ends it on status 10. A later Start, Stop or a disconnect removes the pending
+// Pause from the queue (cancelPause()).
 //
 // A treadmill that is already idle may ignore 53 06 and keep answering the
 // polls with the short NORMAL frame 02 51 00 51 03 (Tunturi T80, #4524). The
@@ -70,31 +72,30 @@ class FitShowCommandQueue {
     }
 
     // Queue a Pause, replacing a pending one.
-    void enqueuePause(bool merachT12) {
+    void enqueuePause(bool merachT12, bool fsPauseV11 = false) {
         cancelPause();
         Entry e;
-        e.payload = {CONTROL, fitshowStopCommand(true, merachT12)};
+        e.payload = {CONTROL, fitshowStopCommand(true, merachT12, fsPauseV11)};
         e.info = "pause tape";
         e.pause = true;
-        e.ladder = !merachT12;
+        e.ladder = !merachT12 && !fsPauseV11;
+        e.stopOnTimeout = !merachT12 && fsPauseV11;
         m_queue.push_back(e);
     }
 
     // Remove a pending Pause (or its ladder) from the queue. Returns true if one was removed.
     bool cancelPause() {
-        bool removed = false;
-        for (size_t i = 0; i < m_queue.size();) {
-            if (m_queue[i].pause) {
-                if (i == 0)
-                    m_retry = 0;
-                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
-                removed = true;
-            } else {
-                ++i;
-            }
-        }
-        return removed;
+        return removeIf([](const Entry &e) { return e.pause; });
     }
+
+    // Remove every queued 53 <command> without parameters. Returns true if one was removed.
+    bool removeControl(uint8_t command) {
+        return removeIf([command](const Entry &e) {
+            return e.payload.size() == 2 && e.payload[0] == CONTROL && e.payload[1] == command;
+        });
+    }
+
+    void clear() { removeIf([](const Entry &) { return true; }); }
 
     // The connection was lost: a status read before it says nothing about the treadmill now.
     void forgetStatus() {
@@ -113,6 +114,13 @@ class FitShowCommandQueue {
     bool isEmpty() const { return m_queue.empty(); }
     size_t size() const { return m_queue.size(); }
     const std::vector<uint8_t> &headPayload() const { return m_queue.front().payload; }
+    const std::vector<uint8_t> &payloadAt(size_t i) const { return m_queue[i].payload; }
+    const std::string &infoAt(size_t i) const { return m_queue[i].info; }
+    // The command at the head starts with these two bytes: its echo completes it.
+    bool headIs(uint8_t cmd, uint8_t par) const {
+        return !m_queue.empty() && m_queue.front().payload.size() >= 2 && m_queue.front().payload[0] == cmd &&
+               m_queue.front().payload[1] == par;
+    }
 
     // A valid frame from the treadmill, without the 02 header, checksum and
     // 03 footer: body[0] is the command, body[1] its parameter.
@@ -166,7 +174,7 @@ class FitShowCommandQueue {
             // A late echo of a Pause step already written also completes the ladder.
             if (cmd == CONTROL &&
                 ((par == FITSHOW_CONTROL_PAUSE && head.wrotePause06) ||
-                 (par == FITSHOW_CONTROL_PAUSE_V2 && head.wrotePause0A))) {
+                 (par == FITSHOW_CONTROL_PAUSE_V11 && head.wrotePause0A))) {
                 const std::string line = "FitShow Pause acknowledged (" + head.info + ")";
                 removeHead();
                 return line;
@@ -174,7 +182,7 @@ class FitShowCommandQueue {
             return std::string();
         }
 
-        if (head.payload.size() >= 2 && head.payload[0] == cmd && head.payload[1] == par)
+        if (headIs(cmd, par))
             removeHead();
         return std::string();
     }
@@ -193,15 +201,16 @@ class FitShowCommandQueue {
                                 "no 53 0A or Stop");
                 removeHead();
             } else if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE) {
-                head.payload[1] = FITSHOW_CONTROL_PAUSE_V2;
+                head.payload[1] = FITSHOW_CONTROL_PAUSE_V11;
                 head.info = "pause tape (53 0A)";
                 m_retry = 0;
                 t.log.push_back("FitShow Pause 53 06 not confirmed; trying 53 0A");
-            } else if (head.ladder) {
+            } else if (head.ladder || head.stopOnTimeout) {
                 head.payload[1] = FITSHOW_CONTROL_STOP;
                 head.info = "stop tape (pause fallback)";
                 head.pause = false;
                 head.ladder = false;
+                head.stopOnTimeout = false;
                 m_retry = 0;
                 t.fellBackToStop = true;
                 t.log.push_back("FitShow Pause not confirmed; falling back to Stop");
@@ -266,6 +275,7 @@ class FitShowCommandQueue {
         std::string info;
         bool pause = false;  // removed by cancelPause()
         bool ladder = false; // standard Pause: status completes it, 53 0A and Stop on timeout
+        bool stopOnTimeout = false; // v1.1 Pause of an FS device: Stop after the third write
         int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
         bool wrotePause06 = false;
         bool wrotePause0A = false;
@@ -273,6 +283,21 @@ class FitShowCommandQueue {
         int idleFrames = 0;           // ladder: short NORMAL frames counted in the current step
         int otherStatusFrames = 0;    // ladder: any other status frames counted in the current step
     };
+
+    template <typename Match> bool removeIf(Match match) {
+        bool removed = false;
+        for (size_t i = 0; i < m_queue.size();) {
+            if (match(m_queue[i])) {
+                if (i == 0)
+                    m_retry = 0;
+                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
+                removed = true;
+            } else {
+                ++i;
+            }
+        }
+        return removed;
+    }
 
     void removeHead() {
         if (!m_queue.empty())

@@ -34,6 +34,8 @@ In this setup the watch does not need to be paired to QZ as an ANT+ sensor. Conf
 
 **For Garmin Training Effect-related FIT data**, enable the optional **Garmin device / Training Effect** setting in QZ's Garmin options before recording. This setting is **disabled by default**. The FIT exporter then writes Garmin device identity and training-effect-related fields instead of its ordinary device identity. A user confirmed that ordinary Garmin Connect login and activity upload worked; the optional setting's effect on their Training Effect display was **not separately confirmed**. Garmin Connect determines which metrics it accepts and displays, so a VO2max estimate or Training Effect score is **not guaranteed** merely by uploading a workout.
 
+**Garmin Venu 4 missing from the FIT device list:** In **Settings > Garmin Options**, enable **Use Garmin device in the FIT file**, then select **Venu4** (45 mm) or **Venu4S** (the smaller model) under **Garmin device for FIT file**. If the entry is missing in an older build, update QZ. An Android user on 2.20.29 confirmed that the Venu4 entry appeared after joining the [Google Play beta](https://play.google.com/apps/testing/org.cagnulen.qdomyoszwift) and updating from the store. The exact beta build and the resulting Training Effect were not verified. This setting changes the identity written to new FIT files; it is not a live watch-pairing setting.
+
 Choose **ANT+ SDM/footpod** when you want the watch itself to see and record the treadmill speed/distance during the workout. Choose **Garmin Connect FIT upload** when your main goal is simply to have the finished activity and its metrics in Garmin Connect.
 
 ## Can I use a basic indoor bike with a Bluetooth cadence sensor in MyWhoosh through QZ?
@@ -81,6 +83,10 @@ The `power_sensor_as_bike` option is part of QZ's current device-discovery confi
 If a trainer or smart roller suddenly applies unexpectedly high physical resistance as soon as QZ connects, check this configuration before changing resistance mappings. Do not configure the same device simultaneously as an FTMS Bike and as a Power Sensor used as a bike. Keep it selected as the **Power Sensor**, enable **Power Sensor as a Bike**, disable **FTMS Bike**, and restart QZ. In a confirmed support case with smart rollers, this removed the unexpected resistance applied at connection time.
 
 In another confirmed support case, QZ could see the physical trainer/power source but was not exposing the expected bike data path until **Power Sensor as a Bike** was enabled; after enabling it, the setup began working.
+
+A BKOOL Air rider also confirmed that QZ could record power, cadence, calculated speed and distance with the BKOOL Air selected as the power sensor and a separate cadence sensor supplying cadence. For this sensor-only arrangement, use the power sensor as the bike, keep the separate cadence sensor as an accessory rather than the primary bike, and use speed calculated from power. That test confirms local data collection, not automatic resistance control or a completed MyWhoosh ride.
+
+If the same sensor is also selected as **Cadence Sensor** and QZ shows power but zero cadence/speed, try setting **Settings > Accessories > Cadence Sensor** to **Disabled**, leaving the device selected as **Power Sensor**, **Power Sensor as a Bike** enabled and speed calculated from power enabled. Restart QZ and check its dashboard before opening a training app. A user on iOS test build 1817 confirmed the local metrics returned after this change. This applies when the bike/power source already supplies usable cadence data; keep a genuinely separate cadence sensor selected if needed. The subsequent MyWhoosh connection was not yet verified.
 
 ## Can QZ send live cycling cadence and power to an Apple Fitness+ workout using an Apple Watch?
 
@@ -146,6 +152,8 @@ For this setup:
 If the controllers appear connected but gear changes do not work in Kinomap, check **FTMS Bike** first. Selecting a trainer model there can make QZ use the wrong bike path for this setup. In a confirmed support case, changing **FTMS Bike** from a KICKR model back to **Disabled** restored virtual shifting immediately.
 
 If QZ does not detect the Zwift Ride/Play controller after enabling the option, fully restart QZ with the controller awake. The controller option is applied during QZ startup. In a confirmed support case, enabling the Zwift controller option before starting QZ restored virtual shifting in MyWhoosh; selecting **FTMS** when adding the QZ virtual trainer in Kinomap then made the same setup work there as well.
+
+**Van Rysel D500:** If QZ's virtual gear number changes and resistance changes when riding with QZ alone, but no longer changes with Kinomap controlling the trainer, update to a build containing the merged [FTMS simulation gear replay fix (#6355)](https://github.com/cagnulein/qdomyos-zwift/pull/6355). It reapplies the last accepted simulation grade immediately when a local virtual gear changes, rather than waiting for the next grade command from Kinomap. An Android D500 owner explicitly confirmed that virtual gearing worked again in Kinomap with the December 24, 2026 nightly APK. This confirms the resistance response in simulation mode, not ERG, MyWhoosh, or single-step button behavior. See the [Android test-build installation guidance](android.md).
 
 ## How do I connect an ART.IS Cross AS6 (ChangYow SM5081E BLE) to ROUVY through QZ over Wi-Fi?
 
@@ -356,6 +364,8 @@ A useful two-device setup is:
 
 In a confirmed support case, Kinomap had retained old connections and was interfering with the intended QZ bridge. Cleaning up those saved connections and using the FTMS path restored the expected connection and resistance behavior.
 
+For a treadmill, select the treadmill equipment type in Kinomap. If QZ is receiving live speed but Kinomap on the second device cannot discover the virtual FTMS treadmill, ensure **Enable Virtual Device** and **Virtual Device Bluetooth** are enabled. On Android, the [short device-name workaround](../qz_faq_public.md#24-ble-advertising-error-on-android-cannot-start-advertising-in-closingstate) can help discovery even if no advertising error is visible to the user. A Merach T12 owner confirmed that changing the Android device name to four characters restored the Kinomap connection. Automatic incline remained unverified, so treat incline control separately.
+
 ## Can I use power-meter pedals instead of my connected bike's reported watts?
 
 Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike connected as QZ's main machine, select the pedals under **Settings > Accessories > Power Sensor**, confirm the selection, and fully restart QZ. Leave **Power Sensor as a Bike** disabled when the bike itself remains the main machine. Use **Watt Gain = 1** and **Watt Offset = 0** unless you intentionally need a correction.
@@ -476,6 +486,9 @@ For completed workouts, QZ can upload the activity directly to Garmin Connect; n
 2. Press **Test Garmin Login** and complete any authentication or verification prompt.
 
 **Two-factor authentication (MFA):** QZ supports Garmin's security-code prompt; you do not need to disable two-factor authentication. If Garmin requests a code, enter the code delivered by Garmin in QZ's prompt, which may appear automatically during startup. If login fails before the code prompt or Garmin requests a password change, first verify your login and complete any required account recovery directly at Garmin Connect in a browser. Enter the current credentials in QZ, save them and restart QZ. An Android user on QZ 2.20.29 confirmed successful authentication after these steps, including receiving and entering the emailed code. The completed-activity upload had not yet been tested. A settings-saved message alone does not establish successful authentication. Do not repeatedly retry if Garmin issues security warnings, and never send your password or security code to support.
+
+An iOS user who received **"failed to extract ticket from login response"** also confirmed that signing in to Garmin Connect in Safari, completing any verification there, and running **Test Garmin Login** with the affected QZ profile active restored login. Enter any security code only in the authentication prompt. This confirms authentication, not a subsequent workout upload.
+
 3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
 4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
 
@@ -523,3 +536,18 @@ The confirmation covers live speed and recorded distance, not external heart-rat
 On a compatible Garmin watch, open **Settings > Sensors & Accessories** and verify that both the bike's power and cadence sensors are connected while pedaling. In a gym with identical bikes, make sure the sensors belong to the bike you are using. Then open and start **QZ Companion** on the watch itself. There is no need to start a separate Spin activity or pair the sensors a second time inside Companion.
 
 A Technogym gym-bike user with a Fenix 7S confirmed that both power and cadence appeared on the watch's QZ Companion screen after this sequence. This confirms the watch-side sensor input only. For the separate watch-to-QZ workflow, enable **Garmin Companion** and **Ant+ Bike Over Garmin Watch** in QZ on the phone and restart it. Verify the phone's live metrics before pairing another training app. The phone relay and Zwift connection were not yet confirmed in that case; resistance on a manually controlled gym bike remains manual.
+
+## My ProForm bike no longer changes physical incline in Incyclist. Can switching the virtual connection help?
+
+If QZ connects to the ProForm bike over Wi-Fi and the bike's own incline buttons still work, leave the physical bike-to-QZ connection unchanged.
+
+In Incyclist, check the **Resistance** device. If QZ is selected as the Wi-Fi Wahoo KICKR 0000 but incline no longer follows the route, try selecting QZ's **Bluetooth virtual bike** in that same Resistance field instead. Keep QZ's virtual Bluetooth enabled, and test a short hill to check physical tilt.
+
+A ProForm rider confirmed that switching the Incyclist-to-QZ Resistance connection from Wi-Fi to Bluetooth restored automatic incline/decline. The physical bike remained connected to QZ over Wi-Fi. This confirms a transport workaround; it does not establish which app caused the missing Wi-Fi gradient commands.
+
+
+## Can a Garmin Epix 2 record indoor cycling data live from QZ on Android?
+
+An owner of a Taurus IC90 Pro / iConsole bike confirmed that QZ **2.22.0** on an Android tablet displayed power, cadence, speed and distance from the bike, and that pairing QZ as a **Power** sensor on a Garmin Epix 2 delivered live power and cadence to the watch. Speed and distance were not received by the watch through that pairing, even when the owner tried adding a speed/distance sensor. The availability of those metrics in QZ does not mean a watch will record all of them through its Bluetooth Cycling Power connection.
+
+If you need speed and distance on the watch itself, QZ's ANT+ cycling sensor path is a separate option on Android devices with compatible ANT+ transmission support. The exact tablet/dongle combination was not tested in this case. Without additional hardware, recording in QZ and [uploading the finished FIT activity to Garmin Connect](#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch) is an alternative to native live recording on the watch. Avoid duplicate uploads if recording in both places.

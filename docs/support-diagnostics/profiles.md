@@ -70,3 +70,4 @@
 - The exact file selected and the **log covering the import itself** distinguish file-picker/path failures, load-time parsing, and settings that fail to persist across restart.
 - Comparing pre-import, immediate post-import, and post-restart state isolates loading from persistence or profile selection; an unrelated later startup log does not establish what happened during import.
 - See the [settings migration FAQ](../faq/settings.md) for normal export/import behavior and the [profiles FAQ](../faq/profiles.md) for profile-management semantics.
+- When a user has manually adjusted settings after a successful test-build installation, verify that a newly supplied export really comes from the working profile. In a reviewed case, the supplied file was identical to a pre-installation backup despite reported subsequent changes; a fresh export was needed before interpreting the working configuration.

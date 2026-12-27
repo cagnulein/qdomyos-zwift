@@ -235,6 +235,63 @@ TEST(FitShowCommandQueue, MerachT12PauseCompletesByEcho) {
     EXPECT_TRUE(q.isEmpty());
 }
 
+// FS devices advertising the v1.1 Pause: 53 0A like any other command, then Stop.
+TEST(FitShowCommandQueue, FsV11PauseFallsBackToStopAfterThreeWrites) {
+    Queue q;
+    q.enqueuePause(false, true);
+    EXPECT_EQ(std::vector<std::string>({"W 53 0a", "-", "W 53 0a", "-", "W 53 0a", "-"}), ticks(q, 6));
+    bool fell = false;
+    EXPECT_EQ("W 53 03", tickOnce(q, &fell));
+    EXPECT_TRUE(fell);
+    EXPECT_FALSE(q.pausePending());
+    EXPECT_EQ(std::vector<std::string>({"-", "W 53 03", "-", "W 53 03", "-", "P"}), ticks(q, 6));
+    EXPECT_TRUE(q.isEmpty());
+}
+
+TEST(FitShowCommandQueue, FsV11PauseCompletesByEcho) {
+    Queue q;
+    q.enqueuePause(false, true);
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+    receive(q, {0x53, 0x0a});
+    EXPECT_TRUE(q.isEmpty());
+    EXPECT_FALSE(wroteCommand(ticks(q, 12), "53 03"));
+}
+
+// Start, Stop, a paused status or a disconnect: no Stop comes from the cancelled Pause.
+TEST(FitShowCommandQueue, CancelledFsV11PauseNeverBecomesStop) {
+    Queue q;
+    q.enqueue(kSpeed, sizeof(kSpeed), "speed");
+    q.enqueuePause(false, true);
+    EXPECT_TRUE(q.cancelPause());
+    EXPECT_FALSE(q.cancelPause());
+    EXPECT_EQ(1u, q.size());
+    EXPECT_FALSE(wroteCommand(ticks(q, 20), "53 03"));
+}
+
+TEST(FitShowCommandQueue, MerachT12WinsOverFsV11) {
+    Queue q;
+    q.enqueuePause(true, true);
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+    EXPECT_FALSE(wroteCommand(ticks(q, 20), "53 03"));
+}
+
+TEST(FitShowCommandQueue, RemoveControlTakesOnlyThatCommandAndResetsRetries) {
+    Queue q;
+    const uint8_t resume[] = {0x53, 0x09};
+    q.enqueue(resume, sizeof(resume), "resume tape");
+    q.enqueue(kSpeed, sizeof(kSpeed), "speed");
+    q.enqueue(resume, sizeof(resume), "resume tape");
+    ticks(q, 3);
+    EXPECT_FALSE(q.removeControl(0x02)); // the speed command has parameters
+    EXPECT_TRUE(q.removeControl(0x09));
+    EXPECT_FALSE(q.removeControl(0x09));
+    EXPECT_EQ(1u, q.size());
+    EXPECT_TRUE(q.headIs(0x53, 0x02));
+    EXPECT_EQ(std::vector<std::string>({"W 53 02 32 00", "-", "W 53 02 32 00", "-", "W 53 02 32 00", "-", "P"}),
+              ticks(q, 7));
+    EXPECT_FALSE(q.headIs(0x53, 0x02));
+}
+
 // The driver handles Start as: cancelPause(), then the start packets.
 TEST(FitShowCommandQueue, StartSupersedesPendingPause) {
     Queue q;

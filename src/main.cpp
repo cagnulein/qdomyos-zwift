@@ -32,6 +32,11 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QList>
+
+// Android support logs must remain available even in optimized native builds.
+#if defined(Q_OS_ANDROID) && defined(QT_NO_DEBUG_OUTPUT)
+#error "QZ Android builds must keep qDebug output enabled"
+#endif
 #ifdef CHARTJS
 #include <QtWebView/QtWebView>
 #endif
@@ -1709,6 +1714,7 @@ int main(int argc, char *argv[]) {
     qRegisterMetaType<BLUETOOTH_TYPE>("BLUETOOTH_TYPE");
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<FIT_SPORT>("FIT_SPORT");
+    qRegisterMetaType<WorkoutSnapshot>("WorkoutSnapshot");
 
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();
@@ -2085,6 +2091,13 @@ int main(int argc, char *argv[]) {
 #endif
             // screen and CPU will stay awake during this section
             // lock will be released when helper object goes out of scope
+#ifdef Q_OS_ANDROID
+            // CustomQtActivity.onDestroy() must not wait for Qt before this
+            QTimer::singleShot(0, [] {
+                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                          "qtEventLoopStarted", "()V");
+            });
+#endif
             return app->exec();
         }
 #ifdef Q_OS_MACOS

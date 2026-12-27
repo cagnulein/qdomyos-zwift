@@ -219,6 +219,10 @@ const WebTranslationEntry entries[] = {
     {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
     {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
     {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
+    //: Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.
+    {"chart.startAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Switch charts automatically")},
+    //: Read by the screen reader for the pause button of a full screen chart.
+    {"chart.stopAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Stop switching charts automatically")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},

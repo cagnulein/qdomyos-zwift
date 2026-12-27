@@ -16,10 +16,16 @@ Item {
     property bool showHint: false
     property string reason: ""
     // The button is on the screen: the modern home grid keeps room for it under the last row
-    readonly property bool shown: activeOnHome && showHint
+    readonly property bool shown: activeOnHome && showHint && !covered
+    // The console type bar with its own Help is over the button
+    property bool covered: false
     // Modern look: the button, the window and its controls in the theme colours; the classic
     // look stays the Material one of the upstream
     readonly property bool modern: window.ui.modern
+
+    function openReport() {
+        supportDialog.open()
+    }
 
     onActiveOnHomeChanged: {
         if (!activeOnHome) {
