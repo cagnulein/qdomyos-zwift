@@ -147,6 +147,71 @@ TEST(ProformRowerTelemetryParserTest, PreservesLegacyFf11ParsingWhen750rIsEnable
     testSettings.deactivate();
 }
 
+TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndNewWorkout) {
+    TestSettings settings(QStringLiteral("QZ ProForm Rower Tests"), QStringLiteral("750R Counter Continuity"));
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::proform_rower_750r, true);
+    settings.qsettings.sync();
+    proformrower device(false, true);
+    const auto send = [&](quint16 distance, quint16 strokes, bool corrupt = false) {
+        QByteArray body = QByteArray::fromHex(
+            "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
+        body[12] = static_cast<char>(distance & 0xff);
+        body[13] = static_cast<char>(distance >> 8);
+        body[46] = static_cast<char>(strokes & 0xff);
+        body[47] = static_cast<char>(strokes >> 8);
+        unsigned int checksum = 0;
+        for (int i = 4; i < body.size() - 1; ++i)
+            checksum += static_cast<quint8>(body.at(i));
+        body[49] = static_cast<char>((checksum + (corrupt ? 1 : 0)) & 0xff);
+        const QList<QByteArray> frames = {
+            frame(QByteArray::fromHex("fe023204"), QByteArray(16, '\0')),
+            frame(QByteArray::fromHex("0012"), body.mid(0, 18)),
+            frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
+            frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
+        for (const QByteArray &part : frames)
+            EXPECT_TRUE(QMetaObject::invokeMethod(&device, "characteristicChanged", Qt::DirectConnection,
+                        Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
+    };
+    send(1000, 100);
+    device.clearStats();
+    send(1579, 122);
+    EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
+    EXPECT_EQ(device.currentStrokesCount().value(), 22);
+    send(0, 122); // zero on its own does not erase the warmup
+    send(1579, 122); // a transient zero recovered
+    EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
+    send(0, 122);
+    send(14, 1);
+    send(28, 2);
+    EXPECT_NEAR(device.odometer(), 0.607, 0.000001);
+    EXPECT_EQ(device.currentStrokesCount().value(), 24);
+    device.setLap();
+    send(42, 3);
+    EXPECT_NEAR(device.currentStrokesCount().lapValue(), 1, 0.000001);
+    send(0, 3); // Stop and bad frames cannot erase or advance the totals
+    send(500, 300, true);
+    EXPECT_NEAR(device.odometer(), 0.621, 0.000001);
+    EXPECT_EQ(device.currentStrokesCount().value(), 25);
+    device.clearStats();
+    EXPECT_NEAR(device.odometer(), 0, 0.000001);
+    EXPECT_EQ(device.currentStrokesCount().value(), 0);
+    send(50, 4);
+    EXPECT_NEAR(device.odometer(), 0.008, 0.000001);
+    EXPECT_EQ(device.currentStrokesCount().value(), 1);
+}
+
+TEST(ProformRowerTelemetryParserTest, CounterHandlesRolloverDuplicatesAndPause) {
+    ProformRowerCounter counter;
+    EXPECT_EQ(counter.observe(65530, true), 65530u);
+    EXPECT_EQ(counter.observe(0, true), 65530u);
+    EXPECT_EQ(counter.observe(4, true), 65540u);
+    EXPECT_EQ(counter.observe(4, true), 65540u);
+    EXPECT_EQ(counter.observe(10, false), 65540u);
+    EXPECT_EQ(counter.observe(12, true), 65542u);
+}
+
 TEST(ProformRowerTelemetryParserTest, DoesNotDecodeStandard1fAs750rPace) {
     ProformRowerTelemetryParser parser;
     ProformRowerTelemetry metrics;
