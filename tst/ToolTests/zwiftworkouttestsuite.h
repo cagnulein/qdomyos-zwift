@@ -6,6 +6,7 @@
 class ZwiftWorkoutTestSuite: public testing::Test {
 
 public:
+    void test_intervalsTextIncline();
     void test_xmlWorkoutFileParsesPercentIncline();
     void test_xmlWorkoutFileParsesNegativeIncline();
     void test_xmlWorkoutFileParsesDirectSpeed();
@@ -31,6 +32,10 @@ TEST_F(ZwiftWorkoutTestSuite, SimpleWorkoutStepFormatParsesSpeedAndIncline) {
 
 TEST_F(ZwiftWorkoutTestSuite, XmlExtensionWorkoutFileUsesZwiftParser) {
     this->test_xmlExtensionWorkoutFileUsesZwiftParser();
+}
+
+TEST_F(ZwiftWorkoutTestSuite, IntervalsTextIncline) {
+    this->test_intervalsTextIncline();
 }
 
 #endif // ZWIFTWORKOUTTESTSUITE_H
