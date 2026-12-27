@@ -1738,14 +1738,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: qtconnectivity/bin/Qt5Bluetooth.dll
-          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp') }}
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp', 'qt-patches/windows/5.15.2/*.h') }}
 
       # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
       - name: Build patched Qt Bluetooth
         if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
         run: |
             git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
-            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt*.cpp qtconnectivity/src/bluetooth/
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt* qtconnectivity/src/bluetooth/
             cd qtconnectivity
             qmake
             nmake
@@ -1968,14 +1968,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: qtconnectivity/bin/Qt5Bluetooth.dll
-          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp') }}
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp', 'qt-patches/windows/5.15.2/*.h') }}
 
       # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
       - name: Build patched Qt Bluetooth
         if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
         run: |
             git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
-            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt*.cpp qtconnectivity/src/bluetooth/
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt* qtconnectivity/src/bluetooth/
             cd qtconnectivity
             qmake
             nmake
