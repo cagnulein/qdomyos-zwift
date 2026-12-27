@@ -62,6 +62,7 @@
 #include <QProcess>
 #include <QQmlContext>
 #include <QQmlFile>
+#include <QQuickWindow>
 
 #include <QRandomGenerator>
 #include <QSettings>
@@ -3954,6 +3955,20 @@ void homeform::accessibilityFocus(QObject *item) {
         return;
     QAccessibleEvent event(item, QAccessible::Focus);
     QAccessible::updateAccessibility(&event);
+#else
+    Q_UNUSED(item)
+#endif
+}
+
+// The iOS plugin of Qt keeps its list of elements until an item is made, shown, hidden or gone
+// (qiosplatformaccessibility.mm, quiview_accessibility.mm). An item given another parent and back sends no such event
+// in Qt 5, and from Qt 6.11 on one that the plugin does not heed (ParentChanged, qtdeclarative 2907ac9a11), so
+// VoiceOver went over the tiles in the order from before a move until the edit mode was left
+void homeform::accessibilityOrderChanged(QObject *item) {
+#ifdef Q_OS_IOS
+    QQuickItem *changed = qobject_cast<QQuickItem *>(item);
+    if (changed && QAccessible::isActive())
+        ios_accessibility_helper::accessibilityOrderChanged(changed->window());
 #else
     Q_UNUSED(item)
 #endif

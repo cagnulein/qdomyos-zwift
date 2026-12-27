@@ -2,6 +2,7 @@
 #define IOS_ACCESSIBILITY_HELPER_H
 
 class QObject;
+class QWindow;
 
 class ios_accessibility_helper {
   public:
@@ -18,6 +19,10 @@ class ios_accessibility_helper {
     // not drop another that opened meanwhile. Read by the QUIView swap in ios_app_delegate.mm
     static void setAccessibilityModalPopup(QObject *popup, bool modal);
     static QObject *accessibilityModalPopup();
+
+    // The elements of the window are the same in another order: Qt makes its list of them anew, and
+    // VoiceOver goes on in the new order from the element it is on
+    static void accessibilityOrderChanged(QWindow *window);
 
     // Returns true when VoiceOver is currently active.
     static bool isVoiceOverRunning();
