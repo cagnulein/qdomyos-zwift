@@ -629,7 +629,7 @@
       if (document.documentElement.classList.contains('browser')) return;
       var room = document.body.clientWidth;
       [document.getElementById('maintable'), document.querySelector('.floating-actions')].forEach(function (rows) {
-        if (!rows) return;
+        if (!rows || !rows.offsetWidth) return;  // hidden by the Peloton question: the size stays for after it
         rows.style.zoom = '';
         var need = Math.max(rows.offsetWidth, rows.scrollWidth);
         if (need > room) rows.style.zoom = Math.max(room / (need + 1), 0.6);
