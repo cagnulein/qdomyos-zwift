@@ -1108,10 +1108,6 @@
     }
     window.addEventListener("resize", fitWindowToQuestion);
     document.addEventListener("qz-translations-updated", fitWindowToQuestion);
-    // A touch of Yes or No does not show the drag margins (the touchstart listener of the document below)
-    Array.prototype.forEach.call(document.querySelectorAll(".confirm-box button"), function (button) {
-      button.addEventListener("touchstart", function (event) { event.stopPropagation(); });
-    });
     function isConfirm(answer) {
       if (answer) {
         peloton_ask_already_running = false;
@@ -1930,17 +1926,22 @@
     }
     setTimeout(a, 0);
     
-    // Add global event listeners for any touch/click to enable dragging margins
-    document.addEventListener('click', function(event) {
-      if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
+    // A touch asks for the dragging margins, but not on a button: it only does its own action. A click without
+    // a touch (TalkBack, a keyboard) still asks for them anywhere, on a button too
+    var buttonTouched = false;
+    function askDraggingMargins() {
+      if (!buttonTouched && typeof Android !== 'undefined' && Android.enableDraggingMargins) {
         Android.enableDraggingMargins();
       }
+    }
+    document.addEventListener('click', function(event) {
+      askDraggingMargins();
+      buttonTouched = false;
     });
     
     document.addEventListener('touchstart', function(event) {
-      if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-        Android.enableDraggingMargins();
-      }
+      buttonTouched = event.target.closest('button') !== null;
+      askDraggingMargins();
     });
   </script>
 </body>

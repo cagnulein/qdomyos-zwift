@@ -244,6 +244,7 @@ public class FloatingWindowGFG extends Service {
 		  // The Gravity of the Floating Window is set.
 		  // Use TOP | LEFT for free positioning without constraints
 		  floatWindowLayoutParam.gravity = Gravity.TOP | Gravity.LEFT;
+		  withoutMoveAnimation(floatWindowLayoutParam);
 
 		  // X and Y value of the window is set
 		  floatWindowLayoutParam.x = 0;
@@ -1039,6 +1040,22 @@ public class FloatingWindowGFG extends Service {
 	     }
 	     QLog.d("QZ", "Floating window resized to " + FloatingHandler._width + "x" + FloatingHandler._height + " dp");
 	     nativeOnFloatingResized(FloatingHandler._width, FloatingHandler._height);
+	 }
+
+	 // Android slides a window to its new place. The margins move the corner of the window and not the page, so with
+	 // that animation the rows jumped by the margin and slid back each time the margins showed or went away.
+	 private static void withoutMoveAnimation(WindowManager.LayoutParams params) {
+	     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+	         params.setCanPlayMoveAnimation(false);
+	         return;
+	     }
+	     try {
+	         // the same before Android 14: PRIVATE_FLAG_NO_MOVE_ANIMATION, not in the SDK
+	         java.lang.reflect.Field flags = WindowManager.LayoutParams.class.getField("privateFlags");
+	         flags.setInt(params, flags.getInt(params) | 0x00000040);
+	     } catch (ReflectiveOperationException | RuntimeException e) {
+	         QLog.d("QZ", "Floating window: its move animation stays: " + e);
+	     }
 	 }
 
 	 // The drag margins around the page, with the resize handle and the minimize button
