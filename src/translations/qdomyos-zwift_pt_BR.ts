@@ -9978,6 +9978,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ProForm/NordicTrack genérico (experimental)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Elíptico genérico ProForm/NordicTrack (experimental)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicie o QZ. No primeiro teste, fique ao lado da lona da esteira, prenda a chave de segurança e use o botão físico STOP se a comunicação falhar.</translation>
     </message>

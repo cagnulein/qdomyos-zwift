@@ -10080,6 +10080,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ProForm/NordicTrack γενικό (πειραματικό)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Γενικό ελλειπτικό ProForm/NordicTrack (πειραματικό)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Πειραματικό πρωτόκολλο BLE. Επανεκκινήστε το QZ. Κατά την πρώτη δοκιμή, σταθείτε δίπλα στον ιμάντα του διαδρόμου, τοποθετήστε το κλειδί ασφαλείας και χρησιμοποιήστε το φυσικό κουμπί STOP αν αποτύχει η επικοινωνία.</translation>
     </message>

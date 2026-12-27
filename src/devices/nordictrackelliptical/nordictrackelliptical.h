@@ -23,6 +23,8 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include "fitproelliptical.h"
 #include <QObject>
 #include <QString>
 
@@ -38,8 +40,10 @@ class nordictrackelliptical : public elliptical {
     nordictrackelliptical(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                           double bikeResistanceGain);
     bool connected() override;
+    uint16_t watts() override;
     int pelotonToEllipticalResistance(int pelotonResistance) override;
     bool inclinationAvailableByHardware()  override {
+      if (genericFitPro) return false;
       if(nordictrack_elliptical_c7_5 || nordictrack_se7i || nordictrack_elliptical_s700)
         return true;
       else
@@ -128,6 +132,22 @@ class nordictrackelliptical : public elliptical {
     bool nordictrack_elliptical_c7_5 = false;
     bool nordictrack_se7i = false;
     bool nordictrack_elliptical_s700 = false;
+
+    // Opt-in generic FitPro session; never shares the legacy polling state.
+    bool genericFitPro = false;
+    bool genericStarted = false;
+    FitProElliptical::Session genericSession;
+    FitProProtocol::ReplyAssembler genericAssembler;
+    FitProProtocol::Chunks genericWrites;
+    FitProProtocol::Bytes genericReply;
+    std::size_t genericWriteIndex = 0;
+    QElapsedTimer genericDeadline;
+    QElapsedTimer genericMetricClock;
+    void genericReset();
+    void genericTick();
+    void genericSendNextChunk();
+    void genericFail(const QString &reason);
+    void genericApplyMetrics();
 
     // SE7i frame-based initialization state management
     int se7i_init_state = 0;

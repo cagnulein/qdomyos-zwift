@@ -10180,6 +10180,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ProForm/NordicTrack универсальный (экспериментальный)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Универсальный эллиптический тренажёр ProForm/NordicTrack (экспериментально)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Экспериментальный протокол BLE. Перезапустите QZ. При первом тестировании стойте сбоку от бегового полотна, закрепите ключ безопасности и при сбое связи используйте физическую кнопку STOP.</translation>
     </message>

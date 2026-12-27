@@ -10176,6 +10176,11 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack ogólny (eksperymentalny)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Uniwersalny orbitrek ProForm/NordicTrack (eksperymentalny)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperymentalny protokół BLE. Uruchom ponownie QZ. Podczas pierwszego testu stań obok pasa bieżni, zamocuj klucz bezpieczeństwa i użyj fizycznego przycisku STOP w razie awarii komunikacji.</translation>
     </message>

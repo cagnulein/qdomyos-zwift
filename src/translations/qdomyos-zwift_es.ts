@@ -10204,6 +10204,11 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack genérico (experimental)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Elíptica genérica ProForm/NordicTrack (experimental)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicia QZ. Para la primera prueba, colócate al lado de la cinta, acopla la llave de seguridad y utiliza el botón físico STOP si falla la comunicación.</translation>
     </message>

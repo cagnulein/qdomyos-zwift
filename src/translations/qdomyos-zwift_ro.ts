@@ -10080,6 +10080,11 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack generic (experimental)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Eliptică generică ProForm/NordicTrack (experimentală)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocol BLE experimental. Repornește QZ. La prima testare, stai lângă banda de alergare, atașează cheia de siguranță și folosește butonul fizic STOP dacă apare o eroare de comunicare.</translation>
     </message>

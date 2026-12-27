@@ -1492,6 +1492,7 @@ const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
 const QString QZSettings::default_tile_sizes = QLatin1String("");
 const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
 const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
+const QString QZSettings::proform_elliptical_generic = QStringLiteral("proform_elliptical_generic");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2676,6 +2677,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
     {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
     {QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden},
+    {QZSettings::proform_elliptical_generic, QZSettings::default_proform_elliptical_generic},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

@@ -9978,6 +9978,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ProForm/NordicTrack عام (تجريبي)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>جهاز إليبتيكال عام من ProForm/NordicTrack (تجريبي)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>بروتوكول BLE تجريبي. أعد تشغيل QZ. عند الاختبار الأول، قف بجانب سير جهاز المشي، وثبّت مفتاح الأمان، واستخدم زر STOP الفعلي إذا تعطل الاتصال.</translation>
     </message>

@@ -108,18 +108,18 @@ inline uint32_t arithmeticShift(uint32_t value, unsigned n) {
     return (value >> n) | ((value & 0x80000000u) ? (~uint32_t(0) << (32 - n)) : 0u);
 }
 
-inline bool successfulReply(const Bytes &frame, uint8_t opcode, std::size_t minSize) {
+inline bool successfulReply(const Bytes &frame, uint8_t opcode, std::size_t minSize, uint8_t family = 0x04) {
     return frame.size() >= minSize && validFrame(frame) &&
-           frame[0] == 0x04 && frame[2] == opcode && frame[3] == 0x02;
+           frame[0] == family && frame[2] == opcode && frame[3] == 0x02;
 }
 
 // Candidate only: matching a known capture does not establish support for
 // other firmware. Never send this automatically from the legacy driver.
 inline Bytes computeUnlock(const Bytes &deviceInfo, const Bytes &systemInfo,
-                           const Bytes &versionInfo) {
-    if (!successfulReply(deviceInfo, 0x81, 11) ||
-        !successfulReply(systemInfo, 0x82, 16) ||
-        !successfulReply(versionInfo, 0x84, 6))
+                           const Bytes &versionInfo, uint8_t family = 0x04) {
+    if (!successfulReply(deviceInfo, 0x81, 11, family) ||
+        !successfulReply(systemInfo, 0x82, 16, family) ||
+        !successfulReply(versionInfo, 0x84, 6, family))
         return {};
 
     uint32_t mask = 0;

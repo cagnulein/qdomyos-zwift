@@ -10096,6 +10096,11 @@ Predvolené: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack všeobecný (experimentálne)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Všeobecný eliptický trenažér ProForm/NordicTrack (experimentálny)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimentálny protokol BLE. Reštartujte QZ. Pri prvom testovaní stojte vedľa pásu, pripnite bezpečnostný kľúč a ak komunikácia zlyhá, použite fyzické tlačidlo STOP.</translation>
     </message>

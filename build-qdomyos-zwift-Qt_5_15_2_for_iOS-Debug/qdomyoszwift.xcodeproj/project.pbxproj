@@ -1162,6 +1162,7 @@
 		8720891A2CE6567D008C2C17 /* mqttpublisher.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = mqttpublisher.cpp; path = ../src/mqttpublisher.cpp; sourceTree = SOURCE_ROOT; };
 		872261EC289EA873006A6F75 /* nordictrackelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = nordictrackelliptical.cpp; path = ../src/devices/nordictrackelliptical/nordictrackelliptical.cpp; sourceTree = "<group>"; };
 		872261ED289EA873006A6F75 /* nordictrackelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = nordictrackelliptical.h; path = ../src/devices/nordictrackelliptical/nordictrackelliptical.h; sourceTree = "<group>"; };
+		F65300000000000000000006 /* fitproelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = fitproelliptical.h; path = ../src/devices/nordictrackelliptical/fitproelliptical.h; sourceTree = "<group>"; };
 		872261EF289EA887006A6F75 /* moc_nordictrackelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_nordictrackelliptical.cpp; sourceTree = "<group>"; };
 		8727A47527849EA600019B5D /* paferstreadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = paferstreadmill.h; path = ../src/devices/paferstreadmill/paferstreadmill.h; sourceTree = "<group>"; };
 		8727A47627849EA600019B5D /* paferstreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = paferstreadmill.cpp; path = ../src/devices/paferstreadmill/paferstreadmill.cpp; sourceTree = "<group>"; };
@@ -2804,6 +2805,7 @@
 				878C9E6728B77E7B00669129 /* nordictrackifitadbbike.h */,
 				872261EC289EA873006A6F75 /* nordictrackelliptical.cpp */,
 				872261ED289EA873006A6F75 /* nordictrackelliptical.h */,
+				F65300000000000000000006 /* fitproelliptical.h */,
 				879E5AA6289C057E00FEA38A /* proformwifitreadmill.cpp */,
 				879E5AA7289C057E00FEA38A /* proformwifitreadmill.h */,
 				87E34C2A2886F95400CEDE4B /* octanetreadmill.cpp */,

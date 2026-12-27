@@ -94,3 +94,50 @@ target; no new workflow is needed.
    rejects unexpected status or telemetry lengths. Do not enable by default.
 4. Add wider field-capability negotiation and hardware coverage before expanding
    to other equipment families.
+
+## ProForm/NordicTrack generic BLE elliptical (experimental)
+
+Under **Elliptical Options → Proform/Nordictrack Elliptical Options**, enable
+**ProForm/NordicTrack Generic Elliptical (Experimental)** and restart QZ.
+Leave FTMS Elliptical disabled and turn off the legacy individual elliptical
+profiles. Close iFIT so it does not occupy the Bluetooth connection. The
+new switch defaults to off and affects the existing `I_EL` driver only.
+
+The adapter uses the same validated FitPro BLE framing and checksum as the
+treadmill generic codec, but family 0x06. It negotiates the advertised
+fields, reads the maximum resistance (field 42) and polls the supported
+telemetry fields rather than interpreting isolated notification offsets.
+It reads native resistance (2), watts (3), cadence (5) and speed (16).
+
+Replay of the ProForm Trainer HL HIIT PFEL07523-INT.2 capture (2026-12-27):
+the old static 0x90 unlock was rejected with status 4 and its resistance
+writes with status 8, even while the read-only polling remained valid.
+Field 42 reports 22 levels; the manual sequence 1 → 3 → 6 → 9 → 6 → 3
+returned 0, 1362, 2724, 4086, 2724, 1362 in field 2. Field 2 is a
+normalized value, not the level number. Zero is presented as level 1
+for this observed initial state.
+
+Only the captured device/firmware capability fingerprint is allowed to
+try resistance writes initially. Other supported elliptical variants are
+read-only until they have equivalent evidence. The first explicit
+resistance request while pedaling asks for dynamic unlock; only a valid
+success reply permits the resistance write. The candidate wire encoding
+uses the existing SE7i/S700 formula. A complete success ACK and a
+matching fresh telemetry readback are required before the next change;
+no automatic retransmission, inclines, start, stop, or legacy fallback.
+Control rejection or a persistent readback mismatch disables writes for
+the connection; the user can continue manually and send a debug log.
+A transport timeout stops the experimental session and requires reconnect.
+
+First test with Auto Resistance enabled, iFIT closed, and no other
+controlling app or automated workout. Pedal slowly; use the machine's
+physical buttons to set level 1 and then 3, 6, 3. Check displayed
+cadence, speed, watts and resistance in QZ. Then use only QZ's resistance
++/- buttons for small changes (e.g. 3 → 4 → 3) and check the physical
+console and effort after each change. If a change is not applied or
+unexpected behavior occurs, stop testing automatic control. Send the
+complete debug log from before connection through the test, with the
+actual console levels. Successful hardware unlock and resistance
+control are **not yet validated**. If the experiment fails, an Android
+Bluetooth HCI snoop of the same session using iFIT can identify its
+actual initialization and control commands.
