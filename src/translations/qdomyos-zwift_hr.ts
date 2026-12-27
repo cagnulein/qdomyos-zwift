@@ -59,6 +59,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ je pronašao %1, ali ne prepoznaje tu spravu. Što je to?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Vaš odabir otvara postavku koju treba uključiti. QZ ništa ne mijenja sam.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 je povezan, ali ne šalje podatke. Ako već vježbate, koja je to sprava?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 sada radi s QZ-om. Poslati zapisnik za otklanjanje pogrešaka kako bi QZ tu spravu kod svih povezivao automatski?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-poruku ćete vidjeti prije slanja.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Pošalji zapisnik</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Traka za trčanje</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslački trenažer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoć</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 javlja da je sobni bicikl ili eliptični trenažer, a ne traka za trčanje. Što je od toga?</translation>
     </message>
@@ -8576,8 +8612,8 @@ Unesite ga u nastavku:</translation>
         <translation>FTMS veslački trenažer:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Omogućuje vam da prisilite QZ da se poveže s vašim FTMS veslačkim trenažerom. Ako niste sigurni, ostavite „Isključeno” i pošaljite e-poruku podršci za QZ. Zadano: „Isključeno”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Ovdje odaberite svoj veslački trenažer ako se QZ ne povezuje s njim ili ne prikazuje podatke, a u drugim aplikacijama (na primjer, Kinomap) radi kao FTMS veslački trenažer. Ako QZ već prikazuje vaše podatke, ostavite „Isključeno”. Zadano: „Isključeno”.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

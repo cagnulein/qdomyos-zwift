@@ -59,6 +59,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ מצא את %1 אך אינו מכיר אותו. מה זה?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>הבחירה פותחת את ההגדרה שיש להפעיל. QZ אינו משנה דבר בעצמו.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 מחובר אך אינו שולח נתונים. אם כבר התחלת להתאמן, מה זה?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 עובד כעת עם QZ. לשלוח את יומן ניפוי הבאגים כדי ש-QZ יחבר אותו בעצמו אצל כולם?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>האימייל יוצג לפני השליחה.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>שליחת יומן</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>הליכון</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>עזרה</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 מדווח שזה אופניים או אליפטיקל, ולא הליכון. מה מהם?</translation>
     </message>
@@ -7909,8 +7945,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>יש לבחור כאן את מכשיר החתירה אם QZ אינו מתחבר אליו או אינו מציג נתונים, אבל הוא פועל כמכשיר חתירה FTMS באפליקציות אחרות (למשל Kinomap). אם QZ כבר מציג נתונים, יש להשאיר מושבת. ברירת המחדל: מושבת.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

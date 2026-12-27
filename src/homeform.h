@@ -234,7 +234,6 @@ class homeform : public QObject {
     Q_PROPERTY(bool autoResistance READ autoResistance NOTIFY autoResistanceChanged WRITE setAutoResistance)
     Q_PROPERTY(bool stopRequested READ stopRequested NOTIFY stopRequestedChanged WRITE setStopRequestedChanged)
     Q_PROPERTY(bool startRequested READ startRequested NOTIFY startRequestedChanged WRITE setStartRequestedChanged)
-    Q_PROPERTY(QString toastRequested READ toastRequested NOTIFY toastRequestedChanged WRITE setToastRequested)
     // a workout import (file or folder) is copying or adding to the history
     Q_PROPERTY(bool fitImportRunning READ fitImportRunning NOTIFY fitImportRunningChanged)
     // a workout import is at file fitImportDone of fitImportTotal: copying the files out of the
@@ -278,7 +277,7 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantMap machineHeartRateOffer READ machineHeartRateOffer NOTIFY machineHeartRateOfferChanged)
     // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
     // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
-    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint. The hints of FtmsHint too
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
     Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
@@ -416,6 +415,22 @@ class homeform : public QObject {
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
+    // Next to trxappgateusbtreadmill::ConsoleTypeHint (1, 2) and horizontreadmill::BikeDataConsoleTypeHint (3)
+    enum FtmsHint {
+        UnknownFtmsHint = 4,  // nothing connected, an FTMS machine nearby QZ doesn't know
+        NoDataFtmsHint = 5,   // advertises FTMS, connected by a driver of another protocol, but no data comes
+        MachineWorksHint = 6, // the type chosen on one of the two above works: send the log
+    };
+    // A type tapped on the hints 4 and 5: remembers the machine for the hint 6. The page opens the setting
+    Q_INVOKABLE void ftmsHintChoose();
+    // The email of the hint 6 to the developer, with the debug log. Nothing is sent without the user
+    Q_INVOKABLE bool composeMachineWorksEmail();
+    // Whether the home page is on top, from ConsoleTypeHint.qml. Back on it, a hint 4 or 5 answered meanwhile in
+    // the wizard or in the settings closes
+    Q_INVOKABLE void ftmsHintHomeShown(bool shown);
+    // The hint 5: seconds on the home page without speed, power and cadence, none of them seen since the machine
+    // connected
+    static constexpr int ftmsNoDataSeconds = 60;
     // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
     static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
     // console_type_hint_dismissed: the names separated by ","
@@ -796,7 +811,8 @@ class homeform : public QObject {
     int zwiftLogin() { return m_zwiftLoginState; }
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
-    QString toastRequested() { return m_toastRequested; }
+    // the messages since the last call, in their order: { text, series } (main.qml, showPendingToasts())
+    Q_INVOKABLE QVariantList takeToasts();
     bool stravaUploadRequested() { return m_stravaUploadRequested; }
     bool garminMfaRequested() { return m_garminMfaRequested; }
     bool garminWorkoutPromptRequested() { return m_garminWorkoutPromptRequested; }
@@ -868,9 +884,14 @@ class homeform : public QObject {
     void videoSeekPosition(int ms);      // in realtime
     void setVideoRate(double rate);
     void setMapsVisible(bool value);
-    void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
+    // series: a name for messages that follow each other (a progress, the readings of a sensor); a new one replaces
+    // the one on the screen instead of adding another toast
+    void setToastRequested(const QString &value, const QString &series = QString());
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
-    void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
+    void requestRestartToApply(QString message) {
+        m_restartToApply = true;
+        emit restartToApplyRequested(message);
+    }
     // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
     // treadmills do): ask the user instead of switching
     void requestFitshowBikeQuestion() { emit fitshowBikeQuestionRequested(); }
@@ -1579,9 +1600,9 @@ public:
     peloton *pelotonHandler = nullptr;
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
-    QString m_toastRequested = "";
-    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
-    QString m_toastSaidByTts;
+    QVariantList m_pendingToasts;
+    // the toasts the voice of TTS already said (onToastRequested): not announced a second time
+    QStringList m_toastsSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
@@ -1604,6 +1625,16 @@ public:
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
     QSet<QString> m_savedDevices; // already there with the date of today
     void saveConnectedDevices();
+    QSet<QString> m_ftmsHintsClosed; // names: closed with Not now, the search would offer them again
+    QTimer m_ftmsNoDataTimer;
+    int m_ftmsNoDataSeconds = 0;
+    bool m_ftmsHintHome = true;
+    // a driver found the setting for the machine by itself, and it works after a restart: nothing to ask about it
+    bool m_restartToApply = false;
+    void ftmsNoDataCheck();
+    bool offerMachineWorksHint();
+    bool openSupportEmail(const QString &subject, QString body, const QString &attachmentPath);
+    QString supportLogAttachment(QString &body);
     bool m_heartRateSensorOfferOnTap = false;
     QVariantMap m_machineHeartRateOffer;
     QString m_machineHeartRateOfferSensor;
@@ -1947,7 +1978,7 @@ public:
     void changeLabelHelp(bool value);
     void changePelotonAskStart(bool value);
     void changePelotonProvider(QString value);
-    void toastRequestedChanged(QString value);
+    void toastAdded();
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
@@ -1978,6 +2009,7 @@ public:
     void heartRateSensorOfferTurnedOff();
     // the same for Don't ask again of the console type bar (console_type_hint_dismissed, the new list)
     void consoleTypeHintDismissedSaved(const QString &dismissed);
+    void ftmsHintDeviceSaved(const QString &name);
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);
     void pelotonPopupVisibleChanged(bool value);

@@ -59,6 +59,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ ha trovato %1 ma non lo conosce. Che cos&apos;è?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>La scelta apre l&apos;impostazione da attivare. QZ non cambia nulla da solo.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 è connesso ma non invia dati. Se ti stai già allenando, che cos&apos;è?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 ora funziona con QZ. Inviare il log di debug, così QZ lo collegherà da solo per tutti?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Vedrai l&apos;email prima dell&apos;invio.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Invia log</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tapis roulant</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Vogatore</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Aiuto</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indica di essere una bici o un&apos;ellittica, non un tapis roulant. Quale delle due?</translation>
     </message>
@@ -8836,8 +8872,8 @@ NOTE IMPORTANTI:
         <translation>FTMS Vogatore:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ti permette di forzare QZ a connettersi al tuo FTMS Rower. Se hai dubbi, lascia questo Disabilitato e invia un&apos;email al supporto QZ. Il valore predefinito è &quot;Disabilitato&quot;.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Scegli qui il tuo vogatore se QZ non si connette o non mostra dati, ma in altre app funziona come vogatore FTMS (per esempio in Kinomap). Se QZ mostra già i dati, lascia Disattivato. Il valore predefinito è Disattivato.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

@@ -59,6 +59,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>A QZ megtalálta ezt: %1, de nem ismeri. Mi ez?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>A választás megnyitja a bekapcsolandó beállítást. A QZ magától semmit sem módosít.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 csatlakoztatva van, de nem küld adatokat. Ha már edz, mi ez?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 most már működik a QZ-vel. Elküldi a hibakeresési naplót, hogy a QZ mindenkinél magától csatlakozzon hozzá?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Az e-mailt elküldés előtt látni fogja.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Napló küldése</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Futópad</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Evezőgép</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Segítség</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>A(z) %1 szerint ez kerékpár vagy elliptikus tréner, nem futópad. Melyik?</translation>
     </message>
@@ -8171,8 +8207,8 @@ Please enter it below:</source>
         <translation>FTMS-evezőgép:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ezzel beállíthatja, hogy a QZ mindenképpen az FTMS-evezőgépéhez csatlakozzon. Ha bizonytalan, hagyja Kikapcsolva értéken, és írjon e-mailt a QZ ügyfélszolgálatának. Alapértelmezett: „Kikapcsolva”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Itt válassza ki az evezőgépét, ha a QZ nem csatlakozik hozzá vagy nem mutat adatokat, de más alkalmazásokban FTMS-evezőgépként működik (például a Kinomapben). Ha a QZ már mutatja az adatokat, hagyja Kikapcsolva állapotban. Alapértelmezés: Kikapcsolva.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

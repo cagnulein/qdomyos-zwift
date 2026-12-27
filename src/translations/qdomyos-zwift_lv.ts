@@ -59,6 +59,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ atrada %1, bet šo trenažieri nepazīst. Kas tas ir?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Jūsu izvēle atver iestatījumu, kas jāieslēdz. QZ pats neko nemaina.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 ir savienots, bet nesūta datus. Ja jau trenējaties, kas tas ir par trenažieri?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 tagad darbojas ar QZ. Vai nosūtīt atkļūdošanas žurnālu, lai QZ visiem ar šo trenažieri savienotos automātiski?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-pastu redzēsiet pirms nosūtīšanas.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Sūtīt žurnālu</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Skrejceliņš</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Airēšanas trenažieris</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Palīdzība</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 ziņo, ka tas ir velotrenažieris vai eliptiskais trenažieris, nevis skrejceliņš. Kurš no tiem tas ir?</translation>
     </message>
@@ -8576,8 +8612,8 @@ Ievadiet to zemāk:</translation>
         <translation>FTMS airēšanas trenažieris:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ļauj likt QZ pievienoties jūsu FTMS airēšanas trenažierim. Ja neesat drošs, atstājiet „Izslēgts” un nosūtiet e-pastu QZ atbalstam. Pēc noklusējuma: „Izslēgts”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Izvēlieties šeit savu airēšanas trenažieri, ja QZ ar to nesavienojas vai nerāda datus, bet citās lietotnēs (piemēram, Kinomap) tas darbojas kā FTMS airēšanas trenažieris. Ja QZ jau rāda jūsu datus, atstājiet „Izslēgts”. Pēc noklusējuma: „Izslēgts”.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
