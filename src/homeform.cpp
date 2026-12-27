@@ -3614,7 +3614,8 @@ void homeform::aboutToQuit() {
     }
 
     // main() destroys the QML engine right after this, before bluetoothManager, and events are still delivered then:
-    // a machine found at that moment reached sortTiles(), which uses the engine. So nothing calls this any more
+    // a machine found at that moment reached sortTiles(), which uses the engine. What could still reach the engine
+    // through this is cut off here
     bluetoothManager->endDiscovery();
     bluetoothManager->disconnect(this);
     trainProgram->disconnect(this);
