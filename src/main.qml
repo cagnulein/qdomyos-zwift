@@ -3565,11 +3565,11 @@ ApplicationWindow {
         SupportHelpButton {
             id: supportHelpButton
             activeOnHome: window.rootReady && stackView.depth === 1 && !window.lockTiles
-            covered: consoleTypeHint.asksType
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
             anchors.bottomMargin: 16 + window.getBottomPadding()
+            covered: consoleTypeHint.asksType
         }
     }
 
