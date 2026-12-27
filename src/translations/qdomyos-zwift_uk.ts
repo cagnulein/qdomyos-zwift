@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Розмір</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Показувати сер. і макс.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

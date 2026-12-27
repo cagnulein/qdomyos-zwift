@@ -85,6 +85,8 @@ class DataObject : public QObject {
     // The cells the tile takes on the home page of the modern look (tile_sizes)
     Q_PROPERTY(int cellColumns READ cellColumns NOTIFY cellsChanged)
     Q_PROPERTY(int cellRows READ cellRows NOTIFY cellsChanged)
+    // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
+    Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -105,6 +107,7 @@ class DataObject : public QObject {
     void setLargeButtonLabel(const QString &label);
     void setChart(const QString &metric, bool full, int minutes);
     void setCells(const QSize &cells);
+    void setAveragesShown(bool shown);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -129,6 +132,7 @@ class DataObject : public QObject {
     int chartMinutes() { return m_chartMinutes; }
     int cellColumns() { return m_cells.width(); }
     int cellRows() { return m_cells.height(); }
+    bool averagesShown() { return m_averagesShown; }
 
     QString m_id;
     QString m_name;
@@ -149,6 +153,7 @@ class DataObject : public QObject {
     bool m_chartFull = false;
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
     QSize m_cells = QSize(1, 1);
+    bool m_averagesShown = true;
 
   signals:
     void valueChanged(QString value);
@@ -169,6 +174,7 @@ class DataObject : public QObject {
     void largeButtonColorChanged(QString value);
     void chartChanged();
     void cellsChanged();
+    void averagesShownChanged();
 };
 
 class homeform : public QObject {
@@ -1068,6 +1074,12 @@ public:
     static QString tileSizesWith(const QString &sizes, const QString &name, const QSize &cells);
     // Edit mode of the home page (ChartTilePanel.qml): the size of a tile, stored and shown at once
     Q_INVOKABLE void setTileCells(QObject *tile, int columns, int rows);
+    // The setting tile_averages_hidden, "watt,heart": whether AVG and MAX of a tile are hidden, and the setting with
+    // them shown or hidden on that tile
+    static bool tileAveragesHidden(const QString &hidden, const QString &name);
+    static QString tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown);
+    // Edit mode of the home page (ChartTilePanel.qml): AVG and MAX of a tile, stored and shown at once
+    Q_INVOKABLE void setTileAveragesShown(QObject *tile, bool shown);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1477,9 +1489,10 @@ public:
     };
     QList<ChartableTile> chartableTiles() const;
     void updateTileCharts();
-    // The name of a tile in tile_sizes: that of tile_*_enabled
+    // The name of a tile in tile_sizes and tile_averages_hidden: that of tile_*_enabled
     QString tileSizeName(QObject *tile) const;
     void updateTileSizes();
+    void updateTileAverages();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);

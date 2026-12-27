@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Koko</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näytä KESKIM. ja MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

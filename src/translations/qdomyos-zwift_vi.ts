@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Kích thước</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Hiển thị TB và MAX</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

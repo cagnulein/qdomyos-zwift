@@ -3212,6 +3212,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string tile_sizes: ""
             property string ftms_hint_device: ""
             property bool treadmill_ftms_stop_saves_workout: false
+            property string tile_averages_hidden: ""
 
         }
 

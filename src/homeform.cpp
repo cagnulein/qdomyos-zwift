@@ -556,6 +556,12 @@ void DataObject::setCells(const QSize &cells) {
     m_cells = cells;
     emit cellsChanged();
 }
+void DataObject::setAveragesShown(bool shown) {
+    if (m_averagesShown == shown)
+        return;
+    m_averagesShown = shown;
+    emit averagesShownChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -4627,6 +4633,47 @@ void homeform::updateTileSizes() {
         static_cast<DataObject *>(it.key())->setCells(tileCells(sizes, tileSizeName(it.key())));
 }
 
+bool homeform::tileAveragesHidden(const QString &hidden, const QString &name) {
+    for (const QString &entry : hidden.split(QLatin1Char(','))) {
+        if (!name.isEmpty() && tileSizeEntryName(entry) == name)
+            return true;
+    }
+    return false;
+}
+
+QString homeform::tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown) {
+    QStringList entries;
+    for (const QString &entry : hidden.split(QLatin1Char(','))) {
+        // those of other tiles stay as they are, also of the ones this version does not know
+        const QString other = tileSizeEntryName(entry);
+        if (!other.isEmpty() && other != name)
+            entries.append(entry.trimmed());
+    }
+    if (!shown)
+        entries.append(name);
+    return entries.join(QLatin1Char(','));
+}
+
+void homeform::setTileAveragesShown(QObject *tile, bool shown) {
+    const QString name = tileSizeName(tile);
+    if (name.isEmpty())
+        return;
+    qDebug() << "setTileAveragesShown" << name << shown;
+    QSettings settings;
+    const QString hidden =
+        settings.value(QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden).toString();
+    settings.setValue(QZSettings::tile_averages_hidden, tileAveragesHiddenWith(hidden, name, shown));
+    updateTileAverages();
+}
+
+void homeform::updateTileAverages() {
+    QSettings settings;
+    const QString hidden =
+        settings.value(QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden).toString();
+    for (auto it = m_tileKeys.constBegin(); it != m_tileKeys.constEnd(); ++it)
+        static_cast<DataObject *>(it.key())->setAveragesShown(!tileAveragesHidden(hidden, tileSizeName(it.key())));
+}
+
 double homeform::recordedTargetIncline(const QString &tileValue) {
     bool requested = false;
     const double incline = tileValue.toDouble(&requested);
@@ -4759,6 +4806,7 @@ void homeform::sortTiles() {
         return;
     updateTileCharts();
     updateTileSizes();
+    updateTileAverages();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -4778,6 +4826,8 @@ QVariantList homeform::hiddenTiles() {
     QVariantList out;
     if (!fillTiles(all, true))
         return out;
+    // after a start sortTiles() has met only the tiles that are on
+    updateTileAverages();
     QSet<QString> keys;
     for (QObject *o : dataList)
         keys.insert(m_tileKeys.value(o).first);
@@ -10036,25 +10086,18 @@ void homeform::update() {
             this->rss->setValue(QString::number(_rss, 'f', 0));
 
             this->instantaneousStrideLengthCM->setValue(QString::number(strideLength, 'f', 0));
-            this->instantaneousStrideLengthCM->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentStrideLength().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->instantaneousStrideLengthCM->setAverages(
+                QString::number(((treadmill *)bluetoothManager->device())->currentStrideLength().average(), 'f', 0),
                 QString::number(((treadmill *)bluetoothManager->device())->currentStrideLength().max(), 'f', 0));
 
             this->groundContactMS->setValue(QString::number(groundContact, 'f', 0));
-            this->groundContactMS->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentGroundContact().average(), 'f', 0) +
-                QObject::tr(" MAX: ") +
+            this->groundContactMS->setAverages(
+                QString::number(((treadmill *)bluetoothManager->device())->currentGroundContact().average(), 'f', 0),
                 QString::number(((treadmill *)bluetoothManager->device())->currentGroundContact().max(), 'f', 0));
 
             this->verticalOscillationMM->setValue(QString::number(verticalOscillation, 'f', 0));
-            this->verticalOscillationMM->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentVerticalOscillation().average(), 'f',
-                                0) +
-                QObject::tr(" MAX: ") +
+            this->verticalOscillationMM->setAverages(
+                QString::number(((treadmill *)bluetoothManager->device())->currentVerticalOscillation().average(), 'f', 0),
                 QString::number(((treadmill *)bluetoothManager->device())->currentVerticalOscillation().max(), 'f', 0));
 
             // if there is no training program, the color is based on presets
@@ -10561,10 +10604,8 @@ void homeform::update() {
             // the difficulty gain that the + and - buttons of the tile change (rower::changeResistance)
             this->target_resistance->setSecondLine(
                 QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
-            this->strokesLength->setSecondLine(
-                QObject::tr("AVG: ") +
-                QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1) +
-                QObject::tr(" MAX: ") +
+            this->strokesLength->setAverages(
+                QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1),
                 QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().max(), 'f', 1));
 
             // if there is no training program, the color is based on presets

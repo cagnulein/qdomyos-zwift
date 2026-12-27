@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Suurus</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näita KESKM. ja MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
