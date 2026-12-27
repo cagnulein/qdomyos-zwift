@@ -93,7 +93,7 @@ Rectangle {
         anchors.right: parent.right
         text: "\u2715"
         color: message.color
-        font.pixelSize: 18
+        font.pixelSize: window.ui.modern ? window.ui.fontTitle : 18
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         Accessible.ignored: true
