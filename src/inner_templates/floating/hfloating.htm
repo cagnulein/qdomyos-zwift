@@ -448,7 +448,7 @@
                 <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button></td>
                 <td colspan=3 style="text-align:right">
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
-                    onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance">🧲</button>
+                    onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
                   <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()" aria-label="Close" data-i18n-aria-label="floating.close">🗙</button>
                 </td>
@@ -498,7 +498,7 @@
               <button class="control-btn" onclick="Lap()" data-i18n="floating.clear">CLEAR</button>
             </div>
             <div class="control-row">
-              <button class="control-btn autoresistance" onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance">🧲</button>
+              <button class="control-btn autoresistance" onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="control-btn" onclick="toggleMetricSelector()" data-i18n="floating.selectMetrics">Select Metrics</button>
               <button class="control-btn" onclick="toggleCompletePanel()" data-i18n="floating.fullControls">Full Controls</button>
             </div>
@@ -515,7 +515,7 @@
             <div class="quick-actions">
               <button class="quick-action-btn" onclick="Start()" title="Start/Pause" data-i18n-title="floating.startPause">▶/⏸</button>
               <button class="quick-action-btn" onclick="Stop()" title="Stop" data-i18n-title="floating.stop">⏹</button>
-              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
+              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
               <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
@@ -1547,9 +1547,9 @@
                                                                             closeConfirmBox();
                                                                           } else if (key === 'autoresistance') {
                                                                             if((msg.content[key] === true || msg.content[key] === 'true'))
-                                                                              $(".autoresistance").html('🧲').attr('aria-pressed', 'true');
+                                                                              $(".autoresistance").html('<span aria-hidden="true">🧲</span>').attr('aria-pressed', 'true');
                                                                             else
-                                                                              $(".autoresistance").html('⊘').attr('aria-pressed', 'false');
+                                                                              $(".autoresistance").html('<span aria-hidden="true">⊘</span>').attr('aria-pressed', 'false');
                                                                           }
                                                                         }
 
