@@ -68,7 +68,8 @@ void fakebike::update() {
         // bepo70: don't know if this conversion is really needed, i would do it anyway.
         m_watt = (double)requestPower * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
         if(requestPower)
-            Cadence = 50 + (static_cast<double>(rand()) / RAND_MAX) * 50;
+            // drifts by up to 1.5 rpm per update instead of jumping
+            Cadence = qBound(70.0, Cadence.value() + (static_cast<double>(rand()) / RAND_MAX) * 3 - 1.5, 95.0);
         else
             Cadence = 0;
         emit debug(QStringLiteral("writing power ") + QString::number(requestPower));
