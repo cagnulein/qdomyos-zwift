@@ -100,6 +100,9 @@ class DeviceRegistry {
 
     // Rules the chain and the entries share.
 
+    /** @brief A KingSmith FTMS treadmill or walking pad, by its advertised name (from the KS Fit app model list). */
+    static bool isKingsmithFtmsTreadmill(const QString &advertisedName);
+
     /** @brief A Kettler RUN treadmill's advertised name: RUN 7, or RUN and two digits, with an optional space. */
     static bool isKettlerRunBleName(const QString &advertisedName);
 

@@ -8,6 +8,7 @@ on:
       - 'src/settings-tts.qml'
       # the field components under test and the Ui* components they are built on
       - 'src/Settings*Field.qml'
+      - 'src/Toast*.qml'
       - 'src/ValueComboBox.qml'
       - 'src/DeviceComboBox.qml'
       - 'src/VirtualDeviceRules.js'

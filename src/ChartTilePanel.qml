@@ -3,8 +3,8 @@ import QtQuick.Controls 2.5
 
 // Modern look, edit mode of the home page: the size and the chart of a tile at the bottom of the page, over the tiles.
 // The chart options are the ones of the tile settings (TileChartRows); a tap stores and shows them at once
-// (homeform::setTileCells, setTileChart), there is no OK. The page is not dimmed and stays usable: the tile changes in
-// sight, a tap on another tile brings its options here
+// (homeform::setTileCells, setTileAveragesShown, setTileChart), there is no OK. The page is not dimmed and stays usable:
+// the tile changes in sight, a tap on another tile brings its options here
 Item {
     id: panel
 
@@ -21,6 +21,8 @@ Item {
     property bool hasChart: true
     readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
     readonly property int tileRows: tile ? Math.max(1, tile.cellRows) : 1
+    // The tile has AVG and MAX to show or to hide
+    readonly property bool hasAverages: tile !== null && tile.averages.maximum !== undefined
     signal closeRequested()
     signal sizeChosen(int columns, int rows)
 
@@ -178,6 +180,26 @@ Item {
                             onChosen: panel.sizeChosen(columns, rows)
                         }
                     }
+                }
+                UiSwitchDelegate {
+                    visible: panel.hasAverages
+                    width: parent.width
+                    text: qsTr("Show AVG and MAX")
+                    font.pixelSize: window.ui.fontBody
+                    // a long title goes on to the next line, as on the settings pages
+                    pageWrap: true
+                    leftPadding: 0
+                    rightPadding: 0
+                    checked: panel.tile !== null && panel.tile.averagesShown
+                    onClicked: {
+                        rootItem.setTileAveragesShown(panel.tile, checked)
+                        // the tap has taken the place of the binding: the next tile has its own
+                        checked = Qt.binding(function() { return panel.tile !== null && panel.tile.averagesShown })
+                    }
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: { toggle(); clicked() }
                 }
             }
             Column {

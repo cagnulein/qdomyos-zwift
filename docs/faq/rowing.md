@@ -1,5 +1,17 @@
 # Rowing
 
+## My rower connects to Kinomap as "FTMS", but QZ doesn't connect to it or shows no data. What should I do?
+
+Many rowers use the standard Bluetooth protocol for fitness machines, FTMS. QZ connects them by their Bluetooth name, so a model it doesn't know yet has to be chosen once by hand:
+
+1. Close Kinomap and any other app that uses the rower, and wake up the console with a few strokes. If the console has a Bluetooth button, press it.
+2. In QZ, open **Settings > Rower Options > FTMS Rower**, tap **Refresh Devices List**, select your rower and tap **OK**.
+3. Fully close and reopen QZ, then start rowing.
+
+Leave **FTMS Rower** on **Disabled** if QZ already shows your data: some rowers use another protocol, and this option would stop them from working.
+
+On a new installation QZ may also ask on the home page what an unknown machine is and open the right setting for you.
+
 ## How do I connect a Topiom V2 (FS-442900) FitShow rower to QZ?
 
 1. In QZ, open **Settings > Rower Options** and enable **FitShow Rower**.

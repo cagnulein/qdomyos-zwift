@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Размер</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Показвай СР. и МАКС.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ намери %1, но не разпознава уреда. Какъв е той?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Изборът ви отваря настройката, която трябва да включите. QZ не променя нищо самостоятелно.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 е свързан, но не изпраща данни. Ако вече тренирате, какъв е уредът?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 вече работи с QZ. Да се изпрати ли диагностичният журнал, за да може QZ да свързва този уред автоматично при всички?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Ще видите имейла, преди да бъде изпратен.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Изпрати журнала</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Бягаща пътека</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребен тренажор</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Помощ</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 съобщава, че е велоергометър или елиптичен тренажор, а не бягаща пътека. Кое от двете е?</translation>
@@ -5107,6 +5147,14 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>Ниво на темпото</translation>
     </message>
+    <message>
+            <source>Cadence (spm)</source>
+            <translation>Каданс (кр./мин)</translation>
+        </message>
+        <message>
+            <source>T.Stroke Rate</source>
+            <translation>Целева честота загр.</translation>
+        </message>
 </context>
 <context>
     <name>main</name>
@@ -8720,8 +8768,8 @@ IMPORTANT NOTES:
         <translation>FTMS гребен тренажор:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Позволява принудително свързване на QZ към вашия FTMS гребен тренажор. При съмнение оставете изключено и пишете на поддръжката на QZ. По подразбиране е „Изключено“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Изберете гребния си тренажор тук, ако QZ не се свързва с него или не показва данни, но той работи като FTMS гребен тренажор в други приложения (например Kinomap). Ако QZ вече показва данните ви, оставете „Изключено“. По подразбиране е „Изключено“.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

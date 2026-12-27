@@ -1052,7 +1052,8 @@ void DeviceTestDataIndex::Initialize() {
                              "KS-EW-ZC3", "KS-EW-ZF3", "KS-MD-Z1H", "KS-MD-BX26K", "KS-MD-BX26W", "KS-DJ-ERS51RU",
                              "KS-DR-CLS460", "KS-MST-X4", "KS-K20S", "KS-PB001", "KS-K50S", "KS-RT-C2", "KS-SD-H1BF",
                              "KS-SD-H1MXBF", "KS-SD-M1FUD", "KS-SD-M2FUD", "KS-SK-ZWORK", "KS-SO-G15", "KS-SO-Z1",
-                             "KS-TM-BSS", "KS-TM-H1", "KS-TM-MT1", "KS-TM-W1"},
+                             "KS-TM-BSS", "KS-TM-H1", "KS-TM-MT1", "KS-TM-W1", "KS-KAP-C2S", "KS-TASKTREK",
+                             "KS-TM-480HA"},
                             DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
                                    std::vector<DeviceDiscoveryInfo> &configurations) {

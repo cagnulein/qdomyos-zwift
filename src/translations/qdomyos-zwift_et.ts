@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Suurus</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näita KESKM. ja MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ leidis seadme %1, kuid ei tunne seda. Mis see on?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Teie valik avab sätte, mille peate sisse lülitama. QZ ei muuda ise midagi.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 on ühendatud, kuid ei saada andmeid. Kui te juba treenite, siis mis seade see on?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 töötab nüüd QZ-ga. Kas saata silumislogi, et QZ ühenduks selle seadmega kõigil automaatselt?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Näete e-kirja enne selle saatmist.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Saada logi</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Jooksulint</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Sõudeergomeeter</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Abi</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 teatab, et see on velotrenažöör või ellipstrenažöör, mitte jooksulint. Kumb see on?</translation>
@@ -5107,6 +5147,14 @@ ja taaskäivitage QZ</translation>
         <source>Pace Level</source>
         <translation>Tempotase</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadents (s/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Sihttõmbesagedus</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8576,8 +8624,8 @@ Sisestage see allpool:</translation>
         <translation>FTMS-sõudeergomeeter:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Võimaldab sundida QZ-d ühenduma teie FTMS-sõudeergomeetriga. Kui te pole kindel, jätke see väljalülitatuks ja saatke e-kiri QZ kasutajatoele. Vaikimisi: „Väljas“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Valige siin oma sõudeergomeeter, kui QZ ei ühendu sellega või ei näita andmeid, kuid see töötab teistes rakendustes (näiteks Kinomap) FTMS-sõudeergomeetrina. Kui QZ juba näitab teie andmeid, jätke valikuks „Väljas“. Vaikimisi: „Väljas“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>الحجم</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>إظهار AVG وMAX</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>عثر QZ على %1 لكنه لا يعرفه. ما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>يفتح اختيارك الإعداد المطلوب تفعيله. لا يغيّر QZ أي شيء من تلقاء نفسه.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 متصل لكنه لا يرسل بيانات. إذا كنت تتمرن بالفعل، فما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>يعمل %1 الآن مع QZ. هل تريد إرسال سجل التصحيح ليتصل به QZ تلقائيًا لدى الجميع؟</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>سترى الرسالة قبل إرسالها.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>إرسال السجل</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>مساعدة</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
@@ -5092,6 +5132,14 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>التنقل يمينًا</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>الإيقاع (خطوة/د)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>معدل التجديف المستهدف</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7909,8 +7957,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>اختر جهاز التجديف هنا إذا كان QZ لا يتصل به أو لا يعرض بيانات، بينما يعمل كجهاز تجديف FTMS في تطبيقات أخرى (مثل Kinomap). إذا كان QZ يعرض بياناتك بالفعل، فاتركه معطّلًا. الإعداد الافتراضي: معطّل.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

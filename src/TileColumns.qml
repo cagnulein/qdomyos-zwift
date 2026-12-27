@@ -19,10 +19,11 @@ Item {
     readonly property real numberSize: buttons ? 26 : 32
     // 12 of the margin, 48 of the button, 12 between it and the digits. Without the buttons the digits go up for the
     // buttons of the edit mode, which do not get smaller than 75 %: 34 high and 4 of air
-    readonly property real numberUp: buttons ? 72 : Math.max(25, badges ? (34 * Math.min(1, Math.max(zoom, 0.75)) + 4) / zoom : 0)
+    readonly property real badgesUp: badges ? (34 * Math.min(1, Math.max(zoom, 0.75)) + 4) / zoom : 0
+    readonly property real numberUp: buttons ? 72 : Math.max(25, badgesUp)
     readonly property real labelBase: units - numberUp - numberSize
     // where the value or the chart above ends
-    readonly property real topUnits: !shown ? units - (buttons ? 72 : 14) : buttons ? labelBase - 22 : labelBase - 34
+    readonly property real topUnits: !shown ? units - (buttons ? 72 : Math.max(14, badgesUp)) : buttons ? labelBase - 22 : labelBase - 34
     // the middle of a column from the edge of the card, and the room a number has on both sides of it
     readonly property real middle: width / zoom * 50 / 188
     readonly property real room: 2 * Math.min(middle - 8, width / zoom / 2 - middle - 3)

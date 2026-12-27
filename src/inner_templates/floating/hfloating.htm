@@ -450,7 +450,7 @@
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
                     onclick="AutoResistance()">🧲</button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
-                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">✕</button>
                 </td>
               </tr>
             </table>
@@ -466,12 +466,7 @@
                 var bar = document.createElement('div');
                 bar.className = 'floating-actions';
                 var buttons = row.querySelectorAll('button');
-                for (var i = 0; i < buttons.length; i++) {
-                  // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the
-                  // classic look the row runs past the right edge and it is not seen, here it is: U+2715 instead
-                  if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
-                  bar.appendChild(buttons[i]);
-                }
+                for (var i = 0; i < buttons.length; i++) bar.appendChild(buttons[i]);
                 row.parentNode.removeChild(row);
                 table.parentNode.insertBefore(bar, table.nextSibling);
               })();
@@ -518,7 +513,7 @@
               <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
-              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
+              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">✕</button>
             </div>
             <!-- The metrics will be populated dynamically by JavaScript -->
           </div>
@@ -573,11 +568,6 @@
                 }
                 window.addEventListener("resize", fitWindowToQuestion);
                 document.addEventListener("qz-translations-updated", fitWindowToQuestion);
-                // A touch of Yes or No does not show the drag margins (the touchstart listener of the document below):
-                // they narrow the page, the text can wrap to one more line and the button moves away under the finger
-                Array.prototype.forEach.call(document.querySelectorAll(".confirm-box button"), function (button) {
-                  button.addEventListener("touchstart", function (event) { event.stopPropagation(); });
-                });
 
                 // Function to handle confirmation
                 function isConfirm(answer) {
@@ -593,11 +583,6 @@
 
                 // Toggle the controls panel when clicking on the metrics bar
                 document.getElementById("metrics-bar").addEventListener("click", function(event) {
-                  // Enable dragging margins on any click
-                  if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                    Android.enableDraggingMargins();
-                  }
-                  
                   // Only toggle if the click was directly on the metrics bar, not on a button or another panel
                   if (event.target.closest("#controls-panel") === null &&
                       event.target.closest("#metric-selector") === null &&
@@ -611,11 +596,6 @@
 
                 // Add touch events for better mobile experience with quick actions
                 document.getElementById("metrics-bar").addEventListener("touchstart", function(event) {
-                  // Enable dragging margins on any touch
-                  if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                    Android.enableDraggingMargins();
-                  }
-                  
                   // Show quick actions on touch start for mobile devices
                   var quickActions = document.querySelector(".quick-actions");
                   if (quickActions) {
@@ -629,7 +609,7 @@
                   }
                 });
 
-                // The drag margins change the width of the page and the labels of the controls panel wrap
+                // The resize handle and a rotation change the width of the page and the labels of the controls panel wrap
                 // differently: ask for the window height of the panel as it is now
                 function fitWindowToControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
@@ -1932,17 +1912,22 @@
                                                                                                   // Initialize the template when the page loads
                                                                                                   setTimeout(initializeTemplate, 0);
                                                                                                   
-                                                                                                  // Add global event listeners for any touch/click to enable dragging margins
+                                                                                                  // A touch asks for the dragging margins, but not on a button: it only does its own action. A click without
+                                                                                                  // a touch (TalkBack, a keyboard) still asks for them anywhere, on a button too
+                                                                                                  var buttonTouched = false;
+                                                                                                  function askDraggingMargins() {
+                                                                                                    if (!buttonTouched && typeof Android !== 'undefined' && Android.enableDraggingMargins) {
+                                                                                                      Android.enableDraggingMargins();
+                                                                                                    }
+                                                                                                  }
                                                                                                   document.addEventListener('click', function(event) {
-                                                                                                    if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                                                                                                      Android.enableDraggingMargins();
-                                                                                                    }
+                                                                                                    askDraggingMargins();
+                                                                                                    buttonTouched = false;
                                                                                                   });
-                                                                                                  
+
                                                                                                   document.addEventListener('touchstart', function(event) {
-                                                                                                    if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                                                                                                      Android.enableDraggingMargins();
-                                                                                                    }
+                                                                                                    buttonTouched = event.target.closest('button, .metric-selector-item') !== null;
+                                                                                                    askDraggingMargins();
                                                                                                   });
                                                                                                 </script>
                                                                                               </body>

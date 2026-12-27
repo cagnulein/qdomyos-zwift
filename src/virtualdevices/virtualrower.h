@@ -33,6 +33,7 @@ class virtualrower : public virtualdevice {
     Q_OBJECT
   public:
     virtualrower(bluetoothdevice *t, bool noWriteResistance = false, bool noHeartService = false);
+    ~virtualrower() override;
     bool connected() override;
     // PM5 counts only while the rowing data is sent: with virtual_device_onlyheart on, the saved
     // virtual_device_rower_pm5 stays as it is and is not used

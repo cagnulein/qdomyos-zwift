@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Koko</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näytä KESKIM. ja MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ löysi laitteen %1, mutta ei tunne sitä. Mikä se on?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Valinta avaa asetuksen, joka on otettava käyttöön. QZ ei muuta mitään itse.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 on yhdistetty, mutta ei lähetä tietoja. Jos harjoittelet jo, mikä se on?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 toimii nyt QZ:n kanssa. Lähetetäänkö virheenkorjausloki, jotta QZ yhdistää laitteen kaikille itse?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Näet sähköpostin ennen lähettämistä.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Lähetä loki</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Juoksumatto</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Soutulaite</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Apua</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 ilmoittaa olevansa kuntopyörä tai crosstrainer, ei juoksumatto. Kumpi se on?</translation>
@@ -5107,6 +5147,14 @@ ja käynnistä QZ uudelleen</translation>
         <source>Nav Right</source>
         <translation>Navigoi oikealle</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenssi (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tavoitevetotiheys</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7991,8 +8039,8 @@ Syötä se alle:</translation>
         <translation>FTMS-soutulaite:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Pakottaa QZ:n yhdistämään FTMS-soutulaitteeseen. Jos olet epävarma, jätä arvoksi ”Pois käytöstä” ja lähetä sähköpostia QZ:n tukeen. Oletus: ”Pois käytöstä”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Valitse soutulaitteesi tästä, jos QZ ei yhdistä siihen tai ei näytä tietoja, mutta se toimii muissa sovelluksissa FTMS-soutulaitteena (esimerkiksi Kinomapissa). Jos QZ näyttää jo tietosi, jätä Pois käytöstä. Oletus on Pois käytöstä.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
