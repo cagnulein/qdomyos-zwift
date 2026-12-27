@@ -81,6 +81,8 @@ UiFrame {
         spacing: 8
 
         Label {
+            // the bar stays under the side menu and a question: like the page, it leaves the accessibility tree then
+            Accessible.ignored: window.modalOpen
             width: parent.width
             text: bar.kind === 4
                   ? qsTr("QZ found %1 but doesn't know it. What is it?").arg(bar.deviceName)
@@ -101,6 +103,7 @@ UiFrame {
 
         // what to try next if the first switch gives no data
         Label {
+            Accessible.ignored: window.modalOpen
             width: parent.width
             visible: text.length > 0
             text: bar.asksType ? qsTr("Your choice opens the setting to turn on. QZ changes nothing by itself.")
@@ -120,6 +123,7 @@ UiFrame {
             spacing: 8
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 1 || bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
@@ -128,6 +132,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
@@ -136,6 +141,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
@@ -144,6 +150,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 1 || bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
@@ -152,6 +159,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 6
                 highlighted: window.ui.modern
                 inverse: true
@@ -163,6 +171,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 2
                 highlighted: window.ui.modern
                 inverse: true
@@ -171,6 +180,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 3
                 highlighted: window.ui.modern
                 inverse: true
@@ -185,18 +195,21 @@ UiFrame {
             layoutDirection: Qt.RightToLeft
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 text: qsTr("Not now")
                 onClicked: rootItem.consoleTypeHintDismiss(false)
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 text: qsTr("Don't ask again")
                 onClicked: rootItem.consoleTypeHintDismiss(true)
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.asksType
                 inverse: true
                 outlined: true
