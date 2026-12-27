@@ -89,3 +89,94 @@ TEST_F(FakeDeviceTests, ADeviceFoundBeforeTheMainPageIsReadyIsNotLost) {
     bt.restart();
     EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
 }
+
+// The tests below call the slot of the 200 ms timer by hand: no event loop runs, so the timer does not
+static void tick(bluetoothdevice &device) {
+    ASSERT_TRUE(QMetaObject::invokeMethod(&device, "update", Qt::DirectConnection));
+}
+
+TEST_F(FakeDeviceTests, RowerRowsAtAUsualStrokeRate) {
+    fakerower device(true, true, true);
+    device.changePower(100);
+    tick(device);
+    double previous = device.currentCadence().value();
+    for (int i = 0; i < 1000; ++i) {
+        tick(device);
+        const double cadence = device.currentCadence().value();
+        ASSERT_GE(cadence, 20);
+        ASSERT_LE(cadence, 28);
+        ASSERT_LE(qAbs(cadence - previous), 0.5 + 1e-9);
+        previous = cadence;
+    }
+}
+
+TEST_F(FakeDeviceTests, RowerSpeedFollowsTheConcept2Formula) {
+    fakerower device(true, true, true);
+    device.changePower(100);
+    tick(device);
+    // 2:31.8 per 500 m
+    EXPECT_NEAR(device.currentSpeed().value(), 11.856, 0.001);
+    EXPECT_NEAR(rower::calculateWattsFromPace(500.0 / (device.currentSpeed().value() / 3.6)), 100, 0.01);
+
+    for (int watts : {0, -5}) {
+        device.changePower(watts);
+        tick(device);
+        EXPECT_EQ(device.currentCadence().value(), 0) << watts;
+        EXPECT_EQ(device.currentSpeed().value(), 0) << watts;
+    }
+}
+
+TEST_F(FakeDeviceTests, BikeCadenceDoesNotJump) {
+    fakebike device(true, true, true);
+    device.changePower(100);
+    tick(device);
+    double previous = device.currentCadence().value();
+    for (int i = 0; i < 1000; ++i) {
+        tick(device);
+        const double cadence = device.currentCadence().value();
+        ASSERT_GE(cadence, 70);
+        ASSERT_LE(cadence, 95);
+        ASSERT_LE(qAbs(cadence - previous), 1.5 + 1e-9);
+        previous = cadence;
+    }
+    device.changePower(0);
+    tick(device);
+    EXPECT_EQ(device.currentCadence().value(), 0);
+}
+
+// A cadence sensor that has been silent for a minute
+class SilentSensorTreadmill : public faketreadmill {
+  public:
+    using faketreadmill::faketreadmill;
+    void silence() { lastCadenceSensorMs -= 60000; }
+};
+
+TEST_F(FakeDeviceTests, TreadmillCountsStepsOnlyOnAMovingBelt) {
+    SilentSensorTreadmill device(true, true, true);
+    for (int i = 0; i < 10; ++i)
+        tick(device);
+    EXPECT_EQ(device.currentStepCount().value(), 0) << "the belt stands still";
+
+    device.changeSpeed(5);
+    for (int i = 0; i < 10; ++i)
+        tick(device);
+    EXPECT_EQ(device.currentSpeed().value(), 5);
+    EXPECT_EQ(device.currentStepCount().value(), 5);
+
+    // the sensor counts the steps itself, by the time between its values; its 0 is a runner on the side rails
+    for (int cadence : {80, 0}) {
+        device.cadenceSensor(cadence);
+        const double steps = device.currentStepCount().value();
+        for (int i = 0; i < 10; ++i)
+            tick(device);
+        EXPECT_EQ(device.currentStepCount().value(), steps) << cadence;
+        // without the sensor the steps go on, and its next value does not count the same time again
+        device.silence();
+        for (int i = 0; i < 10; ++i)
+            tick(device);
+        EXPECT_EQ(device.currentCadence().value(), 0) << cadence << ", silent";
+        EXPECT_NEAR(device.currentStepCount().value(), steps + 5, 1e-6) << cadence << ", silent";
+        device.cadenceSensor(80);
+        EXPECT_NEAR(device.currentStepCount().value(), steps + 5, 1e-6) << cadence << ", back";
+    }
+}

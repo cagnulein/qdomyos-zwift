@@ -1,6 +1,7 @@
 #include "virtualdevice.h"
 #include <QBluetoothLocalDevice>
 #include <QDebug>
+#include <QLowEnergyController>
 #include <QLowEnergyService>
 #ifdef Q_OS_ANDROID
 #include <QAndroidJniObject>
@@ -68,6 +69,33 @@ QStringList virtualdevice::linkedDevices() {
     return list.toString().split(QLatin1Char(' '), Qt::SkipEmptyParts);
 }
 #endif
+
+bool virtualdevice::waitForClose(QLowEnergyController *controller, const std::function<void()> &next) {
+#ifdef Q_OS_ANDROID
+    if (m_waitsForClose)
+        return true;
+    if (controller->state() != QLowEnergyController::ClosingState)
+        return false;
+    m_waitsForClose = true;
+    QObject *waiter = new QObject(this);
+    // queued: Qt emits it in the middle of its own handling of the closed server
+    connect(
+        controller, &QLowEnergyController::stateChanged, waiter,
+        [this, controller, waiter, next]() {
+            if (!m_waitsForClose || controller->state() != QLowEnergyController::UnconnectedState)
+                return;
+            m_waitsForClose = false;
+            waiter->deleteLater();
+            next();
+        },
+        Qt::QueuedConnection);
+    return true;
+#else
+    Q_UNUSED(controller)
+    Q_UNUSED(next)
+    return false;
+#endif
+}
 
 void virtualdevice::followApps(const QList<QLowEnergyService *> &services) {
 #ifdef Q_OS_ANDROID
