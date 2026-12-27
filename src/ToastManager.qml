@@ -18,15 +18,20 @@ ListView {
       * @param {real} duration Duration to show in milliseconds, defaults to the time to read the text
       * @param {string} series Name of a series: its new message replaces the one on the screen. The same text
       * again does not add a toast either: it blinks and stays longer
-      * @param {bool} untilTapped The message stays until it is tapped
+      * @param {bool} untilTapped The message stays until it is tapped. With a series, its repeats are not shown for
+      * 5 minutes after the tap, or until clear()
       */
     function show(text, duration, series, untilTapped) {
-        // a driver that tries again and again sends its message again: for 5 minutes after the tap it goes by itself
-        var stay = untilTapped === true && !(Date.now() - (tappedAt[text] || 0) < 300000);
+        var name = series || "";
+        var tappedLately = untilTapped === true && Date.now() - (tappedAt[tapKey(name, text)] || 0) < 300000;
+        // a driver that tries again and again sends its message at every try: not shown for 5 minutes after the
+        // tap, or until clear(). Without a series it is an answer to something new: shown, but it goes by itself
+        if (tappedLately && name !== "")
+            return;
+        var stay = untilTapped === true && !tappedLately;
         // Always a number: a ListModel role takes its type from the first insert, so after one
         // toast with a duration an undefined one came back as 0 and the toast lasted 0.6 s
         var time = (typeof duration === "number" && duration > 0) ? duration : 0;
-        var name = series || "";
         var shown = -1;
         for (var i = 0; i < model.count && shown < 0; i++) {
             if (name !== "" ? model.get(i).series === name : model.get(i).text === text)
@@ -46,11 +51,18 @@ ListView {
     }
 
     /**
-      * @brief Removes the toast of a series: what it told about is over
+      * @brief Removes the toast of a series: what it told about is over. If it comes back, it is shown at once
       */
     function clear(series) {
+        if (!series)
+            return;
+        var keys = Object.keys(tappedAt);
+        for (var k = 0; k < keys.length; k++) {
+            if (keys[k].indexOf(tapKey(series, "")) === 0)
+                delete tappedAt[keys[k]];
+        }
         for (var i = model.count - 1; i >= 0; i--) {
-            if (series && model.get(i).series === series)
+            if (model.get(i).series === series)
                 model.remove(i);
         }
     }
@@ -68,8 +80,9 @@ ListView {
     id: root
 
     readonly property real edgeMargin: 10
-    // text of a message that stays until tapped -> when it was tapped
+    // tapKey() of a message that stays until tapped -> when it was tapped
     property var tappedAt: ({})
+    function tapKey(series, text) { return series + "|" + text; }
 
     z: Infinity
     spacing: 5
@@ -91,7 +104,7 @@ ListView {
         // grows with every repeat of the message
         readonly property int timesShown: times
         onTapped: {
-            root.tappedAt[text] = Date.now();
+            root.tappedAt[root.tapKey(series, text)] = Date.now();
             root.model.remove(index);
         }
         function display() {

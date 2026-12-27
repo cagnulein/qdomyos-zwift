@@ -888,7 +888,8 @@ class homeform : public QObject {
     // the one on the screen instead of adding another toast
     void setToastRequested(const QString &value, const QString &series = QString());
     // a message that asks the user to do something: it stays on the screen until it is tapped, or until
-    // clearToasts(series) once its reason is gone
+    // clearToasts(series) once its reason is gone. With a series, a repeat is not shown for 5 minutes after the tap,
+    // or until clearToasts(): for a driver that sends it at every try
     void setToastUntilTapped(const QString &value, const QString &series = QString());
     void clearToasts(const QString &series);
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now.
