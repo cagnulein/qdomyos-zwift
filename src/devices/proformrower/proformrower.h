@@ -31,9 +31,11 @@
 struct ProformRowerTelemetry {
     bool hasCadence = false;
     bool hasStrokeCount = false;
+    bool hasDistance = false;
     bool hasSpeed = false;
     uint8_t cadence = 0;
     uint16_t strokeCount = 0;
+    uint16_t distanceRaw = 0;
     double speedKmh = 0;
 };
 
