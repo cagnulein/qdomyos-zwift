@@ -515,9 +515,16 @@ void QLowEnergyControllerPrivateWinRTNew::disconnectFromDevice()
 ComPtr<IGattDeviceService> QLowEnergyControllerPrivateWinRTNew::getNativeService(
         const QBluetoothUuid &serviceUuid)
 {
+    // The connection can be lost while the services are still being discovered: onStatusChange() has
+    // cleared mDevice then
+    const ComPtr<IBluetoothLEDevice> device = mDevice;
+    if (!device) {
+        qCDebug(QT_BT_WINRT) << "Not connected, no native service for Uuid" << serviceUuid;
+        return nullptr;
+    }
     ComPtr<IGattDeviceService> deviceService;
     HRESULT hr;
-    hr = mDevice->GetGattService(serviceUuid, &deviceService);
+    hr = device->GetGattService(serviceUuid, &deviceService);
     if (FAILED(hr))
         qCDebug(QT_BT_WINRT) << "Could not obtain native service for Uuid" << serviceUuid;
     return deviceService;
@@ -754,6 +761,12 @@ HRESULT QLowEnergyControllerPrivateWinRTNew::onServiceDiscoveryFinished(ABI::Win
     if (commStatus != GattCommunicationStatus_Success)
         return S_OK;
 
+    // obtainIncludedServices() handles events while it waits: the connection can be lost in it
+    // (onStatusChange() clears mDevice), and even be made again
+    const ComPtr<IBluetoothLEDevice> device = mDevice;
+    if (!device)
+        return S_OK;
+
     hr = result->get_Services(&deviceServices);
     CHECK_FOR_DEVICE_CONNECTION_ERROR(hr, "Could not obtain service list",
                                       return S_OK);
@@ -788,6 +801,11 @@ HRESULT QLowEnergyControllerPrivateWinRTNew::onServiceDiscoveryFinished(ABI::Win
         pointer->type |= QLowEnergyService::PrimaryService;
 
         obtainIncludedServices(pointer, deviceService);
+        // DiscoveredState without a connection would keep QZ from connecting again
+        if (mDevice.Get() != device.Get()) {
+            qCDebug(QT_BT_WINRT) << "Connection lost during the service discovery";
+            return S_OK;
+        }
 
         // If QLowEnergyService::discoverDetails is called from this callback,
         // deviceService3->GetIncludedServicesAsync can fail with AccessDenied
