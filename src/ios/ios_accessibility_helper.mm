@@ -10,6 +10,11 @@
 #include <QPointer>
 #include <QWindow>
 
+// Of the view of a Qt window (quiview.h of Qt's iOS plugin)
+@interface UIView (QZAccessibleCache)
+- (void)clearAccessibleCache;
+@end
+
 static NSString *qzBool(BOOL value) {
     return value ? @"YES" : @"NO";
 }
@@ -509,6 +514,20 @@ static UINavigationController * __unsafe_unretained s_presentedNav = nil;
 
 void ios_accessibility_helper::setWorkoutEditorClosedCallback(WorkoutEditorClosedCallback cb) {
     s_workoutEditorClosedCallback = cb;
+}
+
+// Not by an ObjectShow event of some item: nothing was shown, and the plugin with our patches names no element in the
+// notification it posts for one. Here it is the element VoiceOver is on
+void ios_accessibility_helper::accessibilityOrderChanged(QWindow *window) {
+    UIView *view = window && window->handle() ? (__bridge UIView *)reinterpret_cast<void *>(window->winId()) : nil;
+    if (![view respondsToSelector:@selector(clearAccessibleCache)])
+        return;
+    id focused = [[UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier) retain] autorelease];
+    [view clearAccessibleCache];
+    // On a key of a keyboard that closes, or on a field that is gone: whoever closed it moves VoiceOver
+    if (UIAccessibilityIsVoiceOverRunning() && [view indexOfAccessibilityElement:focused] == NSNotFound)
+        return;
+    UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, focused);
 }
 
 bool ios_accessibility_helper::isVoiceOverRunning() {

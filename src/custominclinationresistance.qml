@@ -212,6 +212,7 @@ ScrollView {
     // point instead of showing another one, and is not destroyed (a destroyed field finished its
     // editing from a row that was gone, index -1)
     function sortPointsAndSave() {
+        var moved = false
         for (var i = 0; i < pointListModel.count - 1; i++) {
             var lowest = i
             for (var j = i + 1; j < pointListModel.count; j++) {
@@ -221,9 +222,12 @@ ScrollView {
             }
             if (lowest !== i) {
                 pointListModel.move(lowest, i, 1)
+                moved = true
             }
         }
         savePoints()
+        if (moved)
+            rootItem.accessibilityRowsMoved(pointTable)
     }
 
     function updatePoint(index, role, value) {

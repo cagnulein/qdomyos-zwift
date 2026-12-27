@@ -1984,13 +1984,27 @@ HomeForm {
                 shown[places.length ? places[i] : i] = tileRepeater.itemAt(i)
             var order = cells.length === n ? TileLayout.readingOrder(cells) : []
             readByCells = order.length > 0
+            var items = []
             for (var k = 0; k <= n; k++) {
                 var item = k === n ? tilesFooter : shown[order.length ? order[k] : k]
-                if (!item)
-                    continue
-                item.parent = gridBox
-                item.parent = gridView.contentItem
+                if (item)
+                    items.push(item)
             }
+            var tellReader = Qt.platform.os === "ios" && !inThisOrder(items)
+            for (k = 0; k < items.length; k++) {
+                items[k].parent = gridBox
+                items[k].parent = gridView.contentItem
+            }
+            if (tellReader)
+                rootItem.accessibilityOrderChanged(gridView.contentItem)
+        }
+        function inThisOrder(items) {
+            var children = gridView.contentItem.children, next = 0
+            for (var i = 0; i < children.length && next < items.length; i++) {
+                if (children[i] === items[next])
+                    next++
+            }
+            return next === items.length
         }
 
         Repeater {
