@@ -10,7 +10,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Crashes and unexpected exits](crashes.md), including [iOS floating-window and background comparisons](crashes.md#ios-floating-metrics-picture-in-picture-freezes-or-qz-exits-when-switching-apps) and [iPhone heat and battery diagnostics](crashes.md#iphone-becomes-hot-or-drains-battery-rapidly-during-a-qz-workout)
 - [Heart rate source diagnostics](heart-rate.md)
 - [Android installation and embedded consoles](android-installation.md)
-- [USB and serial-connected machines](usb-serial.md)
+- [USB and serial-connected machines](usb-serial.md), including [Daum TCP initialization on iOS](usb-serial.md#daum-premium-tcp-settings-are-saved-but-qz-never-attempts-a-connection-on-ios)
 - [External speed and cadence sensors](external-sensors.md)
 - [Rower telemetry and protocol intake](rower-telemetry.md)
 - [Test and beta build verification](test-builds.md), including [Peloton console live-metric acquisition before watch pairing](test-builds.md#an-embedded-peloton-bike-starts-qz-but-cannot-initialize-or-read-the-bike)
