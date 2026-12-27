@@ -49,6 +49,7 @@ public:
 
     bool isEnabled() const;
     bool isRunning() const;
+    int clientsCount() const { return clients.size(); }
     bool overrideLocalGears() const;
     void start();
     void stop();

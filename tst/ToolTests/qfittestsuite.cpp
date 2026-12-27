@@ -584,3 +584,50 @@ TEST(QFitExport, TreadmillNativeStepsInSessionAndLaps) {
     // A non-running/walking sport override retains the existing export behavior.
     verify(FIT_SPORT_CYCLING, true, 193, 193, {83, 110});
 }
+
+
+TEST(QFitExport, TreadmillGradePreservesFractionalIncline) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const std::vector<double> grades = {0.0, 2.5, 7.25, -1.5};
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    for (int i = 0; i < static_cast<int>(grades.size()); ++i) {
+        workout.append(SessionLine(8.0, grades[i], i * 0.01, 100, 0, 0, 120, 0, 80, 0,
+                                  0, 0, i, false, 0, 0, 0, 0, QGeoCoordinate(),
+                                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                  QList<double>(), start.addSecs(i)));
+        EXPECT_DOUBLE_EQ(grades[i], workout.last().inclination);
+    }
+
+    struct GradeReader : fit::MesgListener {
+        std::vector<double> grades;
+        std::vector<bool> valid;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() != FIT_MESG_NUM_RECORD)
+                return;
+            fit::RecordMesg record(mesg);
+            valid.push_back(record.IsGradeValid());
+            grades.push_back(record.IsGradeValid() ? record.GetGrade() : 0.0);
+        }
+    };
+
+    const auto verify = [&](BLUETOOTH_TYPE type, FIT_SPORT sport, const QString &name) {
+        const QString path = tempDir.filePath(name);
+        qfit::save(path, workout, type, QFIT_PROCESS_NONE, sport);
+        std::ifstream file(path.toStdString(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        GradeReader reader;
+        ASSERT_TRUE(decoder.Read(file, reader));
+        ASSERT_EQ(grades.size(), reader.grades.size());
+        for (size_t i = 0; i < grades.size(); ++i) {
+            EXPECT_EQ(type == TREADMILL, reader.valid[i]);
+            if (type == TREADMILL)
+                EXPECT_NEAR(grades[i], reader.grades[i], 0.01);
+        }
+    };
+    verify(TREADMILL, FIT_SPORT_RUNNING, "running_grade.fit");
+    verify(TREADMILL, FIT_SPORT_WALKING, "walking_grade.fit");
+    verify(BIKE, FIT_SPORT_CYCLING, "cycling_no_grade.fit");
+}

@@ -567,6 +567,11 @@ class QZSettings {
     static const QString tile_target_power_order;
     static constexpr int default_tile_target_power_order = 20;
 
+    static const QString tile_rower_pace_level_enabled;
+    static constexpr bool default_tile_rower_pace_level_enabled = false;
+    static const QString tile_rower_pace_level_order;
+    static constexpr int default_tile_rower_pace_level_order = 86;
+
     static const QString tile_target_zone_enabled;
     static constexpr bool default_tile_target_zone_enabled = false;
 
@@ -3782,6 +3787,34 @@ class QZSettings {
      */
     static const QString tile_bike_pace_order;
     static constexpr int default_tile_bike_pace_order = 86;
+
+    /**
+     * @brief The tiles with a chart of the last minutes and its style: "watt:full,heart:curve". "curve" - the value
+     * with a curve under it, "full" - the chart over the whole tile. A tile that is not here has no chart.
+     * Read and written by homeform::tileChartStyle() and tileChartsWith()
+     */
+    static const QString tile_charts;
+    static const QString default_tile_charts;
+    /**
+     * @brief Minutes shown by the charts of the tiles
+     */
+    static const QString tile_chart_minutes;
+    static constexpr int default_tile_chart_minutes = 5;
+
+    /**
+     * @brief Seconds (1 to 60) each full screen chart stays before the next one while they switch automatically
+     * (inner_templates/chartjs/chartfullscreen.js)
+     */
+    static const QString chart_auto_advance_seconds;
+    static constexpr int default_chart_auto_advance_seconds = 5;
+
+    /**
+     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in
+     * tile_*_enabled. A tile that is not here takes one cell. Read and written by homeform::tileCells() and
+     * tileSizesWith()
+     */
+    static const QString tile_sizes;
+    static const QString default_tile_sizes;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

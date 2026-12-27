@@ -6,8 +6,10 @@ import QtQuick.Window 2.12
 import Qt.labs.settings 1.0
 import Qt.labs.platform 1.1
 import QtMultimedia 5.15
+import "TileLayout.js" as TileLayout
 
 HomeForm {
+    id: homePage
     objectName: "home"
     // Modern look: rootItem comes from C++ only after main.qml is loaded (main.cpp). Until
     // then every binding on it fails and leaves its default, visible, so the first frames
@@ -42,7 +44,7 @@ HomeForm {
         Accessible.role: Accessible.Pane
         Accessible.ignored: true
     }
-    // The Start/Stop row is the header of the grid (see GridView.header below), so it scrolls with
+    // The Start/Stop row is the header of the grid (gridView below), so it scrolls with
     // the tiles as one page. It spans the page, not just the grid, so its buttons stay centred
     topBar.x: -gridView.x
     topBar.width: gridBox.width
@@ -687,6 +689,8 @@ HomeForm {
     // The confirmation still open is answered by that Stop: left open, it was in the screenshot, and its
     // late answer finished the same workout again (with the RPE popup on: a second FIT file, the uploads repeated)
     function inner_stop() {
+        // not in the screenshot of the workout
+        chartPanelTile = null
         if (rpeFeelPopup.visible)
             stop_clicked(); // the answer to the card finishes the workout, keep what is chosen on it
         else if (stopConfirmationDialog.visible)
@@ -799,6 +803,7 @@ HomeForm {
         if (editMode && typeof rootItem !== "undefined" && rootItem) rootItem.releaseSteeringButtons()
         refreshHiddenTiles()
         tileInfoBadge = null
+        chartPanelTile = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
         keptContentY = NaN
         keptFocus = null
@@ -808,8 +813,8 @@ HomeForm {
     // The label of each tile in the tile settings (tile_*_enabled -> its translated label) and the
     // description of its section there, from the settings catalog as the settings search reads it
     // (its English text, translated by the context of the tile settings page). The add and remove
-    // buttons name the button tiles by the label (tileEditName); the "i" of the edit mode shows both
-    // on the tiles whose name differs from the label (tileInfo)
+    // buttons name the button tiles by the label (tileEditName); the panel of the tile options and the "i"
+    // of the tiles to add show both (tileInfo)
     property var tileLabels: ({})
     property bool tileLabelsAsked: false
     function loadTileLabels() {
@@ -904,6 +909,8 @@ HomeForm {
     function showTileInfo(badge, tile, entry) {
         if (!entry || tileInfoWasFor === tile)
             return
+        // before the tooltip opens: the grid gets its height back, which closes a tooltip
+        chartPanelTile = null
         tileInfoTile = tile
         tileInfoEntry = entry
         tileInfoBadge = badge
@@ -914,13 +921,128 @@ HomeForm {
         if (tileInfoBadge === badge) {
             tileInfoBadge = null
         } else if (entry) {
+            chartPanelTile = null
             tileInfoTile = tile
             tileInfoEntry = entry
             tileInfoBadge = badge
         }
     }
-    // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
-    // (after "+" the page jumped up). The place of the page is kept
+    // Another size for the tile of the panel, at once. A tile that grows in the last column stays where it is: it takes
+    // the place of its left neighbour
+    function chooseTileSize(tile, columns, rows) {
+        if (!tile || (tile.cellColumns === columns && tile.cellRows === rows))
+            return
+        // the numbers below are of the list in use; the list of the move just before is still to come
+        var waiting = gridView.moveSent
+        if (waiting)
+            gridView.forgetMove()
+        var index = chartPanelIndex()
+        if (index < 0)
+            return
+        var sizes = gridView.tileSizes.slice()
+        while (sizes.length < tileRepeater.count)
+            sizes.push([1, 1])
+        var to = TileLayout.growIndex(sizes, gridView.tileColumns, index, [columns, rows])
+        // the two tiles of a pair (steering, gears) have one key: they grow together and keep their order
+        if (rootItem.tileEnabledKey(appModel[to]) === rootItem.tileEnabledKey(tile))
+            to = index
+        gridView.sliding = true
+        gridView.resizedTile = tile
+        rootItem.setTileCells(tile, columns, rows)
+        if (to !== index)
+            gridView.movePlace(index, to)
+        gridView.sliding = false
+        gridView.resizedTile = null
+        showChartPanelTile()
+        if (to !== index || waiting) {
+            keptContentY = chartPanelScroll.running ? chartPanelScroll.to : gridView.contentY
+            gridView.moveSent = true
+        }
+        if (to !== index)
+            rootItem.moveTile(tile.name, to, index)
+    }
+    // The tile whose options are open at the bottom of the page (ChartTilePanel), null - closed. The tile
+    // itself, not its place: a new appModel has the same objects in it
+    property QtObject chartPanelTile: null
+    // What it covers of the tiles: it lies over the video of the footer
+    readonly property real chartPanelRoom: chartPanelTile && chartPanel.item
+        ? Math.max(0, chartPanel.item.height - (footerItem.visible ? footerItem.height : 0)) : 0
+    onChartPanelTileChanged: {
+        if (chartPanelTile)
+            showChartPanelTile()
+        else
+            chartPanelScroll.stop()
+    }
+    NumberAnimation {
+        id: chartPanelScroll
+        target: gridView
+        property: "contentY"
+        duration: 150
+        easing.type: Easing.OutQuad
+    }
+    function openChartPanel(tile) {
+        chartPanelTile = tile
+        if (chartPanel.item)
+            rootItem.accessibilityFocus(chartPanel.item.heading)
+    }
+    // Close and Android Back: a screen reader goes back to the button that opened the panel
+    function closeChartPanel() {
+        var tile = chartPanelTile
+        chartPanelTile = null
+        var badge = findChartButton(gridView.contentItem, tile)
+        if (badge)
+            rootItem.accessibilityFocus(badge)
+    }
+    function findChartButton(item, tile) {
+        for (var i = 0; i < item.children.length; i++) {
+            var c = item.children[i]
+            if (c.chartButtonOf === tile && c.visible)
+                return c
+            var r = findChartButton(c, tile)
+            if (r)
+                return r
+        }
+        return null
+    }
+    // its label in the tile settings, without the unit the name on the tile may have
+    function chartPanelTitle(tile) {
+        if (!tile)
+            return ""
+        var entry = tileLabels[rootItem.tileEnabledKey(tile)]
+        return entry ? entry.label : tile.name
+    }
+    function chartPanelIndex() {
+        for (var i = 0; appModel && i < appModel.length; i++) {
+            if (appModel[i] === chartPanelTile)
+                return i
+        }
+        return -1
+    }
+    // Scrolls the grid just enough to show the whole tile of the panel, 8 above it
+    function showChartPanelTile() {
+        var place = chartPanelTile ? gridView.placeOf(chartPanelTile) : -1
+        if (place < 0)
+            return
+        var cell = gridView.cellOf(place)
+        var top = cell.row * gridView.cellHeight
+        var y = Math.max(gridView.contentY, top + gridView.cardHeight(cell.h) + 8 - gridView.height)
+        y = gridView.clampContentY(Math.min(y, top - 8))
+        chartPanelScroll.stop()
+        if (Math.abs(y - gridView.contentY) < 1)
+            return
+        chartPanelScroll.to = y
+        chartPanelScroll.start()
+    }
+    // Android Back, from navigateBack() in main.qml: the panel closes first, the edit mode stays
+    function handleBack() {
+        if (!chartPanelTile)
+            return false
+        closeChartPanel()
+        return true
+    }
+    StackView.onDeactivating: chartPanelTile = null
+    // sortTiles() sets a new appModel and the page goes back to its top; after a tile added, removed or moved in
+    // the edit mode it keeps its place, this one
     property real keptContentY: NaN
     // The add or remove button that was pressed is gone with the old model, and TalkBack went back
     // to the top of the page: the focus goes to the button now in its place - the next tile to add,
@@ -972,16 +1094,17 @@ HomeForm {
         function onTilesSorted() {
             refreshHiddenTiles()
             tileInfoBadge = null
-            if (!isNaN(keptContentY)) {
-                var y = keptContentY
-                keptContentY = NaN
-                // the new model and the new height of the footer are in the grid already (both set
-                // before this signal); forceLayout() makes sure nothing is left to lay out before
-                // clampContentY() reads the bounds of the new list
-                gridView.forceLayout()
-                gridView.contentY = gridView.clampContentY(y)
-            }
+            var y = keptContentY
+            keptContentY = NaN
+            // the page may still be on its way to the tile of an arrow key (goToTile)
+            listSnap.stop()
+            // the new tiles and the new height of the footer are in the bounds already (both set before this)
+            gridView.contentY = isNaN(y) ? -gridView.topMargin : gridView.clampContentY(y)
             focusAfterSort()
+            // the tile of the panel was removed, or it has another place
+            if (chartPanelTile && chartPanelIndex() < 0)
+                chartPanelTile = null
+            showChartPanelTile()
         }
     }
     // The tile size of the settings (ui_zoom), in steps of 5 %: through the same path as the
@@ -1241,15 +1364,31 @@ HomeForm {
                                 anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
                                 anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
                                 anchors.right: hiddenCard.right
-                                anchors.rightMargin: 8 + 28 + 4
+                                anchors.rightMargin: 8 + 28 + 4 + (hiddenChart.item ? hiddenChart.item.nameRoom : 0)
                                 anchors.verticalCenter: hiddenIcon.verticalCenter
                                 text: hiddenTile.presetType !== "" ? tilePresetName(hiddenTile.presetType)
                                                                    : hiddenTile.tile ? hiddenTile.tile.name : ""
                                 color: hiddenTile.cardInk
                                 font.pixelSize: 13 * hiddenTile.zoom
                                 font.weight: Font.Medium
+                                fontSizeMode: hiddenTile.tile && hiddenTile.tile.chartFull ? Text.HorizontalFit : Text.FixedSize
+                                minimumPixelSize: 10 * hiddenTile.zoom
+                                verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                                 Accessible.ignored: true
+                            }
+                            Loader {
+                                id: hiddenChart
+                                active: hiddenTile.tile ? hiddenTile.tile.chartMetric !== "" : false
+                                width: hiddenCard.width
+                                height: hiddenCard.height
+                                sourceComponent: ChartTile {
+                                    tile: hiddenTile.tile
+                                    zoom: hiddenTile.zoom
+                                    badges: true
+                                    sample: true
+                                    infoRoom: hiddenInfo.info !== null ? 38 * hiddenInfo.s : 0
+                                }
                             }
                             Text {
                                 id: hiddenValue
@@ -1257,6 +1396,7 @@ HomeForm {
                                 y: 34 * hiddenTile.zoom
                                 width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
                                 height: 50 * hiddenTile.zoom
+                                visible: !hiddenChart.active
                                 text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
                                 color: hiddenTile.cardInk
                                 horizontalAlignment: Text.AlignHCenter
@@ -1272,6 +1412,7 @@ HomeForm {
                                 anchors.horizontalCenter: hiddenCard.horizontalCenter
                                 width: hiddenCard.width - 16 * hiddenTile.zoom
                                 height: 26 * hiddenTile.zoom
+                                visible: !hiddenChart.active
                                 text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
                                 color: window.ui.textMuted
                                 horizontalAlignment: Text.AlignHCenter
@@ -1381,7 +1522,7 @@ HomeForm {
         visible: tileInfoBadge !== null && tileInfoEntry !== null
         // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
         // press (to the tile a screen reader moves to - scrolledByPage, scrollItemIntoView() of main.cpp;
-        // the status line of a workout coming or going - onRowsRoomChanged), resized (rotation) or its
+        // the status line of a workout coming or going - onTopMarginChanged), resized (rotation) or its
         // tiles resized (the size buttons pressed by a screen reader: at 100 % and above the badge keeps
         // its size) closes it
         Connections {
@@ -1448,6 +1589,9 @@ HomeForm {
         id: gridBox
         anchors.fill: parent
         anchors.topMargin: window.lockTiles ? 0 : -headerToolbar.contentHeight
+        // The panel of the tile options takes the bottom of the page; the grid ends there, and its tiles are drawn on
+        // for 28 more, behind the round corners of the panel (gridView does not clip)
+        anchors.bottomMargin: Math.max(0, chartPanelRoom - 28)
         clip: true
         // The page background reaches up with it: behind the tiles there the window colour would
         // show, not the theme one
@@ -1458,11 +1602,15 @@ HomeForm {
         }
     }
 
-    GridView {
+    // The tiles of the page: a Flickable that places them itself, not a GridView, which has one size for all its
+    // cells. A row of the tiles is at its number * cellHeight, the header lies above the first one, in topMargin,
+    // the footer below the last one
+    Flickable {
         parent: gridBox
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.min(28, chartPanelRoom)
         // The tiles stretch to fill the row: the space left over by a whole number of columns
         // is shared between the columns, up to a quarter of the tile width, and what remains
         // centres the grid. Measured on the page, so the Android insets are excluded.
@@ -1480,16 +1628,110 @@ HomeForm {
         // Columns counted on the whole page, as before the margins: on a 360 dp phone the margins
         // would leave one column instead of two. The tiles get narrower there instead (165 dp)
         readonly property int tileColumns: Math.max(1, Math.floor(parent.width / tileBaseWidth))
-        cellWidth: Math.floor(Math.min(tileRowWidth / tileColumns, tileBaseWidth * 1.25))
+        readonly property real cellWidth: Math.floor(Math.min(tileRowWidth / tileColumns, tileBaseWidth * 1.25))
         width: tileColumns * cellWidth
         anchors.horizontalCenterOffset: tileGap / 2
-        cellHeight: 130 * settings.ui_zoom / 100
+        readonly property real cellHeight: 130 * settings.ui_zoom / 100
+        contentHeight: tileRows * cellHeight + tilesFooter.height
+        // The tiles of the Repeater, in its order. An array of its own: appModel in a var is no copy, it shows the next
+        // list as soon as that is set
+        property var shownList: []
+        // The tiles that take more than one cell (tile_sizes, the modern look only). tileSizes: [columns, rows] of each
+        // place of the list, cells: where it goes (TileLayout.place). Both empty while all the tiles take one cell:
+        // then a place is in the cell of its number
+        readonly property var tileSizes: {
+            var list = shownList, n = window.ui.modern ? list.length : 0
+            var out = [], sized = false
+            for (var i = 0; i < n; i++) {
+                var size = [Math.max(1, list[i].cellColumns), Math.max(1, list[i].cellRows)]
+                sized = sized || size[0] > 1 || size[1] > 1
+                out[places.length === n ? places[i] : i] = size
+            }
+            return sized ? out : []
+        }
+        readonly property var cells: TileLayout.place(tileSizes, tileColumns)
+        readonly property int tileRows: cells.length ? TileLayout.rows(cells) : Math.ceil(tileRepeater.count / tileColumns)
+        // where a tile stands: after a move its number in the Repeater is not that in appModel. -1: not on the page
+        function placeOf(tile) {
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var item = tileRepeater.itemAt(i)
+                if (item && item.tileObject === tile)
+                    return item.place
+            }
+            return -1
+        }
+        function cellOf(place) {
+            return cells[place] || { col: place % tileColumns, row: Math.floor(place / tileColumns), w: 1, h: 1 }
+        }
+        // the card of a tile so many cells high
+        function cardHeight(rows) { return (rows - 1) * cellHeight + 123 * settings.ui_zoom / 100 }
+        // A screen reader goes from the top left to the bottom right
+        property bool readByCells: false
+        onCellsChanged: { if (cells.length || readByCells) Qt.callLater(orderForReaders) }
+        flickableDirection: Flickable.VerticalFlick
         focus: true
-        model: appModel
-        // While the tiles are being moved the gap above the first row is part of the content,
-        // so it scrolls away with the tiles instead of staying as an empty band. Modern look: the
-        // tile size row takes its place in the header (editRoom)
-        topMargin: window.lockTiles && !window.ui.modern ? 30 : 0
+        // The arrows of a keyboard or a remote go from tile to tile and scroll the page to it, as in a GridView: the
+        // header with the first row, the footer with the last one. Past the ends the key is left to others
+        Keys.enabled: interactive
+        Keys.onUpPressed: (event)=> { event.accepted = goToTile(placeBeside(0, -1)) }
+        Keys.onDownPressed: (event)=> { event.accepted = goToTile(placeBeside(0, 1)) }
+        Keys.onLeftPressed: (event)=> { event.accepted = goToTile(placeBeside(-1, 0)) }
+        Keys.onRightPressed: (event)=> { event.accepted = goToTile(placeBeside(1, 0)) }
+        property int keyTile: 0
+        // The tile a key goes to from keyTile, -1: none
+        function placeBeside(dx, dy) {
+            if (!cells.length)
+                return keyTile + dx + dy * tileColumns
+            if (dx !== 0) {
+                var order = TileLayout.readingOrder(cells), to = order.indexOf(keyTile) + dx
+                return to >= 0 && to < order.length ? order[to] : -1
+            }
+            var c = cellOf(keyTile)
+            // past the holes
+            for (var row = dy < 0 ? c.row - 1 : c.row + c.h; row >= 0 && row < tileRows; row += dy) {
+                for (var col = c.col; col < c.col + c.w; col++) {
+                    var place = TileLayout.tileAt(cells, col, row)
+                    if (place >= 0)
+                        return place
+                }
+            }
+            return -1
+        }
+        function goToTile(place) {
+            if (place < 0 || place >= tileRepeater.count)
+                return false
+            keyTile = place
+            var cell = cellOf(place)
+            var top = cell.row === 0 ? -topMargin : cell.row * cellHeight
+            var bottom = cell.row + cell.h === tileRows ? contentHeight + bottomMargin : (cell.row + cell.h) * cellHeight
+            listSnap.to = clampContentY(Math.min(top, Math.max(listSnap.running ? listSnap.to : contentY, bottom - height)))
+            listSnap.restart()
+            return true
+        }
+        // The tiles on the page have their insides at once, those 320 above and below it (as the cacheBuffer of a
+        // GridView) one by one between the frames: all together a new list would take twice the time. Not with
+        // Loader.asynchronous: one destroyed before it is ready may crash (QTBUG-86255, fixed in Qt 5.15.16 and 6.1)
+        Timer {
+            id: tileFiller
+            interval: 1
+            repeat: true
+            onTriggered: {
+                for (var i = 0; i < tileRepeater.count; i++) {
+                    var tile = tileRepeater.itemAt(i)
+                    if (tile && tile.near && !tile.filled) {
+                        tile.filled = true
+                        return
+                    }
+                }
+                stop()
+            }
+        }
+        readonly property int firstRow: Math.floor(contentY / cellHeight)
+        readonly property int lastRow: Math.floor((contentY + height) / cellHeight)
+        readonly property int rowsAround: Math.ceil(320 / cellHeight)
+        // The room of the header. While the tiles are being moved the gap above the first row scrolls away with the
+        // tiles instead of staying as an empty band. Modern look: the tile size row takes its place (editRoom)
+        topMargin: window.lockTiles && !window.ui.modern ? 30 : rowsRoom
         // Modern look: while the support button "?" is in the corner the list goes on under the
         // last row by the button and its 16 dp margin (main.qml), so at the end it covers no tile
         bottomMargin: window.ui.modern && window.supportHelpShown ? 56 + 16 : 0
@@ -1508,55 +1750,31 @@ HomeForm {
         readonly property real rowsRoom: window.lockTiles ? (window.ui.modern ? editRoom : 0)
                                          : barRoom + (modernControlsShown ? modernTilesTop
                                                       : rootItem.topBarHeight + (window.ui.modern && !modernInfoShown ? 12 : 30))
-        header: Item {
+        // Before the tiles, so under them, as in the page before: the help text below the row (shown while
+        // searching) reaches down over the tiles
+        Item {
+            y: -height
             width: gridView.width
             height: gridView.rowsRoom
-            // Under the tiles, as in the page before: the help text below the row (shown while
-            // searching) reaches down over the tiles. GridView would put the header at z 1, over them
-            z: -1
             Component.onCompleted: {
                 topBar.parent = this
                 editSizeCard.parent = this
             }
         }
-        // Modern look, edit mode: the tiles that are off, below the tiles
-        footer: Item {
-            width: gridView.width
-            height: editAddSection.visible ? editAddSection.height : 0
-            Component.onCompleted: editAddSection.parent = this
-        }
-        // Modern look, edit mode: deep in the tiles to add the page lies more than two rows
-        // below the last tile, and Qt 5.15 GridView loops then: such a jump drops the delegates and
-        // makes the last row again (qquickgridview.cpp v5.15.0:495-510), the cleanup keeps one of
-        // them (588-610), and a new delegate asks for another fill a frame later
-        // (qquickitemview.cpp v5.15.0:1801-1808) - delegates made and dropped for ever, the window never idles.
-        // The same in 6.8.2 (qquickgridview.cpp:481-496). A cache as tall as the section keeps the
-        // tiles within reach, so the jump never comes. Any other room under the tiles in the edit
-        // mode needs to be in here too. 320 - the default of Qt
-        cacheBuffer: editMode && editAddSection.visible
-                     ? Math.max(320, Math.ceil(editAddSection.height + cellHeight)) : 320
-        // The bounds of contentY: the header lies above the first row (originY)
+        // The bounds of contentY: the header lies above the first row
         function clampContentY(y) {
-            var top = originY - topMargin
-            return Math.max(top, Math.min(originY + contentHeight + bottomMargin - height, y))
+            return Math.max(-topMargin, Math.min(contentHeight + bottomMargin - height, y))
         }
-        // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap
-        function keepAtTop() {
-            if (contentY <= 0)
-                contentY = -topMargin - rowsRoom
-        }
-        onTopMarginChanged: keepAtTop()
+        // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap.
         // Modern look: the status line comes and goes with a loaded workout, and the room above
         // the first row with it. Only a list at the top goes to the new top; a scrolled one keeps
         // its tiles where they are (the first row at the edge of the shown area has contentY <= 0
         // as well)
-        property real lastRowsRoom: 0
-        onRowsRoomChanged: {
-            if (!window.ui.modern)
-                keepAtTop()
-            else if (contentY <= -topMargin - lastRowsRoom + 1)
-                contentY = -topMargin - rowsRoom
-            lastRowsRoom = rowsRoom
+        property real lastTopMargin: 0
+        onTopMarginChanged: {
+            if (contentY <= (window.ui.modern ? 1 - lastTopMargin : 0))
+                contentY = -topMargin
+            lastTopMargin = topMargin
         }
         // Modern look before connection: the grid is still empty and the "searching" state
         // (HomeForm modernEmpty) is in its header: the grid does not scroll then, the state does
@@ -1582,13 +1800,13 @@ HomeForm {
 
         // The app toolbar slides away while the tiles scroll down and comes back as soon as they
         // scroll up, 1:1 with them (Material "scroll|enterAlways"): it hangs over the grid
-        // (main.qml), so the tiles never move under the finger. scrolledNow, not contentY: at
-        // start originY follows contentY later. Past the top or the end the view only springs
-        // back, which does not move the toolbar, and at the top it is always shown
-        readonly property real scrolledNow: contentY - originY
+        // (main.qml), so the tiles never move under the finger. Past the top or the end the view only
+        // springs back, which does not move the toolbar, and at the top it is always shown
+        readonly property real scrolledNow: contentY + topMargin
+        readonly property real scrollRange: Math.max(topMargin + contentHeight + bottomMargin - height, 0)
         property real lastBarScroll: 0
         onScrolledNowChanged: {
-            var s = Math.min(Math.max(scrolledNow, 0), Math.max(contentHeight + bottomMargin - height, 0))
+            var s = Math.min(Math.max(scrolledNow, 0), scrollRange)
             var d = s - lastBarScroll
             lastBarScroll = s
             if (window.lockTiles || barSnap.running)
@@ -1615,7 +1833,7 @@ HomeForm {
             var b = headerToolbar.barShift, h = headerToolbar.contentHeight
             // the end of the list: with the room under the last row (bottomMargin) while the
             // support button is shown, or the toolbar snap pulled that row back under the button
-            var maxS = Math.max(contentHeight + bottomMargin - height, 0)
+            var maxS = scrollRange
             var s = Math.min(Math.max(scrolledNow, 0), maxS)
             if (s > 0 && s < h) {
                 // The toolbar follows the list back to the top by itself (barShift <= s). A list
@@ -1623,7 +1841,7 @@ HomeForm {
                 // only as far as the list, so the last row stays in view
                 var end = Math.min(h, maxS)
                 var hide = b >= end / 2
-                listSnap.to = originY + (hide ? end : 0)
+                listSnap.to = (hide ? end : 0) - topMargin
                 listSnap.start()
                 if (hide) {
                     barSnap.to = end
@@ -1634,12 +1852,30 @@ HomeForm {
                 barSnap.start()
             }
         }
+        // The panel opened or grew, the page turned: its tile stays in sight, once all of them are set.
+        // Another size of the tiles closes it: the page would scroll the size buttons away from the finger
+        onHeightChanged: Qt.callLater(showChartPanelTile)
+        onTileColumnsChanged: {
+            // The width of a turned page comes before its height: for that moment the new, fewer rows end above the
+            // bottom of the page and Flickable scrolls it up. The place is set again once both are there, the top of
+            // the page as the top: the header may have got higher
+            var y = contentY, top = y < 1 - topMargin
+            listSnap.stop()
+            Qt.callLater(function() {
+                gridView.contentY = top ? -gridView.topMargin : gridView.clampContentY(y)
+                showChartPanelTile()
+            })
+        }
+        onCellHeightChanged: chartPanelTile = null
         // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
         Connections {
             target: window
             function onLockTilesChanged() {
                 listSnap.stop()
                 headerToolbar.barShift = 0
+                // a disabled MouseArea still gets the release of its press (Qt 5.15)
+                loc.putBack()
+                gridView.forgetMove()
             }
         }
         Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
@@ -1659,10 +1895,123 @@ HomeForm {
         // and slides away with the scroll (barHidden)
         readonly property real coveredTop: window.lockTiles ? 0 : headerToolbar.contentHeight - headerToolbar.barHidden
 
+        // The place of each tile of the Repeater while and after one is moved: the tiles are not made again for it.
+        // Empty - each one at its number
+        property var places: []
+        // moveTile() was called: the next list has the same tiles in this order
+        property bool moveSent: false
+        // The tiles slide only to a place that a move gives them, not on a turn or another tile size
+        property bool sliding: false
+        // the tile that gets another size: it does not slide sideways, a wide one would come from past the edge
+        property QtObject resizedTile: null
+        function setPlaces(p) {
+            sliding = true
+            places = p
+            sliding = false
+        }
+        function movePlace(from, to) {
+            var p = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var at = places.length ? places[i] : i
+                if (at === from)
+                    at = to
+                else if (at > from && at <= to)
+                    at--
+                else if (at < from && at >= to)
+                    at++
+                p.push(at)
+            }
+            setPlaces(p)
+        }
+        // The list of a move that has not come is not for a later one: neither its tiles nor the place of the page. The
+        // tiles go back to the places of the list in use: the numbers of appModel are of it
+        function forgetMove() {
+            if (moveSent)
+                placesFromList()
+            moveSent = false
+            keptContentY = NaN
+        }
+        // The places of the list; false when it has other tiles than the page
+        function placesFromList() {
+            var p = []
+            for (var i = 0; i < tileRepeater.count; i++) {
+                var tile = tileRepeater.itemAt(i), k = 0
+                while (k < appModel.length && appModel[k] !== tile.tileObject)
+                    k++
+                if (k === appModel.length)
+                    return false
+                p.push(k)
+            }
+            if (p.length !== appModel.length)
+                return false
+            setPlaces(p)
+            orderForReaders()
+            return true
+        }
+        // A screen reader goes by the order of the children, and an item given a parent becomes its last child
+        function orderForReaders() {
+            // while a tile is held its neighbours change at every step
+            if (loc.currentId !== -1)
+                return
+            var shown = [], n = tileRepeater.count
+            for (var i = 0; i < n; i++)
+                shown[places.length ? places[i] : i] = tileRepeater.itemAt(i)
+            var order = cells.length === n ? TileLayout.readingOrder(cells) : []
+            readByCells = order.length > 0
+            for (var k = 0; k <= n; k++) {
+                var item = k === n ? tilesFooter : shown[order.length ? order[k] : k]
+                if (!item)
+                    continue
+                item.parent = gridBox
+                item.parent = gridView.contentItem
+            }
+        }
+
+        Repeater {
+        id: tileRepeater
+        // Not bound to the model: the list that comes after a move leaves the tiles as they are
+        readonly property var tileList: appModel
+        onTileListChanged: {
+            loc.letGo()
+            var moved = gridView.moveSent
+            gridView.moveSent = false
+            gridView.keyTile = 0
+            if (moved && gridView.placesFromList())
+                return
+            gridView.places = []
+            // before the tiles are made: each one is at its place at once
+            var shown = []
+            for (var i = 0; tileList && i < tileList.length; i++)
+                shown.push(tileList[i])
+            gridView.shownList = shown
+            model = tileList
+        }
         delegate: Item {
             id: id1
-            width: gridView.cellWidth - gridView.tileGap
-            height: 125 * settings.ui_zoom / 100
+            readonly property QtObject tileObject: modelData
+            readonly property int place: gridView.places.length ? gridView.places[index] : index
+            // where it is and how many cells it takes: { col, row, w, h }
+            readonly property var cell: gridView.cellOf(place)
+            readonly property int row: cell.row
+            readonly property int lastOwnRow: cell.row + cell.h - 1
+            readonly property bool inSight: lastOwnRow >= gridView.firstRow && row <= gridView.lastRow
+            readonly property bool near: lastOwnRow >= gridView.firstRow - gridView.rowsAround
+                                         && row <= gridView.lastRow + gridView.rowsAround
+            // a row more on each side: its shadow, a tile that slides off the page
+            readonly property bool drawn: lastOwnRow >= gridView.firstRow - 1 && row <= gridView.lastRow + 1
+            // The insides once made stay, and rest away from the page (the Loader below)
+            property bool filled: false
+            onInSightChanged: { if (inSight) filled = true }
+            onNearChanged: { if (near && !filled) tileFiller.start() }
+            x: cell.col * gridView.cellWidth
+            y: row * gridView.cellHeight
+            Behavior on x { enabled: gridView.sliding && gridView.resizedTile !== tileObject; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            // the tile of the panel: its neighbours leave from under it when it grows
+            z: chartPanelTile !== null && chartPanelTile === tileObject ? 1 : 0
+            // at once: what is inside is laid out for the new size from the first frame
+            width: cell.w * gridView.cellWidth - gridView.tileGap
+            height: (cell.h - 1) * gridView.cellHeight + 125 * settings.ui_zoom / 100
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
@@ -1734,10 +2083,11 @@ HomeForm {
 
 
             SequentialAnimation on rotation {
-                NumberAnimation { to:  2; duration: 60 }
-                NumberAnimation { to: -2; duration: 120 }
+                // the edge of a large tile moves as far as that of a small one
+                NumberAnimation { to:  2 / Math.max(cell.w, cell.h); duration: 60 }
+                NumberAnimation { to: -2 / Math.max(cell.w, cell.h); duration: 120 }
                 NumberAnimation { to:  0; duration: 60 }
-                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles
+                running: loc.currentId !== -1 && id1.state !== "active" && window.lockTiles && id1.drawn
                 loops: Animation.Infinite; alwaysRunToEnd: true
             }
 
@@ -1753,7 +2103,28 @@ HomeForm {
             // look with the page open replaces the tile
             Loader {
                 anchors.fill: parent
+                active: id1.filled
+                // Flickable draws all it has, also off the page. Away from it the insides are hidden, and the chart does
+                // not paint; near it they are only not drawn: a screen reader goes on to their buttons. The tile
+                // itself is always there for it
+                visible: id1.near
+                opacity: id1.drawn ? 1 : 0
                 sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
+            }
+
+            // The chart of a tile: the value, AVG, MAX and the curve on the card of either look, which keeps the icon,
+            // the name and the - and + buttons
+            Component {
+                id: chartTileComponent
+                ChartTile {
+                    tile: modelData
+                    zoom: settings.ui_zoom / 100
+                    badges: window.ui.modern && editMode
+                    // the button of the options (modernInfo): its centre 20 from the edge, half of 28, 4 of air
+                    infoRoom: badges ? 38 * Math.min(1, Math.max(zoom, 0.75)) : 0
+                    wide: id1.cell.w > 1
+                    tall: id1.cell.h > 1
+                }
             }
 
             // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
@@ -1766,7 +2137,7 @@ HomeForm {
             MouseArea {
                 id: heartTap
                 width: id1.width - 2 * settings.ui_zoom / 100
-                height: 123 * settings.ui_zoom / 100
+                height: id1.height - 2 * settings.ui_zoom / 100
                 enabled: identificator === "heart" && !window.lockTiles
                 onClicked: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                 Accessible.role: Accessible.Button
@@ -1787,7 +2158,37 @@ HomeForm {
                 // Edit mode: the remove circle and the drag handle get smaller with a tile below 100 %, to
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
-                readonly property bool zoned: !largeButton && valueFontColor !== "white"
+                // (with a chart the zones are under the curve)
+                readonly property bool zoned: !largeButton && valueFontColor !== "white" && chartMetric === ""
+                // The tile in more than one cell: the value first, it is read from a distance. All in units of a tile of
+                // 100 %: the card is 123 high in one cell, 253 in two
+                readonly property bool wide: id1.cell.w > 1
+                readonly property bool tall: id1.cell.h > 1
+                readonly property bool narrow: tall && !wide
+                // - and + in the lower corners, AVG and MAX over them on a 1x2 tile, between them on a 2x2 one: the value has
+                // the whole width. The button of the options and the drag handle take the corners in the edit mode, - and +
+                // are not shown then
+                readonly property bool buttonsBelow: tall && writable && !largeButton
+                // what is between them, 12 clear of each
+                readonly property real betweenWidth: buttonsBelow ? modernCard.width - 2 * (circle + 24) * zoom : -1
+                readonly property real units: modernCard.height / zoom
+                // AVG and MAX as numbers of their own; the others have a line of text
+                readonly property bool blocks: tall && !largeButton && averages !== undefined && averages.maximum !== undefined
+                // on a 1x2 tile the value is in the middle between its name and AVG with MAX, wherever these go in the edit mode
+                readonly property real narrowEnd: !blocks ? (buttonsBelow ? units - 72 - (secondLine !== "" ? 30 : 0) : units - 60)
+                                                          : buttonsBelow ? units - 120 : units - 91
+                readonly property real valueY: narrow ? 42 : wide && !tall ? 24 : tall ? 36 : 34
+                readonly property real valueHeight: (narrow ? narrowEnd - 42 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
+                                                    - (!modernRelease.visible ? 0 : buttonsBelow ? 36 : wide && !tall ? 8 : 0)
+                readonly property real valueScale: wide && tall ? 2.25 : tall ? 2 : wide ? 1.28 : 1
+                readonly property real secondY: narrow && buttonsBelow ? units - 102 : buttonsBelow ? units - 59 : tall ? units - 56 : wide ? 93 : 84
+                readonly property real secondHeight: narrow && buttonsBelow ? 30 : tall ? 46 : wide ? 24 : 26
+                readonly property real secondScale: tall ? 1.5 : wide ? 1.33 : 1
+                // the circles of - and +, and their centre
+                readonly property real circle: chartMetric !== "" ? (modernChart.item ? modernChart.item.circle : 32)
+                                                                  : tall ? 48 : wide ? 44 : 32
+                readonly property real circleY: buttonsBelow ? units - 36
+                    : chartMetric !== "" && modernChart.item ? modernChart.item.circleY : wide && !tall ? 59 : valueY + valueHeight / 2
                 // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
                 // functions after it, shared with the cards of the tiles to add)
                 readonly property string presetType: tilePresetType(identificator, largeButton)
@@ -1801,21 +2202,26 @@ HomeForm {
                 UiFrame {
                     id: modernCard
                     width: modernTile.width - 2 * modernTile.zoom
-                    height: 123 * modernTile.zoom
+                    height: modernTile.height - 2 * modernTile.zoom
                     radius: 16 * modernTile.zoom
                     fill: window.ui.surface
-                    stroke: window.ui.alpha(window.ui.textMain, 0.06)
-                    strokeWidth: 1
+                    // the tile whose options are open
+                    readonly property bool chosen: chartPanelTile !== null && modelData === chartPanelTile
+                    stroke: chosen ? window.ui.accent : window.ui.alpha(window.ui.textMain, 0.06)
+                    strokeWidth: chosen ? 2 : 1
                     visible: !largeButton
                     Accessible.ignored: true
                 }
 
                 Rectangle {
                     visible: modernTile.zoned
+                    // edit mode: it ends 4 over the button of the options (its circle takes 34 from the edge)
+                    readonly property real cut: editMode ? Math.max(0, 34 * modernTile.badgeScale + 4 - 18 * modernTile.zoom) : 0
                     x: 5 * modernTile.zoom
                     width: 4 * modernTile.zoom
-                    height: modernCard.height - 36 * modernTile.zoom
+                    height: modernCard.height - 36 * modernTile.zoom - cut
                     anchors.verticalCenter: modernCard.verticalCenter
+                    anchors.verticalCenterOffset: -cut / 2
                     radius: width / 2
                     color: valueFontColor
                     Accessible.ignored: true
@@ -1838,16 +2244,24 @@ HomeForm {
                 }
 
                 Text {
+                    id: modernName
                     anchors.left: modernIcon.visible ? modernIcon.right : modernCard.left
                     anchors.leftMargin: (modernIcon.visible ? 6 : 12) * modernTile.zoom
                     anchors.right: modernCard.right
                     // edit mode: ends before the remove button (8 + 28 + 4)
-                    anchors.rightMargin: editMode ? 8 + 28 + 4 : 10 * modernTile.zoom
+                    // the full chart: before the value in the corner (ChartTile)
+                    anchors.rightMargin: (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom)
+                                         + (modernChart.item ? modernChart.item.nameRoom : 0)
+                                         + (modernZone.visible && !modernZone.below ? modernZone.width + 4 * modernTile.zoom : 0)
                     anchors.verticalCenter: modernIcon.verticalCenter
                     text: name
                     color: window.ui.textMuted
                     font.pixelSize: 13 * modernTile.zoom
                     font.weight: Font.Medium
+                    // the full chart leaves less room: a long name shrinks before it is cut
+                    fontSizeMode: chartFull ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: 10 * modernTile.zoom
+                    verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                     visible: !largeButton
                     Accessible.ignored: true
@@ -1856,18 +2270,19 @@ HomeForm {
                 Text {
                     id: modernValue
                     anchors.horizontalCenter: modernCard.horizontalCenter
-                    y: 34 * modernTile.zoom
-                    width: Math.max(40, modernCard.width - (writable ? 100 : 20) * modernTile.zoom)
-                    height: 50 * modernTile.zoom
+                    y: modernTile.valueY * modernTile.zoom
+                    width: Math.max(40, modernCard.width - (writable && !modernTile.buttonsBelow ? 2 * (modernTile.circle + 18)
+                                                             : modernTile.narrow && modernTile.zoned ? 40 : 20) * modernTile.zoom)
+                    height: modernTile.valueHeight * modernTile.zoom
                     text: value
                     color: modernTile.zoned ? window.ui.zoneInk(valueFontColor) : window.ui.textMain
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    font.pointSize: valueFontSize * modernTile.zoom
+                    font.pointSize: valueFontSize * modernTile.valueScale * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 10
                     font.bold: true
-                    visible: !largeButton
+                    visible: !largeButton && chartMetric === ""
                     // Writable tiles: the value is read here, as myValue of the classic tile (the tile
                     // item itself is ignored for them); the other tiles are read by the tile item
                     Accessible.role: Accessible.StaticText
@@ -1877,21 +2292,89 @@ HomeForm {
                     Accessible.ignored: !writable || !id1.enabled || window.modalOpen
                 }
 
-                Text {
-                    anchors.top: modernValue.bottom
+                Loader {
+                    active: modernTile.blocks && modernTile.narrow && chartMetric === ""
+                    width: modernCard.width
+                    height: modernCard.height
+                    sourceComponent: TileColumns {
+                        averages: modelData.averages
+                        zoom: modernTile.zoom
+                        buttons: modernTile.buttonsBelow
+                        badges: editMode
+                    }
+                }
+
+                // 1x2: the zone in the top right corner, under the value of the full chart there; in the edit mode before the
+                // remove button when the name leaves it room
+                Rectangle {
+                    id: modernZone
+                    readonly property string zone: modernTile.narrow && !largeButton && averages !== undefined && averages.zone ? averages.zone : ""
+                    readonly property bool below: chartMetric !== "" && chartFull
+                    readonly property real end: editMode && !below ? 40 : 12 * modernTile.zoom
+                    visible: zone !== "" && (!editMode || below
+                             || modernName.x + modernName.implicitWidth + 6 * modernTile.zoom <= modernCard.width - end - width)
+                    x: modernCard.width - end - width
+                    y: (below ? 37 : 10) * modernTile.zoom
+                    width: modernZoneText.implicitWidth + 16 * modernTile.zoom
+                    height: 20 * modernTile.zoom
+                    radius: height / 2
+                    // the colour of the zone as a tint: the text stays readable on each of them
+                    color: valueFontColor === "white" ? window.ui.surfaceHighest
+                                                      : Qt.tint(window.ui.surface, window.ui.alpha(Qt.tint(valueFontColor, "transparent"), 0.3))
+                    Accessible.ignored: true
+                    Text {
+                        id: modernZoneText
+                        anchors.centerIn: parent
+                        text: modernZone.zone
+                        color: window.ui.textMain
+                        font.pixelSize: 13 * modernTile.zoom
+                        font.weight: Font.DemiBold
+                        Accessible.ignored: true
+                    }
+                }
+
+                Loader {
+                    active: modernTile.blocks && modernTile.wide && chartMetric === ""
+                    // under "Return to app", except where that is over the - and + buttons
+                    visible: !modernRelease.visible || modernTile.buttonsBelow
                     anchors.horizontalCenter: modernCard.horizontalCenter
-                    width: modernCard.width - 16 * modernTile.zoom
-                    height: 26 * modernTile.zoom
+                    anchors.bottom: modernCard.bottom
+                    anchors.bottomMargin: modernTile.buttonsBelow ? 36 * modernTile.zoom - height / 2 : 12 * modernTile.zoom
+                    width: modernTile.buttonsBelow ? modernTile.betweenWidth
+                                                   : modernCard.width - (editMode ? 2 * 40 * modernTile.badgeScale : 20 * modernTile.zoom)
+                    sourceComponent: TileAverages {
+                        averages: modelData.averages
+                        zoom: modernTile.zoom
+                    }
+                }
+
+                Text {
+                    y: modernTile.secondY * modernTile.zoom
+                    anchors.horizontalCenter: modernCard.horizontalCenter
+                    // edit mode: between the button of the options and the drag handle
+                    width: modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
+                           : modernCard.width - (editMode ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
+                    height: modernTile.secondHeight * modernTile.zoom
                     text: secondLine
                     color: window.ui.textMuted
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
+                    font.pointSize: settings.theme_tile_secondline_textsize * modernTile.secondScale * modernTile.zoom
                     fontSizeMode: Text.Fit
                     minimumPointSize: 7
+                    // small tiles: at its smallest size it is still wider than the room between the two
+                    elide: editMode ? Text.ElideRight : Text.ElideNone
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                    visible: !largeButton && !modernRelease.visible
+                    visible: !largeButton && !modernRelease.visible && chartMetric === "" && !modernTile.blocks
                     Accessible.ignored: true
+                }
+
+                Loader {
+                    id: modernChart
+                    width: modernCard.width
+                    height: modernCard.height
+                    active: chartMetric !== ""
+                    sourceComponent: chartTileComponent
                 }
 
                 // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
@@ -1902,14 +2385,17 @@ HomeForm {
                     onClicked: rootItem.releaseTargetPower()
                     visible: (identificator === "target_power" || identificator === "target_zone") &&
                              rootItem.targetPowerReleaseVisible && !largeButton
-                    anchors.top: modernValue.bottom
+                    y: (modernTile.buttonsBelow ? modernTile.valueY + modernTile.valueHeight + 2
+                                                : Math.min(modernTile.secondY, modernTile.units - 39)) * modernTile.zoom
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     // over the touch areas of -/+ below (64 x 80 around their circles, down to
                     // the middle of this button): a tap on its edge returns control, not a step
                     z: 1
                     // 32, not 48: the line between the value and the bottom of the card is 39
                     height: 32 * modernTile.zoom
-                    width: Math.min(implicitWidth, modernCard.width - 16 * modernTile.zoom)
+                    // edit mode: between the button of the options and the drag handle, as the second line
+                    width: Math.min(implicitWidth, modernCard.width - (editMode && !modernTile.buttonsBelow
+                                                                       ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom))
                     topInset: 0
                     bottomInset: 0
                     leftInset: 0
@@ -1941,7 +2427,7 @@ HomeForm {
                     id: modernMinus
                     objectName: minusName
                     autoRepeat: true
-                    visible: writable && !largeButton
+                    visible: writable && !largeButton && !(editMode && modernTile.tall)
                     // edit mode: loc takes the presses, the value buttons do nothing
                     // then: dimmed as a disabled control of Material 3
                     opacity: editMode ? 0.38 : 1
@@ -1950,9 +2436,10 @@ HomeForm {
                     // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
                     // edge, on the value's centre
                     x: (6 - 8) * modernTile.zoom
-                    y: modernValue.y + modernValue.height / 2 + 3 * modernTile.zoom - height / 2
-                    width: 64 * modernTile.zoom
-                    height: 80 * modernTile.zoom
+                    // tall: down to the end of the card, not over the tile below
+                    y: (modernTile.circleY + (modernTile.tall ? 0 : 3)) * modernTile.zoom - height / 2
+                    width: (modernTile.circle + 32) * modernTile.zoom
+                    height: (modernTile.circle + (modernTile.tall ? 24 : 48)) * modernTile.zoom
                     topInset: 0
                     bottomInset: 0
                     leftInset: 0
@@ -1961,15 +2448,15 @@ HomeForm {
                     background: Item {
                         Rectangle {
                             x: 14 * modernTile.zoom
-                            y: parent.height / 2 - 19 * modernTile.zoom
-                            width: 32 * modernTile.zoom
-                            height: 32 * modernTile.zoom
+                            y: parent.height / 2 - (modernTile.circle / 2 + (modernTile.tall ? 0 : 3)) * modernTile.zoom
+                            width: modernTile.circle * modernTile.zoom
+                            height: modernTile.circle * modernTile.zoom
                             radius: width / 2
                             color: modernMinus.down ? window.ui.alpha(window.ui.accent, 0.35) : window.ui.surfaceHighest
                             UiIcon {
                                 anchors.centerIn: parent
-                                width: 22 * modernTile.zoom
-                                height: 22 * modernTile.zoom
+                                width: modernTile.circle * 22 / 32 * modernTile.zoom
+                                height: width
                                 name: "remove"
                                 color: window.ui.textMain
                             }
@@ -1989,16 +2476,17 @@ HomeForm {
                     id: modernPlus
                     objectName: plusName
                     autoRepeat: true
-                    visible: writable && !largeButton
+                    visible: writable && !largeButton && !(editMode && modernTile.tall)
                     opacity: editMode ? 0.38 : 1
                     enabled: !editMode
                     // A touch area of 64 x 80, easier to hit while riding, around the circle as it
                     // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
                     // edge, on the value's centre
                     x: modernCard.width - width + (8 - 6) * modernTile.zoom
-                    y: modernValue.y + modernValue.height / 2 + 3 * modernTile.zoom - height / 2
-                    width: 64 * modernTile.zoom
-                    height: 80 * modernTile.zoom
+                    // tall: down to the end of the card, not over the tile below
+                    y: (modernTile.circleY + (modernTile.tall ? 0 : 3)) * modernTile.zoom - height / 2
+                    width: (modernTile.circle + 32) * modernTile.zoom
+                    height: (modernTile.circle + (modernTile.tall ? 24 : 48)) * modernTile.zoom
                     topInset: 0
                     bottomInset: 0
                     leftInset: 0
@@ -2007,15 +2495,15 @@ HomeForm {
                     background: Item {
                         Rectangle {
                             x: 18 * modernTile.zoom
-                            y: parent.height / 2 - 19 * modernTile.zoom
-                            width: 32 * modernTile.zoom
-                            height: 32 * modernTile.zoom
+                            y: parent.height / 2 - (modernTile.circle / 2 + (modernTile.tall ? 0 : 3)) * modernTile.zoom
+                            width: modernTile.circle * modernTile.zoom
+                            height: modernTile.circle * modernTile.zoom
                             radius: width / 2
                             color: modernPlus.down ? window.ui.alpha(window.ui.accent, 0.35) : window.ui.surfaceHighest
                             UiIcon {
                                 anchors.centerIn: parent
-                                width: 22 * modernTile.zoom
-                                height: 22 * modernTile.zoom
+                                width: modernTile.circle * 22 / 32 * modernTile.zoom
+                                height: width
                                 name: "add"
                                 color: window.ui.textMain
                             }
@@ -2039,7 +2527,7 @@ HomeForm {
                     // edit mode: does nothing (tileButtonPressed); a screen reader says so
                     enabled: !editMode
                     width: modernTile.width - 2 * modernTile.zoom
-                    height: 123 * modernTile.zoom
+                    height: modernTile.height - 2 * modernTile.zoom
                     // the size of the card: Material draws the background 6 inside on every side;
                     // no padding either - the content below is placed in the coordinates of the card
                     topInset: 0
@@ -2107,12 +2595,12 @@ HomeForm {
                         Text {
                             visible: modernTile.presetName !== ""
                             x: 10 * modernTile.zoom
-                            y: 34 * modernTile.zoom
+                            y: modernTile.valueY * modernTile.zoom
                             width: parent.width - 2 * x
-                            height: 50 * modernTile.zoom
+                            height: (modernTile.tall ? modernTile.units - 72 : modernTile.valueHeight) * modernTile.zoom
                             text: largeButtonLabel
                             color: modernTile.buttonInk
-                            font.pointSize: valueFontSize * modernTile.zoom
+                            font.pointSize: valueFontSize * modernTile.valueScale * modernTile.zoom
                             fontSizeMode: Text.Fit
                             minimumPointSize: 10
                             font.bold: true
@@ -2133,7 +2621,7 @@ HomeForm {
                             height: parent.height - 2 * y
                             text: largeButtonLabel
                             color: modernTile.buttonInk
-                            font.pixelSize: 20 * modernTile.zoom
+                            font.pixelSize: 20 * modernTile.secondScale * modernTile.zoom
                             font.bold: true
                             wrapMode: Text.WordWrap
                             Accessible.ignored: true
@@ -2171,22 +2659,21 @@ HomeForm {
                     Accessible.ignored: true
                 }
 
-                // Edit mode: "i" in the bottom left corner, the mirror of the drag handle, on the
-                // tiles whose name differs from their label in the tile settings; a tap shows that
-                // label and the description there. 40 of touch around a circle of 28 (smaller with
-                // the tile, badgeScale), the tonal colour of the size buttons
+                // Edit mode: the button of the tile options (ChartTilePanel) in the bottom left corner, the
+                // mirror of the drag handle. 40 of touch around a circle of 28 (smaller with the tile,
+                // badgeScale), the tonal colour of the size buttons
                 Item {
                     id: modernInfo
                     readonly property real s: modernTile.badgeScale
                     // a button tile too (a preset: its button says only "Zone 1" or "3%"): declared after its
                     // large button, so above it, and that button is off in the edit mode (enabled: !editMode)
-                    readonly property var info: editMode ? tileInfo(modelData) : null
+                    readonly property QtObject chartButtonOf: editMode ? modelData : null
                     property bool editControl: true
-                    function editAction() { showTileInfo(modernInfo, modelData, info) }
-                    visible: info !== null
+                    function editAction() { openChartPanel(modelData) }
+                    visible: editMode
                     // the touch area in the corner of the card, not past its edges (smaller tiles: the remove
                     // button of the tile on the left reaches into the gap); the centre of the circle 20 from
-                    // the bottom left corner, as the handle on the right (cx, cy: also for the tooltip)
+                    // the bottom left corner, as the handle on the right
                     readonly property real cx: 20 * s
                     readonly property real cy: height - 20 * s
                     x: 0
@@ -2200,33 +2687,25 @@ HomeForm {
                         height: width
                         radius: width / 2
                         // on a preset with the tonal fill of the same colour: a stronger tone, or only
-                        // the "i" would be seen
+                        // the icon would be seen
                         color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent,
                                                                           modernTile.tonalButton ? 0.32 : 0.16))
-                        // "i" of a dot and a bar: the icon font has the info sign only in a circle
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: 7 * modernInfo.s
-                            width: 3.5 * modernInfo.s
+                        Loader {
+                            active: editMode
+                            anchors.centerIn: parent
+                            width: 18 * modernInfo.s
                             height: width
-                            radius: width / 2
-                            color: window.ui.accent
-                        }
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: 12.5 * modernInfo.s
-                            width: 3 * modernInfo.s
-                            height: 9 * modernInfo.s
-                            radius: modernInfo.s
-                            color: window.ui.accent
+                            sourceComponent: UiIcon {
+                                name: "tune"
+                                color: window.ui.accent
+                            }
                         }
                     }
                     Accessible.role: Accessible.Button
-                    // the description in the name: TalkBack reads Accessible.description only with no name
-                    Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
+                    Accessible.name: editMode ? qsTr("Tile options: %1").arg(tileEditName(modelData)) : ""
                     Accessible.focusable: !window.modalOpen
                     Accessible.ignored: !visible || window.modalOpen
-                    Accessible.onPressAction: tileInfoAccessAction(modernInfo, modelData, info)
+                    Accessible.onPressAction: editAction()
                 }
 
                 // Edit mode: remove the tile from the page (it goes to the tiles to add).
@@ -2235,8 +2714,8 @@ HomeForm {
                     id: modernRemove
                     property bool editControl: true
                     readonly property bool editAdds: false
-                    readonly property int editIndex: index
-                    function editAction() { setTileEnabled(modelData, false, index) }
+                    readonly property int editIndex: id1.place
+                    function editAction() { setTileEnabled(modelData, false, id1.place) }
                     visible: editMode
                     // the centre of the circle 22 from the top right corner (smaller with the tile, badgeScale)
                     x: modernCard.width - 22 * modernTile.badgeScale - width / 2
@@ -2301,7 +2780,7 @@ HomeForm {
 
             Timer {
                 id: toggleIconTimer
-                interval: 500; running: true; repeat: true
+                interval: 500; running: id1.near; repeat: true
                 onTriggered: { if(identificator === "inclination" && rootItem.autoInclinationEnabled()) myIcon.visible = !myIcon.visible; else myIcon.visible = settings.theme_tile_icon_enabled && !largeButton; }
             }
 
@@ -2336,7 +2815,7 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 10
                 font.bold: true
-                visible: !largeButton
+                visible: !largeButton && chartMetric === ""
 
                 // Writable tiles: VoiceOver reads "Metric: CurrentValue, Adjustable"
                 // so the user hears the value before using +/- buttons.
@@ -2365,10 +2844,17 @@ HomeForm {
                 minimumPointSize: 7
                 font.bold: false
                 // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                visible: !largeButton && !targetPowerRelease.visible
+                visible: !largeButton && !targetPowerRelease.visible && chartMetric === ""
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
+            }
+            Loader {
+                id: classicChart
+                width: rect.width
+                height: rect.height
+                active: chartMetric !== ""
+                sourceComponent: chartTileComponent
             }
             // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
             RoundButton {
@@ -2397,8 +2883,9 @@ HomeForm {
                 id: myText
                 anchors {
                     top: myIcon.top
-                    horizontalCenter: settings.theme_tile_icon_enabled ? undefined : parent.horizontalCenter
-                    left: settings.theme_tile_icon_enabled ? parent.left : undefined
+                    // the full chart: the value is in the right corner, the name keeps to the left of it (ChartTile)
+                    horizontalCenter: settings.theme_tile_icon_enabled || chartFull ? undefined : parent.horizontalCenter
+                    left: settings.theme_tile_icon_enabled || chartFull ? parent.left : undefined
                 }
                 font.bold: true
                 font.pointSize: labelFontSize
@@ -2406,9 +2893,12 @@ HomeForm {
                 minimumPointSize: 8
                 color: "white"
                 text: name
-                horizontalAlignment: settings.theme_tile_icon_enabled ? Text.AlignLeft : Text.AlignHCenter
-                anchors.leftMargin: settings.theme_tile_icon_enabled ? 55 * settings.ui_zoom / 100 : 0
-                width: Math.max(40, parent.width - (settings.theme_tile_icon_enabled ? 61 : 12) * settings.ui_zoom / 100)
+                horizontalAlignment: settings.theme_tile_icon_enabled || chartFull ? Text.AlignLeft : Text.AlignHCenter
+                anchors.leftMargin: (settings.theme_tile_icon_enabled ? 55 : chartFull ? 10 : 0) * settings.ui_zoom / 100
+                width: Math.max(chartFull ? 20 : 40, parent.width - (settings.theme_tile_icon_enabled ? 61 : chartFull ? 16 : 12) * settings.ui_zoom / 100
+                                    - (classicChart.item ? classicChart.item.nameRoom : 0))
+                // the full chart: a name too long at the smallest size is cut, not drawn over the value
+                elide: chartFull ? Text.ElideRight : Text.ElideNone
                 height: 40 * settings.ui_zoom / 100
                 anchors.topMargin: 20 * settings.ui_zoom / 100
                 visible: !largeButton
@@ -2489,6 +2979,16 @@ HomeForm {
             }
             }
         }
+        }
+
+        // Modern look, edit mode: the tiles that are off, below the tiles
+        Item {
+            id: tilesFooter
+            y: gridView.contentHeight - height
+            width: gridView.width
+            height: editAddSection.visible ? editAddSection.height : 0
+            Component.onCompleted: editAddSection.parent = this
+        }
     }
 
     footer: Item {
@@ -2502,7 +3002,10 @@ HomeForm {
         // Modern look: the shadow of the strip falls above the footer, so the chart and the
         // video clip themselves instead
         clip: !window.ui.modern
-        visible: rootItem.chartFooterVisible || rootItem.videoVisible
+        // The chart makes room for the panel of the tile options: a WebView is a native view, drawn over it. The video
+        // stays under the panel: hidden and shown again, it would start anew
+        readonly property bool chartShown: rootItem.chartFooterVisible && !chartPanelTile
+        visible: chartShown || rootItem.videoVisible
 
         // Modern look: the strip is the top of a bottom sheet holding the chart (T-441) –
         // surfaceHigh with rounded top corners and a soft shadow above, a pill in the middle;
@@ -2586,7 +3089,7 @@ HomeForm {
 
         Rectangle {
             id: chartFooterRectangle
-            visible: rootItem.chartFooterVisible
+            visible: footerItem.chartShown
             clip: window.ui.modern
             anchors.top: dragHandle.bottom
             anchors.left: parent.left
@@ -2643,9 +3146,32 @@ HomeForm {
 
     Item {
         id: ghostTile
-        visible: loc.currentId !== -1 && window.lockTiles
-        x: loc.mouseX - width / 2
-        y: loc.mouseY - height / 2
+        visible: (loc.currentId !== -1 || landing.running) && window.lockTiles
+        x: loc.mouseX - width / 2 + landX
+        y: loc.mouseY - height / 2 + landY
+        // The finger is lifted: from there to the place of the tile, fading out
+        property real landX: 0
+        property real landY: 0
+        function land(place) {
+            var cell = gridView.cellOf(place)
+            var to = gridView.contentItem.mapToItem(loc,
+                cell.col * gridView.cellWidth + (cell.w * gridView.cellWidth - gridView.tileGap) / 2,
+                cell.row * gridView.cellHeight + gridView.cardHeight(cell.h) / 2)
+            landingX.to = to.x - loc.mouseX
+            landingY.to = to.y - loc.mouseY
+            landing.restart()
+        }
+        ParallelAnimation {
+            id: landing
+            NumberAnimation { id: landingX; target: ghostTile; property: "landX"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { id: landingY; target: ghostTile; property: "landY"; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { target: ghostTile; property: "opacity"; to: 0; duration: 200 }
+            onStopped: {
+                ghostTile.landX = 0
+                ghostTile.landY = 0
+                ghostTile.opacity = 1
+            }
+        }
         width: 85 * settings.ui_zoom / 100
         height: 63 * settings.ui_zoom / 100
         z: 200
@@ -2690,17 +3216,24 @@ HomeForm {
             } else {
                 running = false
             }
+            loc.carry()
         }
     }
 
     MouseArea {
         property int currentId: -1
+        // where the held tile stands now: the others have made room for it
         property int newIndex
         property int startIndex: -1
         property string tileName: ""
         property real lastScrollY: 0
         property bool isSwiping: false
 
+        // With tiles of more than one cell a drop is where the held tile gets under the finger (heldSizes: the sizes in
+        // the order of the list, as it was taken)
+        property var heldSizes: []
+        property string dropCell: ""
+        property int dropPlace: -1
         // forDrop: a drop after the last tile moves it to the end (moveTile() takes an index past
         // the end); a press there takes no tile
         function indexAtMouse(mx, my, forDrop) {
@@ -2712,6 +3245,17 @@ HomeForm {
             var col = Math.floor((mx - gridView.x) / gridView.cellWidth)
             if (col < 0 || col >= cols) return -1
             var row = Math.floor(adjustedY / gridView.cellHeight)
+            if (gridView.cells.length) {
+                if (!forDrop)
+                    return TileLayout.tileAt(gridView.cells, col, row)
+                // asked at every step of the finger, another answer only over another cell
+                var cell = [startIndex, cols, col, row].join(" ")
+                if (cell !== dropCell) {
+                    dropCell = cell
+                    dropPlace = TileLayout.dropIndex(heldSizes, cols, startIndex, col, row)
+                }
+                return dropPlace
+            }
             var idx = row * cols + col
             // appModel is a list of tiles (a JS array in QML): it has length, not count. With
             // count the check never held, and a press below the last tile (the tiles to add of
@@ -2720,6 +3264,34 @@ HomeForm {
             if (idx < 0) return -1
             if (idx >= n) return forDrop ? n : -1
             return idx
+        }
+        // The held tile goes to the place under the finger; past the end, the last one; where a drop moves nothing
+        // (beside the tiles, on the tile size row), back to its own
+        function carry() {
+            var idx = holdStill ? -1 : indexAtMouse(mouseX, mouseY, true)
+            idx = idx === -1 ? startIndex : Math.min(idx, tileRepeater.count - 1)
+            if (idx !== newIndex) {
+                gridView.movePlace(newIndex, idx)
+                newIndex = idx
+            }
+        }
+        // The held tile goes back to where it was taken
+        function putBack() {
+            if (currentId !== -1 && newIndex !== startIndex)
+                gridView.movePlace(newIndex, startIndex)
+            letGo()
+        }
+        // The edit mode was left or another list of tiles came while one was held: nothing to drop, and lifting the
+        // finger is no tap either
+        function letGo() {
+            if (currentId === -1)
+                return
+            autoScrollTimer.running = false
+            currentId = -1
+            startIndex = -1
+            isSwiping = true
+            fingerVelocity = 0
+            lastScrollY = mouseY
         }
 
         id: loc
@@ -2730,8 +3302,15 @@ HomeForm {
             // Modern look, edit mode: a finger on a flicking page stops it, as a Flickable does, and
             // that tap only stops it: no control under the finger is pressed on release
             stoppedFlick = editMode && gridView.flicking
-            if (editMode)
+            if (editMode) {
                 gridView.cancelFlick()
+                chartPanelScroll.stop()
+            }
+            landing.stop()
+            // the list of the last move has not come (it does in 0.1 s, but not with the machine gone): the tiles stand
+            // as in the list in use, which the numbers below are of
+            if (gridView.moveSent)
+                gridView.placesFromList()
             // a press anywhere closes the tooltip of a tile
             var onTip = tileInfoTip.visible ? loc.mapToItem(tileInfoTip, mouseX, mouseY) : null
             tileInfoPressedOn = onTip !== null && onTip.x >= 0 && onTip.y >= 0
@@ -2751,7 +3330,11 @@ HomeForm {
         // where the finger came down: a slow scroll moves less than 5 px between two events
         property real pressY: 0
         // where the long press took the tile: the edge scroll starts from there
+        property real holdX: 0
         property real holdY: 0
+        // The long press closed the panel of the tile options and the finger has not moved since: with the whole page
+        // back the tiles may have moved under it, and lifting it is not a drop on another tile
+        property bool holdStill: false
         // the press stopped a flick of the page (edit mode)
         property bool stoppedFlick: false
 
@@ -2759,10 +3342,19 @@ HomeForm {
             // a hold on the tooltip of a tile takes no tile under it
             if (isSwiping || tileInfoPressedOn) return
             var idx = indexAtMouse(mouseX, mouseY)
+            holdX = mouseX
             holdY = mouseY
+            holdStill = idx !== -1 && chartPanelTile !== null
             if (idx !== -1) {
+                // the whole page for the tile to go to
+                chartPanelTile = null
+                // held for longer than the list of the last move takes: it will not come
+                if (gridView.moveSent)
+                    gridView.forgetMove()
                 startIndex = idx
                 newIndex = idx
+                heldSizes = gridView.tileSizes
+                dropCell = ""
                 currentId = appModel[idx].gridId
                 tileName = appModel[idx].name
             } else {
@@ -2777,18 +3369,29 @@ HomeForm {
             // to the control under it (remove, add, tile size)
             if (currentId === -1 && !isSwiping && !stoppedFlick && editMode) {
                 var c = tileInfoPressedOn ? null : editControlAt(gridView.contentItem, mouseX, mouseY)
-                if (c)
+                if (c) {
                     c.editAction()
+                } else if (!tileInfoPressedOn && tileInfoWasFor === null) {
+                    // the options of the tile under the finger; an empty place closes them (a tap that closed a
+                    // tooltip does only that)
+                    var tapped = indexAtMouse(mouseX, mouseY)
+                    if (tapped !== -1)
+                        openChartPanel(appModel[tapped])
+                    else
+                        chartPanelTile = null
+                }
             }
             if (currentId !== -1) {
+                carry()
                 var idx = indexAtMouse(mouseX, mouseY, true)
-                if (idx !== -1 && idx !== startIndex) {
-                    // moveTile() sorts the tiles again and the new appModel puts the grid back at
-                    // its top: the place of the page is kept, as after + and -
-                    if (editMode)
-                        keptContentY = gridView.contentY
-                    rootItem.moveTile(tileName, idx, startIndex)
+                if (idx !== -1 && idx !== startIndex && !holdStill) {
+                    // moveTile() saves the order and sets a new appModel: the page keeps its place, as after + and -
+                    keptContentY = gridView.contentY
+                    gridView.moveSent = true
+                    // its name now: a changed one would move nothing
+                    rootItem.moveTile(appModel[startIndex].name, idx, startIndex)
                 }
+                ghostTile.land(newIndex)
             } else if (editMode && isSwiping && Date.now() - lastMoveTime < 100
                        && Math.abs(fingerVelocity) > 300) {
                 // the page goes on by the speed of the finger (Flickable.flick works on a grid that
@@ -2797,18 +3400,16 @@ HomeForm {
             }
             currentId = -1
             startIndex = -1
-            tileName = ""
             isSwiping = false
             tileInfoWasFor = null
             tileInfoPressedOn = false
         }
 
         // The press taken away (a popup, the app sent to the background): no release comes, so the
-        // edge scroll would run on and the next tap would still carry the held tile
+        // edge scroll would run on and the next tap would still carry the held tile. It goes back to its place
         onCanceled: {
             autoScrollTimer.running = false
-            currentId = -1
-            startIndex = -1
+            putBack()
             tileName = ""
             isSwiping = false
             stoppedFlick = false
@@ -2833,6 +3434,8 @@ HomeForm {
                 lastScrollY = mouseY
                 return
             }
+            if (Math.abs(mouseX - holdX) > 10 || Math.abs(mouseY - holdY) > 10)
+                holdStill = false
             var edgeZone = 80
             var nearBottom = mouseY > gridView.height - edgeZone
             var nearTop = mouseY < edgeZone
@@ -2848,8 +3451,35 @@ HomeForm {
             else
                 autoScrollTimer.running = false
 
-            var idx = indexAtMouse(mouseX, mouseY)
-            if (idx !== -1 && idx !== newIndex) newIndex = idx
+            carry()
+        }
+    }
+
+    // Edit mode: the options of a tile. On the page itself and above its footer (z 1): over the video there,
+    // and over loc, which takes the presses of the whole page
+    Loader {
+        id: chartPanel
+        parent: homePage
+        z: 2
+        active: editMode
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        sourceComponent: ChartTilePanel {
+            tile: chartPanelTile
+            title: chartPanelTitle(tile)
+            readonly property var info: tileInfo(tile)
+            description: info ? info.description : ""
+            twoColumns: chartPanel.parent.width > chartPanel.parent.height
+            // 60 % of the page at most, and the tile with 8 above and below it stays in sight - down to a height
+            // that still shows some of the options. A tile two cells high does not fit above it on a low page: only its
+            // upper part, with the value
+            maxHeight: tileRows > 1 ? 0.6 * chartPanel.parent.height
+                                    : Math.min(0.6 * chartPanel.parent.height,
+                                               Math.max(160, chartPanel.parent.height - gridView.cardHeight(1) - 16))
+            hasChart: tile !== null && rootItem.tileChartMetric(tile) !== ""
+            onSizeChosen: (columns, rows) => chooseTileSize(tile, columns, rows)
+            onCloseRequested: closeChartPanel()
         }
     }
 }

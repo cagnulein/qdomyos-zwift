@@ -43,10 +43,14 @@ SOURCES += \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
+        ToolTests/datelocaletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/voiceoverpagetests.cpp \
         ToolTests/sessionhistorytests.cpp \
         ToolTests/workoutsnapshottests.cpp \
+        ToolTests/charttiletests.cpp \
+        ToolTests/tilesizetests.cpp \
+        ToolTests/currentsetuptests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \

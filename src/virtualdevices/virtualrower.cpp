@@ -180,6 +180,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
              << "cadence offset:" << virtualRowerCadenceOffset;
 
     Q_UNUSED(noWriteResistance)
+    if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
+        m_garminUse = CurrentSetup::GarminNotUsed;
 
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -195,6 +197,11 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         } else {
             h->virtualrower_ios();
         }
+        m_protocol = pm5Mode ? QStringLiteral("PM5") : QStringLiteral("FTMS");
+        m_advertisedName = pm5Mode ? QStringLiteral("PM5 430000000") : QStringLiteral("QZ");
+        m_appConnectionKnown = false;
+        m_heartRoute.inData = true;
+        m_heartRoute.service = !pm5Mode; // virtualrower.swift adds it for PM5 too, but never notifies it
     } else
 
 #endif
@@ -375,6 +382,17 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
             serviceDataEchelonDFU.addCharacteristic(dfuButtonless);
         }
 
+        m_protocol = echelon      ? QStringLiteral("Echelon")
+                     : pm5Mode    ? QStringLiteral("PM5")
+                     : heart_only ? QStringLiteral("Heart Rate")
+                                  : QStringLiteral("FTMS");
+        m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
+        m_heartRoute.inData = !heart_only && !echelon;
+        m_heartRoute.service = !this->noHeartService || heart_only;
+#ifdef Q_OS_ANDROID
+        m_heartRoute.advertised = false; // BleAdvertiser.java leaves it out
+#endif
+
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
         Q_ASSERT(leController);
@@ -412,6 +430,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         if (!this->noHeartService || heart_only) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFIT, servicePM5Control, servicePM5Rowing, serviceEchelon, serviceEchelonDFU, serviceHR});
 
         if (!pm5Mode && !echelon && serviceFIT) {
             QObject::connect(serviceFIT, &QLowEnergyService::characteristicChanged, this,
@@ -761,6 +780,7 @@ void virtualrower::reconnect() {
 
     if (!this->noHeartService || heart_only)
         serviceHR = leController->addService(serviceDataHR);
+    followApps({serviceFIT, servicePM5Control, servicePM5Rowing, serviceEchelon, serviceEchelonDFU, serviceHR});
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);

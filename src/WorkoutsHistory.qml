@@ -46,6 +46,9 @@ Page {
     // a pending offer to recover the workouts of a previous install is made here
     Component.onCompleted: rootItem.historyPageOpened()
 
+    // Names of months and days in the language of the app, which may differ from the one of the system
+    readonly property var dateLocale: Qt.locale(rootItem.dateLocaleName)
+
     // Helper function to wrap text with emoji font only on Android. Android shows an emoji
     // only with the downloaded font, so until it is there the emoji is left out
     function wrapEmoji(emoji) {
@@ -209,7 +212,7 @@ Page {
                                             ? new Date(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate())
                                             : d0
                                     var f = d.getFullYear() === new Date().getFullYear() ? "ddd, d MMM" : "ddd, d MMM yyyy"
-                                    return d.toLocaleDateString(Qt.locale(), f)
+                                    return d.toLocaleDateString(workoutHistoryPage.dateLocale, f)
                                 }
                                 // chips: fontLabel (notes/modern-ui-style-guide.md)
                                 font.pixelSize: window.ui.fontLabel
@@ -431,7 +434,7 @@ Page {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: workoutModel && workoutModel.isDateFiltered ?
-                          qsTr("Filtered: %1").arg(workoutModel.filteredDate.toLocaleDateString()) : ""
+                          qsTr("Filtered: %1").arg(workoutModel.filteredDate.toLocaleDateString(workoutHistoryPage.dateLocale)) : ""
                     font.pixelSize: window.fontPx(12)
                     color: "#666666"
                     elide: Text.ElideRight
@@ -1934,7 +1937,7 @@ Page {
                     // Modern: the standalone month name of the locale (nominative, capitalised)
                     text: workoutHistoryPage.modern
                           ? workoutHistoryPage.monthTitle(calendar.selectedDate)
-                          : calendar.selectedDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                          : calendar.selectedDate.toLocaleDateString(workoutHistoryPage.dateLocale, "MMMM yyyy")
                     font.pixelSize: workoutHistoryPage.modern ? window.ui.fontTitle : window.fontPx(18)
                     // Modern look: with a bigger text size a long month may not fit between the
                     // buttons; it then shrinks to the width, down to the caption size. The item
@@ -2071,7 +2074,7 @@ Page {
                         // A day is a rectangle with a MouseArea: a screen reader sees it only as a button
                         // with a name and a press action; days of the other months do nothing on a tap
                         Accessible.role: Accessible.Button
-                        Accessible.name: dayDate.toLocaleDateString(Qt.locale(), Locale.LongFormat) + (hasWorkout ? ", " + qsTr("has a workout") : "")
+                        Accessible.name: dayDate.toLocaleDateString(workoutHistoryPage.dateLocale, Locale.LongFormat) + (hasWorkout ? ", " + qsTr("has a workout") : "")
                         Accessible.ignored: !isCurrentMonth
                         Accessible.onPressAction: selectDay()
 
@@ -2173,7 +2176,8 @@ Page {
 
     // JavaScript functions for calendar
 
-    // First day of the week (0 = Sunday, as Date.getDay()): the locale's in the modern look
+    // First day of the week (0 = Sunday, as Date.getDay()): the one of the system locale in the modern look,
+    // it depends on the region and not on the language
     function weekStart() {
         return workoutHistoryPage.modern ? Qt.locale().firstDayOfWeek % 7 : 0
     }
@@ -2181,7 +2185,7 @@ Page {
     function weekDayNames() {
         var names = []
         for (var i = 0; i < 7; i++)
-            names.push(Qt.locale().dayName((weekStart() + i) % 7, Locale.ShortFormat))
+            names.push(dateLocale.dayName((weekStart() + i) % 7, Locale.ShortFormat))
         return names
     }
 
@@ -2194,7 +2198,7 @@ Page {
     }
 
     function monthTitle(date) {
-        var name = Qt.locale().standaloneMonthName(date.getMonth(), Locale.LongFormat)
+        var name = dateLocale.standaloneMonthName(date.getMonth(), Locale.LongFormat)
         return name.charAt(0).toUpperCase() + name.slice(1) + " " + date.getFullYear()
     }
 
