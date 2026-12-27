@@ -33,6 +33,7 @@ import android.view.Window;
 import android.view.WindowInsetsController;
 import android.view.DisplayCutout;
 import android.graphics.Insets;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import org.qtproject.qt5.android.QtActivityDelegate;
 import org.qtproject.qt5.android.QtEditText;
 import org.qtproject.qt5.android.QtNative;
@@ -429,7 +430,33 @@ public class CustomQtActivity extends QtActivity {
                 focusedNameId = virtualViewId;
                 focusedName = text == null || text.length() == 0 ? null : text.toString();
             }
+            if (node != null && virtualViewId != View.NO_ID) {
+                keepFieldName(node);
+            }
             return node;
+        }
+
+        // The name of the text field being edited, the one field that gives its text (nodeData() in main.cpp).
+        // TalkBack says the text of an EditText that has one and not its content description
+        // (EditTextDescription.nameDescription(), TalkBack 16.2): "Editing, 72" and no more "Player Weight".
+        // The state description it says as well, before "Editing", so the name goes there, without the value
+        // the names of QZ end with ("Player Weight: 72"). Not an empty field nor a password: TalkBack
+        // still says the content description of those.
+        private static void keepFieldName(AccessibilityNodeInfo node) {
+            CharSequence text = node.getText();
+            CharSequence description = node.getContentDescription();
+            if (!node.isEditable() || node.isPassword() || text == null || text.length() == 0 || description == null) {
+                return;
+            }
+            String name = description.toString();
+            String value = ": " + text;
+            if (name.endsWith(value)) {
+                name = name.substring(0, name.length() - value.length());
+            }
+            // a field with no name of its own is described by its value alone
+            if (!name.isEmpty() && !name.contentEquals(text)) {
+                AccessibilityNodeInfoCompat.wrap(node).setStateDescription(name);
+            }
         }
 
         // A page that scrolls: main.cpp names it a scroll view (populateNode())
