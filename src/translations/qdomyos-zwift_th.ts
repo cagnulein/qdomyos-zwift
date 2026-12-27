@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>ขนาด</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>แสดงเฉลี่ยและสูงสุด</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

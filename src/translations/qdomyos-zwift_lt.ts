@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Dydis</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Rodyti VID. ir MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

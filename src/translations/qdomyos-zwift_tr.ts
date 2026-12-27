@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Boyut</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Ort. ve maks. göster</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

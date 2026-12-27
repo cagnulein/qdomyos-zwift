@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Grootte</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Gem. en max. tonen</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>

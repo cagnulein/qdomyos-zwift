@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Ukuran</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
