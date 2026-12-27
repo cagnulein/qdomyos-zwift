@@ -2087,6 +2087,54 @@ static void startAccessibilityRefresh() {
         QMetaObject::invokeMethod(timer, "start", Qt::QueuedConnection);
 }
 
+// The text field being edited gives its text, cursor and selection (androidAccessibility::nodeData()):
+// when it takes the keyboard focus, and from then on at each change of them and of the focus, the
+// services read it anew. Else a service would put its next word into the text it read before the user
+// typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea sends
+// no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word being
+// composed or for the focus it loses. Several signals of one change start the timer once, and what it
+// does changes no field, so it does not come back here
+static void watchEditedField(QObject *object, QAccessibleInterface *iface) {
+    QQuickItem *field = qobject_cast<QQuickItem *>(object);
+    if (!field || !field->hasActiveFocus() || !iface || !iface->isValid() || iface->role() != QAccessible::EditableText ||
+        !(field->inherits("QQuickTextInput") || field->inherits("QQuickTextEdit")))
+        return;
+    QTimer *timer = accessibilityRefreshTimer();
+    QObject::connect(field, SIGNAL(textChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(preeditTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(selectedTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(activeFocusChanged(bool)), timer, SLOT(start()), Qt::UniqueConnection);
+    // one filter for all fields, on their thread; installed again it is still there once
+    // (qobject.cpp:2231-2232, 5.15.0)
+    if (QThread::currentThread() == timer->thread()) {
+        static QObject *composedCursor = new accessibleTextEdit::ComposedCursorFilter(timer);
+        field->installEventFilter(composedCursor);
+    }
+    startAccessibilityRefresh();
+}
+
+// A service turned on while a text field is being edited: no focus event comes for that field, so it is
+// watched from here. Of a word being composed at that moment the cursor is taken to be at its end until
+// the next input method event
+class EditedFieldActivation : public QAccessible::ActivationObserver {
+  public:
+    void accessibilityActiveChanged(bool active) override {
+        if (!active)
+            return;
+        // on the Qt thread, and after the other observers: Qt Quick Controls give the field its role in
+        // theirs (qquicktextfield.cpp:354-362, 5.15.0)
+        QMetaObject::invokeMethod(
+            accessibilityRefreshTimer(),
+            [] {
+                QObject *field = QAccessible::isActive() ? QGuiApplication::focusObject() : nullptr;
+                if (field)
+                    watchEditedField(field, QAccessible::queryAccessibleInterface(field));
+            },
+            Qt::QueuedConnection);
+    }
+};
+
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
     // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
     // value in its name gets the new one from the device about a second after the press, and
@@ -2099,33 +2147,9 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                                                       "accessibilityNameChanged", "(I)V", jint(pressed));
         return;
     }
-    // The text field being edited gives its text, cursor and selection (androidAccessibility::nodeData()):
-    // when it takes the keyboard focus, and from then on at each change of them and of the focus, the
-    // services read it anew. Else a service would put its next word into the text it read before the user
-    // typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea sends
-    // no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word being
-    // composed or for the focus it loses. Several signals of one change start the timer once, and what it
-    // does changes no field, so it does not come back here
     if (event->type() == QAccessible::Focus || event->type() == QAccessible::TextCaretMoved ||
         event->type() == QAccessible::TextUpdated) {
-        QQuickItem *field = qobject_cast<QQuickItem *>(event->object());
-        QAccessibleInterface *iface = field && field->hasActiveFocus() ? event->accessibleInterface() : nullptr;
-        if (iface && iface->isValid() && iface->role() == QAccessible::EditableText &&
-            (field->inherits("QQuickTextInput") || field->inherits("QQuickTextEdit"))) {
-            QTimer *timer = accessibilityRefreshTimer();
-            QObject::connect(field, SIGNAL(textChanged()), timer, SLOT(start()), Qt::UniqueConnection);
-            QObject::connect(field, SIGNAL(preeditTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
-            QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
-            QObject::connect(field, SIGNAL(selectedTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
-            QObject::connect(field, SIGNAL(activeFocusChanged(bool)), timer, SLOT(start()), Qt::UniqueConnection);
-            // one filter for all fields, on their thread; installed again it is still there once
-            // (qobject.cpp:2231-2232, 5.15.0)
-            if (QThread::currentThread() == timer->thread()) {
-                static QObject *composedCursor = new accessibleTextEdit::ComposedCursorFilter(timer);
-                field->installEventFilter(composedCursor);
-            }
-            startAccessibilityRefresh();
-        }
+        watchEditedField(event->object(), event->accessibleInterface());
         return;
     }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
@@ -2751,6 +2775,8 @@ int main(int argc, char *argv[]) {
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
         accessibilityRefreshTimer();
         QAccessible::installUpdateHandler(androidAccessibilityUpdate);
+        static EditedFieldActivation editedFieldActivation;
+        QAccessible::installActivationObserver(&editedFieldActivation);
         if (!engine.rootObjects().isEmpty()) {
             if (QQuickWindow *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
                 window->installEventFilter(new ScrollEndWatcher(window));

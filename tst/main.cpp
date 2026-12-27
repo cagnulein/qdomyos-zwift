@@ -252,9 +252,26 @@ static int runAccessibleTextEditProbe(int argc, char *argv[])
         compose(field, "lo");
         check(shownCursor(field) == 5 && refresh.isActive(), "cursor after the word being composed");
         compose(field, "lo", 0);
+        const bool kept = field->property(ComposedCursorProperty).isValid();
         compose(field, QString());
-        check(text(field) == "hel" && shownCursor(field) == 3 && !field->property(ComposedCursorProperty).isValid(),
+        check(kept && text(field) == "hel" && shownCursor(field) == 3 &&
+                  !field->property(ComposedCursorProperty).isValid(),
               "cursor in the word forgotten with the word");
+        // a word of the text taken back to be composed, in one event (focusObjectStartComposing(),
+        // qandroidinputcontext.cpp:1174-1181): its cursor stays where it was
+        for (const int position : {5, 2}) {
+            field->setProperty("text", "hello");
+            field->setProperty("cursorPosition", position);
+            QInputMethodEvent taken("hello", {QInputMethodEvent::Attribute(QInputMethodEvent::Cursor, position, 1)});
+            taken.setCommitString(QString(), -position, 5);
+            refresh.stop();
+            QCoreApplication::sendEvent(field, &taken);
+            check(text(field).isEmpty() && content(field, text(field)).text == "hello" &&
+                      shownCursor(field) == position && refresh.isActive() &&
+                      field->property(ComposedCursorProperty).toInt() == position,
+                  "cursor of a word taken back to be composed");
+            compose(field, QString());
+        }
     }
 
     check(!edit(number, ActionSetText, "7a") && text(number) == "72", "text the validator refuses");

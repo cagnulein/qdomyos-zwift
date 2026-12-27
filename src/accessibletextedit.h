@@ -43,11 +43,12 @@ constexpr const char *ComposedCursorProperty = "qzComposedCursor";
 
 // Keeps the cursor of the word being composed. The keyboard also takes a word already typed to compose it,
 // with the cursor before it or inside (setComposingRegion(), qandroidinputcontext.cpp:1501-1558, 1148-1182),
-// and the field tells that cursor to nobody: cursorPosition is the start of the word. So it is read from the
-// input method event, as the field reads it (qquicktextinput.cpp:3472-3480, qquicktextcontrol.cpp:1362-1369).
-// The filter runs before the field takes the event (qcoreapplication.cpp:1216-1222), the timer it starts only
-// after that, from the event loop. The other signals are not enough: a move of the cursor inside the word
-// (qandroidinputcontext.cpp:1571-1590) emits neither preeditTextChanged nor cursorPositionChanged
+// and no property of the field gives that position: cursorPosition is the start of the word. So it is read
+// from the input method event, as the field reads it (qquicktextinput.cpp:3472-3480,
+// qquicktextcontrol.cpp:1362-1369). The filter runs before the field takes the event
+// (qcoreapplication.cpp:1216-1222), the timer it starts only after that, from the event loop. The other
+// signals are not enough: a move of the cursor inside the word (qandroidinputcontext.cpp:1571-1590) emits
+// neither preeditTextChanged nor cursorPositionChanged
 class ComposedCursorFilter : public QObject {
   public:
     explicit ComposedCursorFilter(QTimer *refresh) : m_refresh(refresh) {}
