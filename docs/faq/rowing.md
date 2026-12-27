@@ -163,8 +163,15 @@ The DKN owner confirmed closer agreement between dashboard and Strava distance a
 
 ## Can I adjust the Peloton rowing pace level during a workout from the QZ dashboard?
 
-**TestFlight preview:** The adjustable rowing **Pace Level** tile is implemented in [PR #6438](https://github.com/cagnulein/qdomyos-zwift/pull/6438). It was confirmed by an iPhone tester in the December 22, 2026 TestFlight version distributed for that change; the PR is not yet merged into master. Do not expect this feature in builds that do not contain the change.
+The adjustable rowing **Pace Level** tile is implemented in the merged [PR #6438](https://github.com/cagnulein/qdomyos-zwift/pull/6438). It was confirmed in the December 22, 2026 iOS TestFlight preview and subsequently in the Android test APK distributed for that PR. Availability in a particular store release has not been confirmed; use a build containing the change.
 
 In a build containing the feature, enable **Peloton Rowing Pace Level** under **Settings > Tiles**. With a Peloton rowing workout loaded, use the **+ / -** controls on the **Pace Level** tile to change the personal pace level from 1 to 10. QZ recalculates the workout's target pace ranges, including the current interval. The tester confirmed that the T.Zone, T.Pace (set to Average) and pace color updated dynamically. These are workout target adjustments, not changes to the physical rower's resistance or measured pace.
 
-This was a local iOS preview test, not confirmation of Android hardware compatibility, Bluetooth pairing with the Peloton app, or equivalent treadmill pace controls.
+The Android tester confirmed the feature with SmartRow connected to QZ. If SmartRow is not found after restoring a rowing profile, check **Settings > Advanced Settings > Manual Device** and reselect the SmartRow device if necessary. Equivalent treadmill pace controls were not tested. See the [Peloton virtual rower setup](#can-qz-send-smartrow-data-to-the-peloton-app-as-a-virtual-rower) for the separate Bluetooth connection.
+
+
+## Can QZ send SmartRow data to the Peloton app as a virtual rower?
+
+An Android user confirmed that QZ connected to a physical SmartRow pulley and sent rowing metrics to the Peloton app on a separate Android tablet. Use **Virtual Rower = ON** and **Fake Rower = OFF**. Fake Rower simulates an equipment source inside QZ; it is not needed when using a real SmartRow. Check that QZ receives the real rowing metrics before opening the Peloton app and pairing its rower sensor.
+
+**iOS limitation:** This same SmartRow-to-Peloton setup was not successful with QZ on an iPhone and Peloton on Android, even though Peloton could see QZ as a heart-rate device. In QZ's current Android implementation, the standard FTMS rower advertisement includes service data `01 10 00` for service `0x1826`. The current iOS Core Bluetooth implementation advertises the FTMS service UUID and the local name QZ but does not include that rower service data. This is a plausible explanation for the different discovery behavior; Peloton's exact advertisement filtering has not been independently proven. Renaming or system-pairing the iPhone does not add the missing service data. Use the confirmed Android-to-Android arrangement if Peloton does not discover QZ as a rower on iOS. This limitation is specific to the Peloton discovery scenario, not a claim that all iOS virtual rowing integrations fail.

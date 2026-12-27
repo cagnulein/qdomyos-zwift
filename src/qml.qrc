@@ -159,6 +159,9 @@
         <file>ChartFooter.qml</file>
         <file>ChartTile.qml</file>
         <file>TileChartRows.qml</file>
+        <file>ChartTilePanel.qml</file>
+        <file>ChartStyleCard.qml</file>
+        <file>UiChips.qml</file>
         <file>ChartFooterInnerJS.qml</file>
         <file>ChartFooterInnerNoJS.qml</file>
         <file>inner_templates/chartjs/dochartliveheart.js</file>

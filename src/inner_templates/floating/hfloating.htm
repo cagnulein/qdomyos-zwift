@@ -326,10 +326,10 @@
           <td class="icon"><img class="tile-icon mono" src="icons/pace.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.pace">PACE</td>
           <td class="pace-avg-title"><small data-i18n="floating.avg">AVG</small></td>
-          <td class="pace-avg">00:00</td>
-          <td class="pace-value values"><b>00:00</b></td>
+          <td class="pace-avg">&ndash;</td>
+          <td class="pace-value values"><b>&ndash;</b></td>
           <td class="pace-max-title"><small data-i18n="floating.max">MAX</small></td>
-          <td class="pace-max">00:00</td>
+          <td class="pace-max">&ndash;</td>
         </tr>
         <tr class="elevation" sort-order="3">
           <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
@@ -415,7 +415,7 @@
         <tr class="rowremainingtime" sort-order="14">
           <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
-          <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
+          <td class="rowremainingtime-value values" colspan="5"><b>&ndash;</b></td>
         </tr>
         <tr class="pelotonoffset" sort-order="15">
                 <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
@@ -822,6 +822,9 @@
                     (icon ? '<img class="' + icon.className + '" src="' + icon.getAttribute('src') + '" alt="">' : '') +
                     name + '</div>';
 
+                  // until QZ sends the values: an empty pace or remaining time is a dash, as in the updates below
+                  var empty = id === "pace" || id === "rowremainingtime" ? '&ndash;' : '0';
+
                   // Different structure based on metric type
                   if (id === "watt") {
                     html += '<div class="metric-value watt-value"><span class="current-watt">0</span><span class="watt-separator"></span><span class="target-watt"></span></div>';
@@ -841,11 +844,11 @@
                   }
                   else {
                     // Standard metric with a single value
-                    html += '<div class="metric-value ' + id + '-value">0</div>';
+                    html += '<div class="metric-value ' + id + '-value">' + empty + '</div>';
                   }
                   // Add average/max info for metrics that have it
                         if (["speed", "inclination", "pace", "cadence", "heart", "watt", "powerzone", "resistance", "pelotonresistance"].includes(id)) {
-                          html += '<div class="metric-avg">' + qzTranslate('floating.avg', 'AVG') + ' <span class="' + id + '-avg">0</span></div>';
+                          html += '<div class="metric-avg">' + qzTranslate('floating.avg', 'AVG') + ' <span class="' + id + '-avg">' + empty + '</span></div>';
                         } else if (["calories", "jouls", "distance", "elevation"].includes(id)) {
                           // These metrics don't have averages
                           html += '<div class="metric-avg">' + qzTranslate('floating.total', 'TOTAL') + '</div>';
@@ -1329,7 +1332,7 @@
                                               'inclination', 'inclination_lapavg',
                                               'inclination_lapmax', 'target_inclination', 'power_zone', 'power_zone_lapavg', 'power_zone_lapmax', 'target_power_zone', 'jouls',
                                               'row_remaining_time_s', 'row_remaining_time_m', 'row_remaining_time_h' , 'autoresistance', 'gears', 'elevation', 'pace_s' , 'pace_m',
-                                              'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow']
+                                              'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow', 'training_row_index']
 
                                             // Set up workout data listener
                                             let ell = new MainWSQueueElement(null, function (msg) {
@@ -1391,6 +1394,7 @@
                                                           var peloton_offset = 0;
                                                           var gears = 0;
                                                           var nextrow = "";
+                                                          var training_row_index = -1; // -1: no workout loaded
                                                           var deviceType = -1;
                                                           var TREADMILL_TYPE = -1;
 
@@ -1475,6 +1479,8 @@
                                                               remaining_time_s = msg.content[key];
                                                             } else if (key === 'nextrow') {
                                                               nextrow = msg.content[key];
+                                                            } else if (key === 'training_row_index') {
+                                                              training_row_index = msg.content[key];
                                                             } else if (key === 'target_pace_h') {
                                                               target_pace_h = msg.content[key];
                                                             } else if (key === 'target_pace_m') {
@@ -1601,6 +1607,7 @@
                                                                                       peloton_offset: peloton_offset,
                                                                                       gears: gears,
                                                                                       nextrow: nextrow,
+                                                                                      training_row_index: training_row_index,
                                                                                       deviceType: deviceType,
                                                                                       TREADMILL_TYPE: TREADMILL_TYPE
                                                                                     });
@@ -1708,7 +1715,10 @@
                                                                                         $('.distance-value').html("<b>" + data.odometer.toFixed(2) + "</b>");
 
                                                                                         // Remaining time
-                                                                                        $('.rowremainingtime-value').html("<b>" + data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
+                                                                                        if (data.training_row_index < 0)
+                                                                                          $('.rowremainingtime-value').html("<b>&ndash;</b>");
+                                                                                        else
+                                                                                          $('.rowremainingtime-value').html("<b>" + data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
                                                                                                                          data.row_remaining_time_m.toString().padStart(2, "0") + ":" +
                                                                                                                          data.row_remaining_time_s.toString().padStart(2, "0") + "</b>");
 
@@ -1728,7 +1738,7 @@
                                                                                         $('.gears-value').html("<b>" + data.gears.toFixed(0) + "</b>");
                                                                                         // Pace
                                                                                               if(data.pace_s.toString() === "-1" || (data.pace_s.toString() === "0" && data.pace_m.toString() === "0")) {
-                                                                                                $('.pace-value').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-value').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 if(tile_target_pace_enabled && (data.target_pace_s.toString() !== "-1" && !(data.target_pace_s.toString() === "0" && data.target_pace_m.toString() === "0"))) {
                                                                                                   $('.pace-value').html("<b>" + data.pace_m.toString().padStart(1, "0") + ":" + data.pace_s.toString().padStart(2, "0") +
@@ -1740,13 +1750,13 @@
                                                                                               }
 
                                                                                               if(data.avgpace_s.toString() === "-1" || (data.avgpace_s.toString() === "0" && data.avgpace_m.toString() === "0")) {
-                                                                                                $('.pace-avg').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-avg').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 $('.pace-avg').html("<b>" + data.avgpace_m.toString().padStart(2, "0") + ":" + data.avgpace_s.toString().padStart(2, "0") + "</b>");
                                                                                               }
 
                                                                                               if(data.maxpace_s.toString() === "-1" || (data.maxpace_s.toString() === "0" && data.maxpace_m.toString() === "0")) {
-                                                                                                $('.pace-max').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-max').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 $('.pace-max').html("<b>" + data.maxpace_m.toString().padStart(2, "0") + ":" + data.maxpace_s.toString().padStart(2, "0") + "</b>");
                                                                                               }
@@ -1861,7 +1871,10 @@
 
                                                                                                     // Update remaining time
                                                                                                     if ($('.horizontal-bar .rowremainingtime').length > 0) {
-                                                                                                      $('.horizontal-bar .rowremainingtime-value').html(data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
+                                                                                                      if (data.training_row_index < 0)
+                                                                                                        $('.horizontal-bar .rowremainingtime-value').html("&ndash;");
+                                                                                                      else
+                                                                                                        $('.horizontal-bar .rowremainingtime-value').html(data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
                                                                                                                                       data.row_remaining_time_m.toString().padStart(2, "0") + ":" +
                                                                                                                                       data.row_remaining_time_s.toString().padStart(2, "0"));
                                                                                                     }
@@ -1879,7 +1892,7 @@
                                                                                                     // Update pace
                                                                                                     if ($('.horizontal-bar .pace').length > 0) {
                                                                                                       if(data.pace_s.toString() === "-1" || (data.pace_s.toString() === "0" && data.pace_m.toString() === "0")) {
-                                                                                                        $('.horizontal-bar .pace-value').html(qzTranslate('floating.notAvailable', 'N/A'));
+                                                                                                        $('.horizontal-bar .pace-value').html("&ndash;");
                                                                                                       } else {
                                                                                                         if(tile_target_pace_enabled && data.target_pace_s.toString() !== "-1" &&
                                                                                                            !(data.target_pace_s.toString() === "0" && data.target_pace_m.toString() === "0")) {
@@ -1892,8 +1905,12 @@
                                                                                                                                  data.pace_s.toString().padStart(2, "0"));
                                                                                                         }
                                                                                                       }
-                                                                                                      $('.horizontal-bar .pace .metric-avg span').html(data.avgpace_m.toString().padStart(1, "0") + ":" +
-                                                                                                                                      data.avgpace_s.toString().padStart(2, "0"));
+                                                                                                      if(data.avgpace_s.toString() === "-1" || (data.avgpace_s.toString() === "0" && data.avgpace_m.toString() === "0")) {
+                                                                                                        $('.horizontal-bar .pace .metric-avg span').html("&ndash;");
+                                                                                                      } else {
+                                                                                                        $('.horizontal-bar .pace .metric-avg span').html(data.avgpace_m.toString().padStart(1, "0") + ":" +
+                                                                                                                                        data.avgpace_s.toString().padStart(2, "0"));
+                                                                                                      }
                                                                                                     }
 
                                                                                                     // Update calories

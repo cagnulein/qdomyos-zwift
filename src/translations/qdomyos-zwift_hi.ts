@@ -301,6 +301,37 @@
         <source>No app connected</source>
         <translation>कोई ऐप कनेक्ट नहीं है</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>पिछली बार इस्तेमाल: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>सूची से हटाएँ</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>क्या &quot;%1&quot; को सूची से हटाना है? दोबारा कनेक्ट होने पर यह वापस आ जाएगा।</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 को सूची से हटाएँ</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +424,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>हृदय गति सेंसर मिले: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>मशीन का उपयोग करें</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -679,6 +714,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>टाइल हटाएँ: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>चार्ट विकल्प: %1</translation>
     </message>
 </context>
 <context>
@@ -3022,12 +3061,82 @@ Do you want to update QZ settings?</source>
         <translation>चार्ट बदलने के लिए बाएँ या दाएँ स्वाइप करें</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>चार्ट अपने आप बदलें</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>चार्ट का अपने आप बदलना रोकें</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>कुल चढ़ाई</translation>
     </message>
 </context>
 <context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>इस पेज का स्क्रीनशॉट लें। फिर QZ को पूरी तरह बंद करें, दोबारा खोलें और अपनी मशीन के कनेक्ट होने की प्रतीक्षा करें।</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ को स्क्रीन पर खुला रखें।</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ और %1 को एक ही नेटवर्क से कनेक्ट करें।</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1 को किसी दूसरे डिवाइस पर चलाएँ।</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1 में %2 चालू करें।</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1 को दो बार चुनें: %2 के रूप में और %3 के रूप में।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1 में %2 को दौड़ने की गति के स्रोत के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1 में %2 को %3 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ या इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>इस डिवाइस का नाम</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android पर %1 दूसरा नाम दिखाता है: QZ या इस डिवाइस का नाम।</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1 में उपकरण जोड़ें और ब्रांड %2 चुनें, अपनी मशीन का ब्रांड नहीं।</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>इस डिवाइस को चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1 में अपनी मशीन को नहीं, इस डिवाइस को %2 के रूप में चुनें।</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1 में इस डिवाइस को रोइंग मशीन के रूप में चुनें।</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
@@ -3191,6 +3300,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 को QZ से कनेक्ट करें</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1 में यह खोजें</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3835,6 +3952,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>विंडो छोटी करें</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>विंडो मिनिमाइज़ करें</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ वर्कआउट विंडो, मिनिमाइज़ की गई</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton का सवाल जवाब के इंतज़ार में है</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>दूसरी ओर ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>विंडो बंद करें</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4501,6 +4638,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर): हृदय गति उपलब्ध नहीं है। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (हृदय गति सेंसर) नहीं मिला। मशीन %2 bpm हृदय गति भेज रही है। क्या इसके बजाय उसका उपयोग करें? सेंसर को &quot;Heart Rate Options&quot; में फिर से चुना जा सकता है।</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>विराम पर</translation>
@@ -4910,6 +5057,26 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>काली स्क्रीन</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>गति स्तर</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>बाएँ मोड़ें</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>दाएँ मोड़ें</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>बाएँ नेविगेट करें</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>दाएँ नेविगेट करें</translation>
     </message>
 </context>
 <context>
@@ -5574,6 +5741,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>सामान्य FitPro प्रोटोकॉल से संचार विफल हुआ। ट्रेडमिल के भौतिक STOP बटन का उपयोग करें।</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro रिमोट नियंत्रण अस्वीकार कर दिया गया। ट्रेडमिल के कंसोल का उपयोग करें।</translation>
     </message>
 </context>
 <context>
@@ -8817,11 +8988,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाएँ मोड़ें</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाएँ मोड़ें</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -8849,11 +9020,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाएँ नेविगेट करें</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाएँ नेविगेट करें</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9673,6 +9844,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>चार्ट पेज, मुख्य स्क्रीन के लाइव चार्ट और वर्कआउट ईमेल के चार्ट में पावर, कैडेंस और गति की रेखाएँ हर सेकंड के मूल मानों के बजाय चुनी हुई समयावधि के मूविंग एवरेज के रूप में दिखाएँ। लाइव चार्ट में हर बिंदु तक के पिछले सेकंड का औसत है। स्वचालित: वर्कआउट के दौरान 3 सेकंड; रोकने के बाद 3 सेकंड और हर पूरे 30 मिनट के लिए 2 सेकंड अतिरिक्त, अधिकतम 15। औसत, अधिकतम, ज़ोन, पावर वितरण और FIT फ़ाइल में मूल मान ही उपयोग होते हैं। डिफ़ॉल्ट बंद है।</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>चार्ट का अपने आप बदलना (सेकंड):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>पूर्ण स्क्रीन में हर चार्ट अगले चार्ट से पहले कितनी देर दिखे, 1 से 60 सेकंड। शुरू करने के लिए, कोई चार्ट पूर्ण स्क्रीन में खोलें और ऊपर दाएँ कोने में प्ले बटन पर टैप करें। डिफ़ॉल्ट 5 है।</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>वर्चुअल गियर प्रोफ़ाइल</translation>
     </message>
@@ -9799,6 +9978,58 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>बल्गेरियाई</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>स्लोवाक</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>स्लोवेनियाई</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>एस्टोनियाई</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>लातवियाई</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>लिथुआनियाई</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>क्रोएशियाई</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>अधिकतम गियर:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>गियर का अधिकतम अनुमत मान। डिफ़ॉल्ट मान 999 है।</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>न्यूनतम गियर:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>गियर का न्यूनतम अनुमत मान। डिफ़ॉल्ट मान -999 है।</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, प्रायोगिक)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>केवल पुराने DKN TC174 रोइंग मशीन के लिए। FTMS Bike और FTMS Rower को अक्षम पर सेट करें और QZ को पुनः प्रारंभ करें। केवल पढ़ने के लिए नैदानिक सहायता।</translation>
     </message>
 </context>
 <context>
@@ -9959,7 +10190,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">गति</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10353,15 +10584,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10429,7 +10660,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10671,6 +10902,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>बंद</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton रोइंग गति स्तर</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>वर्कआउट के दौरान Peloton रोइंग गति स्तर समायोजित करें।</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>क्रम सूचकांक:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>स्टीयरिंग के बड़े बटन</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>कनेक्ट किए गए ऐप्स के लिए डैशबोर्ड पर बाएँ और दाएँ मोड़ने के बटन दिखाता है। Zwift के लिए वर्चुअल Bluetooth स्टीयरिंग सेवा सक्षम करने के लिए QZ को पुनः प्रारंभ करें।</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>नेविगेशन के बड़े बटन</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhoosh जैसे OpenBikeControl ऐप्स के लिए बाएँ और दाएँ नेविगेशन बटन दिखाता है। ये बटन साइकिल को मोड़ने के बजाय मार्ग की दिशा चुनते हैं।</translation>
     </message>
 </context>
 <context>

@@ -206,11 +206,14 @@ class bluetooth : public QObject, public SignalHandler {
     // The sensors, fans and controllers QZ connects next to the trainer, for the Current setup page. The pointers
     // are for the call only: any of them may be deleted later
     QList<QPair<CurrentSetup::SensorKind, bluetoothdevice *>> accessories() const;
+    // the Bluetooth address; Apple platforms give none, the device UUID instead
+    static QString deviceAddress(const QBluetoothDeviceInfo &b);
     QList<QBluetoothDeviceInfo> devices;
     QList<DirconDeviceInfo> dirconDevices() const;
     bool onlyDiscover = false;
     volatile bool homeformLoaded = false;
     // Notifies the Bluetooth manager when UI slots have been installed.
+    // On a desktop it goes through the devices found before that.
     // Defers only bonded Coach S direct SPP; fake devices retain normal startup.
     void onHomeformReady();
 
@@ -499,9 +502,6 @@ class bluetooth : public QObject, public SignalHandler {
     void heartRateSensorScan();
     void heartRateSensorSearch();
     void startHeartRateSensorScan(const QString &heartRateBeltName, bool onTap);
-    // the Bluetooth address; Apple platforms give none, the device UUID instead
-    static QString deviceAddress(const QBluetoothDeviceInfo &b);
-
     // heartRateSensorScan() runs during the first 5 minutes after the fitness machine first connects, with
     // heart_rate_belt_suggest on
     QTimer heartRateSensorScanTimer;

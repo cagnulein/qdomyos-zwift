@@ -1473,7 +1473,7 @@ jobs:
             # the field is not a stop of its own (none:0, it was read bare), an item of its list is
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
-            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_Order_index: see:Speed,_Order_index:_0 none:0 tap:Speed,_Order_index:_0 2=Speed,_Order_index:_2 Gears=Gears,_Order_index:_26
             # The settings search, back on the settings page: the search field is read with its
             # name and the text typed. Back with the "◄" of the toolbar (the search button shows
             # only on the settings page), and the text is typed only once the search bar shows
@@ -1737,6 +1737,27 @@ jobs:
             nmake install
             cd ../..
 
+      - name: Cache patched Qt Bluetooth
+        id: cache-qtbluetooth
+        uses: actions/cache@v4
+        with:
+          path: qtconnectivity/bin/Qt5Bluetooth.dll
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp') }}
+
+      # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
+      - name: Build patched Qt Bluetooth
+        if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
+        run: |
+            git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt*.cpp qtconnectivity/src/bluetooth/
+            cd qtconnectivity
+            qmake
+            nmake
+            # without the WinRT API Qt silently builds a library that never finds a device
+            if (-not (Select-String -Path bin/Qt5Bluetooth.dll -Pattern QLowEnergyControllerPrivateWinRTNew -SimpleMatch -Quiet)) {
+              throw "Qt5Bluetooth.dll is built without the WinRT backend"
+            }
+
       - name: Secrets
         if: github.ref == 'refs/heads/master'
         run: |
@@ -1795,14 +1816,16 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp ../../../icons/iOS/iTunesArtwork@2x.png .
             cp ../../AppxManifest.xml .
             cp ../../windows/*.py .
@@ -1824,14 +1847,16 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp "C:/mingw64/bin/libwinpthread-1.dll" .
             cp "C:/mingw64/bin/libgcc_s_seh-1.dll" .
             cp "C:/mingw64/bin/libstdc++-6.dll" .              
@@ -1847,14 +1872,14 @@ jobs:
         if: matrix.config.python == false            
 
       - name: patching qt for bluetooth
-        run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+        run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-binary.zip
+        run: Compress-Archive src/release/output windows-msvc2019-binary.zip
         if: matrix.config.python
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-binary-no-python.zip
+        run: Compress-Archive src/release/output windows-msvc2019-binary-no-python.zip
         if:  ${{ ! matrix.config.python }}
 
       - name: Archive windows binary
@@ -1942,6 +1967,27 @@ jobs:
             nmake install
             cd ../..
 
+      - name: Cache patched Qt Bluetooth
+        id: cache-qtbluetooth
+        uses: actions/cache@v4
+        with:
+          path: qtconnectivity/bin/Qt5Bluetooth.dll
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp') }}
+
+      # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
+      - name: Build patched Qt Bluetooth
+        if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
+        run: |
+            git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt*.cpp qtconnectivity/src/bluetooth/
+            cd qtconnectivity
+            qmake
+            nmake
+            # without the WinRT API Qt silently builds a library that never finds a device
+            if (-not (Select-String -Path bin/Qt5Bluetooth.dll -Pattern QLowEnergyControllerPrivateWinRTNew -SimpleMatch -Quiet)) {
+              throw "Qt5Bluetooth.dll is built without the WinRT backend"
+            }
+
       - name: Secrets
         if: github.ref == 'refs/heads/master'
         run: |
@@ -2003,14 +2049,16 @@ jobs:
             cd src
             echo "#define AISERVER" >> aiserver.h
             cd ..
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp ../../../icons/iOS/iTunesArtwork@2x.png .
             cp ../../AppxManifest.xml .
             cp ../../windows/zwift-incline-ai-server.py zwift-incline.py
@@ -2026,10 +2074,10 @@ jobs:
             #../../MSIX-Toolkit/WindowsSDK/10/10.0.20348.0/x64/makeappx.exe pack /d ../output/ /p qz                      
 
       - name: patching qt for bluetooth
-        run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+        run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-ai-server-binary.zip
+        run: Compress-Archive src/release/output windows-msvc2019-ai-server-binary.zip
 
       - name: Archive windows binary
         uses: actions/upload-artifact@v4
@@ -2670,7 +2718,7 @@ jobs:
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-          qmake
+          qmake CONFIG+=debug
           nmake
           cd src/debug
           mkdir output
@@ -2699,7 +2747,7 @@ jobs:
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-          qmake
+          qmake CONFIG+=debug
           nmake
           cd src/debug
           mkdir output
@@ -3693,4 +3741,3 @@ jobs:
           RELEASE_TAG: ${{ needs.upload_to_release.outputs.tag }}
         run: |
           gh release upload "$RELEASE_TAG" android-debug-sportstech-f75.apk --repo "$GITHUB_REPOSITORY" --clobber
-

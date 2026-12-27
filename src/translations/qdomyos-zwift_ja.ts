@@ -301,6 +301,37 @@
         <source>No app connected</source>
         <translation>接続中のアプリなし</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>M月d日</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>yyyy年M月d日</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>最終使用日: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>リストから削除</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>「%1」をリストから削除しますか？再び接続すると、リストに戻ります。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 をリストから削除</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +424,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>心拍センサーが%1台見つかりました</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>マシンの心拍数を使用</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -698,6 +733,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>タイルを削除: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>グラフの設定: %1</translation>
     </message>
 </context>
 <context>
@@ -2796,6 +2835,16 @@ QZの設定を更新しますか?</translation>
         <translation>左右にスワイプしてグラフを切り替え</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>グラフを自動で切り替える</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>グラフの自動切り替えを停止</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Pelotonワークアウト進行中！</translation>
     </message>
@@ -3064,6 +3113,66 @@ QZの設定を更新しますか?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>このページのスクリーンショットを撮ってください。次にQZを完全に終了してもう一度開き、トレーニング機器が接続されるまで待ちます。</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZを画面に表示したままにしてください。</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZと%1を同じネットワークに接続してください。</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1は別のデバイスで実行してください。</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1で%2をオンにしてください。</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1を2回選択してください：%2として、さらに%3として。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1で、ランニング速度のソースとして%2を選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1で、%2を%3として選択してください。</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZまたはこのデバイスの名前</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>このデバイスの名前</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Androidの%1では別の名前が表示されます：QZまたはこのデバイスの名前</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1で機器を追加し、お使いの機器のブランドではなく、ブランド%2を選択してください。</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>このデバイスを選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1で、トレーニング機器ではなくこのデバイスを%2として選択してください。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1で、このデバイスをローイングマシンとして選択してください。</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZへようこそ</translation>
     </message>
@@ -3282,6 +3391,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>選択した機能に基づいたカスタム設定が表示されます。</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1をQZに接続</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1で探す名前</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3888,6 +4005,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>ウィンドウを小さくする</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>ウィンドウを最小化</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ ワークアウトウィンドウ、最小化中</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton の質問が回答を待っています</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>反対側に移動</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4634,6 +4771,16 @@ This may take a few moments on first startup.</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）: 心拍数がありません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心拍センサー）が見つかりません。マシンが心拍数 %2 bpm を送信しています。代わりに使用しますか？センサーは「心拍計・センサー設定」で選び直せます。</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>一時停止中</translation>
@@ -4983,6 +5130,26 @@ QZを再起動してください</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>ペースレベル</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>左に操舵</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>右に操舵</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>左へナビゲーション</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>右へナビゲーション</translation>
     </message>
 </context>
 <context>
@@ -5705,6 +5872,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>汎用 FitPro プロトコルでの通信に失敗しました。トレッドミル本体の STOP ボタンを使用してください。</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitProの遠隔操作が拒否されました。トレッドミルのコンソールを使用してください。</translation>
     </message>
 </context>
 <context>
@@ -6755,6 +6926,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>グラフの自動切り替え（秒）:</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>全画面表示のグラフが次のグラフに切り替わるまでの時間（1〜60秒）です。切り替えを始めるには、グラフを全画面表示にして右上の再生ボタンをタップします。デフォルトは5です。</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>心拍数の分布</translation>
     </message>
@@ -6997,6 +7176,34 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Catalan</source>
         <translation>カタルーニャ語</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>エストニア語</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>ラトビア語</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>リトアニア語</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>クロアチア語</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>スロベニア語</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>スロバキア語</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>ブルガリア語</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -10030,6 +10237,30 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>最大ギア：</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>設定可能なギアの最大値。既定値は999です。</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>最小ギア：</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>設定可能なギアの最小値。既定値は-999です。</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR（TC174、実験的）</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>旧型のDKN TC174ローイングマシン専用です。FTMS BikeとFTMS Rowerを無効に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10193,7 +10424,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>スピード</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>表示順番号:</translation>
     </message>
     <message>
@@ -10615,15 +10846,15 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット負荷強度 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>値：</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ラベル:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>カラー:</translation>
     </message>
     <message>
@@ -10699,7 +10930,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>プリセット パワーゾーン 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ゾーン値:</translation>
     </message>
     <message>
@@ -10913,6 +11144,34 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Off</source>
         <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton ローイングのペースレベル</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>ワークアウト中に Peloton ローイングのペースレベルを調整します。</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>表示順：</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>大きな操舵ボタン</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>接続したアプリで左右に操舵するためのボタンをダッシュボードに表示します。Zwift用の仮想Bluetooth操舵サービスを有効にするには、QZを再起動してください。</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>大きなナビゲーションボタン</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhooshなどのOpenBikeControlアプリ用に左右のナビゲーションボタンを表示します。これらのボタンは自転車の操舵ではなく、ルートの方向を選択します。</translation>
     </message>
 </context>
 <context>

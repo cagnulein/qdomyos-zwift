@@ -301,6 +301,37 @@
         <source>No app connected</source>
         <translation>Нет подключённых приложений</translation>
     </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Последнее использование: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Убрать из списка</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Убрать «%1» из списка? Устройство вернётся, когда подключится снова.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Убрать %1 из списка</translation>
+    </message>
 </context>
 <context>
     <name>DeviceComboBox</name>
@@ -393,6 +424,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Найдено пульсометров: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Брать с тренажёра</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -698,6 +733,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Убрать плитку: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Параметры графика: %1</translation>
     </message>
 </context>
 <context>
@@ -2796,6 +2835,16 @@ Do you want to update QZ settings?</source>
         <translation>Листайте влево или вправо, чтобы переключать графики</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Переключать графики автоматически</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Остановить автоматическое переключение графиков</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Идёт тренировка Peloton!</translation>
     </message>
@@ -3064,6 +3113,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Сделайте снимок экрана с этой страницей. Затем полностью закройте QZ, откройте снова и дождитесь подключения тренажёра.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Не сворачивайте QZ.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Подключите QZ и %1 к одной сети.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Запустите %1 на другом устройстве.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>В %1 включите %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Выберите %1 дважды: как %2 и как %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>В %1 выберите %2 как источник скорости бега.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>В %1 выберите %2 как %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ или имя этого устройства</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Имя этого устройства</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 на Android показывает другое имя: QZ или имя этого устройства.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>В %1 добавьте оборудование и выберите марку %2, а не марку своего тренажёра.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Выберите это устройство.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>В %1 выберите это устройство, а не свой тренажёр, как %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>В %1 выберите это устройство как гребной тренажёр.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Добро пожаловать в QZ</translation>
     </message>
@@ -3282,6 +3391,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Здесь появятся настройки для выбранной функции.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Подключение %1 к QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>В %1 ищите</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3888,6 +4005,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>Уменьшить окно</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Свернуть окно</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Окно тренировки QZ, свёрнуто</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Вопрос Peloton ждёт ответа</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Переместить на другую сторону</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Закрыть окно</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4626,6 +4763,16 @@ This may take a few moments on first startup.</source>
         <translation>Android разрешает 5 поисков Bluetooth за 30 с, следующий начнётся через %1 с</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (пульсометр): нет пульса. Тренажёр передаёт пульс: %2 уд/мин. Брать пульс с тренажёра? Вернуть пульсометр можно в «Параметрах пульса».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Не найдено: %1 (пульсометр). Тренажёр передаёт пульс: %2 уд/мин. Брать пульс с тренажёра? Вернуть пульсометр можно в «Параметрах пульса».</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>на паузе</translation>
@@ -4975,6 +5122,26 @@ and restart QZ</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ЧЁРНЫЙ ЭКРАН</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Уровень темпа</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Поворот влево</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Поворот вправо</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Навигация влево</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Навигация вправо</translation>
     </message>
 </context>
 <context>
@@ -5698,6 +5865,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Ошибка связи по универсальному протоколу FitPro. Используйте физическую кнопку STOP на беговой дорожке.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Дистанционное управление FitPro отклонено. Используйте консоль беговой дорожки.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5828,6 +5999,34 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>Каталанский</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Эстонский</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Латышский</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Литовский</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Хорватский</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Словенский</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Словацкий</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Болгарский</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -7161,6 +7360,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>На странице «Графики», на графике главного экрана во время тренировки и в графиках письма о тренировке линии мощности, каденса и скорости рисуются скользящим средним за выбранное окно, а не посекундными исходными значениями. На графике главного экрана это среднее за последние секунды до каждой точки включительно. «Авто»: во время тренировки – 3 секунды; после «Стоп» – 3 секунды и ещё 2 за каждые полные 30 минут тренировки, не больше 15. Средние, максимумы, зоны, распределение мощности и файл FIT по-прежнему считаются по исходным значениям. По умолчанию – «Выкл.».</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Автопереключение графиков (секунды):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Сколько секунд показывать каждый график на весь экран до перехода к следующему, от 1 до 60. Чтобы запустить переключение, разверните график на весь экран и нажмите кнопку воспроизведения в правом верхнем углу. По умолчанию – 5.</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -9974,6 +10181,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Максимальная передача:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Максимально допустимое значение передачи. По умолчанию: 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Минимальная передача:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Минимально допустимое значение передачи. По умолчанию: -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, экспериментальный)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Только для старой модели гребного тренажёра DKN TC174. Отключите FTMS Bike и FTMS Rower и перезапустите QZ. Диагностическая поддержка только для чтения.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10133,8 +10364,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Скорость</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>порядковый номер:</translation>
+        <source>Order index:</source>
+        <translation>Порядковый номер:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10547,16 +10778,16 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Предустановка сопротивления 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>значение:</translation>
+        <source>Value:</source>
+        <translation>Значение:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>подпись:</translation>
+        <source>Label:</source>
+        <translation>Подпись:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>цвет:</translation>
+        <source>Color:</source>
+        <translation>Цвет:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10631,8 +10862,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Предустановка зоны мощности 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>значение зоны:</translation>
+        <source>Zone value:</source>
+        <translation>Значение зоны:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10845,6 +11076,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Off</source>
         <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Уровень темпа гребли Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Изменяйте уровень темпа гребли Peloton во время тренировки.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Порядковый индекс:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Большие кнопки рулевого управления</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Показывает на панели кнопки поворота влево и вправо для подключённых приложений. Перезапустите QZ, чтобы включить виртуальную службу рулевого управления Bluetooth для Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Большие кнопки навигации</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Показывает кнопки навигации влево и вправо для приложений OpenBikeControl, таких как MyWhoosh. Эти кнопки выбирают направление маршрута, а не управляют рулём велосипеда.</translation>
     </message>
 </context>
 <context>

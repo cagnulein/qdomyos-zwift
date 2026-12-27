@@ -185,6 +185,8 @@ void fakebike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
 
 void fakebike::createVirtualBike(bool forceClassicMode, DirconManager *existingDirconManager) {
     emit debug(QStringLiteral("creating virtual bike interface..."));
+    // The advertising on Android has one callback for all: the old bike stops it, so it goes before the new one starts
+    this->setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE);
     auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService, 4, 1.0, forceClassicMode,
                                        existingDirconManager);
     connect(virtualBike, &virtualbike::changeInclination, this, &fakebike::changeInclinationRequested);

@@ -1997,7 +1997,9 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         if (homeform::singleton()->trainingProgram()) {
             trainprogram *program = homeform::singleton()->trainingProgram();
             const trainrow currentRow = program->getRowFromCurrent(0);
-            obj.setProperty(QStringLiteral("training_row_index"), program->currentRowIndex());
+            // homeform keeps a program object even without a loaded workout, so -1 is for the empty one too
+            obj.setProperty(QStringLiteral("training_row_index"),
+                            program->rows.isEmpty() ? -1 : program->currentRowIndex());
             obj.setProperty(QStringLiteral("training_row_elapsed"), program->currentRowElapsedSeconds());
             obj.setProperty(QStringLiteral("training_row_open_ended"), trainprogram::isBlockingTransitionRow(currentRow));
             obj.setProperty(QStringLiteral("training_row_wait_for_lap"), currentRow.waitForLap);

@@ -135,6 +135,9 @@ class virtualbike : public virtualdevice {
     void echelonWriteStatus();
     bool isEchelonVirtualEnabled() const;
     bool garminPowerMeter() const;
+#ifdef Q_OS_ANDROID
+    void startAndroidAdvertising();
+#endif
     void attachDirconManager(DirconManager *manager);
 
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,

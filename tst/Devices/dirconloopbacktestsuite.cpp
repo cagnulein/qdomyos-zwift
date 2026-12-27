@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QEvent>
 #include <QEventLoop>
 #include <QSettings>
 #include <QTcpServer>
@@ -14,11 +15,15 @@
 #include <thread>
 
 #include "Tools/testsettings.h"
+#include "devices/dircon/dircondiscovery.h"
 #include "devices/dircon/dirconmanager.h"
 #include "devices/dircon/wahoodirconbike.h"
 #include "devices/dircon/wahoodircontreadmill.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/faketreadmill/faketreadmill.h"
+#include "qmdnsengine/dns.h"
+#include "qmdnsengine/message.h"
+#include "qmdnsengine/record.h"
 #include "qzsettings.h"
 #include "virtualdevices/virtualtreadmill.h"
 
@@ -316,4 +321,46 @@ void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
     finished.set_value();
     watchdog.join();
     testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_stopped_discovery_ignores_a_late_service() {
+    const QByteArray type = QByteArrayLiteral("_wahoo-fitness-tnp._tcp.local.");
+    const QByteArray name = QByteArrayLiteral("Late KICKR.") + type;
+
+    QMdnsEngine::Record ptr;
+    ptr.setName(type);
+    ptr.setType(QMdnsEngine::PTR);
+    ptr.setTtl(120);
+    ptr.setTarget(name);
+    QMdnsEngine::Record srv;
+    srv.setName(name);
+    srv.setType(QMdnsEngine::SRV);
+    srv.setTtl(120);
+    srv.setTarget(QByteArrayLiteral("late-kickr.local."));
+    srv.setPort(36866);
+    QMdnsEngine::Message message;
+    message.setResponse(true);
+    message.addRecord(ptr);
+    message.addRecord(srv);
+
+    // The same message makes a resolver while the discovery runs, so it does announce a service
+    DirconDiscovery running;
+    running.startDiscovery();
+    QMdnsEngine::Server *runningServer = running.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(runningServer, nullptr);
+    emit runningServer->messageReceived(message);
+    EXPECT_EQ(running.findChildren<QMdnsEngine::Resolver *>().size(), 1);
+
+    // After the stop the server and the browser live until the event loop gets to deleteLater()
+    DirconDiscovery stopped;
+    stopped.startDiscovery();
+    QMdnsEngine::Server *stoppedServer = stopped.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(stoppedServer, nullptr);
+    stopped.stopDiscovery();
+    emit stoppedServer->messageReceived(message);
+    EXPECT_EQ(stopped.findChildren<QMdnsEngine::Resolver *>().size(), 0);
+
+    // Now, while their server and cache are there: the browsers have no parent and would outlive them
+    running.stopDiscovery();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }

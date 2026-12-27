@@ -567,6 +567,11 @@ class QZSettings {
     static const QString tile_target_power_order;
     static constexpr int default_tile_target_power_order = 20;
 
+    static const QString tile_rower_pace_level_enabled;
+    static constexpr bool default_tile_rower_pace_level_enabled = false;
+    static const QString tile_rower_pace_level_order;
+    static constexpr int default_tile_rower_pace_level_order = 86;
+
     static const QString tile_target_zone_enabled;
     static constexpr bool default_tile_target_zone_enabled = false;
 
@@ -3795,6 +3800,13 @@ class QZSettings {
      */
     static const QString tile_chart_minutes;
     static constexpr int default_tile_chart_minutes = 5;
+
+    /**
+     * @brief Seconds (1 to 60) each full screen chart stays before the next one while they switch automatically
+     * (inner_templates/chartjs/chartfullscreen.js)
+     */
+    static const QString chart_auto_advance_seconds;
+    static constexpr int default_chart_auto_advance_seconds = 5;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
