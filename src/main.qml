@@ -239,6 +239,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // Modern look: from Stop to the answer to "How was this workout?" (Home.qml), after which the screenshot of
+    // the workout is taken. The question about the clipboard workout waits: open under that card, it was in it
+    property bool workoutRatingPending: false
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -843,22 +846,30 @@ ApplicationWindow {
         onTriggered: window.lapPromptVisible = false
     }
 
-    Timer {
-        interval: 1
-        repeat: false
-        running: (rootItem.toastRequested !== "")
-        onTriggered: {
-            if (window.isLapPromptMessage(rootItem.toastRequested)) {
-                window.lapPromptText = rootItem.toastRequested;
+    // Every message of homeform, in their order: two in a row are two toasts
+    function showPendingToasts() {
+        var pending = rootItem ? rootItem.takeToasts() : []
+        for (var i = 0; i < pending.length; i++) {
+            var message = pending[i].text
+            if (message === "")
+                continue
+            if (window.isLapPromptMessage(message)) {
+                window.lapPromptText = message;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
-                rootItem.announceForAccessibility(rootItem.toastRequested);
+                rootItem.announceForAccessibility(message);
             } else {
-                toast.show(rootItem.toastRequested);
+                toast.show(message, 0, pending[i].series);
             }
-            rootItem.toastRequested = "";
         }
+    }
+
+    // callLater: the messages of the start are shown once the window runs, not while homeform is being made
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onToastAdded() { Qt.callLater(window.showPendingToasts) }
     }
 
     Timer {
@@ -1164,19 +1175,29 @@ ApplicationWindow {
                 }
 
                 Label {
-                    width: Math.min(implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
+                    width: Math.min(gymModeStatusUnwrapped.implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
                     // Bluetooth is off: the one thing to do here, so larger and bold (modern: Title
                     // Small, under the Title of the window, and Body of the type scale). appFontPx: the
                     // size of the controls this label had before (on iOS the app font is bigger)
                     font.pixelSize: popupGymMode.modern ? (popupGymMode.bluetoothOff ? window.ui.fontTitleSmall : window.ui.fontBody)
                                     : window.fontPx(popupGymMode.bluetoothOff ? window.appFontPx + 6 : window.appFontPx)
                     font.bold: popupGymMode.bluetoothOff
-                    text: popupGymMode.bluetoothOff ? qsTranslate("homeform", "Bluetooth is off")
+                    // or Nearby devices is not allowed (Android 12 and newer)
+                    text: popupGymMode.bluetoothOff ? rootItem.bluetoothSearchStatus()
                           : popupGymMode.devices.length === 0 ? qsTranslate("homeform", "Searching for the device...")
                           : qsTr("QZ found the nearby Bluetooth trainers. Choose the machine you want to use for this session.")
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     color: window.ui.ink(Material.foreground)
+                    // the width of the longest line: a wrapped Text of Qt 5 adds up the widths of its
+                    // lines in implicitWidth, and two short ones would stand apart from the mark
+                    Text {
+                        id: gymModeStatusUnwrapped
+                        visible: false
+                        text: parent.text
+                        font: parent.font
+                        Accessible.ignored: true
+                    }
                 }
             }
 
@@ -1647,7 +1668,7 @@ ApplicationWindow {
         onYesClicked: rootItem.clipboard_delete_finished_workout()
         onNoClicked: rootItem.clipboard_keep_finished_workout()
         backAnswersNo: window.ui.modern
-        visible: rootItem.clipboardWorkoutDeletePromptRequested
+        visible: rootItem.clipboardWorkoutDeletePromptRequested && !window.workoutRatingPending
     }
 
     UiMessageDialog {
@@ -1931,7 +1952,7 @@ ApplicationWindow {
 
             } else {
                 console.log("coordinate is NOT valid for map");
-                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
+                toast.show(qsTr("To see the map, connect your equipment and open a GPX route."))
             }
         }
         function loadVideo() {
@@ -2747,6 +2768,12 @@ ApplicationWindow {
             toolButtonSaveSettings.visible = true;
             stackView.push("settings.qml")
             break
+        case "currentsetup":
+            // A closing drawer still takes a second tap: of two pages the lower one, leaving, would then say
+            // that none is shown
+            if (!(stackView.currentItem && stackView.currentItem.isCurrentSetup))
+                stackView.push("CurrentSetup.qml")
+            break
         case "history":
             stackView.push("WorkoutsHistory.qml")
             stackView.currentItem.fitfile_preview_clicked.connect(fitfile_preview_clicked)
@@ -2943,6 +2970,13 @@ ApplicationWindow {
                     text: qsTr("Settings")
                     width: parent.width
                     onClicked: drawerAction("settings")
+                }
+                ItemDelegate {
+                    text: qsTr("Current setup")
+                    width: parent.width
+                    onClicked: drawerAction("currentsetup")
+                    // Qt 5.15: the double tap of the screen reader does not send clicked()
+                    Accessible.onPressAction: clicked()
                 }
 
                 // The question of the home page again (Home.qml), for those who said no. The only text
@@ -3328,6 +3362,7 @@ ApplicationWindow {
 
                 Loader { property string title: qsTr("App"); sourceComponent: drawerSectionHeader }
                 UiDrawerItem { text: qsTr("Settings"); iconName: "settings"; onClicked: drawerAction("settings") }
+                UiDrawerItem { text: qsTr("Current setup"); iconName: "devices_other"; onClicked: drawerAction("currentsetup") }
                 UiDrawerItem { text: qsTr("Wizard"); iconName: "rocket_launch"; onClicked: drawerAction("wizard") }
                 UiDrawerItem { text: qsTr("Swag Bag"); iconName: "redeem"; onClicked: drawerAction("swagbag") }
                 UiDrawerItem { text: qsTr("Help"); iconName: "help"; external: true; onClicked: drawerAction("help") }
@@ -3542,6 +3577,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
             anchors.bottomMargin: 16 + window.getBottomPadding()
+            covered: consoleTypeHint.asksType
         }
     }
 
@@ -3551,7 +3587,11 @@ ApplicationWindow {
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
     HeartRateSuggestion { id: heartRateSuggestion }
-    ConsoleTypeHint { above: heartRateSuggestion }
+    ConsoleTypeHint {
+        id: consoleTypeHint
+        above: heartRateSuggestion
+        onHelpClicked: supportHelpButton.openReport()
+    }
 }
 
 /*##^##

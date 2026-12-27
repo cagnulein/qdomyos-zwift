@@ -51,6 +51,7 @@ class faketreadmill : public treadmill {
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
     double speedBeforePause = 0;
+    bool watchCadenceUsed = false; // a watch has given a cadence: its 0 is a real one, not a missing watch
 
     bool initDone = false;
     bool initRequest = false;

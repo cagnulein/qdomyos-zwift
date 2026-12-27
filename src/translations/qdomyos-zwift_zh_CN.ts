@@ -9,6 +9,24 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 分钟</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>现在</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ 发现了 %1，但不认识它。这是什么？</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>您的选择会打开需要启用的设置。QZ 不会自行更改任何内容。</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 已连接，但没有发送数据。如果您已经在锻炼，这是什么？</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 现在可以与 QZ 配合使用了。是否发送调试日志，让 QZ 以后为所有人自动连接它？</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>发送前您会看到邮件内容。</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>发送日志</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步机</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船机</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 报告它是单车或椭圆机，而不是跑步机。它是哪一种？</translation>
@@ -94,6 +148,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>衷心感谢&lt;br&gt;所有开发者&lt;br&gt;（按字母顺序）：</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>当前配置</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>健身器材</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>传感器</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>虚拟设备</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>蓝牙已关闭</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>正在搜索设备...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>搜索已停止</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>无健身器材</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>无传感器</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo 直连</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>已登录</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>未登录</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>无连接</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>健身车</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步机</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>椭圆机</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船机</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>登山机</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>跳绳</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>已连接</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未连接</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>模拟</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>连接状态未知，最后的值 %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>连接状态未知</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>心率</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>踏频</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>风扇</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>正在等待健身器材</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>连接健身器材后启动</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>未运行</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>仅通过 Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>应用已通过蓝牙连接</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>没有应用通过蓝牙连接</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>随器材数据发送，并作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>随器材数据发送，单独的服务不广播</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>仅随器材数据发送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>仅作为单独的服务发送</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>仅作为单独的服务发送，该服务不广播</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>不发送</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>手表可以把 QZ 当作步频传感器</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>手表可以把 QZ 当作功率计</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>手表无法使用：请打开“%1”</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>此虚拟设备不使用</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>应用连接数：%1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>应用已连接</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>没有应用连接</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>M月d日</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>yyyy年M月d日</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>上次使用：%1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>从列表中移除</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>要从列表中移除“%1”吗？设备再次连接后会重新出现。</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>从列表中移除 %1</translation>
     </message>
 </context>
 <context>
@@ -187,6 +467,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>发现心率传感器：%1 个</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>使用设备心率</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -492,6 +776,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>移除卡片：%1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>卡片选项：%1</translation>
     </message>
 </context>
 <context>
@@ -1603,6 +1891,13 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>宽 %1，高 %2</translation>
+    </message>
+</context>
+<context>
     <name>TrainingProgramsList</name>
     <message>
         <source>Delete workout?</source>
@@ -2590,6 +2885,16 @@ Do you want to update QZ settings?</source>
         <translation>左右滑动切换图表</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>自动切换图表</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>停止自动切换图表</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton 训练进行中！</translation>
     </message>
@@ -2858,6 +3163,66 @@ Do you want to update QZ settings?</source>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>请截取本页面的屏幕截图。然后完全关闭 QZ，重新打开，等待健身器材连接。</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>请让 QZ 保持在屏幕上。</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>将 QZ 和 %1 连接到同一网络。</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>在另一台设备上运行 %1。</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>在 %1 中开启 %2。</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>选择 %1 两次：分别作为 %2 和 %3。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>在 %1 中，选择 %2 作为跑步速度来源。</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>在 %1 中，选择 %2 作为 %3。</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ 或本设备的名称</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>本设备的名称</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android 版 %1 会显示另一个名称：QZ 或本设备的名称。</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>在 %1 中添加器材，品牌选择 %2，而不是您的健身器材的品牌。</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>选择本设备。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>在 %1 中，选择本设备（而不是您的健身器材）作为 %2。</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>在 %1 中，选择本设备作为划船机。</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>欢迎使用 QZ</translation>
     </message>
@@ -3076,6 +3441,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>您将看到基于所选功能的自定义配置。</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>将 %1 连接到 QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>在 %1 中查找</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3682,6 +4055,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>缩小窗口</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>最小化窗口</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ 锻炼窗口，已最小化</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton 问题等待回答</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>移到另一侧</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>关闭窗口</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4432,6 +4825,16 @@ This may take a few moments on first startup.</source>
         <translation>Android 允许 30 秒内进行 5 次蓝牙搜索，下一次将在 %1 秒后开始</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1（心率传感器）：没有心率。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>未找到 %1（心率传感器）。设备正在发送心率：%2 bpm。改用设备的心率吗？可在“心率选项”中重新选择传感器。</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>已暂停</translation>
@@ -4760,6 +5163,12 @@ This may take a few moments on first startup.</source>
         <translation>无法打开电子邮件应用</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>请允许“附近的设备”权限
+并重新启动 QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>蓝牙已关闭</translation>
     </message>
@@ -4775,6 +5184,26 @@ This may take a few moments on first startup.</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>黑屏</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>配速等级</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>向左转向</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>向右转向</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>向左导航</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>向右导航</translation>
     </message>
 </context>
 <context>
@@ -5152,6 +5581,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>设置</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>当前配置</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>试用新界面</translation>
     </message>
@@ -5493,6 +5926,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>FitPro 通用协议通信失败。请使用跑步机上的实体 STOP 按钮。</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro 远程控制被拒绝。请使用跑步机控制台。</translation>
     </message>
 </context>
 <context>
@@ -6615,6 +7052,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>在“图表”页面、主屏幕的实时图表和训练邮件的图表中，功率、踏频和速度曲线按所选窗口的移动平均绘制，而不是逐秒的原始值。主屏幕的实时图表取截至每个点（含该点）最近若干秒的平均值。自动：训练中为 3 秒；停止后为 3 秒，训练每满 30 分钟再加 2 秒，最多 15 秒。平均值、最大值、区间、功率分布和 FIT 文件仍使用原始值。默认为关。</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>自动切换图表（秒）：</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>每个全屏图表在切换到下一个之前显示的时间，1 到 60 秒。要开始切换，请全屏打开一个图表，然后点按右上角的播放按钮。默认值为 5。</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>心率分布</translation>
     </message>
@@ -6877,6 +7322,34 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Catalan</source>
         <translation>加泰罗尼亚语</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>爱沙尼亚语</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>拉脱维亚语</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>立陶宛语</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>克罗地亚语</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>斯洛文尼亚语</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>斯洛伐克语</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>保加利亚语</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -8115,8 +8588,8 @@ Please enter it below:</source>
         <translation>FTMS划船机:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>允许您强制 QZ 连接到您的 FTMS 划船机。如果您不确定，请保持此项禁用，并发送电子邮件给 QZ 支持。默认值是“禁用”。</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>如果 QZ 无法连接您的划船机或不显示数据，但它在其他应用（例如 Kinomap）中可作为 FTMS 划船机使用，请在此选择它。如果 QZ 已显示数据，请保持“已禁用”。默认为“已禁用”。</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -9810,6 +10283,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>最大挡位：</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>允许的最大挡位值。默认值为 999。</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>最小挡位：</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>允许的最小挡位值。默认值为 -999。</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR（TC174，实验性）</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>仅适用于旧款 DKN TC174 划船机。请将 FTMS Bike 和 FTMS Rower 设为禁用，然后重启 QZ。仅支持只读诊断。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -9973,7 +10470,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>速度</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>排序索引：</translation>
     </message>
     <message>
@@ -10395,15 +10892,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation>预设阻力 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>值:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>标签:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>颜色:</translation>
     </message>
     <message>
@@ -10479,7 +10976,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>预设功率区 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>区域值：</translation>
     </message>
     <message>
@@ -10665,6 +11162,62 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation>预设速度 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>配速（单车）</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>根据单车速度计算的当前每英里或每公里配速，第二行显示平均配速和最快配速（单车）</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>图表样式：</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>显示的分钟数（所有图表）：</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>数值和曲线</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>整块磁贴图表</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton 划船配速等级</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>在锻炼期间调整 Peloton 划船配速等级。</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>排序索引：</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>大号转向按钮</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>在仪表板上显示左右转向按钮，供已连接的应用使用。请重启 QZ，以启用用于 Zwift 的虚拟 Bluetooth 转向服务。</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>大号导航按钮</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>显示左右导航按钮，供 MyWhoosh 等 OpenBikeControl 应用使用。这些按钮用于选择路线方向，而非控制自行车转向。</translation>
     </message>
 </context>
 <context>

@@ -2091,6 +2091,13 @@ int main(int argc, char *argv[]) {
 #endif
             // screen and CPU will stay awake during this section
             // lock will be released when helper object goes out of scope
+#ifdef Q_OS_ANDROID
+            // CustomQtActivity.onDestroy() must not wait for Qt before this
+            QTimer::singleShot(0, [] {
+                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                          "qtEventLoopStarted", "()V");
+            });
+#endif
             return app->exec();
         }
 #ifdef Q_OS_MACOS

@@ -9,6 +9,6 @@ Android builds install the shared `jar/QtAndroidBluetooth.jar` and check its SHA
 (cd jar && sha256sum QtAndroidBluetooth.jar > ../QtAndroidBluetooth.sha256)
 ```
 
-The script reapplies patches 0002, 0003, 0004, 0006 and 0009 in order. It compiles the patched Java sources together and replaces their class entries, including inner classes, in the Qt bundle JAR. The Qt 5.15.0 native Android bundle carries the native part of 0006. For a new Java fix, add its patch to the ordered list, update the source mirror if used elsewhere, then commit the regenerated JAR and checksum. Android CI rebuilds and compares the entire JAR.
+The script reapplies patches 0002, 0003, 0004, 0006, 0009 and 0010 in order. It compiles the patched Java sources together and replaces their class entries, including inner classes, in the Qt bundle JAR. The Qt 5.15.0 native Android bundle carries the native part of 0006. For a new Java fix, add its patch to the ordered list, update the source mirror if used elsewhere, then commit the regenerated JAR and checksum. Android CI rebuilds and compares the entire JAR.
 
 Patches 0005, 0007 and 0008 use `build_qtandroid_jar.sh` for `jar/QtAndroid.jar`.

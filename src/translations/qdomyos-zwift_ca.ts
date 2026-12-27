@@ -9,6 +9,24 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ara</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Mida</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ ha trobat %1, però no el coneix. Què és?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>La teva elecció obre l&apos;ajust que cal activar. QZ no canvia res tot sol.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 està connectat, però no envia dades. Si ja estàs entrenant, què és?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 ja funciona amb QZ. Vols enviar el registre de depuració perquè QZ el connecti tot sol a tothom?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Veuràs el correu abans d&apos;enviar-lo.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Envia el registre</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajuda</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indica que és una bicicleta o una el·líptica, no una cinta de córrer. Quina és?</translation>
@@ -94,6 +148,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Moltes gràcies a&lt;br&gt;tots els desenvolupadors&lt;br&gt;(per ordre alfabètic):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Aparell</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensors</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispositiu virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connexions</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>El Bluetooth està desactivat</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>S’està cercant el dispositiu...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Cerca aturada</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Cap aparell</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Cap sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sessió iniciada</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Sessió no iniciada</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Cap connexió</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Simulador d’escales</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Corda de saltar</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connectat</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>No connectat</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulat</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Estat de la connexió desconegut, últim valor %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Estat de la connexió desconegut</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadència</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Esperant l’aparell</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>S’inicia quan es connecta un aparell</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No està en marxa</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Només per Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Cap aplicació connectada per Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>S’envia amb les dades de l’aparell i com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>S’envia amb les dades de l’aparell; el servei separat no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>S’envia només amb les dades de l’aparell</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>S’envia només com a servei separat</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>S’envia només com a servei separat, que no s’anuncia</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>No s’envia</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>El rellotge pot fer servir QZ com a sensor de peu</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>El rellotge pot fer servir QZ com a mesurador de potència</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>El rellotge no el pot fer servir: activa %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Aquest dispositiu virtual no el fa servir</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Connexions d’aplicacions: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicació connectada</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Cap aplicació connectada</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM &apos;del&apos; yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Últim ús: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Treure de la llista</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Voleu treure «%1» de la llista? Tornarà quan es connecti de nou.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Treu</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Treu %1 de la llista</translation>
     </message>
 </context>
 <context>
@@ -187,6 +467,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>S’han trobat sensors de freqüència cardíaca: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Usa la de l’aparell</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -476,6 +760,10 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Treu la rajola: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Opcions de la rajola: %1</translation>
     </message>
 </context>
 <context>
@@ -1584,6 +1872,13 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port de %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>amplada %1, alçada %2</translation>
     </message>
 </context>
 <context>
@@ -2823,12 +3118,82 @@ Vols actualitzar la configuració de QZ?</translation>
         <translation>Llisca a l’esquerra o a la dreta per canviar de gràfic</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Canvia de gràfic automàticament</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Atura el canvi automàtic de gràfics</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Desnivell positiu acumulat</translation>
     </message>
 </context>
 <context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fes una captura de pantalla d&apos;aquesta pàgina. Després tanca QZ del tot, torna&apos;l a obrir i espera que es connecti el teu aparell.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Mantén QZ a la pantalla.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Connecta QZ i %1 a la mateixa xarxa.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Executa %1 en un altre dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>A %1, activa %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selecciona %1 dues vegades: com a %2 i com a %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>A %1, selecciona %2 com a font de la velocitat de cursa.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>A %1, selecciona %2 com a %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ o el nom d&apos;aquest dispositiu</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>El nom d&apos;aquest dispositiu</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 a Android mostra un altre nom: QZ o el nom d&apos;aquest dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>A %1, afegeix un equipament i tria la marca %2, no la marca del teu aparell.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selecciona aquest dispositiu.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>A %1, selecciona aquest dispositiu, no el teu aparell, com a %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>A %1, selecciona aquest dispositiu com a màquina de rem.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Et donem la benvinguda a QZ</translation>
@@ -3000,6 +3365,14 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aquí veuràs configuracions personalitzades segons la funció seleccionada.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Connecta %1 a QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>A %1, busca</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3644,6 +4017,26 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Smaller window</source>
         <translation>Redueix la finestra</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimitza la finestra</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Finestra d&apos;entrenament de QZ, minimitzada</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pregunta de Peloton pendent de resposta</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mou a l&apos;altre costat</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Tanca la finestra</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4310,6 +4703,16 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Android permet 5 cerques de Bluetooth en 30 s; la següent comença d’aquí a %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor cardíac): no hi ha dades de freqüència cardíaca. L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>No s’ha trobat %1 (sensor cardíac). L’aparell envia una freqüència cardíaca de %2 ppm. Vols fer servir aquesta? Pots tornar a triar el sensor a «Opcions de freqüència cardíaca».</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>en pausa</translation>
@@ -4694,6 +5097,12 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>QZ s’està executant</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permet &quot;Dispositius propers&quot;
+i reinicia QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>El Bluetooth està desactivat</translation>
     </message>
@@ -4713,6 +5122,26 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>PANTALLA NEGRA</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivell de ritme</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Gira a l’esquerra</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Gira a la dreta</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navega a l’esquerra</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navega a la dreta</translation>
     </message>
 </context>
 <context>
@@ -5274,6 +5703,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Rem</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Configuració actual</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Prova la nova interfície</translation>
     </message>
@@ -5410,6 +5843,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Ha fallat la comunicació amb el protocol FitPro genèric. Utilitza el botó físic STOP de la cinta de córrer.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Control remot FitPro rebutjat. Utilitza la consola de la cinta de córrer.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5540,6 +5977,34 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Catalan</source>
         <translation>Català</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonià</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letó</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituà</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croat</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Eslovè</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Eslovac</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Búlgar</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -7562,8 +8027,8 @@ Introdueix-lo a continuació:</translation>
         <translation>Rem FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Permet forçar QZ a connectar-se al teu rem FTMS. Si tens dubtes, deixa-ho a «Desactivat» i envia un correu al suport de QZ. Per defecte: «Desactivat».</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Tria aquí el teu rem si QZ no s&apos;hi connecta o no mostra dades, però en altres aplicacions funciona com a rem FTMS (per exemple, a Kinomap). Si QZ ja mostra les teves dades, deixa-ho en Desactivat. Per defecte: Desactivat.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -9531,6 +9996,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>A la pàgina de gràfics, al gràfic en directe de la pantalla principal i als gràfics del correu d’entrenament, mostra les línies de potència, cadència i velocitat com una mitjana mòbil de la finestra triada en lloc dels valors bruts de cada segon. Al gràfic en directe és la mitjana dels darrers segons fins a cada punt. Automàtic: 3 segons durant l’entrenament; després de prémer Atura, 3 segons més 2 per cada 30 minuts complets d’entrenament, fins a 15. Les mitjanes, màxims, zones, distribució de potència i fitxer FIT continuen utilitzant valors bruts. Per defecte: desactivat.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Canvi automàtic de gràfics (segons):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Quant de temps es mostra cada gràfic a pantalla completa abans del següent, d’1 a 60 segons. Per iniciar el canvi, obre un gràfic a pantalla completa i toca el botó de reproducció de l’angle superior dret. Per defecte és 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Perfil de marxes virtuals</translation>
     </message>
@@ -9657,6 +10130,30 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Marxa màxima:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valor màxim de marxa permès. El valor per defecte és 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Marxa mínima:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valor mínim de marxa permès. El valor per defecte és -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Només per a l’antic rem DKN TC174. Configura FTMS Bike i FTMS Rower com a Desactivat i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
 </context>
 <context>
@@ -9817,8 +10314,8 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Velocitat</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>índex d’ordre:</translation>
+        <source>Order index:</source>
+        <translation>Índex d’ordre:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10211,16 +10708,16 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Resistència predefinida 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valor:</translation>
+        <source>Value:</source>
+        <translation>Valor:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiqueta:</translation>
+        <source>Label:</source>
+        <translation>Etiqueta:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>color:</translation>
+        <source>Color:</source>
+        <translation>Color:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10287,8 +10784,8 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Zona de potència predefinida 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valor de zona:</translation>
+        <source>Zone value:</source>
+        <translation>Valor de zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10501,6 +10998,62 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Velocitat predefinida 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritme (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritme actual per milla o quilòmetre a partir de la velocitat de la bicicleta, amb el ritme mitjà i el màxim a la segona línia (bicicleta)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Estil del gràfic:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minuts mostrats (tots els gràfics):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valor i corba</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Gràfic a tota la rajola</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivell de ritme de rem Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajusta el nivell de ritme de rem Peloton durant un entrenament.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Índex d’ordre:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Botons grans de direcció</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Mostra al tauler botons per girar a l’esquerra i a la dreta a les aplicacions connectades. Reinicia QZ per activar el servei Bluetooth virtual de direcció per a Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Botons grans de navegació</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Mostra botons de navegació esquerra i dreta per a aplicacions OpenBikeControl com MyWhoosh. Aquests botons seleccionen la direcció del recorregut en lloc de girar la bicicleta.</translation>
     </message>
 </context>
 <context>

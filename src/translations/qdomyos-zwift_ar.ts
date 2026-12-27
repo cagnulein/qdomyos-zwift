@@ -9,6 +9,24 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 دقيقة</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>الآن</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>الحجم</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>عثر QZ على %1 لكنه لا يعرفه. ما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>يفتح اختيارك الإعداد المطلوب تفعيله. لا يغيّر QZ أي شيء من تلقاء نفسه.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 متصل لكنه لا يرسل بيانات. إذا كنت تتمرن بالفعل، فما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>يعمل %1 الآن مع QZ. هل تريد إرسال سجل التصحيح ليتصل به QZ تلقائيًا لدى الجميع؟</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>سترى الرسالة قبل إرسالها.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>إرسال السجل</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>مساعدة</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
@@ -94,6 +148,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>الإعداد الحالي</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>المستشعرات</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>الجهاز الافتراضي</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>الاتصالات</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth مغلق</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>جارٍ البحث عن الجهاز...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>توقف البحث</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>لا يوجد جهاز تمرين</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>لا توجد مستشعرات</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>اتصال Wahoo المباشر</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>تم تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>لم يتم تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>لا توجد اتصالات</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>دراجة</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>جهاز التمارين البيضاوي</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>جهاز صعود الدرج</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>حبل القفز</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>متصل</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>غير متصل</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>محاكاة</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>حالة الاتصال غير معروفة، آخر قيمة %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>حالة الاتصال غير معروفة</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>معدل ضربات القلب</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>الإيقاع</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>القدرة</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>المروحة</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>في انتظار جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>يبدأ عند اتصال جهاز التمرين</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>لا يعمل</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>عبر Wi-Fi فقط</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>تطبيق متصل عبر Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>لا يوجد تطبيق متصل عبر Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين وكخدمة منفصلة</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين، والخدمة المنفصلة غير معلنة</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>يُرسل ضمن بيانات جهاز التمرين فقط</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>يُرسل كخدمة منفصلة فقط</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>يُرسل كخدمة منفصلة فقط، وهي غير معلنة</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>لا يُرسل</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>يمكن للساعة استخدام QZ كمستشعر خطوات</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>يمكن للساعة استخدام QZ كمقياس قدرة</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>لا يمكن للساعة استخدامه: فعّل %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>لا يستخدمه هذا الجهاز الافتراضي</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>اتصالات التطبيقات: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>تطبيق متصل</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>لا يوجد تطبيق متصل</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>آخر استخدام: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>الإزالة من القائمة</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>هل تريد إزالة «%1» من القائمة؟ سيعود عند اتصاله مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>إزالة %1 من القائمة</translation>
     </message>
 </context>
 <context>
@@ -187,6 +467,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>تم العثور على مستشعرات نبض القلب: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>استخدام نبض الجهاز</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -473,6 +757,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>إزالة مربع: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>خيارات المربع: %1</translation>
     </message>
 </context>
 <context>
@@ -1577,6 +1865,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>العرض %1، الارتفاع %2</translation>
     </message>
 </context>
 <context>
@@ -2816,12 +3111,82 @@ Do you want to update QZ settings?</source>
         <translation>اسحب يسارًا أو يمينًا للتبديل بين المخططات</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>تبديل المخططات تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>إيقاف التبديل التلقائي للمخططات</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>إجمالي الارتفاع المكتسب</translation>
     </message>
 </context>
 <context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>التقط لقطة شاشة لهذه الصفحة. ثم أغلق QZ تمامًا وافتحه مرة أخرى وانتظر حتى يتصل جهاز التمرين.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>أبقِ QZ ظاهرًا على الشاشة.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>صِل QZ و%1 بالشبكة نفسها.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>شغّل %1 على جهاز آخر.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>في %1، فعّل %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>اختر %1 مرتين: كـ %2 وكـ %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>في %1، اختر %2 كمصدر لسرعة الجري.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>في %1، اختر %2 كـ %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ أو اسم هذا الجهاز</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>اسم هذا الجهاز</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>يعرض %1 على Android اسمًا آخر: QZ أو اسم هذا الجهاز.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>في %1، أضف جهاز تمرين واختر العلامة التجارية %2، وليس العلامة التجارية لجهاز التمرين.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>اختر هذا الجهاز.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>في %1، اختر هذا الجهاز، وليس جهاز التمرين، كـ %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>في %1، اختر هذا الجهاز كجهاز تجديف.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
@@ -2985,6 +3350,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>توصيل %1 بـ QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>في %1، ابحث عن</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3629,6 +4002,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>تصغير النافذة</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>تقليص النافذة إلى فقاعة</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>نافذة تمرين QZ، مصغّرة</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>سؤال Peloton بانتظار الإجابة</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>نقل إلى الجانب الآخر</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>إغلاق النافذة</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4295,6 +4688,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (مستشعر النبض): لا توجد قراءة للنبض. يرسل الجهاز نبضًا قدره %2 نبضة/د. هل تريد استخدامه بدلًا من ذلك؟ يمكنك اختيار المستشعر مجددًا في «Heart Rate Options».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>تعذر العثور على %1 (مستشعر النبض). يرسل الجهاز نبضًا قدره %2 نبضة/د. هل تريد استخدامه بدلًا من ذلك؟ يمكنك اختيار المستشعر مجددًا في «Heart Rate Options».</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>متوقفة مؤقتًا</translation>
@@ -4679,6 +5082,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ قيد التشغيل</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>اسمح بإذن &quot;الأجهزة المجاورة&quot;
+ثم أعد تشغيل QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth مغلق</translation>
     </message>
@@ -4698,6 +5107,26 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>شاشة سوداء</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>مستوى الوتيرة</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>التوجيه يسارًا</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>التوجيه يمينًا</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>التنقل يسارًا</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>التنقل يمينًا</translation>
     </message>
 </context>
 <context>
@@ -5223,6 +5652,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>جهاز التجديف</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>الإعداد الحالي</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>جرّب الواجهة الجديدة</translation>
     </message>
@@ -5358,6 +5791,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>فشل الاتصال عبر بروتوكول FitPro العام. استخدم زر STOP الفعلي في جهاز المشي.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>تم رفض التحكم عن بُعد عبر FitPro. استخدم لوحة تحكم جهاز المشي.</translation>
     </message>
 </context>
 <context>
@@ -7508,8 +7945,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>اختر جهاز التجديف هنا إذا كان QZ لا يتصل به أو لا يعرض بيانات، بينما يعمل كجهاز تجديف FTMS في تطبيقات أخرى (مثل Kinomap). إذا كان QZ يعرض بياناتك بالفعل، فاتركه معطّلًا. الإعداد الافتراضي: معطّل.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8601,11 +9038,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>التوجيه يسارًا</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>التوجيه يمينًا</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -8633,11 +9070,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>التنقل يسارًا</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>التنقل يمينًا</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9457,6 +9894,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>في صفحة المخططات والمخطط المباشر للشاشة الرئيسية ومخططات البريد الإلكتروني للتمرين، تُرسم خطوط القدرة ومعدل التدوير والسرعة كمتوسط متحرك ضمن النافذة الزمنية المختارة بدلًا من القيم الخام لكل ثانية. في المخطط المباشر يُستخدم متوسط الثواني الأخيرة حتى كل نقطة. تلقائي: 3 ثوانٍ أثناء التمرين؛ بعد الإيقاف 3 ثوانٍ بالإضافة إلى ثانيتين لكل 30 دقيقة كاملة من التمرين، حتى 15 ثانية. تظل المتوسطات والقيم القصوى والمناطق وتوزيع القدرة وملف FIT مستندة إلى القيم الخام. الافتراضي هو الإيقاف.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>التبديل التلقائي للمخططات (بالثواني):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>مدة بقاء كل مخطط بملء الشاشة قبل الانتقال إلى التالي، من 1 إلى 60 ثانية. لبدء التبديل، افتح مخططًا بملء الشاشة واضغط على زر التشغيل في الزاوية العلوية اليمنى. القيمة الافتراضية 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>ملف التروس الافتراضية</translation>
     </message>
@@ -9583,6 +10028,58 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>البلغارية</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>السلوفاكية</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>السلوفينية</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>الإستونية</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>اللاتفية</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>الليتوانية</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>الكرواتية</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>أعلى ترس:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>أعلى قيمة مسموح بها للترس. القيمة الافتراضية هي 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>أدنى ترس:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>أدنى قيمة مسموح بها للترس. القيمة الافتراضية هي -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174، تجريبي)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>لجهاز التجديف القديم DKN TC174 فقط. اضبط FTMS Bike وFTMS Rower على معطّل وأعد تشغيل QZ. دعم تشخيصي للقراءة فقط.</translation>
     </message>
 </context>
 <context>
@@ -9743,7 +10240,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">السرعة</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10137,15 +10634,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10213,7 +10710,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10427,6 +10924,62 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Preset Speed 10</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>الوتيرة (دراجة)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>الوتيرة الحالية لكل ميل أو كيلومتر محسوبة من سرعة الدراجة، مع متوسط الوتيرة وأقصاها في السطر الثاني (دراجة)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>نمط المخطط:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>الدقائق المعروضة (كل المخططات):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>القيمة والمنحنى</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>مخطط بحجم المربع</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>إيقاف</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>مستوى وتيرة التجديف في Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>اضبط مستوى وتيرة التجديف في Peloton أثناء التمرين.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>فهرس الترتيب:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>أزرار توجيه كبيرة</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>يعرض أزرار التوجيه لليسار واليمين على لوحة المعلومات للتطبيقات المتصلة. أعد تشغيل QZ لتمكين خدمة التوجيه الافتراضية عبر Bluetooth لتطبيق Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>أزرار تنقل كبيرة</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>يعرض أزرار التنقل لليسار واليمين لتطبيقات OpenBikeControl مثل MyWhoosh. تحدد هذه الأزرار اتجاه المسار بدلاً من توجيه الدراجة.</translation>
     </message>
 </context>
 <context>
