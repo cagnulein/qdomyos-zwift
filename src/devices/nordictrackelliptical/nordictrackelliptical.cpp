@@ -29,6 +29,8 @@ nordictrackelliptical::nordictrackelliptical(bool noWriteResistance, bool noHear
     this->bikeResistanceOffset = bikeResistanceOffset;
 
     QSettings settings;
+    genericFitPro = settings.value(QZSettings::proform_elliptical_generic,
+                                   QZSettings::default_proform_elliptical_generic).toBool();
     nordictrack_elliptical_c7_5 = settings.value(QZSettings::nordictrack_elliptical_c7_5, QZSettings::default_nordictrack_elliptical_c7_5).toBool();
     nordictrack_se7i = settings.value(QZSettings::nordictrack_se7i, QZSettings::default_nordictrack_se7i).toBool();
     nordictrack_elliptical_s700 = settings.value(QZSettings::nordictrack_elliptical_s700, QZSettings::default_nordictrack_elliptical_s700).toBool();
@@ -694,6 +696,10 @@ void nordictrackelliptical::se7i_send_next_frame() {
 }
 
 void nordictrackelliptical::update() {
+    if (genericFitPro) {
+        genericTick();
+        return;
+    }
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
@@ -1125,6 +1131,17 @@ double nordictrackelliptical::GetResistanceFromPacket(QByteArray packet) {
 void nordictrackelliptical::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                   const QByteArray &newValue) {
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
+    if (genericFitPro) {
+        if (!genericStarted || genericWrites.empty() || characteristic != gattNotify1Characteristic)
+            return;
+        emit debug(QStringLiteral("FitPro elliptical << ") + newValue.toHex(' '));
+        auto frame = genericAssembler.append(FitProProtocol::Bytes(newValue.begin(), newValue.end()));
+        if (!frame.empty() && genericWriteIndex + 1 >= genericWrites.size() &&
+            frame[0] == FitProElliptical::family && frame[2] == genericSession.opcode() &&
+            genericReply.empty())
+            genericReply = frame;
+        return;
+    }
     Q_UNUSED(characteristic);
     QSettings settings;
     QString heartRateBeltName =
@@ -1609,6 +1626,10 @@ void nordictrackelliptical::stateChanged(QLowEnergyService::ServiceState state) 
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
+        if (genericFitPro && (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid())) {
+            genericFail(QStringLiteral("FitPro GATT characteristics unavailable"));
+            return;
+        }
         Q_ASSERT(gattWriteCharacteristic.isValid());
         Q_ASSERT(gattNotify1Characteristic.isValid());
 
@@ -1663,12 +1684,31 @@ void nordictrackelliptical::stateChanged(QLowEnergyService::ServiceState state) 
 void nordictrackelliptical::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
-    initRequest = true;
+    if (genericFitPro) {
+        if (descriptor != gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration) ||
+            newValue != QByteArray::fromHex("0100") || genericStarted) return;
+        genericReset();
+        genericStarted = true;
+    } else {
+        initRequest = true;
+    }
     emit connectedAndDiscovered();
 }
 
 void nordictrackelliptical::characteristicWritten(const QLowEnergyCharacteristic &characteristic,
                                                   const QByteArray &newValue) {
+    if (genericFitPro) {
+        if (!genericStarted || characteristic != gattWriteCharacteristic ||
+            genericWriteIndex >= genericWrites.size()) return;
+        const auto &chunk = genericWrites[genericWriteIndex];
+        if (newValue != QByteArray(reinterpret_cast<const char *>(chunk.data()), int(chunk.size()))) {
+            genericFail(QStringLiteral("unexpected BLE write acknowledgement"));
+            return;
+        }
+        ++genericWriteIndex;
+        genericSendNextChunk();
+        return;
+    }
     Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
@@ -1679,6 +1719,10 @@ void nordictrackelliptical::serviceScanDone(void) {
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("00001533-1412-efde-1523-785feabcd123"));
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (genericFitPro && !gattCommunicationChannelService) {
+        genericFail(QStringLiteral("FitPro GATT service unavailable"));
+        return;
+    }
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this,
             &nordictrackelliptical::stateChanged);
     gattCommunicationChannelService->discoverDetails();
@@ -1688,6 +1732,7 @@ void nordictrackelliptical::errorService(QLowEnergyService::ServiceError err) {
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
     emit debug(QStringLiteral("nordictrackelliptical::errorService") +
                QString::fromLocal8Bit(metaEnum.valueToKey(err)) + m_control->errorString());
+    if (genericFitPro) genericFail(QStringLiteral("BLE service error"));
 }
 
 void nordictrackelliptical::error(QLowEnergyController::Error err) {
@@ -1747,10 +1792,203 @@ void nordictrackelliptical::controllerStateChanged(QLowEnergyController::Control
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        if (genericFitPro) genericReset();
         connectBackLater();
     }
 }
 
 int nordictrackelliptical::pelotonToEllipticalResistance(int pelotonResistance) {
     return ceil((pelotonResistance - 10.0) / 3.33);
+}
+
+namespace {
+QByteArray fitProEllipticalBytes(const FitProProtocol::Bytes &bytes) {
+    return QByteArray(reinterpret_cast<const char *>(bytes.data()), int(bytes.size()));
+}
+}
+
+uint16_t nordictrackelliptical::watts() {
+    if (!genericFitPro) return elliptical::watts();
+    return genericSession.ready() ? m_watts : 0;
+}
+
+void nordictrackelliptical::genericReset() {
+    genericStarted = false;
+    genericSession = FitProElliptical::Session();
+    genericAssembler.reset();
+    genericWrites.clear();
+    genericReply.clear();
+    genericWriteIndex = 0;
+    genericDeadline.invalidate();
+    genericMetricClock.invalidate();
+    requestResistance = -1;
+    requestInclination = -100;
+    requestStop = -1;
+    initDone = false;
+    m_watts = 0;
+    m_watt = 0;
+    Speed = 0;
+    Cadence = 0;
+}
+
+void nordictrackelliptical::genericFail(const QString &reason) {
+    if (genericSession.step() == FitProElliptical::Session::Step::Failed) return;
+    emit debug(QStringLiteral("FitPro elliptical FAILED: ") + reason);
+    genericSession.transportFailure();
+    genericStarted = false;
+    genericAssembler.reset();
+    genericWrites.clear();
+    genericReply.clear();
+    genericDeadline.invalidate();
+    genericMetricClock.invalidate();
+    requestResistance = -1;
+    initDone = false;
+    Speed = 0;
+    Cadence = 0;
+    m_watts = 0;
+    m_watt = 0;
+}
+
+void nordictrackelliptical::genericSendNextChunk() {
+    if (!genericStarted || genericWriteIndex >= genericWrites.size()) return;
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        !gattCommunicationChannelService || !gattWriteCharacteristic.isValid()) {
+        genericFail(QStringLiteral("write characteristic unavailable"));
+        return;
+    }
+    const QByteArray chunk = fitProEllipticalBytes(genericWrites[genericWriteIndex]);
+    emit debug(QStringLiteral("FitPro elliptical >> ") + chunk.toHex(' '));
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, chunk,
+                                                          QLowEnergyService::WriteWithResponse);
+}
+
+void nordictrackelliptical::genericApplyMetrics() {
+    QSettings settings;
+    const auto cadenceGain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+    const auto cadenceOffset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+    const double dt = genericMetricClock.isValid() ? qMin<qint64>(genericMetricClock.elapsed(), 2000) : 0;
+    genericMetricClock.start();
+    initDone = true;
+    max_resistance = genericSession.maxResistance();
+    Resistance = genericSession.resistance();
+    m_watts = genericSession.watts();
+    m_watt = m_watts;
+    Speed = settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()
+            ? speedFromWatts() : genericSession.speedKph();
+    const QString cadenceSensor = settings.value(QZSettings::cadence_sensor_name,
+                                                  QZSettings::default_cadence_sensor_name).toString();
+    if (cadenceSensor.startsWith(QStringLiteral("Disabled"))) {
+        Cadence = genericSession.cadence() ? genericSession.cadence() * cadenceGain + cadenceOffset : 0;
+        if (Cadence.value() > 0) {
+            CrankRevs++;
+            LastCrankEventTime += static_cast<uint16_t>(1024.0 * 60.0 / Cadence.value());
+        }
+    }
+    m_pelotonResistance = qMin(100.0, std::ceil(Resistance.value() * 3.33 + 10.0));
+    if (dt > 0) {
+        Distance += Speed.value() * dt / 3600000.0;
+        if (m_watts && Speed.value() > 0) {
+            const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+            KCal += ((0.048 * m_watts + 1.19) * weight * 3.5 / 200.0) * dt / 60000.0;
+        }
+    }
+#ifdef Q_OS_ANDROID
+    if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+        Heart = static_cast<uint8_t>(KeepAwakeHelper::heart());
+    else
+#endif
+    if (settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+            .toString().startsWith(QStringLiteral("Disabled")))
+        update_hr_from_external();
+    emit debug(QStringLiteral("FitPro elliptical telemetry: speed %1 cadence %2 watts %3 resistance %4 raw %5 max %6")
+        .arg(Speed.value()).arg(Cadence.value()).arg(m_watts).arg(Resistance.value())
+        .arg(genericSession.rawResistance()).arg(genericSession.maxResistance()));
+}
+
+void nordictrackelliptical::genericTick() {
+    using Step = FitProElliptical::Session::Step;
+    using Result = FitProElliptical::Session::Result;
+    if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
+        if (genericStarted) genericReset();
+        return;
+    }
+    if (!genericStarted || genericSession.step() == Step::Failed ||
+        m_control->state() != QLowEnergyController::DiscoveredState) return;
+
+    const bool allowControl = autoResistanceEnable && !noWriteResistance;
+    if (genericSession.ready()) {
+        if (genericMetricClock.isValid() && genericMetricClock.elapsed() > 3000) {
+            Speed = 0;
+            Cadence = 0;
+            m_watts = 0;
+        }
+        update_metrics(true, m_watts);
+    }
+    requestInclination = -100; // Generic resistance only; no unverified incline writes.
+    requestStop = -1;        // No remote Start/Stop in this experimental profile.
+
+    if (!genericWrites.empty()) {
+        if (genericDeadline.elapsed() > 3000) {
+            genericFail(QStringLiteral("timeout waiting for a complete FitPro reply"));
+            return;
+        }
+        if (genericWriteIndex < genericWrites.size() || genericReply.empty()) return;
+        const Step previous = genericSession.step();
+        const auto result = genericSession.onReply(genericReply);
+        genericReply.clear();
+        genericAssembler.reset();
+        if (result == Result::Ignore) return; // still waiting for the matching response
+        genericWrites.clear();
+        genericWriteIndex = 0;
+        genericDeadline.invalidate();
+        if (result == Result::Failed) {
+            // Session already rejected the reply; reset transport and stale metrics too.
+            emit debug(QStringLiteral("FitPro elliptical: invalid discovery or limits reply"));
+            genericStarted = false;
+            requestResistance = -1;
+            Speed = 0;
+            Cadence = 0;
+            m_watts = 0;
+            m_watt = 0;
+            initDone = false;
+            return;
+        }
+        if (result == Result::Metrics || result == Result::ControlConfirmed ||
+            (result == Result::ControlRejected && previous == Step::Readback))
+            genericApplyMetrics();
+        if (result == Result::ControlRejected) {
+            emit debug(QStringLiteral("FitPro elliptical: control rejected or readback mismatch; read-only until reconnect"));
+            requestResistance = -1;
+        } else if (result == Result::ControlConfirmed) {
+            emit debug(QStringLiteral("FitPro elliptical: console resistance readback confirmed"));
+        } else if (previous == Step::Unlock) {
+            emit debug(QStringLiteral("FitPro elliptical: dynamic unlock accepted"));
+        }
+    }
+
+    const bool fresh = genericMetricClock.isValid() && genericMetricClock.elapsed() < 3000;
+    if (genericSession.controlStep() && (!allowControl || !fresh))
+        genericSession.cancelControl();
+    if (genericSession.step() == Step::Poll && genericSession.ready()) {
+        if (requestResistance != -1) {
+            const double target = requestResistance;
+            requestResistance = -1;
+            if (allowControl && fresh && std::isfinite(target) && target >= 1 &&
+                target <= genericSession.maxResistance())
+                genericSession.requestLevel(static_cast<unsigned>(std::round(target)));
+        }
+    } else {
+        requestResistance = -1; // Never replay queued changes during negotiation/readback.
+    }
+
+    genericWrites = genericSession.request();
+    if (genericWrites.empty()) {
+        genericFail(QStringLiteral("cannot encode FitPro request"));
+        return;
+    }
+    genericAssembler.reset();
+    genericReply.clear();
+    genericWriteIndex = 0;
+    genericDeadline.start();
+    genericSendNextChunk();
 }

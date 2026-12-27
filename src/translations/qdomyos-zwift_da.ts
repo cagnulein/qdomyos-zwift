@@ -10152,6 +10152,11 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack generisk (eksperimentel)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Generisk ProForm/NordicTrack crosstrainer (eksperimentel)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperimentel BLE-protokol. Genstart QZ. Ved første test skal du stå ved siden af løbebåndet, fastgøre sikkerhedsnøglen og bruge den fysiske STOP-knap, hvis kommunikationen svigter.</translation>
     </message>

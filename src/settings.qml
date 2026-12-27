@@ -3213,6 +3213,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string ftms_hint_device: ""
             property bool treadmill_ftms_stop_saves_workout: false
             property string tile_averages_hidden: ""
+            property bool proform_elliptical_generic: false
 
         }
 
@@ -17028,6 +17029,22 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: { settings.nordictrack_elliptical_s700 = checked; window.settings_restart_to_apply = true; }
+                            }
+                            IndicatorOnlySwitch {
+                                text: qsTr("ProForm/NordicTrack Generic Elliptical (Experimental)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.proform_elliptical_generic
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.proform_elliptical_generic = checked;
+                                    window.settings_restart_to_apply = true;
+                                }
                             }
                             UiSettingsRow {
                                 spacing: 10

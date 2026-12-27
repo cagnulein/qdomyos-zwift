@@ -9978,6 +9978,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ProForm/NordicTrack सामान्य (प्रायोगिक)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>ProForm/NordicTrack सामान्य एलिप्टिकल (प्रायोगिक)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>प्रायोगिक BLE प्रोटोकॉल। QZ को पुनः प्रारंभ करें। पहली बार परीक्षण करते समय ट्रेडमिल के बेल्ट के बगल में खड़े हों, सुरक्षा कुंजी लगाएँ और संचार विफल होने पर भौतिक STOP बटन का उपयोग करें।</translation>
     </message>

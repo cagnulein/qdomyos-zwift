@@ -10096,6 +10096,11 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack bendrasis (eksperimentinis)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Bendrasis ProForm/NordicTrack elipsinis treniruoklis (eksperimentinis)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperimentinis BLE protokolas. Paleiskite QZ iš naujo. Pirmą kartą bandydami stovėkite šalia juostos, prisisekite apsauginį raktą ir, jei nutrūktų ryšys, naudokite fizinį STOP mygtuką.</translation>
     </message>

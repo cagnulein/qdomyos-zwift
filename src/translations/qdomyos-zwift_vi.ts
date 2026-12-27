@@ -10080,6 +10080,11 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>ProForm/NordicTrack chung (thử nghiệm)</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>Máy tập elip ProForm/NordicTrack chung (thử nghiệm)</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Giao thức BLE thử nghiệm. Khởi động lại QZ. Khi thử nghiệm lần đầu, hãy đứng bên cạnh băng chạy, gắn khóa an toàn và sử dụng nút STOP vật lý nếu giao tiếp bị lỗi.</translation>
     </message>

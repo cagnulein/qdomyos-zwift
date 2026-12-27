@@ -10080,6 +10080,11 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>ProForm/NordicTrack 通用（實驗性）</translation>
     </message>
     <message>
+        <source>ProForm/NordicTrack Generic Elliptical (Experimental)</source>
+        <translation>ProForm/NordicTrack 通用橢圓機（實驗性）</translation>
+    </message>
+
+    <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>實驗性 BLE 通訊協定。請重新啟動 QZ。首次測試時請站在跑帶旁，裝妥安全鑰匙，並在通訊失敗時使用跑步機上的實體 STOP 按鈕。</translation>
     </message>

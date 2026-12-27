@@ -67,6 +67,7 @@ SOURCES += \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
         Devices/TestFitProProtocol.cpp \
+        Devices/TestFitProElliptical.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestFtmsBikeResistance.cpp \
         Devices/TestBkoolBikeCadence.cpp \

@@ -3831,6 +3831,9 @@ class QZSettings {
     static const QString tile_averages_hidden;
     static const QString default_tile_averages_hidden;
 
+    static const QString proform_elliptical_generic;
+    static constexpr bool default_proform_elliptical_generic = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

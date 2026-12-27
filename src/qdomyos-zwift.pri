@@ -577,6 +577,7 @@ devices/lifefitnesstreadmill/lifefitnesstreadmill.h \
 devices/mepanelbike/mepanelbike.h \
 devices/nautilusbike/nautilusbike.h \
 devices/nordictrackelliptical/nordictrackelliptical.h \
+devices/nordictrackelliptical/fitproelliptical.h \
 devices/nordictrackifitadbbike/nordictrackifitadbbike.h \
 devices/nordictrackifitadbtreadmill/nordictrackifitadbtreadmill.h \
 devices/octaneelliptical/octaneelliptical.h \
