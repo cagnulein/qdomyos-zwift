@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>आकार</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>AVG और MAX दिखाएँ</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ को %1 मिला, लेकिन वह इसे नहीं पहचानता। यह क्या है?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>आपका चुनाव वह सेटिंग खोलेगा जिसे चालू करना है। QZ अपने आप कुछ नहीं बदलता।</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 कनेक्ट है, लेकिन डेटा नहीं भेज रहा। अगर आप पहले से व्यायाम कर रहे हैं, तो यह क्या है?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 अब QZ के साथ काम करता है। क्या डीबग लॉग भेजें, ताकि QZ इसे सभी के लिए अपने आप कनेक्ट करे?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>भेजने से पहले आप ईमेल देखेंगे।</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>लॉग भेजें</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ट्रेडमिल</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>रोइंग मशीन</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>मदद</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 बताता है कि यह साइकिल या एलिप्टिकल है, ट्रेडमिल नहीं। यह कौन-सा है?</translation>
@@ -5518,6 +5558,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>दाएँ नेविगेट करें</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>कैडेंस (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9439,8 +9483,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>अगर QZ आपकी रोइंग मशीन से कनेक्ट नहीं होता या डेटा नहीं दिखाता, लेकिन वह दूसरे ऐप में FTMS रोइंग मशीन के रूप में काम करती है (जैसे Kinomap), तो उसे यहाँ चुनें। अगर QZ पहले से डेटा दिखा रहा है, तो इसे अक्षम रहने दें। डिफ़ॉल्ट: अक्षम।</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

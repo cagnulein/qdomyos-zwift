@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Velikost</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Prikaži povp. in najv.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ je našel %1, vendar te naprave ne pozna. Kaj je to?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Vaša izbira odpre nastavitev, ki jo je treba vklopiti. QZ sam ničesar ne spremeni.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Naprava %1 je povezana, vendar ne pošilja podatkov. Če že vadite, kaj je to?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>Naprava %1 zdaj deluje s QZ. Želite poslati dnevnik razhroščevanja, da jo bo QZ pri vseh povezal samodejno?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-pošto boste videli, preden bo poslana.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Pošlji dnevnik</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tekalna steza</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslaški trenažer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoč</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 sporoča, da je sobno kolo ali eliptični trenažer, ne tekalna steza. Kaj od tega je?</translation>
@@ -5107,6 +5147,10 @@ in znova zaženite QZ</translation>
         <source>Pace Level</source>
         <translation>Raven tempa</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8576,8 +8620,8 @@ Vnesite jo spodaj:</translation>
         <translation>Veslaški trenažer FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Omogoča, da QZ prisilite v povezavo z vašim veslaškim trenažerjem FTMS. Če ste v dvomih, pustite to na »Izklopljeno« in pošljite e-pošto podpori QZ. Privzeto: »Izklopljeno«.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Tukaj izberite svoj veslaški trenažer, če se QZ z njim ne poveže ali ne prikazuje podatkov, v drugih aplikacijah (na primer Kinomap) pa deluje kot veslaški trenažer FTMS. Če QZ že prikazuje vaše podatke, pustite »Izklopljeno«. Privzeto: »Izklopljeno«.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

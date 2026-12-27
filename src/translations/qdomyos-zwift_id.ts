@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Ukuran</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ menemukan %1, tetapi tidak mengenalnya. Apa ini?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Pilihan Anda membuka pengaturan yang perlu diaktifkan. QZ tidak mengubah apa pun sendiri.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 terhubung, tetapi tidak mengirim data. Jika Anda sudah berolahraga, apa ini?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 kini berfungsi dengan QZ. Kirim log debug agar QZ menghubungkannya sendiri untuk semua orang?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Anda akan melihat email sebelum dikirim.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Kirim log</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Bantuan</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 melaporkan bahwa ini sepeda atau eliptikal, bukan treadmill. Yang mana?</translation>
@@ -5533,6 +5573,10 @@ lalu mulai ulang QZ</translation>
         <source>Nav Right</source>
         <translation>Navigasi ke kanan</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9521,8 +9565,8 @@ Masukkan kode di bawah:</translation>
         <translation>Mesin dayung FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Membuat QZ terhubung ke mesin dayung FTMS Anda. Jika ragu, biarkan nonaktif dan kirim email ke dukungan QZ. Bawaan: “Nonaktif”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Pilih mesin dayung Anda di sini jika QZ tidak terhubung atau tidak menampilkan data, padahal di aplikasi lain berfungsi sebagai mesin dayung FTMS (misalnya di Kinomap). Jika QZ sudah menampilkan data Anda, biarkan Nonaktif. Default: Nonaktif.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

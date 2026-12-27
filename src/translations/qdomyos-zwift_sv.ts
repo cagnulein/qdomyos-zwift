@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Storlek</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Visa MEDEL och MAX</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ hittade %1 men känner inte till den. Vad är det?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Ditt val öppnar inställningen som ska slås på. QZ ändrar inget på egen hand.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 är ansluten men skickar inga data. Om du redan tränar, vad är det?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 fungerar nu med QZ. Vill du skicka felsökningsloggen så att QZ ansluter den själv för alla?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Du ser e-postmeddelandet innan det skickas.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Skicka logg</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Löpband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roddmaskin</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hjälp</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 rapporterar att det är en cykel eller crosstrainer, inte ett löpband. Vilken är det?</translation>
@@ -5594,6 +5634,10 @@ och starta om QZ</translation>
         <source>Nav Right</source>
         <translation>Navigera åt höger</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9728,8 +9772,8 @@ Ange den nedan:</translation>
         <translation>FTMS-roddmaskin:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Gör att QZ ansluter till din FTMS-roddmaskin. Om du är osäker låter du inställningen vara av och skickar ett e-postmeddelande till QZ-supporten. Standard: ”Av”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Välj din roddmaskin här om QZ inte ansluter till den eller inte visar data, men den fungerar som FTMS-roddmaskin i andra appar (till exempel Kinomap). Om QZ redan visar dina data, låt det stå på Av. Standard är Av.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

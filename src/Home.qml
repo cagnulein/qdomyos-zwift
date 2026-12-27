@@ -742,7 +742,7 @@ HomeForm {
     // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
     // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
     readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "inclination",
-                                      "joul", "odometer", "pace", "speed"]
+                                      "joul", "odometer", "pace", "speed", "steps"]
     function monoTileIcon(source) {
         // the file name of the icon without the folder and ".png"
         var s = String(source)
@@ -926,6 +926,14 @@ HomeForm {
             tileInfoEntry = entry
             tileInfoBadge = badge
         }
+    }
+    // AVG and MAX of the tile are hidden (ChartTilePanel), in the modern look only
+    function tileAveragesOff(tile) {
+        return window.ui.modern && !tile.averagesShown && tile.averages.maximum !== undefined
+    }
+    // Its second line then has the zone of the heart rate only
+    function tileSecondLine(tile) {
+        return tileAveragesOff(tile) ? tile.averages.zone || "" : tile.secondLine
     }
     // Another size for the tile of the panel, at once. A tile that grows in the last column stays where it is: it takes
     // the place of its left neighbour
@@ -1431,7 +1439,7 @@ HomeForm {
                                 width: hiddenCard.width - 16 * hiddenTile.zoom
                                 height: 26 * hiddenTile.zoom
                                 visible: !hiddenChart.active
-                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
+                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? tileSecondLine(hiddenTile.tile) : ""
                                 color: window.ui.textMuted
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
@@ -2093,9 +2101,12 @@ HomeForm {
             // since it kept pages pushed from the menu invisible. The search on the heart rate tile
             // is its own button (heartTap): a press action here would make every tile clickable for
             // Android, also the ones that do nothing on a tap.
+            readonly property bool averagesOff: tileAveragesOff(modelData)
+            // AVG and MAX hidden on the tile are not read either
+            readonly property string shownLine: tileSecondLine(modelData)
             Accessible.role: Accessible.StaticText
             Accessible.name: name + ": " + value
-            Accessible.description: secondLine !== "" ? secondLine : qsTr("Current value: ") + value
+            Accessible.description: shownLine !== "" ? shownLine : qsTr("Current value: ") + value
             Accessible.focusable: !largeButton && !writable && id1.enabled && !window.modalOpen
             Accessible.ignored: largeButton || writable || !id1.enabled || window.modalOpen
 
@@ -2191,9 +2202,11 @@ HomeForm {
                 readonly property real betweenWidth: buttonsBelow ? modernCard.width - 2 * (circle + 24) * zoom : -1
                 readonly property real units: modernCard.height / zoom
                 // AVG and MAX as numbers of their own; the others have a line of text
-                readonly property bool blocks: tall && !largeButton && averages !== undefined && averages.maximum !== undefined
+                readonly property bool blocks: tall && !largeButton && !id1.averagesOff && averages !== undefined && averages.maximum !== undefined
+                // hidden AVG and MAX: a 1x2 tile has the zone in its corner
+                readonly property string line: narrow && id1.averagesOff ? "" : id1.shownLine
                 // on a 1x2 tile the value is in the middle between its name and AVG with MAX, wherever these go in the edit mode
-                readonly property real narrowEnd: !blocks ? (buttonsBelow ? units - 72 - (secondLine !== "" ? 30 : 0) : units - 60)
+                readonly property real narrowEnd: !blocks ? (buttonsBelow ? units - 72 - (line !== "" ? 30 : 0) : units - 60)
                                                           : buttonsBelow ? units - 120 : units - 91
                 readonly property real valueY: narrow ? 42 : wide && !tall ? 24 : tall ? 36 : 34
                 readonly property real valueHeight: (narrow ? narrowEnd - 42 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
@@ -2323,16 +2336,17 @@ HomeForm {
                 }
 
                 // 1x2: the zone in the top right corner, under the value of the full chart there; in the edit mode before the
-                // remove button when the name leaves it room
+                // remove button when the name leaves it room. The full chart of a 2x2 tile without AVG and MAX: under the name
                 Rectangle {
                     id: modernZone
-                    readonly property string zone: modernTile.narrow && !largeButton && averages !== undefined && averages.zone ? averages.zone : ""
+                    readonly property bool underName: modernTile.tall && modernTile.wide && below && id1.averagesOff
+                    readonly property string zone: (modernTile.narrow || underName) && !largeButton && averages !== undefined && averages.zone ? averages.zone : ""
                     readonly property bool below: chartMetric !== "" && chartFull
                     readonly property real end: editMode && !below ? 40 : 12 * modernTile.zoom
                     visible: zone !== "" && (!editMode || below
                              || modernName.x + modernName.implicitWidth + 6 * modernTile.zoom <= modernCard.width - end - width)
-                    x: modernCard.width - end - width
-                    y: (below ? 37 : 10) * modernTile.zoom
+                    x: underName ? 12 * modernTile.zoom : modernCard.width - end - width
+                    y: (underName ? 34 : below ? 37 : 10) * modernTile.zoom
                     width: modernZoneText.implicitWidth + 16 * modernTile.zoom
                     height: 20 * modernTile.zoom
                     radius: height / 2
@@ -2373,7 +2387,7 @@ HomeForm {
                     width: modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
                            : modernCard.width - (editMode ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
                     height: modernTile.secondHeight * modernTile.zoom
-                    text: secondLine
+                    text: modernTile.line
                     color: window.ui.textMuted
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

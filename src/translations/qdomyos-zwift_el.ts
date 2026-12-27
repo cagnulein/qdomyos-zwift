@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Μέγεθος</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>Το QZ βρήκε το %1, αλλά δεν το γνωρίζει. Τι είναι;</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Η επιλογή σας ανοίγει τη ρύθμιση που πρέπει να ενεργοποιηθεί. Το QZ δεν αλλάζει τίποτα μόνο του.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Το %1 είναι συνδεδεμένο, αλλά δεν στέλνει δεδομένα. Αν γυμνάζεστε ήδη, τι είναι;</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>Το %1 λειτουργεί πλέον με το QZ. Αποστολή του αρχείου εντοπισμού σφαλμάτων, ώστε το QZ να το συνδέει μόνο του για όλους;</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Θα δείτε το email πριν σταλεί.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Αποστολή αρχείου</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Διάδρομος</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Κωπηλατικό</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Βοήθεια</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο ή ελλειπτικό, όχι διάδρομος. Ποιο από τα δύο είναι;</translation>
@@ -5533,6 +5573,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>Πλοήγηση δεξιά</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Συχνότητα (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9521,8 +9565,8 @@ Please enter it below:</source>
         <translation>Κωπηλατικό FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Επιτρέπει να αναγκάσετε το QZ να συνδεθεί στο κωπηλατικό FTMS σας. Αν έχετε αμφιβολίες, αφήστε το απενεργοποιημένο και στείλτε email στην υποστήριξη του QZ. Προεπιλογή: απενεργοποιημένο.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Επιλέξτε εδώ το κωπηλατικό σας αν το QZ δεν συνδέεται ή δεν δείχνει δεδομένα, ενώ σε άλλες εφαρμογές λειτουργεί ως κωπηλατικό FTMS (για παράδειγμα στο Kinomap). Αν το QZ δείχνει ήδη τα δεδομένα σας, αφήστε το Απενεργοποιημένο. Προεπιλογή: Απενεργοποιημένο.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

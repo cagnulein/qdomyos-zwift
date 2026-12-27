@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>サイズ</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>平均と最大を表示</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZが%1を見つけましたが、未対応の名前です。これは何ですか？</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>選択すると、オンにする設定が開きます。QZが自動で変更することはありません。</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1は接続されていますが、データが届いていません。すでに運動中の場合、これは何ですか？</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1がQZで動作しました。すべてのユーザーでQZが自動接続できるように、デバッグログを送信しますか？</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>送信前にメールの内容を確認できます。</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>ログを送信</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>ヘルプ</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 はトレッドミルではなく、自転車またはエリプティカルだと応答しています。どちらですか？</translation>
@@ -5618,6 +5658,10 @@ QZを再起動してください</translation>
         <source>Nav Right</source>
         <translation>右へナビゲーション</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>ケイデンス (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -10269,8 +10313,8 @@ Please enter it below:</source>
         <translation>FTMS ローイングマシン：</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>QZをFTMSローイングマシンに強制接続できます。不明な場合は、これを無効のままにして、QZサポートにメールしてください。初期設定は「無効」です。</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>QZがローイングマシンに接続しない、またはデータを表示しないのに、他のアプリ（Kinomapなど）ではFTMSローイングマシンとして動作する場合、ここで選択してください。QZがすでにデータを表示している場合は「無効」のままにしてください。デフォルトは「無効」です。</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

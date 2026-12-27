@@ -226,8 +226,7 @@ data_len));
 
 void cscbike::publishBatteryToast() {
     auto *form = homeform::singleton();
-    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive ||
-        !form->toastRequested().isEmpty())
+    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive)
         return;
     const int battery = batteryToastPolicy.take(batteryToastClock.elapsed(), true);
     if (battery >= 0)

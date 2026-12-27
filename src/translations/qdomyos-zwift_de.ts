@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Größe</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Ø und MAX anzeigen</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ hat %1 gefunden, kennt das Gerät aber nicht. Was ist es?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Ihre Auswahl öffnet die Einstellung, die Sie aktivieren müssen. QZ ändert nichts von selbst.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 ist verbunden, sendet aber keine Daten. Falls Sie bereits trainieren: Was ist es?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 funktioniert jetzt mit QZ. Debug-Protokoll senden, damit QZ es bei allen von selbst verbindet?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Sie sehen die E-Mail vor dem Senden.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Protokoll senden</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Laufband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rudergerät</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hilfe</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 meldet sich als Fahrrad oder Crosstrainer, nicht als Laufband. Was ist es?</translation>
@@ -5618,6 +5658,10 @@ und QZ neu starten</translation>
         <source>Nav Right</source>
         <translation>Nach rechts navigieren</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenz (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9729,8 +9773,8 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>FTMS Rudergerät:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ermöglicht QZ, eine Verbindung mit Ihrem FTMS-Rudergerät zu erzwingen. Lassen Sie die Einstellung im Zweifel deaktiviert und wenden Sie sich per E-Mail an den QZ-Support. Standardmäßig ist die Einstellung deaktiviert.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Wählen Sie hier Ihr Rudergerät, wenn QZ sich nicht damit verbindet oder keine Daten zeigt, es in anderen Apps aber als FTMS-Rudergerät funktioniert (zum Beispiel in Kinomap). Zeigt QZ bereits Daten, lassen Sie „Deaktiviert“. Standard ist „Deaktiviert“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

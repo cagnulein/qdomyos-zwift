@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Velikost</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Zobrazit prům. a max.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ našel %1, ale nezná ho. Co to je?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Volba otevře nastavení, které je třeba zapnout. QZ sám nic nemění.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 je připojen, ale neposílá data. Pokud už cvičíte, co to je?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 teď s QZ funguje. Odeslat ladicí protokol, aby ho QZ připojoval sám všem?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-mail uvidíte před odesláním.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Odeslat protokol</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Běžecký pás</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoc</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 hlásí, že jde o kolo nebo eliptický trenažér, ne o běžecký pás. Co to je?</translation>
@@ -5610,6 +5650,10 @@ a restartujte QZ</translation>
         <source>Nav Right</source>
         <translation>Navigovat doprava</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadence (kr/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9776,8 +9820,8 @@ Zadejte ho níže:</translation>
         <translation>Veslovací trenažér FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Umožňuje vynutit připojení QZ k vašemu veslovacímu trenažéru FTMS. Pokud si nejste jisti, ponechte „Vypnuto“ a napište e-mail podpoře QZ. Výchozí: „Vypnuto“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Vyberte zde svůj veslařský trenažér, pokud se k němu QZ nepřipojí nebo nezobrazuje data, ale v jiných aplikacích funguje jako veslařský trenažér FTMS (například v Kinomap). Pokud QZ už data zobrazuje, ponechte Vypnuto. Výchozí je Vypnuto.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

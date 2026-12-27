@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>大小</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>顯示平均和最大</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ 找到了 %1，但不認識它。這是什麼？</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>您的選擇會開啟需要啟用的設定。QZ 不會自行變更任何內容。</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 已連線，但沒有傳送資料。如果您已經在運動，這是什麼？</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 現在可以搭配 QZ 使用了。要傳送偵錯記錄，讓 QZ 以後為所有人自動連線嗎？</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>傳送前您會看到郵件內容。</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>傳送記錄</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步機</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船機</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>說明</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 回報它是健身車或橢圓機，而不是跑步機。是哪一種？</translation>
@@ -5533,6 +5573,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>向右導覽</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>步頻（spm）</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9521,8 +9565,8 @@ Please enter it below:</source>
         <translation>FTMS 划船機：</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>可強制 QZ 連線到您的 FTMS 划船機。如果不確定，請保持「已停用」，並寄電子郵件給 QZ 支援。預設值為「已停用」。</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>如果 QZ 無法連線到您的划船機或不顯示資料，但它在其他應用程式（例如 Kinomap）中可作為 FTMS 划船機使用，請在此選擇它。如果 QZ 已顯示資料，請保持「已停用」。預設為「已停用」。</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

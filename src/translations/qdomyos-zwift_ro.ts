@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Dimensiune</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Afișează MED. și MAX.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ a găsit %1, dar nu îl cunoaște. Ce este?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Alegerea deschide setarea care trebuie activată. QZ nu schimbă nimic singur.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 este conectat, dar nu trimite date. Dacă vă antrenați deja, ce este?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 funcționează acum cu QZ. Trimiteți jurnalul de depanare, pentru ca QZ să îl conecteze singur la toată lumea?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Vedeți e-mailul înainte de trimitere.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Trimite jurnalul</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajutor</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indică faptul că este o bicicletă sau o eliptică, nu o bandă de alergare. Care este?</translation>
@@ -5533,6 +5573,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>Navighează la dreapta</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadență (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9521,8 +9565,8 @@ Introdu-l mai jos:</translation>
         <translation>Aparat de vâslit FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Face ca QZ să se conecteze la aparatul de vâslit FTMS. Dacă ai dubii, lasă „Dezactivat” și trimite un e-mail la asistența QZ. Implicit: „Dezactivat”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Alegeți aici aparatul de vâslit dacă QZ nu se conectează la el sau nu afișează date, dar în alte aplicații funcționează ca aparat de vâslit FTMS (de exemplu, în Kinomap). Dacă QZ afișează deja datele, lăsați Dezactivat. Implicit: Dezactivat.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

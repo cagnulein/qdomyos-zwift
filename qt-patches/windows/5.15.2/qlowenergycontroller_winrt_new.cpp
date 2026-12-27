@@ -139,6 +139,16 @@ static QByteArray byteArrayFromGattResult(const ComPtr<IGattReadResult> &gattRes
     return byteArrayFromBuffer(buffer, isWCharString);
 }
 
+static void closeDeviceService(const ComPtr<IGattDeviceService> &service)
+{
+    ComPtr<IClosable> closableService;
+    HRESULT hr = service.As(&closableService);
+    if (SUCCEEDED(hr))
+        hr = closableService->Close();
+    if (FAILED(hr))
+        qCWarning(QT_BT_WINRT) << "Could not close the service" << hr;
+}
+
 class QWinRTLowEnergyServiceHandlerNew : public QObject
 {
     Q_OBJECT
@@ -446,6 +456,7 @@ QLowEnergyControllerPrivateWinRTNew::~QLowEnergyControllerPrivateWinRTNew()
 {
     unregisterFromStatusChanges();
     unregisterFromValueChanges();
+    clearAllServices();
     mAbortPending = true;
 }
 
@@ -486,9 +497,23 @@ void QLowEnergyControllerPrivateWinRTNew::connectToDevice()
     hr = mDevice->get_ConnectionStatus(&status);
     CHECK_FOR_DEVICE_CONNECTION_ERROR(hr, "Could not obtain device's connection status", return)
     if (status == BluetoothConnectionStatus::BluetoothConnectionStatus_Connected) {
-        setState(QLowEnergyController::ConnectedState);
-        emit q->connected();
-        return;
+        // Windows can still have the connection of the last start of QZ
+        qCDebug(QT_BT_WINRT) << "Already connected";
+        if (!registerForStatusChanges())
+            qCWarning(QT_BT_WINRT) << "The end of this connection will not be noticed";
+        // It can end right now: onStatusChange() has cleared mDevice and reported it then
+        if (!mDevice)
+            return;
+        hr = mDevice->get_ConnectionStatus(&status);
+        if (SUCCEEDED(hr) && status == BluetoothConnectionStatus::BluetoothConnectionStatus_Connected) {
+            setState(QLowEnergyController::ConnectedState);
+            emit q->connected();
+            return;
+        }
+        // It ended before the registration: connect as usual
+        unregisterFromStatusChanges();
+        if (!mDevice)
+            return;
     }
 
     QBluetoothLocalDevice localDevice;
@@ -508,6 +533,7 @@ void QLowEnergyControllerPrivateWinRTNew::disconnectFromDevice()
     unregisterFromStatusChanges();
     mAbortPending = true;
     mDevice = nullptr;
+    clearAllServices();
     setState(QLowEnergyController::UnconnectedState);
     emit q->disconnected();
 }
@@ -522,12 +548,55 @@ ComPtr<IGattDeviceService> QLowEnergyControllerPrivateWinRTNew::getNativeService
         qCDebug(QT_BT_WINRT) << "Not connected, no native service for Uuid" << serviceUuid;
         return nullptr;
     }
-    ComPtr<IGattDeviceService> deviceService;
+    QMutexLocker locker(&mOpenedServicesMutex);
+    ComPtr<IGattDeviceService> deviceService = mOpenedServices.value(serviceUuid);
+    if (deviceService)
+        return deviceService;
+    // Not under the lock: this call can handle a lost connection, and clearAllServices() needs the lock
+    locker.unlock();
+
     HRESULT hr;
     hr = device->GetGattService(serviceUuid, &deviceService);
     if (FAILED(hr))
         qCDebug(QT_BT_WINRT) << "Could not obtain native service for Uuid" << serviceUuid;
-    return deviceService;
+    if (!deviceService)
+        return nullptr;
+
+    locker.relock();
+    const ComPtr<IGattDeviceService> other = mOpenedServices.value(serviceUuid);
+    const bool lost = mDevice.Get() != device.Get();
+    if (!lost && !other)
+        mOpenedServices.insert(serviceUuid, deviceService);
+    locker.unlock();
+    if (!lost && !other)
+        return deviceService;
+    closeDeviceService(deviceService);
+    if (lost)
+        return nullptr;
+    return other;
+}
+
+// Windows refuses a service that was not closed to the next one who opens it, the next start of QZ
+// included: QZ was connected then, but without any data
+void QLowEnergyControllerPrivateWinRTNew::clearAllServices()
+{
+    QMutexLocker locker(&mOpenedServicesMutex);
+    const auto services = mOpenedServices;
+    mOpenedServices.clear();
+    locker.unlock();
+    if (!services.isEmpty())
+        qCDebug(QT_BT_WINRT) << "Closing" << services.count() << "services";
+    for (const auto &service : services)
+        closeDeviceService(service);
+}
+
+void QLowEnergyControllerPrivateWinRTNew::closeAndRemoveService(const QBluetoothUuid &uuid)
+{
+    QMutexLocker locker(&mOpenedServicesMutex);
+    const ComPtr<IGattDeviceService> service = mOpenedServices.take(uuid);
+    locker.unlock();
+    if (service)
+        closeDeviceService(service);
 }
 
 ComPtr<IGattCharacteristic> QLowEnergyControllerPrivateWinRTNew::getNativeCharacteristic(
@@ -580,7 +649,14 @@ void QLowEnergyControllerPrivateWinRTNew::registerForValueChanges(const QBluetoo
         if (QBluetoothUuid(guuid) == charUuid)
             return;
     }
+    const ComPtr<IBluetoothLEDevice> device = mDevice;
     ComPtr<IGattCharacteristic> characteristic = getNativeCharacteristic(serviceUuid, charUuid);
+    // A characteristic of a connection that was lost in the meantime would keep the one of the next
+    // connection from being registered
+    if (mDevice.Get() != device.Get()) {
+        qCDebug(QT_BT_WINRT) << "Connection lost while registering" << charUuid;
+        return;
+    }
     if (!characteristic) {
         qCDebug(QT_BT_WINRT).nospace() << "Could not obtain native characteristic " << charUuid
                              << " from service " << serviceUuid << ". Qt will not be able to signal"
@@ -676,6 +752,7 @@ HRESULT QLowEnergyControllerPrivateWinRTNew::onStatusChange(IBluetoothLEDevice *
         unregisterFromValueChanges();
         unregisterFromStatusChanges();
         mDevice = nullptr;
+        clearAllServices();
         setError(QLowEnergyController::RemoteHostClosedError);
         setState(QLowEnergyController::UnconnectedState);
         emit q->disconnected();
@@ -783,6 +860,10 @@ HRESULT QLowEnergyControllerPrivateWinRTNew::onServiceDiscoveryFinished(ABI::Win
         hr = deviceService->get_Uuid(&guuid);
         WARN_AND_CONTINUE_IF_FAILED(hr, "Could not obtain service's Uuid");
         const QBluetoothUuid service(guuid);
+        {
+            QMutexLocker locker(&mOpenedServicesMutex);
+            mOpenedServices.insert(service, deviceService);
+        }
 
         qCDebug(QT_BT_WINRT_SERVICE_THREAD) << __FUNCTION__
                                             << "Changing service pointer from thread"
@@ -829,6 +910,8 @@ HRESULT QLowEnergyControllerPrivateWinRTNew::onServiceDiscoveryFinished(ABI::Win
 void QLowEnergyControllerPrivateWinRTNew::discoverServices()
 {
     qCDebug(QT_BT_WINRT) << "Service discovery initiated";
+    // the services are requested again
+    clearAllServices();
 
     ComPtr<IBluetoothLEDevice3> device3;
     HRESULT hr = mDevice.As(&device3);
@@ -856,6 +939,9 @@ void QLowEnergyControllerPrivateWinRTNew::discoverServiceDetails(const QBluetoot
             << service.toString();
         return;
     }
+
+    // the details are requested again
+    closeAndRemoveService(service);
 
     ComPtr<IGattDeviceService> deviceService = getNativeService(service);
     if (!deviceService) {
@@ -893,11 +979,12 @@ void QLowEnergyControllerPrivateWinRTNew::discoverServiceDetails(const QBluetoot
         reactOnDiscoveryError(pointer, QStringLiteral("Could not await service operation: %1").arg(hr));
         return;
     }
-    GattCommunicationStatus status;
+    GattCommunicationStatus status = GattCommunicationStatus_Unreachable;
     hr = result->get_Status(&status);
     if (FAILED(hr) || status != GattCommunicationStatus_Success) {
         reactOnDiscoveryError(pointer,
-                         QStringLiteral("Obtaining list of included services failed: %1").arg(hr));
+                         QStringLiteral("Obtaining list of included services failed: %1, status %2")
+                                 .arg(hr).arg(int(status)));
         return;
     }
     ComPtr<IVectorView<GattDeviceService *>> deviceServices;
@@ -946,16 +1033,17 @@ void QLowEnergyControllerPrivateWinRTNew::discoverServiceDetails(const QBluetoot
     connect(worker, &QWinRTLowEnergyServiceHandlerNew::errorOccured,
             this, &QLowEnergyControllerPrivateWinRTNew::handleServiceHandlerError);
     connect(worker, &QWinRTLowEnergyServiceHandlerNew::charListObtained,
-            [this, reactOnDiscoveryError, thread](const QBluetoothUuid &service, QHash<QLowEnergyHandle,
+            [this, reactOnDiscoveryError, thread, pointer](const QBluetoothUuid &service, QHash<QLowEnergyHandle,
             QLowEnergyServicePrivate::CharData> charList, QVector<QBluetoothUuid> indicateChars,
             QLowEnergyHandle startHandle, QLowEnergyHandle endHandle) {
-        if (!serviceList.contains(service)) {
+        // Also when QZ is connected again already: these are the characteristics of the old connection
+        if (serviceList.value(service) != pointer) {
             qCWarning(QT_BT_WINRT) << "Discovery done of unknown service:"
                                    << service.toString();
+            thread->exit(0);
             return;
         }
 
-        QSharedPointer<QLowEnergyServicePrivate> pointer = serviceList.value(service);
         pointer->startHandle = startHandle;
         pointer->endHandle = endHandle;
         pointer->characteristicList = charList;
@@ -973,7 +1061,9 @@ void QLowEnergyControllerPrivateWinRTNew::discoverServiceDetails(const QBluetoot
             return;
         }
 
-        pointer->setState(QLowEnergyService::ServiceDiscovered);
+        // The connection was lost while the characteristics were registered: the service is invalid
+        if (serviceList.value(service) == pointer)
+            pointer->setState(QLowEnergyService::ServiceDiscovered);
         thread->exit(0);
     });
     thread->start();

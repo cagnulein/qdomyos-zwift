@@ -31,14 +31,17 @@ Item {
     readonly property real circleY: tall ? units - 36 : wide && !full ? 54 : 59
     // the top of AVG and MAX and of the buttons, or the end of the curve without both
     readonly property real statsTop: narrow ? columns.topUnits : tall && buttons ? units - 66
-                                     : units - 10 - (averages.maximum === undefined ? 0 : 10 + stats.height / zoom)
+                                     : averages.maximum === undefined ? units - Math.max(10, columns.badgesUp)
+                                     : units - 20 - stats.height / zoom
 
     readonly property bool modern: window.ui.modern
     readonly property string metric: tile ? tile.chartMetric : ""
     readonly property bool full: tile ? tile.chartFull : false
     readonly property int seconds: tile ? tile.chartMinutes * 60 : 0
     readonly property bool buttons: tile ? tile.writable && !sample : false
-    readonly property var averages: tile ? tile.averages : ({})
+    // Hidden AVG and MAX (the modern look only) leave the zone of the heart rate
+    readonly property bool averagesShown: !modern || !tile || tile.averagesShown
+    readonly property var averages: !tile ? ({}) : averagesShown ? tile.averages : ({ zone: tile.averages.zone })
     readonly property string zone: averages.zone || ""
 
     // The colour of a zone as the tiles show it: on the light cards of the modern look the zone inks
@@ -67,7 +70,7 @@ Item {
     readonly property real cornerSize: wide && tall ? 40 : modern ? 27 : 28
     readonly property real cornerLimit: wide && tall ? 90 : 60
     readonly property real cornerWidth: Math.min(cornerLimit, Math.max(widthOf(tile ? tile.value : "", cornerSize, true),
-                                                                       widthOf(averages.maximum || "", cornerSize, true)))
+                                                                       widthOf((tile ? tile.averages.maximum : "") || "", cornerSize, true)))
     // What the name of the tile leaves free on its right for the value and 8 before it (the classic name ends 4 from the
     // edge of the card, the value 10)
     readonly property real nameRoom: cornerShown ? (cornerWidth + (modern ? 8 : 14)) * zoom : 0
@@ -84,7 +87,8 @@ Item {
             texts.push({ text: text, x: x, y: y, size: size, bold: bold })
             left = Math.max(left, x + widthOf(text, size, bold) + 8)
         }
-        if (a.maximum === undefined || tall)
+        // the zone alone has a place here only in the full chart
+        if (tall || (a.maximum === undefined && !(zone && full && !buttons)))
             return { texts: texts, left: tall ? 12 : left }
         var start = Math.max(edge, under ? 8 : 12)
         if (full && !buttons) {
@@ -92,6 +96,8 @@ Item {
             var top = modern ? 38 : 8, first = top + (zone ? 19 : 10), step = zone ? 24.5 : 32
             if (zone)
                 put(zone, start, top + 9, 13, true, 50)
+            if (a.maximum === undefined)
+                return { texts: texts, left: left }
             put(a.averageLabel, start, first, zone ? 9 : 10, false, 50)
             put(a.average, start, first + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
             put(a.maximumLabel, start, first + step, zone ? 9 : 10, false, 50)

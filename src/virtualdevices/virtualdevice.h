@@ -4,10 +4,12 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <functional>
 
 #include "currentsetup.h"
 
 class DirconManager;
+class QLowEnergyController;
 class QLowEnergyService;
 
 class virtualdevice : public QObject
@@ -47,6 +49,9 @@ protected:
     static QString nameOnAir(const QString &name);
     // Call it with the services just added (nullptr: not used), for appLinks()
     void followApps(const QList<QLowEnergyService *> &services);
+    // Android: Qt learns that the GATT server is closed after disconnectFromDevice() has returned, without
+    // disconnected(), and refuses new services until then. True: not yet, next is called once it knows
+    bool waitForClose(QLowEnergyController *controller, const std::function<void()> &next);
     // CharacteristicNotifier2AD2 and 2ACD send nothing for the other machines
     static bool ftmsDataSent(BLUETOOTH_TYPE type) { return type != STAIRCLIMBER && type != JUMPROPE; }
     QString m_protocol;
@@ -58,6 +63,7 @@ protected:
 private:
 #ifdef Q_OS_ANDROID
     QStringList m_appLinks;
+    bool m_waitsForClose = false;
 #endif
 
 signals:

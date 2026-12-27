@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Boyut</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Ort. ve maks. göster</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -121,6 +125,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ %1 cihazını buldu ama tanımıyor. Bu nedir?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Seçiminiz, açılması gereken ayarı gösterir. QZ kendiliğinden hiçbir şeyi değiştirmez.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 bağlı ama veri göndermiyor. Zaten egzersiz yapıyorsanız, bu nedir?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 artık QZ ile çalışıyor. QZ&apos;nin onu herkeste kendiliğinden bağlaması için hata ayıklama günlüğü gönderilsin mi?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-postayı gönderilmeden önce görürsünüz.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Günlüğü gönder</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Yardım</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1, koşu bandı değil, bisiklet veya eliptik bisiklet olduğunu bildiriyor. Hangisi?</translation>
@@ -5610,6 +5650,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>Nav Right</source>
         <translation>Sağa git</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadans (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9776,8 +9820,8 @@ Kodu aşağıya girin:</translation>
         <translation>FTMS kürek makinesi:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>QZ&apos;nin FTMS kürek makinenize bağlanmasını zorlamanızı sağlar. Emin değilseniz bunu &quot;Devre dışı&quot; bırakın ve QZ desteğine e-posta gönderin. Varsayılan: &quot;Devre dışı&quot;.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>QZ kürek makinenize bağlanmıyorsa veya veri göstermiyorsa ama makine diğer uygulamalarda FTMS kürek makinesi olarak çalışıyorsa (örneğin Kinomap&apos;te) onu buradan seçin. QZ verilerinizi zaten gösteriyorsa Devre dışı bırakın. Varsayılan: Devre dışı.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>

@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Dydis</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Rodyti VID. ir MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -58,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ rado %1, bet šio treniruoklio neatpažįsta. Kas tai?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Jūsų pasirinkimas atvers nustatymą, kurį reikia įjungti. QZ pati nieko nekeičia.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 prijungtas, bet nesiunčia duomenų. Jei jau treniruojatės, kas tai per treniruoklis?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 dabar veikia su QZ. Siųsti derinimo žurnalą, kad QZ visiems šį treniruoklį prijungtų automatiškai?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>El. laišką pamatysite prieš jį išsiunčiant.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Siųsti žurnalą</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bėgimo takelis</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Irklavimo treniruoklis</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pagalba</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 nurodo, kad tai dviračio arba elipsinis treniruoklis, o ne bėgimo takelis. Kuris tai?</translation>
@@ -5107,6 +5147,10 @@ ir paleiskite QZ iš naujo</translation>
         <source>Pace Level</source>
         <translation>Tempo lygis</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencija (žing./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8576,8 +8620,8 @@ Please enter it below:</source>
         <translation>FTMS irklavimo treniruoklis:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Leidžia priversti QZ prisijungti prie jūsų FTMS irklavimo treniruoklio. Jei abejojate, palikite išjungtą ir parašykite el. laišką QZ pagalbos komandai. Numatyta: „Išjungta“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Pasirinkite čia savo irklavimo treniruoklį, jei QZ prie jo neprisijungia arba nerodo duomenų, bet kitose programėlėse (pavyzdžiui, Kinomap) jis veikia kaip FTMS irklavimo treniruoklis. Jei QZ jau rodo jūsų duomenis, palikite „Išjungta“. Numatyta: „Išjungta“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
