@@ -2136,15 +2136,21 @@ HomeForm {
                 readonly property real units: modernCard.height / zoom
                 // AVG and MAX as numbers of their own; the others have a line of text
                 readonly property bool blocks: tall && !largeButton && !id1.averagesOff && averages !== undefined && averages.maximum !== undefined
-                // hidden AVG and MAX: a 1x2 tile has the zone in its corner
-                readonly property string line: narrow && id1.averagesOff ? "" : id1.shownLine
+                // Hidden AVG and MAX, no chart: the value takes their place and the zone goes to the corner (modernZone). Also
+                // before a machine gives the first ones, so that the value does not jump. In the edit mode the circles stop
+                // shrinking at 75 %: a smaller 1x1 tile keeps its line and its value
+                readonly property bool cornerZone: chartMetric === "" && (id1.averagesOff || !modelData.averagesShown && secondLine === "")
+                                                   && (wide || tall || !editMode || zoom >= 0.75)
+                readonly property string line: cornerZone || narrow && id1.averagesOff ? "" : id1.shownLine
+                // the larger value; a 1x2 tile has the room anyway (narrowEnd), - and + stay where they are
+                readonly property bool bare: cornerZone && !narrow && !writable
                 // on a 1x2 tile the value is in the middle between its name and AVG with MAX, wherever these go in the edit mode
                 readonly property real narrowEnd: !blocks ? (buttonsBelow ? units - 72 - (line !== "" ? 30 : 0) : units - 60)
                                                           : buttonsBelow ? units - 120 : units - 91
-                readonly property real valueY: narrow ? 42 : wide && !tall ? 24 : tall ? 36 : 34
-                readonly property real valueHeight: (narrow ? narrowEnd - 42 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
+                readonly property real valueY: narrow ? 42 : wide && !tall ? (bare ? 30 : 24) : tall ? 36 : 34
+                readonly property real valueHeight: (narrow ? narrowEnd - 42 : bare ? units - valueY - 10 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
                                                     - (!modernRelease.visible ? 0 : buttonsBelow ? 36 : wide && !tall ? 8 : 0)
-                readonly property real valueScale: wide && tall ? 2.25 : tall ? 2 : wide ? 1.28 : 1
+                readonly property real valueScale: wide && tall ? (bare ? 3 : 2.25) : tall ? 2 : wide ? (bare ? 1.75 : 1.28) : bare ? 1.5 : 1
                 readonly property real secondY: narrow && buttonsBelow ? units - 102 : buttonsBelow ? units - 59 : tall ? units - 56 : wide ? 93 : 84
                 readonly property real secondHeight: narrow && buttonsBelow ? 30 : tall ? 46 : wide ? 24 : 26
                 readonly property real secondScale: tall ? 1.5 : wide ? 1.33 : 1
@@ -2222,8 +2228,8 @@ HomeForm {
                     color: window.ui.textMuted
                     font.pixelSize: 13 * modernTile.zoom
                     font.weight: Font.Medium
-                    // the full chart leaves less room: a long name shrinks before it is cut
-                    fontSizeMode: chartFull ? Text.HorizontalFit : Text.FixedSize
+                    // the full chart and the zone in the corner leave less room: a long name shrinks before it is cut
+                    fontSizeMode: chartFull || modernTile.cornerZone && !editMode ? Text.HorizontalFit : Text.FixedSize
                     minimumPixelSize: 10 * modernTile.zoom
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -2235,8 +2241,10 @@ HomeForm {
                     id: modernValue
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     y: modernTile.valueY * modernTile.zoom
-                    width: Math.max(40, modernCard.width - (writable && !modernTile.buttonsBelow ? 2 * (modernTile.circle + 18)
-                                                             : modernTile.narrow && modernTile.zoned ? 40 : 20) * modernTile.zoom)
+                    // 1x1 in the edit mode: between the button of the options and the drag handle, a long value gets smaller there
+                    width: modernTile.bare && editMode && !modernTile.wide ? modernCard.width - 2 * 38 * modernTile.badgeScale
+                           : Math.max(40, modernCard.width - (writable && !modernTile.buttonsBelow ? 2 * (modernTile.circle + 18)
+                                                             : (modernTile.narrow || modernTile.bare) && modernTile.zoned ? 40 : 20) * modernTile.zoom)
                     height: modernTile.valueHeight * modernTile.zoom
                     text: value
                     color: modernTile.zoned ? window.ui.zoneInk(valueFontColor) : window.ui.textMain
@@ -2262,12 +2270,13 @@ HomeForm {
                     }
                 }
 
-                // 1x2: the zone in the top right corner, under the value of the full chart there; in the edit mode before the
-                // remove button when the name leaves it room. The full chart of a 2x2 tile without AVG and MAX: under the name
+                // 1x2, or hidden AVG and MAX without a chart: the zone in the top right corner; under the value of the full chart
+                // there. In the edit mode before the remove button when the name leaves it room. The full chart of a 2x2 tile
+                // without AVG and MAX: under the name
                 Rectangle {
                     id: modernZone
                     readonly property bool underName: modernTile.tall && modernTile.wide && below && id1.averagesOff
-                    readonly property string zone: (modernTile.narrow || underName) && !largeButton && averages !== undefined && averages.zone ? averages.zone : ""
+                    readonly property string zone: (modernTile.narrow || underName || modernTile.cornerZone) && !largeButton && averages !== undefined && averages.zone ? averages.zone : ""
                     readonly property bool below: chartMetric !== "" && chartFull
                     readonly property real end: editMode && !below ? 40 : 12 * modernTile.zoom
                     visible: zone !== "" && (!editMode || below
