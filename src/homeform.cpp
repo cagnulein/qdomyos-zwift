@@ -64,6 +64,7 @@
 
 #include <QRandomGenerator>
 #include <QSettings>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QtEndian>
@@ -550,6 +551,12 @@ void DataObject::setChart(const QString &metric, bool full, int minutes) {
     m_chartMinutes = minutes;
     emit chartChanged();
 }
+void DataObject::setCells(const QSize &cells) {
+    if (m_cells == cells)
+        return;
+    m_cells = cells;
+    emit cellsChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -724,6 +731,8 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                   QStringLiteral("0"), true, QStringLiteral("target_power"), 48, labelFontSize);
     target_zone = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("1"),
                                  true, QStringLiteral("target_zone"), 48, labelFontSize);
+    rower_pace_level = new DataObject(QString(), QStringLiteral("icons/icons/pace.png"), QStringLiteral("1"),
+                                      true, QStringLiteral("rower_pace_level"), 48, labelFontSize);
     target_speed = new DataObject(QString(),
                                   QStringLiteral("icons/icons/speed.png"), QStringLiteral("0.0"), true,
                                   QStringLiteral("target_speed"), 48, labelFontSize);
@@ -1082,6 +1091,10 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     });
     connect(bluetoothManager, &bluetooth::deviceConnected, this, &homeform::deviceConnected);
     connect(bluetoothManager, &bluetooth::heartRateSensorFound, this, &homeform::heartRateSensorFound);
+    connect(bluetoothManager, &bluetooth::unknownFtmsMachineFound, this,
+            [this](const QString &name) { consoleTypeHintFound(UnknownFtmsHint, name); });
+    m_ftmsNoDataTimer.setInterval(1000);
+    connect(&m_ftmsNoDataTimer, &QTimer::timeout, this, &homeform::ftmsNoDataCheck);
     connect(bluetoothManager, &bluetooth::ftmsAccessoryConnected, this, &homeform::ftmsAccessoryConnected);
     connect(bluetoothManager, &bluetooth::deviceConnected, this, &homeform::trainProgramSignals);
     connect(this, &homeform::workoutNameChanged, this->userTemplateManager,
@@ -2820,11 +2833,15 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
              << consoleTypeHintDismissed(dismissed, deviceName);
     if (!consoleTypeHintShown(firstSetup, dismissed, deviceName))
         return;
+    const bool ftmsHint = hint == UnknownFtmsHint || hint == NoDataFtmsHint;
+    // every search finds the machine again: one bar at a time, and not after Not now
+    if (ftmsHint && (!m_consoleTypeHint.isEmpty() || m_ftmsHintsClosed.contains(deviceName)))
+        return;
     QVariantMap value;
     value.insert(QStringLiteral("hint"), hint);
     value.insert(QStringLiteral("name"), deviceName);
     // Toorx FTMS Bike: the iConsole hints only
-    value.insert(QStringLiteral("ftms"), hint != horizontreadmill::BikeDataConsoleTypeHint &&
+    value.insert(QStringLiteral("ftms"), !ftmsHint && hint != horizontreadmill::BikeDataConsoleTypeHint &&
                                              trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
     m_consoleTypeHint = value;
     emit consoleTypeHintChanged();
@@ -2832,9 +2849,19 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
 
 void homeform::consoleTypeHintDismiss(bool dontAskAgain) {
     const QString deviceName = m_consoleTypeHint.value(QStringLiteral("name")).toString();
+    const int hint = m_consoleTypeHint.value(QStringLiteral("hint")).toInt();
     qDebug() << "console type hint:" << deviceName << (dontAskAgain ? "Don't ask again" : "closed");
+    m_ftmsHintsClosed.insert(deviceName);
     m_consoleTypeHint.clear();
     emit consoleTypeHintChanged();
+    if (hint == MachineWorksHint) {
+        // Don't ask again and Send log: the machine is done with. It is not a console to be silent about
+        if (dontAskAgain) {
+            QSettings().setValue(QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device);
+            emit ftmsHintDeviceSaved(QZSettings::default_ftms_hint_device);
+        }
+        return;
+    }
     if (dontAskAgain && !deviceName.isEmpty()) {
         QSettings settings;
         const QString dismissed =
@@ -2871,6 +2898,80 @@ QString homeform::consoleTypeHintDismissedWith(const QString &dismissed, const Q
     if (deviceName.contains(QLatin1Char(',')))
         return dismissed;
     return dismissed.isEmpty() ? deviceName : dismissed + QLatin1Char(',') + deviceName;
+}
+
+void homeform::ftmsHintChoose() {
+    const QString deviceName = m_consoleTypeHint.value(QStringLiteral("name")).toString();
+    QSettings().setValue(QZSettings::ftms_hint_device, deviceName);
+    emit ftmsHintDeviceSaved(deviceName);
+    consoleTypeHintDismiss(false);
+}
+
+void homeform::ftmsHintHomeShown(bool shown) {
+    m_ftmsHintHome = shown;
+    m_ftmsNoDataSeconds = 0;
+    const int hint = m_consoleTypeHint.value(QStringLiteral("hint")).toInt();
+    if (!shown || (hint != UnknownFtmsHint && hint != NoDataFtmsHint))
+        return;
+    const QString manualDevice =
+        QSettings().value(QZSettings::filter_device, QZSettings::default_filter_device).toString();
+    // the hint 4 was about the strongest one, and the wizard chose another
+    const bool anotherChosen =
+        hint == UnknownFtmsHint && !manualDevice.isEmpty() && !manualDevice.startsWith(QStringLiteral("Disabled")) &&
+        manualDevice.compare(m_consoleTypeHint.value(QStringLiteral("name")).toString(), Qt::CaseInsensitive) != 0;
+    if (anotherChosen || bluetooth::ftmsMachineChosen()) {
+        m_consoleTypeHint.clear();
+        emit consoleTypeHintChanged();
+    }
+}
+
+// Started by deviceConnected(), every second until the first data
+void homeform::ftmsNoDataCheck() {
+    const bool connected = supportDeviceConnected();
+    const bool data = connected && (supportMetricsActive() || bluetoothManager->device()->currentCadence().value() > 0);
+    if (data)
+        m_ftmsNoDataTimer.stop();
+    if (!connected || data) {
+        // the machine works, the rider had only not started yet; or it is not connected any more
+        m_ftmsNoDataSeconds = 0;
+        if (m_consoleTypeHint.value(QStringLiteral("hint")).toInt() == NoDataFtmsHint) {
+            m_consoleTypeHint.clear();
+            emit consoleTypeHintChanged();
+        }
+        return;
+    }
+    // in the wizard or in the settings nobody is exercising
+    if (!m_ftmsHintHome)
+        return;
+    m_ftmsNoDataSeconds++;
+    // once per stay on the home page: the timer goes on only to take the bar away. The driver may have turned FTMS
+    // Bike, FTMS Treadmill or another setting on by itself meanwhile, and asks to restart QZ (fitplusbike,
+    // fitshowtreadmill)
+    if (m_ftmsNoDataSeconds == ftmsNoDataSeconds && !m_restartToApply && !bluetooth::ftmsMachineChosen() &&
+        bluetooth::advertisesFtms(bluetoothManager->device()->bluetoothDevice, bluetooth::ftmsAdvertisers()))
+        consoleTypeHintFound(NoDataFtmsHint, bluetoothManager->device()->bluetoothDevice.name());
+}
+
+// After a workout with data on the machine whose type was chosen on the bar: its name and log let QZ connect it by
+// itself for everyone. Only while there is a log to send, and once stopped: not on Save FIT in the middle of a
+// workout. Any answer but Not now forgets the machine. True while the answer is still to come
+bool homeform::offerMachineWorksHint() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device)
+        return false;
+    QSettings settings;
+    const QString name = device->bluetoothDevice.name();
+    if (name.isEmpty() ||
+        name != settings.value(QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device).toString() ||
+        !bluetooth::ftmsMachineChosen(name) ||
+        !(firstSetupLog || settings.value(QZSettings::log_debug, QZSettings::default_log_debug).toBool()))
+        return false;
+    if (stopped && m_consoleTypeHint.isEmpty()) {
+        m_consoleTypeHint.insert(QStringLiteral("hint"), MachineWorksHint);
+        m_consoleTypeHint.insert(QStringLiteral("name"), name);
+        emit consoleTypeHintChanged();
+    }
+    return true;
 }
 
 bool homeform::firstSetupLog = false;
@@ -3064,6 +3165,7 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         setup.trainer = true;
         setup.trainerType = device->deviceType();
         setup.trainerName = device->bluetoothDevice.name();
+        setup.trainerAddress = bluetooth::deviceAddress(device->bluetoothDevice);
         setup.trainerLink = linkOf(device);
     } else {
         setup.trainerName = bluetoothManager->gymModeDevice();
@@ -3080,6 +3182,7 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         CurrentSetup::Sensor sensor;
         sensor.kind = accessory.first;
         sensor.name = accessory.second->bluetoothDevice.name();
+        sensor.address = bluetooth::deviceAddress(accessory.second->bluetoothDevice);
         sensor.link = linkOf(accessory.second);
         setup.sensors.append(sensor);
     }
@@ -3221,7 +3324,80 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
     }
 
     setup.pelotonLogin = pelotonLogin();
+    setup.today = QDate::currentDate();
+    setup.locale = appLocale();
+    setup.previousDevices = m_previousDevices;
     return setup;
+}
+
+// A file, not a setting: the settings page keeps a copy of every setting and would write an old list back
+static QString previousDevicesFile() {
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/previous-devices.json");
+}
+
+QList<CurrentSetup::Device> homeform::loadPreviousDevices() {
+    QFile file(previousDevicesFile());
+    return file.open(QIODevice::ReadOnly) ? CurrentSetup::devicesFromJson(file.readAll())
+                                          : QList<CurrentSetup::Device>();
+}
+
+void homeform::savePreviousDevices() {
+    QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+    QSaveFile file(previousDevicesFile());
+    if (!file.open(QIODevice::WriteOnly) || file.write(CurrentSetup::devicesToJson(m_previousDevices)) < 0 ||
+        !file.commit())
+        qDebug() << "previous devices not saved" << file.fileName() << file.errorString();
+}
+
+// Every second: a device is written once a day, when it is connected, not when it is only found. A driver without a
+// connection state (connectionStateMissing()) is written as soon as QZ uses it. A driver that keeps no Bluetooth name
+// (USB, ANT+, some of the native iOS ones) is not written
+void homeform::saveConnectedDevices() {
+    if (!bluetoothManager)
+        return;
+    const QDate today = QDate::currentDate();
+    QList<CurrentSetup::Device> connected;
+    const auto add = [&](CurrentSetup::Device device, bluetoothdevice *object) {
+        device.name = object->bluetoothDevice.name();
+        device.address = bluetooth::deviceAddress(object->bluetoothDevice);
+        device.lastUsed = today;
+        const QString saved = today.toString(Qt::ISODate) + QLatin1Char(' ') + device.id();
+        if (device.name.isEmpty() || m_savedDevices.contains(saved))
+            return;
+        const CurrentSetup::Link link = linkOf(object);
+        if (link != CurrentSetup::Connected && link != CurrentSetup::Unknown)
+            return;
+        m_savedDevices.insert(saved);
+        connected.append(device);
+    };
+
+    const auto accessories = bluetoothManager->accessories();
+    for (const auto &accessory : accessories) {
+        CurrentSetup::Device device;
+        device.sensorKind = accessory.first;
+        add(device, accessory.second);
+    }
+    if (bluetoothdevice *trainer = bluetoothManager->device()) {
+        CurrentSetup::Device device;
+        device.isTrainer = true;
+        device.trainerType = trainer->deviceType();
+        add(device, trainer);
+    }
+    bool changed = false;
+    for (const CurrentSetup::Device &device : qAsConst(connected))
+        changed = CurrentSetup::addDevice(m_previousDevices, device) || changed;
+    if (changed)
+        savePreviousDevices();
+}
+
+void homeform::removePreviousDevice(const QString &id) {
+    for (int i = m_previousDevices.size() - 1; i >= 0; i--) {
+        if (m_previousDevices.at(i).id() == id)
+            m_previousDevices.removeAt(i);
+    }
+    savePreviousDevices();
+    m_savedDevices.clear(); // connected again today, it is written again
+    updateCurrentSetup();
 }
 
 void homeform::updateCurrentSetup() {
@@ -3290,9 +3466,54 @@ bool homeform::composeSupportEmail(const QString &description, const QString &re
     // Reuse the same gzip format as the existing workout-summary email, but keep a
     // separate temporary copy in the platform cache for safe Android URI sharing.
     QString attachmentPath;
-    if (!includeLog) {
+    if (!includeLog)
         body += tr("Debug log not requested.") + QLatin1Char('\n');
-    } else if (!firstSetupLog && !QSettings().value(QZSettings::log_debug, QZSettings::default_log_debug).toBool()) {
+    else
+        attachmentPath = supportLogAttachment(body);
+    return openSupportEmail(subject, body, attachmentPath);
+}
+
+// For the developer to read, so in English (but the line about the log, shared with composeSupportEmail()): the name
+// and the services are what a new entry of the DeviceRegistry needs
+bool homeform::composeMachineWorksEmail() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    const QString name = device ? device->bluetoothDevice.name()
+                                : m_consoleTypeHint.value(QStringLiteral("name")).toString();
+    QSettings settings;
+    QString chosen;
+    if (!name.compare(settings.value(QZSettings::ftms_bike).toString(), Qt::CaseInsensitive))
+        chosen = QStringLiteral("FTMS Bike");
+    else if (!name.compare(settings.value(QZSettings::ftms_treadmill).toString(), Qt::CaseInsensitive))
+        chosen = QStringLiteral("FTMS Treadmill");
+    else if (!name.compare(settings.value(QZSettings::ftms_rower).toString(), Qt::CaseInsensitive))
+        chosen = QStringLiteral("FTMS Rower");
+    else if (!name.compare(settings.value(QZSettings::ftms_elliptical).toString(), Qt::CaseInsensitive))
+        chosen = QStringLiteral("FTMS Elliptical");
+    QStringList services;
+    if (device) {
+        const QList<QBluetoothUuid> uuids = device->bluetoothDevice.serviceUuids();
+        for (const QBluetoothUuid &uuid : uuids)
+            services.append(uuid.toString());
+    }
+    QString body = QStringLiteral("Hi Roberto,\n\nmy machine works with QZ after I chose it in %1. "
+                                  "Please add its name, so that QZ connects it by itself.\n\n"
+                                  "Brand and model: \n\n"
+                                  "--- QZ diagnostics ---\nDevice: %2\nSetting: %1\nServices: %3\n"
+                                  "QZ version: %4\nPlatform: %5\n")
+                       .arg(chosen, name, services.join(QStringLiteral(", ")), QApplication::applicationVersion(),
+                            QSysInfo::prettyProductName());
+#ifdef Q_OS_ANDROID
+    body += QStringLiteral("Android gives QZ only the first service of each list in the advertisement\n");
+#endif
+    const QString attachmentPath = supportLogAttachment(body);
+    return openSupportEmail(QStringLiteral("QZ new machine | %1 | %2").arg(name.left(60), chosen), body,
+                            attachmentPath);
+}
+
+// The path of the compressed debug log, or empty; body says what happened
+QString homeform::supportLogAttachment(QString &body) {
+    QString attachmentPath;
+    if (!firstSetupLog && !QSettings().value(QZSettings::log_debug, QZSettings::default_log_debug).toBool()) {
         body += tr("Debug log disabled. Enable debug logging and restart QZ before reproducing.") + QLatin1Char('\n');
     } else {
         const QStringList candidates = QDir(getWritableAppDir()).entryList(
@@ -3340,6 +3561,10 @@ bool homeform::composeSupportEmail(const QString &description, const QString &re
         }
     }
 
+    return attachmentPath;
+}
+
+bool homeform::openSupportEmail(const QString &subject, QString body, const QString &attachmentPath) {
     const QString recipient = QStringLiteral("roberto.viola83@gmail.com");
 #if defined(Q_OS_IOS)
     const QByteArray toUtf8 = recipient.toUtf8();
@@ -3619,13 +3844,28 @@ void homeform::trainProgramSignals() {
     }
 }
 
+void homeform::setToastRequested(const QString &value, const QString &series) {
+    m_pendingToasts.append(
+        QVariantMap{{QStringLiteral("text"), value}, {QStringLiteral("series"), series}});
+    emit toastAdded();
+}
+
+QVariantList homeform::takeToasts() {
+    const QVariantList toasts = m_pendingToasts;
+    m_pendingToasts.clear();
+    return toasts;
+}
+
 void homeform::onToastRequested(QString message) {
+    if (message.isEmpty())
+        return;
+
     QSettings settings;
     setToastRequested(message);
 
     // Use TTS if enabled
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
-        m_toastSaidByTts = message;
+        m_toastsSaidByTts.append(message);
         speak(message);
     }
 }
@@ -3671,9 +3911,7 @@ void homeform::speak(const QString &text) {
 // from Qt 6.9.2 (6.8.5 LTS) - as the same TYPE_ANNOUNCEMENT event and UIAccessibilityAnnouncementNotification
 // as here. Nothing without a screen reader.
 void homeform::announceForAccessibility(const QString &text) {
-    // only the next toast can be the one TTS has just said
-    const bool saidByTts = (text == m_toastSaidByTts);
-    m_toastSaidByTts.clear();
+    const bool saidByTts = m_toastsSaidByTts.removeOne(text);
     if (text.isEmpty() || saidByTts) {
         return;
     }
@@ -3977,12 +4215,23 @@ QStringList homeform::translatedLanguages() {
     return languages;
 }
 
+// The locale of the loaded translation
+static QLocale translationLocale(QLocale::English);
+
+QLocale homeform::appLocale() { return translationLocale; }
+
+QString homeform::dateLocaleNameFor(const QLocale &app, const QLocale &system) {
+    // the script too: Traditional and Simplified Chinese are one language. name() leaves the script out
+    return app.language() == system.language() && app.script() == system.script() ? QString() : app.bcp47Name();
+}
+
 // Loads the translation for the app language setting: "auto" (or empty) follows the system locale,
 // "en" is the built-in source language and needs no translator. A saved language with no translation
 // acts as "auto", which is also what the list shows for it. "auto" on a Chinese system picks the file by
 // script: zh_TW for Traditional, zh_CN for Simplified. Called at start and on a change.
 void homeform::loadAppTranslation(const QString &language) {
     static QTranslator *translator = nullptr;
+    translationLocale = QLocale(QLocale::English);
     if (translator) {
         QCoreApplication::removeTranslator(translator);
     } else {
@@ -4016,6 +4265,7 @@ void homeform::loadAppTranslation(const QString &language) {
                 return false;
             }
             QCoreApplication::installTranslator(translator);
+            translationLocale = QLocale(localeKey);
             qDebug() << "Translation loaded successfully for" << sourceLabel << ":" << localeKey;
             return true;
         }
@@ -4101,6 +4351,7 @@ void homeform::setTileNames() {
     target_cadence->setName(tr("T.Cadence(rpm)"));
     target_power->setName(tr("T.Power(W)"));
     target_zone->setName(tr("T.Zone"));
+    rower_pace_level->setName(tr("Pace Level"));
     target_speed->setName(tr("T.Speed (%1/h)").arg(unit));
     required_speed->setName(tr("Req. Speed (%1/h)").arg(unit));
     required_speed_2->setName(tr("Req. Speed %1 (%2/h)").arg(2).arg(unit));
@@ -4292,7 +4543,18 @@ QString homeform::tileChartsWith(const QString &charts, const QString &metric, c
     return entries.join(QLatin1Char(','));
 }
 
-// The tiles that can show a chart: those with a history (SessionLine::history)
+// The history (SessionLine::history) the curve of a tile is drawn from. The curve has no scale, so a tile that follows
+// a recorded metric has the curve of that one: the pace is the speed (faster is higher), Watt/Kg and METS go up and
+// down with the power (bluetoothdevice::calculateMETS)
+QString homeform::tileChartHistory(const QString &metric) {
+    if (metric == QLatin1String("pace"))
+        return QStringLiteral("speed");
+    if (metric == QLatin1String("watt_kg") || metric == QLatin1String("mets"))
+        return QStringLiteral("watt");
+    return metric;
+}
+
+// The tiles that can show a chart and their names in tile_charts
 QList<homeform::ChartableTile> homeform::chartableTiles() const {
     return {{watt, QStringLiteral("watt")},
             {heart, QStringLiteral("heart")},
@@ -4300,7 +4562,10 @@ QList<homeform::ChartableTile> homeform::chartableTiles() const {
             {speed, QStringLiteral("speed")},
             {inclination, QStringLiteral("inclination")},
             {resistance, QStringLiteral("resistance")},
-            {peloton_resistance, QStringLiteral("peloton_resistance")}};
+            {peloton_resistance, QStringLiteral("peloton_resistance")},
+            {pace, QStringLiteral("pace")},
+            {wattKg, QStringLiteral("watt_kg")},
+            {mets, QStringLiteral("mets")}};
 }
 
 QString homeform::tileChartMetric(QObject *tile) const {
@@ -4333,9 +4598,70 @@ void homeform::updateTileCharts() {
     const int minutes = settings.value(QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes).toInt();
     for (const ChartableTile &entry : chartableTiles()) {
         const QString style = tileChartStyle(charts, entry.metric);
-        entry.tile->setChart(style == QLatin1String("off") ? QString() : entry.metric, style == QLatin1String("full"),
-                             minutes);
+        entry.tile->setChart(style == QLatin1String("off") ? QString() : tileChartHistory(entry.metric),
+                             style == QLatin1String("full"), minutes);
     }
+}
+
+// The setting may come from a file edited by hand or from another version: spaces and capitals do not matter, an entry
+// that is not a size of 1 or 2 cells each way is as if it was not there, the first good one of a tile counts
+static QString tileSizeEntryName(const QString &entry) {
+    return entry.split(QLatin1Char(':')).at(0).trimmed().toLower();
+}
+
+QSize homeform::tileCells(const QString &sizes, const QString &name) {
+    for (const QString &entry : sizes.split(QLatin1Char(','))) {
+        const QStringList parts = entry.split(QLatin1Char(':'));
+        if (parts.size() != 2 || name.isEmpty() || tileSizeEntryName(entry) != name)
+            continue;
+        const QStringList cells = parts.at(1).toLower().split(QLatin1Char('x'));
+        if (cells.size() != 2)
+            continue;
+        const QSize size(cells.at(0).trimmed().toInt(), cells.at(1).trimmed().toInt());
+        if (size.width() >= 1 && size.width() <= 2 && size.height() >= 1 && size.height() <= 2)
+            return size;
+    }
+    return QSize(1, 1);
+}
+
+QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSize &cells) {
+    QStringList entries;
+    for (const QString &entry : sizes.split(QLatin1Char(','))) {
+        // those of other tiles stay as they are, also of the ones this version does not know
+        const QString other = tileSizeEntryName(entry);
+        if (!other.isEmpty() && other != name)
+            entries.append(entry.trimmed());
+    }
+    if (cells != QSize(1, 1))
+        entries.append(QStringLiteral("%1:%2x%3").arg(name).arg(cells.width()).arg(cells.height()));
+    return entries.join(QLatin1Char(','));
+}
+
+QString homeform::tileSizeName(QObject *tile) const {
+    const QString prefix = QStringLiteral("tile_"), suffix = QStringLiteral("_enabled");
+    const QString key = tileEnabledKey(tile);
+    if (!key.startsWith(prefix) || !key.endsWith(suffix))
+        return QString();
+    return key.mid(prefix.size(), key.size() - prefix.size() - suffix.size());
+}
+
+void homeform::setTileCells(QObject *tile, int columns, int rows) {
+    const QString name = tileSizeName(tile);
+    if (name.isEmpty())
+        return;
+    qDebug() << "setTileCells" << name << columns << rows;
+    QSettings settings;
+    const QString sizes = settings.value(QZSettings::tile_sizes, QZSettings::default_tile_sizes).toString();
+    settings.setValue(QZSettings::tile_sizes,
+                      tileSizesWith(sizes, name, QSize(qBound(1, columns, 2), qBound(1, rows, 2))));
+    updateTileSizes();
+}
+
+void homeform::updateTileSizes() {
+    QSettings settings;
+    const QString sizes = settings.value(QZSettings::tile_sizes, QZSettings::default_tile_sizes).toString();
+    for (auto it = m_tileKeys.constBegin(); it != m_tileKeys.constEnd(); ++it)
+        static_cast<DataObject *>(it.key())->setCells(tileCells(sizes, tileSizeName(it.key())));
 }
 
 double homeform::recordedTargetIncline(const QString &tileValue) {
@@ -4469,6 +4795,7 @@ void homeform::sortTiles() {
     if (!fillTiles(list, false))
         return;
     updateTileCharts();
+    updateTileSizes();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -5971,6 +6298,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
         for (int i = 0; i < 100; i++) {
+            if ((all || settings.value(QZSettings::tile_rower_pace_level_enabled, false).toBool()) &&
+                settings.value(QZSettings::tile_rower_pace_level_order, 86).toInt() == i) {
+                rower_pace_level->setGridId(i);
+                addTile(list, rower_pace_level, QZSettings::tile_rower_pace_level_enabled, QZSettings::tile_rower_pace_level_order);
+            }
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -7235,6 +7567,17 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (horizontreadmill *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device()))
         connect(horizon, &horizontreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
                 Qt::UniqueConnection);
+    // an FTMS machine connected by its name with a driver of another protocol: in the logs of the issues these
+    // three got no data from some of them, and the FTMS setting of its type takes such a machine from them (all their
+    // names but ADIDAS<digits> with FTMS Bike and MRK-T12-... with FTMS Treadmill)
+    m_ftmsNoDataSeconds = 0;
+    const bluetoothdevice *machine = bluetoothManager->device();
+    if (!bluetooth::ftmsMachineChosen() &&
+        (qobject_cast<const trxappgateusbbike *>(machine) || qobject_cast<const fitplusbike *>(machine) ||
+         qobject_cast<const fitshowtreadmill *>(machine)))
+        m_ftmsNoDataTimer.start();
+    else
+        m_ftmsNoDataTimer.stop();
 
     // if the device reconnects in the same session, the tiles shouldn't be created again
     static bool first = false;
@@ -7957,7 +8300,23 @@ static int32_t targetZoneBasePower(bike *dev, bool overridePower, trainprogram *
                                       dev->lastRequestedPower().value(), dev->wattsMetric().average5s(), ftp);
 }
 
+void homeform::changeRowerPaceLevel(int delta) {
+    if (!bluetoothManager->device() || bluetoothManager->device()->deviceType() != ROWING)
+        return;
+    QSettings settings;
+    const int level = peloton::rowingLevelStep(settings.value(QZSettings::peloton_rower_level,
+                                             QZSettings::default_peloton_rower_level).toInt(), delta);
+    settings.setValue(QZSettings::peloton_rower_level, level);
+    rower_pace_level->setValue(QString::number(level));
+    if (pelotonHandler && trainProgram && pelotonHandler->updateRowingLevel(trainProgram->rows, level)) {
+        const trainrow current = trainProgram->currentRow();
+        if (current.peloton_rower_intensity >= 0 && current.speed > 0)
+            static_cast<rower *>(bluetoothManager->device())->changeSpeed(current.speed);
+    }
+}
+
 void homeform::Plus(const QString &name) {
+    if (name == QStringLiteral("rower_pace_level_plus")) { changeRowerPaceLevel(1); return; }
     QSettings settings;
 
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
@@ -8305,6 +8664,7 @@ void homeform::bluetoothDeviceDisconnected() {
 }
 
 void homeform::Minus(const QString &name) {
+    if (name == QStringLiteral("rower_pace_level_minus")) { changeRowerPaceLevel(-1); return; }
     QSettings settings;
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     qDebug() << QStringLiteral("Minus") << name;
@@ -9295,6 +9655,7 @@ void homeform::update() {
     }
 
     updateAndroidNotification(settings);
+    saveConnectedDevices();
     updateCurrentSetup();
 
     if ((paused || stopped) &&
@@ -9659,9 +10020,8 @@ void homeform::update() {
             }
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
-        mets->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
+        mets->setAverages(QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1),
+                          QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
         lapElapsed->setValue(bluetoothManager->device()->lapElapsedTime().toString(QStringLiteral("h:mm:ss")));
         // the same unit strings as the tile names in homeform::setTileNames()
         lapElapsed->setSecondLine(QString::number(bluetoothManager->device()->lapOdometer() * unit_conversion, 'f', 2) +
@@ -9669,9 +10029,8 @@ void homeform::update() {
         avgWatt->setValue(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0));
         avgWattLap->setValue(QString::number(bluetoothManager->device()->wattsMetric().lapAverage(), 'f', 0));
         wattKg->setValue(QString::number(bluetoothManager->device()->wattKg().value(), 'f', 1));
-        wattKg->setSecondLine(
-            QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1) +
-            QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
+        wattKg->setAverages(QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1),
+                            QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
         QLocale locale = QLocale::system();
 
         // Format the time based on the locale
@@ -9760,9 +10119,8 @@ void homeform::update() {
                     ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
@@ -9984,9 +10342,8 @@ void homeform::update() {
                     ((stairclimber *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
@@ -10078,8 +10435,8 @@ void homeform::update() {
 
             // bike has no pace of its own: bluetoothdevice computes it from the speed
             this->pace->setValue(paceOrDash(bluetoothManager->device()->currentPace()));
-            this->pace->setSecondLine(QObject::tr("AVG: ") + paceOrDash(bluetoothManager->device()->averagePace()) +
-                                      QObject::tr(" MAX: ") + paceOrDash(bluetoothManager->device()->maxPace()));
+            this->pace->setAverages(paceOrDash(bluetoothManager->device()->averagePace()),
+                                    paceOrDash(bluetoothManager->device()->maxPace()));
 
             bool pelotoncadence =
                 settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
@@ -10189,6 +10546,7 @@ void homeform::update() {
             }
 
         } else if (bluetoothManager->device()->deviceType() == ROWING) {
+            rower_pace_level->setValue(QString::number(qBound(1, settings.value(QZSettings::peloton_rower_level, QZSettings::default_peloton_rower_level).toInt(), 10)));
             if (bluetoothManager->device()->currentSpeed().value()) {
                 pace = 10000 / (((rower *)bluetoothManager->device())->currentPace().second() +
                                 (((rower *)bluetoothManager->device())->currentPace().minute() * 60));
@@ -10204,9 +10562,8 @@ void homeform::update() {
             this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
             this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((rower *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((rower *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
@@ -10375,9 +10732,8 @@ void homeform::update() {
                         ((jumprope *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
                 else
                     this->pace->setValue(QString(QChar(0x2013)));
-                this->pace->setSecondLine(
-                    QObject::tr("AVG: ") + paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()) +
-                    QObject::tr(" MAX: ") + paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                this->pace->setAverages(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()),
+                                        paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
                 this->avg_pace->setValue(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()));
                 this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                               paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
@@ -10399,9 +10755,8 @@ void homeform::update() {
                     ((elliptical *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setSecondLine(
-                QObject::tr("AVG: ") + paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()) +
-                QObject::tr(" MAX: ") + paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            this->pace->setAverages(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()),
+                                    paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
             this->avg_pace->setValue(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
@@ -13044,9 +13399,13 @@ void homeform::fit_save_clicked() {
 
         QSettings settings;
 
+        const bool logStillNeeded = WorkoutSnapshot::secondsWithData(Session) >= 60 && offerMachineWorksHint();
+
         // The first workout with a minute of data ends the first-setup log (startFirstSetupLog()), from the next
-        // start: the log is set up once per run. Session gets a line per second
-        if (settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool()) {
+        // start: the log is set up once per run. Session gets a line per second. While the log is still to be
+        // offered (offerMachineWorksHint()) it goes on, 7 days at most
+        if (!logStillNeeded &&
+            settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool()) {
             if (WorkoutSnapshot::secondsWithData(Session) >= 60) {
                 qDebug() << "first-setup debug log: workout with data saved, off from the next start";
                 settings.setValue(QZSettings::log_debug_first_setup, false);

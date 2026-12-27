@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Ukuran</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ menemukan %1, tetapi tidak mengenalnya. Apa ini?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Pilihan Anda membuka pengaturan yang perlu diaktifkan. QZ tidak mengubah apa pun sendiri.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 terhubung, tetapi tidak mengirim data. Jika Anda sudah berolahraga, apa ini?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 kini berfungsi dengan QZ. Kirim log debug agar QZ menghubungkannya sendiri untuk semua orang?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Anda akan melihat email sebelum dikirim.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Kirim log</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Bantuan</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 melaporkan bahwa ini sepeda atau eliptikal, bukan treadmill. Yang mana?</translation>
@@ -300,6 +343,37 @@
     <message>
         <source>No app connected</source>
         <translation>Tidak ada aplikasi terhubung</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Terakhir digunakan: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Hapus dari daftar</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Hapus &quot;%1&quot; dari daftar? Perangkat ini akan muncul lagi saat terhubung kembali.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Hapus %1 dari daftar</translation>
     </message>
 </context>
 <context>
@@ -688,8 +762,8 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>Hapus ubin: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opsi grafik: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opsi ubin: %1</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
@@ -1826,6 +1900,13 @@ Perbarui pengaturan QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>lebar %1, tinggi %2</translation>
     </message>
 </context>
 <context>
@@ -3082,6 +3163,66 @@ Perbarui pengaturan QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ambil tangkapan layar halaman ini. Lalu tutup QZ sepenuhnya, buka lagi, dan tunggu hingga alat latihan Anda terhubung.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Biarkan QZ tetap di layar.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Hubungkan QZ dan %1 ke jaringan yang sama.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Jalankan %1 di perangkat lain.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Di %1, aktifkan %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Pilih %1 dua kali: sebagai %2 dan sebagai %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Di %1, pilih %2 sebagai sumber kecepatan lari.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Di %1, pilih %2 sebagai %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ atau nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 di Android menampilkan nama lain: QZ atau nama perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Di %1, tambahkan peralatan dan pilih merek %2, bukan merek alat latihan Anda.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Pilih perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Di %1, pilih perangkat ini, bukan alat latihan Anda, sebagai %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Di %1, pilih perangkat ini sebagai mesin dayung.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Selamat datang di QZ</translation>
     </message>
@@ -3252,6 +3393,14 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Di sini akan muncul konfigurasi kustom sesuai fitur yang dipilih.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Hubungkan %1 ke QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Di %1, cari</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -5003,6 +5152,26 @@ lalu mulai ulang QZ</translation>
         <translation>LAYAR HITAM</translation>
     </message>
     <message>
+        <source>Pace Level</source>
+        <translation>Tingkat kecepatan</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Belok kiri</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Belok kanan</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navigasi ke kiri</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navigasi ke kanan</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Kec. diperlukan (%1/h)</translation>
     </message>
@@ -5718,6 +5887,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Komunikasi melalui protokol FitPro generik gagal. Gunakan tombol STOP fisik pada treadmill.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Kontrol jarak jauh FitPro ditolak. Gunakan konsol treadmill.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5848,6 +6021,22 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Catalan</source>
         <translation>Katalan</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonia</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituania</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroasia</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -7882,8 +8071,8 @@ Masukkan kode di bawah:</translation>
         <translation>Mesin dayung FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Membuat QZ terhubung ke mesin dayung FTMS Anda. Jika ragu, biarkan nonaktif dan kirim email ke dukungan QZ. Bawaan: “Nonaktif”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Pilih mesin dayung Anda di sini jika QZ tidak terhubung atau tidak menampilkan data, padahal di aplikasi lain berfungsi sebagai mesin dayung FTMS (misalnya di Kinomap). Jika QZ sudah menampilkan data Anda, biarkan Nonaktif. Default: Nonaktif.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -9986,6 +10175,30 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Gigi maksimum:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Nilai gigi maksimum yang diizinkan. Nilai bawaan adalah 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Gigi minimum:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Nilai gigi minimum yang diizinkan. Nilai bawaan adalah -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, eksperimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur FTMS Bike dan FTMS Rower ke Dinonaktifkan lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10857,6 +11070,34 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Nonaktif</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Tingkat kecepatan mendayung Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Sesuaikan tingkat kecepatan mendayung Peloton selama latihan.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indeks urutan:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Tombol kemudi besar</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Menampilkan tombol kemudi kiri dan kanan pada dasbor untuk aplikasi yang terhubung. Mulai ulang QZ untuk mengaktifkan layanan kemudi Bluetooth virtual untuk Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Tombol navigasi besar</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Menampilkan tombol navigasi kiri dan kanan untuk aplikasi OpenBikeControl seperti MyWhoosh. Tombol ini memilih arah rute, bukan mengemudikan sepeda.</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

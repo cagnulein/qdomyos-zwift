@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Dimensiune</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ a găsit %1, dar nu îl cunoaște. Ce este?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Alegerea deschide setarea care trebuie activată. QZ nu schimbă nimic singur.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 este conectat, dar nu trimite date. Dacă vă antrenați deja, ce este?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 funcționează acum cu QZ. Trimiteți jurnalul de depanare, pentru ca QZ să îl conecteze singur la toată lumea?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Vedeți e-mailul înainte de trimitere.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Trimite jurnalul</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajutor</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indică faptul că este o bicicletă sau o eliptică, nu o bandă de alergare. Care este?</translation>
@@ -300,6 +343,37 @@
     <message>
         <source>No app connected</source>
         <translation>Nicio aplicație conectată</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Ultima utilizare: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Elimină din listă</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Elimini „%1” din listă? Dispozitivul revine când se conectează din nou.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Elimină</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Elimină %1 din listă</translation>
     </message>
 </context>
 <context>
@@ -688,8 +762,8 @@ Activezi serviciile necesare?</translation>
         <translation>Elimină panoul: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opțiuni grafic: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opțiuni panou: %1</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
@@ -1826,6 +1900,13 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>lățime %1, înălțime %2</translation>
     </message>
 </context>
 <context>
@@ -3082,6 +3163,66 @@ Actualizezi setările QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fă o captură de ecran a acestei pagini. Apoi închide complet QZ, deschide-l din nou și așteaptă să se conecteze aparatul tău.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Ține QZ pe ecran.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conectează QZ și %1 la aceeași rețea.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Rulează %1 pe alt dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>În %1, activează %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selectează %1 de două ori: ca %2 și ca %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>În %1, selectează %2 ca sursă a vitezei de alergare.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>În %1, selectează %2 ca %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ sau numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 pe Android afișează alt nume: QZ sau numele acestui dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>În %1, adaugă un echipament și alege marca %2, nu marca aparatului tău.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selectează acest dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>În %1, selectează acest dispozitiv, nu aparatul tău, ca %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>În %1, selectează acest dispozitiv ca aparat de vâslit.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Bun venit în QZ</translation>
     </message>
@@ -3252,6 +3393,14 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aici vei vedea configurări personalizate pe baza funcției alese.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectează %1 la QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>În %1, caută</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -5003,6 +5152,26 @@ and restart QZ</source>
         <translation>ECRAN NEGRU</translation>
     </message>
     <message>
+        <source>Pace Level</source>
+        <translation>Nivelul ritmului</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Virează la stânga</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Virează la dreapta</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navighează la stânga</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navighează la dreapta</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vit. necesară (%1/h)</translation>
     </message>
@@ -5718,6 +5887,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Comunicarea prin protocolul FitPro generic nu a reușit. Folosește butonul fizic STOP al benzii de alergare.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Controlul de la distanță FitPro a fost respins. Folosește consola benzii de alergare.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5848,6 +6021,22 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Catalan</source>
         <translation>Catalană</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonă</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letonă</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituaniană</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croată</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -7882,8 +8071,8 @@ Introdu-l mai jos:</translation>
         <translation>Aparat de vâslit FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Face ca QZ să se conecteze la aparatul de vâslit FTMS. Dacă ai dubii, lasă „Dezactivat” și trimite un e-mail la asistența QZ. Implicit: „Dezactivat”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Alegeți aici aparatul de vâslit dacă QZ nu se conectează la el sau nu afișează date, dar în alte aplicații funcționează ca aparat de vâslit FTMS (de exemplu, în Kinomap). Dacă QZ afișează deja datele, lăsați Dezactivat. Implicit: Dezactivat.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -9986,6 +10175,30 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Treapta maximă:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valoarea maximă permisă pentru treaptă. Valoarea implicită este 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Treapta minimă:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valoarea minimă permisă pentru treaptă. Valoarea implicită este -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează FTMS Bike și FTMS Rower la Dezactivat și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10857,6 +11070,34 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivelul ritmului de vâslit Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajustează nivelul ritmului de vâslit Peloton în timpul unui antrenament.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indice de ordine:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Butoane mari de direcție</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Afișează pe panoul principal butoane pentru viraj la stânga și la dreapta în aplicațiile conectate. Repornește QZ pentru a activa serviciul virtual de direcție Bluetooth pentru Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Butoane mari de navigare</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Afișează butoane de navigare la stânga și la dreapta pentru aplicații OpenBikeControl precum MyWhoosh. Aceste butoane selectează direcția traseului în loc să dirijeze bicicleta.</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

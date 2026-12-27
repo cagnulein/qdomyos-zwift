@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Størrelse</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ fandt %1, men kender den ikke. Hvad er det?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Dit valg åbner den indstilling, der skal slås til. QZ ændrer intet af sig selv.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 er forbundet, men sender ingen data. Hvis du allerede træner, hvad er det så?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 virker nu med QZ. Vil du sende fejlfindingsloggen, så QZ selv forbinder den for alle?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Du ser e-mailen, før den sendes.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Send log</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Løbebånd</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Romaskine</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hjælp</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 melder, at det er en cykel eller en crosstrainer, ikke et løbebånd. Hvilken er det?</translation>
@@ -300,6 +343,37 @@
     <message>
         <source>No app connected</source>
         <translation>Ingen app tilsluttet</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Sidst brugt: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Fjern fra listen</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Vil du fjerne &quot;%1&quot; fra listen? Den kommer tilbage, når den tilsluttes igen.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Fjern %1 fra listen</translation>
     </message>
 </context>
 <context>
@@ -688,8 +762,8 @@ Vil du aktivere de nødvendige tjenester?</translation>
         <translation>Fjern felt: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Indstillinger for graf: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Indstillinger for felt: %1</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
@@ -1826,6 +1900,13 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1-port:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredde %1, højde %2</translation>
     </message>
 </context>
 <context>
@@ -3094,6 +3175,66 @@ Vil du opdatere QZ-indstillingerne?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Tag et skærmbillede af denne side. Luk derefter QZ helt, åbn den igen, og vent på, at din træningsmaskine opretter forbindelse.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Hold QZ på skærmen.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Forbind QZ og %1 til det samme netværk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Kør %1 på en anden enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Slå %2 til i %1.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Vælg %1 to gange: som %2 og som %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Vælg %2 som kilde til løbehastighed i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Vælg %2 som %3 i %1.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ eller navnet på denne enhed</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Navnet på denne enhed</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 på Android viser et andet navn: QZ eller navnet på denne enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Tilføj udstyr i %1, og vælg mærket %2, ikke mærket på din træningsmaskine.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Vælg denne enhed.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Vælg denne enhed, ikke din træningsmaskine, som %2 i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Vælg denne enhed som romaskine i %1.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Velkommen til QZ</translation>
     </message>
@@ -3276,6 +3417,14 @@ De følgende spørgsmål tilpasser QZ til dit udstyr og dine mål.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Her ser du tilpassede indstillinger for den valgte funktion.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Forbind %1 med QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>I %1 skal du kigge efter</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -5037,6 +5186,26 @@ og genstart QZ</translation>
         <translation>SORT SKÆRM</translation>
     </message>
     <message>
+        <source>Pace Level</source>
+        <translation>Temponiveau</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Styr til venstre</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Styr til højre</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Naviger til venstre</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Naviger til højre</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Nødvendig hastighed (%1/h)</translation>
     </message>
@@ -5774,6 +5943,10 @@ Må QZ ændre værdien?
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Kommunikation via den generiske FitPro-protokol mislykkedes. Brug løbebåndets fysiske STOP-knap.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-fjernstyring afvist. Brug løbebåndets konsol.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5904,6 +6077,22 @@ Må QZ ændre værdien?
     <message>
         <source>Catalan</source>
         <translation>Catalansk</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estisk</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lettisk</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litauisk</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatisk</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -8062,8 +8251,8 @@ Indtast den herunder:</translation>
         <translation>FTMS-romaskine:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Giver dig mulighed for at få QZ til at oprette forbindelse til din FTMS-romaskine. Hvis du er i tvivl, skal du lade denne stå på &quot;Deaktiveret&quot; og sende en e-mail til QZ-support. Standard: &quot;Deaktiveret&quot;.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Vælg din romaskine her, hvis QZ ikke opretter forbindelse til den eller ikke viser data, men den virker som FTMS-romaskine i andre apps (for eksempel Kinomap). Hvis QZ allerede viser dine data, så lad den stå på Deaktiveret. Standard er Deaktiveret.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -10058,6 +10247,30 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Højeste gear:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Højeste tilladte gearværdi. Standardværdien er 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Laveste gear:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Laveste tilladte gearværdi. Standardværdien er -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, eksperimentel)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Kun til den ældre DKN TC174-romaskine. Indstil FTMS Bike og FTMS Rower til Deaktiveret, og genstart QZ. Diagnostik med kun læseadgang.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10929,6 +11142,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Fra</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roningens temponiveau</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Juster Peloton-roningens temponiveau under en træning.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Sorteringsindeks:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Store styreknapper</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Viser knapper til at styre til venstre og højre på oversigten for tilsluttede apps. Genstart QZ for at aktivere den virtuelle Bluetooth-styretjeneste til Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Store navigationsknapper</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Viser venstre og højre navigationsknapper til OpenBikeControl-apps som MyWhoosh. Disse knapper vælger rutens retning i stedet for at styre cyklen.</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

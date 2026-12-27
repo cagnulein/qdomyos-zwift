@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +58,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ hat %1 gefunden, kennt das Gerät aber nicht. Was ist es?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Ihre Auswahl öffnet die Einstellung, die Sie aktivieren müssen. QZ ändert nichts von selbst.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 ist verbunden, sendet aber keine Daten. Falls Sie bereits trainieren: Was ist es?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 funktioniert jetzt mit QZ. Debug-Protokoll senden, damit QZ es bei allen von selbst verbindet?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Sie sehen die E-Mail vor dem Senden.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Protokoll senden</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Laufband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rudergerät</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hilfe</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 meldet sich als Fahrrad oder Crosstrainer, nicht als Laufband. Was ist es?</translation>
@@ -300,6 +343,37 @@
     <message>
         <source>No app connected</source>
         <translation>Keine App verbunden</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Zuletzt verwendet: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Aus der Liste entfernen</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>„%1“ aus der Liste entfernen? Bei der nächsten Verbindung erscheint der Eintrag wieder.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 aus der Liste entfernen</translation>
     </message>
 </context>
 <context>
@@ -704,8 +778,8 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
         <translation>Kachel entfernen: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagrammoptionen: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Kacheloptionen: %1</translation>
     </message>
     <message>
         <source>Required Speed Goal</source>
@@ -1842,6 +1916,13 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1-Port:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>Breite %1, Höhe %2</translation>
     </message>
 </context>
 <context>
@@ -3110,6 +3191,66 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Machen Sie einen Screenshot dieser Seite. Schließen Sie dann QZ vollständig, öffnen Sie es wieder und warten Sie, bis Ihr Trainingsgerät verbunden ist.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Lassen Sie QZ auf dem Bildschirm geöffnet.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Verbinden Sie QZ und %1 mit demselben Netzwerk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Starten Sie %1 auf einem anderen Gerät.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Schalten Sie %2 in %1 ein.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Wählen Sie %1 zweimal aus: als %2 und als %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Wählen Sie %2 in %1 als Quelle für die Laufgeschwindigkeit aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Wählen Sie %2 in %1 als %3 aus.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ oder der Name dieses Geräts</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Der Name dieses Geräts</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 auf Android zeigt einen anderen Namen: QZ oder den Namen dieses Geräts.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Fügen Sie in %1 ein Gerät hinzu und wählen Sie die Marke %2, nicht die Marke Ihres Trainingsgeräts.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Wählen Sie dieses Gerät aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Wählen Sie in %1 dieses Gerät, nicht Ihr Trainingsgerät, als %2 aus.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Wählen Sie in %1 dieses Gerät als Rudergerät aus.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Willkommen bei QZ</translation>
     </message>
@@ -3328,6 +3469,14 @@ Die folgenden Fragen passen QZ an Ihre Ausrüstung und Ziele an.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Hier sehen Sie benutzerdefinierte Konfigurationen basierend auf der ausgewählten Funktion.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 mit QZ verbinden</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Suchen Sie in %1 nach</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -5061,6 +5210,26 @@ und QZ neu starten</translation>
         <translation>SCHWARZBILD</translation>
     </message>
     <message>
+        <source>Pace Level</source>
+        <translation>Tempostufe</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Nach links lenken</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Nach rechts lenken</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nach links navigieren</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nach rechts navigieren</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Erford. Tempo (%1/h)</translation>
     </message>
@@ -5797,6 +5966,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Die Kommunikation über das generische FitPro-Protokoll ist fehlgeschlagen. Verwenden Sie die physische STOP-Taste des Laufbands.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-Fernsteuerung abgelehnt. Verwenden Sie die Konsole des Laufbands.</translation>
     </message>
 </context>
 <context>
@@ -7089,6 +7262,22 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Catalan</source>
         <translation>Katalanisch</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estnisch</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lettisch</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litauisch</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatisch</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -8451,8 +8640,8 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>FTMS Rudergerät:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ermöglicht QZ, eine Verbindung mit Ihrem FTMS-Rudergerät zu erzwingen. Lassen Sie die Einstellung im Zweifel deaktiviert und wenden Sie sich per E-Mail an den QZ-Support. Standardmäßig ist die Einstellung deaktiviert.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Wählen Sie hier Ihr Rudergerät, wenn QZ sich nicht damit verbindet oder keine Daten zeigt, es in anderen Apps aber als FTMS-Rudergerät funktioniert (zum Beispiel in Kinomap). Zeigt QZ bereits Daten, lassen Sie „Deaktiviert“. Standard ist „Deaktiviert“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10102,6 +10291,30 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Höchster Gang:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Höchster zulässiger Gangwert. Der Standardwert ist 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Niedrigster Gang:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Niedrigster zulässiger Gangwert. Der Standardwert ist -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimentell)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie FTMS Bike und FTMS Rower auf Deaktiviert und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10985,6 +11198,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-Rudertempostufe</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Passe die Peloton-Rudertempostufe während eines Trainings an.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Sortierindex:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Große Lenktasten</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Zeigt auf dem Dashboard Tasten zum Links- und Rechtslenken für verbundene Apps an. Starten Sie QZ neu, um den virtuellen Bluetooth-Lenkdienst für Zwift zu aktivieren.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Große Navigationstasten</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Zeigt linke und rechte Navigationstasten für OpenBikeControl-Apps wie MyWhoosh an. Diese Tasten wählen die Streckenrichtung aus, statt das Fahrrad zu lenken.</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

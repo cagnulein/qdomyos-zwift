@@ -109,3 +109,12 @@ QZ's workout clock normally counts time while the workout is not paused and QZ's
 To see movement time separately, enable the **Moving Time** tile in **Settings > Tiles Options**. In the current QZ metric update logic, Moving Time advances only while the workout is unpaused and the internally reported or calculated speed is positive, regardless of Continuous Moving.
 
 The clock uses QZ's speed, not simply pedal cadence or what another app's timer shows. For example, a bike using **Speed calculates on Power** can have a nonzero simulated speed while coasting. A pause stops both timers. These are QZ dashboard metric rules, not a guarantee that a machine's own timer or another platform's workout duration will match QZ.
+
+A Yesoul G1M Plus owner whose Elapsed timer advanced even before pedalling confirmed the expected movement-based behavior after turning both **Continuous Moving** and **Speed calculates on Power** off. Check the actual switch positions (do not rely on the switch color alone), fully close and reopen QZ, and verify that Elapsed stays at zero while QZ reports zero speed. The test did not establish exact second-for-second agreement with the separate bike timer.
+
+
+## What are the 0QZ-backup and 1QZ-backup FIT files in the QZ folder?
+
+These are periodic partial FIT copies of the workout data that QZ keeps for recovery. QZ schedules a copy approximately once a minute while a fitness device is connected, alternating between files named `0QZ-backup-*.fit` and `1QZ-backup-*.fit`. They can remain in the QZ folder after a workout and are excluded from normal workout-history import to avoid duplicate activities.
+
+A backup FIT is useful if a session was interrupted before the final activity was saved. Keep it until you have checked that the final activity is present in Workout History and exported any data you want to retain; old partial copies are not needed for a successfully saved workout. Do not delete the backups during an active workout or while trying to recover one. These are not QZ settings backups or Bluetooth debug logs.

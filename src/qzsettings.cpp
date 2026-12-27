@@ -210,6 +210,8 @@ const QString QZSettings::tile_target_cadence_enabled = QStringLiteral("tile_tar
 const QString QZSettings::tile_target_cadence_order = QStringLiteral("tile_target_cadence_order");
 const QString QZSettings::tile_target_power_enabled = QStringLiteral("tile_target_power_enabled");
 const QString QZSettings::tile_target_power_order = QStringLiteral("tile_target_power_order");
+const QString QZSettings::tile_rower_pace_level_enabled = QStringLiteral("tile_rower_pace_level_enabled");
+const QString QZSettings::tile_rower_pace_level_order = QStringLiteral("tile_rower_pace_level_order");
 const QString QZSettings::tile_target_zone_enabled = QStringLiteral("tile_target_zone_enabled");
 const QString QZSettings::tile_target_zone_order = QStringLiteral("tile_target_zone_order");
 const QString QZSettings::tile_target_speed_enabled = QStringLiteral("tile_target_speed_enabled");
@@ -1473,6 +1475,8 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::ftms_hint_device = QStringLiteral("ftms_hint_device");
+const QString QZSettings::default_ftms_hint_device = QStringLiteral("");
 const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
@@ -1483,6 +1487,8 @@ const QString QZSettings::tile_charts = QStringLiteral("tile_charts");
 const QString QZSettings::default_tile_charts = QLatin1String("");
 const QString QZSettings::tile_chart_minutes = QStringLiteral("tile_chart_minutes");
 const QString QZSettings::chart_auto_advance_seconds = QStringLiteral("chart_auto_advance_seconds");
+const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
+const QString QZSettings::default_tile_sizes = QLatin1String("");
 
 const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
 const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
@@ -2674,6 +2680,10 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_charts, QZSettings::default_tile_charts},
     {QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes},
     {QZSettings::chart_auto_advance_seconds, QZSettings::default_chart_auto_advance_seconds},
+    {QZSettings::tile_rower_pace_level_enabled, QZSettings::default_tile_rower_pace_level_enabled},
+    {QZSettings::tile_rower_pace_level_order, QZSettings::default_tile_rower_pace_level_order},
+    {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
+    {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
     {QZSettings::tile_required_speed_enabled, QZSettings::default_tile_required_speed_enabled},
     {QZSettings::tile_required_speed_order, QZSettings::default_tile_required_speed_order},
     {QZSettings::required_speed_target_average_kmh, QZSettings::default_required_speed_target_average_kmh},

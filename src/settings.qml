@@ -197,6 +197,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         function isUiOption(key) {
             return uiOptionKeys.indexOf(key) >= 0
         }
+        // The other way round: the colors and the shadow only the classic look draws with. The modern
+        // look takes its colors from its theme and accent, so it has no row for these; the stored
+        // values stay for the classic look
+        readonly property var classicOnlyKeys: ["theme_background_color", "theme_tile_background_color",
+                                                "theme_tile_shadow_enabled", "theme_tile_shadow_color",
+                                                "theme_status_bar_background_color"]
         // Into main.qml, which applies it at once, and into this page's copy as well: a change
         // of any setting makes this page's Settings write all its properties (Qt.labs.settings
         // 5.15), and a stale copy would bring the old look back after a restart. Into the store
@@ -453,8 +459,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             settingsSearchPending = false
             filteredSettings = back.results
             // "Changed" may differ now (the setting just opened was edited): that list is rebuilt;
-            // so are the results when the look was switched meanwhile (the classic look leaves
-            // out the rows of the modern one)
+            // so are the results when the look was switched meanwhile (each look leaves out
+            // the rows of the other one)
             if (changedOnly || back.modern !== window.ui.modern)
                 updateFilteredSettings()
             // After the list is laid out again
@@ -1122,6 +1128,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 // page has no row to show for them
                 if (!window.ui.modern && searchableSettings[i].key !== "ui_modern" &&
                         isUiOption(searchableSettings[i].key))
+                    continue
+                // and the modern page has none for these
+                if (window.ui.modern && classicOnlyKeys.indexOf(searchableSettings[i].key) >= 0)
                     continue
                 if (changedOnly && !isChanged(searchableSettings[i]))
                     continue
@@ -3198,6 +3207,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string tile_charts: ""
             property int tile_chart_minutes: 5
             property int chart_auto_advance_seconds: 5
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
+            property string tile_sizes: ""
+            property string ftms_hint_device: ""
             property bool tile_required_speed_enabled: false
             property int tile_required_speed_order: 85
             property real required_speed_target_average_kmh: 10.0
@@ -3235,6 +3248,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
             // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
             function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
+            function onFtmsHintDeviceSaved(name) { settings.ftms_hint_device = name }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -3322,7 +3336,11 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             { label: qsTr("Catalan"), value: "ca" },
             { label: qsTr("Bulgarian"), value: "bg" },
             { label: qsTr("Slovak"), value: "sk" },
-            { label: qsTr("Slovenian"), value: "sl" }
+            { label: qsTr("Slovenian"), value: "sl" },
+            { label: qsTr("Estonian"), value: "et" },
+            { label: qsTr("Latvian"), value: "lv" },
+            { label: qsTr("Lithuanian"), value: "lt" },
+            { label: qsTr("Croatian"), value: "hr" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {
@@ -10039,6 +10057,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Background Color:")
                                     wrapMode: window.labelWrap
@@ -10074,6 +10093,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     id: labelBackgroundColor
                                     text: qsTr("Tiles Background Color:")
@@ -10109,6 +10129,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
 
                             IndicatorOnlySwitch {
+                                visible: !window.ui.modern
                                 text: qsTr("Tiles Shadow")
                                 spacing: 0
                                 bottomPadding: 0
@@ -10124,6 +10145,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Tiles Shadow Color:")
                                     wrapMode: window.labelWrap
@@ -10159,6 +10181,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Statusbar Background Color:")
                                     wrapMode: window.labelWrap
@@ -16588,7 +16611,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”")
+                        text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

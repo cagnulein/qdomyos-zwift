@@ -567,6 +567,11 @@ class QZSettings {
     static const QString tile_target_power_order;
     static constexpr int default_tile_target_power_order = 20;
 
+    static const QString tile_rower_pace_level_enabled;
+    static constexpr bool default_tile_rower_pace_level_enabled = false;
+    static const QString tile_rower_pace_level_order;
+    static constexpr int default_tile_rower_pace_level_order = 86;
+
     static const QString tile_target_zone_enabled;
     static constexpr bool default_tile_target_zone_enabled = false;
 
@@ -3756,6 +3761,11 @@ class QZSettings {
     static const QString console_type_hint_dismissed;
     static const QString default_console_type_hint_dismissed;
 
+    // The FTMS machine whose type was chosen on the hint about a machine QZ doesn't know (homeform::ftmsHintChoose()):
+    // once it works, QZ offers to send the debug log (homeform::MachineWorksHint). Empty: none
+    static const QString ftms_hint_device;
+    static const QString default_ftms_hint_device;
+
     /**
      * @brief Enable the Black screen tile: a black layer over QZ during a workout (OLED), off by default
      */
@@ -3827,6 +3837,14 @@ class QZSettings {
     static constexpr double default_required_speed_3_target_average_kmh = 10.0;
     static const QString required_speed_3_target_duration_minutes;
     static constexpr int default_required_speed_3_target_duration_minutes = 60;
+
+    /**
+     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in
+     * tile_*_enabled. A tile that is not here takes one cell. Read and written by homeform::tileCells() and
+     * tileSizesWith()
+     */
+    static const QString tile_sizes;
+    static const QString default_tile_sizes;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

@@ -76,7 +76,14 @@ unix:android: {
     QMAKE_CFLAGS_OPTIMIZE_FULL += -O3
 }
 macx: CONFIG += debug
-win32: CONFIG += debug
+mingw: CONFIG += debug
+msvc {
+    # a release build that keeps what a bug report needs: the .pdb, file and function names in the log, the asserts of Qt
+    CONFIG += force_debug_info
+    # no ltcg: with the .pdb and the defines below, lib.exe and link.exe of MSVC 14.29 crash (C1001, LNK1000)
+    CONFIG -= ltcg
+    DEFINES += QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS
+}
 macx: CONFIG += static
 macx {
     QMAKE_INFO_PLIST = macx/Info.plist
@@ -1033,7 +1040,11 @@ TRANSLATIONS += \
     $$PWD/translations/qdomyos-zwift_ca.ts \
     $$PWD/translations/qdomyos-zwift_bg.ts \
     $$PWD/translations/qdomyos-zwift_sk.ts \
-    $$PWD/translations/qdomyos-zwift_sl.ts
+    $$PWD/translations/qdomyos-zwift_sl.ts \
+    $$PWD/translations/qdomyos-zwift_et.ts \
+    $$PWD/translations/qdomyos-zwift_lv.ts \
+    $$PWD/translations/qdomyos-zwift_lt.ts \
+    $$PWD/translations/qdomyos-zwift_hr.ts
 
 # Qt compiles .ts to .qm files before building the resource file.
 # .qm files are ignored by git and embedded through translations.qrc.

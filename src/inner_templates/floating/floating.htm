@@ -384,7 +384,7 @@
     <tr class="rowremainingtime" sort-order="14">
       <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
-      <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
+      <td class="rowremainingtime-value values" colspan="5"><b>&ndash;</b></td>
     </tr>
     <tr class="pelotonoffset" sort-order="15">
       <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
@@ -1568,7 +1568,7 @@
         'inclination', 'inclination_lapavg',
         'inclination_lapmax', 'target_inclination', 'power_zone', 'power_zone_lapavg', 'power_zone_lapmax', 'target_power_zone', 'jouls',
         'row_remaining_time_s', 'row_remaining_time_m', 'row_remaining_time_h' , 'autoresistance', 'gears', 'elevation', 'pace_s' , 'pace_m',
-        'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow']
+        'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow', 'training_row_index']
       let ell = new MainWSQueueElement(null, function (msg) {
         if (msg.msg === 'workout') {
           var speed = 0;
@@ -1627,6 +1627,7 @@
           var peloton_offset = 0;
           var gears = 0;
           var nextrow = "";
+          var training_row_index = -1; // -1: no workout loaded
           var deviceType = -1;
           var TREADMILL_TYPE = -1;
 
@@ -1709,6 +1710,8 @@
               remaining_time_s = msg.content[key];
             } else if (key === 'nextrow') {
               nextrow = msg.content[key];
+            } else if (key === 'training_row_index') {
+              training_row_index = msg.content[key];
                                 } else if (key === 'target_pace_h') {
                                   target_pace_h = msg.content[key];
                                 } else if (key === 'target_pace_m') {
@@ -1850,7 +1853,10 @@
           $('.pelotonresistance-avg').html(peloton_resistance_lapavg.toFixed(0));
           $('.pelotonresistance-max').html(peloton_resistance_lapmax.toFixed(0));
           $('.distance-value').html("<b>" + odometer.toFixed(2) + "</b>");
-          $('.rowremainingtime-value').html("<b>" + row_remaining_time_h.toString().padStart(2, "0") + ":" + row_remaining_time_m.toString().padStart(2, "0") + ":" + row_remaining_time_s.toString().padStart(2, "0") + "</b>");
+          if (training_row_index < 0)
+            $('.rowremainingtime-value').html("<b>&ndash;</b>");
+          else
+            $('.rowremainingtime-value').html("<b>" + row_remaining_time_h.toString().padStart(2, "0") + ":" + row_remaining_time_m.toString().padStart(2, "0") + ":" + row_remaining_time_s.toString().padStart(2, "0") + "</b>");
           $('.nextrow-value').html("<b>" + nextrow + "</b>");
           $('.elapsed-value').html("<b>" + elapsed_h.toString().padStart(2, "0") + ":" + elapsed_m.toString().padStart(2, "0") + ":" + elapsed_s.toString().padStart(2, "0") + "</b>" + (remaining_time_h > 0 || remaining_time_m > 0 || remaining_time_s > 0 ? " / " + "<b>" + remaining_time_h.toString().padStart(2, "0") + ":" + remaining_time_m.toString().padStart(2, "0") + ":" + remaining_time_s.toString().padStart(2, "0") + "</b>" : ""));
           $('.gears-value').html("<b>" + gears.toFixed(0) + "</b>");

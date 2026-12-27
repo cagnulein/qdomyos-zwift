@@ -5,6 +5,7 @@
 #include "Tools/testsettings.h"
 #include "homeform.h"
 #include "qzsettings.h"
+#include "sessionline.h"
 
 TEST(ChartTileTest, ATileHasNoChartUntilItIsSet) {
     DataObject tile(QString(), QString(), QStringLiteral("0"), false, QStringLiteral("watt"), 48, 16);
@@ -89,6 +90,21 @@ TEST(ChartTileTest, StoresTheStyleOfOneTileAndTheMinutesOfAll) {
     EXPECT_EQ(QStringLiteral("heart:curve"), settings.value(QZSettings::tile_charts).toString());
 
     testSettings.qsettings.clear();
+}
+
+TEST(ChartTileTest, EveryTileHasARecordedMetricToDraw) {
+    EXPECT_EQ(QStringLiteral("speed"), homeform::tileChartHistory(QStringLiteral("pace")));
+    EXPECT_EQ(QStringLiteral("watt"), homeform::tileChartHistory(QStringLiteral("watt_kg")));
+    EXPECT_EQ(QStringLiteral("watt"), homeform::tileChartHistory(QStringLiteral("mets")));
+    EXPECT_EQ(QStringLiteral("heart"), homeform::tileChartHistory(QStringLiteral("heart")));
+
+    SessionLine line;
+    line.speed = 12;
+    line.watt = 210;
+    const QList<SessionLine> session{line};
+    for (const char *tile : {"pace", "watt_kg", "mets"})
+        EXPECT_EQ(1, SessionLine::history(session, homeform::tileChartHistory(QLatin1String(tile)), 60, false).size())
+            << tile;
 }
 
 TEST(ChartTileTest, NoRequestedInclineIsNotATargetOfZero) {

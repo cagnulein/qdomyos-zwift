@@ -19,6 +19,20 @@ Item {
     // and there are no - and + buttons
     property bool sample: false
 
+    // The tile takes two cells across, two cells down (the modern look). Tall: AVG and MAX are under the curve, as in a
+    // tile without a chart, and the curve has the whole width. Narrow: tall, one cell wide (TileColumns)
+    property bool wide: false
+    property bool tall: false
+    readonly property bool narrow: tall && !wide
+    readonly property real units: height / zoom
+    // The circles of the - and + buttons and their centre, for the buttons of the tile (Home.qml). Tall: in the lower
+    // corners
+    readonly property real circle: tall ? 48 : wide && !full ? 40 : 32
+    readonly property real circleY: tall ? units - 36 : wide && !full ? 54 : 59
+    // the top of AVG and MAX and of the buttons, or the end of the curve without both
+    readonly property real statsTop: narrow ? columns.topUnits : tall && buttons ? units - 66
+                                     : units - 10 - (averages.maximum === undefined ? 0 : 10 + stats.height / zoom)
+
     readonly property bool modern: window.ui.modern
     readonly property string metric: tile ? tile.chartMetric : ""
     readonly property bool full: tile ? tile.chartFull : false
@@ -50,9 +64,10 @@ Item {
     readonly property bool cornerShown: full && !(badges && width - 40 < (38 + 40 + 60 + 8) * zoom)
     // The size of the value and the room it takes in its corner: at least that of MAX, or the name would change its size
     // with every digit of the value. In units of a tile of 100 %, as all of the layout
-    readonly property real cornerSize: modern ? 27 : 28
-    readonly property real cornerWidth: Math.min(60, Math.max(widthOf(tile ? tile.value : "", cornerSize, true),
-                                                              widthOf(averages.maximum || "", cornerSize, true)))
+    readonly property real cornerSize: wide && tall ? 40 : modern ? 27 : 28
+    readonly property real cornerLimit: wide && tall ? 90 : 60
+    readonly property real cornerWidth: Math.min(cornerLimit, Math.max(widthOf(tile ? tile.value : "", cornerSize, true),
+                                                                       widthOf(averages.maximum || "", cornerSize, true)))
     // What the name of the tile leaves free on its right for the value and 8 before it (the classic name ends 4 from the
     // edge of the card, the value 10)
     readonly property real nameRoom: cornerShown ? (cornerWidth + (modern ? 8 : 14)) * zoom : 0
@@ -69,8 +84,8 @@ Item {
             texts.push({ text: text, x: x, y: y, size: size, bold: bold })
             left = Math.max(left, x + widthOf(text, size, bold) + 8)
         }
-        if (a.maximum === undefined)
-            return { texts: texts, left: left }
+        if (a.maximum === undefined || tall)
+            return { texts: texts, left: tall ? 12 : left }
         var start = Math.max(edge, under ? 8 : 12)
         if (full && !buttons) {
             // a label and its number under it, the zone of the heart rate above them
@@ -83,7 +98,7 @@ Item {
             put(a.maximum, start, first + step + (zone ? 12.5 : 16), zone ? 13 : 15, true, 50)
         } else {
             var lines = [a.averageLabel + " " + a.average, a.maximumLabel + " " + a.maximum]
-            var room = under ? 56 : 84, base = under ? 10 : 11
+            var room = under ? 56 : wide ? 110 : 84, base = under ? 10 : wide ? 13 : 11
             var size = Math.min(fitted(lines[0], base, false, room), fitted(lines[1], base, false, room))
             var y = under ? (modern ? 91 : 57) : (modern ? 93 : 57)
             put(lines[0], start, y, size, false, room)
@@ -97,17 +112,20 @@ Item {
         readonly property bool corner: chart.full
         visible: !corner || chart.cornerShown
         // room for the - and + buttons, or for the zone on both sides of the value
-        readonly property real sides: chart.buttons ? 108 : chart.zone ? 92 : 20
+        readonly property real sides: chart.buttons && !chart.tall ? 2 * (chart.circle + 22) : chart.zone && !(chart.tall && !chart.wide) ? 92 : 20
+        // [y, height, size] over the curve
+        readonly property var over: chart.tall ? (chart.wide ? [30, 78, 72] : chart.buttons ? [28, 52, 46] : [30, 66, 60])
+                                               : chart.wide ? [27, 50, 45] : [chart.modern ? 31 : 2, 42, 38]
         x: corner ? parent.width - width - (chart.modern && chart.badges ? 40 : 10 * chart.zoom) : (parent.width - width) / 2
-        y: (corner ? (chart.modern ? 6 : 82) : (chart.modern ? 31 : 2)) * chart.zoom
-        width: corner ? 60 * chart.zoom : Math.max(40, parent.width - sides * chart.zoom)
-        height: (corner ? (chart.modern ? 28 : 38) : 42) * chart.zoom
+        y: (corner ? (chart.modern ? 6 : 82) : over[0]) * chart.zoom
+        width: corner ? chart.cornerLimit * chart.zoom : Math.max(40, parent.width - sides * chart.zoom)
+        height: (corner ? (chart.wide && chart.tall ? 44 : chart.modern ? 28 : 38) : over[1]) * chart.zoom
         text: chart.tile ? chart.tile.value : ""
         color: !chart.tile ? "transparent" : chart.sample ? window.ui.textMuted
                            : chart.modern && chart.tile.valueFontColor === "white" ? window.ui.textMain : chart.ink(chart.tile.valueFontColor)
         horizontalAlignment: corner ? Text.AlignRight : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font.pixelSize: (corner ? chart.cornerSize : 38) * chart.zoom
+        font.pixelSize: (corner ? chart.cornerSize : over[2]) * chart.zoom
         fontSizeMode: Text.Fit
         minimumPixelSize: 8
         font.bold: true
@@ -116,13 +134,37 @@ Item {
 
     // The zone of the heart rate beside the value; in the full chart it is in the column
     Text {
-        visible: chart.zone !== "" && !chart.full
+        visible: chart.zone !== "" && !chart.full && !(chart.tall && !chart.wide)
         x: valueText.x + (valueText.width + valueText.contentWidth) / 2 + 6 * chart.zoom
         anchors.baseline: valueText.baseline
         text: chart.zone
         color: chart.modern ? window.ui.textMuted : "white"
-        font.pixelSize: 13 * chart.zoom
+        font.pixelSize: (chart.tall ? 22 : 13) * chart.zoom
         Accessible.ignored: true
+    }
+
+    TileColumns {
+        id: columns
+        visible: chart.narrow
+        anchors.fill: parent
+        averages: chart.narrow ? chart.averages : ({})
+        zoom: chart.zoom
+        buttons: chart.buttons
+        badges: chart.badges
+    }
+    // 2x2: AVG and MAX along the bottom, between - and + or the two buttons of the edit mode, which hide them
+    TileAverages {
+        id: stats
+        visible: chart.tall && chart.wide
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: (chart.buttons ? units - chart.circleY - height / chart.zoom / 2 : 12) * chart.zoom
+        // 12 clear of each button
+        width: parent.width - (chart.buttons ? 2 * (chart.circle + 24) * chart.zoom : chart.badges ? 2 * 40 : 20 * chart.zoom)
+        averages: chart.tall && chart.wide ? chart.averages : ({})
+        // over the curve it is beside the value
+        zoneShown: chart.full
+        zoom: chart.zoom
     }
 
     Repeater {
@@ -143,10 +185,14 @@ Item {
     Canvas {
         id: canvas
         x: chart.column.left * chart.zoom
-        y: (chart.full ? (chart.modern ? 38 : 8) : (chart.modern ? 78 : 47)) * chart.zoom
-        width: Math.max(0, parent.width - x - (chart.full && chart.buttons ? 50 : 10) * chart.zoom)
-        height: (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 36 : 27)) * chart.zoom
+        y: chart.tall ? (chart.full ? (chart.wide ? 56 : chart.zone ? 62 : 40) : valueText.over[0] + valueText.over[1] + 6) * chart.zoom
+                      : (chart.full ? (chart.modern ? 38 : 8) : (chart.modern ? 78 : 47)) * chart.zoom
+        width: Math.max(0, parent.width - x - (chart.tall ? 12 : chart.full && chart.buttons ? 50 : 10) * chart.zoom)
+        // tall and full: the time axis is under it
+        height: chart.tall ? Math.max(0, (chart.statsTop - (chart.full ? (chart.narrow ? 12 : 16) : chart.narrow ? 0 : 2)) * chart.zoom - y)
+                           : (chart.full ? (chart.modern ? 64 : 62) : (chart.modern ? 36 : 27)) * chart.zoom
         onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
 
         readonly property color accent: chart.modern ? window.ui.accent : "aqua"
         readonly property color main: chart.modern ? window.ui.textMain : "white"
@@ -382,7 +428,7 @@ Item {
         model: chart.full && chart.modern && !chart.badges ? (both ? ends : [ends[0]]) : []
         Text {
             x: index === 0 ? canvas.x : canvas.x + canvas.width - width
-            y: 104 * chart.zoom
+            y: chart.tall ? canvas.y + canvas.height + (chart.narrow ? 1 : 2) * chart.zoom : 104 * chart.zoom
             text: modelData
             color: window.ui.textMuted
             font.pixelSize: 10 * chart.zoom

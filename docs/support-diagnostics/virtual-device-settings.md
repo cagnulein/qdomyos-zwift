@@ -84,6 +84,7 @@
 - The manufacturer-app unlock path and QZ's direct bike connection are different workflows. A successful unlock once does not prove resistance will initialize after the next power cycle.
 - In a confirmed case, a newer QZ build with **Virtual Echelon** disabled restored standalone bike operation without first opening the manufacturer's app. The setting and build are therefore important evidence, not universal instructions.
 - Testing physical resistance in QZ before the receiving app separates bike initialization from downstream virtual-device pairing. See the [Echelon troubleshooting FAQ](../faq/bike-troubleshooting.md) for the applicable setup paths.
+- An Echelon EX-5 iOS report initially described a connection beep but no bike metrics even though HR was visible. Support identified a locked bike and supplied TestFlight build 1839 with direct initialization changes, asking that Virtual Echelon be disabled. The owner confirmed that the combination worked. The reply did not separately verify physical resistance, each ROUVY metric or a cold power-cycle reconnect; repeat those checkpoints before extending the result to other firmware or downstream pairing problems.
 
 ## Bluetooth virtual trainer works, but Wahoo DIRCON / Wi-Fi pairing fails
 

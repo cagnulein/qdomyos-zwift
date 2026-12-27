@@ -479,6 +479,15 @@ ScrollView {
                         onClicked: {settings.tile_pace_order = paceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: paceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "pace")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "pace", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -1425,6 +1434,30 @@ ScrollView {
 
 
         AccordionCheckElement {
+            id: rowerPaceLevelAccordion
+            title: qsTr("Peloton Rowing Pace Level")
+            linkedBoolSetting: "tile_rower_pace_level_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Adjust the Peloton rowing pace level during a workout.")
+            accordionContent: RowLayout {
+                Label { text: qsTr("order index:"); Layout.fillWidth: true }
+                UiComboBox {
+                    id: rowerPaceLevelOrder
+                    Accessible.name: rowerPaceLevelAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_rower_pace_level_order
+                    onActivated: displayText = currentValue
+                }
+                UiButton {
+                    text: qsTr("OK")
+                    enabled: rowerPaceLevelOrder.dirty
+                    onClicked: { settings.tile_rower_pace_level_order = rowerPaceLevelOrder.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: targetZoneEnabledAccordion
             title: qsTr("Target Power Zone")
             linkedBoolSetting: "tile_target_zone_enabled"
@@ -1701,32 +1734,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelwatt_kgOrder
-                    text: qsTr("Order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelwatt_kgOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: watt_kgOrderTextField
+                        Accessible.name: wattKgEnabledAccordion.title + ", " + labelwatt_kgOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_watt_kg_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = watt_kgOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okwatt_kgOrderButton
+                        text: qsTr("OK")
+                        enabled: watt_kgOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_watt_kg_order = watt_kgOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: watt_kgOrderTextField
-                    Accessible.name: wattKgEnabledAccordion.title + ", " + labelwatt_kgOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_watt_kg_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = watt_kgOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okwatt_kgOrderButton
-                    text: qsTr("OK")
-                    enabled: watt_kgOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_watt_kg_order = watt_kgOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: wattKgEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "watt_kg")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt_kg", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1981,32 +2025,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Displays metabolic equivalents (METs), a measurement of energy expenditure and amount of oxygen used by the body compared to the body at rest. (e.g., 4 METS requires the body to use 4 times as much oxygen than when at rest, which means it requires more energy and burns more calories).")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelmetsOrder
-                    text: qsTr("Order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelmetsOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: metsOrderTextField
+                        Accessible.name: metsEnabledAccordion.title + ", " + labelmetsOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_mets_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = metsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okmetsOrderButton
+                        text: qsTr("OK")
+                        enabled: metsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_mets_order = metsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: metsOrderTextField
-                    Accessible.name: metsEnabledAccordion.title + ", " + labelmetsOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_mets_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = metsOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okmetsOrderButton
-                    text: qsTr("OK")
-                    enabled: metsOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_mets_order = metsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: metsEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "mets")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "mets", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -6458,32 +6513,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelbikePaceOrder
-                    text: qsTr("Order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelbikePaceOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: bikePaceOrderTextField
+                        Accessible.name: bikePaceEnabledAccordion.title + ", " + labelbikePaceOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_bike_pace_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = bikePaceOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okbikePaceOrderButton
+                        text: qsTr("OK")
+                        enabled: bikePaceOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_bike_pace_order = bikePaceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: bikePaceOrderTextField
-                    Accessible.name: bikePaceEnabledAccordion.title + ", " + labelbikePaceOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_bike_pace_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = bikePaceOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okbikePaceOrderButton
-                    text: qsTr("OK")
-                    enabled: bikePaceOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_bike_pace_order = bikePaceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: bikePaceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "pace")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "pace", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
