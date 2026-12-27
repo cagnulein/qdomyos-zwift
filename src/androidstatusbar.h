@@ -66,6 +66,9 @@ public:
     // Android: hides the status and navigation bars (the Black screen tile) or shows them again.
     // Nothing elsewhere.
     Q_INVOKABLE void setSystemBarsHidden(bool hidden) const;
+    // Android 10+ (API 29): the part of the page, in px, where the system does not take a swipe from the side edge of
+    // the screen for Back: something is dragged there. Width or height 0: none. Nothing elsewhere.
+    Q_INVOKABLE void setBackGestureExclusion(int x, int y, int width, int height) const;
     // iOS 11+: the safe area (status bar and cutout, home indicator, sides held sideways) in points,
     // and the size of the UIWindow it belongs to (the screen, or the window of the app on an iPad
     // with several apps on the screen), as { top, bottom, left, right, width, height }. Read again
