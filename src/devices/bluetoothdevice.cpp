@@ -315,7 +315,7 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
                 m_watt = watts;
             }
             WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-        } else if (m_watt.value() > 0) {
+        } else if (m_watt.value() > 0 || WattKg.value() != 0) {
 
             if (watt_calc) {
                 m_watt = 0;
@@ -329,7 +329,7 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
             m_watt = watts;
         }
         WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-    } else if (m_watt.value() > 0) {
+    } else if (m_watt.value() > 0 || WattKg.value() != 0) {
 
         m_watt = 0;
         WattKg = 0;
