@@ -1,12 +1,14 @@
 #include <gtest/gtest.h>
 #include <QAccessible>
 #include <QApplication>
+#include <QClipboard>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QResource>
 #include <QScopedPointer>
 #include <QTimer>
 #include "Devices/devicetestdataindex.h"
+#include "accessibletextedit.h"
 
 // https://forum.qt.io/topic/84229/is-there-a-canonical-way-to-set-up-qapplication-and-google-test-together/2
 
@@ -139,6 +141,104 @@ static int runUiButtonPressProbe(int argc, char *argv[])
     return 0;
 }
 
+// The edits Voice Access asks for on Android (accessibletextedit.h), on a real TextField and TextArea. Each
+// failed check is printed; the exit code is their number
+static int runAccessibleTextEditProbe(int argc, char *argv[])
+{
+    using namespace accessibleTextEdit;
+
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData("import QtQuick 2.14\n"
+                      "import QtQuick.Controls 2.12\n"
+                      "Item {\n"
+                      "    property int edits: 0\n"
+                      "    TextField { objectName: \"plain\"; text: \"pulse\"; onTextEdited: parent.edits++ }\n"
+                      "    TextField { objectName: \"number\"; text: \"72\"; maximumLength: 4\n"
+                      "        validator: RegularExpressionValidator { regularExpression: /^\\d+$/ } }\n"
+                      "    TextField { objectName: \"password\"; text: \"secret\"; echoMode: TextInput.Password }\n"
+                      "    TextArea { objectName: \"area\"; text: \"one\" }\n"
+                      "}\n",
+                      QUrl());
+    QScopedPointer<QObject> root(component.create());
+    if (!root) {
+        qWarning() << component.errorString();
+        return 100;
+    }
+
+    int failed = 0;
+    const auto check = [&failed](bool ok, const char *what) {
+        if (ok)
+            return;
+        ++failed;
+        qWarning() << "accessible text edit failed:" << what;
+    };
+    const auto text = [](QQuickItem *field) { return field->property("text").toString(); };
+    const auto cursor = [](QQuickItem *field) { return field->property("cursorPosition").toInt(); };
+    // as nativeAccessibleEdit() does it: whether the service is told that the edit was made
+    const auto edit = [](QQuickItem *field, int action, const QString &value = QString(), int start = -1, int end = -1,
+                         bool editing = true) {
+        const Kind kind = kindOf(field, editing, action, value, start, end);
+        run(field, kind, value, start, end);
+        return kind != Kind::None;
+    };
+    QQuickItem *plain = root->findChild<QQuickItem *>("plain");
+    QQuickItem *number = root->findChild<QQuickItem *>("number");
+    QQuickItem *password = root->findChild<QQuickItem *>("password");
+    QQuickItem *area = root->findChild<QQuickItem *>("area");
+    if (!plain || !number || !password || !area)
+        return 101;
+
+    check(edit(plain, ActionSetText, "speed zone") && text(plain) == "speed zone", "text set");
+    check(root->property("edits").toInt() == 1, "textEdited once for a text set");
+    check(cursor(plain) == 10, "cursor after the text set");
+    check(edit(plain, ActionSetText, "speed zone") && root->property("edits").toInt() == 1,
+          "no textEdited for the same text");
+    check(!edit(plain, ActionSetText, "lost", -1, -1, false) && text(plain) == "speed zone",
+          "no text set in a field that is not edited");
+    check(!edit(plain, ActionSetSelection, QString(), 0, 5, false), "no selection in a field that is not edited");
+
+    check(edit(plain, ActionSetSelection, QString(), 0, 5) && plain->property("selectedText").toString() == "speed",
+          "selection");
+    check(edit(plain, ActionSetSelection) && plain->property("selectedText").toString().isEmpty(), "selection cleared");
+    check(edit(plain, ActionSetSelection, QString(), 3, 3) && cursor(plain) == 3, "cursor moved");
+    check(!edit(plain, ActionSetSelection, QString(), 0, 11) && !edit(plain, ActionSetSelection, QString(), -1, 2),
+          "selection out of the text refused");
+    check(!edit(plain, ActionCut) && !edit(plain, ActionCopy), "nothing to cut or copy without a selection");
+    check(edit(plain, ActionSetSelection, QString(), 5, 10) && edit(plain, ActionCut) && text(plain) == "speed", "cut");
+    QGuiApplication::clipboard()->setText(" up");
+    check(edit(plain, ActionPaste) && text(plain) == "speed up", "paste at the cursor");
+    check(edit(plain, ActionSetSelection, QString(), 0, 5) && edit(plain, ActionSetText, "x") && text(plain) == "x",
+          "text set over a selection");
+    check(edit(plain, ActionSetText, QString()) && text(plain).isEmpty() && cursor(plain) == 0, "text cleared");
+    check(edit(plain, ActionSetText, "hel") && text(plain) == "hel", "text set in an empty field");
+
+    // a word being composed is on the screen, not in the text
+    QInputMethodEvent composing("lo", {});
+    QCoreApplication::sendEvent(plain, &composing);
+    const Content shown = content(plain, text(plain));
+    check(text(plain) == "hel" && shown.text == "hello" && shown.cursor == 5, "word being composed read");
+    check(kindOf(plain, true, ActionSetSelection, QString(), 5, 5) == Kind::Select, "word being composed counted");
+
+    check(!edit(number, ActionSetText, "7a") && text(number) == "72", "text the validator refuses");
+    check(edit(number, ActionSetText, "80") && text(number) == "80", "number set");
+    check(edit(number, ActionSetText, "12345") && text(number) == "1234", "text cut to maximumLength");
+
+    check(isPassword(password) && !isPassword(plain) && !isPassword(area), "password told");
+    check(edit(password, ActionSetSelection, QString(), 0, 6) && !edit(password, ActionCopy) && !edit(password, ActionCut),
+          "password not copied");
+    check(edit(password, ActionSetText, "other") && text(password) == "other", "password set");
+
+    check(edit(area, ActionSetText, "one\ntwo") && text(area) == "one\ntwo" && cursor(area) == 7, "text area set");
+    check(edit(area, ActionSetSelection, QString(), 4, 7) && area->property("selectedText").toString() == "two",
+          "text area selection");
+
+    return failed;
+}
+
 int main(int argc, char *argv[])
 {
     for (int i = 1; i < argc; ++i) {
@@ -146,6 +246,8 @@ int main(int argc, char *argv[])
             return runSettingsLabelLayoutProbe(argc, argv);
         if (QString::fromLocal8Bit(argv[i]) == QStringLiteral("--ui-button-press-probe"))
             return runUiButtonPressProbe(argc, argv);
+        if (QString::fromLocal8Bit(argv[i]) == QStringLiteral("--accessible-text-edit-probe"))
+            return runAccessibleTextEditProbe(argc, argv);
     }
 
     QCoreApplication app{argc, argv};

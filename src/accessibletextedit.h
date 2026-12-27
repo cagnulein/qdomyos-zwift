@@ -1,0 +1,162 @@
+#ifndef ACCESSIBLETEXTEDIT_H
+#define ACCESSIBLETEXTEDIT_H
+
+#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QInputMethod>
+#include <QInputMethodEvent>
+#include <QMetaObject>
+#include <QPointer>
+#include <QQuickItem>
+#include <QString>
+#include <QValidator>
+#include <QVariant>
+
+// The edits of a text field (TextField, TextArea) that an accessibility service of Android asks for
+// (AccessibilityNodeInfo actions): Voice Access types, selects and pastes with them, where a finger would
+// use the keyboard. main.cpp calls these on the Qt thread for CustomQtActivity (nativeAccessibleEdit);
+// here, apart from Android, so tst/ runs them. The lines of Qt named below are of 5.15.0.
+namespace accessibleTextEdit {
+
+enum class Kind { None, SetText, Select, Deselect, Paste, Cut, Copy };
+
+// AccessibilityNodeInfo.ACTION_...
+enum Action {
+    ActionCopy = 0x00004000,
+    ActionPaste = 0x00008000,
+    ActionCut = 0x00010000,
+    ActionSetSelection = 0x00020000,
+    ActionSetText = 0x00200000
+};
+
+// A password: its text is given to no service. TextEdit has no echoMode: 0, Normal
+inline bool isPassword(const QQuickItem *field) { return field->property("echoMode").toInt() != 0; }
+
+// A word the keyboard is still composing: on the screen, but not in the text property yet
+inline QString composedText(const QQuickItem *field) { return field->property("preeditText").toString(); }
+
+// What the field shows, value being its text without the word being composed, and the cursor in it
+struct Content {
+    QString text;
+    int cursor = 0;
+};
+
+inline Content content(const QQuickItem *field, const QString &value) {
+    const QString composed = composedText(field);
+    Content found;
+    const int cursor = qBound(0, field->property("cursorPosition").toInt(), value.size());
+    found.text = value;
+    found.text.insert(cursor, composed);
+    found.cursor = cursor + composed.size();
+    return found;
+}
+
+// What an action with these arguments does to a field that can be edited, or None when it cannot. A text and
+// a selection are set only in the field being edited (it has the keyboard focus), as only that one gives its
+// text (nodeData() of main.cpp): a service puts the word it adds into the text it read and sets the whole,
+// which would erase a text it could not read.
+inline Kind kindOf(const QQuickItem *field, bool editing, int action, const QString &text, int start, int end) {
+    // with the word being composed, as the service reads the text (content()): run() commits it first
+    const int length = field->property("length").toInt() + composedText(field).size();
+    // a password field copies nothing (TextInput copies and cuts with echoMode Normal only)
+    const bool hasSelection = !isPassword(field) && !field->property("selectedText").toString().isEmpty();
+    switch (action) {
+    case ActionSetText:
+        if (!editing)
+            return Kind::None;
+        // not a text the validator of the field refuses: the field would stay as it was, as with the
+        // keyboard (finishChange() undoes it, qquicktextinput.cpp:3589-3594), and the service is told so
+        if (const QValidator *validator =
+                qobject_cast<QValidator *>(field->property("validator").value<QObject *>())) {
+            // the field cuts it to maximumLength before it is validated (TextEdit has no such property)
+            const QVariant longest = field->property("maximumLength");
+            QString checked = longest.isValid() ? text.left(longest.toInt()) : text;
+            int pos = checked.size();
+            if (validator->validate(checked, pos) == QValidator::Invalid)
+                return Kind::None;
+        }
+        return Kind::SetText;
+    case ActionSetSelection:
+        if (!editing)
+            return Kind::None;
+        // none given clears the selection, as an EditText does; out of the text it is refused
+        if (start == -1 && end == -1)
+            return Kind::Deselect;
+        if (start < 0 || end < 0 || start > length || end > length)
+            return Kind::None;
+        return Kind::Select;
+    case ActionPaste:
+        // not by canPaste: Qt keeps it until the clipboard tells of a change (canPasteValid,
+        // qquicktextinput.cpp:2466-2475), and text copied in another app may not have
+        return Kind::Paste;
+    case ActionCut:
+        return hasSelection ? Kind::Cut : Kind::None;
+    case ActionCopy:
+        return hasSelection ? Kind::Copy : Kind::None;
+    default:
+        return Kind::None;
+    }
+}
+
+// The edit, as the keyboard would make it. The text of a TextField is replaced by one input method event, as
+// for VoiceOver (textChanged of QZNativeTextEditor, ios_app_delegate.mm), not set (Qt's
+// QAccessibleQuickItem::setText() sets the text property): so its validator and maximumLength work and it
+// emits textEdited, once, as typing does, while a text set emits none (internalSetText(s, -1, false),
+// qquicktextinput.cpp:148), and a field that keeps its value on textEdited (the keys of
+// settings-shortcuts.qml) would not keep it. A TextArea has no validator and no textEdited (Qt 6.9 adds
+// it), and an input method event counts from the start of its paragraph: its text is set. The cursor ends
+// after the text, as an EditText puts it. select() and deselect() because Qt 5.15's setSelection() is empty
+// (qaccessiblequickitem.cpp:603).
+inline void run(QQuickItem *item, Kind kind, const QString &text, int start, int end) {
+    if (!item || kind == Kind::None)
+        return;
+    // a handler of textEdited may remove the field (a delegate of a filtered list)
+    const QPointer<QQuickItem> field(item);
+    // the keyboard is reset first, as setText() does (cancelPreedit(), qquicktextinput.cpp:146): on
+    // Android reset() puts a word still being composed into the text, forgets it and has the keyboard
+    // read the field anew (qandroidinputcontext.cpp:559-573), so the edit counts that word too and it does
+    // not come back with the next key; commit() alone keeps the word it had (:575-578, 1184-1206)
+    if (item->hasActiveFocus() && (kind == Kind::SetText || !composedText(item).isEmpty()))
+        QGuiApplication::inputMethod()->reset();
+    if (!field)
+        return;
+    switch (kind) {
+    case Kind::SetText:
+        // the same text is no edit: textEdited would come for it too
+        if (field->property("text").toString() != text) {
+            if (field->inherits("QQuickTextInput")) {
+                QMetaObject::invokeMethod(field.data(), "deselect");
+                QInputMethodEvent event;
+                event.setCommitString(text, -field->property("cursorPosition").toInt(),
+                                      field->property("length").toInt());
+                QCoreApplication::sendEvent(field.data(), &event);
+            } else {
+                field->setProperty("text", text);
+            }
+        }
+        if (field)
+            field->setProperty("cursorPosition", field->property("length"));
+        break;
+    case Kind::Select:
+        QMetaObject::invokeMethod(field.data(), "select", Q_ARG(int, start), Q_ARG(int, end));
+        break;
+    case Kind::Deselect:
+        QMetaObject::invokeMethod(field.data(), "deselect");
+        break;
+    case Kind::Paste:
+        QMetaObject::invokeMethod(field.data(), "paste");
+        break;
+    case Kind::Cut:
+        QMetaObject::invokeMethod(field.data(), "cut");
+        break;
+    case Kind::Copy:
+        QMetaObject::invokeMethod(field.data(), "copy");
+        break;
+    case Kind::None:
+        break;
+    }
+}
+
+} // namespace accessibleTextEdit
+
+#endif // ACCESSIBLETEXTEDIT_H

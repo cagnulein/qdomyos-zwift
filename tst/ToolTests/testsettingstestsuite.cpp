@@ -169,4 +169,19 @@ void TestSettingsTestSuite::test_uiButtonScreenReaderPress(){
     EXPECT_EQ(probe.exitCode(), 0) << probeOutput.constData();
 }
 
+void TestSettingsTestSuite::test_accessibleTextEdit(){
+    // Real fields in an isolated GUI subprocess, as test_uiButtonScreenReaderPress() does. The exit code of
+    // runAccessibleTextEditProbe() (main.cpp) is the number of failed checks, each printed; 100/101 - no fields
+    QProcess probe;
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert("QT_QPA_PLATFORM", "offscreen");
+    probe.setProcessEnvironment(environment);
+    probe.start(QCoreApplication::applicationFilePath(), QStringList() << "--accessible-text-edit-probe");
 
+    ASSERT_TRUE(probe.waitForStarted(10000));
+    ASSERT_TRUE(probe.waitForFinished(30000));
+
+    const QByteArray probeOutput = probe.readAllStandardError() + probe.readAllStandardOutput();
+    EXPECT_EQ(probe.exitStatus(), QProcess::NormalExit) << probeOutput.constData();
+    EXPECT_EQ(probe.exitCode(), 0) << probeOutput.constData();
+}

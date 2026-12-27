@@ -47,6 +47,7 @@
 #include "filesearcher.h"
 
 #ifdef Q_OS_ANDROID
+#include "accessibletextedit.h"
 #include "keepawakehelper.h"
 #include <QAccessible>
 #include <QAndroidJniEnvironment>
@@ -1023,6 +1024,73 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
     return pending->kind != ClickKind::None;
 }
 
+// What an edit a service asks for (accessibletextedit.h) does to this accessible object, or None when it
+// cannot (Qt thread): only a text field that can be edited, as populateNode() makes an EditText of it, and
+// nothing under an open modal popup (isReachable()). Qt has none of these actions on Android, in 5.15 nor
+// in 6 (QtAccessibilityDelegate.performActionForVirtualViewId() of the dev branch answers click, focus,
+// scroll, expand and collapse only), so they did nothing.
+static accessibleTextEdit::Kind editKind(QAccessibleInterface *iface, jint action, const QString &text, jint start,
+                                         jint end) {
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText || !isReachable(iface))
+        return accessibleTextEdit::Kind::None;
+    const QAccessible::State state = iface->state();
+    const QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    // as nodeData() lists the actions (editableText), and readOnly of the item too
+    if (!item || !state.editable || state.readOnly || item->property("readOnly").toBool() || !item->isEnabled())
+        return accessibleTextEdit::Kind::None;
+    return accessibleTextEdit::kindOf(item, state.focused, action, text, start, end);
+}
+
+// CustomQtActivity: an edit action on this accessible object (Android UI thread). As for
+// nativeAccessibleClick() above, the object is looked up and edited on the Qt thread right after each
+// other in the same call, this thread waits for the lookup only (the text set may start a search of
+// the settings), at most 3 s, and with the Qt thread busy that long nothing is edited and false is
+// answered.
+extern "C" JNIEXPORT jboolean JNICALL Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleEdit(
+    JNIEnv *env, jclass clazz, jint id, jint action, jstring jtext, jint start, jint end) {
+    Q_UNUSED(clazz)
+    if (!QCoreApplication::instance())
+        return false;
+    QString text;
+    if (jtext) {
+        const jchar *chars = env->GetStringChars(jtext, nullptr);
+        if (chars) {
+            text = QString(reinterpret_cast<const QChar *>(chars), env->GetStringLength(jtext));
+            env->ReleaseStringChars(jtext, chars);
+        }
+    }
+    struct Edit {
+        QSemaphore found;
+        QAtomicInt state; // 0 waiting, 1 started on the Qt thread, 2 given up by this thread
+        accessibleTextEdit::Kind kind = accessibleTextEdit::Kind::None;
+    };
+    const QSharedPointer<Edit> pending = QSharedPointer<Edit>::create();
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [pending, id, action, text, start, end] {
+            if (!pending->state.testAndSetOrdered(0, 1))
+                return;
+            QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
+            const accessibleTextEdit::Kind kind = editKind(iface, action, text, start, end);
+            pending->kind = kind;
+            pending->found.release();
+            if (kind == accessibleTextEdit::Kind::None)
+                return;
+            accessibleTextEdit::run(qobject_cast<QQuickItem *>(iface->object()), kind, text, start, end);
+            // the services read the field anew: Qt 5.15.0 tells them of no change
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityTreeChanged", "()V");
+        },
+        Qt::QueuedConnection);
+    if (!pending->found.tryAcquire(1, 3000)) {
+        if (pending->state.testAndSetOrdered(0, 2))
+            return false;
+        // started just now: the lookup does not wait for this thread
+        pending->found.acquire();
+    }
+    return pending->kind != accessibleTextEdit::Kind::None;
+}
+
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
 // Qt 5.15 runs the functions its accessibility layer gives Java (QtNativeAccessibility) on the
 // Android UI thread, while the QML items and accessible interfaces they read are made and
@@ -1217,6 +1285,12 @@ struct NodeData {
     // a page (pageFlickable()) that can be scrolled forward (down) or backward (up)
     bool pageForward = false;
     bool pageBackward = false;
+    // a text field that can be edited (editKind()): pasted into; the one with the keyboard focus also set
+    // and selected, and it gives its text, but for a password
+    bool editActions = false;
+    bool editing = false;
+    bool password = false;
+    QString text;
 };
 
 // The Flickable an accessible object scrolls as a page for TalkBack, as Android's ScrollView does: a
@@ -1434,6 +1508,28 @@ static NodeData nodeData(jint objectId) {
     data.visible = !state.invisible && (reachable || !paneChanges) && !(item && outOfPopupList(item));
     data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
                         (!item || item->isEnabled());
+    data.editActions = data.editableText && reachable && item;
+    // What the field being edited holds: a service that types into it (Voice Access) puts the word into the
+    // text it reads and sets the whole (accessibletextedit.h). Only the field with the keyboard focus:
+    // TalkBack says the text of an EditText that has one and then neither its content description nor its
+    // hint (EditTextDescription.nameDescription() and getHintDescription() of TalkBack), so a swipe over
+    // the settings would say "72" and no more "Player Weight: 72". Not of a password field: Qt 5.15's value
+    // of a field is its text property (qaccessiblequickitem.cpp:372-379, 5.15.0), the password itself,
+    // which echoMode only hides on the screen
+    if (data.editActions) {
+        data.password = accessibleTextEdit::isPassword(item);
+        data.editing = data.focused;
+    }
+    if (data.editing && !data.password) {
+        const accessibleTextEdit::Content content =
+            accessibleTextEdit::content(item, iface->text(QAccessible::Value));
+        data.text = content.text;
+        // the cursor, as an EditText gives it, where nothing is selected: an empty selection there
+        if (!data.hasSelection) {
+            data.hasSelection = true;
+            data.selectionStart = data.selectionEnd = content.cursor;
+        }
+    }
     // only a page TalkBack sees (data.visible) and may move (reachable): scroll() refuses one it does not
     if (QQuickItem *flickable = data.visible && reachable ? pageFlickable(iface) : nullptr) {
         qreal top, bottom;
@@ -1502,6 +1598,8 @@ static jmethodID setVisibleToUserMethod = nullptr;
 static jmethodID setClassNameMethod = nullptr;
 static jmethodID setEditableMethod = nullptr;
 static jmethodID setHeadingMethod = nullptr;
+static jmethodID setTextMethod = nullptr;
+static jmethodID setInputTypeMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1688,6 +1786,30 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         }
         if (setEditableMethod)
             env->CallVoidMethod(node, setEditableMethod, jboolean(true));
+        // A text input type and, for the field being edited (nodeData()), its text, as in Qt since 6.11.2
+        // (qtbase 66acbeda7c, QTBUG-118858). Unlike Qt 6 the name is not set as the hint too: it stays the
+        // content description, and TalkBack says both of an empty field. The edits a service makes with the
+        // actions below are run by CustomQtActivity (nativeAccessibleEdit in this file): neither Qt 5.15 nor
+        // Qt 6 has them. Cut and copy only with a selection, as an EditText.
+        // InputType.TYPE_CLASS_TEXT, for a password with TYPE_TEXT_VARIATION_PASSWORD
+        if (setInputTypeMethod)
+            env->CallVoidMethod(node, setInputTypeMethod, jint(data.password ? 0x00000081 : 0x00000001));
+        if (data.editing && !data.password && setTextMethod) {
+            jstring text =
+                env->NewString(reinterpret_cast<const jchar *>(data.text.constData()), jsize(data.text.size()));
+            env->CallVoidMethod(node, setTextMethod, text);
+            env->DeleteLocalRef(text);
+        }
+        if (data.editActions)
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionPaste));
+        if (data.editing) {
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetText));
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetSelection));
+        }
+        if (data.editActions && !data.password && data.selectionStart != data.selectionEnd) {
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCut));
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCopy));
+        }
     }
     // A heading (textRole()) is marked so, as Qt 6 does (populateNode() of androidjniaccessibility.cpp,
     // v6.8.2:531-532): TalkBack says "heading" and stops there when it moves by headings
@@ -1748,6 +1870,8 @@ static void registerOverQt() {
     setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
     // Android 9 (API 28) and later: before it a heading is only the text it is
     setHeadingMethod = findMethod(nodeClass, "setHeading", "(Z)V");
+    setTextMethod = findMethod(nodeClass, "setText", "(Ljava/lang/CharSequence;)V");
+    setInputTypeMethod = findMethod(nodeClass, "setInputType", "(I)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1783,12 +1907,13 @@ static void registerOverQt() {
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
 // Before 5.15.3 Qt sends a screen reader on Android no event at all (its notifyAccessibilityUpdate()
 // is a FIXME), so TalkBack keeps the nodes it cached: after a page is pushed it still walks the page
-// under it, after a scroll it still has the rows where they were. Two things change what TalkBack
+// under it, after a scroll it still has the rows where they were. Three things change what TalkBack
 // should see. A page or a popup that shows or hides: Qt reports ObjectShow/ObjectHide for its items
 // to the update handler below, which replaces Qt's own (empty) one. A list that stops scrolling: a
 // Flickable reports nothing, but emits movementEnded(), so when a finger is lifted each Flickable
-// that is moving is connected to it. Both start one zero timer, so the many items a page shows at
-// once give CustomQtActivity a single call. None of this runs while accessibility is off.
+// that is moving is connected to it. The text field being edited (androidAccessibilityUpdate()).
+// All of them start one zero timer, so the many items a page shows at once give CustomQtActivity a
+// single call. None of this runs while accessibility is off.
 // The timer is made in main() on the Qt thread; Qt 5.15 runs some accessibility actions on the
 // Android UI thread (unless androidAccessibility::registerOverQt() moved them to the Qt thread),
 // so a show or hide that comes from there starts it through a queued call.
@@ -1909,6 +2034,15 @@ static void popupsOpened() {
     }
 }
 
+// The refresh of accessibilityRefreshTimer() from any thread
+static void startAccessibilityRefresh() {
+    QTimer *timer = accessibilityRefreshTimer();
+    if (QThread::currentThread() == timer->thread())
+        timer->start();
+    else
+        QMetaObject::invokeMethod(timer, "start", Qt::QueuedConnection);
+}
+
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
     // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
     // value in its name gets the new one from the device about a second after the press, and
@@ -1919,6 +2053,25 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
             && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityNameChanged", "(I)V", jint(pressed));
+        return;
+    }
+    // The text field being edited gives its text and cursor (androidAccessibility::nodeData()): when it
+    // takes the keyboard focus, and from then when its cursor moves or a word is composed in it, the
+    // services read it anew. Else a service would put its next word into the text it read before the user
+    // typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea
+    // sends no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word
+    // being composed
+    if (event->type() == QAccessible::Focus || event->type() == QAccessible::TextCaretMoved ||
+        event->type() == QAccessible::TextUpdated) {
+        QQuickItem *field = qobject_cast<QQuickItem *>(event->object());
+        QAccessibleInterface *iface = field && field->hasActiveFocus() ? event->accessibleInterface() : nullptr;
+        if (iface && iface->isValid() && iface->role() == QAccessible::EditableText &&
+            (field->inherits("QQuickTextInput") || field->inherits("QQuickTextEdit"))) {
+            QTimer *timer = accessibilityRefreshTimer();
+            QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            QObject::connect(field, SIGNAL(preeditTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+            startAccessibilityRefresh();
+        }
         return;
     }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
@@ -1976,10 +2129,7 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                                                       "accessibilityPopupHidden", "(I)V", key);
         }
     }
-    if (QThread::currentThread() == timer->thread())
-        timer->start();
-    else
-        QMetaObject::invokeMethod(timer, "start", Qt::QueuedConnection);
+    startAccessibilityRefresh();
 }
 
 static void watchMovingFlickables(QQuickItem *item) {

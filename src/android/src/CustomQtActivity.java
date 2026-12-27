@@ -76,6 +76,8 @@ public class CustomQtActivity extends QtActivity {
     // TalkBack's double tap on this accessible object: true when QZ pressed it (a Qt button with
     // the space key, anything else with its press or toggle action)
     private static native boolean nativeAccessibleClick(int id);
+    // An edit of a text field asked by an accessibility service (main.cpp)
+    private static native boolean nativeAccessibleEdit(int id, int action, String text, int start, int end);
     // the configuration changed (night mode among others, uiMode is in configChanges): the modern
     // look reads the system theme again
     private static native void onSystemThemeChanged();
@@ -275,7 +277,9 @@ public class CustomQtActivity extends QtActivity {
     // A value control of Qt (a spin box, a slider: an item with scroll actions and no children)
     // is a View to TalkBack, which lets only a seek bar change its value with a swipe up or down;
     // it is called one, the swipe sends the scroll actions Qt handles, and the new name, which
-    // ends with the value, is announced, as Qt 5.15 sends nothing. The rest goes to Qt unchanged.
+    // ends with the value, is announced, as Qt 5.15 sends nothing. The edits of a text field that a
+    // service such as Voice Access asks for (set text, select, paste, cut, copy) go to
+    // nativeAccessibleEdit: Qt has none of them. The rest goes to Qt unchanged.
     // A popup that closes takes TalkBack's focus with it (a double tap on its Cancel): Qt 5.15.0 neither
     // tells TalkBack the focused node is gone nor gives the focus back, so the focus falls to the whole
     // window and the place on the screen is lost. Later Qt clears the focus of a hidden node (qtbase
@@ -383,6 +387,20 @@ public class CustomQtActivity extends QtActivity {
                 }
                 return pressed;
             }
+            if (virtualViewId != View.NO_ID && isEditAction(action)) {
+                CharSequence text = arguments != null
+                        ? arguments.getCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE) : null;
+                int start = arguments != null
+                        ? arguments.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, -1) : -1;
+                int end = arguments != null
+                        ? arguments.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, -1) : -1;
+                try {
+                    return nativeAccessibleEdit(virtualViewId, action, text != null ? text.toString() : "", start, end);
+                } catch (UnsatisfiedLinkError e) {
+                    // QZ's library not loaded yet: Qt answers as before
+                    return qt.performAction(virtualViewId, action, arguments);
+                }
+            }
             // TalkBack's swipe to a node under an open modal popup: not visible (main.cpp, nodeData), so
             // no focus. TalkBack 17 asks for one when its traversal order is still the page's: it builds
             // that order ahead, in seconds for a long page, and one still being built when the popup
@@ -434,6 +452,13 @@ public class CustomQtActivity extends QtActivity {
                 announceValue(virtualViewId);
             }
             return handled;
+        }
+
+        // The edits of a text field (main.cpp, populateNode() lists them), which Qt does not run
+        private static boolean isEditAction(int action) {
+            return action == AccessibilityNodeInfo.ACTION_SET_TEXT || action == AccessibilityNodeInfo.ACTION_SET_SELECTION
+                    || action == AccessibilityNodeInfo.ACTION_PASTE || action == AccessibilityNodeInfo.ACTION_CUT
+                    || action == AccessibilityNodeInfo.ACTION_COPY;
         }
 
         // Qt's node for the id, asked after a delay, or null when accessibility was turned off in the
@@ -736,7 +761,7 @@ public class CustomQtActivity extends QtActivity {
     private static volatile CustomQtActivity accessibilityActivity = null;
 
     // Called by Qt from its own thread after it scrolled to the focused item, after a press, when a
-    // page or a popup shows or hides and when a list stops scrolling
+    // page or a popup shows or hides, when a list stops scrolling and after an edit of a text field
     public static void accessibilityTreeChanged() {
         final CustomQtActivity activity = accessibilityActivity;
         if (activity == null) {
