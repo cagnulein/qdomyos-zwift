@@ -450,7 +450,7 @@
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
                     onclick="AutoResistance()">🧲</button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
-                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">✕</button>
                 </td>
               </tr>
             </table>
@@ -466,12 +466,7 @@
                 var bar = document.createElement('div');
                 bar.className = 'floating-actions';
                 var buttons = row.querySelectorAll('button');
-                for (var i = 0; i < buttons.length; i++) {
-                  // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the
-                  // classic look the row runs past the right edge and it is not seen, here it is: U+2715 instead
-                  if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
-                  bar.appendChild(buttons[i]);
-                }
+                for (var i = 0; i < buttons.length; i++) bar.appendChild(buttons[i]);
                 row.parentNode.removeChild(row);
                 table.parentNode.insertBefore(bar, table.nextSibling);
               })();
@@ -518,7 +513,7 @@
               <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
-              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
+              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">✕</button>
             </div>
             <!-- The metrics will be populated dynamically by JavaScript -->
           </div>
