@@ -198,6 +198,43 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 #endif
 #endif
 }
+
+void bluetoothdevice::companionHeartRate(uint8_t heart) {
+    if (heart == 0) {
+        clearCompanionHeartRate();
+        return;
+    }
+    heartRate(heart);
+    companionHeartMs = QDateTime::currentMSecsSinceEpoch();
+    companionHeartSequence = Heart.updateSequence();
+}
+
+void bluetoothdevice::checkCompanionHeartRate(qint64 nowMs) {
+    if (companionHeartMs > 0 && nowMs - companionHeartMs >= COMPANION_HEART_TIMEOUT_MS) {
+        qDebug() << "no heart rate from the companion for" << nowMs - companionHeartMs << "ms";
+        clearCompanionHeartRate();
+    }
+}
+
+bool bluetoothdevice::heartRateIsFromCompanion() {
+    return companionHeartMs > 0 && Heart.updateSequence() == companionHeartSequence;
+}
+
+void bluetoothdevice::clearCompanionHeartRate() {
+    if (heartRateIsFromCompanion())
+        heartRate(0);
+    companionHeartMs = 0;
+}
+
+void bluetoothdevice::watchHeartRate(int heart) {
+    if (heart <= 0 && heartRateIsFromCompanion()) {
+        qDebug() << "no heart rate from the watch, the one of the companion is kept";
+        return;
+    }
+    Heart = heart;
+    heartRateFromHealthKit = false;
+}
+
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }
@@ -355,8 +392,7 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
             return;
         }
 #ifdef Q_OS_ANDROID
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
-        heartRateFromHealthKit = false;
+        watchHeartRate(QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I"));
 #endif
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -400,8 +436,7 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
 #endif
 #ifdef Q_OS_ANDROID
     if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
-        heartRateFromHealthKit = false;
+        watchHeartRate(QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I"));
         qDebug() << "WearOS Companion Heart:" << Heart.value();
     }
 #endif

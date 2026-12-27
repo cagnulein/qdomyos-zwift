@@ -22,7 +22,12 @@ class WatchKitConnection: NSObject {
     let SwiftDebug = swiftDebug()
     static let shared = WatchKitConnection()
     weak var delegate: WatchKitConnectionDelegate?
-    static var currentHeartRate = 0
+    static var currentHeartRate = 0 {
+        didSet { heartRateReceived = Date() }
+    }
+    private static var heartRateReceived = Date.distantPast
+    // The Watch gives about one reading every 5 seconds during a workout: six missed ones
+    private static let heartRateTimeout: TimeInterval = 30
     static var distance = 0.0
     static var stepCadence = 0
     static var kcal = 0.0
@@ -40,6 +45,13 @@ class WatchKitConnection: NSObject {
     public func heartRate() -> Int
     {
         return WatchKitConnection.currentHeartRate;
+    }
+
+    // For QZ on another device: 0 once the Watch has stopped reporting. Without it that device would keep the last
+    // value for ever, as it is sent again every second
+    static func freshHeartRate() -> Int
+    {
+        return Date().timeIntervalSince(heartRateReceived) < heartRateTimeout ? currentHeartRate : 0
     }
 
     public func stepCadence() -> Int
