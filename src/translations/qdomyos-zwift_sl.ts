@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -755,8 +762,8 @@ Ali želite vklopiti zahtevane storitve?</translation>
         <translation>Odstrani ploščico: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Možnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Možnosti ploščice: %1</translation>
     </message>
 </context>
 <context>
@@ -1865,6 +1872,13 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Vrata %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, višina %2</translation>
     </message>
 </context>
 <context>

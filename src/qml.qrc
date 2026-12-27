@@ -158,6 +158,10 @@
         <file>inner_templates/trainingbrowser/browser.html</file>
         <file>ChartFooter.qml</file>
         <file>ChartTile.qml</file>
+        <file>TileLayout.js</file>
+        <file>TileAverages.qml</file>
+        <file>TileColumns.qml</file>
+        <file>TileSizeCard.qml</file>
         <file>TileChartRows.qml</file>
         <file>ChartTilePanel.qml</file>
         <file>ChartStyleCard.qml</file>

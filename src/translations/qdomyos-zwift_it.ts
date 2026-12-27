@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Dimensione</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Vuoi attivare i servizi necessari?</translation>
         <translation>Rimuovi riquadro: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opzioni del grafico: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opzioni del riquadro: %1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Porta %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>larghezza %1, altezza %2</translation>
     </message>
 </context>
 <context>

@@ -3814,6 +3814,14 @@ class QZSettings {
     static constexpr int default_chart_auto_advance_seconds = 5;
 
     /**
+     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in
+     * tile_*_enabled. A tile that is not here takes one cell. Read and written by homeform::tileCells() and
+     * tileSizesWith()
+     */
+    static const QString tile_sizes;
+    static const QString default_tile_sizes;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

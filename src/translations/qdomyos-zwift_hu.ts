@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Méret</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -755,8 +762,8 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
         <translation>Csempe eltávolítása: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagram beállításai: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Csempe beállításai: %1</translation>
     </message>
 </context>
 <context>
@@ -1865,6 +1872,13 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port (%1):</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>szélesség %1, magasság %2</translation>
     </message>
 </context>
 <context>

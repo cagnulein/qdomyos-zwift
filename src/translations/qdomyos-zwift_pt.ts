@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Pretende ativar os serviços necessários?</translation>
         <translation>Remover bloco: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opções do gráfico: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opções do bloco: %1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ Deseja atualizar as configurações do QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Porta %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>largura %1, altura %2</translation>
     </message>
 </context>
 <context>

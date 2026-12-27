@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Would you like to enable the required services?</source>
         <translation>移除卡片：%1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>图表选项：%1</translation>
+        <source>Tile options: %1</source>
+        <translation>卡片选项：%1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>%1 端口：</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>宽 %1，高 %2</translation>
     </message>
 </context>
 <context>

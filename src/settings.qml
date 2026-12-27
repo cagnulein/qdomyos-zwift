@@ -3209,6 +3209,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int chart_auto_advance_seconds: 5
             property bool tile_rower_pace_level_enabled: false
             property int tile_rower_pace_level_order: 86
+            property string tile_sizes: ""
             property string ftms_hint_device: ""
 
         }

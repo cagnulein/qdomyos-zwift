@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Rozmiar</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Czy chcesz włączyć wymagane usługi?</translation>
         <translation>Usuń kafelek: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opcje wykresu: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opcje kafelka: %1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ Zaktualizować ustawienia QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>szerokość %1, wysokość %2</translation>
     </message>
 </context>
 <context>

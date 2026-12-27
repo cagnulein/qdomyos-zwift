@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Dydis</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -751,8 +758,8 @@ Ar norite įjungti reikiamas paslaugas?</translation>
         <translation>Pridėti plytelę: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramos parinktys: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Plytelės parinktys: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
@@ -1865,6 +1872,13 @@ Ar norite atnaujinti QZ nustatymus?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 prievadas:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>plotis %1, aukštis %2</translation>
     </message>
 </context>
 <context>

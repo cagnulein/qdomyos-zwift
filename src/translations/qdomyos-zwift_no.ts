@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Størrelse</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -755,8 +762,8 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <translation>Fjern flis: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramalternativer: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Flisalternativer: %1</translation>
     </message>
 </context>
 <context>
@@ -1865,6 +1872,13 @@ Vil du oppdatere QZ-innstillingene?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1-port:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredde %1, høyde %2</translation>
     </message>
 </context>
 <context>

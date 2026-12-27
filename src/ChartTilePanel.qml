@@ -1,10 +1,10 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 
-// Modern look, edit mode of the home page: the chart of a tile at the bottom of the page, over the tiles. The options
-// are the ones of the tile settings (TileChartRows); a tap stores and shows them at once (homeform::setTileChart), there
-// is no OK. The page is not dimmed and stays usable: the tile changes in sight, a tap on another tile that can show a
-// chart brings its options here
+// Modern look, edit mode of the home page: the size and the chart of a tile at the bottom of the page, over the tiles.
+// The chart options are the ones of the tile settings (TileChartRows); a tap stores and shows them at once
+// (homeform::setTileCells, setTileChart), there is no OK. The page is not dimmed and stays usable: the tile changes in
+// sight, a tap on another tile brings its options here
 Item {
     id: panel
 
@@ -17,11 +17,17 @@ Item {
     property real maxHeight: 0
     // The page is wider than high: the style and the minutes side by side
     property bool twoColumns: false
+    // The tile can show a chart
+    property bool hasChart: true
+    readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
+    readonly property int tileRows: tile ? Math.max(1, tile.cellRows) : 1
     signal closeRequested()
+    signal sizeChosen(int columns, int rows)
 
     // where a screen reader starts
     readonly property Item heading: titleText
 
+    readonly property string sizeCaption: qsTr("Size")
     readonly property string styleCaption: qsTranslate("settings-tiles", "Chart style:")
     readonly property string minutesCaption: qsTranslate("settings-tiles", "Minutes shown (all chart tiles):")
     // as homeform::tileChartStyle
@@ -71,6 +77,8 @@ Item {
             color: window.ui.textMain
             font.pixelSize: window.ui.fontTitle
             font.weight: Font.Medium
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             Accessible.role: Accessible.Heading
             Accessible.name: text
@@ -129,7 +137,8 @@ Item {
             x: 16
             width: panel.width - 32
             // To the bottom of the last chips: they are 8 above the end of their touch area
-            height: Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
+            height: !panel.hasChart ? sizes.y + sizes.height
+                                    : Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
 
             Text {
                 id: descriptionText
@@ -144,9 +153,39 @@ Item {
                 Accessible.focusable: true
             }
             Column {
-                id: styles
+                id: sizes
                 y: descriptionText.visible ? descriptionText.height + 12 : 0
-                width: panel.twoColumns ? (parent.width - 24) * 0.6 : parent.width
+                width: panel.twoColumns ? (parent.width - 24) / 2 : parent.width
+                spacing: 4
+                Text {
+                    width: parent.width
+                    text: panel.sizeCaption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    Accessible.ignored: true
+                }
+                Row {
+                    spacing: 8
+                    Repeater {
+                        model: [[1, 1], [2, 1], [1, 2], [2, 2]]
+                        TileSizeCard {
+                            width: (sizes.width - 3 * 8) / 4
+                            columns: modelData[0]
+                            rows: modelData[1]
+                            caption: panel.sizeCaption
+                            selected: panel.tileColumns === columns && panel.tileRows === rows
+                            onChosen: panel.sizeChosen(columns, rows)
+                        }
+                    }
+                }
+            }
+            Column {
+                id: styles
+                visible: panel.hasChart
+                x: panel.twoColumns ? sizes.width + 24 : 0
+                y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
+                width: sizes.width
                 spacing: 4
                 Text {
                     width: parent.width
@@ -218,10 +257,10 @@ Item {
             }
             Column {
                 id: minutes
+                visible: panel.hasChart
                 // The caption says that they are of all the charts
-                x: panel.twoColumns ? styles.width + 24 : 0
-                y: panel.twoColumns ? styles.y : styles.y + styles.height + 16
-                width: parent.width - x
+                y: panel.twoColumns ? sizes.y + sizes.height + 16 : styles.y + styles.height + 16
+                width: sizes.width
                 Text {
                     width: parent.width
                     text: panel.minutesCaption

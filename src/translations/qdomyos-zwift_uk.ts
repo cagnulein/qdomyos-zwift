@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Would you like to enable the required services?</source>
         <translation>Прибрати плитку: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Параметри графіка: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Параметри плитки: %1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Порт %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>ширина %1, висота %2</translation>
     </message>
 </context>
 <context>

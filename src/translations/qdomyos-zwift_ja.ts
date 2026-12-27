@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>サイズ</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -771,8 +778,8 @@ Would you like to enable the required services?</source>
         <translation>タイルを削除: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>グラフの設定: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>タイルの設定: %1</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +1888,13 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 ポート:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>幅%1、高さ%2</translation>
     </message>
 </context>
 <context>
