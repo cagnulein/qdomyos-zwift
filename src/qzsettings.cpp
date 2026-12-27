@@ -1475,6 +1475,8 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::ftms_hint_device = QStringLiteral("ftms_hint_device");
+const QString QZSettings::default_ftms_hint_device = QStringLiteral("");
 const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
@@ -2668,6 +2670,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_rower_pace_level_enabled, QZSettings::default_tile_rower_pace_level_enabled},
     {QZSettings::tile_rower_pace_level_order, QZSettings::default_tile_rower_pace_level_order},
     {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
+    {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

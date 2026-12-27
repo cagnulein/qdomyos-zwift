@@ -355,6 +355,18 @@ void bluetooth::finished() {
             return;
         }
         if (!device()) {
+            // from the second search on: it doesn't wait for the accessories before it connects a machine
+            if (!gymModeEnabled() && !ftmsMachineChosen()) {
+                const QStringList ftmsAddresses = ftmsAdvertisers();
+                if (!ftmsAddresses.isEmpty()) // for the log: "Found new device" has the first one of each list
+                    debug(QStringLiteral("FTMS advertised by ") + ftmsAddresses.join(QStringLiteral(", ")));
+                // not filterDevice: the wizard may have saved another one since the start
+                const QString name = unknownFtmsMachine(
+                    devices, QSettings().value(QZSettings::filter_device, QZSettings::default_filter_device).toString(),
+                    ftmsAddresses, strongestRssi);
+                if (!name.isEmpty())
+                    emit unknownFtmsMachineFound(name);
+            }
             const qint64 now = QDateTime::currentMSecsSinceEpoch();
             if (!rescanStartedMs)
                 rescanStartedMs = now;
@@ -1037,6 +1049,88 @@ bool bluetooth::advertisesFitnessMachine(const QList<QBluetoothUuid> &services) 
     return false;
 }
 
+bool bluetooth::advertisesFtms(const QBluetoothDeviceInfo &device, const QStringList &ftmsAddresses) {
+    return device.serviceUuids().contains(QBluetoothUuid(quint16(0x1826))) ||
+           ftmsAddresses.contains(device.address().toString(), Qt::CaseInsensitive);
+}
+
+QStringList bluetooth::ftmsAdvertisers() {
+#ifdef Q_OS_ANDROID
+    const QString addresses =
+        QAndroidJniObject::callStaticObjectMethod("org/qtproject/qt5/android/bluetooth/QtBluetoothLE",
+                                                  "fitnessMachineAddresses", "()Ljava/lang/String;")
+            .toString();
+    return addresses.isEmpty() ? QStringList() : addresses.split(QLatin1Char(','));
+#else
+    return QStringList();
+#endif
+}
+
+bool bluetooth::ftmsMachineChosen() {
+    QSettings settings;
+    return !settings.value(QZSettings::ftms_bike, QZSettings::default_ftms_bike).toString()
+                .contains(QZSettings::default_ftms_bike) ||
+           !settings.value(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill).toString()
+                .contains(QZSettings::default_ftms_treadmill) ||
+           !settings.value(QZSettings::ftms_rower, QZSettings::default_ftms_rower).toString()
+                .contains(QZSettings::default_ftms_rower) ||
+           !settings.value(QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical).toString()
+                .contains(QZSettings::default_ftms_elliptical);
+}
+
+bool bluetooth::ftmsMachineChosen(const QString &name) {
+    if (name.isEmpty())
+        return false;
+    QSettings settings;
+    const QStringList chosen = {
+        settings.value(QZSettings::ftms_bike, QZSettings::default_ftms_bike).toString(),
+        settings.value(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill).toString(),
+        settings.value(QZSettings::ftms_rower, QZSettings::default_ftms_rower).toString(),
+        settings.value(QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical).toString(),
+    };
+    return chosen.contains(name, Qt::CaseInsensitive);
+}
+
+void bluetooth::keepStrongestRssi(QHash<QString, qint16> &strongestRssi, const QBluetoothDeviceInfo &device) {
+    const qint16 rssi = device.rssi();
+    // not measured: 0 in Qt, 127 from the system
+    if (rssi >= 0)
+        return;
+    const QString address = deviceAddress(device);
+    if (rssi > strongestRssi.value(address, -128))
+        strongestRssi.insert(address, rssi);
+}
+
+QString bluetooth::unknownFtmsMachine(const QList<QBluetoothDeviceInfo> &found, const QString &manualDevice,
+                                      const QStringList &ftmsAddresses, const QHash<QString, qint16> &strongestRssi) {
+    const bool anyDevice = manualDevice.isEmpty() || manualDevice.startsWith(QStringLiteral("Disabled"));
+    // the names of QZ's own virtual devices that advertise FTMS (virtualbike.cpp, virtualtreadmill.cpp). On Android
+    // the virtual device has the name of the phone, and can't be told from a machine
+    const QStringList virtualDevices = {QStringLiteral("QZ"), QStringLiteral("QZPI"),
+                                        QStringLiteral("QZ SMART TRAINER"), QStringLiteral("DomyosBridge")};
+    // a resistance motor for a bike, not a machine: its name by default, and the one chosen in the settings
+    const QStringList accessories = {
+        QStringLiteral("SmartSpin2k"),
+        QSettings().value(QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name).toString()};
+    QString name;
+    qint16 strongest = 0;
+    for (const QBluetoothDeviceInfo &b : found) {
+        const qint16 rssi = strongestRssi.value(deviceAddress(b), b.rssi());
+        // weaker ones are someone else's machine; one not measured at all (0, 127) may not be near, as the devices
+        // Linux only remembers
+        if (b.name().trimmed().isEmpty() || !advertisesFtms(b, ftmsAddresses) || rssi < unknownFtmsMinRssi ||
+            rssi >= 0 || virtualDevices.contains(b.name(), Qt::CaseInsensitive) ||
+            accessories.contains(b.name(), Qt::CaseInsensitive) ||
+            (!anyDevice && b.name().compare(manualDevice, Qt::CaseInsensitive)) || DeviceRegistry::match(b))
+            continue;
+        if (name.isEmpty() || rssi > strongest) {
+            name = b.name();
+            strongest = rssi;
+        }
+    }
+    return name;
+}
+
 void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     QSettings settings;
@@ -1288,6 +1382,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     if (manufacturerDeviceFound == false) {
         updateDiscoveredDevice(devices, device);
+        keepStrongestRssi(strongestRssi, device);
     }
 
     emit deviceFound(device.name());
@@ -5312,6 +5407,7 @@ void bluetooth::restart() {
 
     stopHeartRateBeltDiscovery();
     devices.clear();
+    strongestRssi.clear();
 
     emit this->bluetoothDeviceDisconnected();
 
@@ -6474,6 +6570,9 @@ bool bluetooth::fitmetria_fanfit_isconnected(const QBluetoothDeviceInfo &device)
 void bluetooth::deviceUpdated(const QBluetoothDeviceInfo &device, QBluetoothDeviceInfo::Fields updateFields) {
 
     debug("deviceUpdated " + device.name() + " " + updateFields);
+    // on Android most of the measurements come here: deviceDiscovered() has the first one of a search and those with
+    // another field changed
+    keepStrongestRssi(strongestRssi, device);
 }
 #endif
 
