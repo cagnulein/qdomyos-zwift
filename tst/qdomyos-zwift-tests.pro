@@ -90,6 +90,7 @@ SOURCES += \
         Devices/TestLifeFitness95TParser.cpp \
         Devices/TestLifeFitnessWorkout.cpp \
         Devices/TestRenphoBikeKnobGears.cpp \
+        Devices/TestTreadmillInclinationOverrides.cpp \
         Devices/TestNordictrackEllipticalS700Parser.cpp \
         Devices/TestXcxBikeParser.cpp \
         Devices/TestFtmsBikeParser.cpp \
@@ -159,6 +160,7 @@ HEADERS += \
     Devices/TestLifeFitness95TParser.h \
     Devices/TestLifeFitnessWorkout.h \
     Devices/TestRenphoBikeKnobGears.h \
+    Devices/TestTreadmillInclinationOverrides.h \
     Devices/TestNordictrackEllipticalS700Parser.h \
     Devices/TestXcxBikeParser.h \
     Devices/TestFtmsBikeParser.h \

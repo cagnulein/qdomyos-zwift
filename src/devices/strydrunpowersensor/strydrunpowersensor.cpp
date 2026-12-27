@@ -158,7 +158,7 @@ void strydrunpowersensor::update() {
         }
 
         if (requestInclination != -100) {
-            Inclination = treadmillInclinationOverrideReverse(requestInclination);
+            Inclination = treadmillInclinationOverrideReverseMapped(requestInclination);
             emit inclinationChanged(Inclination.value(), Inclination.value());
             qDebug() << QStringLiteral("writing incline ") << requestInclination;
             requestInclination = -100;
@@ -380,7 +380,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             // steps of 0.5 only to send to the Inclination override function
             if(!areInclinationSettingsDefault()) {
                 inc = qRound(inc * 2.0) / 2.0;
-                Inclination = treadmillInclinationOverride(inc);
+                Inclination = treadmillInclinationOverrideForRawFeedback(inc);
             } else {
                 Inclination = inc;
             }

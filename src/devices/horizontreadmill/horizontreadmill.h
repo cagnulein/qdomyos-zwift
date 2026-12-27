@@ -25,11 +25,13 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
+#include "physicalresumespeed.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -41,6 +43,11 @@ class horizontreadmill : public treadmill {
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void forceSpeed(double requestSpeed);
+    void start() override;
+    void stop(bool pause) override;
+    void queueProgramSpeedAfterStart(double speed);
+    bool tm11gyCountdownEnabled() const;
+    bool tm11gyStartupTargetReleased() const { return tm11gyTargetReleased; }
     void forceIncline(double requestIncline);
     double minStepInclination() override;
     double minStepSpeed() override;
@@ -59,6 +66,30 @@ class horizontreadmill : public treadmill {
                                   const QString &ftmsTreadmill);
 
   private:
+    friend class HorizonPhysicalResumeTestAccess;
+    PhysicalResumeSpeed physicalResumeSpeed;
+    bool physicalResumeEnabled() const;
+    friend class HorizonCountdownTestAccess;
+    static uint8_t ftmsStopParameter(const QString &name, bool pause);
+    void cancelStartupSpeed();
+    void updateFsStartupSpeed(qint64 nowMs);
+    void prepareStartupSpeed(qint64 now, int seconds, bool ftms);
+    void armStartupSpeed(qint64 now, int seconds);
+    void beginTm11gyStart(qint64 now, int seconds);
+    void processTm11gyStatus(const QByteArray &data, qint64 now);
+    bool tm11gyTracking = false;
+    bool tm11gyReady = false;
+    bool tm11gyTargetReleased = false;
+    bool tm11gyStartupFailed = false;
+    qint64 tm11gyStartAt = -1;
+    qint64 tm11gyFirstStatusAt = -1;
+    int tm11gyCountdownMs = 0;
+    QElapsedTimer startupClock;
+    qint64 startupDue = -1;
+    double startupSpeed = -1;
+    bool startupWaiting = false;
+    bool startupSpeedWrite = false;
+    unsigned startupGeneration = 0;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
@@ -122,6 +153,15 @@ class horizontreadmill : public treadmill {
     double lastSpeed = 0.0;
     double lastInclination = 0;
     qint64 lastNonZeroSpeedTimestamp = 0;
+
+    // FS/P30 startup quirk. This belongs to the concrete Horizon/FTMS driver, not
+    // to the generic treadmill base class. It is transient state for one real start.
+    qint64 m_fsStartupRetryWindowStarted = 0;
+    double m_fsStartupTargetSpeed = -1.0;
+    double m_fsPendingStartSpeed = -1.0;
+    bool m_fsStartupTargetReached = false;
+    bool m_fsStartupRetryDone = false;
+
     bool horizonPaused = false;
     double lastHorizonForceSpeed = 0;
     double minInclination = 0.0;
