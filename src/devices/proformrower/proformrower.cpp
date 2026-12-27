@@ -122,8 +122,10 @@ proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
 void proformrower::clearStats() {
     rower::clearStats();
     if (!sportRlPfrw48120 && QSettings().value(QZSettings::proform_rower_750r,
-                                               QZSettings::default_proform_rower_750r).toBool())
+                                               QZSettings::default_proform_rower_750r).toBool()) {
         StrokesCount.clear(true);
+        baselineOnFirst750rFrame = !distance750rCounter.hasValue();
+    }
 }
 
 void proformrower::setLap() {
@@ -715,6 +717,13 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
             if (is750r && telemetry.hasDistance) {
                 Distance = distance750rCounter.observe(telemetry.distanceRaw, !isPaused()) / 1000.0;
                 Distance.setConsoleCounter(distance750rCounter.lastAccepted() / 1000.0);
+                if (baselineOnFirst750rFrame) {
+                    if (!isContinuedWorkout()) {
+                        Distance.clear(true);
+                        StrokesCount.clear(true);
+                    }
+                    baselineOnFirst750rFrame = false;
+                }
             }
             if (telemetry.hasSpeed)
                 Speed = telemetry.speedKmh;

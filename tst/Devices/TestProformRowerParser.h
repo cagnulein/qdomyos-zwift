@@ -174,6 +174,13 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
             EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
                         Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
     };
+    // A user can start before the first telemetry arrives; existing console totals are the baseline.
+    proformrower startedBeforeTelemetry(false, true);
+    startedBeforeTelemetry.clearStats();
+    send(startedBeforeTelemetry, 1000, 100);
+    send(startedBeforeTelemetry, 1015, 101);
+    EXPECT_NEAR(startedBeforeTelemetry.odometer(), 0.015, 0.000001);
+    EXPECT_EQ(startedBeforeTelemetry.currentStrokesCount().value(), 1);
     send(device, 1000, 100);
     device.clearStats();
     send(device, 1579, 122);

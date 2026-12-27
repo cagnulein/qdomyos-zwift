@@ -69,6 +69,7 @@ class ProformRowerCounter {
         return total;
     }
     uint16_t lastAccepted() const { return last; }
+    bool hasValue() const { return initialized; }
 
   private:
     bool initialized = false;
@@ -127,6 +128,7 @@ class proformrower : public rower {
     ProformRowerTelemetryParser telemetry750rParser;
     ProformRowerCounter distance750rCounter;
     ProformRowerCounter strokes750rCounter;
+    bool baselineOnFirst750rFrame = false;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
     uint16_t m_watts = 0;
