@@ -354,7 +354,7 @@ function process_arr(arr) {
     // Reuse the resistance slot directly below Distance, without adding table rows.
     $('.summary_resistance_avg, .summary_resistance_label').toggle(!showAscent);
     $('.summary_elevation_row').toggle(showAscent);
-    $('.summary_elevation').text(showAscent ? (totalAscent === null ? '—' : Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft')) : '');
+    $('.summary_elevation').text(showAscent ? (totalAscent === null ? '–' : Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft')) : '');
     const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
 
     // each value with its label for a screen reader (i18n.js): the values above replaced the labels

@@ -179,7 +179,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         }
 
         // Modern look, the title of a result: inside a card section that sectionOf leaves out,
-        // the card's title before it ("METS: order index"), except for the card's own switch,
+        // the card's title before it ("METS: Order index"), except for the card's own switch,
         // whose title already is the card's
         function modernTitle(entry) {
             var title = searchTitle(entry)
@@ -196,6 +196,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         function isUiOption(key) {
             return uiOptionKeys.indexOf(key) >= 0
         }
+        // The other way round: the colors and the shadow only the classic look draws with. The modern
+        // look takes its colors from its theme and accent, so it has no row for these; the stored
+        // values stay for the classic look
+        readonly property var classicOnlyKeys: ["theme_background_color", "theme_tile_background_color",
+                                                "theme_tile_shadow_enabled", "theme_tile_shadow_color",
+                                                "theme_status_bar_background_color"]
         // Into main.qml, which applies it at once, and into this page's copy as well: a change
         // of any setting makes this page's Settings write all its properties (Qt.labs.settings
         // 5.15), and a stale copy would bring the old look back after a restart. Into the store
@@ -452,8 +458,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             settingsSearchPending = false
             filteredSettings = back.results
             // "Changed" may differ now (the setting just opened was edited): that list is rebuilt;
-            // so are the results when the look was switched meanwhile (the classic look leaves
-            // out the rows of the modern one)
+            // so are the results when the look was switched meanwhile (each look leaves out
+            // the rows of the other one)
             if (changedOnly || back.modern !== window.ui.modern)
                 updateFilteredSettings()
             // After the list is laid out again
@@ -485,6 +491,11 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 return
             var flickable = reveal.flickable
             var target = reveal.target
+            // Modern look: a switch section itself (off, its settings not on the page yet) goes by
+            // its title, as one found by name. Turned on while lit it grows into a block, and the
+            // highlight went over all of it; now it stays on the switch row
+            if (target.linkedBoolSetting !== undefined)
+                target = findItem(target, function (item) { return item.objectName === "accordionTitle" }) || target
             // The whole row when the label sits in one (label, field, OK). A row only: a switch
             // in a small column with its description was lit with all of it
             var row = (target.parent && String(target.parent).indexOf("Row") >= 0 &&
@@ -555,13 +566,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     // description - or the whole card of a tile, with their corners: M3 lights a
                     // list item whole, and a bar over the label alone cut the frame across
                     var shape = window.ui.modern ? (row.modernCard === true ? row : settingFrameOf(row)) : null
+                    // A switch section that is on (Enable Virtual Device) has no such frame: its switch
+                    // row is the top of a block of its own, already as wide as the block. Lit exactly,
+                    // with its own corners: the room added below ran over the outline of the block
+                    if (!shape && window.ui.modern && row.radius !== undefined)
+                        shape = row
                     if (shape) {
                         var p = shape.mapToItem(flickable, 0, 0)
                         x = p.x
                         y = p.y
                         width = shape.width
                         height = shape.height
-                        radius = shape === row ? row.cardRadius : shape.radius
+                        radius = row.modernCard === true ? row.cardRadius : shape.radius
                         return
                     }
                     radius = 12
@@ -1111,6 +1127,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 // page has no row to show for them
                 if (!window.ui.modern && searchableSettings[i].key !== "ui_modern" &&
                         isUiOption(searchableSettings[i].key))
+                    continue
+                // and the modern page has none for these
+                if (window.ui.modern && classicOnlyKeys.indexOf(searchableSettings[i].key) >= 0)
                     continue
                 if (changedOnly && !isChanged(searchableSettings[i]))
                     continue
@@ -3184,6 +3203,15 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int  tile_steering_buttons_order: 98
             property bool tile_navigation_buttons_enabled: false
             property int  tile_navigation_buttons_order: 96
+            property string tile_charts: ""
+            property int tile_chart_minutes: 5
+            property int chart_auto_advance_seconds: 5
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
+            property string tile_sizes: ""
+            property string ftms_hint_device: ""
+            property bool treadmill_ftms_stop_saves_workout: false
+            property string tile_averages_hidden: ""
 
         }
 
@@ -3209,6 +3237,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
             // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
             function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
+            function onFtmsHintDeviceSaved(name) { settings.ftms_hint_device = name }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -3293,7 +3322,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             { label: qsTr("Norwegian"), value: "no" },
             { label: qsTr("Danish"), value: "da" },
             { label: qsTr("Hebrew"), value: "he" },
-            { label: qsTr("Catalan"), value: "ca" }
+            { label: qsTr("Catalan"), value: "ca" },
+            { label: qsTr("Bulgarian"), value: "bg" },
+            { label: qsTr("Slovak"), value: "sk" },
+            { label: qsTr("Slovenian"), value: "sl" },
+            { label: qsTr("Estonian"), value: "et" },
+            { label: qsTr("Latvian"), value: "lv" },
+            { label: qsTr("Lithuanian"), value: "lt" },
+            { label: qsTr("Croatian"), value: "hr" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {
@@ -3632,7 +3668,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                                  (window.ui.modern ? modernResultContent.height : searchResultContent.implicitHeight) +
                                                  topPad + bottomPad) +
                                         blockBottom
-                        // With the card's title in front inside a card section ("METS: order index")
+                        // With the card's title in front inside a card section ("METS: Order index")
                         readonly property string titleText: window.ui.modern ? settingsPane.modernTitle(entry)
                                                                              : settingsPane.searchTitle(entry)
 
@@ -3810,8 +3846,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     spacing: 2
 
                                     Label {
-                                        // Body Large, Medium; a capital first letter - the fields of
-                                        // a tile preset are "value:" and "label:" on their page
+                                        // Body Large, Medium; a capital first letter: a name or its
+                                        // translation may start with a small one
                                         width: parent.width
                                         readonly property string plain: settingsPane.plainTitle(searchResultFrame.titleText)
                                         text: plain.charAt(0).toUpperCase() + plain.slice(1)
@@ -9951,6 +9987,53 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            id: labelChartAutoAdvance
+                            text: qsTr("Automatic Chart Switching (seconds):")
+                            wrapMode: Text.WordWrap // too long for one line beside its field, in the classic look too
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: chartAutoAdvanceTextField
+                            decimals: 0
+                            minimum: 1
+                            maximum: 60
+                            savedText: settings.chart_auto_advance_seconds
+                            // the label already ends with ":" and is translated
+                            Accessible.name: labelChartAutoAdvance.text + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            onAccepted: if (valid) settings.chart_auto_advance_seconds = value
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            id: okChartAutoAdvanceButton
+                            text: qsTr("OK")
+                            enabled: chartAutoAdvanceTextField.valid && chartAutoAdvanceTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.chart_auto_advance_seconds = chartAutoAdvanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     // Workout History (not the live charts): customize the order of saved workout graphs.
                     AccordionElement {
                         id: historyChartsAccordion
@@ -10265,6 +10348,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             UiSettingsRow {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Background Color:")
@@ -10291,6 +10375,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             UiSettingsRow {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     id: labelBackgroundColor
@@ -10317,6 +10402,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
 
                             IndicatorOnlySwitch {
+                                visible: !window.ui.modern
                                 text: qsTr("Tiles Shadow")
                                 spacing: 0
                                 bottomPadding: 0
@@ -10332,6 +10418,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             UiSettingsRow {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Tiles Shadow Color:")
@@ -10358,6 +10445,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             UiSettingsRow {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Statusbar Background Color:")
@@ -14474,6 +14562,29 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     IndicatorOnlySwitch {
+                        id: treadmillFtmsStopSavesWorkoutDelegate
+                        text: qsTr("Save workout when treadmill stops")
+                        checked: settings.treadmill_ftms_stop_saves_workout
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.treadmill_ftms_stop_saves_workout = checked
+                    }
+
+                    Label {
+                        text: qsTr("Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
                         id: treadmillDirectDistanceDelegate
                         text: qsTr("Direct Distance from Treadmill")
                         spacing: 0
@@ -17052,7 +17163,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”")
+                        text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

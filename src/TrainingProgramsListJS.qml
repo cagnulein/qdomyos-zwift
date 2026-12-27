@@ -188,6 +188,7 @@ ColumnLayout {
                         // Qt puts placeholderText into the description, not the name: without a name the
                         // screen reader read only what was typed (VoiceOver: an empty label)
                         Accessible.name: qsTr("Filter") + ": " + text
+                        Accessible.ignored: window.modalOpen
                         Layout.fillWidth: true
                         // Row has no fill: the modern field takes what the up button leaves. In a Row
                         // fillWidth does nothing: the classic field kept its 120 of Material and
@@ -256,6 +257,7 @@ ColumnLayout {
                         onClicked: folderModel.folder = folderModel.parentFolder
                         // Modern look: an icon without text, the screen reader needs a name
                         Accessible.name: window.ui.modern ? qsTr("Parent folder") : text
+                        Accessible.ignored: window.modalOpen
                         UiIcon {
                             visible: window.ui.modern
                             anchors.centerIn: parent
@@ -343,6 +345,7 @@ ColumnLayout {
                                              ? (itemRelativePath !== "" ? fileName.text + ", " + itemRelativePath : fileName.text)
                                              : text
                             Accessible.onPressAction: workoutDelegate.clicked()
+                            Accessible.ignored: window.modalOpen
 
                             background: Rectangle {
                                 radius: window.ui.modern ? 16 : 0
@@ -463,6 +466,7 @@ ColumnLayout {
                             visible: window.ui.modern && list.count === 0
                                      && (isSearching || folderModel.status === FolderListModel.Ready)
                                      && rootItem.folderRestoreTotal === 0
+                            Accessible.ignored: window.modalOpen
                             text: isSearching ? qsTr("No workouts found") : qsTr("No workouts here")
                             color: window.ui.textMuted
                         }
@@ -488,6 +492,7 @@ ColumnLayout {
                         // modern look: one height for both pills, a long label wraps instead of eliding
                         Layout.fillHeight: window.ui.modern
                         wrapsText: true
+                        Accessible.ignored: window.modalOpen
                         text: qsTr("Other folders")
                         onClicked: {
                             if (Qt.platform.os === "android") {
@@ -513,7 +518,7 @@ ColumnLayout {
                         enabled: rootItem.folderRestoreTotal === 0
                         // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
                         // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-                        Accessible.ignored: !enabled
+                        Accessible.ignored: !enabled || window.modalOpen
                         text: qsTr("Restore files")
                         onClicked: rootItem.offerFolderRestore()
                     }
@@ -546,6 +551,7 @@ ColumnLayout {
                         spacing: window.ui.modern ? 8 : 10
 
                         UiButton {
+                            Accessible.ignored: window.modalOpen
                             text: qsTr("← Back")
                             // Modern look: the toolbar arrow goes back to the list (main.qml)
                             visible: !window.ui.modern
@@ -563,6 +569,7 @@ ColumnLayout {
                             layoutDirection: Qt.RightToLeft
 
                             UiButton {
+                                Accessible.ignored: window.modalOpen
                                 text: qsTr("Start Workout")
                                 highlighted: true
                                 Material.background: Material.Green
@@ -574,6 +581,7 @@ ColumnLayout {
                             }
 
                             UiButton {
+                                Accessible.ignored: window.modalOpen
                                 text: qsTr("Delete")
                                 visible: pendingWorkoutUrl.toString() !== ""
                                 danger: true
@@ -756,6 +764,7 @@ ColumnLayout {
                                 rightPadding: 8
                                 implicitWidth: moreRow.implicitWidth + leftPadding + rightPadding
                                 text: descriptionBlock.expanded ? qsTr("Show less") : qsTr("Show more")
+                                Accessible.ignored: window.modalOpen
                                 Accessible.onPressAction: clicked()
                                 onClicked: {
                                     descriptionBlock.expanded = !descriptionBlock.expanded

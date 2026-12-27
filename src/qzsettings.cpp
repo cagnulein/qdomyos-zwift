@@ -210,6 +210,8 @@ const QString QZSettings::tile_target_cadence_enabled = QStringLiteral("tile_tar
 const QString QZSettings::tile_target_cadence_order = QStringLiteral("tile_target_cadence_order");
 const QString QZSettings::tile_target_power_enabled = QStringLiteral("tile_target_power_enabled");
 const QString QZSettings::tile_target_power_order = QStringLiteral("tile_target_power_order");
+const QString QZSettings::tile_rower_pace_level_enabled = QStringLiteral("tile_rower_pace_level_enabled");
+const QString QZSettings::tile_rower_pace_level_order = QStringLiteral("tile_rower_pace_level_order");
 const QString QZSettings::tile_target_zone_enabled = QStringLiteral("tile_target_zone_enabled");
 const QString QZSettings::tile_target_zone_order = QStringLiteral("tile_target_zone_order");
 const QString QZSettings::tile_target_speed_enabled = QStringLiteral("tile_target_speed_enabled");
@@ -1219,6 +1221,7 @@ const QString QZSettings::ios_live_activity_compact_trailing_metric =
 const QString QZSettings::default_ios_live_activity_compact_trailing_metric = QStringLiteral("Watt");
 const QString QZSettings::calories_active_only = QStringLiteral("calories_active_only");
 const QString QZSettings::calories_from_hr = QStringLiteral("calories_from_hr");
+const QString QZSettings::treadmill_ftms_stop_saves_workout = QStringLiteral("treadmill_ftms_stop_saves_workout");
 const QString QZSettings::confirm_stop_workout = QStringLiteral("confirm_stop_workout");
 const QString QZSettings::height = QStringLiteral("height");
 const QString QZSettings::taurua_ic90 = QStringLiteral("taurua_ic90");
@@ -1473,12 +1476,22 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::ftms_hint_device = QStringLiteral("ftms_hint_device");
+const QString QZSettings::default_ftms_hint_device = QStringLiteral("");
 const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
 const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
 const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
 const QString QZSettings::tile_bike_pace_enabled = QStringLiteral("tile_bike_pace_enabled");
 const QString QZSettings::tile_bike_pace_order = QStringLiteral("tile_bike_pace_order");
+const QString QZSettings::tile_charts = QStringLiteral("tile_charts");
+const QString QZSettings::default_tile_charts = QLatin1String("");
+const QString QZSettings::tile_chart_minutes = QStringLiteral("tile_chart_minutes");
+const QString QZSettings::chart_auto_advance_seconds = QStringLiteral("chart_auto_advance_seconds");
+const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
+const QString QZSettings::default_tile_sizes = QLatin1String("");
+const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
+const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2458,6 +2471,7 @@ QVariant allSettings[][2] = {
     {QZSettings::calories_active_only, QZSettings::default_calories_active_only},
     {QZSettings::calories_from_hr, QZSettings::default_calories_from_hr},
     {QZSettings::confirm_stop_workout, QZSettings::default_confirm_stop_workout},
+    {QZSettings::treadmill_ftms_stop_saves_workout, QZSettings::default_treadmill_ftms_stop_saves_workout},
     {QZSettings::height, QZSettings::default_height},
     {QZSettings::taurua_ic90, QZSettings::default_taurua_ic90},
     {QZSettings::proform_csx210, QZSettings::default_proform_csx210},
@@ -2654,6 +2668,14 @@ QVariant allSettings[][2] = {
     {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
     {QZSettings::tile_bike_pace_enabled, QZSettings::default_tile_bike_pace_enabled},
     {QZSettings::tile_bike_pace_order, QZSettings::default_tile_bike_pace_order},
+    {QZSettings::tile_charts, QZSettings::default_tile_charts},
+    {QZSettings::tile_chart_minutes, QZSettings::default_tile_chart_minutes},
+    {QZSettings::chart_auto_advance_seconds, QZSettings::default_chart_auto_advance_seconds},
+    {QZSettings::tile_rower_pace_level_enabled, QZSettings::default_tile_rower_pace_level_enabled},
+    {QZSettings::tile_rower_pace_level_order, QZSettings::default_tile_rower_pace_level_order},
+    {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
+    {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
+    {QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

@@ -9,6 +9,28 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 mnt</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>kini</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Ukuran</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -104,6 +126,42 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ menemukan %1, tetapi tidak mengenalnya. Apa ini?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Pilihan Anda membuka pengaturan yang perlu diaktifkan. QZ tidak mengubah apa pun sendiri.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 terhubung, tetapi tidak mengirim data. Jika Anda sudah berolahraga, apa ini?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 kini berfungsi dengan QZ. Kirim log debug agar QZ menghubungkannya sendiri untuk semua orang?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Anda akan melihat email sebelum dikirim.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Kirim log</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Bantuan</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 melaporkan bahwa ini sepeda atau eliptikal, bukan treadmill. Yang mana?</translation>
     </message>
@@ -157,6 +215,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Terima kasih banyak kepada&lt;br&gt;semua pengembang&lt;br&gt;(urut abjad):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Alat latihan</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensor</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Perangkat virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Koneksi</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth nonaktif</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Mencari perangkat...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Pencarian dihentikan</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Tidak ada alat latihan</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Tidak ada sensor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Koneksi langsung Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Sudah masuk</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Belum masuk</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Tidak ada koneksi</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sepeda</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptikal</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Mesin dayung</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Stair stepper</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Lompat tali</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Terhubung</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Tidak terhubung</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulasi</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Status koneksi tidak diketahui, nilai terakhir %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Status koneksi tidak diketahui</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Detak jantung</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadens</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Daya</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Kipas</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Menunggu alat latihan</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Dimulai saat alat latihan terhubung</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Tidak berjalan</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Hanya lewat Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Tidak ada aplikasi terhubung lewat Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Dikirim dalam data alat latihan dan sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Dikirim dalam data alat latihan; layanan terpisah tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Dikirim hanya dalam data alat latihan</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Dikirim hanya sebagai layanan terpisah</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Dikirim hanya sebagai layanan terpisah, yang tidak diiklankan</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Tidak dikirim</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Jam dapat menggunakan QZ sebagai footpod</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Jam dapat menggunakan QZ sebagai power meter</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Jam tidak dapat menggunakannya: aktifkan %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Tidak digunakan oleh perangkat virtual ini</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Koneksi aplikasi: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplikasi terhubung</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Tidak ada aplikasi terhubung</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Terakhir digunakan: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Hapus dari daftar</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Hapus &quot;%1&quot; dari daftar? Perangkat ini akan muncul lagi saat terhubung kembali.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Hapus %1 dari daftar</translation>
     </message>
 </context>
 <context>
@@ -250,6 +534,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Sensor detak jantung ditemukan: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Gunakan dari alat</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -547,6 +835,10 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Hapus ubin: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Opsi ubin: %1</translation>
     </message>
 </context>
 <context>
@@ -1675,6 +1967,13 @@ Perbarui pengaturan QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>lebar %1, tinggi %2</translation>
     </message>
 </context>
 <context>
@@ -3141,12 +3440,82 @@ Perbarui pengaturan QZ?</translation>
         <translation>Geser ke kiri atau kanan untuk berganti grafik</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Ganti grafik secara otomatis</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Hentikan pergantian grafik otomatis</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Total kenaikan elevasi</translation>
     </message>
 </context>
 <context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ambil tangkapan layar halaman ini. Lalu tutup QZ sepenuhnya, buka lagi, dan tunggu hingga alat latihan Anda terhubung.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Biarkan QZ tetap di layar.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Hubungkan QZ dan %1 ke jaringan yang sama.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Jalankan %1 di perangkat lain.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Di %1, aktifkan %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Pilih %1 dua kali: sebagai %2 dan sebagai %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Di %1, pilih %2 sebagai sumber kecepatan lari.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Di %1, pilih %2 sebagai %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ atau nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Nama perangkat ini</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 di Android menampilkan nama lain: QZ atau nama perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Di %1, tambahkan peralatan dan pilih merek %2, bukan merek alat latihan Anda.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Pilih perangkat ini.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Di %1, pilih perangkat ini, bukan alat latihan Anda, sebagai %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Di %1, pilih perangkat ini sebagai mesin dayung.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Selamat datang di QZ</translation>
@@ -3350,6 +3719,14 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Di sini akan muncul konfigurasi kustom sesuai fitur yang dipilih.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Hubungkan %1 ke QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Di %1, cari</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4052,6 +4429,26 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Perkecil jendela</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimalkan jendela</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Jendela latihan QZ, diminimalkan</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Pertanyaan Peloton menunggu jawaban</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Pindahkan ke sisi lain</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Tutup jendela</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Kemiringan (%)</translation>
     </message>
@@ -4732,6 +5129,16 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Android mengizinkan 5 pencarian Bluetooth dalam 30 dtk, pencarian berikutnya dimulai dalam %1 dtk</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor detak jantung): tidak ada data detak jantung. Alat mengirim detak jantung %2 bpm. Gunakan itu saja? Sensor dapat dipilih lagi di &quot;Opsi detak jantung&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (sensor detak jantung) tidak ditemukan. Alat mengirim detak jantung %2 bpm. Gunakan itu saja? Sensor dapat dipilih lagi di &quot;Opsi detak jantung&quot;.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>dijeda</translation>
@@ -5145,6 +5552,30 @@ lalu mulai ulang QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>LAYAR HITAM</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tingkat kecepatan</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Belok kiri</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Belok kanan</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navigasi ke kiri</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navigasi ke kanan</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
     </message>
 </context>
 <context>
@@ -5754,6 +6185,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Mesin dayung</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Konfigurasi saat ini</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Coba antarmuka baru</translation>
     </message>
@@ -5890,6 +6325,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Komunikasi melalui protokol FitPro generik gagal. Gunakan tombol STOP fisik pada treadmill.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Kontrol jarak jauh FitPro ditolak. Gunakan konsol treadmill.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -6020,6 +6459,34 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Catalan</source>
         <translation>Katalan</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonia</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituania</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroasia</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovenia</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovak</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgaria</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -9098,8 +9565,8 @@ Masukkan kode di bawah:</translation>
         <translation>Mesin dayung FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Membuat QZ terhubung ke mesin dayung FTMS Anda. Jika ragu, biarkan nonaktif dan kirim email ke dukungan QZ. Bawaan: “Nonaktif”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Pilih mesin dayung Anda di sini jika QZ tidak terhubung atau tidak menampilkan data, padahal di aplikasi lain berfungsi sebagai mesin dayung FTMS (misalnya di Kinomap). Jika QZ sudah menampilkan data Anda, biarkan Nonaktif. Default: Nonaktif.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -11371,6 +11838,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Pada halaman Grafik, grafik langsung di layar utama, dan grafik dalam email latihan, tampilkan garis daya, kadens, dan kecepatan sebagai rata-rata bergerak selama jendela waktu yang dipilih, bukan nilai mentah per detik. Grafik langsung menggunakan rata-rata beberapa detik terakhir hingga tiap titik. Otomatis: 3 detik selama latihan; setelah Berhenti, 3 detik ditambah 2 untuk setiap 30 menit penuh latihan, hingga 15. Rata-rata, maksimum, zona, distribusi daya, dan berkas FIT tetap memakai nilai mentah. Bawaan: nonaktif.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Pergantian grafik otomatis (detik):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Berapa lama setiap grafik layar penuh ditampilkan sebelum grafik berikutnya, dari 1 hingga 60 detik. Untuk memulai, buka grafik dalam layar penuh lalu ketuk tombol putar di pojok kanan atas. Nilai bawaan adalah 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Profil gigi virtual</translation>
     </message>
@@ -11497,6 +11972,30 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Gigi maksimum:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Nilai gigi maksimum yang diizinkan. Nilai bawaan adalah 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Gigi minimum:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Nilai gigi minimum yang diizinkan. Nilai bawaan adalah -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, eksperimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur FTMS Bike dan FTMS Rower ke Dinonaktifkan lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
     </message>
 </context>
 <context>
@@ -11657,8 +12156,8 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Kecepatan</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>indeks urutan:</translation>
+        <source>Order index:</source>
+        <translation>Indeks urutan:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -12051,16 +12550,16 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Preset resistansi 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>nilai:</translation>
+        <source>Value:</source>
+        <translation>Nilai:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>label:</translation>
+        <source>Label:</source>
+        <translation>Label:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>warna:</translation>
+        <source>Color:</source>
+        <translation>Warna:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -12127,8 +12626,8 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Preset zona daya 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>nilai zona:</translation>
+        <source>Zone value:</source>
+        <translation>Nilai zona:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -12349,6 +12848,54 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
         <translation>Laju saat ini per mil atau kilometer dari kecepatan sepeda, dengan laju rata-rata dan maksimum di baris kedua (sepeda)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Gaya grafik:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Menit yang ditampilkan (semua grafik):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Nilai dan kurva</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Grafik sepenuh ubin</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Nonaktif</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Tingkat kecepatan mendayung Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Sesuaikan tingkat kecepatan mendayung Peloton selama latihan.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indeks urutan:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Tombol kemudi besar</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Menampilkan tombol kemudi kiri dan kanan pada dasbor untuk aplikasi yang terhubung. Mulai ulang QZ untuk mengaktifkan layanan kemudi Bluetooth virtual untuk Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Tombol navigasi besar</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Menampilkan tombol navigasi kiri dan kanan untuk aplikasi OpenBikeControl seperti MyWhoosh. Tombol ini memilih arah rute, bukan mengemudikan sepeda.</translation>
     </message>
 </context>
 <context>

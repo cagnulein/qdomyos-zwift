@@ -279,6 +279,10 @@ const WebTranslationEntry entries[] = {
     {"chart.a11yAverageBest", QT_TRANSLATE_NOOP("WebTranslations", "average {avg}, best {best}")},
     //: Spoken by VoiceOver and TalkBack for a chart without any values, for example resistance on a treadmill.
     {"chart.a11yNoData", QT_TRANSLATE_NOOP("WebTranslations", "no data")},
+    //: Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.
+    {"chart.startAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Switch charts automatically")},
+    //: Read by the screen reader for the pause button of a full screen chart.
+    {"chart.stopAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Stop switching charts automatically")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},

@@ -68,7 +68,8 @@ void fakebike::update() {
         // bepo70: don't know if this conversion is really needed, i would do it anyway.
         m_watt = (double)requestPower * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
         if(requestPower)
-            Cadence = 50 + (static_cast<double>(rand()) / RAND_MAX) * 50;
+            // drifts by up to 1.5 rpm per update instead of jumping
+            Cadence = qBound(70.0, Cadence.value() + (static_cast<double>(rand()) / RAND_MAX) * 3 - 1.5, 95.0);
         else
             Cadence = 0;
         emit debug(QStringLiteral("writing power ") + QString::number(requestPower));
@@ -185,6 +186,8 @@ void fakebike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
 
 void fakebike::createVirtualBike(bool forceClassicMode, DirconManager *existingDirconManager) {
     emit debug(QStringLiteral("creating virtual bike interface..."));
+    // The advertising on Android has one callback for all: the old bike stops it, so it goes before the new one starts
+    this->setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE);
     auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService, 4, 1.0, forceClassicMode,
                                        existingDirconManager);
     connect(virtualBike, &virtualbike::changeInclination, this, &fakebike::changeInclinationRequested);

@@ -856,22 +856,30 @@ ApplicationWindow {
         onTriggered: window.lapPromptVisible = false
     }
 
-    Timer {
-        interval: 1
-        repeat: false
-        running: (rootItem.toastRequested !== "")
-        onTriggered: {
-            if (window.isLapPromptMessage(rootItem.toastRequested)) {
-                window.lapPromptText = rootItem.toastRequested;
+    // Every message of homeform, in their order: two in a row are two toasts
+    function showPendingToasts() {
+        var pending = rootItem ? rootItem.takeToasts() : []
+        for (var i = 0; i < pending.length; i++) {
+            var message = pending[i].text
+            if (message === "")
+                continue
+            if (window.isLapPromptMessage(message)) {
+                window.lapPromptText = message;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
-                rootItem.announceForAccessibility(rootItem.toastRequested);
+                rootItem.announceForAccessibility(message);
             } else {
-                toast.show(rootItem.toastRequested);
+                toast.show(message, 0, pending[i].series);
             }
-            rootItem.toastRequested = "";
         }
+    }
+
+    // callLater: the messages of the start are shown once the window runs, not while homeform is being made
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onToastAdded() { Qt.callLater(window.showPendingToasts) }
     }
 
     Timer {
@@ -1958,7 +1966,7 @@ ApplicationWindow {
 
             } else {
                 console.log("coordinate is NOT valid for map");
-                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
+                toast.show(qsTr("To see the map, connect your equipment and open a GPX route."))
             }
         }
         function loadVideo() {
@@ -2844,6 +2852,12 @@ ApplicationWindow {
             toolButtonSaveSettings.visible = true;
             stackView.push("settings.qml")
             break
+        case "currentsetup":
+            // A closing drawer still takes a second tap: of two pages the lower one, leaving, would then say
+            // that none is shown
+            if (!(stackView.currentItem && stackView.currentItem.isCurrentSetup))
+                stackView.push("CurrentSetup.qml")
+            break
         case "history":
             stackView.push("WorkoutsHistory.qml")
             stackView.currentItem.fitfile_preview_clicked.connect(fitfile_preview_clicked)
@@ -3071,6 +3085,15 @@ ApplicationWindow {
                     Accessible.name: qsTr("Settings")
                     Accessible.onPressAction: drawerAction("settings")
                     onClicked: drawerAction("settings")
+                }
+                ItemDelegate {
+                    text: qsTr("Current setup")
+                    width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
+                    onClicked: drawerAction("currentsetup")
+                    // Qt 5.15: the double tap of the screen reader does not send clicked()
+                    Accessible.onPressAction: clicked()
                 }
 
                 // The question of the home page again (Home.qml), for those who said no. The only text
@@ -3514,6 +3537,7 @@ ApplicationWindow {
 
                 Loader { property string title: qsTr("App"); sourceComponent: drawerSectionHeader }
                 UiDrawerItem { text: qsTr("Settings"); iconName: "settings"; onClicked: drawerAction("settings") }
+                UiDrawerItem { text: qsTr("Current setup"); iconName: "devices_other"; onClicked: drawerAction("currentsetup") }
                 UiDrawerItem { text: qsTr("Wizard"); iconName: "rocket_launch"; onClicked: drawerAction("wizard") }
                 UiDrawerItem { text: qsTr("Swag Bag"); iconName: "redeem"; onClicked: drawerAction("swagbag") }
                 UiDrawerItem { text: qsTr("Help"); iconName: "help"; external: true; onClicked: drawerAction("help") }
@@ -3772,6 +3796,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
             anchors.bottomMargin: 16 + window.getBottomPadding()
+            covered: consoleTypeHint.asksType
         }
     }
 
@@ -3781,7 +3806,11 @@ ApplicationWindow {
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
     HeartRateSuggestion { id: heartRateSuggestion }
-    ConsoleTypeHint { above: heartRateSuggestion }
+    ConsoleTypeHint {
+        id: consoleTypeHint
+        above: heartRateSuggestion
+        onHelpClicked: supportHelpButton.openReport()
+    }
 }
 
 /*##^##

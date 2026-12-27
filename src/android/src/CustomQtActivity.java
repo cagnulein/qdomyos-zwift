@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.os.SystemClock;
 import android.util.SparseArray;
 import android.util.Log;
@@ -90,6 +91,29 @@ public class CustomQtActivity extends QtActivity {
         }
     }
 
+    private static final String OAUTH_CALLBACK_URL = "https://www.qzfitness.com/peloton/callback";
+
+    // An activity of this process already handed itself to Qt (onCreate)
+    private static boolean qtStartedInProcess = false;
+
+    // The event loop of Qt runs: from here on Qt can quit when its activity is destroyed
+    private static volatile boolean qtEventLoopRuns = false;
+
+    // Called by Qt from its own thread, from the event loop of main() (main.cpp)
+    public static void qtEventLoopStarted() {
+        qtEventLoopRuns = true;
+    }
+
+    // A new activity (not a recreated one) that brings the Peloton sign-in code from the browser: only
+    // the running Qt can use the code, a restart would lose it. The window still hangs in this case, as
+    // without the restart; normally the callback comes to onNewIntent() of the running activity, not here
+    private boolean resumesSignIn() {
+        Intent intent = getIntent();
+        return getLastNonConfigurationInstance() == null && intent != null
+                && intent.getData() != null
+                && intent.getData().toString().startsWith(OAUTH_CALLBACK_URL);
+    }
+
     private void dispatchOAuthCallback(Intent intent) {
         if (intent == null) {
             return;
@@ -101,7 +125,7 @@ public class CustomQtActivity extends QtActivity {
         }
 
         String url = data.toString();
-        if (url.startsWith("https://www.qzfitness.com/peloton/callback")) {
+        if (url.startsWith(OAUTH_CALLBACK_URL)) {
             Log.d(TAG, "dispatchOAuthCallback: https://www.qzfitness.com/peloton/callback?code=XXXX&state=XXXX");
             try {
                 nativeOnOAuthCallback(url);
@@ -952,6 +976,27 @@ public class CustomQtActivity extends QtActivity {
         }
     }
 
+    // Qt 5.15.0 quits here and waits for the end of main() (QtActivityDelegate.onDestroy, terminateQt
+    // in androidjnimain.cpp). While main() still loads there is no event loop to quit: the main thread
+    // would wait for good, and the next start of the app, in the same process, would stay on the
+    // splash screen. So Qt is told not to quit, as for a recreated activity, and the process ends by
+    // itself: at once in onCreate() when a new activity already comes, else after a second.
+    @Override
+    protected void onDestroy() {
+        if (!qtEventLoopRuns) {
+            Log.w(TAG, "onDestroy: Qt still loads, ending the process without it");
+            onRetainNonConfigurationInstance();
+            new Handler(Looper.getMainLooper()).postDelayed(
+                    () -> Process.killProcess(Process.myPid()), 1000);
+        } else {
+            // Qt quits only when it knows that it is suspended (terminateQt). Sent to the background before
+            // main() created the application, it only stored that state (updateApplicationState), so it is
+            // told once more; a repeated state changes nothing
+            QtNative.setApplicationState(QtActivityDelegate.ApplicationSuspended);
+        }
+        super.onDestroy();
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -994,6 +1039,28 @@ public class CustomQtActivity extends QtActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Qt 5.15.0 serves one activity per process: QtActivityDelegate keeps the first one
+        // (m_activity) and puts the content of a second into it. A second one comes in two ways:
+        // - Android recreates the activity: its window stays blank (QTBUG-38971). configChanges in
+        //   AndroidManifest.xml avoids it for the changes listed there, but OnePlus (OxygenOS) also
+        //   sends a bit of its own (0x04000000) with a system color change, and Android 11 and older
+        //   recreate every activity on any overlay change, whatever configChanges says
+        //   (ActivityThread.handleApplicationInfoChanged, e.g. switching the navigation mode);
+        // - the app is started again with FLAG_ACTIVITY_CLEAR_TASK while it runs: on Android 17
+        //   SystemUI does it after an update, 0.7 s after "Open" of the installer started the app.
+        //   Qt then starts itself again, and the main thread waits for the Qt thread, busy with
+        //   main() (QtNative.startApplication, QtThread.run): the splash screen stays for good.
+        // Qt 6.8 restarts the whole app when it is already started in the process (qtbase 7602f71aa6,
+        // QTBUG-124786); the same here.
+        if (qtStartedInProcess && !resumesSignIn()) {
+            Log.w(TAG, "onCreate: Qt already runs in this process, restarting the app");
+            startActivity(Intent.makeRestartActivityTask(getComponentName()));
+            // Not exit(): it runs the static destructors of Qt while its threads run, or still start,
+            // and they can abort the process (see aboutToQuit in main.cpp)
+            Process.killProcess(Process.myPid());
+            return;
+        }
+        qtStartedInProcess = true;
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: CustomQtActivity initialized");
         dispatchOAuthCallback(getIntent());

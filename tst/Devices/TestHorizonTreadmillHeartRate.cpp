@@ -353,3 +353,47 @@ TEST_F(HorizonTreadmillHeartRateTest, HealthKitSourceTrackingWithTheSameBpm) {
     EXPECT_DOUBLE_EQ(heart(), 120);
     EXPECT_TRUE(device.fromHealthKit());
 }
+
+// --- A belt is selected: the treadmill value is only remembered, to be offered when the belt is not found ---
+
+TEST_F(HorizonTreadmillHeartRateTest, UnusedTreadmillHeartRateIsRemembered) {
+    settings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("Polar H10 12345678"));
+    EXPECT_EQ(device.unusedDeviceHeart(), 0);
+    int bpm = 140;
+    for (quint16 uuid : {TreadmillData, RowerData, CrossTrainerData}) {
+        feed(uuid, heartPacket(uuid, uint8_t(++bpm)));
+        feed(RscMeasurement, rscPacket()); // no heart rate in it: the last one stays
+        feed(uuid, heartPacket(uuid, 255)); // 0xFF, "no heart rate": the last one stays
+        EXPECT_EQ(device.unusedDeviceHeart(), bpm) << uuid;
+        EXPECT_DOUBLE_EQ(heart(), 0) << uuid;
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, UsedOrIgnoredTreadmillHeartRateIsNotOffered) {
+    feed(TreadmillData, heartPacket(TreadmillData, 140));
+    EXPECT_EQ(device.unusedDeviceHeart(), 0); // no belt: it is the heart rate shown
+    settings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("Polar H10 12345678"));
+    settings.qsettings.setValue(QZSettings::heart_ignore_builtin, true);
+    feed(TreadmillData, heartPacket(TreadmillData, 141));
+    EXPECT_EQ(device.unusedDeviceHeart(), 0);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, FtmsPhysicalStopIsOptInAndPauseNeverFinishes) {
+    int stops = 0;
+    QObject::connect(&device, &treadmill::buttonHWStop, [&stops]() { ++stops; });
+    const auto packet = [](const char *hex) { return QByteArray::fromHex(hex); };
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 0);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, true);
+    feed(0x2ADA, packet("0202")); // pause
+    feed(0x2ADA, packet("04"));   // start/resume
+    feed(0x2ADA, packet("02"));   // incomplete
+    feed(0x2ADA, packet("020100")); // malformed
+    feed(0x2AD9, packet("0201")); // wrong characteristic
+    EXPECT_EQ(stops, 0);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, false);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
+}

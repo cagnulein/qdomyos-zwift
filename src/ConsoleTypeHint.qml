@@ -19,12 +19,25 @@ UiFrame {
     readonly property var hint: window.rootReady ? rootItem.consoleTypeHint : ({})
     // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8);
     // 3 a Matrix console with only Indoor Bike Data (horizontreadmill::BikeDataConsoleTypeHint)
+    // 4 nothing connected and an FTMS machine nearby QZ doesn't know, 5 connected but no data comes, 6 the type
+    // chosen on 4 or 5 works (homeform::FtmsHint)
     readonly property int kind: hint && hint.hint ? hint.hint : 0
+    readonly property bool asksType: kind === 4 || kind === 5
+    // Help on 4 and 5: the support email of the "?" button, which is hidden meanwhile (main.qml)
+    signal helpClicked()
     readonly property string deviceName: hint && hint.name ? hint.name : ""
     // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles
     readonly property bool ftms: hint && hint.ftms === true
 
-    visible: kind > 0
+    // not under the questions a driver asks about the same machine (main.qml), and not over the chart options while
+    // the tiles are edited (ChartTilePanel, at the bottom of the home page too)
+    readonly property bool atHome: !window.rootReady ||
+                                   (stackView.depth === 1 && !window.lockTiles && !popupFitshowBikeQuestion.visible &&
+                                    !popupFitshowRowerQuestion.visible && !popupRestartAppDetected.visible)
+    onAtHomeChanged: if (window.rootReady) rootItem.ftmsHintHomeShown(atHome)
+
+    // 4 comes while the wizard of the first start is open: its buttons are at the bottom too
+    visible: kind > 0 && (kind < 4 || atHome)
     z: 1000
     anchors.left: parent.left
     anchors.right: parent.right
@@ -38,6 +51,11 @@ UiFrame {
     fill: window.ui.modern ? window.ui.textMain : Material.background
     stroke: window.ui.modern ? window.ui.outline : Material.accent
     strokeWidth: window.ui.modern ? 0 : 1
+
+    function chooseType(key) {
+        rootItem.ftmsHintChoose()
+        window.openSetting(key)
+    }
 
     function openSetting(key) {
         rootItem.consoleTypeHintDismiss(false)
@@ -63,8 +81,16 @@ UiFrame {
         spacing: 8
 
         Label {
+            // the bar stays under the side menu and a question: like the page, it leaves the accessibility tree then
+            Accessible.ignored: window.modalOpen
             width: parent.width
-            text: bar.kind === 1
+            text: bar.kind === 4
+                  ? qsTr("QZ found %1 but doesn't know it. What is it?").arg(bar.deviceName)
+                  : bar.kind === 5
+                  ? qsTr("%1 is connected but sends no data. If you are already exercising, what is it?").arg(bar.deviceName)
+                  : bar.kind === 6
+                  ? qsTr("%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?").arg(bar.deviceName)
+                  : bar.kind === 1
                   ? qsTr("%1 says it is a bike or an elliptical, not a treadmill. Which one is it?").arg(bar.deviceName)
                   : bar.kind === 3
                     ? qsTr("%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.").arg(bar.deviceName)
@@ -77,9 +103,12 @@ UiFrame {
 
         // what to try next if the first switch gives no data
         Label {
+            Accessible.ignored: window.modalOpen
             width: parent.width
             visible: text.length > 0
-            text: bar.kind === 1 ? (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
+            text: bar.asksType ? qsTr("Your choice opens the setting to turn on. QZ changes nothing by itself.")
+                               : bar.kind === 6 ? qsTr("You see the email before it is sent.")
+                               : bar.kind === 1 ? (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
                                  : bar.kind === 3 ? ""
                                  : (bar.ftms ? qsTr("Try JLL IC400 Bike, then Toorx FTMS Bike.")
                                              : qsTr("Try JLL IC400 Bike."))
@@ -94,22 +123,55 @@ UiFrame {
             spacing: 8
 
             UiButton {
-                visible: bar.kind === 1
+                Accessible.ignored: window.modalOpen
+                visible: bar.kind === 1 || bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
                 text: qsTr("Bike")
-                onClicked: bar.openSetting("toorx_bike")
+                onClicked: bar.asksType ? bar.chooseType("ftms_bike") : bar.openSetting("toorx_bike")
             }
 
             UiButton {
-                visible: bar.kind === 1
+                Accessible.ignored: window.modalOpen
+                visible: bar.asksType
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Treadmill")
+                onClicked: bar.chooseType("ftms_treadmill")
+            }
+
+            UiButton {
+                Accessible.ignored: window.modalOpen
+                visible: bar.asksType
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Rower")
+                onClicked: bar.chooseType("ftms_rower")
+            }
+
+            UiButton {
+                Accessible.ignored: window.modalOpen
+                visible: bar.kind === 1 || bar.asksType
                 highlighted: window.ui.modern
                 inverse: true
                 text: qsTr("Elliptical")
-                onClicked: bar.openSetting("iconsole_elliptical")
+                onClicked: bar.asksType ? bar.chooseType("ftms_elliptical") : bar.openSetting("iconsole_elliptical")
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
+                visible: bar.kind === 6
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Send log")
+                onClicked: {
+                    if (rootItem.composeMachineWorksEmail())
+                        rootItem.consoleTypeHintDismiss(true)
+                }
+            }
+
+            UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 2
                 highlighted: window.ui.modern
                 inverse: true
@@ -118,6 +180,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 visible: bar.kind === 3
                 highlighted: window.ui.modern
                 inverse: true
@@ -132,15 +195,26 @@ UiFrame {
             layoutDirection: Qt.RightToLeft
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 text: qsTr("Not now")
                 onClicked: rootItem.consoleTypeHintDismiss(false)
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 text: qsTr("Don't ask again")
                 onClicked: rootItem.consoleTypeHintDismiss(true)
+            }
+
+            UiButton {
+                Accessible.ignored: window.modalOpen
+                visible: bar.asksType
+                inverse: true
+                outlined: true
+                text: qsTr("Help")
+                onClicked: bar.helpClicked()
             }
         }
     }

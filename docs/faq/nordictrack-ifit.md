@@ -106,6 +106,14 @@ On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistan
 
 The X24 owner confirmed that physical resistance responded in both directions without changing settings or installing another APK. The reported log contained 25 accepted commands and no `STATE_INVALID` errors. This verifies manual resistance control with an active native workout, not final ERG accuracy or support for every GlassOS firmware. This procedure is for gRPC, not FitPro USB.
 
+### FreeMotion CoachBike: gRPC option for the newer iFIT interface
+
+A FreeMotion CoachBike owner with an Android 9 GlassOS console had no live bike telemetry using FitPro USB. Support recommended switching to the gRPC bike build (`android-debug-nordictrack-bike.apk`, from the December 24, 2026 nightly), because the console had the newer iFIT workout interface. Keep iFIT installed, signed in and running, start a manual workout in iFIT, and check live metrics in QZ before pairing the training app.
+
+After this guidance, the owner confirmed completing a MyWhoosh workout with QZ on the bike console and MyWhoosh on an iPhone, with good power readings and manual resistance adjustment while following power targets. No second QZ instance is required on the phone for that arrangement. Use both devices on the same local network and pair QZ's virtual trainer in MyWhoosh.
+
+The confirmation did not independently identify the installed APK or its build number. The verified outcome after the gRPC guidance is successful telemetry and manually adjusted resistance during the MyWhoosh workout; smooth automatic ERG control was not confirmed. This is not a blanket compatibility claim for all CoachBike firmware or the FitPro USB route.
+
 ### If you installed a FitPro USB build
 
 1. Make sure **iFIT is completely stopped**. Force-stop or disable it if necessary.
@@ -117,6 +125,14 @@ If iFIT is running at the same time, it may keep control of the USB hardware and
 ### Older NordicTrack Commercial S22i (NTEX02117)
 
 An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. The same owner later confirmed importing a personal GPX route and following it using the 2D map. The 3D map did not work on that older console; use the 2D view as a fallback. Automatic simultaneous resistance and incline changes from GPX routes were not confirmed on this model.
+
+If live cycling metrics briefly appear and then drop to zero, and Garmin integration is not needed for this setup, try temporarily disabling the enabled options under **Garmin Options**. Another owner of the same NTEX02117 console, using QZ 2.22.0 FitPro USB, explicitly confirmed that live cycling data started working after turning off the Garmin options. The individual Garmin switch responsible was not isolated; this is a confirmed workaround, not a diagnosis of the cause or a requirement for every S22i.
+
+### NordicTrack Commercial S22i Gen 5 (NTEVEX18718.5)
+
+A Gen 5 S22i owner running Android 7.1.2 confirmed that the December 23, 2026 nightly **android-debug-fitpro-bike.apk**, installed directly on the console using its browser, received live speed, cadence, power, resistance and incline. The native workout player was stopped for the FitPro setup. The owner also confirmed connecting a computer to QZ's WebSocket API; see the [WebSocket API guide](../40_web_socket_api.md).
+
+This confirms telemetry and WebSocket connectivity on that console, not automatic resistance or incline control. Use the FitPro USB installation guidance above; the exact setting change that resolved the initial zero readings was not isolated.
 
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 

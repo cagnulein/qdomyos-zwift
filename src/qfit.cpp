@@ -1097,6 +1097,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         newRecord.SetResistance(sl.resistance);
         newRecord.SetCalories(sl.calories);
         if (type == TREADMILL) {
+            if (std::isfinite(sl.inclination) && sl.inclination >= -327.68 && sl.inclination <= 327.66)
+                newRecord.SetGrade(sl.inclination);
             newRecord.SetStepLength(sl.instantaneousStrideLengthCM * 10);
             newRecord.SetVerticalOscillation(sl.verticalOscillationMM);
             newRecord.SetStanceTime(sl.groundContactMS);

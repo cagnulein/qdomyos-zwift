@@ -39,6 +39,10 @@ class virtualbike : public virtualdevice {
                 bool forceClassicMode = false, DirconManager *existingDirconManager = nullptr);
     ~virtualbike() override;
     bool connected() override;
+    const DirconManager *dircon() const override { return dirconManager; }
+#ifdef Q_OS_IOS
+    bool appConnected() override { return h ? iosAppConnected : connected(); }
+#endif
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     DirconManager *detachDirconManager();
     bool ftmsDeviceConnected() { return lastFTMSFrameReceived != 0 || lastDirconFTMSFrameReceived != 0; }
@@ -131,6 +135,9 @@ class virtualbike : public virtualdevice {
     void echelonWriteStatus();
     bool isEchelonVirtualEnabled() const;
     bool garminPowerMeter() const;
+#ifdef Q_OS_ANDROID
+    void startAndroidAdvertising();
+#endif
     void attachDirconManager(DirconManager *manager);
 
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,
