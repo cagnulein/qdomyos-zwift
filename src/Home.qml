@@ -985,10 +985,19 @@ HomeForm {
         if (chartPanel.item)
             rootItem.accessibilityFocus(chartPanel.item.heading)
     }
-    // Close and Android Back: a screen reader goes back to the button that opened the panel
+    // Close and Android Back: a screen reader goes back to the button that opened the panel. The page may have been
+    // scrolled away from its tile meanwhile: the tile comes back first, as VoiceOver does not stand on a button off the
+    // page, and the button of a tile far from it is hidden. Only for a screen reader, others stay where they scrolled to
     function closeChartPanel() {
         var tile = chartPanelTile
         chartPanelTile = null
+        if (rootItem.isVoiceOverRunning() || rootItem.touchExplorationActive()) {
+            var y = contentYToShow(tile)
+            if (!isNaN(y) && Math.abs(y - gridView.contentY) >= 1) {
+                gridView.cancelFlick()
+                gridView.contentY = y
+            }
+        }
         var badge = findChartButton(gridView.contentItem, tile)
         if (badge)
             rootItem.accessibilityFocus(badge)
@@ -1018,15 +1027,21 @@ HomeForm {
         }
         return -1
     }
-    // Scrolls the grid just enough to show the whole tile of the panel, 8 above it
-    function showChartPanelTile() {
-        var place = chartPanelTile ? gridView.placeOf(chartPanelTile) : -1
+    // The place of the page nearest to this one that shows the whole tile, 8 above it; NaN: the tile is not on the page
+    function contentYToShow(tile) {
+        var place = tile ? gridView.placeOf(tile) : -1
         if (place < 0)
-            return
+            return NaN
         var cell = gridView.cellOf(place)
         var top = cell.row * gridView.cellHeight
         var y = Math.max(gridView.contentY, top + gridView.cardHeight(cell.h) + 8 - gridView.height)
-        y = gridView.clampContentY(Math.min(y, top - 8))
+        return gridView.clampContentY(Math.min(y, top - 8))
+    }
+    // Scrolls the grid just enough to show the whole tile of the panel
+    function showChartPanelTile() {
+        var y = contentYToShow(chartPanelTile)
+        if (isNaN(y))
+            return
         chartPanelScroll.stop()
         if (Math.abs(y - gridView.contentY) < 1)
             return
