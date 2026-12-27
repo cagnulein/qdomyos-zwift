@@ -68,6 +68,7 @@ class ProformRowerCounter {
         }
         return total;
     }
+    uint16_t lastAccepted() const { return last; }
 
   private:
     bool initialized = false;

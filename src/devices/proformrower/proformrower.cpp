@@ -706,11 +706,16 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
                                                 QZSettings::default_proform_rower_750r).toBool() && !sportRlPfrw48120;
             if (telemetry.hasCadence)
                 Cadence = telemetry.cadence;
-            if (telemetry.hasStrokeCount)
+            if (telemetry.hasStrokeCount) {
                 StrokesCount = is750r ? strokes750rCounter.observe(telemetry.strokeCount, !isPaused())
                                       : telemetry.strokeCount;
-            if (is750r && telemetry.hasDistance)
+                if (is750r)
+                    StrokesCount.setConsoleCounter(strokes750rCounter.lastAccepted());
+            }
+            if (is750r && telemetry.hasDistance) {
                 Distance = distance750rCounter.observe(telemetry.distanceRaw, !isPaused()) / 1000.0;
+                Distance.setConsoleCounter(distance750rCounter.lastAccepted() / 1000.0);
+            }
             if (telemetry.hasSpeed)
                 Speed = telemetry.speedKmh;
         }

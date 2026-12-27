@@ -194,6 +194,9 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
     send(500, 300, true);
     EXPECT_NEAR(device.odometer(), 0.621, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 25);
+    const auto state = device.workoutState();
+    EXPECT_NEAR(state.value(QStringLiteral("distance")).counter, 0.042, 0.000001);
+    EXPECT_EQ(state.value(QStringLiteral("strokes")).counter, 3);
     device.clearStats();
     EXPECT_NEAR(device.odometer(), 0, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 0);
