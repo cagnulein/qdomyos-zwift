@@ -5147,6 +5147,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>Πλοήγηση δεξιά</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Συχνότητα (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

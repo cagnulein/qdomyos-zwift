@@ -5147,6 +5147,10 @@ lalu mulai ulang QZ</translation>
         <source>Nav Right</source>
         <translation>Navigasi ke kanan</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

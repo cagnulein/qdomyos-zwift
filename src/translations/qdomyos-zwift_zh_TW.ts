@@ -5147,6 +5147,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>向右導覽</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>步頻（spm）</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

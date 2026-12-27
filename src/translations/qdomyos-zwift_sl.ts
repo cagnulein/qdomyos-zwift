@@ -5147,6 +5147,10 @@ in znova zaženite QZ</translation>
         <source>Pace Level</source>
         <translation>Raven tempa</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

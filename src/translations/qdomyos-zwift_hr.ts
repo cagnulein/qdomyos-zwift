@@ -5147,6 +5147,10 @@ i ponovno pokrenite QZ</translation>
         <source>Pace Level</source>
         <translation>Razina tempa</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

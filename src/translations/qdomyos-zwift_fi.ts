@@ -5147,6 +5147,10 @@ ja käynnistä QZ uudelleen</translation>
         <source>Nav Right</source>
         <translation>Navigoi oikealle</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenssi (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

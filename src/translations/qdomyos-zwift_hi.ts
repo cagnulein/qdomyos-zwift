@@ -5132,6 +5132,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>दाएँ नेविगेट करें</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>कैडेंस (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

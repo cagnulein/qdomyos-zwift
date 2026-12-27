@@ -5132,6 +5132,10 @@ e reinicie o QZ</translation>
         <source>Nav Right</source>
         <translation>Navegar à direita</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadência (ppm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5147,6 +5147,10 @@ a reštartujte QZ</translation>
         <source>Pace Level</source>
         <translation>Úroveň tempa</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencia (kr./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

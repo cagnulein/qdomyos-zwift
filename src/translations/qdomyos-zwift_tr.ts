@@ -5197,6 +5197,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>Nav Right</source>
         <translation>Sağa git</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadans (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

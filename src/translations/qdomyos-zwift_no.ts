@@ -5181,6 +5181,10 @@ og start QZ på nytt</translation>
         <source>Nav Right</source>
         <translation>Naviger til høyre</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

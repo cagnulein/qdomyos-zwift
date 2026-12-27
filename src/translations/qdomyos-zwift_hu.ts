@@ -5181,6 +5181,10 @@ majd indítsa újra a QZ-t</translation>
         <source>Nav Right</source>
         <translation>Navigálás jobbra</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencia (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

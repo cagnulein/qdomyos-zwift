@@ -5209,6 +5209,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>向右导航</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>步频 (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

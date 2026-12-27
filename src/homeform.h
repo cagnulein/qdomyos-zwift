@@ -95,6 +95,7 @@ class DataObject : public QObject {
                const QString largeButtonLabel = QLatin1String(""),
                const QString largeButtonColor = QZSettings::default_tile_preset_resistance_1_color);
     void setName(const QString &value);
+    void setIcon(const QString &value);
     void setValue(const QString &value);
     void setSecondLine(const QString &value);
     void setValueFontSize(int value);

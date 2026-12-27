@@ -5197,6 +5197,10 @@ i uruchom ponownie QZ</translation>
         <source>Nav Right</source>
         <translation>Nawiguj w prawo</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencja (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

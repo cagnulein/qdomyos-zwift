@@ -5197,6 +5197,10 @@ QZ를 다시 시작하세요</translation>
         <source>Nav Right</source>
         <translation>오른쪽으로 탐색</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>케이던스 (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

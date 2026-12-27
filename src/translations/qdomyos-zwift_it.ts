@@ -5205,6 +5205,10 @@ e riavvia QZ</translation>
         <source>Nav Right</source>
         <translation>Naviga a destra</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadenza (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

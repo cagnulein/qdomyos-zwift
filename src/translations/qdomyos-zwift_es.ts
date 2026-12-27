@@ -5205,6 +5205,10 @@ y reinicia QZ</translation>
         <source>Nav Right</source>
         <translation>Navegar a la derecha</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadencia (ppm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

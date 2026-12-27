@@ -5147,6 +5147,10 @@ ja taaskäivitage QZ</translation>
         <source>Pace Level</source>
         <translation>Tempotase</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadents (s/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

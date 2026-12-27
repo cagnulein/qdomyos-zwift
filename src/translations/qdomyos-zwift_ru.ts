@@ -5197,6 +5197,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>Навигация вправо</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Каденс (шаг/мин)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

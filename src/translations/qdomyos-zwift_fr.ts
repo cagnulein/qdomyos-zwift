@@ -5205,6 +5205,10 @@ et redémarrez QZ</translation>
         <source>Nav Right</source>
         <translation>Naviguer à droite</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadence (pas/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

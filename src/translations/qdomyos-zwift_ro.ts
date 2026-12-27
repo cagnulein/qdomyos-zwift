@@ -5147,6 +5147,10 @@ and restart QZ</source>
         <source>Nav Right</source>
         <translation>Navighează la dreapta</translation>
     </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadență (spm)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
