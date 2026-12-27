@@ -3625,6 +3625,7 @@ void homeform::aboutToQuit() {
     timer->stop();
     backupTimer->stop();
     automaticShiftingTimer->stop();
+    m_ftmsNoDataTimer.stop();
     if (clipboardWorkoutTimer)
         clipboardWorkoutTimer->stop();
 
