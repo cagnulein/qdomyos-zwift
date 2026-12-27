@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>आकार</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -717,8 +723,8 @@ Would you like to enable the required services?</source>
         <translation>टाइल हटाएँ: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>चार्ट विकल्प: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>टाइल के विकल्प: %1</translation>
     </message>
 </context>
 <context>
@@ -1823,6 +1829,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>चौड़ाई %1, ऊँचाई %2</translation>
     </message>
 </context>
 <context>
@@ -5063,6 +5076,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>गति स्तर</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>बाएँ मोड़ें</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>दाएँ मोड़ें</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>बाएँ नेविगेट करें</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>दाएँ नेविगेट करें</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5726,6 +5755,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>सामान्य FitPro प्रोटोकॉल से संचार विफल हुआ। ट्रेडमिल के भौतिक STOP बटन का उपयोग करें।</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro रिमोट नियंत्रण अस्वीकार कर दिया गया। ट्रेडमिल के कंसोल का उपयोग करें।</translation>
     </message>
 </context>
 <context>
@@ -8969,11 +9002,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाएँ मोड़ें</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाएँ मोड़ें</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -9001,11 +9034,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>बाएँ नेविगेट करें</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>दाएँ नेविगेट करें</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9960,6 +9993,58 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>बल्गेरियाई</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>स्लोवाक</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>स्लोवेनियाई</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>एस्टोनियाई</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>लातवियाई</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>लिथुआनियाई</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>क्रोएशियाई</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>अधिकतम गियर:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>गियर का अधिकतम अनुमत मान। डिफ़ॉल्ट मान 999 है।</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>न्यूनतम गियर:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>गियर का न्यूनतम अनुमत मान। डिफ़ॉल्ट मान -999 है।</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, प्रायोगिक)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>केवल पुराने DKN TC174 रोइंग मशीन के लिए। FTMS Bike और FTMS Rower को अक्षम पर सेट करें और QZ को पुनः प्रारंभ करें। केवल पढ़ने के लिए नैदानिक सहायता।</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10839,6 +10924,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>वर्कआउट के दौरान Peloton रोइंग गति स्तर समायोजित करें।</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>क्रम सूचकांक:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>स्टीयरिंग के बड़े बटन</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>कनेक्ट किए गए ऐप्स के लिए डैशबोर्ड पर बाएँ और दाएँ मोड़ने के बटन दिखाता है। Zwift के लिए वर्चुअल Bluetooth स्टीयरिंग सेवा सक्षम करने के लिए QZ को पुनः प्रारंभ करें।</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>नेविगेशन के बड़े बटन</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhoosh जैसे OpenBikeControl ऐप्स के लिए बाएँ और दाएँ नेविगेशन बटन दिखाता है। ये बटन साइकिल को मोड़ने के बजाय मार्ग की दिशा चुनते हैं।</translation>
     </message>
 </context>
 <context>

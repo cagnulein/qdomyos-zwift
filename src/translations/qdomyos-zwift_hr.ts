@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Veličina</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy.</translation>
     </message>
     <message>
@@ -716,8 +722,8 @@ Would you like to enable the required services?</source>
         <translation>Dodaj pločicu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Mogućnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Mogućnosti pločice: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
@@ -1830,6 +1836,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Port (%1):</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, visina %2</translation>
     </message>
 </context>
 <context>
@@ -5089,6 +5102,10 @@ i ponovno pokrenite QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>CRNI ZASLON</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Razina tempa</translation>
     </message>
 </context>
 <context>
@@ -10981,6 +10998,18 @@ Zadano: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Isklj.</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Razina tempa veslanja Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Prilagodite razinu tempa veslanja Peloton tijekom treninga.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indeks redoslijeda:</translation>
     </message>
 </context>
 <context>

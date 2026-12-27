@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Veľkosť</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -720,8 +726,8 @@ Chcete zapnúť požadované služby?</translation>
         <translation>Odstrániť dlaždicu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Možnosti grafu: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Možnosti dlaždice: %1</translation>
     </message>
 </context>
 <context>
@@ -1830,6 +1836,13 @@ Chcete aktualizovať nastavenia QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>šírka %1, výška %2</translation>
     </message>
 </context>
 <context>
@@ -10993,6 +11006,10 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Upravte úroveň tempa veslovania Peloton počas tréningu.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Index poradia:</translation>
     </message>
 </context>
 <context>

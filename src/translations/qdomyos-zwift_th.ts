@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>ขนาด</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -720,8 +726,8 @@ Would you like to enable the required services?</source>
         <translation>นำไทล์ออก: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>ตัวเลือกกราฟ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>ตัวเลือกไทล์: %1</translation>
     </message>
 </context>
 <context>
@@ -1830,6 +1836,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>พอร์ต %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>กว้าง %1 สูง %2</translation>
     </message>
 </context>
 <context>
@@ -5078,6 +5091,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>ระดับเพซ</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>เลี้ยวซ้าย</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>เลี้ยวขวา</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>นำทางซ้าย</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>นำทางขวา</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5777,6 +5806,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>การสื่อสารผ่าน​โปรโตคอล FitPro แบบทั่วไปล้มเหลว ให้ใช้ปุ่ม STOP ที่ตัวเครื่องลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>การควบคุมระยะไกล FitPro ถูกปฏิเสธ โปรดใช้คอนโซลของลู่วิ่ง</translation>
     </message>
 </context>
 <context>
@@ -10062,6 +10095,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>เกียร์สูงสุด:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>ค่าเกียร์สูงสุดที่อนุญาต ค่าเริ่มต้นคือ 999</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>เกียร์ต่ำสุด:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>ค่าเกียร์ต่ำสุดที่อนุญาต ค่าเริ่มต้นคือ -999</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, รุ่นทดลอง)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>สำหรับเครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า FTMS Bike และ FTMS Rower เป็นปิดใช้งาน แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัยแบบอ่านอย่างเดียว</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10941,6 +10998,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>ปรับระดับเพซการพาย Peloton ระหว่างออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>ดัชนีลำดับ:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>ปุ่มบังคับเลี้ยวขนาดใหญ่</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>แสดงปุ่มบังคับเลี้ยวซ้ายและขวาบนแดชบอร์ดสำหรับแอปที่เชื่อมต่อ เริ่ม QZ ใหม่เพื่อเปิดใช้บริการบังคับเลี้ยว Bluetooth เสมือนสำหรับ Zwift</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>ปุ่มนำทางขนาดใหญ่</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>แสดงปุ่มนำทางซ้ายและขวาสำหรับแอป OpenBikeControl เช่น MyWhoosh ปุ่มเหล่านี้ใช้เลือกทิศทางของเส้นทางแทนการบังคับเลี้ยวจักรยาน</translation>
     </message>
 </context>
 <context>

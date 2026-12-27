@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Størrelse</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -720,8 +726,8 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <translation>Fjern flis: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramalternativer: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Flisalternativer: %1</translation>
     </message>
 </context>
 <context>
@@ -1830,6 +1836,13 @@ Vil du oppdatere QZ-innstillingene?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1-port:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredde %1, høyde %2</translation>
     </message>
 </context>
 <context>
@@ -5112,6 +5125,22 @@ og start QZ på nytt</translation>
         <source>Pace Level</source>
         <translation>Temponivå</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Styr til venstre</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Styr til høyre</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Naviger til venstre</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Naviger til høyre</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5833,6 +5862,10 @@ Skal QZ få endre denne verdien?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Kommunikasjon via den generiske FitPro-protokollen mislyktes. Bruk tredemøllens fysiske STOP-knapp.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-fjernstyring avvist. Bruk konsollen på tredemøllen.</translation>
     </message>
 </context>
 <context>
@@ -10134,6 +10167,30 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Høyeste gir:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Høyeste tillatte girverdi. Standardverdien er 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Laveste gir:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Laveste tillatte girverdi. Standardverdien er -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, eksperimentell)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Kun for den eldre romaskinen DKN TC174. Sett FTMS Bike og FTMS Rower til Deaktivert, og start QZ på nytt. Diagnosestøtte med kun lesetilgang.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11013,6 +11070,26 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Juster Peloton-roingens temponivå under en treningsøkt.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Sorteringsindeks:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Store styreknapper</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Viser knapper for å styre til venstre og høyre på dashbordet for tilkoblede apper. Start QZ på nytt for å aktivere den virtuelle Bluetooth-styretjenesten for Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Store navigasjonsknapper</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Viser venstre og høyre navigasjonsknapper for OpenBikeControl-apper som MyWhoosh. Disse knappene velger rutens retning i stedet for å styre sykkelen.</translation>
     </message>
 </context>
 <context>

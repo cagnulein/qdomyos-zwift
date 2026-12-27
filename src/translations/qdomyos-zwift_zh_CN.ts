@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -736,8 +742,8 @@ Would you like to enable the required services?</source>
         <translation>移除卡片：%1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>图表选项：%1</translation>
+        <source>Tile options: %1</source>
+        <translation>卡片选项：%1</translation>
     </message>
 </context>
 <context>
@@ -1846,6 +1852,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>%1 端口：</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>宽 %1，高 %2</translation>
     </message>
 </context>
 <context>
@@ -5140,6 +5153,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>配速等级</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>向左转向</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>向右转向</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>向左导航</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>向右导航</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5861,6 +5890,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>FitPro 通用协议通信失败。请使用跑步机上的实体 STOP 按钮。</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro 远程控制被拒绝。请使用跑步机控制台。</translation>
     </message>
 </context>
 <context>
@@ -10214,6 +10247,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>最大挡位：</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>允许的最大挡位值。默认值为 999。</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>最小挡位：</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>允许的最小挡位值。默认值为 -999。</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR（TC174，实验性）</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>仅适用于旧款 DKN TC174 划船机。请将 FTMS Bike 和 FTMS Rower 设为禁用，然后重启 QZ。仅支持只读诊断。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11105,6 +11162,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>在锻炼期间调整 Peloton 划船配速等级。</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>排序索引：</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>大号转向按钮</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>在仪表板上显示左右转向按钮，供已连接的应用使用。请重启 QZ，以启用用于 Zwift 的虚拟 Bluetooth 转向服务。</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>大号导航按钮</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>显示左右导航按钮，供 MyWhoosh 等 OpenBikeControl 应用使用。这些按钮用于选择路线方向，而非控制自行车转向。</translation>
     </message>
 </context>
 <context>

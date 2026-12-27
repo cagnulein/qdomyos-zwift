@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -720,8 +726,8 @@ Ali želite vklopiti zahtevane storitve?</translation>
         <translation>Odstrani ploščico: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Možnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Možnosti ploščice: %1</translation>
     </message>
 </context>
 <context>
@@ -1830,6 +1836,13 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Vrata %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, višina %2</translation>
     </message>
 </context>
 <context>
@@ -10993,6 +11006,10 @@ Privzeto: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Med vadbo prilagodite raven tempa veslanja Peloton.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Vrstni indeks:</translation>
     </message>
 </context>
 <context>

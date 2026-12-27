@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Rozmiar</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -736,8 +742,8 @@ Czy chcesz włączyć wymagane usługi?</translation>
         <translation>Usuń kafelek: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opcje wykresu: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opcje kafelka: %1</translation>
     </message>
 </context>
 <context>
@@ -1846,6 +1852,13 @@ Zaktualizować ustawienia QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>szerokość %1, wysokość %2</translation>
     </message>
 </context>
 <context>
@@ -5128,6 +5141,22 @@ i uruchom ponownie QZ</translation>
         <source>Pace Level</source>
         <translation>Poziom tempa</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Skręć w lewo</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Skręć w prawo</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nawiguj w lewo</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nawiguj w prawo</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5849,6 +5878,10 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Komunikacja przez ogólny protokół FitPro nie powiodła się. Użyj fizycznego przycisku STOP na bieżni.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Zdalne sterowanie FitPro odrzucone. Użyj konsoli bieżni.</translation>
     </message>
 </context>
 <context>
@@ -10158,6 +10191,30 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Najwyższy bieg:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Najwyższa dozwolona wartość biegu. Domyślna wartość to 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Najniższy bieg:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Najniższa dozwolona wartość biegu. Domyślna wartość to -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, eksperymentalne)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw FTMS Bike i FTMS Rower na Wyłączone i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11037,6 +11094,26 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Dostosuj poziom tempa wioślarstwa Peloton podczas treningu.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indeks kolejności:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Duże przyciski sterowania</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Wyświetla na pulpicie przyciski skrętu w lewo i w prawo dla połączonych aplikacji. Uruchom ponownie QZ, aby włączyć wirtualną usługę sterowania przez Bluetooth dla Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Duże przyciski nawigacji</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Wyświetla przyciski nawigacji w lewo i w prawo dla aplikacji OpenBikeControl, takich jak MyWhoosh. Te przyciski wybierają kierunek trasy zamiast sterować rowerem.</translation>
     </message>
 </context>
 <context>

@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Dydis</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy &apos;m&apos;. MMMM d &apos;d&apos;.</translation>
     </message>
     <message>
@@ -716,8 +722,8 @@ Ar norite įjungti reikiamas paslaugas?</translation>
         <translation>Pridėti plytelę: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramos parinktys: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Plytelės parinktys: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
@@ -1830,6 +1836,13 @@ Ar norite atnaujinti QZ nustatymus?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 prievadas:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>plotis %1, aukštis %2</translation>
     </message>
 </context>
 <context>
@@ -10993,6 +11006,10 @@ Numatyta: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Treniruotės metu reguliuokite Peloton irklavimo tempo lygį.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Rikiavimo indeksas:</translation>
     </message>
 </context>
 <context>

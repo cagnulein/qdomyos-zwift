@@ -20,6 +20,13 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>الحجم</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -308,7 +315,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -717,8 +723,8 @@ Would you like to enable the required services?</source>
         <translation>إزالة مربع: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>خيارات المخطط: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>خيارات المربع: %1</translation>
     </message>
 </context>
 <context>
@@ -1823,6 +1829,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>العرض %1، الارتفاع %2</translation>
     </message>
 </context>
 <context>
@@ -5063,6 +5076,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>مستوى الوتيرة</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>التوجيه يسارًا</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>التوجيه يمينًا</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>التنقل يسارًا</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>التنقل يمينًا</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5726,6 +5755,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>فشل الاتصال عبر بروتوكول FitPro العام. استخدم زر STOP الفعلي في جهاز المشي.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>تم رفض التحكم عن بُعد عبر FitPro. استخدم لوحة تحكم جهاز المشي.</translation>
     </message>
 </context>
 <context>
@@ -8969,11 +9002,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>التوجيه يسارًا</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>التوجيه يمينًا</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -9001,11 +9034,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>التنقل يسارًا</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>التنقل يمينًا</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9960,6 +9993,58 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>البلغارية</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>السلوفاكية</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>السلوفينية</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>الإستونية</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>اللاتفية</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>الليتوانية</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>الكرواتية</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>أعلى ترس:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>أعلى قيمة مسموح بها للترس. القيمة الافتراضية هي 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>أدنى ترس:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>أدنى قيمة مسموح بها للترس. القيمة الافتراضية هي -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174، تجريبي)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>لجهاز التجديف القديم DKN TC174 فقط. اضبط FTMS Bike وFTMS Rower على معطّل وأعد تشغيل QZ. دعم تشخيصي للقراءة فقط.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10839,6 +10924,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>اضبط مستوى وتيرة التجديف في Peloton أثناء التمرين.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>فهرس الترتيب:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>أزرار توجيه كبيرة</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>يعرض أزرار التوجيه لليسار واليمين على لوحة المعلومات للتطبيقات المتصلة. أعد تشغيل QZ لتمكين خدمة التوجيه الافتراضية عبر Bluetooth لتطبيق Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>أزرار تنقل كبيرة</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>يعرض أزرار التنقل لليسار واليمين لتطبيقات OpenBikeControl مثل MyWhoosh. تحدد هذه الأزرار اتجاه المسار بدلاً من توجيه الدراجة.</translation>
     </message>
 </context>
 <context>

@@ -3213,6 +3213,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int chart_auto_advance_seconds: 5
             property bool tile_rower_pace_level_enabled: false
             property int tile_rower_pace_level_order: 86
+            property string tile_sizes: ""
 
             // Optional outbound device commands; row/index defaults preserve legacy profiles.
             property double treadmill_inclination_override_device_command_0: 0.0

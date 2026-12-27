@@ -30,6 +30,7 @@
 #include <QQuickItem>
 #include <QQuickItemGrabResult>
 #include <QSet>
+#include <QSize>
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
@@ -81,6 +82,9 @@ class DataObject : public QObject {
     // the chart over the whole tile, not a curve under the value
     Q_PROPERTY(bool chartFull READ chartFull NOTIFY chartChanged)
     Q_PROPERTY(int chartMinutes READ chartMinutes NOTIFY chartChanged)
+    // The cells the tile takes on the home page of the modern look (tile_sizes)
+    Q_PROPERTY(int cellColumns READ cellColumns NOTIFY cellsChanged)
+    Q_PROPERTY(int cellRows READ cellRows NOTIFY cellsChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -100,6 +104,7 @@ class DataObject : public QObject {
     void setLargeButtonColor(const QString &color);
     void setLargeButtonLabel(const QString &label);
     void setChart(const QString &metric, bool full, int minutes);
+    void setCells(const QSize &cells);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -122,6 +127,8 @@ class DataObject : public QObject {
     QString chartMetric() { return m_chartMetric; }
     bool chartFull() { return m_chartFull; }
     int chartMinutes() { return m_chartMinutes; }
+    int cellColumns() { return m_cells.width(); }
+    int cellRows() { return m_cells.height(); }
 
     QString m_id;
     QString m_name;
@@ -141,6 +148,7 @@ class DataObject : public QObject {
     QString m_chartMetric;
     bool m_chartFull = false;
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
+    QSize m_cells = QSize(1, 1);
 
   signals:
     void valueChanged(QString value);
@@ -160,6 +168,7 @@ class DataObject : public QObject {
     void largeButtonLabelChanged(QString value);
     void largeButtonColorChanged(QString value);
     void chartChanged();
+    void cellsChanged();
 };
 
 class homeform : public QObject {
@@ -273,6 +282,8 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
     Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
+    // For Qt.locale() of the dates written in words, see dateLocaleNameFor()
+    Q_PROPERTY(QString dateLocaleName READ dateLocaleName NOTIFY appLanguageChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
     // workout preview
@@ -1031,6 +1042,12 @@ public:
     // and shown at once
     Q_INVOKABLE void setTileChart(QObject *tile, const QString &style, int minutes);
     static void storeTileChart(const QString &metric, const QString &style, int minutes);
+    // The setting tile_sizes, "watt:2x1,heart:2x2": the cells of one tile, 1 x 1 when it is not there, and the setting
+    // with another size for that tile
+    static QSize tileCells(const QString &sizes, const QString &name);
+    static QString tileSizesWith(const QString &sizes, const QString &name, const QSize &cells);
+    // Edit mode of the home page (ChartTilePanel.qml): the size of a tile, stored and shown at once
+    Q_INVOKABLE void setTileCells(QObject *tile, int columns, int rows);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1147,6 +1164,10 @@ public:
     // The locale of the texts shown, English without a translation: QLocale() is the one of the system, which may be
     // in another language
     static QLocale appLocale();
+    // Empty, the locale of the system, when it is in the language of the app: it knows the region too (26 December
+    // in en_GB, December 26 in en_US). Otherwise the name of the app locale
+    static QString dateLocaleNameFor(const QLocale &app, const QLocale &system);
+    QString dateLocaleName() const { return dateLocaleNameFor(appLocale(), QLocale()); }
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
     // Edit mode of the home page: the tiles of this device type that are off, and a tile
     // (modelData of the grid or of hiddenTiles()) on, at the end, or off
@@ -1436,6 +1457,9 @@ public:
     };
     QList<ChartableTile> chartableTiles() const;
     void updateTileCharts();
+    // The name of a tile in tile_sizes: that of tile_*_enabled
+    QString tileSizeName(QObject *tile) const;
+    void updateTileSizes();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
