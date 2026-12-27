@@ -992,7 +992,7 @@ HomeForm {
         var tile = chartPanelTile
         chartPanelTile = null
         if (rootItem.isVoiceOverRunning() || rootItem.touchExplorationActive()) {
-            var y = contentYToShow(tile)
+            var y = contentYToShow(tile, true)
             if (!isNaN(y) && Math.abs(y - gridView.contentY) >= 1) {
                 gridView.cancelFlick()
                 gridView.contentY = y
@@ -1027,19 +1027,22 @@ HomeForm {
         }
         return -1
     }
-    // The place of the page nearest to this one that shows the whole tile, 8 above it; NaN: the tile is not on the page
-    function contentYToShow(tile) {
+    // The place of the page nearest to this one that shows the whole tile, 8 above it; NaN: the tile is not on the page.
+    // A tile higher than the page shows its top or, with lowerEnd, its lower end, where the button of its options is
+    function contentYToShow(tile, lowerEnd) {
         var place = tile ? gridView.placeOf(tile) : -1
         if (place < 0)
             return NaN
         var cell = gridView.cellOf(place)
         var top = cell.row * gridView.cellHeight
-        var y = Math.max(gridView.contentY, top + gridView.cardHeight(cell.h) + 8 - gridView.height)
-        return gridView.clampContentY(Math.min(y, top - 8))
+        var end = top + gridView.cardHeight(cell.h) + 8 - gridView.height
+        if (lowerEnd && end > top)
+            return gridView.clampContentY(end)
+        return gridView.clampContentY(Math.min(Math.max(gridView.contentY, end), top - 8))
     }
     // Scrolls the grid just enough to show the whole tile of the panel
     function showChartPanelTile() {
-        var y = contentYToShow(chartPanelTile)
+        var y = contentYToShow(chartPanelTile, false)
         if (isNaN(y))
             return
         chartPanelScroll.stop()
