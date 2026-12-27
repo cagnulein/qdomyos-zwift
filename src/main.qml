@@ -3081,6 +3081,8 @@ ApplicationWindow {
                 ItemDelegate {
                     text: qsTr("Current setup")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
                     onClicked: drawerAction("currentsetup")
                     // Qt 5.15: the double tap of the screen reader does not send clicked()
                     Accessible.onPressAction: clicked()
