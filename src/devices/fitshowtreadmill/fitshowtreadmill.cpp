@@ -750,7 +750,12 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         const double physicalStartLimit = qMax(1.0, (MIN_SPEED / 10.0) * miles) + 0.2;
                         if (m_fsResume.awaitingMotion() && !m_fsAppResume && motorSpeed > physicalStartLimit)
                             clearFsResume();
-                        if ((resumingThroughEnd || supportsFsPauseV11()) && !atMinimumSpeed)
+                        // A RUNNING frame can arrive after QZ requests Pause but
+                        // before the console receives it. Keep the saved speed
+                        // until the pause is acknowledged. Only reject a higher
+                        // speed once the resume sequence has actually begun.
+                        if ((resumingThroughEnd || (supportsFsPauseV11() && m_fsResume.awaitingMotion())) &&
+                            !atMinimumSpeed)
                             clearFsResume();
                         const double restore = m_fsResume.motion(
                             motorSpeed, now, autoResistanceEnable,

@@ -608,9 +608,14 @@ TEST_F(FitShowTreadmillFeedbackTest, V11AppResumeFollowedByPhysicalResumeRestore
     treadmill.clearSpeed();
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
     treadmill.stop(true);
+    // Real log: RUNNING 2 km/h arrives between the second Pause tap and
+    // transmission of the pause command. It must not discard the snapshot.
+    feedPacket(treadmill, QByteArray::fromHex("02510314021b0000000000000000005f03"));
     treadmill.finishStop();
-    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
-    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    feedPacket(treadmill, QByteArray::fromHex("02530a5903"));
+    for (quint8 speed : {19, 14, 11, 7, 3})
+        feedStatus(treadmill, FITSHOW_STATUS_STOP, speed, 1);
+    for (int i = 0; i < 8; ++i) feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
     clearQueue(treadmill);
     for (int i = 0; i < 8; ++i) feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
@@ -735,5 +740,53 @@ TEST_F(FitShowTreadmillFeedbackTest, V11CancellingRestorePreservesNewControllerT
     ASSERT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
     treadmill.setControllerTarget(3.0);
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 15, 2);
+    EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
+}
+
+
+TEST_F(FitShowTreadmillFeedbackTest, V11AppResumeSurvivesRunningFeedbackDuringPauseDispatch) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    treadmill.stop(true);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    clearQueue(treadmill);
+    queueResumeFromStatus(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0253095a03"));
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(2.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11ExplicitStopDuringPauseDispatchCancelsSavedSpeed) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    treadmill.stop(true);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
+    treadmill.stop(false);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 0, 0);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
+    EXPECT_DOUBLE_EQ(-1.0, treadmill.pendingSpeed());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, V11NewManualSpeedAfterPauseDispatchWins) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    treadmill.stop(true);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 20, 2);
+    treadmill.finishStop();
+    feedStatus(treadmill, FITSHOW_STATUS_STOP, 18, 2);
+    feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 0);
+    feedStatus(treadmill, FITSHOW_STATUS_END, 8, 2);
+    treadmill.changeSpeed(3.0);
+    feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
     EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
 }
