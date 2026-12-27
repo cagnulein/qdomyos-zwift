@@ -785,6 +785,34 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <source>Tile options: %1</source>
         <translation>Kutucuk seçenekleri: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Gerekli hız hedefi</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Hedef ortalama (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Hedef ortalama hız</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Toplam süre (dakika)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Dakika cinsinden toplam süre</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Yalnızca bilgi amaçlıdır. Koşu bandının hızını değiştirmez.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Hız hedefini düzenle</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5204,6 +5232,22 @@ ve QZ&apos;yi yeniden başlatın</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Hedef kürek temposu</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Gerekli hız (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Gerekli hız %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Süre doldu</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Ort. %1 / %2 dk</translation>
     </message>
 </context>
 <context>
@@ -11162,6 +11206,18 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhoosh gibi OpenBikeControl uygulamaları için sol ve sağ gezinme düğmelerini gösterir. Bu düğmeler bisikleti yönlendirmek yerine rotanın yönünü seçer.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Gerekli hız (hedef ortalama)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Gerekli hız %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Yalnızca koşu bandı. Seçilen sürede hedef ortalamaya ulaşmak için gereken hızı gösterir. Hedefleri değiştirmek için kutucuğa dokunun; koşu bandını kontrol etmez.</translation>
     </message>
 </context>
 <context>

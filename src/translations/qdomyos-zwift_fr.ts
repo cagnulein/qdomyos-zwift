@@ -785,6 +785,34 @@ Souhaitez-vous activer les services nécessaires ?</translation>
         <source>Tile options: %1</source>
         <translation>Options de la tuile : %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objectif de vitesse nécessaire</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Moyenne cible (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Vitesse moyenne cible</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durée totale (minutes)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durée totale en minutes</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>À titre indicatif uniquement. Ne modifie pas la vitesse du tapis.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Modifier l’objectif de vitesse</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5212,6 +5240,22 @@ et redémarrez QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Cadence de rame C.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vit. nécessaire (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vit. nécessaire %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Temps écoulé</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Moy. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11214,6 +11258,18 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Affiche des boutons de navigation gauche et droite pour les applications OpenBikeControl comme MyWhoosh. Ces boutons sélectionnent les directions du parcours plutôt que de diriger le vélo.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vitesse nécessaire (moyenne cible)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vitesse nécessaire %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tapis de course uniquement. Affiche la vitesse nécessaire pour atteindre une moyenne cible à la durée choisie. Touchez la tuile pour modifier les objectifs ; elle ne commande jamais le tapis.</translation>
     </message>
 </context>
 <context>

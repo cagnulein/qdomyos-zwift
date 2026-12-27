@@ -785,6 +785,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>タイルの設定: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>必要速度の目標</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>目標平均速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>目標平均速度</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>参考表示のみ。トレッドミルの速度は変更しません。</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>速度目標を編集</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5212,6 +5240,22 @@ QZを再起動してください</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>目標ストロークレート</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>必要速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>必要速度 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>時間終了</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>平均 %1 / %2 分</translation>
     </message>
 </context>
 <context>
@@ -11234,6 +11278,18 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhooshなどのOpenBikeControlアプリ用に左右のナビゲーションボタンを表示します。これらのボタンは自転車の操舵ではなく、ルートの方向を選択します。</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>必要速度（目標平均）</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>必要速度 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>トレッドミル専用。指定時間で目標平均速度に到達するために必要な速度を表示します。タイルをタップして目標を変更できます。トレッドミルは制御しません。</translation>
     </message>
 </context>
 <context>

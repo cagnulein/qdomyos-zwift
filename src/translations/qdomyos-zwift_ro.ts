@@ -769,6 +769,34 @@ Activezi serviciile necesare?</translation>
         <source>Tile options: %1</source>
         <translation>Opțiuni panou: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Obiectiv pentru viteza necesară</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media dorită (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Viteza medie dorită</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durata totală (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durata totală în minute</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Doar informativ. Nu modifică viteza benzii.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editează obiectivul de viteză</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ and restart QZ</source>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Ritm vâslire țintă</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vit. necesară (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vit. necesară %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Timp expirat</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Medie %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11066,6 +11110,18 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Afișează butoane de navigare la stânga și la dreapta pentru aplicații OpenBikeControl precum MyWhoosh. Aceste butoane selectează direcția traseului în loc să dirijeze bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Viteza necesară (media dorită)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Viteza necesară %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Doar pentru banda de alergare. Afișează viteza necesară pentru a atinge media dorită în durata aleasă. Atinge panoul pentru a schimba obiectivele; acesta nu controlează banda.</translation>
     </message>
 </context>
 <context>

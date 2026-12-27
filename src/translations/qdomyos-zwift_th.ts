@@ -769,6 +769,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>ตัวเลือกไทล์: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>เป้าหมายความเร็วที่ต้องใช้</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>ค่าเฉลี่ยเป้าหมาย (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>ความเร็วเฉลี่ยเป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>ระยะเวลาทั้งหมด (นาที)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>ระยะเวลาทั้งหมดเป็นนาที</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>แสดงเพื่อประกอบการตัดสินใจเท่านั้น ไม่เปลี่ยนความเร็วลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>แก้ไขเป้าหมายความเร็ว</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ and restart QZ</source>
     <message>
         <source>T.Stroke Rate</source>
         <translation>อัตราการพายเป้า</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>ความเร็วที่ต้องใช้ (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>ความเร็วที่ต้องใช้ %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>หมดเวลา</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>เฉลี่ย %1 / %2 นาที</translation>
     </message>
 </context>
 <context>
@@ -11066,6 +11110,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>แสดงปุ่มนำทางซ้ายและขวาสำหรับแอป OpenBikeControl เช่น MyWhoosh ปุ่มเหล่านี้ใช้เลือกทิศทางของเส้นทางแทนการบังคับเลี้ยวจักรยาน</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>ความเร็วที่ต้องใช้ (ค่าเฉลี่ยเป้าหมาย)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>ความเร็วที่ต้องใช้ %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>สำหรับลู่วิ่งเท่านั้น แสดงความเร็วที่ต้องใช้เพื่อให้ถึงค่าเฉลี่ยเป้าหมายภายในเวลาที่เลือก แตะไทล์เพื่อเปลี่ยนเป้าหมาย โดยไทล์จะไม่ควบคุมลู่วิ่ง</translation>
     </message>
 </context>
 <context>

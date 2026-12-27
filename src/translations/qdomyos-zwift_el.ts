@@ -769,6 +769,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>Επιλογές πλακιδίου: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Στόχος απαιτούμενης ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Μέσος όρος στόχος (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Επιθυμητή μέση ταχύτητα</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Συνολική διάρκεια (λεπτά)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Συνολική διάρκεια σε λεπτά</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Μόνο για ενημέρωση. Δεν αλλάζει την ταχύτητα του διαδρόμου.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Επεξεργασία στόχου ταχύτητας</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ and restart QZ</source>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Στόχος ρυθμού κουπιού</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Απαιτ. ταχύτητα (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Απαιτ. ταχύτητα %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Ο χρόνος έληξε</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Μέσος όρος %1 / %2 λεπτά</translation>
     </message>
 </context>
 <context>
@@ -11066,6 +11110,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Εμφανίζει κουμπιά πλοήγησης αριστερά και δεξιά για εφαρμογές OpenBikeControl όπως το MyWhoosh. Αυτά τα κουμπιά επιλέγουν την κατεύθυνση της διαδρομής αντί να στρίβουν το ποδήλατο.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Απαιτούμενη ταχύτητα (μέσος όρος στόχος)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Απαιτούμενη ταχύτητα %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Μόνο για διάδρομο. Εμφανίζει την ταχύτητα που απαιτείται για την επίτευξη του μέσου όρου στόχου στον επιλεγμένο χρόνο. Πατήστε το πλακίδιο για αλλαγή στόχων· δεν ελέγχει τον διάδρομο.</translation>
     </message>
 </context>
 <context>

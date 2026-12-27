@@ -769,6 +769,34 @@ Ar norite įjungti reikiamas paslaugas?</translation>
         <source>Remove tile: %1</source>
         <translation>Pašalinti plytelę: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Reikiamo greičio tikslas</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Tikslinis vidurkis (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tikslinis vidutinis greitis</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Bendra trukmė (minutėmis)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Bendra trukmė minutėmis</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Tik informacinė reikšmė. Bėgimo takelio greičio nekeičia.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Keisti greičio tikslą</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ ir paleiskite QZ iš naujo</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Tiksl. yriai/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Reik. greitis (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Reik. greitis %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Laikas baigėsi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Vid. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11058,6 +11102,18 @@ Numatyta: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Rikiavimo indeksas:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Reikiamas greitis (tikslinis vidurkis)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Reikiamas greitis %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tik bėgimo takeliui. Rodomas greitis, reikalingas tiksliniam vidutiniam greičiui pasiekti per pasirinktą trukmę. Bakstelėkite plytelę, jei norite pakeisti bet kurį tikslą; ji niekada nevaldo bėgimo takelio.</translation>
     </message>
 </context>
 <context>

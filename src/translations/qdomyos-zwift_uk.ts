@@ -785,6 +785,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>Параметри плитки: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Ціль необхідної швидкості</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Цільове середнє (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Цільова середня швидкість</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Загальна тривалість (хвилини)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Загальна тривалість у хвилинах</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Лише для інформації. Не змінює швидкість доріжки.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Змінити ціль швидкості</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5204,6 +5232,22 @@ and restart QZ</source>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Ц.темп веслування</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Потрібна швидкість (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Потрібна швидкість %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Час вичерпано</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Сер. %1 / %2 хв</translation>
     </message>
 </context>
 <context>
@@ -11166,6 +11210,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Показує кнопки навігації ліворуч і праворуч для застосунків OpenBikeControl, як-от MyWhoosh. Ці кнопки вибирають напрямок маршруту, а не кермують велосипедом.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Потрібна швидкість (цільове середнє)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Потрібна швидкість %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Лише бігова доріжка. Показує швидкість, потрібну для досягнення цільової середньої за вибраний час. Торкніться плитки, щоб змінити цілі; вона не керує доріжкою.</translation>
     </message>
 </context>
 <context>

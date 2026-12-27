@@ -769,6 +769,34 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
         <source>Tile options: %1</source>
         <translation>Csempe beállításai: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Szükséges sebesség célja</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Célátlag (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Célzott átlagsebesség</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Teljes időtartam (perc)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Teljes időtartam percben</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Csak tájékoztató jellegű. Nem módosítja a futópad sebességét.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sebességcél módosítása</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5188,6 +5216,22 @@ majd indítsa újra a QZ-t</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Célcsapásszám</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Szükséges sebesség (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Szükséges sebesség %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Az idő lejárt</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Átlag %1 / %2 perc</translation>
     </message>
 </context>
 <context>
@@ -11138,6 +11182,18 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Bal és jobb navigációs gombokat jelenít meg az OpenBikeControl-alkalmazásokhoz, például a MyWhooshhoz. Ezek a gombok az útvonal irányát választják ki a kerékpár kormányzása helyett.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Szükséges sebesség (célátlag)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Szükséges sebesség %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Csak futópadhoz. Megmutatja a célátlag eléréséhez szükséges sebességet a kiválasztott időtartamon belül. A célok módosításához koppints a csempére; az nem vezérli a futópadot.</translation>
     </message>
 </context>
 <context>

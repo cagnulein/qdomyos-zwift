@@ -769,6 +769,34 @@ Would you like to enable the required services?</source>
         <source>Remove tile: %1</source>
         <translation>Ukloni pločicu: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cilj potrebne brzine</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Ciljni prosjek (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Ciljna prosječna brzina</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Ukupno trajanje (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Ukupno trajanje u minutama</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Samo informativno. Ne mijenja brzinu trake za trčanje.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Uredi cilj brzine</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ i ponovno pokrenite QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Cilj. zaveslaji/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potr. brzina (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potr. brzina %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Vrijeme je isteklo</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Prosj. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11058,6 +11102,18 @@ Zadano: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Indeks redoslijeda:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebna brzina (ciljni prosjek)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebna brzina %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Samo za traku za trčanje. Prikazuje brzinu potrebnu za postizanje ciljne prosječne brzine u odabranom trajanju. Dodirnite pločicu za promjenu bilo kojeg cilja; ona nikada ne upravlja trakom za trčanje.</translation>
     </message>
 </context>
 <context>

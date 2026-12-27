@@ -769,6 +769,34 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
         <source>Remove tile: %1</source>
         <translation>Eemalda paan: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Vajaliku kiiruse eesmärk</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Keskmine sihtkiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Keskmine sihtkiirus</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kogukestus (minutites)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kogukestus minutites</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Ainult soovituslik. Ei muuda jooksulindi kiirust.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Muuda sihtkiirust</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ ja taaskäivitage QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Sihttõmbesagedus</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vajalik kiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vajalik kiirus %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Aeg on läbi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Kesk. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11058,6 +11102,18 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Järjestusindeks:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vajalik kiirus (keskmine sihtkiirus)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vajalik kiirus %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Ainult jooksulindile. Kuvab kiiruse, mis on vajalik keskmise sihtkiiruse saavutamiseks valitud kestuse jooksul. Mõlema eesmärgi muutmiseks puuduta paani; paan ei juhi kunagi jooksulinti.</translation>
     </message>
 </context>
 <context>

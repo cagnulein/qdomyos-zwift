@@ -1530,6 +1530,132 @@ ScrollView {
             }
         }
 
+        AccordionElement {
+            title: qsTr("Required Speed (Target Average)")
+            color: "#424242"
+            accordionContent: ColumnLayout {
+                Layout.fillWidth: true
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion
+            title: qsTr("Required Speed (Target Average)")
+            linkedBoolSetting: "tile_required_speed_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField
+                    Accessible.name: requiredSpeedEnabledAccordion.title + ", " + labelrequiredspeedOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_order = required_speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion2
+            title: qsTr("Required Speed %1").arg(2)
+            linkedBoolSetting: "tile_required_speed_2_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder2
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField2
+                    Accessible.name: requiredSpeedEnabledAccordion2.title + ", " + labelrequiredspeedOrder2.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_2_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField2.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton2
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField2.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_2_order = required_speedOrderTextField2.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion3
+            title: qsTr("Required Speed %1").arg(3)
+            linkedBoolSetting: "tile_required_speed_3_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder3
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField3
+                    Accessible.name: requiredSpeedEnabledAccordion3.title + ", " + labelrequiredspeedOrder3.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_3_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField3.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton3
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField3.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_3_order = required_speedOrderTextField3.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        Label {
+            text: qsTr("Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.")
+            font.bold: !window.ui.modern
+            font.italic: !window.ui.modern
+            font.pixelSize: window.fontHint
+            bottomPadding: window.hintGap
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+            color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+        }
+
+            }
+        }
+
         AccordionCheckElement {
             id: targetPaceEnabledAccordion
             title: qsTr("Target Pace")

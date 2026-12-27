@@ -769,6 +769,34 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <source>Tile options: %1</source>
         <translation>Tùy chọn ô: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mục tiêu tốc độ cần thiết</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Trung bình mục tiêu (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tốc độ trung bình mục tiêu</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Tổng thời gian (phút)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Tổng thời gian tính bằng phút</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Chỉ để tham khảo. Không thay đổi tốc độ máy chạy.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sửa mục tiêu tốc độ</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ rồi khởi động lại QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Nhịp chèo mục tiêu</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Tốc độ cần thiết (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Tốc độ cần thiết %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Hết thời gian</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>TB %1 / %2 phút</translation>
     </message>
 </context>
 <context>
@@ -11066,6 +11110,18 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Hiển thị các nút điều hướng trái và phải cho ứng dụng OpenBikeControl như MyWhoosh. Các nút này chọn hướng của tuyến đường thay vì lái xe đạp.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Tốc độ cần thiết (trung bình mục tiêu)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Tốc độ cần thiết %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Chỉ dành cho máy chạy bộ. Hiển thị tốc độ cần thiết để đạt mức trung bình mục tiêu trong thời gian đã chọn. Nhấn ô để thay đổi mục tiêu; ô không điều khiển máy chạy.</translation>
     </message>
 </context>
 <context>

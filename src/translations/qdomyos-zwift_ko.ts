@@ -785,6 +785,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>타일 옵션: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>필요 속도 목표</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>목표 평균 속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>목표 평균 속도</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>총 시간 (분)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>총 시간(분)</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>참고용입니다. 러닝머신 속도를 변경하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>속도 목표 수정</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5204,6 +5232,22 @@ QZ를 다시 시작하세요</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>목표 스트로크 속도</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>필요 속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>필요 속도 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>시간 종료</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>평균 %1 / %2분</translation>
     </message>
 </context>
 <context>
@@ -11162,6 +11206,18 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhoosh와 같은 OpenBikeControl 앱용 왼쪽 및 오른쪽 탐색 버튼을 표시합니다. 이 버튼은 자전거를 조향하는 대신 경로 방향을 선택합니다.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>필요 속도 (목표 평균)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>필요 속도 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>러닝머신 전용입니다. 선택한 시간에 목표 평균 속도에 도달하는 데 필요한 속도를 표시합니다. 타일을 눌러 목표를 변경할 수 있으며 러닝머신을 제어하지 않습니다.</translation>
     </message>
 </context>
 <context>

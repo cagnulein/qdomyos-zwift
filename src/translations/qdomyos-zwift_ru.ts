@@ -785,6 +785,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>Параметры плитки: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Цель требуемой скорости</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Целевое среднее (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Целевая средняя скорость</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Общая длительность (минуты)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Общая длительность в минутах</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Только для информации. Не изменяет скорость дорожки.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Изменить цель скорости</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5204,6 +5232,22 @@ and restart QZ</source>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Ц.темп гребли</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Треб. скорость (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Треб. скорость %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Время истекло</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Сред. %1 / %2 мин</translation>
     </message>
 </context>
 <context>
@@ -11166,6 +11210,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Показывает кнопки навигации влево и вправо для приложений OpenBikeControl, таких как MyWhoosh. Эти кнопки выбирают направление маршрута, а не управляют рулём велосипеда.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Требуемая скорость (целевая средняя)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Требуемая скорость %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Только беговая дорожка. Показывает скорость, необходимую для достижения целевой средней за выбранное время. Нажмите плитку для изменения целей; она не управляет дорожкой.</translation>
     </message>
 </context>
 <context>

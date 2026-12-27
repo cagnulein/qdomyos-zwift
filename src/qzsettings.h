@@ -3815,6 +3815,31 @@ class QZSettings {
      */
     static const QString chart_auto_advance_seconds;
     static constexpr int default_chart_auto_advance_seconds = 5;
+    // Optional treadmill tile: pace required to reach a target average at a finish time.
+    static const QString tile_required_speed_enabled;
+    static constexpr bool default_tile_required_speed_enabled = false;
+    static const QString tile_required_speed_order;
+    static constexpr int default_tile_required_speed_order = 85;
+    static const QString required_speed_target_average_kmh;
+    static constexpr double default_required_speed_target_average_kmh = 10.0;
+    static const QString required_speed_target_duration_minutes;
+    static constexpr int default_required_speed_target_duration_minutes = 60;
+    static const QString tile_required_speed_2_enabled;
+    static constexpr bool default_tile_required_speed_2_enabled = false;
+    static const QString tile_required_speed_2_order;
+    static constexpr int default_tile_required_speed_2_order = 98;
+    static const QString required_speed_2_target_average_kmh;
+    static constexpr double default_required_speed_2_target_average_kmh = 10.0;
+    static const QString required_speed_2_target_duration_minutes;
+    static constexpr int default_required_speed_2_target_duration_minutes = 60;
+    static const QString tile_required_speed_3_enabled;
+    static constexpr bool default_tile_required_speed_3_enabled = false;
+    static const QString tile_required_speed_3_order;
+    static constexpr int default_tile_required_speed_3_order = 99;
+    static const QString required_speed_3_target_average_kmh;
+    static constexpr double default_required_speed_3_target_average_kmh = 10.0;
+    static const QString required_speed_3_target_duration_minutes;
+    static constexpr int default_required_speed_3_target_duration_minutes = 60;
 
     /**
      * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in

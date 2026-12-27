@@ -3213,6 +3213,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string ftms_hint_device: ""
             property bool treadmill_ftms_stop_saves_workout: false
             property string tile_averages_hidden: ""
+            property bool tile_required_speed_enabled: false
+            property int tile_required_speed_order: 85
+            property real required_speed_target_average_kmh: 10.0
+            property int required_speed_target_duration_minutes: 60
+            property bool tile_required_speed_2_enabled: false
+            property int tile_required_speed_2_order: 98
+            property real required_speed_2_target_average_kmh: 10.0
+            property int required_speed_2_target_duration_minutes: 60
+            property bool tile_required_speed_3_enabled: false
+            property int tile_required_speed_3_order: 99
+            property real required_speed_3_target_average_kmh: 10.0
+            property int required_speed_3_target_duration_minutes: 60
 
         }
 

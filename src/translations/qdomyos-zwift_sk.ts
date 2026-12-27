@@ -769,6 +769,34 @@ Chcete zapnúť požadované služby?</translation>
         <source>Tile options: %1</source>
         <translation>Možnosti dlaždice: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cieľ požadovanej rýchlosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Cieľový priemer (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Cieľová priemerná rýchlosť</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Celkový čas (minúty)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Celkový čas v minútach</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Iba informatívne. Nemení rýchlosť pásu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Upraviť cieľ rýchlosti</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ a reštartujte QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Cieľ. zábery/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potrebná rýchlosť (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potrebná rýchlosť %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas vypršal</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Priem. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11058,6 +11102,18 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Index poradia:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebná rýchlosť (cieľový priemer)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebná rýchlosť %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Len bežecký pás. Zobrazuje rýchlosť potrebnú na dosiahnutie cieľového priemeru v zvolenom čase. Ťuknutím na dlaždicu zmeníte ciele; pás neovláda.</translation>
     </message>
 </context>
 <context>

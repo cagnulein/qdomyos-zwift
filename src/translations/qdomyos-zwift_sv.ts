@@ -769,6 +769,34 @@ Vill du aktivera de tjänster som krävs?</translation>
         <source>Tile options: %1</source>
         <translation>Panelalternativ: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mål för nödvändig hastighet</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Målsnitt (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Önskad medelhastighet</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Total tid (minuter)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Total tid i minuter</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Endast vägledning. Ändrar inte löpbandets hastighet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Ändra hastighetsmål</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5188,6 +5216,22 @@ och starta om QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nödvändig hastighet (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nödvändig hastighet %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiden är slut</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Snitt %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11138,6 +11182,18 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Visar vänster och höger navigeringsknappar för OpenBikeControl-appar som MyWhoosh. Dessa knappar väljer färdriktning i stället för att styra cykeln.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nödvändig hastighet (målsnitt)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nödvändig hastighet %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Endast löpband. Visar hastigheten som krävs för att nå målsnittet inom den valda tiden. Tryck på rutan för att ändra målen; den styr inte löpbandet.</translation>
     </message>
 </context>
 <context>

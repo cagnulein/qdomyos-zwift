@@ -1034,6 +1034,17 @@ class homeform : public QObject {
     Q_INVOKABLE void handleOAuthCallbackFromQml(const QString &callbackUrl);
     Q_INVOKABLE void selectGymModeDevice(const QString &deviceName);
     Q_INVOKABLE bool hasConnectedDevice() const;
+    // User-adjustable advisory treadmill goal. Does not send speed commands.
+    Q_INVOKABLE void configureRequiredSpeedTarget(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh() const { return m_requiredSpeedTargetAverageKmh; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes() const { return m_requiredSpeedTargetDurationMinutes; }
+    Q_INVOKABLE bool requiredSpeedUsesMiles() const;
+    Q_INVOKABLE void configureRequiredSpeedTarget2(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh2() const { return m_requiredSpeedTargetAverageKmh2; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes2() const { return m_requiredSpeedTargetDurationMinutes2; }
+    Q_INVOKABLE void configureRequiredSpeedTarget3(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh3() const { return m_requiredSpeedTargetAverageKmh3; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes3() const { return m_requiredSpeedTargetDurationMinutes3; }
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
@@ -1401,6 +1412,9 @@ public:
     DataObject *target_zone;
     DataObject *rower_pace_level;
     DataObject *target_speed;
+    DataObject *required_speed;
+    DataObject *required_speed_2;
+    DataObject *required_speed_3;
     DataObject *target_pace;
     DataObject *target_incline;
     DataObject *ftp;
@@ -1501,6 +1515,12 @@ public:
     QHash<QObject *, QPair<QString, QString>> m_tileKeys;
     TemplateInfoSenderBuilder *userTemplateManager = nullptr;
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
+    double m_requiredSpeedTargetAverageKmh = 10.0;
+    int m_requiredSpeedTargetDurationMinutes = 60;
+    double m_requiredSpeedTargetAverageKmh2 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes2 = 60;
+    double m_requiredSpeedTargetAverageKmh3 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes3 = 60;
     QList<QObject *> dataList;
     QList<SessionLine> Session;
 
@@ -1792,6 +1812,7 @@ public:
     const int32_t resistanceOffsetJog = 1;
 
     void update();
+    void refreshRequiredSpeedTile();
     void ten_hz();
     void checkClipboardForWorkout();
     double heartRateMax();

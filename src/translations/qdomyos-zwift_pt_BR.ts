@@ -766,6 +766,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>Opções do bloco: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Meta de velocidade necessária</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Média desejada (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocidade média desejada</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Duração total (minutos)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Duração total em minutos</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Apenas informativo. Não altera a velocidade da esteira.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editar meta de velocidade</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5139,6 +5167,22 @@ e reinicie o QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Remadas/min alvo</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necessária (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necessária %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tempo esgotado</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Média %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -10992,6 +11036,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Mostra botões de navegação à esquerda e à direita para aplicativos OpenBikeControl como o MyWhoosh. Esses botões selecionam a direção do percurso em vez de virar a bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocidade necessária (média desejada)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocidade necessária %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Somente esteira. Mostra a velocidade necessária para atingir a média desejada na duração escolhida. Toque no bloco para alterar as metas; ele não controla a esteira.</translation>
     </message>
 </context>
 <context>

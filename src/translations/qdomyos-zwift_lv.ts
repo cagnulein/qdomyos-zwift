@@ -769,6 +769,34 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
         <source>Remove tile: %1</source>
         <translation>Noņemt flīzi: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Nepieciešamā ātruma mērķis</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Mērķa vidējais ātrums (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Mērķa vidējais ātrums</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kopējais ilgums (minūtēs)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kopējais ilgums minūtēs</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Tikai informatīvi. Nemaina skrejceliņa ātrumu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Mainīt ātruma mērķi</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5154,6 +5182,22 @@ un restartējiet QZ</translation>
     <message>
         <source>T.Stroke Rate</source>
         <translation>Mērķa vēzieni/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nepiec. ātrums (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nepiec. ātrums %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Laiks beidzies</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Vid. %1 / %2 min</translation>
     </message>
 </context>
 <context>
@@ -11058,6 +11102,18 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Kārtošanas indekss:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nepieciešamais ātrums (mērķa vidējais)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nepieciešamais ātrums %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tikai skrejceliņam. Parāda ātrumu, kas vajadzīgs, lai izvēlētajā laikā sasniegtu mērķa vidējo ātrumu. Pieskarieties flīzei, lai mainītu jebkuru no mērķiem; tā nekad nevada skrejceliņu.</translation>
     </message>
 </context>
 <context>
