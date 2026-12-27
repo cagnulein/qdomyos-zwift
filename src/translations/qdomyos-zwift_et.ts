@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Suurus</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näita KESKM. ja MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5142,6 +5146,10 @@ ja taaskäivitage QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Tempotase</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadents (s/min)</translation>
     </message>
 </context>
 <context>

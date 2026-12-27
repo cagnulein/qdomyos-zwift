@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>サイズ</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>平均と最大を表示</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5200,6 +5204,10 @@ QZを再起動してください</translation>
     <message>
         <source>Nav Right</source>
         <translation>右へナビゲーション</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>ケイデンス (spm)</translation>
     </message>
 </context>
 <context>

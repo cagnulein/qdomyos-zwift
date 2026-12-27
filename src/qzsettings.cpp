@@ -1491,6 +1491,8 @@ const QString QZSettings::tile_chart_minutes = QStringLiteral("tile_chart_minute
 const QString QZSettings::chart_auto_advance_seconds = QStringLiteral("chart_auto_advance_seconds");
 const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
 const QString QZSettings::default_tile_sizes = QLatin1String("");
+const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
+const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2675,6 +2677,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_rower_pace_level_order, QZSettings::default_tile_rower_pace_level_order},
     {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
     {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
+    {QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

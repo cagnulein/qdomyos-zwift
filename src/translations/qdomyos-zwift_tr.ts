@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Boyut</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Ort. ve maks. göster</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5192,6 +5196,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
     <message>
         <source>Nav Right</source>
         <translation>Sağa git</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadans (spm)</translation>
     </message>
 </context>
 <context>

@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>크기</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>평균 및 최대 표시</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5192,6 +5196,10 @@ QZ를 다시 시작하세요</translation>
     <message>
         <source>Nav Right</source>
         <translation>오른쪽으로 탐색</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>케이던스 (spm)</translation>
     </message>
 </context>
 <context>

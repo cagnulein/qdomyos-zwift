@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Velikost</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Prikaži povp. in najv.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5142,6 +5146,10 @@ in znova zaženite QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Raven tempa</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
     </message>
 </context>
 <context>

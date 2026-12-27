@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Μέγεθος</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5142,6 +5146,10 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>Πλοήγηση δεξιά</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Συχνότητα (spm)</translation>
     </message>
 </context>
 <context>

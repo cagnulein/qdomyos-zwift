@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Rozmiar</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Pokaż śr. i maks.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5192,6 +5196,10 @@ i uruchom ponownie QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Nawiguj w prawo</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencja (spm)</translation>
     </message>
 </context>
 <context>

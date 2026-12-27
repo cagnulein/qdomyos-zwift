@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Velikost</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Zobrazit prům. a max.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5192,6 +5196,10 @@ a restartujte QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Navigovat doprava</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadence (kr/min)</translation>
     </message>
 </context>
 <context>

@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Méret</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>ÁTL és MAX megjelenítése</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5176,6 +5180,10 @@ majd indítsa újra a QZ-t</translation>
     <message>
         <source>Nav Right</source>
         <translation>Navigálás jobbra</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencia (spm)</translation>
     </message>
 </context>
 <context>

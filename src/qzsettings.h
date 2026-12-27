@@ -3827,6 +3827,13 @@ class QZSettings {
     static const QString default_tile_sizes;
 
     /**
+     * @brief The tiles of the home page without AVG and MAX in the modern look: "watt,heart", the names as in
+     * tile_*_enabled. Read and written by homeform::tileAveragesHidden() and tileAveragesHiddenWith()
+     */
+    static const QString tile_averages_hidden;
+    static const QString default_tile_averages_hidden;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

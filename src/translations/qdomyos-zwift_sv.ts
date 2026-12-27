@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Storlek</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Visa MEDEL och MAX</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5176,6 +5180,10 @@ och starta om QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Navigera åt höger</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
     </message>
 </context>
 <context>

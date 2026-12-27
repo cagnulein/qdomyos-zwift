@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>大小</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>显示平均和最大</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5204,6 +5208,10 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>向右导航</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>步频 (spm)</translation>
     </message>
 </context>
 <context>

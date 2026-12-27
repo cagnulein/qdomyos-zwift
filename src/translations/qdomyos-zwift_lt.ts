@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Dydis</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Rodyti VID. ir MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5142,6 +5146,10 @@ ir paleiskite QZ iš naujo</translation>
     <message>
         <source>Pace Level</source>
         <translation>Tempo lygis</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencija (žing./min)</translation>
     </message>
 </context>
 <context>
