@@ -87,6 +87,21 @@
         return el.textContent;
     }
 
+    // The "-" and "+" buttons of the floating window, all alike to a screen reader: each gets a name with the
+    // title of its metric, "Decrease SPEED". The title is the cell of its row in the table, or the name over
+    // the value in the bar of hfloating.htm. Run again after the titles change (translations, below) and
+    // after the page builds the bar again
+    window.qzNameStepButtons = function (container) {
+        container.querySelectorAll('button[onclick$="Minus()"], button[onclick$="Plus()"]').forEach((button) => {
+            const down = button.getAttribute('onclick').endsWith('Minus()');
+            const metric = button.closest('tr, .metric');
+            const title = metric && metric.querySelector('td[data-i18n], .metric-name');
+            const verb = down ? window.qzTranslate('common.decrease', 'Decrease')
+                : window.qzTranslate('common.increase', 'Increase');
+            button.setAttribute('aria-label', title ? verb + ' ' + title.textContent.trim() : verb);
+        });
+    };
+
     // A table of a row of labels over a row of values (the summary of a workout on the chart pages):
     // a screen reader read the three labels of a row and then the three values. A table marked
     // data-qz-reader-pairs reads each value with its label, "Калорії: 341 ккал": the label cells are
@@ -173,6 +188,7 @@
             el.setAttribute('aria-label', window.qzTranslate(el.dataset.i18nAriaLabel, el.getAttribute('aria-label') || ''));
         });
         container.querySelectorAll('table[data-qz-reader-pairs]').forEach((table) => window.qzPairReaderLabels(table));
+        container.querySelectorAll('table[data-qz-step-names]').forEach((table) => window.qzNameStepButtons(table));
     };
 
     window.qzRequestTranslations = function () {

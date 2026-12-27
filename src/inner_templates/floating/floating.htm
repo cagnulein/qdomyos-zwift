@@ -268,7 +268,7 @@
       <button onclick="isConfirm(false)" data-i18n="common.no">No</button>
     </div>
   </div>
-  <table id="maintable" class="metrics customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
+  <table id="maintable" data-qz-step-names class="metrics customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
     <tr class="speed" sort-order="0">
       <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
       <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
@@ -413,12 +413,12 @@
       <td colspan=2 style="text-align:left"><button style="font-size: 16px; color: white; background-color:#4C70BF"
           onclick="Lap()" data-i18n="floating.clear">CLEAR</button></td>
       <td colspan="2"><button style="font-size: 16px; color: white; background-color:#4C70BF"
-          onclick="Start()">▶/⏸</button></td>
-      <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()">⏹</button></td>
+          onclick="Start()" aria-label="Start/Pause" data-i18n-aria-label="floating.startPause">▶/⏸</button></td>
+      <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button></td>
       <td colspan=3 style="text-align:right">
         <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
-          onclick="AutoResistance()">🧲</button>
-        <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+          onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance">🧲</button>
+        <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()" aria-label="Close" data-i18n-aria-label="floating.close">🗙</button>
       </td>
     </tr>
   </table>
@@ -1041,12 +1041,8 @@
         if (shown) shown.textContent = label;
       }
       function stepNames() {
-        for (var i = 0; i < steps.length; i++) {
-          var down = steps[i].getAttribute('onclick').slice(-7) === 'Minus()';
-          var title = steps[i].closest('tr').querySelector('td[style*="text-align: left"]');
-          var verb = down ? tr('common.decrease', 'Decrease') : tr('common.increase', 'Increase');
-          named(steps[i], title ? verb + ' ' + title.textContent.trim() : verb);
-        }
+        window.qzNameStepButtons(table);
+        for (var i = 0; i < steps.length; i++) steps[i].title = steps[i].getAttribute('aria-label');
       }
 
       // the titles before the average and the maximum under the value (CSS ::before reads them), the chip and
@@ -1778,9 +1774,9 @@
               closeConfirmBox();
             } else if (key === 'autoresistance') {
               if((msg.content[key] === true || msg.content[key] === 'true'))
-                $(".autoresistance").html('🧲');
+                $(".autoresistance").html('🧲').attr('aria-pressed', 'true');
               else
-                $(".autoresistance").html('⊘')
+                $(".autoresistance").html('⊘').attr('aria-pressed', 'false');
             }
           }
 
