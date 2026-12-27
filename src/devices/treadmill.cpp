@@ -459,6 +459,11 @@ void treadmill::clearStats() {
 void treadmill::setPaused(bool p) {
 
     if (p) m_runnController.reset();
+    // Discard any incline target queued before a pause. Some drivers send a
+    // Start/Resume before applying it, so it must not survive the transition.
+    // New intentional manual commands still use the existing changeInclination path.
+    if (p && !paused)
+        requestInclination = -100;
     paused = p;
     moving.setPaused(p);
     elapsed.setPaused(p);

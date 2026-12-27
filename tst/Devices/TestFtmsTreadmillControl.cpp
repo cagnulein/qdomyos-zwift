@@ -7,6 +7,7 @@
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "trainprogram.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
@@ -48,6 +49,40 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     void SetUp() override { settings.activate(); }
 };
 } // namespace
+
+TEST_F(FtmsTreadmillControlTest, ZwiftInclineCannotRestartPausedOrStoppedTreadmill) {
+    treadmill.reportSpeed(12);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.reportSpeed(0);
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill)); // Pause UI has not updated yet.
+    treadmill.setPaused(true);
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.reportSpeed(12); // Stale telemetry must not override explicit pause.
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.setPaused(false);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    ControlPointTestElliptical elliptical;
+    elliptical.setPaused(true);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&elliptical));
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(nullptr));
+}
+
+TEST_F(FtmsTreadmillControlTest, PauseDiscardsQueuedInclineButPreservesNewManualRequest) {
+    ::treadmill device;
+    device.setAutoResistance(true);
+    settings.qsettings.setValue(QZSettings::treadmill_incline_min, 0.0);
+    settings.qsettings.setValue(QZSettings::treadmill_incline_max, 15.0);
+    settings.qsettings.setValue(QZSettings::treadmill_step_incline, 0.5);
+    settings.qsettings.setValue(QZSettings::stryd_inclination_instead_treadmill, false);
+    device.changeInclination(13.5, 13.5);
+    ASSERT_DOUBLE_EQ(device.requestedInclination(), 13.5);
+    device.setPaused(true);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    device.changeInclination(2.0, 2.0);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2.0);
+    device.setPaused(false);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2.0);
+}
 
 TEST_F(FtmsTreadmillControlTest, DecodesSpeedTargetsAcrossHighBitByteBoundaries) {
     struct Example {
