@@ -5180,6 +5180,10 @@ i ponovno pokrenite QZ</translation>
         <translation>Kadenca (kor/min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cilj. zaveslaji/min</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Potr. brzina (%1/h)</translation>
     </message>

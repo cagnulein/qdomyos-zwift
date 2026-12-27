@@ -5214,6 +5214,10 @@ majd indítsa újra a QZ-t</translation>
         <translation>Kadencia (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Célcsapásszám</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Szükséges sebesség (%1/h)</translation>
     </message>

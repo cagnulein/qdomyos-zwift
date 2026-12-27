@@ -5180,6 +5180,10 @@ ir paleiskite QZ iš naujo</translation>
         <translation>Kadencija (žing./min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tiksl. yriai/min</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Reik. greitis (%1/h)</translation>
     </message>

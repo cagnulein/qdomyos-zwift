@@ -5238,6 +5238,10 @@ und QZ neu starten</translation>
         <translation>Kadenz (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Z.Schlagfrequenz</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Erford. Tempo (%1/h)</translation>
     </message>

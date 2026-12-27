@@ -5230,6 +5230,10 @@ QZ를 다시 시작하세요</translation>
         <translation>케이던스 (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>목표 스트로크 속도</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>필요 속도 (%1/h)</translation>
     </message>

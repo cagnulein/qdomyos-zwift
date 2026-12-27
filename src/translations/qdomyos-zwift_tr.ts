@@ -5230,6 +5230,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <translation>Kadans (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Hedef kürek temposu</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Gerekli hız (%1/h)</translation>
     </message>

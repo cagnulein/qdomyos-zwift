@@ -198,6 +198,10 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
         connect(discoveryAgent, &QBluetoothDeviceDiscoveryAgent::canceled, this, &bluetooth::canceled);
 #ifndef Q_OS_WIN
         connect(discoveryAgent, &QBluetoothDeviceDiscoveryAgent::finished, this, &bluetooth::finished);
+#else
+        // finished() would start the search again and again
+        connect(discoveryAgent, &QBluetoothDeviceDiscoveryAgent::finished, this,
+                &bluetooth::stopWaitingForAccessories);
 #endif
 #ifdef Q_OS_ANDROID
         // With Bluetooth off the scan fails at once and finished() never comes, so the rescan loop
@@ -317,6 +321,16 @@ void bluetooth::onHomeformReady() {
         QTimer::singleShot(0, this, &bluetooth::startDiscovery);
     }
 #endif
+}
+
+void bluetooth::stopWaitingForAccessories() {
+    if (device() || devices.isEmpty())
+        return;
+    debug(QStringLiteral("BTLE search over, not waiting for sensors and controllers any more"));
+    forceHeartBeltOffForTimeout = true;
+    // one call goes through the whole list
+    const QBluetoothDeviceInfo found = devices.constLast(); // a copy: the call changes the list
+    deviceDiscovered(found);
 }
 
 void bluetooth::finished() {
@@ -693,6 +707,10 @@ void bluetooth::startDiscovery() {
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         pruneScanStarts(now);
         scanStartsMs.append(now);
+#ifdef Q_OS_WIN
+        // a sensor switched on since the last search may be found in this one
+        forceHeartBeltOffForTimeout = false;
+#endif
     }
 
 #ifndef Q_OS_IOS
@@ -724,6 +742,20 @@ void bluetooth::stopDiscovery() {
         this->discoveryAgent->stop();
     else
         qDebug() << "bluetooth::stopDiscovery() called when discoveryAgent is not defined. ";
+}
+
+void bluetooth::endDiscovery() {
+    rescanTimer.stop();
+    discoveryTimeout.stop();
+    bluetoothOffPoll.stop();
+    heartRateSensorScanTimer.stop();
+    // disconnected too, not only stopped: a device found just before is still on its way as a queued event
+    stopHeartRateBeltDiscovery();
+    if (dirconDiscovery)
+        dirconDiscovery->disconnect(this);
+    if (discoveryAgent)
+        discoveryAgent->disconnect(this);
+    stopDiscovery();
 }
 
 void bluetooth::canceled() {

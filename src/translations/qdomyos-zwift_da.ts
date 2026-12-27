@@ -5214,6 +5214,10 @@ og genstart QZ</translation>
         <translation>Kadence (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Nødvendig hastighed (%1/h)</translation>
     </message>

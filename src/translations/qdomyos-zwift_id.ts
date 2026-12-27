@@ -5180,6 +5180,10 @@ lalu mulai ulang QZ</translation>
         <translation>Kadens (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>T.laju kayuhan</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Kec. diperlukan (%1/h)</translation>
     </message>

@@ -5180,6 +5180,10 @@ un restartējiet QZ</translation>
         <translation>Kadence (soļi/min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Mērķa vēzieni/min</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Nepiec. ātrums (%1/h)</translation>
     </message>

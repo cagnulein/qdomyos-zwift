@@ -810,9 +810,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     peloton_remaining =
         new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
                        true, QStringLiteral("peloton_remaining"), valueElapsedFontSize, labelFontSize);
-    strokesCount = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    strokesCount = new DataObject(QString(), QStringLiteral("icons/icons/numbers.png"),
                                   QStringLiteral("0"), false, QStringLiteral("strokes_count"), 48, labelFontSize);
-    strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/ruler.png"),
                                    QStringLiteral("0"), false, QStringLiteral("strokes_length"), 48, labelFontSize);
     gears = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                            QStringLiteral("0"), true, QStringLiteral("gears"), 48, labelFontSize);
@@ -3659,8 +3659,27 @@ void homeform::aboutToQuit() {
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
     }
 
-    if (bluetoothManager->device())
+    // main() destroys the QML engine right after this, before bluetoothManager, and events are still delivered then:
+    // a machine found at that moment reached sortTiles(), which uses the engine. What could still reach the engine
+    // through this is cut off here
+    bluetoothManager->endDiscovery();
+    bluetoothManager->disconnect(this);
+    trainProgram->disconnect(this);
+    for (TemplateInfoSenderBuilder *manager : {userTemplateManager, innerTemplateManager}) {
+        manager->disconnect(this);
+        manager->stop(); // its timer reads the machine, as in bluetoothDeviceDisconnected()
+    }
+    timer->stop();
+    backupTimer->stop();
+    automaticShiftingTimer->stop();
+    m_ftmsNoDataTimer.stop();
+    if (clipboardWorkoutTimer)
+        clipboardWorkoutTimer->stop();
+
+    if (bluetoothManager->device()) {
+        bluetoothManager->device()->disconnect(this);
         bluetoothManager->device()->disconnectBluetooth();
+    }
 }
 
 void homeform::trainProgramSignals() {
@@ -4362,6 +4381,7 @@ void homeform::setTileNames() {
     target_resistance->setName(tr("Target R."));
     target_peloton_resistance->setName(tr("T.Peloton R(%)"));
     target_cadence->setName(tr("T.Cadence(rpm)"));
+    target_cadence->setIcon(QStringLiteral("icons/icons/cadence.png"));
     target_power->setName(tr("T.Power(W)"));
     target_zone->setName(tr("T.Zone"));
     rower_pace_level->setName(tr("Pace Level"));
@@ -6357,6 +6377,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
+        // strokes, not the turns of a crank
+        cadence->setName(tr("Stroke Rate"));
+        cadence->setIcon(QStringLiteral("icons/icons/rowing.png"));
+        target_cadence->setName(tr("T.Stroke Rate"));
+        target_cadence->setIcon(QStringLiteral("icons/icons/rowing.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_rower_pace_level_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rower_pace_level_order, 86).toInt() == i) {
@@ -6372,7 +6397,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                cadence->setName(tr("Stroke Rate"));
                 addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 

@@ -5238,6 +5238,10 @@ e reinicie o QZ</translation>
         <translation>Cadência (ppm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Remadas/min alvo</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vel. necessária (%1/h)</translation>
     </message>

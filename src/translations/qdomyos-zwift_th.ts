@@ -5180,6 +5180,10 @@ and restart QZ</source>
         <translation>แคเดนซ์ (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>อัตราการพายเป้า</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>ความเร็วที่ต้องใช้ (%1/h)</translation>
     </message>

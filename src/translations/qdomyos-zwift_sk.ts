@@ -5180,6 +5180,10 @@ a reštartujte QZ</translation>
         <translation>Kadencia (kr./min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cieľ. zábery/min</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Potrebná rýchlosť (%1/h)</translation>
     </message>

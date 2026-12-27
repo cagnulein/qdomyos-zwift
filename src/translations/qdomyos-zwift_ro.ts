@@ -5180,6 +5180,10 @@ and restart QZ</source>
         <translation>Cadență (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ritm vâslire țintă</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vit. necesară (%1/h)</translation>
     </message>

@@ -5180,6 +5180,10 @@ i reinicia QZ</translation>
         <translation>Cadència (ppm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Palades/min obj.</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vel. necessària (%1/h)</translation>
     </message>

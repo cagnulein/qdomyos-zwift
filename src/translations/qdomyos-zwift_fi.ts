@@ -5180,6 +5180,10 @@ ja käynnistä QZ uudelleen</translation>
         <translation>Kadenssi (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tavoitevetotiheys</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vaadittu nopeus (%1/h)</translation>
     </message>

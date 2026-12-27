@@ -5230,6 +5230,10 @@ and restart QZ</source>
         <translation>Каденс (шаг/мин)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ц.темп гребли</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Треб. скорость (%1/h)</translation>
     </message>

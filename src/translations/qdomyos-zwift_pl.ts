@@ -5230,6 +5230,10 @@ i uruchom ponownie QZ</translation>
         <translation>Kadencja (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doc. tempo wiosł.</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Wym. prędkość (%1/h)</translation>
     </message>

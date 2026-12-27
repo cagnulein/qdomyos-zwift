@@ -5180,6 +5180,10 @@ rồi khởi động lại QZ</translation>
         <translation>Guồng chân (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Nhịp chèo mục tiêu</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Tốc độ cần thiết (%1/h)</translation>
     </message>

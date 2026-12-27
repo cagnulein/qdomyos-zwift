@@ -5165,6 +5165,10 @@ and restart QZ</source>
         <translation>الإيقاع (خطوة/د)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>معدل التجديف المستهدف</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>السرعة المطلوبة (%1/h)</translation>
     </message>

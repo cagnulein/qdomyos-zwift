@@ -5238,6 +5238,10 @@ e riavvia QZ</translation>
         <translation>Cadenza (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>T.Freq. di vogata</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vel. necessaria (%1/h)</translation>
     </message>

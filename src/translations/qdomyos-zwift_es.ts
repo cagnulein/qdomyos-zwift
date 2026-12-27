@@ -5238,6 +5238,10 @@ y reinicia QZ</translation>
         <translation>Cadencia (ppm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Paladas/min obj.</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vel. necesaria (%1/h)</translation>
     </message>

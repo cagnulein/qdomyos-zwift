@@ -5165,6 +5165,10 @@ and restart QZ</source>
         <translation>קדנס (צעד/דק&apos;)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>קצב חתירה יעד</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>מהירות נדרשת (%1/h)</translation>
     </message>

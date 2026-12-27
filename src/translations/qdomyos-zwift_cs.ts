@@ -5230,6 +5230,10 @@ a restartujte QZ</translation>
         <translation>Kadence (kr/min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cíl. frekv. záběrů</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Potřebná rychlost (%1/h)</translation>
     </message>

@@ -5238,6 +5238,10 @@ et redémarrez QZ</translation>
         <translation>Cadence (pas/min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cadence de rame C.</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vit. nécessaire (%1/h)</translation>
     </message>

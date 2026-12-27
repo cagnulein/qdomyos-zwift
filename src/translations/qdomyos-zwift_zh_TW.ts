@@ -5180,6 +5180,10 @@ and restart QZ</source>
         <translation>步頻（spm）</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>目標槳頻</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>所需速度 (%1/h)</translation>
     </message>

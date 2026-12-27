@@ -5180,6 +5180,10 @@ and restart QZ</source>
         <translation>Συχνότητα (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Στόχος ρυθμού κουπιού</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Απαιτ. ταχύτητα (%1/h)</translation>
     </message>

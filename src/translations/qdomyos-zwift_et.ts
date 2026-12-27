@@ -5180,6 +5180,10 @@ ja taaskäivitage QZ</translation>
         <translation>Kadents (s/min)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Sihttõmbesagedus</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Vajalik kiirus (%1/h)</translation>
     </message>

@@ -5214,6 +5214,10 @@ och starta om QZ</translation>
         <translation>Kadens (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Nödvändig hastighet (%1/h)</translation>
     </message>

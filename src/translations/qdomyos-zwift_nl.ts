@@ -5230,6 +5230,10 @@ en herstart QZ</translation>
         <translation>Cadans (spm)</translation>
     </message>
     <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doelslagfrequentie</translation>
+    </message>
+    <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Benodigde snelheid (%1/h)</translation>
     </message>
