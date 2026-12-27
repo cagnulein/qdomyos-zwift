@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5128,6 +5127,22 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>Pace Level</source>
         <translation>Tempo seviyesi</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Sola dön</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Sağa dön</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Sola git</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Sağa git</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5849,6 +5864,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Genel FitPro protokolü üzerinden iletişim başarısız oldu. Koşu bandının fiziksel STOP düğmesini kullanın.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro uzaktan kontrolü reddedildi. Koşu bandının konsolunu kullanın.</translation>
     </message>
 </context>
 <context>
@@ -10158,6 +10177,30 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>En yüksek vites:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>İzin verilen en yüksek vites değeri. Varsayılan değer 999'dur.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>En düşük vites:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>İzin verilen en düşük vites değeri. Varsayılan değer -999'dur.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, deneysel)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Yalnızca eski DKN TC174 kürek cihazı için. FTMS Bike ve FTMS Rower ayarlarını Devre Dışı olarak ayarlayın ve QZ'yi yeniden başlatın. Yalnızca okumaya yönelik tanılama desteği.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11037,6 +11080,26 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Antrenman sırasında Peloton kürek tempo seviyesini ayarlayın.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Sıralama indeksi:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Büyük yönlendirme düğmeleri</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Bağlı uygulamalar için gösterge panelinde sola ve sağa yönlendirme düğmelerini gösterir. Zwift için sanal Bluetooth yönlendirme hizmetini etkinleştirmek üzere QZ'yi yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Büyük gezinme düğmeleri</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhoosh gibi OpenBikeControl uygulamaları için sol ve sağ gezinme düğmelerini gösterir. Bu düğmeler bisikleti yönlendirmek yerine rotanın yönünü seçer.</translation>
     </message>
 </context>
 <context>

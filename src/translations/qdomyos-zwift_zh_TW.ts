@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -5078,6 +5077,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>配速等級</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>向左轉向</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>向右轉向</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>向左導覽</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>向右導覽</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5777,6 +5792,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>FitPro 通用通訊協定發生通訊錯誤。請使用跑步機上的實體 STOP 按鈕。</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro 遠端控制遭拒。請使用跑步機控制台。</translation>
     </message>
 </context>
 <context>
@@ -10062,6 +10081,30 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>最大檔位：</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>允許的最大檔位值。預設值為 999。</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>最小檔位：</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>允許的最小檔位值。預設值為 -999。</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR（TC174，實驗性）</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>僅適用於舊款 DKN TC174 划船機。請將 FTMS Bike 和 FTMS Rower 設為停用，然後重新啟動 QZ。僅支援唯讀診斷。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10941,6 +10984,26 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>在訓練期間調整 Peloton 划船配速等級。</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>排序索引：</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>大型轉向按鈕</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>在儀表板上顯示左右轉向按鈕，供已連線的應用程式使用。請重新啟動 QZ，以啟用供 Zwift 使用的虛擬 Bluetooth 轉向服務。</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>大型導覽按鈕</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>顯示左右導覽按鈕，供 MyWhoosh 等 OpenBikeControl 應用程式使用。這些按鈕用於選擇路線方向，而非控制自行車轉向。</translation>
     </message>
 </context>
 <context>

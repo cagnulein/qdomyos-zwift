@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -10993,6 +10992,10 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Upravte úroveň tempa veslovania Peloton počas tréningu.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Index poradia:</translation>
     </message>
 </context>
 <context>

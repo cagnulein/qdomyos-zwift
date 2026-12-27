@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4732,16 +4731,16 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     </message>
     <message>
         <source>The unfinished workout was saved to the history.</source>
-        <translation>L'allenamento non terminato è stato salvato nella cronologia.</translation>
+        <translation>L&apos;allenamento non terminato è stato salvato nella cronologia.</translation>
     </message>
     <message>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
-        <translation>L'allenamento del %1 è stato interrotto: %2.</translation>
+        <translation>L&apos;allenamento del %1 è stato interrotto: %2.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
-        <translation>L'allenamento continuerà appena l'attrezzo sarà connesso.</translation>
+        <translation>L&apos;allenamento continuerà appena l&apos;attrezzo sarà connesso.</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>
@@ -5135,6 +5134,22 @@ e riavvia QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Livello ritmo</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Sterza a sinistra</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Sterza a destra</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Naviga a sinistra</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Naviga a destra</translation>
     </message>
 </context>
 <context>
@@ -5857,6 +5872,10 @@ Consentire a QZ di modificare questo valore?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Comunicazione tramite il protocollo FitPro generico non riuscita. Usa il pulsante STOP fisico del tapis roulant.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Controllo remoto FitPro rifiutato. Usa la console del tapis roulant.</translation>
     </message>
 </context>
 <context>
@@ -10174,6 +10193,30 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Marcia massima:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valore massimo consentito per le marce. Il valore predefinito è 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Marcia minima:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valore minimo consentito per le marce. Il valore predefinito è -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, sperimentale)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Solo per il vecchio vogatore DKN TC174. Imposta FTMS Bike e FTMS Rower su Disabilitato e riavvia QZ. Supporto diagnostico in sola lettura.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11065,6 +11108,26 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Regola il livello di ritmo del canottaggio Peloton durante un allenamento.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indice di ordinamento:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Pulsanti grandi per lo sterzo</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Mostra sulla schermata principale i pulsanti per sterzare a sinistra e a destra nelle app collegate. Riavvia QZ per abilitare il servizio Bluetooth virtuale di sterzo per Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Pulsanti grandi per la navigazione</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Mostra i pulsanti di navigazione a sinistra e a destra per le app OpenBikeControl come MyWhoosh. Questi pulsanti selezionano la direzione del percorso anziché sterzare la bici.</translation>
     </message>
 </context>
 <context>

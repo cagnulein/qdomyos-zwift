@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
     </message>
     <message>
@@ -5136,6 +5135,22 @@ y reinicia QZ</translation>
         <source>Pace Level</source>
         <translation>Nivel de ritmo</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Girar a la izquierda</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Girar a la derecha</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navegar a la izquierda</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navegar a la derecha</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5857,6 +5872,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Ha fallado la comunicación mediante el protocolo FitPro genérico. Utiliza el botón físico STOP de la cinta de correr.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Control remoto FitPro rechazado. Usa la consola de la cinta de correr.</translation>
     </message>
 </context>
 <context>
@@ -10186,6 +10205,30 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Marcha máxima:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valor máximo de marcha permitido. El valor predeterminado es 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Marcha mínima:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valor mínimo de marcha permitido. El valor predeterminado es -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Solo para la antigua máquina de remo DKN TC174. Configura FTMS Bike y FTMS Rower como Desactivado y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11081,6 +11124,26 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Ajusta el nivel de ritmo de remo de Peloton durante un entrenamiento.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Índice de orden:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Botones grandes de dirección</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Muestra en el panel botones para girar a la izquierda y a la derecha en las aplicaciones conectadas. Reinicia QZ para activar el servicio Bluetooth virtual de dirección para Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Botones grandes de navegación</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Muestra botones de navegación a izquierda y derecha para aplicaciones OpenBikeControl como MyWhoosh. Estos botones seleccionan la dirección de la ruta en lugar de girar la bicicleta.</translation>
     </message>
 </context>
 <context>

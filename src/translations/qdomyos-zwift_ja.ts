@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -5136,6 +5135,22 @@ QZを再起動してください</translation>
         <source>Pace Level</source>
         <translation>ペースレベル</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>左に操舵</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>右に操舵</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>左へナビゲーション</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>右へナビゲーション</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5857,6 +5872,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>汎用 FitPro プロトコルでの通信に失敗しました。トレッドミル本体の STOP ボタンを使用してください。</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitProの遠隔操作が拒否されました。トレッドミルのコンソールを使用してください。</translation>
     </message>
 </context>
 <context>
@@ -10218,6 +10237,30 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>最大ギア：</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>設定可能なギアの最大値。既定値は999です。</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>最小ギア：</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>設定可能なギアの最小値。既定値は-999です。</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR（TC174、実験的）</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>旧型のDKN TC174ローイングマシン専用です。FTMS BikeとFTMS Rowerを無効に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11109,6 +11152,26 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>ワークアウト中に Peloton ローイングのペースレベルを調整します。</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>表示順：</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>大きな操舵ボタン</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>接続したアプリで左右に操舵するためのボタンをダッシュボードに表示します。Zwift用の仮想Bluetooth操舵サービスを有効にするには、QZを再起動してください。</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>大きなナビゲーションボタン</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>MyWhooshなどのOpenBikeControlアプリ用に左右のナビゲーションボタンを表示します。これらのボタンは自転車の操舵ではなく、ルートの方向を選択します。</translation>
     </message>
 </context>
 <context>

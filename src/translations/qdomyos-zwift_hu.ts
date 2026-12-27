@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy. MMMM d.</translation>
     </message>
     <message>
@@ -5112,6 +5111,22 @@ majd indítsa újra a QZ-t</translation>
         <source>Pace Level</source>
         <translation>Tempószint</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Kormányzás balra</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Kormányzás jobbra</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navigálás balra</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navigálás jobbra</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5833,6 +5848,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Az általános FitPro-protokoll kommunikációja sikertelen. Használja a futópad fizikai STOP gombját.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>A FitPro távoli vezérlése elutasítva. Használja a futópad konzolját.</translation>
     </message>
 </context>
 <context>
@@ -10134,6 +10153,30 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Legmagasabb fokozat:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>A megengedett legmagasabb fokozatérték. Az alapértelmezett érték 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Legalacsonyabb fokozat:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>A megengedett legalacsonyabb fokozatérték. Az alapértelmezett érték -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, kísérleti)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az FTMS Bike és az FTMS Rower beállítást Letiltva értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11013,6 +11056,26 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Edzés közben állítsd be a Peloton evezési tempószintet.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Rendezési index:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Nagy kormányzógombok</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Balra és jobbra kormányzó gombokat jelenít meg a műszerfalon a csatlakoztatott alkalmazásokhoz. Indítsa újra a QZ-t a Zwift virtuális Bluetooth-kormányzási szolgáltatásának engedélyezéséhez.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Nagy navigációs gombok</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Bal és jobb navigációs gombokat jelenít meg az OpenBikeControl-alkalmazásokhoz, például a MyWhooshhoz. Ezek a gombok az útvonal irányát választják ki a kerékpár kormányzása helyett.</translation>
     </message>
 </context>
 <context>

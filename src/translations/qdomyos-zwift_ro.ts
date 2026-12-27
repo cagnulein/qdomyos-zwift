@@ -308,7 +308,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5078,6 +5077,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>Nivelul ritmului</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Virează la stânga</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Virează la dreapta</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navighează la stânga</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navighează la dreapta</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5777,6 +5792,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Comunicarea prin protocolul FitPro generic nu a reușit. Folosește butonul fizic STOP al benzii de alergare.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Controlul de la distanță FitPro a fost respins. Folosește consola benzii de alergare.</translation>
     </message>
 </context>
 <context>
@@ -10062,6 +10081,30 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Treapta maximă:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valoarea maximă permisă pentru treaptă. Valoarea implicită este 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Treapta minimă:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valoarea minimă permisă pentru treaptă. Valoarea implicită este -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează FTMS Bike și FTMS Rower la Dezactivat și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10941,6 +10984,26 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Ajustează nivelul ritmului de vâslit Peloton în timpul unui antrenament.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indice de ordine:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Butoane mari de direcție</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Afișează pe panoul principal butoane pentru viraj la stânga și la dreapta în aplicațiile conectate. Repornește QZ pentru a activa serviciul virtual de direcție Bluetooth pentru Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Butoane mari de navigare</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Afișează butoane de navigare la stânga și la dreapta pentru aplicații OpenBikeControl precum MyWhoosh. Aceste butoane selectează direcția traseului în loc să dirijeze bicicleta.</translation>
     </message>
 </context>
 <context>
