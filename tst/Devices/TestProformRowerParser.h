@@ -154,7 +154,7 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
     settings.qsettings.setValue(QZSettings::proform_rower_750r, true);
     settings.qsettings.sync();
     proformrower device(false, true);
-    const auto send = [&](quint16 distance, quint16 strokes, bool corrupt = false) {
+    const auto send = [&](proformrower &target, quint16 distance, quint16 strokes, bool corrupt = false) {
         QByteArray body = QByteArray::fromHex(
             "0104022e142e020200006000130000004600000001022f0000002f0000004bb20000002c010200b400000000000001000a4b");
         body[12] = static_cast<char>(distance & 0xff);
@@ -171,36 +171,45 @@ TEST(ProformRowerTelemetryParserTest, DevicePreservesCountersAcrossResetStopAndN
             frame(QByteArray::fromHex("0112"), body.mid(18, 18)),
             frame(QByteArray::fromHex("ff0e"), body.mid(36, 14))};
         for (const QByteArray &part : frames)
-            EXPECT_TRUE(QMetaObject::invokeMethod(&device, "characteristicChanged", Qt::DirectConnection,
+            EXPECT_TRUE(QMetaObject::invokeMethod(&target, "characteristicChanged", Qt::DirectConnection,
                         Q_ARG(QLowEnergyCharacteristic, QLowEnergyCharacteristic()), Q_ARG(QByteArray, part)));
     };
-    send(1000, 100);
+    send(device, 1000, 100);
     device.clearStats();
-    send(1579, 122);
+    send(device, 1579, 122);
     EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 22);
-    send(0, 122); // zero on its own does not erase the warmup
-    send(1579, 122); // a transient zero recovered
+    send(device, 0, 122); // zero on its own does not erase the warmup
+    send(device, 1579, 122); // a transient zero recovered
     EXPECT_NEAR(device.odometer(), 0.579, 0.000001);
-    send(0, 122);
-    send(14, 1);
-    send(28, 2);
+    send(device, 0, 122);
+    send(device, 14, 1);
+    send(device, 28, 2);
     EXPECT_NEAR(device.odometer(), 0.607, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 24);
     device.setLap();
-    send(42, 3);
+    send(device, 42, 3);
     EXPECT_NEAR(device.currentStrokesCount().lapValue(), 1, 0.000001);
-    send(0, 3); // Stop and bad frames cannot erase or advance the totals
-    send(500, 300, true);
+    send(device, 0, 3); // Stop and bad frames cannot erase or advance the totals
+    send(device, 500, 300, true);
     EXPECT_NEAR(device.odometer(), 0.621, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 25);
     const auto state = device.workoutState();
     EXPECT_NEAR(state.value(QStringLiteral("distance")).counter, 0.042, 0.000001);
     EXPECT_EQ(state.value(QStringLiteral("strokes")).counter, 3);
+    // Continue after a reconnect when the console retained its counters.
+    proformrower resumed(false, true);
+    send(resumed, 42, 3);
+    resumed.resumeWorkout(state, resumed.workoutCounters());
+    EXPECT_NEAR(resumed.odometer(), 0.621, 0.000001);
+    EXPECT_EQ(resumed.currentStrokesCount().value(), 25);
+    send(resumed, 50, 4);
+    EXPECT_NEAR(resumed.odometer(), 0.629, 0.000001);
+    EXPECT_EQ(resumed.currentStrokesCount().value(), 26);
     device.clearStats();
     EXPECT_NEAR(device.odometer(), 0, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 0);
-    send(50, 4);
+    send(device, 50, 4);
     EXPECT_NEAR(device.odometer(), 0.008, 0.000001);
     EXPECT_EQ(device.currentStrokesCount().value(), 1);
 }
