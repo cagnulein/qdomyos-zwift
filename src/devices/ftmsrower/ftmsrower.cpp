@@ -64,8 +64,34 @@ void ftmsrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
 
 void ftmsrower::clearStats() {
     rower::clearStats();
+    resetStrokeLengthEstimate();
     if (PM5 || pm5StrokeSource != PM5StrokeSource::None)
         StrokesCount.clear(true);
+}
+
+void ftmsrower::setPaused(bool p) {
+    if (p != paused)
+        resetStrokeLengthEstimate();
+    rower::setPaused(p);
+}
+
+void ftmsrower::resetStrokeLengthEstimate() {
+    strokeLengthEstimator.reset();
+    // PM5 exposes actual drive length through its proprietary characteristic.
+    if (!PM5 && pm5StrokeSource == PM5StrokeSource::None && StrokesLength.value() != 0)
+        StrokesLength = 0;
+}
+
+void ftmsrower::updateStrokeLengthEstimate(bool countPresent, bool active, bool nativeDriveLength) {
+    if (nativeDriveLength)
+        return;
+
+    const auto sample = strokeLengthEstimator.observe(countPresent, StrokesCount.value(),
+                                                       Distance.value(), active && !paused);
+    if (sample.updated && (sample.metres != 0 || StrokesLength.value() != 0)) {
+        StrokesLength = sample.metres;
+        emit debug(QStringLiteral("Estimated distance per stroke (m): ") + QString::number(sample.metres));
+    }
 }
 
 void ftmsrower::updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source) {
@@ -121,6 +147,10 @@ void ftmsrower::update() {
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
                /*initDone*/) {
+
+        // Do not display a stale estimate while FTMS notifications are absent.
+        if (!PM5 && lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()) > 3000)
+            resetStrokeLengthEstimate();
 
         update_metrics(false, watts());
 
@@ -353,6 +383,9 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         return;
     }
 
+    if (!PM5 && lastRefreshCharacteristicChanged.msecsTo(now) > 3000)
+        resetStrokeLengthEstimate();
+
     lastPacket = newValue;
 
     union flags {
@@ -580,6 +613,10 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                                                               // kg * 3.5) / 200 ) / 60
 
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+
+    // Distance already uses the device's total distance or QZ's speed-based
+    // integration. Consume the same value that the user sees on the dashboard.
+    updateStrokeLengthEstimate(!Flags.moreData, Cadence.value() > 0 && lastStroke.secsTo(now) <= 3, PM5);
 
 #ifdef Q_OS_ANDROID
     if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
@@ -1023,6 +1060,7 @@ void ftmsrower::controllerStateChanged(QLowEnergyController::ControllerState sta
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
+        resetStrokeLengthEstimate();
         connectBackLater();
     }
 }
