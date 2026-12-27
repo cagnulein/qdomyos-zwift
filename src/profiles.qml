@@ -181,7 +181,9 @@ ColumnLayout {
             anchors.margins: 16
             spacing: 4
 
+            // Under a question of this page (modalOpen of main.qml) each element leaves the tree, as in Home.qml
             Label {
+                Accessible.ignored: window.modalOpen
                 text: qsTr("Profile name")
                 color: window.ui.textMuted
                 font.pixelSize: window.ui.fontCaption
@@ -190,6 +192,7 @@ ColumnLayout {
                 id: modernNameField
                 Layout.fillWidth: true
                 Accessible.name: qsTr("Profile name") + ": " + text
+                Accessible.ignored: window.modalOpen
                 text: settings.profile_name
                 font.pixelSize: window.ui.fontTitleSmall
                 onAccepted: setNameInUse(text)
@@ -201,6 +204,7 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
                 UiButton {
                     text: qsTr("New profile")
+                    Accessible.ignored: window.modalOpen
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
                         newProfileDialog.visible = true;
@@ -208,6 +212,7 @@ ColumnLayout {
                 }
                 UiButton {
                     text: qsTr("Save")
+                    Accessible.ignored: window.modalOpen
                     highlighted: true
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
@@ -228,6 +233,7 @@ ColumnLayout {
         // a new section: 24 below the name card
         Layout.topMargin: 24
         text: qsTr("Saved profiles")
+        Accessible.ignored: window.modalOpen
         color: window.ui.textMain
         font.pixelSize: window.ui.fontBody
         font.weight: Font.DemiBold
@@ -241,6 +247,7 @@ ColumnLayout {
         // the hint of the header above: one group, 4 below it
         Layout.topMargin: 4
         text: qsTr("Tap a profile to select it, then Load. Long press to delete it.")
+        Accessible.ignored: window.modalOpen
         color: window.ui.textMuted
         font.pixelSize: window.ui.fontCaption
         wrapMode: Text.WordWrap
@@ -315,6 +322,7 @@ ColumnLayout {
                 Accessible.name: profileCard.active ? profileCard.profileName + ", " + qsTr("Active")
                                                     : profileCard.profileName
                 Accessible.onPressAction: profileCard.activate()
+                Accessible.ignored: window.modalOpen
             }
 
             Rectangle {
@@ -371,6 +379,7 @@ ColumnLayout {
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Load")
+                Accessible.ignored: window.modalOpen
                 highlighted: true
                 onClicked: loadProfileAt(index)
             }
@@ -396,6 +405,7 @@ ColumnLayout {
             // one height for both pills when only one label wraps
             Layout.fillHeight: true
             wrapsText: true
+            Accessible.ignored: window.modalOpen
             text: qsTr("Other folders")
             onClicked: {
                 if (Qt.platform.os === "android") {
@@ -417,7 +427,7 @@ ColumnLayout {
             enabled: rootItem.folderRestoreTotal === 0
             // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
             // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-            Accessible.ignored: !enabled
+            Accessible.ignored: !enabled || window.modalOpen
             text: qsTr("Restore files")
             onClicked: rootItem.offerFolderRestore()
         }
