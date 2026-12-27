@@ -1805,13 +1805,13 @@ Page {
     Component {
         id: connectAppComponent
 
-        Item {
+        WizardStep {
             id: connectAppPage
+            accessibleTitle: qsTr("Connect %1 to QZ").arg(app)
             readonly property bool wizardLastStep: true
             readonly property string app: selectedOptions.step3
             readonly property var guide: connectGuide(app)
             readonly property int textPx: window.ui.modern ? window.ui.fontBody : window.fontPx(20)
-            anchors.fill: parent
             ScrollView {
                 id: stepScroll
                 contentWidth: availableWidth
@@ -1830,14 +1830,12 @@ Page {
                     Binding on spacing { when: window.ui.modern; value: 0; restoreMode: Binding.RestoreBindingOrValue }
                     width: window.ui.modern ? parent.width - 2 * wizardPage.modernMargin : parent.width * 0.9
 
-                    Text {
+                    AccessibleText {
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTr("Connect %1 to QZ").arg(connectAppPage.app)
-                        Accessible.role: Accessible.StaticText
-                        Accessible.name: text
                         font.pixelSize: window.ui.modern ? window.ui.fontHeadline : window.fontPx(24)
                         font.bold: true
                         color: window.ui.ink("white")
@@ -1851,6 +1849,7 @@ Page {
                         fill: window.ui.modern ? window.ui.surfaceHigh : "#424242"
                         Accessible.role: Accessible.StaticText
                         Accessible.name: qsTr("In %1, look for").arg(connectAppPage.app) + " " + connectAppPage.guide.name
+                        Accessible.focusable: true
 
                         Column {
                             id: nameColumn
@@ -1889,6 +1888,7 @@ Page {
                                 width: stepList.width
                                 Accessible.role: Accessible.StaticText
                                 Accessible.name: (index + 1) + ". " + modelData
+                                Accessible.focusable: true
                                 Text {
                                     id: stepNumber
                                     width: Math.round(connectAppPage.textPx * 1.5)
@@ -1912,14 +1912,14 @@ Page {
                         visible: !window.ui.modern
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTr("Next")
-                        onClicked: goNext()
+                        onActivated: goNext()
                     }
 
                     WizardButton {
                         visible: !window.ui.modern
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTr("Back")
-                        onClicked: stackViewLocal.pop()
+                        onActivated: stackViewLocal.pop()
                     }
                 }
             }
