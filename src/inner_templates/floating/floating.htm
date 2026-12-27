@@ -256,6 +256,12 @@
       min-height: 40px;
       margin: 4px;
     }
+
+    /* the page writes the character of the magnet anew every second: a click whose press began on the old one would be
+       lost, so the button itself takes it */
+    .autoresistance > * {
+      pointer-events: none;
+    }
   </style>
 </head>
 

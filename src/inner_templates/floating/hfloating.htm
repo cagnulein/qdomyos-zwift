@@ -285,6 +285,12 @@
     .metric-selector-item.active {
       background-color: #4C70BF;
     }
+
+    /* the page writes the character of the magnet anew every second: a click whose press began on the old one would be
+       lost, so the button itself takes it */
+    .autoresistance > * {
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -515,7 +521,7 @@
             <div class="quick-actions">
               <button class="quick-action-btn" onclick="Start()" title="Start/Pause" data-i18n-title="floating.startPause">▶/⏸</button>
               <button class="quick-action-btn" onclick="Stop()" title="Stop" data-i18n-title="floating.stop">⏹</button>
-              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
+              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
               <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
