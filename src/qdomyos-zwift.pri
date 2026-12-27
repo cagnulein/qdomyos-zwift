@@ -76,7 +76,14 @@ unix:android: {
     QMAKE_CFLAGS_OPTIMIZE_FULL += -O3
 }
 macx: CONFIG += debug
-win32: CONFIG += debug
+mingw: CONFIG += debug
+msvc {
+    # a release build that keeps what a bug report needs: the .pdb, file and function names in the log, the asserts of Qt
+    CONFIG += force_debug_info
+    # no ltcg: with the .pdb and the defines below, lib.exe and link.exe of MSVC 14.29 crash (C1001, LNK1000)
+    CONFIG -= ltcg
+    DEFINES += QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS
+}
 macx: CONFIG += static
 macx {
     QMAKE_INFO_PLIST = macx/Info.plist
@@ -142,6 +149,8 @@ SOURCES += \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
+    $$PWD/workoutsnapshot.cpp \
+    $$PWD/currentsetup.cpp \
     $$PWD/filesearcher.cpp \
     $$PWD/mqtt/qmqttauthenticationproperties.cpp \
     $$PWD/mqtt/qmqttclient.cpp \
@@ -377,6 +386,8 @@ templateinfosender.cpp \
 templateinfosenderbuilder.cpp \
 webtranslation.cpp \
 devices/stagesbike/stagesbike.cpp \
+devices/kettlerracersbike/kettlerracersbike.cpp \
+devices/kettlerracersbike/kettlerhandshake.cpp \
 devices/kettlerc12bike/kettlerc12bike.cpp \
 devices/toorxtreadmill/toorxtreadmill.cpp \
 devices/iconsolebike/iconsolebike.cpp \
@@ -465,6 +476,8 @@ HEADERS += \
     $$PWD/inclinationresistancetable.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
+    $$PWD/workoutsnapshot.h \
+    $$PWD/currentsetup.h \
     $$PWD/filesearcher.h \
     $$PWD/osc.h \
     $$PWD/oscpp/client.hpp \
@@ -870,6 +883,7 @@ fit-sdk/fit_workout_step_mesg_listener.hpp \
 fit-sdk/fit_zones_target_mesg.hpp \
 fit-sdk/fit_zones_target_mesg_listener.hpp \
 devices/flywheelbike/flywheelbike.h \
+devices/dyacomodels.h \
 devices/ftmsbike/ftmsbike.h \
 devices/ftmsbike/horizon5r_defaults.h \
 devices/ftmsbike/speedracex_defaults.h \
@@ -947,6 +961,10 @@ templateinfosender.h \
 templateinfosenderbuilder.h \
 webtranslation.h \
 devices/stagesbike/stagesbike.h \
+devices/kettlerracersbike/kettlerracersbike.h \
+devices/kettlerracersbike/kettlerhandshake.h \
+devices/kettlerracersbike/kettlercsctelemetry.h \
+devices/kettlerracersbike/kettlersimcontrol.h \
 devices/kettlerc12bike/kettlerc12bike.h \
 devices/toorxtreadmill/toorxtreadmill.h \
 devices/iconsolebike/iconsolebike.h \
@@ -1018,7 +1036,14 @@ TRANSLATIONS += \
     $$PWD/translations/qdomyos-zwift_no.ts \
     $$PWD/translations/qdomyos-zwift_da.ts \
     $$PWD/translations/qdomyos-zwift_he.ts \
-    $$PWD/translations/qdomyos-zwift_ca.ts
+    $$PWD/translations/qdomyos-zwift_ca.ts \
+    $$PWD/translations/qdomyos-zwift_bg.ts \
+    $$PWD/translations/qdomyos-zwift_sk.ts \
+    $$PWD/translations/qdomyos-zwift_sl.ts \
+    $$PWD/translations/qdomyos-zwift_et.ts \
+    $$PWD/translations/qdomyos-zwift_lv.ts \
+    $$PWD/translations/qdomyos-zwift_lt.ts \
+    $$PWD/translations/qdomyos-zwift_hr.ts
 
 # Qt compiles .ts to .qm files before building the resource file.
 # .qm files are ignored by git and embedded through translations.qrc.
@@ -1121,6 +1146,7 @@ DISTFILES += \
 	android/res/mipmap-anydpi-v33/ic_launcher_round.xml \
 	android/src/Ant.java \
 	android/src/ChannelService.java \
+   android/src/FloatingBubble.java \
    android/src/FloatingHandler.java \
    android/src/FloatingWindowGFG.java \
    android/src/ForegroundService.java \

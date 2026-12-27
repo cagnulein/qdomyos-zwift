@@ -245,7 +245,7 @@ void horizontreadmill::btinit() {
             horizonT20204SendPendingAcks();
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization completed!"));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization completed!"), QStringLiteral("horizon init"));
             }
         } else {
             writeCharacteristic(gattCustomService, gattWriteCharCustomService, initData01, sizeof(initData01),
@@ -253,7 +253,7 @@ void horizontreadmill::btinit() {
             waitForAPacket();
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(0));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(0), QStringLiteral("horizon init"));
             }
 
         init1:
@@ -346,7 +346,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(15));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(15), QStringLiteral("horizon init"));
             }        
 
         init2:
@@ -436,7 +436,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(25));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(25), QStringLiteral("horizon init"));
             }            
 
         init3:
@@ -526,7 +526,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(35));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(35), QStringLiteral("horizon init"));
             }
 
         init4:
@@ -616,7 +616,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(50));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(50), QStringLiteral("horizon init"));
             }            
 
         init5:
@@ -706,7 +706,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(65));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(65), QStringLiteral("horizon init"));
             }
 
         init6:
@@ -796,7 +796,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(80));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(80), QStringLiteral("horizon init"));
             }            
 
         init7:
@@ -886,7 +886,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(90));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(90), QStringLiteral("horizon init"));
             }
 
         init8:
@@ -916,7 +916,7 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
-                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization completed!"));
+                homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization completed!"), QStringLiteral("horizon init"));
             }            
         }
         messageID = 0x10;
@@ -2581,12 +2581,27 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             }
         }
 
-        parseCadence(cadence);
-        cadenceAvailable = true;
+        // Set also when RSC is ignored below: once the sensor goes silent, the estimate must not get in before the
+        // next RSC packet.
         if (cadence > 0)
             lastDeviceCadenceMs = QDateTime::currentMSecsSinceEpoch();
-        emit cadenceChanged(cadence);
-        emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
+        // With a cadence sensor selected in the settings an external cadence wins over RSC, but only while it comes:
+        // with a selected sensor that is off or not there RSC is still the real cadence. lastCadenceSensorMs is also
+        // set by the running power sensor, which calls cadenceSensor() too.
+        bool hasCadenceSensor =
+            !settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                 .toString()
+                 .startsWith(QStringLiteral("Disabled"));
+        if (hasCadenceSensor && lastCadenceSensorMs > 0 &&
+            QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < 3000) {
+            emit debug(QStringLiteral("RSC cadence ignored, the external cadence sensor is used: ") +
+                       QString::number(cadence));
+        } else {
+            parseCadence(cadence);
+            cadenceAvailable = true;
+            emit cadenceChanged(cadence);
+            emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
+        }
     }
 
     qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
@@ -2601,6 +2616,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                                      nowMs - lastDeviceHeartMs < 3000;
             update_hr_from_external(!deviceHeartRecent);
         }
+    } else {
+        rememberUnusedDeviceHeart(heart);
     }
 
     bool watchCadence = cadenceFromAppleWatch();

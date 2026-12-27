@@ -21,13 +21,13 @@ void elliptical::update_metrics(bool watt_calc, const double watts) {
             m_jouls += (m_watt.value() * deltaTime);
             WeightLoss = metric::calculateWeightLoss(KCal.value());
             WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-        } else if (m_watt.value() > 0) {
+        } else if (m_watt.value() > 0 || WattKg.value() != 0) {
             if (watt_calc) {
                 m_watt = 0;
             }
             WattKg = 0;
         }
-    } else if (m_watt.value() > 0) {
+    } else if (m_watt.value() > 0 || WattKg.value() != 0) {
         if (watt_calc) {
             m_watt = 0;
         }
@@ -145,6 +145,14 @@ uint8_t elliptical::fanSpeed() { return FanSpeed; }
 bool elliptical::connected() { return false; }
 
 BLUETOOTH_TYPE elliptical::deviceType() { return ELLIPTICAL; }
+
+QMap<QString, bluetoothdevice::WorkoutMetric> elliptical::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    // its own Resistance, which hides the one of bluetoothdevice
+    r.insert(QStringLiteral("resistance"), {&Resistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("pelotonresistance"), {&m_pelotonResistance, metric::RESUME_AVERAGE});
+    return r;
+}
 
 void elliptical::clearStats() {
     moving.clear(true);

@@ -39,6 +39,10 @@ class virtualbike : public virtualdevice {
                 bool forceClassicMode = false, DirconManager *existingDirconManager = nullptr);
     ~virtualbike() override;
     bool connected() override;
+    const DirconManager *dircon() const override { return dirconManager; }
+#ifdef Q_OS_IOS
+    bool appConnected() override { return h ? iosAppConnected : connected(); }
+#endif
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     DirconManager *detachDirconManager();
     void rebindTrainer(bluetoothdevice *trainer);
@@ -50,6 +54,7 @@ class virtualbike : public virtualdevice {
             return lastDirconFTMSFrameReceived;
     }
     double currentGear();
+    void publishSteeringAngle();
 
     // FTMS BLE, DIRCON and the iOS bridge: in ERG with no app frame for 2 s the bike's last target is re-sent
     static bool resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode);
@@ -88,6 +93,11 @@ class virtualbike : public virtualdevice {
     QLowEnergyService *serviceTacxCustom = nullptr;
     QLowEnergyService *serviceWattAtomBike = nullptr;
     QLowEnergyService *serviceZwiftPlayBike = nullptr;
+    bool steeringEnabled = false;
+    QLowEnergyService *serviceSteering = nullptr;
+    QLowEnergyServiceData serviceDataSteering;
+    QLowEnergyAdvertisingData steeringScanResponse;
+    void addSteeringService();
     QLowEnergyAdvertisingData advertisingData;
     QLowEnergyServiceData serviceDataHR;
     QLowEnergyServiceData serviceDataBattery;
@@ -134,6 +144,9 @@ class virtualbike : public virtualdevice {
     void echelonWriteStatus();
     bool isEchelonVirtualEnabled() const;
     bool garminPowerMeter() const;
+#ifdef Q_OS_ANDROID
+    void startAndroidAdvertising();
+#endif
     void attachDirconManager(DirconManager *manager);
 
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,

@@ -50,6 +50,8 @@ class trainrow {
     int8_t average_requested_peloton_resistance = -1; // used for peloton
     int8_t upper_requested_peloton_resistance = -1;
     int8_t pace_intensity = -1; // used for peloton
+    int8_t peloton_rower_intensity = -1; // source intensity for recalculating the pace range
+    int8_t peloton_rower_difficulty = 0; // -1 lower, 0 average, 1 upper
     int16_t cadence = -1;
     int16_t lower_cadence = -1;
     int16_t average_cadence = -1; // used for peloton
@@ -119,6 +121,9 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     void applyCurrentStepSettings();
+    // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
+    // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
+    void sendMapStart(bluetoothdevice *device);
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;
@@ -210,6 +215,10 @@ private slots:
     void intervalTransitionApplied();
     // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
     void programFinished();
+
+  public:
+    // The odometer of the equipment jumped without a metre covered (homeform::resumeUnfinishedWorkout())
+    void odometerJumped(double km) { lastOdometer += km; }
 
   private:
     void end();

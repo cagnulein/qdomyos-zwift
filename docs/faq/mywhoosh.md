@@ -24,6 +24,8 @@ If MyWhoosh does not discover the OpenBikeControl service at all, verify local-n
 
 With local gear changes overridden, MyWhoosh owns the gear number: QZ's local Gears tile may remain at zero. MyWhoosh sends simulation commands combining the route grade and its own gearing, so a gear shift does not imply a fixed one-percentage-point incline change. Long-session connection reliability and heart-rate forwarding were not established by this test.
 
+If you intend to change **local QZ gears** (rather than MyWhoosh's gear number), disable **Enable OpenBikeControl** and **Override Local Gear Changes** under **Bike Options > OpenBikeControl**, and keep **Get Gears from Zwift** disabled. The current setting description confirms that when Override Local Gear Changes is enabled, gear commands go only to OpenBikeControl clients; thus a paired virtual trainer supplying power/cadence is not enough if no separate OpenBikeControl controller is connected. Re-enable the OpenBikeControl settings above only if you intend MyWhoosh to own the gears. This describes the two configuration modes, not a confirmed fix for every controller pairing issue.
+
 ## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
 
 If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
@@ -152,3 +154,5 @@ When QZ can already move the physical treadmill incline manually, check the runn
 5. Match QZ's **Inclination Step** to the physical treadmill's supported increment. Test a modest climb with the treadmill's stop control accessible.
 
 **Confirmed setup:** A Megagym Infinity Pro owner using QZ on a phone and MyWhoosh on a computer confirmed speed pairing under Run Speed after disabling Garmin Bluetooth Sensor, followed by automatic physical incline after setting MyWhoosh Gradient to 100%. The treadmill accepted whole-percentage incline increments with **Inclination Step = 1** and **Simulate Inclination with Speed** off. See the [whole-percent incline guidance](treadmill-troubleshooting.md). This confirms automatic incline on that setup, not automatic speed control by MyWhoosh or support for every treadmill or same-device setup.
+
+**Discovery on Android:** If MyWhoosh on a second device cannot see QZ at all, rename the Android phone to a short device name (four characters or fewer) and restart QZ; see the [Bluetooth advertising FAQ](../qz_faq_public.md#24-ble-advertising-error-on-android-cannot-start-advertising-in-closingstate). A NordicTrack C960i owner confirmed this restored discovery with QZ on a Samsung phone and MyWhoosh on iOS. This confirms pairing, not automatic speed control. Remote Stop did not stop the belt in that test; use the treadmill's physical STOP.

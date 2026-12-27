@@ -145,7 +145,7 @@ viewer.trackedEntity = bike;
 				var elevation = 0;
 				var altitude = 0;
 				for (let key of keys_arr) {
-				    if (msg.content[key] === undefined)
+				    if (msg.content[key] == null) // the altitude is null until the training program sends a position
                                              continue;
 						if (key === 'speed') {
                                                   currentSpeed = speed = msg.content[key];
@@ -204,6 +204,11 @@ viewer.trackedEntity = bike;
     cameraComplete = false;
     let lat = parseFloat(msg.split(",")[0]);
     let lon = parseFloat(msg.split(",")[1]);
+    // no position now (a workout without coordinates loaded after the GPX): keep the last one and ask again
+    if (isNaN(lat) || isNaN(lon)) {
+        setTimeout(a,2000);
+        return;
+    }
 	 let alt = parseFloat(msg.split(",")[2]) + altOffset;
 	 let realAzimuth = parseFloat(msg.split(",")[3]);
 	 let azimuth = parseFloat(msg.split(",")[4]);
@@ -263,6 +268,51 @@ Promise.resolve(
          setTimeout(a,refreshRate);
 
                 }
+					// Some GPUs have no vertex texture units (MAX_VERTEX_TEXTURE_IMAGE_UNITS = 0, seen on a
+					// NordicTrack console). Cesium draws the track line with a Primitive, which then throws
+					// "Vertex texture fetch support is required..." and stops rendering the whole map. On such a
+					// GPU the track is drawn as dots of a PointPrimitiveCollection, which does not need them
+					const TRACK_DOT_STEP_M = 5;
+					function addTrackDots(positions) {
+						const kept = [];
+						let last = null;
+						for (const p of positions) {
+							if (last && Cesium.Cartesian3.distance(last, p) < TRACK_DOT_STEP_M) continue;
+							kept.push(p);
+							last = p;
+						}
+						const dots = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
+						for (const p of kept) {
+							// red with a black edge, as the line of GpxDataSource
+							dots.add({
+								position: p,
+								pixelSize: 5,
+								color: Cesium.Color.RED,
+								outlineColor: Cesium.Color.BLACK,
+								outlineWidth: 1,
+								// always drawn: the terrain on screen is coarser than the sampled heights, and a
+								// dot on the surface itself would sink half into it
+								disableDepthTestDistance: Number.POSITIVE_INFINITY
+							});
+						}
+						// The line was clamped to the ground. The dots start at the heights of the file and then
+						// move to the terrain heights, sampled once for the whole track with
+						// sampleTerrainMostDetailed, as for the bike (clamped billboards would follow the terrain
+						// too, but a few thousand of them froze the page). A height the terrain cannot give
+						// stays as in the file
+						const carto = kept.map(p => Cesium.Cartographic.fromCartesian(p));
+						Promise.resolve().then(function () {
+							return Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, carto);
+						}).then(function (samples) {
+							samples.forEach(function (c, i) {
+								if (Number.isFinite(c.height) && i < dots.length)
+									dots.get(i).position = Cesium.Cartesian3.fromRadians(c.longitude, c.latitude, c.height);
+							});
+						}).catch(function (e) {
+							console.warn('track dots stay at the heights of the file: ' + e);
+						});
+					}
+
 					function process_gpxbase64(msg) {
 	  viewer.dataSources
 	            .add(
@@ -325,6 +375,17 @@ Promise.resolve(
 												verticalOrigin: Cesium.VerticalOrigin.BOTTOM
 											}
 										});
+									}
+								}
+							}
+							// After the markers, which take the start and the finish from the track line: on a GPU
+							// without vertex texture units the lines become dots before the next frame draws them;
+							// the waypoints of the file stay as they are
+							if (Cesium.ContextLimits.maximumVertexTextureImageUnits === 0) {
+								for (const entity of entities) {
+									if (entity.polyline && entity.polyline.positions) {
+										addTrackDots(entity.polyline.positions.getValue(Cesium.JulianDate.now()));
+										entity.polyline = undefined;
 									}
 								}
 							}

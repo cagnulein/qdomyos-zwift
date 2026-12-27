@@ -35,6 +35,7 @@ cleanup() {
 trap cleanup EXIT
 test -f "$APK"
 python3 .github/scripts/test_android_lan_beacon_loss.py
+python3 .github/scripts/test_android_lan_initial_wifi.py
 "$SDK/emulator/emulator" -version 2>&1 | tee "$WORK/emulator-version.txt"
 # Fail explicitly on an old emulator instead of treating isolated networking as a QZ regression.
 python3 - "$WORK/emulator-version.txt" <<'PY'
@@ -202,8 +203,8 @@ wait_peer_route() {
   cat "$WORK/$serial-$phase-route.txt"
   return 1
 }
-wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" initial
-wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial
+source .github/scripts/android_lan_initial_wifi.sh
+initial_wifi_preflight
 # Check that the virtual LAN itself is working before attributing failures to QZ.
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
 # Preflight before installing QZ: independent native NSD advertiser and client.

@@ -182,3 +182,10 @@ If QZ controls your bike using gradient commands, changing **Resistance Gain** m
 On compatible bikes using gradient-based local virtual gearing, downshifting reduces the effective gradient sent to the trainer; it does not change the elevation profile of the GPX file. This is separate from changing the reported watts with Watt Gain.
 
 A Toputure TEB5 rider reported that everything worked after receiving these instructions together with a separate MyWhoosh power-setting correction. This is a confirmed configuration workaround for that setup, not a guarantee that every trainer uses the same gradient/gear control path. See [local virtual gear controls](zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift).
+
+
+## Can QZ show the speed I need to reach a target average at a specified workout time?
+
+A user confirmed that the experimental **Required Speed (Target Average)** tile in the Android beta worked and that its goal could be edited during a run. In a build containing the original feature from [PR #5539](https://github.com/cagnulein/qdomyos-zwift/pull/5539), enable the tile under **Settings > Tiles Options > Required Speed (Target Average)**. Tap it to set the desired average speed and total workout duration in minutes. QZ calculates the speed required over the remaining time from the distance already covered and session elapsed time.
+
+This tile is advisory only: it does not command the treadmill. A displayed required speed may exceed your machine's limits or your safe running speed. The original single-tile version was confirmed; the PR is still open, and the newer multiple-goal extension has not been validated. Do not assume the feature is present in the stable store release.

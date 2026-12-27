@@ -153,6 +153,22 @@ html.modern #maintable .values {
 html.modern #maintable .icon {
   font-size: 20px;
 }
+/* 20 as on the tiles of Home.qml; the plain icons in about the muted colour of the theme, as there (ColorOverlay
+   textMuted): the white or black of the filter at 0.65 */
+html.modern #maintable .tile-icon {
+  width: 20px;
+  height: 20px;
+}
+html.modern #maintable .tile-icon.mono {
+  opacity: 0.65;
+}
+html.modern .metric-name .tile-icon.mono {
+  opacity: 0.65;
+}
+html.modern.light #maintable .tile-icon.mono {
+  -webkit-filter: brightness(0);
+  filter: brightness(0);
+}
 html.modern #maintable td[style*="text-align: left"] {
   font-size: 13px;
   font-weight: 500;
@@ -177,7 +193,11 @@ html.modern .floating-actions button {
   padding: 0 8px;
 }
 
-/* the Peloton question over the window */
+/* the Peloton question over the window; the row of buttons under it does not widen the page of a narrow
+   window (the table is hidden by the page) */
+html.modern:not(.browser) .overlay:not([hidden]) ~ .floating-actions {
+  display: none;
+}
 html.modern .overlay {
   background: var(--qz-surface-high);
 }
@@ -241,8 +261,7 @@ html.modern.browser #maintable tr {
   grid-template-rows: auto 1fr minmax(18px, auto);
   align-items: center;
   margin: 4px;
-  /* 16 at the sides as a Material 3 card, not 12 of Home.qml: there an icon stands before the name, here the
-     name would touch the zone bar */
+  /* 16 at the sides as a Material 3 card, not 12 of Home.qml: a name without its icon would touch the zone bar */
   padding: 12px 16px;
   min-height: 123px;
   box-sizing: border-box;
@@ -256,15 +275,27 @@ html.modern.browser #maintable td {
   border: none;
   min-width: 0;
 }
-/* the emoji before the name: every system draws them in its own way; the name says it */
+/* the icon before the name, as on the tiles of Home.qml (icon 20, 6 to the name, for the name 13): 24 and 8 here,
+   for the name 16. Over the start of the name line, which leaves it the room; the page hides it with the tile
+   icons switched off in the app (theme_tile_icon_enabled, the style of the cell) */
 html.modern.browser #maintable td.icon {
-  display: none;
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  line-height: 0;
+}
+html.modern.browser #maintable .tile-icon {
+  width: 24px;
+  height: 24px;
 }
 html.modern.browser #maintable td:nth-child(2) {
   grid-row: 1;
   grid-column: 1 / -1;
   align-self: start;
   text-align: left !important;
+  /* the height of the icon: the name in the middle of it */
+  line-height: 24px;
+  padding-left: 32px;
   /* 16 (Material 3 Title Medium), not 13 of the phone tiles: the page is read from the trainer, 1-2 m away. The
      names stay in the capitals of the table: lowercase by CSS breaks Turkish (HIZ, DİRENÇ: the page has no lang)
      and abbreviations (FC, PEL.) */
@@ -618,6 +649,29 @@ html.modern.browser.compact #maintable td:nth-child(2) {
   grid-column: 1;
   align-self: center;
   font-size: 14px;
+  line-height: normal;
+  padding-left: 24px;
+}
+/* the icon 18 for the name 14, in the middle of the row */
+html.modern.browser.compact #maintable td.icon {
+  left: 14px;
+  top: 50%;
+  margin-top: -9px;
+}
+html.modern.browser.compact #maintable .tile-icon {
+  width: 18px;
+  height: 18px;
+}
+/* the tile icons switched off in the app: the page hides the cell (its style), the name takes its place */
+html.modern.browser #maintable tr td.icon[style*="none"] + td {
+  padding-left: 0;
+}
+/* the name does not fit beside the icon (fitName() of floating.htm): the name alone */
+html.modern.browser #maintable tr.no-room td.icon {
+  display: none;
+}
+html.modern.browser #maintable tr.no-room td.icon + td {
+  padding-left: 0;
 }
 html.modern.browser.compact #maintable td:nth-child(4):not(.values) {
   grid-row: 1;

@@ -84,6 +84,21 @@ TEST_F(VirtualBikeBleRecoveryTest, HonorsDisabledAndRelaxedSettingsAtExecution) 
     EXPECT_FALSE(VirtualBikeBleRecoveryTestAccess::pending(*endpoint));
 }
 
+TEST_F(VirtualBikeBleRecoveryTest, SuspendedTrainerCancelsPendingRecoveryAndClearsCommands) {
+    VirtualBikeBleRecoveryTestAccess::seedCommands(*endpoint);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    endpoint->rebindTrainer(nullptr);
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 0);
+    EXPECT_FALSE(VirtualBikeBleRecoveryTestAccess::pending(*endpoint));
+    EXPECT_EQ(VirtualBikeBleRecoveryTestAccess::bleCommand(*endpoint), 0);
+    EXPECT_EQ(VirtualBikeBleRecoveryTestAccess::dirconCommand(*endpoint), 0);
+    endpoint->rebindTrainer(&trainer);
+    VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
+    drainRecovery();
+    EXPECT_EQ(endpoint->rebuilds, 1);
+}
+
 TEST_F(VirtualBikeBleRecoveryTest, DestructionCancelsQueuedRecovery) {
     VirtualBikeBleRecoveryTestAccess::schedule(*endpoint);
     endpoint.reset();
@@ -356,5 +371,20 @@ TEST_F(PowerSensorRecoveryTest, KeepsOriginalVirtualEndpointAcrossTrainerDestruc
     BluetoothPowerRecoveryTestAccess::attachTrainer(*manager, trainer);
     BluetoothPowerRecoveryTestAccess::restore(*manager, manager->device());
     EXPECT_EQ(manager->device()->VirtualDevice(), original);
+    EXPECT_EQ(original->rebuilds, 0);
+}
+
+TEST_F(PowerSensorRecoveryTest, DifferentTrainerCannotAdoptPreservedEndpoint) {
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    settings.qsettings.setValue(QZSettings::dircon_yes, false);
+    auto *original = new TestBleEndpoint(manager->device());
+    manager->device()->adoptVirtualDevice(original);
+    QPointer<virtualdevice> alive(original);
+    BluetoothPowerRecoveryTestAccess::preserve(*manager, manager->device());
+    BluetoothPowerRecoveryTestAccess::cleanup(*manager);
+    BluetoothPowerRecoveryTestAccess::attachTrainer(*manager, left);
+    BluetoothPowerRecoveryTestAccess::restore(*manager, manager->device());
+    ASSERT_FALSE(alive.isNull());
+    EXPECT_NE(manager->device()->VirtualDevice(), original);
     EXPECT_EQ(original->rebuilds, 0);
 }

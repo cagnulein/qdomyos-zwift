@@ -167,7 +167,9 @@ wahookickruntreadmill::FtmsTreadmillData wahookickruntreadmill::parseFtmsTreadmi
 }
 
 void wahookickruntreadmill::changeSpeed(double speed) {
-    if (requestSpeed >= 0) {
+    // With Auto Resistance off the base class only records the request: a speed from an app must not be added
+    // to the pending one of a tile
+    if (autoResistanceEnable && requestSpeed >= 0) {
         // Another command is already pending (not yet sent by update()).
         // Accumulate from the pending speed rather than the (stale) telemetry speed.
         double step = speed - currentSpeed().value();
