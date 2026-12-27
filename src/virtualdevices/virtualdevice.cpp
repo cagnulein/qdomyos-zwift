@@ -1,7 +1,9 @@
 #include "virtualdevice.h"
 #include <QBluetoothLocalDevice>
 #include <QDebug>
+#include <QLowEnergyService>
 #ifdef Q_OS_ANDROID
+#include <QAndroidJniObject>
 #include <QtAndroid>
 #endif
 
@@ -39,5 +41,50 @@ bool virtualdevice::noBluetoothAdapter() {
     return bluetoothPermissionDenied() || QBluetoothLocalDevice::allDevices().isEmpty();
 #else
     return false;
+#endif
+}
+
+QString virtualdevice::nameOnAir(const QString &name) {
+#ifdef Q_OS_ANDROID
+    Q_UNUSED(name)
+    const QList<QBluetoothHostInfo> adapters = QBluetoothLocalDevice::allDevices();
+    return adapters.isEmpty() ? QString() : adapters.first().name();
+#else
+    return name;
+#endif
+}
+
+#ifdef Q_OS_ANDROID
+bool virtualdevice::bluetoothOff() {
+    const QAndroidJniObject adapter = QAndroidJniObject::callStaticObjectMethod(
+        "android/bluetooth/BluetoothAdapter", "getDefaultAdapter", "()Landroid/bluetooth/BluetoothAdapter;");
+    return !adapter.isValid() || adapter.callMethod<jint>("getState") != 12; // BluetoothAdapter.STATE_ON
+}
+
+QStringList virtualdevice::linkedDevices() {
+    const QAndroidJniObject list = QAndroidJniObject::callStaticObjectMethod(
+        "org/cagnulen/qdomyoszwift/BleAdvertiser", "linkedDevices", "(Landroid/content/Context;)Ljava/lang/String;",
+        QtAndroid::androidContext().object());
+    return list.toString().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+}
+#endif
+
+void virtualdevice::followApps(const QList<QLowEnergyService *> &services) {
+#ifdef Q_OS_ANDROID
+    m_appLinks.clear(); // a new server has no clients
+    for (QLowEnergyService *service : services) {
+        if (!service)
+            continue;
+        connect(service, &QLowEnergyService::descriptorWritten, this,
+                [this](const QLowEnergyDescriptor &descriptor, const QByteArray &value) {
+                    // the first byte is 0 when a client unsubscribes
+                    if (descriptor.uuid() ==
+                            QBluetoothUuid(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration) &&
+                        !value.isEmpty() && value.at(0) != 0)
+                        m_appLinks = linkedDevices();
+                });
+    }
+#else
+    Q_UNUSED(services)
 #endif
 }

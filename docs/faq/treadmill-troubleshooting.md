@@ -142,6 +142,8 @@ QZ uses this setting to round requested incline values to a supported step befor
 
 This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior. A LifeSmart treadmill owner also confirmed that changing Inclination Step from 0.5 to 1, saving and restarting QZ restored physical incline control. Previously QZ repeatedly requested 0.5% while the treadmill reported 0%. The separate Garmin heart-rate connection was not resolved by this setting. A BGYM DD05 FTMS walking-pad owner also confirmed that setting Inclination Step to 1 restored manual incline control; the machine did not respond correctly to fractional incline requests. A Megagym Infinity Pro owner (Bluetooth name beginning with FS-) likewise confirmed physical incline movement after setting **Inclination Step = 1**, saving and restarting QZ, with **Simulate Inclination with Speed** disabled. The treadmill accepted a fractional request but did not move until the increment matched its physical console. Manual incline control and, in a subsequent test, MyWhoosh automatic incline were both confirmed on that machine. See [MyWhoosh Running pairing and gradient setup](mywhoosh.md).
 
+An FS-E16457 FitShow treadmill owner also confirmed on the Android beta that changing **Settings > Advanced Settings > Inclination Step** from 0.5 to 1 restored both increase and decrease from QZ's incline controls; the owner kept **Inclination Overrides** at 1:1. The setting is just below Minimum Inclination. This confirms manual incline increments on that setup, not pause/resume behavior or whether incline remains unchanged when speed changes.
+
 ## Can Zwift automatically control both treadmill incline and speed through QZ?
 
 QZ can use the Zwift integration for **automatic inclination**. Configure your Zwift credentials in QZ and enable the Zwift auto-inclination option.
@@ -409,3 +411,22 @@ If QZ opens as though a workout is already running while the treadmill is statio
 **Kinomap Stop:** After testing Android build `9d2dff5`, which included the Stop forwarding change in [PR #6421](https://github.com/cagnulein/qdomyos-zwift/pull/6421), the same owner explicitly confirmed that pressing Stop in Kinomap physically stopped the belt without intervention in QZ or at the console during the completed test. Automatic incline continued to work. The Stop change has been merged into master; use a build containing it. This confirms remote Stop on the tested Android setup with the experimental profile, not every treadmill, remote Pause, automatic speed, or iOS. Never rely on a remote app or software acknowledgment as an emergency stop; keep the physical STOP and safety key accessible.
 
 See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.
+
+## My ProForm 905 CST connects to QZ, but its speed and incline controls do not respond. What should I try?
+
+On a ProForm 905 CST (PFTL10916, console firmware v80.44, Bluetooth name `I_TL`), an owner using an Android QZ test APK confirmed that control began working after starting the treadmill from QZ with the **ProForm/NordicTrack Generic (Experimental)** profile enabled.
+
+1. Select the experimental profile under **Settings > Treadmill Options > ProForm/NordicTrack Options > Specific Model**.
+2. With the treadmill stopped, fully close and restart QZ and wait for it to connect.
+3. With the belt unoccupied, safety key attached and physical STOP within reach, press **Start in QZ** rather than starting from the treadmill console.
+4. Test small manual speed and incline changes before connecting a training app. Stop physically if anything behaves unexpectedly.
+
+The owner reported successful control during a brief Zwift route test after starting from QZ; the 505 CST and 705 CST profiles had not been able to start the treadmill from QZ. Incline appeared higher than expected during the short test, so incline calibration, longer automatic workouts and remote Stop are not confirmed. The exact APK build number was not reported. The result is specific to the tested Android experimental profile, not a guarantee for other firmware, iOS or older builds.
+
+## Can QZ run an XML workout on a BH ZX20 Dual (PAFERS)?
+
+**Experimental iOS hardware result:** An owner tested the BH ZX20 Dual with QZ 2.22 TestFlight build **1840**, containing experimental ZX20 driver work from [PR #6422](https://github.com/cagnulein/qdomyos-zwift/pull/6422). The owner explicitly confirmed a complete 1 → 2 → 1 km/h XML workout with automatic stop at the end, and a separate 0 → 1 → 2 → 0% incline sequence.
+
+The tested driver accepts whole-kilometre-per-hour speed targets only. Decimal speed requests (such as 1.3 and 2.7 km/h) were rejected rather than rounded to another speed. The console can report decimal speeds, but setting them via the Bluetooth protocol has not been established. For the tested experimental driver, use whole-number speed targets in the XML. See [automatic Stop at the end of a training program](training-programs.md#why-does-my-treadmill-not-stop-automatically-when-a-qz-interval-program-finishes) and [the separate speed/incline compensation settings](#my-treadmill-changes-speed-unexpectedly-when-a-workout-changes-incline-how-can-i-keep-the-programmed-speed).
+
+These results are for the specific iOS test build and short hardware tests, not a released ZX20 driver, general Bluetooth-reconnect validation, or confirmation of independent fixed speed across all incline transitions. The PR remains unmerged and the control implementation is experimental. Do not rely on an app or a zero speed reading as an emergency stop; keep the physical STOP and safety key accessible and keep the belt unoccupied in any authorized control test.

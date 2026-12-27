@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 dk</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>şimdi</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -133,6 +144,233 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Geçerli yapılandırma</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Antrenman aleti</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensörler</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Sanal cihaz</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Bağlantılar</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth kapalı</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Cihaz aranıyor…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Arama durdu</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Antrenman aleti yok</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Sensör yok</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo doğrudan bağlantı</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Oturum açık</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Oturum açılmadı</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Bağlantı yok</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik bisiklet</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Merdiven makinesi</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Atlama ipi</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Bağlı</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Bağlı değil</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simülasyon</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Bağlantı durumu bilinmiyor, son değer %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Bağlantı durumu bilinmiyor</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Nabız</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadans</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Güç</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Fan</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Antrenman aleti bekleniyor</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Antrenman aleti bağlanınca başlar</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Çalışmıyor</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Yalnızca Wi-Fi üzerinden</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Uygulama Bluetooth ile bağlı</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Bluetooth ile bağlı uygulama yok</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Aletin verilerinde ve ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Aletin verilerinde gönderiliyor; ayrı servis duyurulmuyor</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Yalnızca aletin verilerinde gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Yalnızca ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Yalnızca duyurulmayan ayrı bir servis olarak gönderiliyor</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Gönderilmiyor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Saat, QZ&apos;yi adım sensörü olarak kullanabilir</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Saat, QZ&apos;yi güç ölçer olarak kullanabilir</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Saat bunu kullanamaz: %1 ayarını açın</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Bu sanal cihaz tarafından kullanılmıyor</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Uygulama bağlantıları: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Uygulama bağlı</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Bağlı uygulama yok</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Son kullanım: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Listeden kaldır</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>&quot;%1&quot; listeden kaldırılsın mı? Yeniden bağlandığında listeye geri gelir.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Kaldır</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 cihazını listeden kaldır</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -223,6 +461,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Bulunan nabız sensörleri: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Cihazın nabzını kullan</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -528,6 +770,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Kutucuğu kaldır: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Grafik seçenekleri: %1</translation>
     </message>
 </context>
 <context>
@@ -2646,6 +2892,16 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Grafikler arasında geçiş için sola veya sağa kaydırın</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Grafikleri otomatik değiştir</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Otomatik grafik değişimini durdur</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ORT.</translation>
     </message>
@@ -2894,6 +3150,66 @@ QZ ayarları güncellensin mi?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Bu sayfanın ekran görüntüsünü alın. Ardından QZ&apos;yi tamamen kapatın, yeniden açın ve spor aletinizin bağlanmasını bekleyin.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ&apos;yi ekranda açık tutun.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>QZ ve %1 uygulamasını aynı ağa bağlayın.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>%1 uygulamasını başka bir cihazda çalıştırın.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>%1 uygulamasında %2 seçeneğini açın.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>%1 cihazını iki kez seçin: %2 olarak ve %3 olarak.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>%1 uygulamasında koşu hızı kaynağı olarak %2 cihazını seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>%1 uygulamasında %2 cihazını %3 olarak seçin.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ veya bu cihazın adı</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Bu cihazın adı</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Android&apos;de %1 başka bir ad gösterir: QZ veya bu cihazın adı.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>%1 uygulamasında ekipman ekleyin ve spor aletinizin markasını değil, %2 markasını seçin.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Bu cihazı seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>%1 uygulamasında spor aletinizi değil, bu cihazı %2 olarak seçin.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>%1 uygulamasında bu cihazı kürek makinesi olarak seçin.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>QZ&apos;ye hoş geldiniz</translation>
     </message>
@@ -3076,6 +3392,14 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Burada seçilen özelliğe göre özel ayarlar görüntülenir.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 uygulamasını QZ&apos;ye bağlayın</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>%1 uygulamasında şunu arayın</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3718,6 +4042,26 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Smaller window</source>
         <translation>Pencereyi küçült</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Pencereyi simge durumuna küçült</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ antrenman penceresi, simge durumunda</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton sorusu yanıt bekliyor</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Diğer tarafa taşı</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Pencereyi kapat</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4392,6 +4736,16 @@ This may take a few moments on first startup.</source>
         <translation>Android 30 s içinde 5 Bluetooth aramasına izin verir, sonraki arama %1 s sonra başlar</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (nabız sensörü): nabız yok. Cihaz %2 bpm nabız gönderiyor. Bunun yerine o kullanılsın mı? Sensörü &quot;Nabız seçenekleri&quot; bölümünden yeniden seçebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Bulunamadı: %1 (nabız sensörü). Cihaz %2 bpm nabız gönderiyor. Bunun yerine o kullanılsın mı? Sensörü &quot;Nabız seçenekleri&quot; bölümünden yeniden seçebilirsiniz.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>duraklatıldı</translation>
@@ -4806,6 +5160,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>SİYAH EKRAN</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempo seviyesi</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5078,6 +5436,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Settings</source>
         <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Geçerli yapılandırma</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5654,6 +6016,34 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Catalan</source>
         <translation>Katalanca</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonca</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letonca</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litvanca</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Hırvatça</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovence</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovakça</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgarca</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -6843,6 +7233,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Grafikler sayfasında, ana ekrandaki canlı grafikte ve antrenman e-postasının grafiklerinde güç, kadans ve hız çizgileri saniye saniye ham değerler yerine seçilen pencere üzerinden hareketli ortalama olarak çizilir. Canlı grafikte bu, her noktaya kadar (nokta dahil) son saniyelerin ortalamasıdır. Otomatik: antrenman sırasında 3 saniye; Durdur&apos;dan sonra 3 saniye ve antrenmanın her tam 30 dakikası için 2 saniye daha, en fazla 15. Ortalamalar, maksimumlar, bölgeler, güç dağılımı ve FIT dosyası yine ham değerleri kullanır. Varsayılan: Kapalı.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Otomatik grafik değişimi (saniye):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Tam ekrandaki her grafiğin bir sonrakine geçmeden önce ne kadar gösterileceği, 1 ile 60 saniye arasında. Değişimi başlatmak için bir grafiği tam ekran açın ve sağ üst köşedeki oynat düğmesine dokunun. Varsayılan değer 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -9955,8 +10353,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Hız</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sıra numarası:</translation>
+        <source>Order index:</source>
+        <translation>Sıra numarası:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10353,16 +10751,16 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Direnç ön ayarı 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>değer:</translation>
+        <source>Value:</source>
+        <translation>Değer:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etiket:</translation>
+        <source>Label:</source>
+        <translation>Etiket:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>renk:</translation>
+        <source>Color:</source>
+        <translation>Renk:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10429,8 +10827,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Güç bölgesi ön ayarı 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>bölge değeri:</translation>
+        <source>Zone value:</source>
+        <translation>Bölge değeri:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10639,6 +11037,42 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Hız ön ayarı 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (bisiklet)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Bisiklet hızından mil veya kilometre başına güncel tempo, ikinci satırda ortalama ve en yüksek tempo (bisiklet)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Grafik stili:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Gösterilen dakika (tüm grafikler):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Değer ve eğri</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Tüm kutucukta grafik</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Kapalı</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton kürek tempo seviyesi</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Antrenman sırasında Peloton kürek tempo seviyesini ayarlayın.</translation>
     </message>
 </context>
 <context>

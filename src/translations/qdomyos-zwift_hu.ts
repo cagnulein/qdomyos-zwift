@@ -9,6 +9,17 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 perc</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>most</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -133,6 +144,233 @@
     </message>
 </context>
 <context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Jelenlegi összeállítás</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Edzőgép</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Érzékelők</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuális eszköz</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Kapcsolatok</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>A Bluetooth ki van kapcsolva</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Eszköz keresése...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>A keresés leállt</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Nincs edzőgép</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Nincs érzékelő</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo közvetlen csatlakozás</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Bejelentkezve</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nincs bejelentkezve</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Nincs kapcsolat</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kerékpár</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Futópad</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptikus tréner</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Evezőpad</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Lépcsőzőgép</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Ugrókötél</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Csatlakoztatva</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nincs csatlakoztatva</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Szimulált</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>A kapcsolat állapota ismeretlen, utolsó érték: %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>A kapcsolat állapota ismeretlen</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Pulzus</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadencia</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Teljesítmény</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Várakozás az edzőgépre</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Az edzőgép csatlakozásakor indul</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Nem fut</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Csak Wi-Fin</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Alkalmazás csatlakoztatva Bluetoothon</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Nincs Bluetoothon csatlakozó alkalmazás</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Elküldve az edzőgép adataiban és külön szolgáltatásként</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Elküldve az edzőgép adataiban; a külön szolgáltatás nincs meghirdetve</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Csak az edzőgép adataiban elküldve</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Csak külön szolgáltatásként elküldve</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Csak külön szolgáltatásként elküldve, amely nincs meghirdetve</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Nincs elküldve</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Az óra lépésérzékelőként használhatja a QZ-t</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Az óra teljesítménymérőként használhatja a QZ-t</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Az óra nem tudja használni: kapcsolja be ezt: %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Ez a virtuális eszköz nem használja</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Alkalmazáskapcsolatok: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Alkalmazás csatlakoztatva</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Nincs csatlakozó alkalmazás</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>MMMM d.</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>yyyy. MMMM d.</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Utoljára használva: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Eltávolítás a listáról</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Eltávolítja a listáról: „%1”? Az eszköz visszakerül, amikor újra csatlakozik.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Eltávolítás a listáról: %1</translation>
+    </message>
+</context>
+<context>
     <name>DeviceComboBox</name>
     <message>
         <source>recognized as a bike</source>
@@ -223,6 +461,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Talált pulzusmérők: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Az edzőgép pulzusa</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -512,6 +754,10 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Csempe eltávolítása: %1</translation>
+    </message>
+    <message>
+        <source>Chart options: %1</source>
+        <translation>Diagram beállításai: %1</translation>
     </message>
 </context>
 <context>
@@ -2630,6 +2876,16 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>A diagramok közötti váltáshoz pöccintsen balra vagy jobbra</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Diagramok automatikus váltása</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Diagramok automatikus váltásának leállítása</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>ÁTL</translation>
     </message>
@@ -2878,6 +3134,66 @@ Szeretné frissíteni a QZ beállításait?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Készítsen képernyőképet erről az oldalról. Ezután zárja be teljesen a QZ-t, nyissa meg újra, és várja meg, amíg az edzőgép csatlakozik.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Tartsa a QZ-t a képernyőn.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Csatlakoztassa a QZ-t és a(z) %1 alkalmazást ugyanahhoz a hálózathoz.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Futtassa a(z) %1 alkalmazást egy másik eszközön.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>A(z) %1 alkalmazásban kapcsolja be ezt: %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Válassza ki kétszer ezt: %1 – egyszer mint %2, egyszer mint %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>A(z) %1 alkalmazásban a futási sebesség forrásaként ezt válassza: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>A(z) %1 alkalmazásban ezt válassza: %2, a következőként: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ vagy ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>A(z) %1 Androidon más nevet mutat: a QZ-t vagy ennek az eszköznek a nevét.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>A(z) %1 alkalmazásban adjon hozzá egy gépet, és a(z) %2 márkát válassza, ne az edzőgépe márkáját.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Válassza ki ezt az eszközt.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza a következőként: %2, és ne az edzőgépét.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza evezőgépként.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Üdvözöljük a QZ-ben</translation>
     </message>
@@ -3060,6 +3376,14 @@ A következő kérdésekkel a QZ-t az edzőgépéhez és a céljaihoz szabhatja.
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Itt jelennek majd meg a kiválasztott funkcióhoz tartozó egyéni konfigurációk.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 csatlakoztatása a QZ-hez</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Ezt keresse itt: %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3702,6 +4026,26 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Ablak kicsinyítése</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Ablak kis méretre zárása</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ edzésablak, kis méretben</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-kérdés válaszra vár</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Áthelyezés a másik oldalra</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Ablak bezárása</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -4376,6 +4720,16 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Az Android 30&#xa0;s alatt 5 Bluetooth-keresést engedélyez, a következő %1 s múlva indul.</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulzusérzékelő): nincs pulzusadat. Az edzőgép %2 bpm pulzust küld. Használjuk inkább ezt? Az érzékelőt a „Pulzus beállításai” részben választhatod ki újra.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulzusérzékelő) nem található. Az edzőgép %2 bpm pulzust küld. Használjuk inkább ezt? Az érzékelőt a „Pulzus beállításai” részben választhatod ki újra.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>szüneteltetve</translation>
@@ -4790,6 +5144,10 @@ majd indítsa újra a QZ-t</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>FEKETE KÉPERNYŐ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempószint</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5062,6 +5420,10 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
     <message>
         <source>Settings</source>
         <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Jelenlegi összeállítás</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5638,6 +6000,34 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Catalan</source>
         <translation>Katalán</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Észt</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lett</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litván</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Horvát</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Szlovén</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Szlovák</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bolgár</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -6803,6 +7193,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>A Diagramok oldalon, a főképernyő élő diagramján és az edzésről szóló e-mail diagramjain a teljesítmény, a pedálfordulat és a sebesség vonalát a választott ablakra vett mozgóátlagként rajzolja a másodpercenkénti nyers értékek helyett. Az élő diagramon ez az utolsó másodpercek átlaga az egyes pontokig, a pontot is beleértve. Automatikus: edzés közben 3 másodperc; Stop után 3 másodperc, plusz 2 az edzés minden teljes 30 percéért, legfeljebb 15. Az átlagok, a maximumok, a zónák, a teljesítményeloszlás és a FIT-fájl továbbra is a nyers értékeket használja. Alapértelmezés: Ki.</translation>
+    </message>
+    <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Diagramok automatikus váltása (másodperc):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Mennyi ideig látszik egy-egy teljes képernyős diagram a következő előtt, 1 és 60 másodperc között. A váltás indításához nyisson meg egy diagramot teljes képernyőn, és koppintson a jobb felső sarokban lévő lejátszás gombra. Az alapértelmezett érték 5.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -9931,8 +10329,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Sebesség</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>sorszám:</translation>
+        <source>Order index:</source>
+        <translation>Sorszám:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10329,16 +10727,16 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított ellenállás</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>érték:</translation>
+        <source>Value:</source>
+        <translation>Érték:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>címke:</translation>
+        <source>Label:</source>
+        <translation>Címke:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>szín:</translation>
+        <source>Color:</source>
+        <translation>Szín:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10405,8 +10803,8 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>1. előbeállított teljesítményzóna</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zónaérték:</translation>
+        <source>Zone value:</source>
+        <translation>Zónaérték:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10615,6 +11013,42 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>10. előbeállított sebesség</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempó (kerékpár)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuális tempó mérföldenként vagy kilométerenként a kerékpár sebességéből, a második sorban az átlagos és a legjobb tempó (kerékpár)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Diagram stílusa:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Megjelenített percek (minden diagram):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Érték és görbe</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Diagram a teljes csempén</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Ki</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton evezési tempószint</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Edzés közben állítsd be a Peloton evezési tempószintet.</translation>
     </message>
 </context>
 <context>

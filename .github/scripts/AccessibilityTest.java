@@ -30,7 +30,7 @@
 // the press is checked (CustomQtActivity -> focusedNameChanged), not only see it when it reads the
 // node again.
 // Example: Start=First-time_setup Increase_Resistance=Resistance:_1 tap:Settings=Tiles_Options
-//          see:Speed,_order_index:_0 none:0 told:General_Options,_Collapsed=General_Options,_Expanded
+//          see:Speed,_Order_index:_0 none:0 told:General_Options,_Collapsed=General_Options,_Expanded
 import android.app.UiAutomation;
 import android.graphics.Rect;
 import android.os.HandlerThread;

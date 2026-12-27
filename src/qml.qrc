@@ -58,6 +58,7 @@
         <file>inner_templates/chartjs/ajax-loader.gif</file>
         <file>Classifica.qml</file>
         <file>Credits.qml</file>
+        <file>CurrentSetup.qml</file>
         <file>WebEngineTest.qml</file>
         <file>profiles.qml</file>
         <file>SwagBagView.qml</file>
@@ -156,6 +157,11 @@
         <file>inner_templates/workoutpreview/preview.html</file>
         <file>inner_templates/trainingbrowser/browser.html</file>
         <file>ChartFooter.qml</file>
+        <file>ChartTile.qml</file>
+        <file>TileChartRows.qml</file>
+        <file>ChartTilePanel.qml</file>
+        <file>ChartStyleCard.qml</file>
+        <file>UiChips.qml</file>
         <file>ChartFooterInnerJS.qml</file>
         <file>ChartFooterInnerNoJS.qml</file>
         <file>inner_templates/chartjs/dochartliveheart.js</file>
