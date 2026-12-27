@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Kích thước</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Hiển thị TB và MAX</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5170,6 +5174,10 @@ rồi khởi động lại QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Điều hướng phải</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Guồng chân (spm)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

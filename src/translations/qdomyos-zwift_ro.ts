@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Dimensiune</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Afișează MED. și MAX.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5170,6 +5174,10 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>Navighează la dreapta</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadență (spm)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

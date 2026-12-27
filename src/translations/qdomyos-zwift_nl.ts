@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Grootte</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Gem. en max. tonen</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5220,6 +5224,10 @@ en herstart QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Naar rechts navigeren</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadans (spm)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

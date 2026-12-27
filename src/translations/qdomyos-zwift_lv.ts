@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Izmērs</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Rādīt VID. un MAKS.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5170,6 +5174,10 @@ un restartējiet QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Tempa līmenis</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadence (soļi/min)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

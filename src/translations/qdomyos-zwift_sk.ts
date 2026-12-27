@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Veľkosť</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Zobraziť priem. a max.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5170,6 +5174,10 @@ a reštartujte QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Úroveň tempa</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencia (kr./min)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

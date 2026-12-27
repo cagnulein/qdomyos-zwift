@@ -3251,6 +3251,9 @@ class QZSettings {
     /**
      * @brief Show a confirmation dialog before stopping a workout from the UI.
      */
+    static const QString treadmill_ftms_stop_saves_workout;
+    static constexpr bool default_treadmill_ftms_stop_saves_workout = false;
+
     static const QString confirm_stop_workout;
     static constexpr bool default_confirm_stop_workout = false;
 
@@ -3845,6 +3848,13 @@ class QZSettings {
      */
     static const QString tile_sizes;
     static const QString default_tile_sizes;
+
+    /**
+     * @brief The tiles of the home page without AVG and MAX in the modern look: "watt,heart", the names as in
+     * tile_*_enabled. Read and written by homeform::tileAveragesHidden() and tileAveragesHiddenWith()
+     */
+    static const QString tile_averages_hidden;
+    static const QString default_tile_averages_hidden;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

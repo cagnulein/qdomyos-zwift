@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>आकार</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>AVG और MAX दिखाएँ</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5155,6 +5159,10 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>दाएँ नेविगेट करें</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>कैडेंस (spm)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>

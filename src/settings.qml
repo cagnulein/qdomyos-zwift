@@ -3211,6 +3211,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int tile_rower_pace_level_order: 86
             property string tile_sizes: ""
             property string ftms_hint_device: ""
+            property bool treadmill_ftms_stop_saves_workout: false
+            property string tile_averages_hidden: ""
             property bool tile_required_speed_enabled: false
             property int tile_required_speed_order: 85
             property real required_speed_target_average_kmh: 10.0
@@ -14106,6 +14108,30 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     Label {
                         text: qsTr("Turn this on to have QZ go into Pause mode upon opening when using a treadmill. This is for treadmills only. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: treadmillFtmsStopSavesWorkoutDelegate
+                        text: qsTr("Save workout when treadmill stops")
+                        checked: settings.treadmill_ftms_stop_saves_workout
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: settings.treadmill_ftms_stop_saves_workout = checked
+                    }
+
+                    Label {
+                        text: qsTr("Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

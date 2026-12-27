@@ -25,6 +25,10 @@
         <source>Size</source>
         <translation>Ukuran</translation>
     </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -5170,6 +5174,10 @@ lalu mulai ulang QZ</translation>
     <message>
         <source>Nav Right</source>
         <translation>Navigasi ke kanan</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
     </message>
     <message>
         <source>Req. Speed (%1/h)</source>
