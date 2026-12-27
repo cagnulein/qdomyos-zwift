@@ -811,7 +811,7 @@ class homeform : public QObject {
     int zwiftLogin() { return m_zwiftLoginState; }
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
-    // the messages since the last call, in their order: { text, series } (main.qml, showPendingToasts())
+    // the messages since the last call, in their order: { text, series, untilTapped } (main.qml, showPendingToasts())
     Q_INVOKABLE QVariantList takeToasts();
     bool stravaUploadRequested() { return m_stravaUploadRequested; }
     bool garminMfaRequested() { return m_garminMfaRequested; }
@@ -887,9 +887,14 @@ class homeform : public QObject {
     // series: a name for messages that follow each other (a progress, the readings of a sensor); a new one replaces
     // the one on the screen instead of adding another toast
     void setToastRequested(const QString &value, const QString &series = QString());
-    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
+    // a message that asks the user to do something: it stays on the screen until it is tapped
+    void setToastUntilTapped(const QString &value);
+    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now.
+    // Once for each message: some drivers find the same thing at every write or at every connection
     void requestRestartToApply(QString message) {
-        m_restartToApply = true;
+        if (m_restartsToApply.contains(message))
+            return;
+        m_restartsToApply.append(message);
         emit restartToApplyRequested(message);
     }
     // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
@@ -1630,7 +1635,7 @@ public:
     int m_ftmsNoDataSeconds = 0;
     bool m_ftmsHintHome = true;
     // a driver found the setting for the machine by itself, and it works after a restart: nothing to ask about it
-    bool m_restartToApply = false;
+    QStringList m_restartsToApply;
     void ftmsNoDataCheck();
     bool offerMachineWorksHint();
     bool openSupportEmail(const QString &subject, QString body, const QString &attachmentPath);

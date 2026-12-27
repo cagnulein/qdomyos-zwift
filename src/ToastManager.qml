@@ -18,8 +18,11 @@ ListView {
       * @param {real} duration Duration to show in milliseconds, defaults to the time to read the text
       * @param {string} series Name of a series: its new message replaces the one on the screen. The same text
       * again does not add a toast either: it blinks and stays longer
+      * @param {bool} untilTapped The message stays until it is tapped
       */
-    function show(text, duration, series) {
+    function show(text, duration, series, untilTapped) {
+        // a driver that tries again and again sends its message again: for 5 minutes after the tap it goes by itself
+        var stay = untilTapped === true && !(Date.now() - (tappedAt[text] || 0) < 300000);
         // Always a number: a ListModel role takes its type from the first insert, so after one
         // toast with a duration an undefined one came back as 0 and the toast lasted 0.6 s
         var time = (typeof duration === "number" && duration > 0) ? duration : 0;
@@ -29,10 +32,13 @@ ListView {
             if (name !== "" ? model.get(i).series === name : model.get(i).text === text)
                 shown = i;
         }
+        // still there, and it was read out already
+        if (shown >= 0 && model.get(shown).stay)
+            return;
         if (shown >= 0)
-            model.set(shown, {text: text, duration: time, series: name, times: model.get(shown).times + 1});
+            model.set(shown, {text: text, duration: time, series: name, stay: stay, times: model.get(shown).times + 1});
         else
-            model.insert(0, {text: text, duration: time, series: name, times: 1});
+            model.insert(0, {text: text, duration: time, series: name, stay: stay, times: 1});
         // The toast is drawn by QML only: a screen reader (TalkBack, VoiceOver) says nothing about it
         if (typeof rootItem !== "undefined" && rootItem) {
             rootItem.announceForAccessibility(text);
@@ -52,6 +58,8 @@ ListView {
     id: root
 
     readonly property real edgeMargin: 10
+    // text of a message that stays until tapped -> when it was tapped
+    property var tappedAt: ({})
 
     z: Infinity
     spacing: 5
@@ -72,6 +80,11 @@ ListView {
     delegate: Toast {
         // grows with every repeat of the message
         readonly property int timesShown: times
+        untilTapped: stay
+        onTapped: {
+            root.tappedAt[text] = Date.now();
+            root.model.remove(index);
+        }
         function display() {
             // the same text again: from almost transparent, show() fades it in from here
             if (times > 1 && series === "")

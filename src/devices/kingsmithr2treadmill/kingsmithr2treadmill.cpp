@@ -598,7 +598,7 @@ void kingsmithr2treadmill::serviceScanDone(void) {
         emit debug(QStringLiteral("Kingsmith BLE communication service not found; disconnecting and retrying"));
         if (missingCommunicationServiceCount < 3 && ++missingCommunicationServiceCount == 3 &&
             homeform::singleton()) {
-            homeform::singleton()->setToastRequested(
+            homeform::singleton()->setToastUntilTapped(
                 QObject::tr("Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill."));
         }
         m_control->disconnectFromDevice();

@@ -860,7 +860,7 @@ ApplicationWindow {
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
                 rootItem.announceForAccessibility(message);
             } else {
-                toast.show(message, 0, pending[i].series);
+                toast.show(message, 0, pending[i].series, pending[i].untilTapped);
             }
         }
     }

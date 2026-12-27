@@ -103,7 +103,7 @@ void ypootreadmill::btinit() {
     requestInclination = -100;
     emit debug(QStringLiteral("YPOO M5: initialization failed; motor commands disabled"));
     if (homeform::singleton())
-        homeform::singleton()->setToastRequested(QObject::tr("YPOO M5 initialization failed; reconnect required"));
+        homeform::singleton()->setToastUntilTapped(QObject::tr("YPOO M5 initialization failed; reconnect required"));
     return;
 }
 

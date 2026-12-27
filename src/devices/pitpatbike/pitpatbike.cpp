@@ -518,7 +518,7 @@ void pitpatbike::serviceScanDone(void) {
         gattCommunicationChannelService->discoverDetails();
     } else {
         if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("Bluetooth Service Error! Restart the bike!"));
+            homeform::singleton()->setToastUntilTapped(QObject::tr("Bluetooth Service Error! Restart the bike!"));
         m_control->disconnectFromDevice();
     }
 }

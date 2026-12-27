@@ -23,6 +23,11 @@ Rectangle {
       */
     function show(text, duration) {
         message.text = text;
+        if (untilTapped) {
+            animation.stop();
+            fadeIn.restart();
+            return;
+        }
         if (typeof duration !== "undefined") { // checks if parameter was passed
             time = Math.max(duration, 2 * fadeTime);
         }
@@ -31,6 +36,12 @@ Rectangle {
         }
         animation.restart();
     }
+
+    /**
+      * @brief Stays until it is tapped, with a cross on the right: the message asks to do something
+      */
+    property bool untilTapped: false
+    signal tapped()
 
     /**
       * Private
@@ -51,7 +62,7 @@ Rectangle {
         margins: margin
     }
 
-    height: message.height + margin
+    height: untilTapped ? Math.max(48, message.height + 16) : message.height + margin
     radius: window.ui.modern ? 14 : margin
 
     opacity: 0
@@ -65,13 +76,46 @@ Rectangle {
         id: message
         color: window.ui.modern ? window.ui.inverseText : "white"
         wrapMode: Text.Wrap
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: root.untilTapped ? Text.AlignLeft : Text.AlignHCenter
+        y: root.untilTapped ? Math.round((root.height - height) / 2) : root.margin / 2
         anchors {
-            top: parent.top
             left: parent.left
             right: parent.right
-            margins: margin / 2
+            leftMargin: root.untilTapped ? 16 : root.margin / 2
+            rightMargin: root.untilTapped ? 48 : root.margin / 2
         }
+    }
+
+    Text {
+        visible: root.untilTapped
+        width: 48
+        height: parent.height
+        anchors.right: parent.right
+        text: "\u2715"
+        color: message.color
+        font.pixelSize: 18
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        Accessible.ignored: true
+    }
+
+    // the whole message, not only the cross. A timed message takes no taps: the page under it does
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.untilTapped
+        visible: root.untilTapped
+        onClicked: root.tapped()
+        Accessible.role: Accessible.Button
+        Accessible.name: message.text
+        Accessible.onPressAction: root.tapped()
+    }
+
+    NumberAnimation {
+        id: fadeIn
+        target: root
+        property: "opacity"
+        to: 1
+        duration: fadeTime
     }
 
     SequentialAnimation on opacity {

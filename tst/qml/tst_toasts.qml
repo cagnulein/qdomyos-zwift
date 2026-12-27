@@ -130,6 +130,60 @@ Item {
             tryCompare(toast, "count", 0, 2000)
         }
 
+        function test_until_tapped() {
+            toast.show("restart the bike", 700, "", true)
+            wait(1500)
+            compare(texts(), ["restart the bike"])
+            compare(item(0).opacity, 1)
+            verify(item(0).height >= 48)
+            // the cross and the text take the same tap
+            mouseClick(item(0), 20, item(0).height / 2)
+            compare(toast.count, 0)
+        }
+
+        function test_repeat_of_a_message_until_tapped() {
+            toast.show("restart the bike", 0, "", true)
+            tryVerify(function() { return item(0).opacity === 1 }, 1000)
+            toast.show("restart the bike", 0, "", true)
+            // no second line, no blink, and it is read out once
+            compare(texts(), ["restart the bike"])
+            compare(item(0).opacity, 1)
+            compare(window.spoken, ["restart the bike"])
+        }
+
+        // a driver that tries again sends it again: it is shown, but goes by itself
+        function test_tapped_message_comes_back_for_a_while() {
+            toast.show("restart the bike", 0, "", true)
+            mouseClick(item(0), item(0).width - 10, item(0).height / 2)
+            compare(toast.count, 0)
+            toast.show("restart the bike", 700, "", true)
+            compare(item(0).untilTapped, false)
+            tryCompare(toast, "count", 0, 2000)
+            // another message is not affected
+            toast.show("update the firmware", 0, "", true)
+            compare(item(0).untilTapped, true)
+            // and after 5 minutes it stays again
+            toast.tappedAt["restart the bike"] = Date.now() - 300001
+            toast.show("restart the bike", 0, "", true)
+            compare(item(0).untilTapped, true)
+        }
+
+        function test_timed_message_next_to_one_until_tapped() {
+            toast.show("restart the bike", 0, "", true)
+            toast.show("connected", 700)
+            compare(texts(), ["connected", "restart the bike"])
+            tryCompare(toast, "count", 1, 2000)
+            compare(texts(), ["restart the bike"])
+            verify(toast.room >= 48)
+        }
+
+        // the page under a timed message still gets the tap
+        function test_timed_message_takes_no_tap() {
+            toast.show("connected", 1500)
+            mouseClick(item(0), 20, item(0).height / 2)
+            compare(toast.count, 1)
+        }
+
         // the middle one goes first: the others keep their own time and text
         function test_removed_in_any_order() {
             toast.show("long", 1800)
