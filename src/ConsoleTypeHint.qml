@@ -198,6 +198,7 @@ UiFrame {
             UiButton {
                 visible: bar.asksType
                 inverse: true
+                outlined: true
                 text: qsTr("Help")
                 onClicked: bar.helpClicked()
             }
