@@ -243,6 +243,14 @@ static int runAccessibleTextEditProbe(int argc, char *argv[])
           "text area replaced from its second line");
     QMetaObject::invokeMethod(area, "undo");
     check(text(area) == "one\ntwo", "text area undone at once");
+    // Qt keeps the paragraph of the cursor over a replacement that ends with a new line
+    area->setProperty("text", "one\ntwo\nthree\nfour");
+    area->setProperty("cursorPosition", 0);
+    check(edit(area, ActionSetText, "a\n") && text(area) == "a\n" && cursor(area) == 2,
+          "text area of four paragraphs replaced by a text with a new line at its end");
+    area->setProperty("text", "one\ntwo\nthree\nfour");
+    check(edit(area, ActionSetSelection, QString(), 5, 18) && edit(area, ActionSetText, "b\n") && text(area) == "b\n",
+          "text area replaced over a selection up to its end");
 
     return failed;
 }

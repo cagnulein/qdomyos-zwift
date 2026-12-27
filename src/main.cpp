@@ -1024,6 +1024,21 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
     return pending->kind != ClickKind::None;
 }
 
+// The item with the input focus for the accessibility services (Qt thread): the active focus item of the
+// window or, when that is no accessible object (the TextInput of a SpinBox), its nearest ancestor that is one.
+// One item only: Qt calls focused each focus scope around it too (hasActiveFocus(), qaccessiblequickitem.cpp:206,
+// 5.15.0), a Pane, a Page and a popup, while Android has one view with the input focus, and in later Android
+// (14 and 16) a service takes the focused node it read last for it (AccessibilityCache.add())
+static const QQuickItem *inputFocusItem() {
+    const QQuickWindow *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
+    for (QQuickItem *item = window ? window->activeFocusItem() : nullptr; item; item = item->parentItem()) {
+        const QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
+        if (iface && iface->isValid())
+            return item;
+    }
+    return nullptr;
+}
+
 // What an edit a service asks for (accessibletextedit.h) does to this accessible object, or None when it
 // cannot (Qt thread): only a text field that can be edited, as populateNode() makes an EditText of it, and
 // nothing under an open modal popup (isReachable()). Qt has none of these actions on Android, in 5.15 nor
@@ -1038,7 +1053,7 @@ static accessibleTextEdit::Kind editKind(QAccessibleInterface *iface, jint actio
     // as nodeData() lists the actions (editableText), and readOnly of the item too
     if (!item || !state.editable || state.readOnly || item->property("readOnly").toBool() || !item->isEnabled())
         return accessibleTextEdit::Kind::None;
-    return accessibleTextEdit::kindOf(item, state.focused, action, text, start, end);
+    return accessibleTextEdit::kindOf(item, item == inputFocusItem(), action, text, start, end);
 }
 
 // CustomQtActivity: an edit action on this accessible object (Android UI thread). As for
@@ -1499,7 +1514,7 @@ static NodeData nodeData(jint objectId) {
     data.focusable = state.focusable || (textRole(iface->role()) && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
     data.heading = iface->role() == QAccessible::Heading;
-    data.focused = state.focused;
+    data.focused = iface->object() && iface->object() == inputFocusItem();
     // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
     // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
     // CustomQtActivity gives no focus to such a node. Android 9+ only: CustomQtActivity drops the
@@ -1912,10 +1927,10 @@ static void registerOverQt() {
 
 // The accessible id of the text field being edited (nodeData()), or -1 (Qt thread)
 static jint editedField() {
-    const QQuickWindow *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
-    QQuickItem *item = window ? window->activeFocusItem() : nullptr;
-    QAccessibleInterface *iface = item ? QAccessible::queryAccessibleInterface(item) : nullptr;
-    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText)
+    const QQuickItem *item = inputFocusItem();
+    QAccessibleInterface *iface =
+        item ? QAccessible::queryAccessibleInterface(const_cast<QQuickItem *>(item)) : nullptr;
+    if (!iface || iface->role() != QAccessible::EditableText)
         return -1;
     const jint id = jint(QAccessible::uniqueId(iface));
     return nodeData(id).editing ? id : -1;

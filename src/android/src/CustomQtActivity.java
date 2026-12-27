@@ -275,8 +275,8 @@ public class CustomQtActivity extends QtActivity {
     // The View itself is not important for accessibility: TalkBack does not see it, and does not go to it, an
     // unnamed stop over the field, when it takes the focus. In later Android (14 and 16, not 11) a service also
     // finds the node with the input focus in its cache (AccessibilityCache.getFocus()), set by the focused event
-    // and by a focused node: for a service that asks for views that are not important too, the View sends no such event
-    // and is not focused while a field is.
+    // and by a focused node: for a service that asks for views that are not important too, the View sends no
+    // such event and its node is not focused.
     private final class QtEditTextDelegate extends View.AccessibilityDelegate {
         private final View editText;
         private final AccessibilityNodeProvider provider = new AccessibilityNodeProvider() {
@@ -293,9 +293,7 @@ public class CustomQtActivity extends QtActivity {
                 // as View.createAccessibilityNodeInfo() without a provider
                 AccessibilityNodeInfo node = AccessibilityNodeInfo.obtain(editText);
                 editText.onInitializeAccessibilityNodeInfo(node);
-                if (node.isFocused() && editedFieldId() != View.NO_ID) {
-                    node.setFocused(false);
-                }
+                node.setFocused(false);
                 return node;
             }
 
@@ -321,20 +319,26 @@ public class CustomQtActivity extends QtActivity {
             }
         }
 
-        private int editedFieldId() {
-            try {
-                return nativeAccessibleEditedField();
-            } catch (UnsatisfiedLinkError e) {
-                return View.NO_ID;
-            }
-        }
-
         // The node of the field, as Qt's accessibility view gives it, or null: Android then takes the View
         private AccessibilityNodeInfo editedField() {
             View view = qtAccessibilityView();
             AccessibilityNodeProvider fields = view != null ? view.getAccessibilityNodeProvider() : null;
-            int id = fields != null ? editedFieldId() : View.NO_ID;
-            return id != View.NO_ID ? fields.createAccessibilityNodeInfo(id) : null;
+            if (fields == null) {
+                return null;
+            }
+            int id;
+            try {
+                id = nativeAccessibleEditedField();
+            } catch (UnsatisfiedLinkError e) {
+                return null;
+            }
+            AccessibilityNodeInfo node = id != View.NO_ID ? fields.createAccessibilityNodeInfo(id) : null;
+            // the field went away, or stopped being edited, between the two calls: Qt gives an empty node
+            if (node != null && !node.isEditable()) {
+                node.recycle();
+                return null;
+            }
+            return node;
         }
     }
 

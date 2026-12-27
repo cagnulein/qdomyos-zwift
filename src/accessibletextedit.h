@@ -133,10 +133,16 @@ inline void run(QQuickItem *item, Kind kind, const QString &text, int start, int
     case Kind::SetText:
         // the same text is no edit: textEdited would come for it too
         if (field->property("text").toString() != text) {
-            QMetaObject::invokeMethod(field.data(), "deselect");
+            // from the end of the text: for a text that ends with a new line a TextArea keeps the paragraph of its
+            // cursor over the replacement (inputMethodEvent(), qquicktextcontrol.cpp), and of the paragraphs
+            // removed only the last one stays (remove_block(), qtextdocument_p.cpp:534): the others are freed.
+            // This clears a selection too, which the event would remove before it counts
+            field->setProperty("cursorPosition", field->property("length"));
+            if (!field)
+                return;
+            const int length = field->property("length").toInt();
             QInputMethodEvent event;
-            event.setCommitString(text, -field->property("cursorPosition").toInt(),
-                                  field->property("length").toInt());
+            event.setCommitString(text, -length, length);
             QCoreApplication::sendEvent(field.data(), &event);
         }
         if (field)
