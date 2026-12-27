@@ -65,7 +65,7 @@
     </message>
     <message>
         <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
-        <translation>Zariadenie %1 už s QZ funguje. Odoslať ladiaci denník, aby ho QZ u všetkých pripájal automaticky?</translation>
+        <translation>Zariadenie %1 už s QZ funguje. Odoslať ladiaci denník, aby QZ toto zariadenie u všetkých pripájal automaticky?</translation>
     </message>
     <message>
         <source>You see the email before it is sent.</source>
@@ -8600,7 +8600,7 @@ Zadajte ho nižšie:</translation>
     </message>
     <message>
         <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
-        <translation>Vyberte tu svoj veslársky trenažér, ak sa k nemu QZ nepripojí alebo nezobrazuje údaje, ale v iných aplikáciách (napríklad Kinomap) funguje ako veslársky trenažér FTMS. Ak QZ už vaše údaje zobrazuje, ponechajte „Vypnuté“. Predvolené: „Vypnuté“.</translation>
+        <translation>Vyberte tu svoj veslársky trenažér, ak sa k nemu QZ nepripája alebo nezobrazuje údaje, ale v iných aplikáciách (napríklad Kinomap) funguje ako veslársky trenažér FTMS. Ak QZ už vaše údaje zobrazuje, ponechajte „Vypnuté“. Predvolené: „Vypnuté“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>

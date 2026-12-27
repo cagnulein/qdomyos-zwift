@@ -29,9 +29,10 @@ UiFrame {
     // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles
     readonly property bool ftms: hint && hint.ftms === true
 
-    // not under the questions a driver asks about the same machine (main.qml)
+    // not under the questions a driver asks about the same machine (main.qml), and not over the chart options while
+    // the tiles are edited (ChartTilePanel, at the bottom of the home page too)
     readonly property bool atHome: !window.rootReady ||
-                                   (stackView.depth === 1 && !popupFitshowBikeQuestion.visible &&
+                                   (stackView.depth === 1 && !window.lockTiles && !popupFitshowBikeQuestion.visible &&
                                     !popupFitshowRowerQuestion.visible && !popupRestartAppDetected.visible)
     onAtHomeChanged: if (window.rootReady) rootItem.ftmsHintHomeShown(atHome)
 

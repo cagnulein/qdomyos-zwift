@@ -57,7 +57,7 @@
     </message>
     <message>
         <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
-        <translation>Jūsų pasirinkimas atvers nustatymą, kurį reikia įjungti. QZ pats nieko nekeičia.</translation>
+        <translation>Jūsų pasirinkimas atvers nustatymą, kurį reikia įjungti. QZ pati nieko nekeičia.</translation>
     </message>
     <message>
         <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
@@ -65,7 +65,7 @@
     </message>
     <message>
         <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
-        <translation>%1 dabar veikia su QZ. Siųsti derinimo žurnalą, kad QZ visiems jį prijungtų automatiškai?</translation>
+        <translation>%1 dabar veikia su QZ. Siųsti derinimo žurnalą, kad QZ visiems šį treniruoklį prijungtų automatiškai?</translation>
     </message>
     <message>
         <source>You see the email before it is sent.</source>

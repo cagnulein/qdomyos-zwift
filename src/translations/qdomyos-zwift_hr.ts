@@ -65,7 +65,7 @@
     </message>
     <message>
         <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
-        <translation>%1 sada radi s QZ-om. Poslati zapisnik za otklanjanje pogrešaka kako bi ga QZ kod svih povezivao automatski?</translation>
+        <translation>%1 sada radi s QZ-om. Poslati zapisnik za otklanjanje pogrešaka kako bi QZ tu spravu kod svih povezivao automatski?</translation>
     </message>
     <message>
         <source>You see the email before it is sent.</source>

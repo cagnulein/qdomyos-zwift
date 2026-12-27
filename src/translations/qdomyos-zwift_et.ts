@@ -65,7 +65,7 @@
     </message>
     <message>
         <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
-        <translation>%1 töötab nüüd QZ-ga. Kas saata silumislogi, et QZ ühenduks sellega kõigil automaatselt?</translation>
+        <translation>%1 töötab nüüd QZ-ga. Kas saata silumislogi, et QZ ühenduks selle seadmega kõigil automaatselt?</translation>
     </message>
     <message>
         <source>You see the email before it is sent.</source>
