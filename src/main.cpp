@@ -2118,6 +2118,12 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
             QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
             QObject::connect(field, SIGNAL(selectedTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
             QObject::connect(field, SIGNAL(activeFocusChanged(bool)), timer, SLOT(start()), Qt::UniqueConnection);
+            // one filter for all fields, on their thread; installed again it is still there once
+            // (qobject.cpp:2231-2232, 5.15.0)
+            if (QThread::currentThread() == timer->thread()) {
+                static QObject *composedCursor = new accessibleTextEdit::ComposedCursorFilter(timer);
+                field->installEventFilter(composedCursor);
+            }
             startAccessibilityRefresh();
         }
         return;

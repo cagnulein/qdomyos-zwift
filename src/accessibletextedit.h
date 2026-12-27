@@ -2,13 +2,16 @@
 #define ACCESSIBLETEXTEDIT_H
 
 #include <QCoreApplication>
+#include <QEvent>
 #include <QGuiApplication>
 #include <QInputMethod>
 #include <QInputMethodEvent>
 #include <QMetaObject>
+#include <QObject>
 #include <QPointer>
 #include <QQuickItem>
 #include <QString>
+#include <QTimer>
 #include <QValidator>
 #include <QVariant>
 
@@ -35,6 +38,43 @@ inline bool isPassword(const QQuickItem *field) { return field->property("echoMo
 // A word the keyboard is still composing: on the screen, but not in the text property yet
 inline QString composedText(const QQuickItem *field) { return field->property("preeditText").toString(); }
 
+// Where the cursor is in the word being composed, set by ComposedCursorFilter; not set: after the word
+constexpr const char *ComposedCursorProperty = "qzComposedCursor";
+
+// Keeps the cursor of the word being composed. The keyboard also takes a word already typed to compose it,
+// with the cursor before it or inside (setComposingRegion(), qandroidinputcontext.cpp:1501-1558, 1148-1182),
+// and the field tells that cursor to nobody: cursorPosition is the start of the word. So it is read from the
+// input method event, as the field reads it (qquicktextinput.cpp:3472-3480, qquicktextcontrol.cpp:1362-1369).
+// The filter runs before the field takes the event (qcoreapplication.cpp:1216-1222), the timer it starts only
+// after that, from the event loop. The other signals are not enough: a move of the cursor inside the word
+// (qandroidinputcontext.cpp:1571-1590) emits neither preeditTextChanged nor cursorPositionChanged
+class ComposedCursorFilter : public QObject {
+  public:
+    explicit ComposedCursorFilter(QTimer *refresh) : m_refresh(refresh) {}
+
+    bool eventFilter(QObject *field, QEvent *event) override {
+        if (event->type() != QEvent::InputMethod)
+            return false;
+        const QInputMethodEvent *input = static_cast<QInputMethodEvent *>(event);
+        QVariant cursor;
+        if (!input->preeditString().isEmpty()) {
+            for (const QInputMethodEvent::Attribute &attribute : input->attributes()) {
+                if (attribute.type == QInputMethodEvent::Cursor)
+                    cursor = attribute.start;
+            }
+        }
+        if (field->property(ComposedCursorProperty) != cursor) {
+            field->setProperty(ComposedCursorProperty, cursor);
+            if (m_refresh)
+                m_refresh->start();
+        }
+        return false;
+    }
+
+  private:
+    QPointer<QTimer> m_refresh;
+};
+
 // What the field shows, value being its text without the word being composed, and the cursor in it
 struct Content {
     QString text;
@@ -47,7 +87,8 @@ inline Content content(const QQuickItem *field, const QString &value) {
     const int cursor = qBound(0, field->property("cursorPosition").toInt(), value.size());
     found.text = value;
     found.text.insert(cursor, composed);
-    found.cursor = cursor + composed.size();
+    const QVariant inWord = field->property(ComposedCursorProperty);
+    found.cursor = cursor + (inWord.isValid() ? qBound(0, inWord.toInt(), composed.size()) : composed.size());
     return found;
 }
 

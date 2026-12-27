@@ -224,6 +224,39 @@ static int runAccessibleTextEditProbe(int argc, char *argv[])
     check(text(plain) == "hel" && shown.text == "hello" && shown.cursor == 5, "word being composed read");
     check(kindOf(plain, true, ActionSetSelection, QString(), 5, 5) == Kind::Select, "word being composed counted");
 
+    // the cursor inside that word, as the keyboard gives it
+    QTimer refresh;
+    refresh.setSingleShot(true);
+    refresh.setInterval(0);
+    ComposedCursorFilter filter(&refresh);
+    const auto compose = [&refresh](QQuickItem *field, const QString &word, int cursorInWord = -1) {
+        QList<QInputMethodEvent::Attribute> attributes;
+        if (cursorInWord != -1)
+            attributes.append(QInputMethodEvent::Attribute(QInputMethodEvent::Cursor, cursorInWord, 1, QVariant()));
+        QInputMethodEvent event(word, attributes);
+        refresh.stop();
+        QCoreApplication::sendEvent(field, &event);
+    };
+    const auto shownCursor = [&text](QQuickItem *field) { return content(field, text(field)).cursor; };
+    for (QQuickItem *field : {plain, area}) {
+        // twice, as at each focus of the field
+        field->installEventFilter(&filter);
+        field->installEventFilter(&filter);
+        field->setProperty("text", "hel");
+        field->setProperty("cursorPosition", 3);
+        compose(field, "lo", 0);
+        check(content(field, text(field)).text == "hello" && shownCursor(field) == 3 && refresh.isActive(),
+              "cursor before the word being composed");
+        compose(field, "lo", 1);
+        check(shownCursor(field) == 4 && refresh.isActive(), "cursor inside the word being composed");
+        compose(field, "lo");
+        check(shownCursor(field) == 5 && refresh.isActive(), "cursor after the word being composed");
+        compose(field, "lo", 0);
+        compose(field, QString());
+        check(text(field) == "hel" && shownCursor(field) == 3 && !field->property(ComposedCursorProperty).isValid(),
+              "cursor in the word forgotten with the word");
+    }
+
     check(!edit(number, ActionSetText, "7a") && text(number) == "72", "text the validator refuses");
     check(edit(number, ActionSetText, "80") && text(number) == "80", "number set");
     check(edit(number, ActionSetText, "12345") && text(number) == "1234", "text cut to maximumLength");
