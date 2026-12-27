@@ -129,7 +129,13 @@ Item {
         fontSizeMode: Text.Fit
         minimumPixelSize: 8
         font.bold: true
-        Accessible.ignored: true
+        // A tile with - and +: the value is read here, as the value of such a tile without a chart (Home.qml, whose
+        // texts these are); the other tiles are read by the tile item
+        Accessible.role: Accessible.StaticText
+        Accessible.name: chart.tile ? chart.tile.name + ": " + chart.tile.value : ""
+        Accessible.description: chart.tile ? qsTranslate("Home", "Adjustable. Current value: ") + chart.tile.value : ""
+        Accessible.focusable: chart.buttons && chart.enabled && !window.modalOpen
+        Accessible.ignored: !chart.buttons || !chart.enabled || window.modalOpen
     }
 
     // The zone of the heart rate beside the value; in the full chart it is in the column
