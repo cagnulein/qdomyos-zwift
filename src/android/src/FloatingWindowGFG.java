@@ -208,12 +208,13 @@ public class FloatingWindowGFG extends Service {
 		  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			   // If API Level is more than 26, we need TYPE_APPLICATION_OVERLAY
 				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+				} else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.N_MR1) {
+				// Android 7.1.1 refuses a TYPE_TOAST window of an app with targetSdk over 25: addView() throws a
+				// BadTokenException and QZ closes. TYPE_PHONE needs the overlay permission, which FloatingHandler
+				// has already checked
+				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_PHONE;
 				} else {
-				// If API Level is lesser than 26, then we can
-				// use TYPE_SYSTEM_ERROR,
-				// TYPE_SYSTEM_OVERLAY, TYPE_PHONE, TYPE_PRIORITY_PHONE.
-				// But these are all
-				// deprecated in API 26 and later. Here TYPE_TOAST works best.
+				// API 21-24: TYPE_TOAST works best
 				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_TOAST;
 				}
 

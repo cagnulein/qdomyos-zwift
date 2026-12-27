@@ -4167,6 +4167,11 @@ static QLocale translationLocale(QLocale::English);
 
 QLocale homeform::appLocale() { return translationLocale; }
 
+QString homeform::dateLocaleNameFor(const QLocale &app, const QLocale &system) {
+    // the script too: Traditional and Simplified Chinese are one language. name() leaves the script out
+    return app.language() == system.language() && app.script() == system.script() ? QString() : app.bcp47Name();
+}
+
 // Loads the translation for the app language setting: "auto" (or empty) follows the system locale,
 // "en" is the built-in source language and needs no translator. A saved language with no translation
 // acts as "auto", which is also what the list shows for it. "auto" on a Chinese system picks the file by

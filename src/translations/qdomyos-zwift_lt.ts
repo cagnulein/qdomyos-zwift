@@ -344,7 +344,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>yyyy &apos;m&apos;. MMMM d &apos;d&apos;.</translation>
     </message>
     <message>
@@ -11029,6 +11028,10 @@ Numatyta: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Treniruotės metu reguliuokite Peloton irklavimo tempo lygį.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Rikiavimo indeksas:</translation>
     </message>
 </context>
 <context>

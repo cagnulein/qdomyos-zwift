@@ -344,7 +344,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5164,6 +5163,22 @@ en herstart QZ</translation>
         <source>Pace Level</source>
         <translation>Temponiveau</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Naar links sturen</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Naar rechts sturen</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Naar links navigeren</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Naar rechts navigeren</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5885,6 +5900,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Communicatie via het generieke FitPro-protocol is mislukt. Gebruik de fysieke STOP-knop van de loopband.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-afstandsbediening geweigerd. Gebruik de console van de loopband.</translation>
     </message>
 </context>
 <context>
@@ -10194,6 +10213,30 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Hoogste versnelling:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Hoogst toegestane versnellingswaarde. De standaardwaarde is 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Laagste versnelling:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Laagst toegestane versnellingswaarde. De standaardwaarde is -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimenteel)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel FTMS Bike en FTMS Rower in op Uitgeschakeld en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11073,6 +11116,26 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Pas het Peloton-roeitemponiveau aan tijdens een training.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Sorteerindex:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Grote stuurknoppen</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Toont op het dashboard knoppen om naar links en rechts te sturen in verbonden apps. Start QZ opnieuw om de virtuele Bluetooth-stuurservice voor Zwift in te schakelen.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Grote navigatieknoppen</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Toont navigatieknoppen voor links en rechts voor OpenBikeControl-apps zoals MyWhoosh. Deze knoppen kiezen de richting van de route in plaats van de fiets te sturen.</translation>
     </message>
 </context>
 <context>

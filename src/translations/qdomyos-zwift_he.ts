@@ -344,7 +344,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d בMMMM yyyy</translation>
     </message>
     <message>
@@ -5099,6 +5098,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>רמת קצב</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>היגוי שמאלה</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>היגוי ימינה</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>ניווט שמאלה</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>ניווט ימינה</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5762,6 +5777,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>התקשורת באמצעות פרוטוקול FitPro הכללי נכשלה. השתמשו בכפתור STOP הפיזי של ההליכון.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>השליטה מרחוק של FitPro נדחתה. השתמשו בקונסולה של ההליכון.</translation>
     </message>
 </context>
 <context>
@@ -9005,11 +9024,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>היגוי שמאלה</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>היגוי ימינה</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -9037,11 +9056,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>ניווט שמאלה</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>ניווט ימינה</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9996,6 +10015,58 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>בולגרית</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>סלובקית</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>סלובנית</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>אסטונית</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>לטבית</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>ליטאית</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>קרואטית</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>הילוך מרבי:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>ערך ההילוך המרבי המותר. ברירת המחדל היא 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>הילוך מזערי:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>ערך ההילוך המזערי המותר. ברירת המחדל היא -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, ניסיוני)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>רק למכשיר החתירה הישן DKN TC174. הגדירו את FTMS Bike ואת FTMS Rower למושבת והפעילו מחדש את QZ. תמיכה באבחון לקריאה בלבד.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10875,6 +10946,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>התאמת רמת קצב החתירה של Peloton במהלך אימון.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>אינדקס מיון:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>כפתורי היגוי גדולים</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>מציג בלוח המחוונים כפתורי היגוי שמאלה וימינה עבור יישומים מחוברים. הפעילו מחדש את QZ כדי להפעיל את שירות ההיגוי הווירטואלי באמצעות Bluetooth עבור Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>כפתורי ניווט גדולים</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>מציג כפתורי ניווט שמאלה וימינה עבור יישומי OpenBikeControl כגון MyWhoosh. כפתורים אלה בוחרים את כיוון המסלול ואינם משמשים להיגוי האופניים.</translation>
     </message>
 </context>
 <context>

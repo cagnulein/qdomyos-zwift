@@ -344,7 +344,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy.</translation>
     </message>
     <message>
@@ -5125,6 +5124,10 @@ i ponovno pokrenite QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>CRNI ZASLON</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Razina tempa</translation>
     </message>
 </context>
 <context>
@@ -11017,6 +11020,18 @@ Zadano: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Isklj.</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Razina tempa veslanja Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Prilagodite razinu tempa veslanja Peloton tijekom treninga.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Indeks redoslijeda:</translation>
     </message>
 </context>
 <context>

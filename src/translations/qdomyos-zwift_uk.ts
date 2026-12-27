@@ -344,7 +344,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5164,6 +5163,22 @@ and restart QZ</source>
         <source>Pace Level</source>
         <translation>Рівень темпу</translation>
     </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Поворот ліворуч</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Поворот праворуч</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Навігація ліворуч</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Навігація праворуч</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5885,6 +5900,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Збій зв’язку за універсальним протоколом FitPro. Скористайтеся фізичною кнопкою STOP на біговій доріжці.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Дистанційне керування FitPro відхилено. Скористайтеся консоллю бігової доріжки.</translation>
     </message>
 </context>
 <context>
@@ -10198,6 +10217,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Максимальна передача:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Максимально допустиме значення передачі. Типове значення: 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Мінімальна передача:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Мінімально допустиме значення передачі. Типове значення: -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, експериментальний)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Лише для старої моделі веслувального тренажера DKN TC174. Вимкніть FTMS Bike і FTMS Rower та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11077,6 +11120,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
         <translation>Регулюйте рівень темпу веслування Peloton під час тренування.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Індекс порядку:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Великі кнопки кермування</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Показує на панелі кнопки повороту ліворуч і праворуч для підключених застосунків. Перезапустіть QZ, щоб увімкнути віртуальну службу кермування Bluetooth для Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Великі кнопки навігації</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Показує кнопки навігації ліворуч і праворуч для застосунків OpenBikeControl, як-от MyWhoosh. Ці кнопки вибирають напрямок маршруту, а не кермують велосипедом.</translation>
     </message>
 </context>
 <context>
