@@ -5091,7 +5091,7 @@ i ponovno pokrenite QZ</translation>
     </message>
     <message>
         <source>Pace Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Razina tempa</translation>
     </message>
 </context>
 <context>
@@ -10987,15 +10987,15 @@ Zadano: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Peloton Rowing Pace Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Razina tempa veslanja Peloton</translation>
     </message>
     <message>
         <source>Adjust the Peloton rowing pace level during a workout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Prilagodite razinu tempa veslanja Peloton tijekom treninga.</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indeks redoslijeda:</translation>
     </message>
 </context>
 <context>

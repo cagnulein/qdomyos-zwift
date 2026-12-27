@@ -5079,19 +5079,19 @@ lalu mulai ulang QZ</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Belok kiri</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Belok kanan</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigasi ke kiri</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigasi ke kanan</translation>
     </message>
 </context>
 <context>
@@ -5795,7 +5795,7 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrol jarak jauh FitPro ditolak. Gunakan konsol treadmill.</translation>
     </message>
 </context>
 <context>
@@ -10083,27 +10083,27 @@ Bawaan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Gigi maksimum:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nilai gigi maksimum yang diizinkan. Nilai bawaan adalah 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Gigi minimum:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nilai gigi minimum yang diizinkan. Nilai bawaan adalah -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, eksperimental)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur FTMS Bike dan FTMS Rower ke Dinonaktifkan lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
     </message>
 </context>
 <context>
@@ -10987,23 +10987,23 @@ Bawaan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indeks urutan:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Tombol kemudi besar</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Menampilkan tombol kemudi kiri dan kanan pada dasbor untuk aplikasi yang terhubung. Mulai ulang QZ untuk mengaktifkan layanan kemudi Bluetooth virtual untuk Zwift.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Tombol navigasi besar</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Menampilkan tombol navigasi kiri dan kanan untuk aplikasi OpenBikeControl seperti MyWhoosh. Tombol ini memilih arah rute, bukan mengemudikan sepeda.</translation>
     </message>
 </context>
 <context>

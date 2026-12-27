@@ -5113,19 +5113,19 @@ och starta om QZ</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Styr åt vänster</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Styr åt höger</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigera åt vänster</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigera åt höger</translation>
     </message>
 </context>
 <context>
@@ -5851,7 +5851,7 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>FitPro-fjärrstyrning nekades. Använd löpbandets konsol.</translation>
     </message>
 </context>
 <context>
@@ -10155,27 +10155,27 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Högsta växel:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Högsta tillåtna växelvärde. Standardvärdet är 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lägsta växel:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lägsta tillåtna växelvärde. Standardvärdet är -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, experimentell)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in FTMS Bike och FTMS Rower på Inaktiverad och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
     </message>
 </context>
 <context>
@@ -11059,23 +11059,23 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorteringsindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Stora styrknappar</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Visar knappar för att styra åt vänster och höger på instrumentpanelen för anslutna appar. Starta om QZ för att aktivera den virtuella Bluetooth-styrtjänsten för Zwift.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Stora navigeringsknappar</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Visar vänster och höger navigeringsknappar för OpenBikeControl-appar som MyWhoosh. Dessa knappar väljer färdriktning i stället för att styra cykeln.</translation>
     </message>
 </context>
 <context>

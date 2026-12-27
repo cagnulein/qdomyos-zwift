@@ -5079,19 +5079,19 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjaa vasemmalle</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjaa oikealle</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi vasemmalle</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi oikealle</translation>
     </message>
 </context>
 <context>
@@ -5795,7 +5795,7 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>FitPro-etäohjaus hylättiin. Käytä juoksumaton konsolia.</translation>
     </message>
 </context>
 <context>
@@ -10083,27 +10083,27 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Suurin vaihde:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suurin sallittu vaihdearvo. Oletusarvo on 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pienin vaihde:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pienin sallittu vaihdearvo. Oletusarvo on -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, kokeellinen)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta FTMS Bike ja FTMS Rower tilaan Pois käytöstä ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
     </message>
 </context>
 <context>
@@ -10987,23 +10987,23 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Järjestysnumero:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Suuret ohjauspainikkeet</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää kojelaudassa vasemmalle ja oikealle ohjaavat painikkeet yhdistetyille sovelluksille. Käynnistä QZ uudelleen ottaaksesi Zwiftin virtuaalisen Bluetooth-ohjauspalvelun käyttöön.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Suuret navigointipainikkeet</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää vasemman ja oikean navigointipainikkeen OpenBikeControl-sovelluksille, kuten MyWhooshille. Nämä painikkeet valitsevat reitin suunnan pyörän ohjaamisen sijaan.</translation>
     </message>
 </context>
 <context>

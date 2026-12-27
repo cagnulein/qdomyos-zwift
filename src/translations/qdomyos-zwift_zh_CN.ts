@@ -5141,19 +5141,19 @@ and restart QZ</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>向左转向</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>向右转向</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>向左导航</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>向右导航</translation>
     </message>
 </context>
 <context>
@@ -5879,7 +5879,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>FitPro 远程控制被拒绝。请使用跑步机控制台。</translation>
     </message>
 </context>
 <context>
@@ -10235,27 +10235,27 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>最大挡位：</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>允许的最大挡位值。默认值为 999。</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>最小挡位：</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>允许的最小挡位值。默认值为 -999。</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR（TC174，实验性）</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>仅适用于旧款 DKN TC174 划船机。请将 FTMS Bike 和 FTMS Rower 设为禁用，然后重启 QZ。仅支持只读诊断。</translation>
     </message>
 </context>
 <context>
@@ -11151,23 +11151,23 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>排序索引：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>大号转向按钮</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>在仪表板上显示左右转向按钮，供已连接的应用使用。请重启 QZ，以启用用于 Zwift 的虚拟 Bluetooth 转向服务。</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>大号导航按钮</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示左右导航按钮，供 MyWhoosh 等 OpenBikeControl 应用使用。这些按钮用于选择路线方向，而非控制自行车转向。</translation>
     </message>
 </context>
 <context>

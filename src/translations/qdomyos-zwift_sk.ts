@@ -10995,7 +10995,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Index poradia:</translation>
     </message>
 </context>
 <context>

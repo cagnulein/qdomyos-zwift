@@ -5129,19 +5129,19 @@ i uruchom ponownie QZ</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Skręć w lewo</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Skręć w prawo</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Nawiguj w lewo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Nawiguj w prawo</translation>
     </message>
 </context>
 <context>
@@ -5867,7 +5867,7 @@ Zezwolić QZ na zmianę tej wartości?
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zdalne sterowanie FitPro odrzucone. Użyj konsoli bieżni.</translation>
     </message>
 </context>
 <context>
@@ -10179,27 +10179,27 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Najwyższy bieg:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Najwyższa dozwolona wartość biegu. Domyślna wartość to 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Najniższy bieg:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Najniższa dozwolona wartość biegu. Domyślna wartość to -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, eksperymentalne)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw FTMS Bike i FTMS Rower na Wyłączone i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
     </message>
 </context>
 <context>
@@ -11083,23 +11083,23 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indeks kolejności:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Duże przyciski sterowania</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wyświetla na pulpicie przyciski skrętu w lewo i w prawo dla połączonych aplikacji. Uruchom ponownie QZ, aby włączyć wirtualną usługę sterowania przez Bluetooth dla Zwift.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Duże przyciski nawigacji</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wyświetla przyciski nawigacji w lewo i w prawo dla aplikacji OpenBikeControl, takich jak MyWhoosh. Te przyciski wybierają kierunek trasy zamiast sterować rowerem.</translation>
     </message>
 </context>
 <context>

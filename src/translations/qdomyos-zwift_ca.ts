@@ -5079,19 +5079,19 @@ i reinicia QZ</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Gira a l’esquerra</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Gira a la dreta</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Navega a l’esquerra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Navega a la dreta</translation>
     </message>
 </context>
 <context>
@@ -5795,7 +5795,7 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>Control remot FitPro rebutjat. Utilitza la consola de la cinta de córrer.</translation>
     </message>
 </context>
 <context>
@@ -10083,27 +10083,27 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Marxa màxima:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valor màxim de marxa permès. El valor per defecte és 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Marxa mínima:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valor mínim de marxa permès. El valor per defecte és -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Només per a l’antic rem DKN TC174. Configura FTMS Bike i FTMS Rower com a Desactivat i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
 </context>
 <context>
@@ -10987,23 +10987,23 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Índex d’ordre:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Botons grans de direcció</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra al tauler botons per girar a l’esquerra i a la dreta a les aplicacions connectades. Reinicia QZ per activar el servei Bluetooth virtual de direcció per a Zwift.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Botons grans de navegació</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra botons de navegació esquerra i dreta per a aplicacions OpenBikeControl com MyWhoosh. Aquests botons seleccionen la direcció del recorregut en lloc de girar la bicicleta.</translation>
     </message>
 </context>
 <context>

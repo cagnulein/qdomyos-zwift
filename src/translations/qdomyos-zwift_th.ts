@@ -5079,19 +5079,19 @@ and restart QZ</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>เลี้ยวซ้าย</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>เลี้ยวขวา</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>นำทางซ้าย</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>นำทางขวา</translation>
     </message>
 </context>
 <context>
@@ -5795,7 +5795,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>การควบคุมระยะไกล FitPro ถูกปฏิเสธ โปรดใช้คอนโซลของลู่วิ่ง</translation>
     </message>
 </context>
 <context>
@@ -10083,27 +10083,27 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>เกียร์สูงสุด:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าเกียร์สูงสุดที่อนุญาต ค่าเริ่มต้นคือ 999</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>เกียร์ต่ำสุด:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าเกียร์ต่ำสุดที่อนุญาต ค่าเริ่มต้นคือ -999</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, รุ่นทดลอง)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>สำหรับเครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า FTMS Bike และ FTMS Rower เป็นปิดใช้งาน แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัยแบบอ่านอย่างเดียว</translation>
     </message>
 </context>
 <context>
@@ -10987,23 +10987,23 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>ดัชนีลำดับ:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>ปุ่มบังคับเลี้ยวขนาดใหญ่</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงปุ่มบังคับเลี้ยวซ้ายและขวาบนแดชบอร์ดสำหรับแอปที่เชื่อมต่อ เริ่ม QZ ใหม่เพื่อเปิดใช้บริการบังคับเลี้ยว Bluetooth เสมือนสำหรับ Zwift</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>ปุ่มนำทางขนาดใหญ่</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงปุ่มนำทางซ้ายและขวาสำหรับแอป OpenBikeControl เช่น MyWhoosh ปุ่มเหล่านี้ใช้เลือกทิศทางของเส้นทางแทนการบังคับเลี้ยวจักรยาน</translation>
     </message>
 </context>
 <context>

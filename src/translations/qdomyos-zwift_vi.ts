@@ -5079,19 +5079,19 @@ rồi khởi động lại QZ</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Lái sang trái</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Lái sang phải</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều hướng trái</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều hướng phải</translation>
     </message>
 </context>
 <context>
@@ -5795,7 +5795,7 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều khiển từ xa FitPro bị từ chối. Hãy dùng bảng điều khiển của máy chạy bộ.</translation>
     </message>
 </context>
 <context>
@@ -10083,27 +10083,27 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Số cao nhất:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giá trị số cao nhất được phép. Mặc định là 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Số thấp nhất:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Giá trị số thấp nhất được phép. Mặc định là -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>DKN H2O AR (TC174, thử nghiệm)</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt FTMS Bike và FTMS Rower thành Tắt rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
     </message>
 </context>
 <context>
@@ -10987,23 +10987,23 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ số thứ tự:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút lái lớn</translation>
     </message>
     <message>
         <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị các nút lái trái và phải trên bảng thông tin cho ứng dụng đã kết nối. Khởi động lại QZ để bật dịch vụ lái Bluetooth ảo cho Zwift.</translation>
     </message>
     <message>
         <source>Navigation Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút điều hướng lớn</translation>
     </message>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiển thị các nút điều hướng trái và phải cho ứng dụng OpenBikeControl như MyWhoosh. Các nút này chọn hướng của tuyến đường thay vì lái xe đạp.</translation>
     </message>
 </context>
 <context>

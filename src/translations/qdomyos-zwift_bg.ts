@@ -12,11 +12,11 @@
     <name>ChartTile</name>
     <message>
         <source>−%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>−%1 мин</translation>
     </message>
     <message>
         <source>now</source>
-        <translation type="unfinished"></translation>
+        <translation>сега</translation>
     </message>
 </context>
 <context>
@@ -10995,7 +10995,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Индекс на подредбата:</translation>
     </message>
 </context>
 <context>
