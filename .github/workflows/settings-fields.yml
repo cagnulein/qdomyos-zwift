@@ -11,6 +11,7 @@ on:
       - 'src/ValueComboBox.qml'
       - 'src/DeviceComboBox.qml'
       - 'src/VirtualDeviceRules.js'
+      - 'src/TileLayout.js'
       - 'src/Ui*.qml'
       - 'tools/check_settings_fields.py'
       - 'tst/qml/**'
