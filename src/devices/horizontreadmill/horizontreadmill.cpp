@@ -338,7 +338,7 @@ void horizontreadmill::btinit() {
 
             if (!initPacketRecv) {
                 if(gattFTMSService && homeform::singleton()) {
-                    homeform::singleton()->setToastRequested(QObject::tr("Enable the 'Force Using FTMS' setting under the Settings->Treadmill Options->Horizon Treadmill options and restart the app"));
+                    homeform::singleton()->setToastUntilTapped(QObject::tr("Enable the 'Force Using FTMS' setting under the Settings->Treadmill Options->Horizon Treadmill options and restart the app"), QStringLiteral("connection"));
                 }
                 qDebug() << "init 1 not received";
                 waitForAPacket();
@@ -346,6 +346,8 @@ void horizontreadmill::btinit() {
             }
 
             if(homeform::singleton()) {
+                // it answered: no need of the setting
+                homeform::singleton()->clearToasts(QStringLiteral("connection"));
                 homeform::singleton()->setToastRequested(QObject::tr("Treadmill initialization in progress...%1%").arg(15), QStringLiteral("horizon init"));
             }        
 
@@ -2688,7 +2690,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
             settings.setValue(QZSettings::domyostreadmill_notfmts, true);
             settings.sync();
             if(homeform::singleton())
-                homeform::singleton()->setToastRequested(QObject::tr("Domyos Treadmill presents itself like a FTMS but it's not. Restart QZ to apply the fix, thanks."));
+                homeform::singleton()->requestRestartToApply(QObject::tr("Domyos Treadmill presents itself like a FTMS but it's not. Restart QZ to apply the fix, thanks."));
             return;
         }
 

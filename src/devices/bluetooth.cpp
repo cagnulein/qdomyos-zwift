@@ -4222,6 +4222,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 }
 
 void bluetooth::connectedAndDiscovered() {
+    // "Restart the bike!" and the like of a try before this one
+    if (homeform::singleton())
+        homeform::singleton()->clearToasts(QStringLiteral("connection"));
 #ifdef Q_OS_ANDROID
     if (coachSDirectInProgress && kettlerCoachRower &&
         kettlerCoachRower->connected()) {

@@ -780,10 +780,6 @@ ApplicationWindow {
         }
     }
 
-    ToastManager {
-        id: toast
-    }
-
     property bool lapPromptVisible: false
     property string lapPromptText: ""
 
@@ -851,8 +847,10 @@ ApplicationWindow {
         var pending = rootItem ? rootItem.takeToasts() : []
         for (var i = 0; i < pending.length; i++) {
             var message = pending[i].text
-            if (message === "")
+            if (message === "") {
+                toast.clear(pending[i].series)
                 continue
+            }
             if (window.isLapPromptMessage(message)) {
                 window.lapPromptText = message;
                 window.lapPromptVisible = true;
@@ -860,7 +858,7 @@ ApplicationWindow {
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
                 rootItem.announceForAccessibility(message);
             } else {
-                toast.show(message, 0, pending[i].series);
+                toast.show(message, 0, pending[i].series, pending[i].untilTapped);
             }
         }
     }
@@ -1597,6 +1595,11 @@ ApplicationWindow {
         target: rootItem
         ignoreUnknownSignals: true
         function onRestartToApplyRequested(message) {
+            // one question at a time: the restart is the same
+            if (popupRestartAppDetected.visible) {
+                toast.show(message, 0, "", true);
+                return;
+            }
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
@@ -3585,13 +3588,14 @@ ApplicationWindow {
     // items from the last declared to the first, whatever their z (Qt 5.15; Qt 6.10.3 and 6.11
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
-    // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
+    // over the pages and not in a Popup goes here too (the lap prompt above has none).
     HeartRateSuggestion { id: heartRateSuggestion }
     ConsoleTypeHint {
         id: consoleTypeHint
         above: heartRateSuggestion
         onHelpClicked: supportHelpButton.openReport()
     }
+    ToastManager { id: toast }
 }
 
 /*##^##

@@ -2959,7 +2959,7 @@ void homeform::ftmsNoDataCheck() {
     // once per stay on the home page: the timer goes on only to take the bar away. The driver may have turned FTMS
     // Bike, FTMS Treadmill or another setting on by itself meanwhile, and asks to restart QZ (fitplusbike,
     // fitshowtreadmill)
-    if (m_ftmsNoDataSeconds == ftmsNoDataSeconds && !m_restartToApply && !bluetooth::ftmsMachineChosen() &&
+    if (m_ftmsNoDataSeconds == ftmsNoDataSeconds && m_restartsToApply.isEmpty() && !bluetooth::ftmsMachineChosen() &&
         bluetooth::advertisesFtms(bluetoothManager->device()->bluetoothDevice, bluetooth::ftmsAdvertisers()))
         consoleTypeHintFound(NoDataFtmsHint, bluetoothManager->device()->bluetoothDevice.name());
 }
@@ -3880,6 +3880,16 @@ void homeform::setToastRequested(const QString &value, const QString &series) {
         QVariantMap{{QStringLiteral("text"), value}, {QStringLiteral("series"), series}});
     emit toastAdded();
 }
+
+void homeform::setToastUntilTapped(const QString &value, const QString &series) {
+    m_pendingToasts.append(QVariantMap{{QStringLiteral("text"), value},
+                                       {QStringLiteral("series"), series},
+                                       {QStringLiteral("untilTapped"), true}});
+    emit toastAdded();
+}
+
+// in the same queue as the messages: a message sent before it is cleared, one sent after it stays
+void homeform::clearToasts(const QString &series) { setToastRequested(QString(), series); }
 
 QVariantList homeform::takeToasts() {
     const QVariantList toasts = m_pendingToasts;
@@ -9087,6 +9097,8 @@ bool homeform::updateTargetPowerOverride(bike *device) {
 
 void homeform::clearTargetPowerOverride() {
     m_overridePower = false;
+    if (m_overridePowerWarned)
+        clearToasts(QStringLiteral("target power"));
     m_overridePowerWarned = false;
     if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
         ((bike *)bluetoothManager->device())->setTargetPowerOverrideActive(false);
@@ -10618,7 +10630,8 @@ void homeform::update() {
                         bluetoothManager->device()->autoResistance())) {
                     m_overridePowerWarned = true;
                     qDebug() << QStringLiteral("target power tile is overriding the external app commands");
-                    setToastRequested(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."));
+                    setToastUntilTapped(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."),
+                                        QStringLiteral("target power"));
                 }
             }
 
@@ -13928,9 +13941,9 @@ void homeform::errorOccurredUploadStrava(QNetworkReply::NetworkError code) {
             qDebug() << "JSON error message:" << jsonResponse.toJson();
         }
         
-        setToastRequested(QObject::tr("Strava Upload Failed: %1").arg(replyStrava->errorString()));        
+        setToastUntilTapped(QObject::tr("Strava Upload Failed: %1").arg(replyStrava->errorString()));        
     } else {
-        setToastRequested(QObject::tr("Strava Upload Failed"));
+        setToastUntilTapped(QObject::tr("Strava Upload Failed"));
     }
 }
 
@@ -13944,6 +13957,10 @@ void homeform::writeFileCompleted() {
     // NOTE: clazy-unused-non-trivial-variable
 
     qDebug() << "reply:" << response;
+
+    // finished comes after an error too, errorOccurredUploadStrava() has told it
+    if (reply->error() != QNetworkReply::NoError)
+        return;
 
     setToastRequested(QObject::tr("Strava Upload Completed!"));
 }
@@ -14167,7 +14184,7 @@ void homeform::garmin_connect_login() {
         });
 
         connect(garminConnect, &GarminConnect::uploadFailed, this, [this](const QString &error) {
-            setToastRequested(QObject::tr("Garmin Connect Upload Failed: %1").arg(error));
+            setToastUntilTapped(QObject::tr("Garmin Connect Upload Failed: %1").arg(error));
         });
 
         connect(garminConnect, &GarminConnect::mfaRequired, this, [this]() {
@@ -14994,7 +15011,7 @@ void homeform::garmin_upload_file_prepare() {
 
     // Final check before upload
     if (!garminConnect || !garminConnect->isAuthenticated()) {
-        setToastRequested(QObject::tr("Garmin: Not authenticated. Please login first."));
+        setToastUntilTapped(QObject::tr("Garmin: Not authenticated. Please login first."));
         return;
     }
 
@@ -16427,9 +16444,9 @@ void homeform::errorOccurredUploadIntervalsICU(QNetworkReply::NetworkError code)
         qDebug() << "Error string:" << replyIntervalsICU->errorString();
         qDebug() << "HTTP status code:" << replyIntervalsICU->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
-        setToastRequested(QObject::tr("Intervals.icu upload failed: %1").arg(replyIntervalsICU->errorString()));
+        setToastUntilTapped(QObject::tr("Intervals.icu upload failed: %1").arg(replyIntervalsICU->errorString()));
     } else {
-        setToastRequested(QObject::tr("Intervals.icu upload failed"));
+        setToastUntilTapped(QObject::tr("Intervals.icu upload failed"));
     }
 }
 
