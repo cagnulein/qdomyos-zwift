@@ -114,6 +114,10 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
                                         !tdf_10_ip_ctor.isEmpty() || !proform_elliptical_ip_ctor.isEmpty() ||
                                         !proform_rower_ip_ctor.isEmpty() || antbike_ctor || android_antbike_ctor ||
                                         waterrower_usb_ctor;
+#ifdef Q_OS_IOS
+    reliesOnFakeOrVirtualDevice = reliesOnFakeOrVirtualDevice || daumbike::isTcpEndpoint(
+        settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString());
+#endif
 
     if (!gymMode && settings.value(QZSettings::peloton_bike_ocr, QZSettings::default_peloton_bike_ocr).toBool() &&
         !pelotonBike) {
@@ -396,8 +400,14 @@ void bluetooth::finished() {
     bool fakedevice_treadmill =
         settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool();
     bool waterrower_usb = settings.value(QZSettings::waterrower_usb, QZSettings::default_waterrower_usb).toBool();
-    // wifi devices on windows
-    if (!onlyFillTheList && (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
+#ifdef Q_OS_IOS
+    const bool daumTcp = daumbike::isTcpEndpoint(
+        settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString());
+#else
+    const bool daumTcp = false;
+#endif
+    // Wi-Fi devices need a synthetic discovery event even when no BLE device is found.
+    if (!onlyFillTheList && ((!device() && daumTcp) || !nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
         // faking a bluetooth device for non-BLE devices
         qDebug() << "faking a bluetooth device for non-BLE device";
         deviceDiscovered(QBluetoothDeviceInfo());
@@ -1592,7 +1602,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(kettlerUsbBike);
-            } else if (!daumSerialPort.isEmpty() && !daumBike) {
+#endif
+            } else if (!daumBike &&
+#ifdef Q_OS_IOS
+                       !this->device() && daumbike::isTcpEndpoint(daumSerialPort)
+#else
+                       !daumSerialPort.isEmpty()
+#endif
+            ) {
                 this->stopDiscovery();
                 daumBike = new daumbike(noWriteResistance, noHeartService, bikeResistanceOffset, bikeResistanceGain);
                 emit deviceConnected(b);
@@ -1604,6 +1621,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(daumBike);
+#ifndef Q_OS_IOS
             } else if (!freebeatSerialPort.isEmpty() && !freebeatBike) {
                 this->stopDiscovery();
                 freebeatBike =
@@ -5853,10 +5871,6 @@ void bluetooth::restart() {
         delete kettlerUsbBike;
         kettlerUsbBike = nullptr;
     }
-    if (daumBike) {
-        delete daumBike;
-        daumBike = nullptr;
-    }
     if (freebeatBike) {
 
         delete freebeatBike;
@@ -5873,6 +5887,10 @@ void bluetooth::restart() {
         csafeElliptical= nullptr;
     }
 #endif
+    if (daumBike) {
+        delete daumBike;
+        daumBike = nullptr;
+    }
     if (freebeatBoomBike) {
         delete freebeatBoomBike;
         freebeatBoomBike = nullptr;
@@ -6333,8 +6351,6 @@ bluetoothdevice *bluetooth::device() {
         return volavaUsbBike;
     } else if (kettlerUsbBike) {
         return kettlerUsbBike;
-    } else if (daumBike) {
-        return daumBike;
     } else if (freebeatBike) {
         return freebeatBike;
     } else if (csafeRower) {
@@ -6342,6 +6358,8 @@ bluetoothdevice *bluetooth::device() {
     } else if (csafeElliptical) {
         return csafeElliptical;
 #endif
+    } else if (daumBike) {
+        return daumBike;
     } else if (freebeatBoomBike) {
         return freebeatBoomBike;
 #ifndef Q_OS_IOS

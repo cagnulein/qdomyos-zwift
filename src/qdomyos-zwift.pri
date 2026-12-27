@@ -1,4 +1,5 @@
 include(../defaults.pri)
+!ios: SOURCES += devices/daumbike/DaumUSB.cpp
 QT += bluetooth widgets xml positioning quick networkauth websockets texttospeech location multimedia
 QTPLUGIN += qavfmediaplayer
 QT+= charts core-private sql concurrent
@@ -198,7 +199,6 @@ devices/ziprotreadmill/ziprotreadmill.cpp \
 zwift_play/zwiftclickremote.cpp \
 devices/computrainerbike/Computrainer.cpp \
 devices/kettlerusbbike/KettlerUSB.cpp \
-devices/daumbike/DaumUSB.cpp \
 devices/freebeatbike/FreebeatUSB.cpp \
 devices/freebeatboombike/freebeatboombike.cpp \
 PathController.cpp \
