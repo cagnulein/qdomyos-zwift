@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>Opciones del mosaico: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objetivo de velocidad necesaria</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media objetivo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocidad media objetivo</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Duración total (minutos)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Duración total en minutos</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Solo informativo. No cambia la velocidad de la cinta.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editar objetivo de velocidad</translation>
     </message>
 </context>
 <context>
@@ -4907,7 +4936,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5652,15 +5681,45 @@ y reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar a la izquierda</translation>
+        <translation>Nav. izq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar a la derecha</translation>
+        <translation>Nav. der.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadencia (ppm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Paladas/min obj.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necesaria (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necesaria %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiempo agotado</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Media %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadencia (salt./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cadencia obj.(salt./min)</translation>
     </message>
 </context>
 <context>
@@ -9563,6 +9622,14 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Activa esto para que QZ entre en modo Pausa al abrir cuando se usa una cinta de correr. Esto es solo para cintas de correr. Por defecto está desactivado.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Guardar el entrenamiento al parar la cinta</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Finaliza y guarda el entrenamiento de QZ cuando una cinta de correr FTMS compatible comunica una parada (Stop) desde su consola. La pausa no finaliza el entrenamiento. Predeterminado: desactivado.</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>Distancia directa de la cinta de correr</translation>
     </message>
@@ -12142,7 +12209,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Solo para la antigua máquina de remo DKN TC174. Configura FTMS Bike y FTMS Rower como Desactivado y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
+        <translation>Solo para la antigua máquina de remo DKN TC174. Configura «Bicicleta FTMS» y «Remo FTMS» como «Desactivado» y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
     </message>
 </context>
 <context>
@@ -13042,7 +13109,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de orden:</translation>
+        <translation type="vanished">Índice de orden:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13059,6 +13126,18 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Muestra botones de navegación a izquierda y derecha para aplicaciones OpenBikeControl como MyWhoosh. Estos botones seleccionan la dirección de la ruta en lugar de girar la bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocidad necesaria (media objetivo)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocidad necesaria %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Solo para cinta de correr. Muestra la velocidad necesaria para alcanzar una media objetivo en la duración elegida. Toca la tarjeta para cambiar los objetivos; nunca controla la cinta.</translation>
     </message>
 </context>
 <context>

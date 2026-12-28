@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Chcete zapnout požadované služby?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Možnosti dlaždice: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cíl požadované rychlosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Cílový průměr (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Cílová průměrná rychlost</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Celková doba (minuty)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Celková doba v minutách</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Pouze informativní údaj. Nemění rychlost pásu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Upravit cíl rychlosti</translation>
     </message>
 </context>
 <context>
@@ -4855,7 +4884,7 @@ Při prvním spuštění to může chvíli trvat.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5644,15 +5673,45 @@ a restartujte QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigovat doleva</translation>
+        <translation>Nav. vlevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigovat doprava</translation>
+        <translation>Nav. vpravo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadence (kr/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cíl. frekv. záběrů</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potřebná rychlost (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potřebná rychlost %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas vypršel</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Prům. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadence (sk/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cíl. kadence (sk/min)</translation>
     </message>
 </context>
 <context>
@@ -10080,6 +10139,14 @@ Zadejte ho níže:</translation>
         <translation>Android 16 a novější: na běžeckém pásu se v čipu na stavovém řádku zobrazuje tato metrika místo „Metrika Live Update (Android)“. Výchozí je celková vzdálenost.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Uložit trénink při zastavení pásu</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ukončí a uloží trénink v QZ, když kompatibilní běžecký pás FTMS ohlásí zastavení (Stop) ze své konzole. Pauza trénink neukončí. Výchozí: vypnuto.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Štítek běžeckého pásu Strava</translation>
     </message>
@@ -12118,7 +12185,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte FTMS Bike a FTMS Rower na Vypnuto a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
+        <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte „Kolo FTMS“ a „Veslovací trenažér FTMS“ na „Vypnuto“ a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
     </message>
 </context>
 <context>
@@ -13002,7 +13069,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Pořadový index:</translation>
+        <translation type="vanished">Pořadový index:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13019,6 +13086,18 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Zobrazí levé a pravé navigační tlačítko pro aplikace OpenBikeControl, například MyWhoosh. Tato tlačítka vybírají směr trasy místo řízení kola.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potřebná rychlost (cílový průměr)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potřebná rychlost %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Pouze běžecký pás. Zobrazuje rychlost potřebnou k dosažení cílového průměru ve zvolené době. Klepnutím na dlaždici změníte cíle; pás neovládá.</translation>
     </message>
 </context>
 <context>

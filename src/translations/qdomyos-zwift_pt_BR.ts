@@ -837,6 +837,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>Opções do bloco: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Meta de velocidade necessária</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Média desejada (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocidade média desejada</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Duração total (minutos)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Duração total em minutos</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Apenas informativo. Não altera a velocidade da esteira.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editar meta de velocidade</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5203,6 +5231,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5552,15 +5584,45 @@ e reinicie o QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar à esquerda</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar à direita</translation>
+        <translation>Nav. dir.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadência (ppm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Remadas/min alvo</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necessária (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necessária %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tempo esgotado</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Média %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadência (salt./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. alvo (salt./min)</translation>
     </message>
 </context>
 <context>
@@ -9743,6 +9805,14 @@ Please enter it below:</source>
         <translation>Android 16 e posterior: em uma esteira, o chip da barra de status mostra esta métrica em vez de “Android Live Update Metric”. Padrão: odômetro.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvar o treino quando a esteira parar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Encerra e salva o treino do QZ quando uma esteira FTMS compatível informa uma parada (Stop) pelo console. A pausa não encerra o treino. Padrão: desativado.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12083,7 +12153,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Índice de ordenação:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -12805,7 +12875,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de ordenação:</translation>
+        <translation type="vanished">Índice de ordenação:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12822,6 +12892,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Mostra botões de navegação à esquerda e à direita para aplicativos OpenBikeControl como o MyWhoosh. Esses botões selecionam a direção do percurso em vez de virar a bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocidade necessária (média desejada)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocidade necessária %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Somente esteira. Mostra a velocidade necessária para atingir a média desejada na duração escolhida. Toque no bloco para alterar as metas; ele não controla a esteira.</translation>
     </message>
 </context>
 <context>

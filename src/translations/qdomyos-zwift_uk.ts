@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>Параметри плитки: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Ціль необхідної швидкості</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Цільове середнє (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Цільова середня швидкість</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Загальна тривалість (хвилини)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Загальна тривалість у хвилинах</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Лише для інформації. Не змінює швидкість доріжки.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Змінити ціль швидкості</translation>
     </message>
 </context>
 <context>
@@ -4941,7 +4970,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">Н/Д</translation>
+        <translation>Н/Д</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5644,15 +5673,45 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навігація ліворуч</translation>
+        <translation>Нав. вліво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навігація праворуч</translation>
+        <translation>Нав. вправо</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Каденс (кр/хв)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ц.темп веслування</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Потрібна швидкість (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Потрібна швидкість %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Час вичерпано</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Сер. %1 / %2 хв</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Каденс (ст/хв)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Ц.каденс (ст/хв)</translation>
     </message>
 </context>
 <context>
@@ -9901,6 +9960,14 @@ Please enter it below:</source>
         <translation>Швидкість</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Зберігати тренування після зупинки доріжки</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завершує та зберігає тренування QZ, коли сумісна бігова доріжка FTMS повідомляє про зупинку (Stop) зі своєї консолі. Пауза тренування не завершує. Типово вимкнено.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Параметри Echelon</translation>
     </message>
@@ -12122,7 +12189,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Лише для старої моделі веслувального тренажера DKN TC174. Вимкніть FTMS Bike і FTMS Rower та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
+        <translation>Лише для старої моделі гребного тренажера DKN TC174. Виберіть «Вимкнено» у налаштуваннях «Велотренажер FTMS» і «Гребний тренажер FTMS» та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
     </message>
 </context>
 <context>
@@ -13006,7 +13073,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Індекс порядку:</translation>
+        <translation type="vanished">Індекс порядку:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13023,6 +13090,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Показує кнопки навігації ліворуч і праворуч для застосунків OpenBikeControl, як-от MyWhoosh. Ці кнопки вибирають напрямок маршруту, а не кермують велосипедом.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Потрібна швидкість (цільове середнє)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Потрібна швидкість %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Лише бігова доріжка. Показує швидкість, потрібну для досягнення цільової середньої за вибраний час. Торкніться плитки, щоб змінити цілі; вона не керує доріжкою.</translation>
     </message>
 </context>
 <context>

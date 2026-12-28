@@ -24,7 +24,10 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
+
+#include <cmath>
 
 #include "fitshowadvertisement.h"
 #include "fitshowstartspeedgate.h"
@@ -84,14 +87,26 @@ class fitshowtreadmill : public treadmill {
     virtual ~fitshowtreadmill();
     bool connected() override;
     void stop(bool pause) override;
+    void changeSpeed(double speed) override;
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     double minStepInclination() override;
 
   private:
+    friend class FitShowTreadmillFeedbackTest;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
-    void forceSpeedOrIncline(double requestSpeed, double requestIncline);
+    void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
     void cancelPendingStartTarget(const QString &reason);
+    bool supportsFsPauseV11() const;
+    bool useFsResumeV11() const;
+    void queueStartCommand(bool resumeV11);
+    void startTape();
+    void expireFsResumeStart(qint64 now);
+    void discardQueuedFsControl(uint8_t command);
+    void queueStopOrPause(bool pauseRequested);
+    void clearFsResume();
+    void expireFsPause(qint64 now);
+    bool prepareFsResume();
     void btinit(bool startTape);
     void writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     bool writePayload(const uint8_t *data, uint8_t data_len, const QString &info = QString());
@@ -135,6 +150,48 @@ class fitshowtreadmill : public treadmill {
     bool IS_STATUS_SAFETY = false;
     bool IS_RUNNING = false;
     FitShowStartSpeedGate m_startSpeedGate;
+    // Only restore after pause confirmation, a resume status and fresh belt motion.
+    class PhysicalResumeSpeed {
+    public:
+        void pauseRequested(double motorSpeed) {
+            cancel();
+            if (std::isfinite(motorSpeed) && motorSpeed > 0.0 && motorSpeed <= 22.0) {
+                saved = motorSpeed;
+                state = AwaitPause;
+            }
+        }
+        void statusPause() { if (state == AwaitPause) state = Paused; }
+        void statusResume(qint64 now) {
+            if (state == Paused) { state = AwaitMotion; started = now; }
+        }
+        double motion(double motorSpeed, qint64 now, bool canControl, bool otherRequest) {
+            if (state != AwaitMotion) return -1;
+            if (!canControl || otherRequest || now < started || now - started > 15000) { cancel(); return -1; }
+            if (!std::isfinite(motorSpeed) || motorSpeed <= 0.0) return -1;
+            const double result = saved;
+            cancel();
+            return result;
+        }
+        void cancel() { state = Idle; saved = -1; started = -1; }
+        bool pending() const { return state != Idle; }
+        bool awaitingMotion() const { return state == AwaitMotion; }
+    private:
+        enum State { Idle, AwaitPause, Paused, AwaitMotion } state = Idle;
+        double saved = -1;
+        qint64 started = -1;
+    };
+    PhysicalResumeSpeed m_fsResume;
+    QElapsedTimer m_fsResumeClock;
+    qint64 m_fsPauseAt = -1;
+    bool m_fsSawStopping = false;
+    bool m_fsHadPause = false;
+    bool m_fsAppResume = false;
+    bool m_fsAwaitingResumeStart = false;
+    bool m_fsResumeStartObserved = false;
+    qint64 m_fsResumeStartAt = -1;
+    qint64 m_fsV11EndResumeAt = -1;
+    qint64 m_fsRestoreSpeedAt = -1;
+    double m_fsRestoreSpeed = -1;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;

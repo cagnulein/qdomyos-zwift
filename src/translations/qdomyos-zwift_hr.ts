@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy.</translation>
     </message>
     <message>
@@ -768,6 +769,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Ukloni pločicu: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cilj potrebne brzine</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Ciljni prosjek (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Ciljna prosječna brzina</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Ukupno trajanje (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Ukupno trajanje u minutama</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Samo informativno. Ne mijenja brzinu trake za trčanje.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Uredi cilj brzine</translation>
     </message>
 </context>
 <context>
@@ -4229,11 +4258,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigacija lijevo</translation>
+        <translation>Nav. lijevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigacija desno</translation>
+        <translation>Nav. desno</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4818,6 +4847,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Otpor %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 otk/min</translation>
@@ -5150,6 +5183,36 @@ i ponovno pokrenite QZ</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadenca (kor/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cilj. zaveslaji/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potr. brzina (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potr. brzina %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Vrijeme je isteklo</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Prosj. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenca (skok/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cilj. kad. (skok/min)</translation>
     </message>
 </context>
 <context>
@@ -8364,6 +8427,14 @@ Unesite ga u nastavku:</translation>
         <translation>Brzina</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spremi trening kad se traka zaustavi</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Završava i sprema QZ trening kad kompatibilna FTMS traka za trčanje javi zaustavljanje (Stop) sa svoje konzole. Pauza ne završava trening. Zadano: isključeno.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Mogućnosti za Echelon</translation>
     </message>
@@ -11053,7 +11124,19 @@ Zadano: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks redoslijeda:</translation>
+        <translation type="vanished">Indeks redoslijeda:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebna brzina (ciljni prosjek)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebna brzina %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Samo za traku za trčanje. Prikazuje brzinu potrebnu za postizanje ciljne prosječne brzine u odabranom trajanju. Dodirnite pločicu za promjenu bilo kojeg cilja; ona nikada ne upravlja trakom za trčanje.</translation>
     </message>
 </context>
 <context>

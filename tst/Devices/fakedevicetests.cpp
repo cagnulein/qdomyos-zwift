@@ -90,6 +90,30 @@ TEST_F(FakeDeviceTests, ADeviceFoundBeforeTheMainPageIsReadyIsNotLost) {
     EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
 }
 
+// A sensor on in the settings that is not nearby holds the fitness machine only until the search is over (on Windows;
+// on the other platforms finished() does the same)
+TEST_F(FakeDeviceTests, ADeviceFoundIsConnectedWhenASensorDoesNotShowUp) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+
+    QStringList names;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                     [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+    bt.stopWaitingForAccessories(); // nothing found yet
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+    EXPECT_TRUE(names.isEmpty()) << "made while the sensor is still searched for";
+
+    bt.stopWaitingForAccessories();
+    EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
+    bt.restart();
+}
+
 // The tests below call the slot of the 200 ms timer by hand: no event loop runs, so the timer does not
 static void tick(bluetoothdevice &device) {
     ASSERT_TRUE(QMetaObject::invokeMethod(&device, "update", Qt::DirectConnection));

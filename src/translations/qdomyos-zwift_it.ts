@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Vuoi attivare i servizi necessari?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Opzioni del riquadro: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Obiettivo velocità necessaria</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media obiettivo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocità media obiettivo</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durata totale (minuti)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durata totale in minuti</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Solo indicazione. Non modifica la velocità del tapis roulant.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Modifica obiettivo velocità</translation>
     </message>
 </context>
 <context>
@@ -4907,7 +4936,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5652,15 +5681,45 @@ e riavvia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naviga a sinistra</translation>
+        <translation>Nav. sinistra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naviga a destra</translation>
+        <translation>Nav. destra</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadenza (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>T.Freq. di vogata</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necessaria (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necessaria %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tempo scaduto</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Media %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadenza (salti/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>T.Cadenza(salti/min)</translation>
     </message>
 </context>
 <context>
@@ -10889,6 +10948,14 @@ NOTE IMPORTANTI:
         <translation>Salva AutoLap su Distanza</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salva l’allenamento quando il tapis roulant si ferma</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Termina e salva l’allenamento di QZ quando un tapis roulant FTMS compatibile segnala un arresto (Stop) dalla sua console. La pausa non termina l’allenamento. Predefinito: disattivato.</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Inclinazione Ritardo:</translation>
     </message>
@@ -12130,7 +12197,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Solo per il vecchio vogatore DKN TC174. Imposta FTMS Bike e FTMS Rower su Disabilitato e riavvia QZ. Supporto diagnostico in sola lettura.</translation>
+        <translation>Solo per il vecchio vogatore DKN TC174. Imposta «FTMS Bici» e «FTMS Vogatore» su «Disattivato» e riavvia QZ. Supporto diagnostico in sola lettura.</translation>
     </message>
 </context>
 <context>
@@ -13026,7 +13093,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indice di ordinamento:</translation>
+        <translation type="vanished">Indice di ordinamento:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13043,6 +13110,18 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Mostra i pulsanti di navigazione a sinistra e a destra per le app OpenBikeControl come MyWhoosh. Questi pulsanti selezionano la direzione del percorso anziché sterzare la bici.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocità necessaria (media obiettivo)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocità necessaria %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Solo tapis roulant. Mostra la velocità necessaria per raggiungere una media obiettivo entro la durata scelta. Tocca la tile per modificare gli obiettivi; non controlla il tapis roulant.</translation>
     </message>
 </context>
 <context>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -768,6 +769,34 @@ Chcete zapnúť požadované služby?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Možnosti dlaždice: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cieľ požadovanej rýchlosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Cieľový priemer (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Cieľová priemerná rýchlosť</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Celkový čas (minúty)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Celkový čas v minútach</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Iba informatívne. Nemení rýchlosť pásu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Upraviť cieľ rýchlosti</translation>
     </message>
 </context>
 <context>
@@ -4229,11 +4258,11 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigácia doľava</translation>
+        <translation>Nav. vľavo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigácia doprava</translation>
+        <translation>Nav. vpravo</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4818,6 +4847,10 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Odpor %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 tepov/min</translation>
@@ -5150,6 +5183,36 @@ a reštartujte QZ</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadencia (kr./min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cieľ. zábery/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potrebná rýchlosť (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potrebná rýchlosť %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas vypršal</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Priem. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencia (sk./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cieľ. kadencia (sk./min)</translation>
     </message>
 </context>
 <context>
@@ -8364,6 +8427,14 @@ Zadajte ho nižšie:</translation>
         <translation>Rýchlosť</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Uložiť tréning pri zastavení pásu</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ukončí a uloží tréning v QZ, keď kompatibilný bežecký pás FTMS ohlási zastavenie (Stop) zo svojej konzoly. Pauza tréning neukončí. Predvolené: vypnuté.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Možnosti Echelon</translation>
     </message>
@@ -8609,7 +8680,7 @@ Zadajte ho nižšie:</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Iba pre starší veslársky trenažér DKN TC174. Nastavte Bicykel FTMS a Veslársky trenažér FTMS na Vypnuté a reštartujte QZ. Diagnostická podpora iba na čítanie.</translation>
+        <translation>Iba pre starší veslársky trenažér DKN TC174. Nastavte „Bicykel FTMS“ a „Veslársky trenažér FTMS“ na „Vypnuté“ a reštartujte QZ. Diagnostická podpora iba na čítanie.</translation>
     </message>
     <message>
         <source>PM3, PM4 Options</source>
@@ -11053,7 +11124,19 @@ Predvolené: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Index poradia:</translation>
+        <translation type="vanished">Index poradia:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebná rýchlosť (cieľový priemer)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebná rýchlosť %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Len bežecký pás. Zobrazuje rýchlosť potrebnú na dosiahnutie cieľového priemeru v zvolenom čase. Ťuknutím na dlaždicu zmeníte ciele; pás neovláda.</translation>
     </message>
 </context>
 <context>

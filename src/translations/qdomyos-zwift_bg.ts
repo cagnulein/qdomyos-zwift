@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -768,6 +769,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>Опции за плочката: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Цел за необходимата скорост</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Целева средна скорост (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Целева средна скорост</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Обща продължителност (минути)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Обща продължителност в минути</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Само за информация. Не променя скоростта на пътеката.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Редактиране на целта за скорост</translation>
     </message>
 </context>
 <context>
@@ -4802,6 +4831,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Съпр. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Н/П</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 уд./мин</translation>
@@ -5137,20 +5170,50 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навигация наляво</translation>
+        <translation>Нав. ляво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навигация надясно</translation>
+        <translation>Нав. дясно</translation>
     </message>
     <message>
         <source>Pace Level</source>
         <translation>Ниво на темпото</translation>
     </message>
     <message>
-            <source>Cadence (spm)</source>
-            <translation>Каданс (кр./мин)</translation>
-        </message>
+        <source>Cadence (spm)</source>
+        <translation>Каданс (кр./мин)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Целева честота загр.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Необх. скорост (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Необх. скорост %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Времето изтече</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Средно %1 / %2 мин</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Каданс (ск./мин)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Целеви каданс (ск./мин)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9104,6 +9167,14 @@ IMPORTANT NOTES:
         <translation>Android 16 и по-нови: при бягаща пътека този показател се показва в лентата на състоянието вместо „Показател за Live Update в Android“. По подразбиране е одометър.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Запазване на тренировката при спиране на пътеката</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завършва и запазва тренировката в QZ, когато съвместима FTMS пътека съобщи за спиране (Stop) от конзолата си. Паузата не завършва тренировката. По подразбиране е изключено.</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Закъснение на наклона:</translation>
     </message>
@@ -11053,7 +11124,19 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Индекс на подредбата:</translation>
+        <translation type="vanished">Индекс на подредбата:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Необходима скорост (целева средна)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Необходима скорост %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Само за бягаща пътека. Показва скоростта, необходима за достигане на целевата средна стойност за избраното време. Докоснете плочката за промяна на целите; тя не управлява пътеката.</translation>
     </message>
 </context>
 <context>

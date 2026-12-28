@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -839,6 +840,34 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Opțiuni panou: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Obiectiv pentru viteza necesară</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media dorită (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Viteza medie dorită</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durata totală (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durata totală în minute</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Doar informativ. Nu modifică viteza benzii.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editează obiectivul de viteză</translation>
     </message>
 </context>
 <context>
@@ -5218,6 +5247,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>decalaj </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -5567,15 +5600,45 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navighează la stânga</translation>
+        <translation>Nav. stânga</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navighează la dreapta</translation>
+        <translation>Nav. dreapta</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadență (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ritm vâslire țintă</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vit. necesară (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vit. necesară %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Timp expirat</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Medie %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadență (săr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. țintă (săr./min)</translation>
     </message>
 </context>
 <context>
@@ -9825,6 +9888,14 @@ Introdu-l mai jos:</translation>
         <translation>Android 16 și versiunile ulterioare: pe o bandă de alergare, cipul din bara de stare afișează această metrică în locul „Metrică Live Update (Android)”. Implicit: distanța totală.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvează antrenamentul la oprirea benzii</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Încheie și salvează antrenamentul QZ când o bandă de alergare FTMS compatibilă raportează oprirea (Stop) de la consola ei. Pauza nu încheie antrenamentul. Implicit: dezactivat.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Etichetă bandă de alergare Strava</translation>
     </message>
@@ -11995,7 +12066,7 @@ Implicit: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează FTMS Bike și FTMS Rower la Dezactivat și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
+        <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează „Bicicletă FTMS” și „Aparat de vâslit FTMS” la „Dezactivat” și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
     </message>
 </context>
 <context>
@@ -12879,7 +12950,7 @@ Implicit: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indice de ordine:</translation>
+        <translation type="vanished">Indice de ordine:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12896,6 +12967,18 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Afișează butoane de navigare la stânga și la dreapta pentru aplicații OpenBikeControl precum MyWhoosh. Aceste butoane selectează direcția traseului în loc să dirijeze bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Viteza necesară (media dorită)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Viteza necesară %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Doar pentru banda de alergare. Afișează viteza necesară pentru a atinge media dorită în durata aleasă. Atinge panoul pentru a schimba obiectivele; acesta nu controlează banda.</translation>
     </message>
 </context>
 <context>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. &apos;gada&apos; d. MMMM</translation>
     </message>
     <message>
@@ -768,6 +769,34 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Noņemt flīzi: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Nepieciešamā ātruma mērķis</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Mērķa vidējais ātrums (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Mērķa vidējais ātrums</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kopējais ilgums (minūtēs)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kopējais ilgums minūtēs</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Tikai informatīvi. Nemaina skrejceliņa ātrumu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Mainīt ātruma mērķi</translation>
     </message>
 </context>
 <context>
@@ -4229,11 +4258,11 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigēt pa kreisi</translation>
+        <translation>Nav. pa kreisi</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigēt pa labi</translation>
+        <translation>Nav. pa labi</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4818,6 +4847,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Pret. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/P</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 sit./min</translation>
@@ -5150,6 +5183,36 @@ un restartējiet QZ</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadence (soļi/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Mērķa vēzieni/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nepiec. ātrums (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nepiec. ātrums %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Laiks beidzies</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Vid. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadence (lēc./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Mērķa kad.(lēc./min)</translation>
     </message>
 </context>
 <context>
@@ -8364,6 +8427,14 @@ Ievadiet to zemāk:</translation>
         <translation>Ātrums</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Saglabāt treniņu, kad skrejceliņš apstājas</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Pabeidz un saglabā QZ treniņu, kad saderīgs FTMS skrejceliņš no savas konsoles ziņo par apturēšanu (Stop). Pauze treniņu nepabeidz. Pēc noklusējuma: izslēgts.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echelon opcijas</translation>
     </message>
@@ -11053,7 +11124,19 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Kārtošanas indekss:</translation>
+        <translation type="vanished">Kārtošanas indekss:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nepieciešamais ātrums (mērķa vidējais)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nepieciešamais ātrums %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tikai skrejceliņam. Parāda ātrumu, kas vajadzīgs, lai izvēlētajā laikā sasniegtu mērķa vidējo ātrumu. Pieskarieties flīzei, lai mainītu jebkuru no mērķiem; tā nekad nevada skrejceliņu.</translation>
     </message>
 </context>
 <context>

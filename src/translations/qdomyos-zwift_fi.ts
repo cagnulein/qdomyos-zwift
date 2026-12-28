@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -839,6 +840,34 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Ruudun asetukset: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Vaaditun nopeuden tavoite</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Tavoitekeskiarvo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tavoiteltu keskinopeus</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kokonaisaika (minuuttia)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kokonaisaika minuutteina</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Vain tiedoksi. Ei muuta juoksumaton nopeutta.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Muokkaa nopeustavoitetta</translation>
     </message>
 </context>
 <context>
@@ -5218,6 +5247,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>korj. </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>–</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -5567,15 +5600,45 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigoi vasemmalle</translation>
+        <translation>Nav. vasen</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigoi oikealle</translation>
+        <translation>Nav. oikea</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadenssi (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tavoitevetotiheys</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vaadittu nopeus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vaadittu nopeus %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Aika päättyi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Keskiarvo %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenssi (hyp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Tavoitekadenssi (hyp/min)</translation>
     </message>
 </context>
 <context>
@@ -9825,6 +9888,14 @@ Syötä se alle:</translation>
         <translation>Android 16 ja uudemmat: juoksumatolla tilapalkin siru näyttää tämän mittarin asetuksen ”Live Update -mittari (Android)” sijaan. Oletus on kokonaismatka.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Tallenna harjoitus, kun juoksumatto pysähtyy</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Päättää ja tallentaa QZ-harjoituksen, kun yhteensopiva FTMS-juoksumatto ilmoittaa konsolistaan pysäytyksestä (Stop). Tauko ei päätä harjoitusta. Oletus: pois.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Stravan juoksumattotunniste</translation>
     </message>
@@ -11995,7 +12066,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta FTMS Bike ja FTMS Rower tilaan Pois käytöstä ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
+        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta ”FTMS-pyörä” ja ”FTMS-soutulaite” tilaan ”Pois käytöstä” ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
     </message>
 </context>
 <context>
@@ -12879,7 +12950,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestysnumero:</translation>
+        <translation type="vanished">Järjestysnumero:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12896,6 +12967,18 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Näyttää vasemman ja oikean navigointipainikkeen OpenBikeControl-sovelluksille, kuten MyWhooshille. Nämä painikkeet valitsevat reitin suunnan pyörän ohjaamisen sijaan.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vaadittu nopeus (tavoitekeskiarvo)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vaadittu nopeus %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Vain juoksumatolle. Näyttää nopeuden, jolla tavoitekeskiarvo saavutetaan valitussa ajassa. Muuta tavoitteita napauttamalla ruutua; se ei ohjaa juoksumattoa.</translation>
     </message>
 </context>
 <context>

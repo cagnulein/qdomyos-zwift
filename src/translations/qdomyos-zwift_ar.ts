@@ -837,6 +837,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>خيارات المربع: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>هدف السرعة المطلوبة</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>المتوسط المستهدف (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>متوسط السرعة المستهدف</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>المدة الإجمالية (دقائق)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>المدة الإجمالية بالدقائق</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>للعرض فقط. لا يغير سرعة جهاز المشي.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>تعديل هدف السرعة</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5203,6 +5231,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>غير متاح</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5561,6 +5593,36 @@ and restart QZ</source>
     <message>
         <source>Cadence (spm)</source>
         <translation>الإيقاع (خطوة/د)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>معدل التجديف المستهدف</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>السرعة المطلوبة (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>السرعة المطلوبة %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>انتهى الوقت</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>المتوسط %1 / %2 دقيقة</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>الإيقاع (قفزة/د)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>الإيقاع المستهدف (قفزة/د)</translation>
     </message>
 </context>
 <context>
@@ -9743,6 +9805,14 @@ Please enter it below:</source>
         <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>حفظ التمرين عند توقف المشاية</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>ينهي تمرين QZ ويحفظه عندما تبلغ مشاية متوافقة مع FTMS عن إيقاف (Stop) من وحدة التحكم الخاصة بها. الإيقاف المؤقت لا ينهي التمرين. الافتراضي: معطّل.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12083,7 +12153,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>فهرس الترتيب:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -12805,7 +12875,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>فهرس الترتيب:</translation>
+        <translation type="vanished">فهرس الترتيب:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12822,6 +12892,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>يعرض أزرار التنقل لليسار واليمين لتطبيقات OpenBikeControl مثل MyWhoosh. تحدد هذه الأزرار اتجاه المسار بدلاً من توجيه الدراجة.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>السرعة المطلوبة (المتوسط المستهدف)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>السرعة المطلوبة %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>لجهاز المشي فقط. يعرض السرعة اللازمة لبلوغ المتوسط المستهدف خلال المدة المحددة. اضغط على المربع لتغيير الأهداف؛ لا يتحكم في جهاز المشي.</translation>
     </message>
 </context>
 <context>

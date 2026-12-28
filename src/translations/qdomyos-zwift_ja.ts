@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>タイルの設定: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>必要速度の目標</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>目標平均速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>目標平均速度</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>参考表示のみ。トレッドミルの速度は変更しません。</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>速度目標を編集</translation>
     </message>
 </context>
 <context>
@@ -4907,7 +4936,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">該当なし</translation>
+        <translation>該当なし</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5652,15 +5681,45 @@ QZを再起動してください</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>左へナビゲーション</translation>
+        <translation>ナビ 左</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>右へナビゲーション</translation>
+        <translation>ナビ 右</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>ケイデンス (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>目標ストロークレート</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>必要速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>必要速度 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>時間終了</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>平均 %1 / %2 分</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>ケイデンス (回/分)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>目標ケイデンス(回/分)</translation>
     </message>
 </context>
 <context>
@@ -9587,6 +9646,14 @@ Please enter it below:</source>
         <translation>トレッドミル使用時にQZを起動した際、ポーズモードにするにはこれをオンにしてください。トレッドミル専用です。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>トレッドミル停止時にワークアウトを保存</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>対応するFTMSトレッドミルのコンソールから停止（Stop）が通知されると、QZのワークアウトを終了して保存します。一時停止ではワークアウトは終了しません。デフォルトはオフです。</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>トレッドミルからの直接距離</translation>
     </message>
@@ -12174,7 +12241,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>旧型のDKN TC174ローイングマシン専用です。FTMS BikeとFTMS Rowerを無効に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+        <translation>旧型のDKN TC174ローイングマシン専用です。「FTMS規格対応バイクの個別選択」と「FTMS ローイングマシン」を「無効」に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
     </message>
 </context>
 <context>
@@ -13070,7 +13137,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>order index:</source>
-        <translation>表示順：</translation>
+        <translation type="vanished">表示順：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13087,6 +13154,18 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhooshなどのOpenBikeControlアプリ用に左右のナビゲーションボタンを表示します。これらのボタンは自転車の操舵ではなく、ルートの方向を選択します。</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>必要速度（目標平均）</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>必要速度 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>トレッドミル専用。指定時間で目標平均速度に到達するために必要な速度を表示します。タイルをタップして目標を変更できます。トレッドミルは制御しません。</translation>
     </message>
 </context>
 <context>

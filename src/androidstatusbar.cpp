@@ -158,6 +158,21 @@ void AndroidStatusBar::setSystemBarsColor(const QColor &color, bool dark, bool m
 #endif
 }
 
+void AndroidStatusBar::setSystemBarsHidden(bool hidden) const
+{
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "setSystemBarsHidden",
+                                              "(Z)V", static_cast<jboolean>(hidden));
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+    }
+#else
+    Q_UNUSED(hidden)
+#endif
+}
+
 QVariantMap AndroidStatusBar::safeAreaInsets() const
 {
     double top = 0, bottom = 0, left = 0, right = 0, width = 0, height = 0;

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -768,6 +769,34 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Eemalda paan: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Vajaliku kiiruse eesmärk</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Keskmine sihtkiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Keskmine sihtkiirus</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kogukestus (minutites)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kogukestus minutites</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Ainult soovituslik. Ei muuda jooksulindi kiirust.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Muuda sihtkiirust</translation>
     </message>
 </context>
 <context>
@@ -4229,11 +4258,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Liigu vasakule</translation>
+        <translation>Nav. vasak</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Liigu paremale</translation>
+        <translation>Nav. parem</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4818,6 +4847,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Takist. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 l/min</translation>
@@ -5150,6 +5183,36 @@ ja taaskäivitage QZ</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadents (s/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Sihttõmbesagedus</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vajalik kiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vajalik kiirus %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Aeg on läbi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Kesk. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kad. (hüp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Sihtkad. (hüp/min)</translation>
     </message>
 </context>
 <context>
@@ -8364,6 +8427,14 @@ Sisestage see allpool:</translation>
         <translation>Kiirus</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvesta treening jooksulindi peatumisel</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Lõpetab ja salvestab QZ treeningu, kui ühilduv FTMS-jooksulint teatab oma konsoolilt peatamisest (Stop). Paus treeningut ei lõpeta. Vaikimisi: väljas.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echeloni valikud</translation>
     </message>
@@ -11053,7 +11124,19 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestusindeks:</translation>
+        <translation type="vanished">Järjestusindeks:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vajalik kiirus (keskmine sihtkiirus)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vajalik kiirus %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Ainult jooksulindile. Kuvab kiiruse, mis on vajalik keskmise sihtkiiruse saavutamiseks valitud kestuse jooksul. Mõlema eesmärgi muutmiseks puuduta paani; paan ei juhi kunagi jooksulinti.</translation>
     </message>
 </context>
 <context>

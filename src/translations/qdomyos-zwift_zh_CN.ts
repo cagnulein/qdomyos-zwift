@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>卡片选项：%1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>所需速度目标</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>目标平均速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>目标平均速度</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>总时长（分钟）</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>总时长（分钟）</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>仅供参考，不会改变跑步机速度。</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>编辑速度目标</translation>
     </message>
 </context>
 <context>
@@ -4907,7 +4936,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">无</translation>
+        <translation>无</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5665,6 +5694,36 @@ and restart QZ</source>
     <message>
         <source>Cadence (spm)</source>
         <translation>步频 (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>目标桨频</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>所需速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>所需速度 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>时间已到</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>平均 %1 / %2 分钟</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>跳绳频率 (次/分)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>目标跳绳频率 (次/分)</translation>
     </message>
 </context>
 <context>
@@ -9576,6 +9635,14 @@ Please enter it below:</source>
         <translation>开启此项后，使用跑步机时，QZ在启动时会自动进入暂停模式。仅适用于跑步机。默认关闭。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>跑步机停止时保存训练</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>兼容的 FTMS 跑步机从控制台报告停止（Stop）时，结束并保存 QZ 训练。暂停不会结束训练。默认关闭。</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>直接读取跑步机距离</translation>
     </message>
@@ -12170,7 +12237,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>仅适用于旧款 DKN TC174 划船机。请将 FTMS Bike 和 FTMS Rower 设为禁用，然后重启 QZ。仅支持只读诊断。</translation>
+        <translation>仅适用于旧款 DKN TC174 划船机。请将“FTMS 自行车”和“FTMS划船机”设为“已禁用”，然后重启 QZ。仅支持只读诊断。</translation>
     </message>
 </context>
 <context>
@@ -13066,7 +13133,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>排序索引：</translation>
+        <translation type="vanished">排序索引：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13083,6 +13150,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>显示左右导航按钮，供 MyWhoosh 等 OpenBikeControl 应用使用。这些按钮用于选择路线方向，而非控制自行车转向。</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>所需速度（目标平均值）</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>所需速度 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>仅适用于跑步机。显示在选定时长内达到目标平均速度所需的速度。点击卡片可更改目标；此功能不会控制跑步机。</translation>
     </message>
 </context>
 <context>

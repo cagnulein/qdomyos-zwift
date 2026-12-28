@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Souhaitez-vous activer les services nécessaires ?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Options de la tuile : %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objectif de vitesse nécessaire</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Moyenne cible (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Vitesse moyenne cible</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durée totale (minutes)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durée totale en minutes</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>À titre indicatif uniquement. Ne modifie pas la vitesse du tapis.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Modifier l’objectif de vitesse</translation>
     </message>
 </context>
 <context>
@@ -4907,7 +4936,7 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5652,15 +5681,45 @@ et redémarrez QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naviguer à gauche</translation>
+        <translation>Nav. gauche</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naviguer à droite</translation>
+        <translation>Nav. droite</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadence (pas/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cadence de rame C.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vit. nécessaire (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vit. nécessaire %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Temps écoulé</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Moy. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadence (sauts/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. C.(sauts/min)</translation>
     </message>
 </context>
 <context>
@@ -9563,6 +9622,14 @@ Veuillez le saisir ci-dessous :</translation>
         <translation>Activez ceci pour que QZ passe en mode Pause à l&apos;ouverture lors de l&apos;utilisation d&apos;un tapis de course. Ceci est uniquement pour les tapis de course. Par défaut, c&apos;est désactivé.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Enregistrer l’entraînement à l’arrêt du tapis</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Termine et enregistre l’entraînement QZ lorsqu’un tapis de course FTMS compatible signale un arrêt (Stop) depuis sa console. La pause ne termine pas l’entraînement. Désactivé par défaut.</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>Distance directe du tapis de course</translation>
     </message>
@@ -12154,7 +12221,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Uniquement pour l’ancien rameur DKN TC174. Réglez FTMS Bike et FTMS Rower sur Désactivé et redémarrez QZ. Prise en charge du diagnostic en lecture seule.</translation>
+        <translation>Uniquement pour l’ancien rameur DKN TC174. Réglez « Vélo FTMS » et « FTMS Rameur » sur « Désactivé » et redémarrez QZ. Prise en charge du diagnostic en lecture seule.</translation>
     </message>
 </context>
 <context>
@@ -13050,7 +13117,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indice de tri :</translation>
+        <translation type="vanished">Indice de tri :</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13067,6 +13134,18 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Affiche des boutons de navigation gauche et droite pour les applications OpenBikeControl comme MyWhoosh. Ces boutons sélectionnent les directions du parcours plutôt que de diriger le vélo.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vitesse nécessaire (moyenne cible)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vitesse nécessaire %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tapis de course uniquement. Affiche la vitesse nécessaire pour atteindre une moyenne cible à la durée choisie. Touchez la tuile pour modifier les objectifs ; elle ne commande jamais le tapis.</translation>
     </message>
 </context>
 <context>

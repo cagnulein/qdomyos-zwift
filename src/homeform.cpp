@@ -1,6 +1,7 @@
 #include "homeform.h"
 #include "mywhooshlink.h"
 #include "devices/bike.h"
+#include "requiredspeedgoal.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
@@ -627,6 +628,33 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         });
     }
     QSettings settings;
+    m_requiredSpeedTargetAverageKmh = settings.value(QZSettings::required_speed_target_average_kmh,
+                                                    QZSettings::default_required_speed_target_average_kmh).toDouble();
+    if (!qIsFinite(m_requiredSpeedTargetAverageKmh) || m_requiredSpeedTargetAverageKmh <= 0.0 ||
+        m_requiredSpeedTargetAverageKmh > 1000.0)
+        m_requiredSpeedTargetAverageKmh = QZSettings::default_required_speed_target_average_kmh;
+    m_requiredSpeedTargetDurationMinutes = settings.value(QZSettings::required_speed_target_duration_minutes,
+                                                         QZSettings::default_required_speed_target_duration_minutes).toInt();
+    if (m_requiredSpeedTargetDurationMinutes < 1 || m_requiredSpeedTargetDurationMinutes > 1439)
+        m_requiredSpeedTargetDurationMinutes = QZSettings::default_required_speed_target_duration_minutes;
+    m_requiredSpeedTargetAverageKmh2 = settings.value(QZSettings::required_speed_2_target_average_kmh,
+                                                    QZSettings::default_required_speed_2_target_average_kmh).toDouble();
+    if (!qIsFinite(m_requiredSpeedTargetAverageKmh2) || m_requiredSpeedTargetAverageKmh2 <= 0.0 ||
+        m_requiredSpeedTargetAverageKmh2 > 1000.0)
+        m_requiredSpeedTargetAverageKmh2 = QZSettings::default_required_speed_2_target_average_kmh;
+    m_requiredSpeedTargetDurationMinutes2 = settings.value(QZSettings::required_speed_2_target_duration_minutes,
+                                                         QZSettings::default_required_speed_2_target_duration_minutes).toInt();
+    if (m_requiredSpeedTargetDurationMinutes2 < 1 || m_requiredSpeedTargetDurationMinutes2 > 1439)
+        m_requiredSpeedTargetDurationMinutes2 = QZSettings::default_required_speed_2_target_duration_minutes;
+    m_requiredSpeedTargetAverageKmh3 = settings.value(QZSettings::required_speed_3_target_average_kmh,
+                                                    QZSettings::default_required_speed_3_target_average_kmh).toDouble();
+    if (!qIsFinite(m_requiredSpeedTargetAverageKmh3) || m_requiredSpeedTargetAverageKmh3 <= 0.0 ||
+        m_requiredSpeedTargetAverageKmh3 > 1000.0)
+        m_requiredSpeedTargetAverageKmh3 = QZSettings::default_required_speed_3_target_average_kmh;
+    m_requiredSpeedTargetDurationMinutes3 = settings.value(QZSettings::required_speed_3_target_duration_minutes,
+                                                         QZSettings::default_required_speed_3_target_duration_minutes).toInt();
+    if (m_requiredSpeedTargetDurationMinutes3 < 1 || m_requiredSpeedTargetDurationMinutes3 > 1439)
+        m_requiredSpeedTargetDurationMinutes3 = QZSettings::default_required_speed_3_target_duration_minutes;
 #ifdef Q_OS_ANDROID
     m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/LocationHelper", "start",
                                               "(Landroid/content/Context;)Z", QtAndroid::androidContext().object());
@@ -726,6 +754,12 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     target_speed = new DataObject(QString(),
                                   QStringLiteral("icons/icons/speed.png"), QStringLiteral("0.0"), true,
                                   QStringLiteral("target_speed"), 48, labelFontSize);
+    required_speed = new DataObject(QString(), QStringLiteral("icons/icons/speed.png"),
+                                    QStringLiteral("0.0"), false, QStringLiteral("required_speed"), 48, labelFontSize);
+    required_speed_2 = new DataObject(QString(), QStringLiteral("icons/icons/speed.png"),
+                                    QStringLiteral("0.0"), false, QStringLiteral("required_speed_2"), 48, labelFontSize);
+    required_speed_3 = new DataObject(QString(), QStringLiteral("icons/icons/speed.png"),
+                                    QStringLiteral("0.0"), false, QStringLiteral("required_speed_3"), 48, labelFontSize);
     target_incline =
         new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                        QStringLiteral("0.0"), true, QStringLiteral("target_inclination"), 48, labelFontSize);
@@ -733,7 +767,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     watt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                           QStringLiteral("watt"), 48, labelFontSize);
     weightLoss = new DataObject(QString(),
-                                QStringLiteral("icons/icons/kcal.png"), QStringLiteral("0"), false,
+                                QStringLiteral("icons/icons/scale.png"), QStringLiteral("0"), false,
                                 QStringLiteral("weight_loss"), 48, labelFontSize);
     avgWatt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
                              false, QStringLiteral("avgWatt"), 48, labelFontSize);
@@ -774,7 +808,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                 QStringLiteral("0"), false, QStringLiteral("targetmets"), 48, labelFontSize);
     rss = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                 QStringLiteral("0"), false, QStringLiteral("rss"), 48, labelFontSize);
-    steeringAngle = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    steeringAngle = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                    QStringLiteral("0"), false, QStringLiteral("steeringangle"), 48, labelFontSize);
     peloton_offset =
         new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
@@ -782,19 +816,19 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     peloton_remaining =
         new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
                        true, QStringLiteral("peloton_remaining"), valueElapsedFontSize, labelFontSize);
-    strokesCount = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    strokesCount = new DataObject(QString(), QStringLiteral("icons/icons/numbers.png"),
                                   QStringLiteral("0"), false, QStringLiteral("strokes_count"), 48, labelFontSize);
-    strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/ruler.png"),
                                    QStringLiteral("0"), false, QStringLiteral("strokes_length"), 48, labelFontSize);
-    gears = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    gears = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                            QStringLiteral("0"), true, QStringLiteral("gears"), 48, labelFontSize);
-    biggearsPlus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsPlus = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsplus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear +", QStringLiteral("red"));
-    biggearsMinus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsMinus = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsminus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear -", QStringLiteral("green"));
-    steeringLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    steeringLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                        QStringLiteral("0"), false, QStringLiteral("steerleft"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "←", QStringLiteral("#345c86"));
-    steeringRightButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    steeringRightButton = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                         QStringLiteral("0"), false, QStringLiteral("steerright"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "→", QStringLiteral("#345c86"));
     navigationLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                                        QStringLiteral("0"), false, QStringLiteral("navleft"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Nav ←", QStringLiteral("#46654d"));
@@ -818,16 +852,16 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                 QStringLiteral("0.0"), true, QStringLiteral("external_inclination"), 48, labelFontSize);
     instantaneousStrideLengthCM =
-        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/ruler.png"),
                        QStringLiteral("0"), false, QStringLiteral("stride_length"), 48, labelFontSize);
-    groundContactMS = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+    groundContactMS = new DataObject(QString(), QStringLiteral("icons/icons/timer.png"),
                                      QStringLiteral("0"), false, QStringLiteral("ground_contact"), 48, labelFontSize);
     verticalOscillationMM =
-        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/oscillation.png"),
                        QStringLiteral("0"), false, QStringLiteral("vertical_oscillation"), 48, labelFontSize);
 
     stepCount =
-        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/steps.png"),
                        QStringLiteral("0"), false, QStringLiteral("step_count"), 48, labelFontSize);
 
     ergMode = new DataObject(
@@ -1033,7 +1067,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     tile_heat_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
+    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/thermometer.png"),
                                   QStringLiteral("0"), false, QStringLiteral("coretemperature"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""));
 
     setTileNames();
@@ -2935,7 +2969,7 @@ void homeform::ftmsNoDataCheck() {
     // once per stay on the home page: the timer goes on only to take the bar away. The driver may have turned FTMS
     // Bike, FTMS Treadmill or another setting on by itself meanwhile, and asks to restart QZ (fitplusbike,
     // fitshowtreadmill)
-    if (m_ftmsNoDataSeconds == ftmsNoDataSeconds && !m_restartToApply && !bluetooth::ftmsMachineChosen() &&
+    if (m_ftmsNoDataSeconds == ftmsNoDataSeconds && m_restartsToApply.isEmpty() && !bluetooth::ftmsMachineChosen() &&
         bluetooth::advertisesFtms(bluetoothManager->device()->bluetoothDevice, bluetooth::ftmsAdvertisers()))
         consoleTypeHintFound(NoDataFtmsHint, bluetoothManager->device()->bluetoothDevice.name());
 }
@@ -3657,8 +3691,27 @@ void homeform::aboutToQuit() {
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
     }
 
-    if (bluetoothManager->device())
+    // main() destroys the QML engine right after this, before bluetoothManager, and events are still delivered then:
+    // a machine found at that moment reached sortTiles(), which uses the engine. What could still reach the engine
+    // through this is cut off here
+    bluetoothManager->endDiscovery();
+    bluetoothManager->disconnect(this);
+    trainProgram->disconnect(this);
+    for (TemplateInfoSenderBuilder *manager : {userTemplateManager, innerTemplateManager}) {
+        manager->disconnect(this);
+        manager->stop(); // its timer reads the machine, as in bluetoothDeviceDisconnected()
+    }
+    timer->stop();
+    backupTimer->stop();
+    automaticShiftingTimer->stop();
+    m_ftmsNoDataTimer.stop();
+    if (clipboardWorkoutTimer)
+        clipboardWorkoutTimer->stop();
+
+    if (bluetoothManager->device()) {
+        bluetoothManager->device()->disconnect(this);
         bluetoothManager->device()->disconnectBluetooth();
+    }
 }
 
 void homeform::trainProgramSignals() {
@@ -3859,6 +3912,16 @@ void homeform::setToastRequested(const QString &value, const QString &series) {
         QVariantMap{{QStringLiteral("text"), value}, {QStringLiteral("series"), series}});
     emit toastAdded();
 }
+
+void homeform::setToastUntilTapped(const QString &value, const QString &series) {
+    m_pendingToasts.append(QVariantMap{{QStringLiteral("text"), value},
+                                       {QStringLiteral("series"), series},
+                                       {QStringLiteral("untilTapped"), true}});
+    emit toastAdded();
+}
+
+// in the same queue as the messages: a message sent before it is cleared, one sent after it stays
+void homeform::clearToasts(const QString &series) { setToastRequested(QString(), series); }
 
 QVariantList homeform::takeToasts() {
     const QVariantList toasts = m_pendingToasts;
@@ -4397,6 +4460,7 @@ void homeform::setTileNames() {
 
     speed->setName(tr("Speed (%1/h)").arg(unit));
     inclination->setName(tr("Inclination (%)"));
+    inclination->setIcon(QStringLiteral("icons/icons/inclination.png"));
     negative_inclination->setName(tr("Descent (%1)").arg(meters));
     cadence->setName(tr("Cadence (rpm)"));
     cadence->setIcon(QStringLiteral("icons/icons/cadence.png"));
@@ -4413,10 +4477,14 @@ void homeform::setTileNames() {
     target_resistance->setName(tr("Target R."));
     target_peloton_resistance->setName(tr("T.Peloton R(%)"));
     target_cadence->setName(tr("T.Cadence(rpm)"));
+    target_cadence->setIcon(QStringLiteral("icons/icons/cadence.png"));
     target_power->setName(tr("T.Power(W)"));
     target_zone->setName(tr("T.Zone"));
     rower_pace_level->setName(tr("Pace Level"));
     target_speed->setName(tr("T.Speed (%1/h)").arg(unit));
+    required_speed->setName(tr("Req. Speed (%1/h)").arg(unit));
+    required_speed_2->setName(tr("Req. Speed %1 (%2/h)").arg(2).arg(unit));
+    required_speed_3->setName(tr("Req. Speed %1 (%2/h)").arg(3).arg(unit));
     target_incline->setName(tr("T.Incline (%)"));
     watt->setName(tr("Watts"));
     weightLoss->setName(tr("Weight Loss(%1)").arg(weightLossUnit));
@@ -4477,6 +4545,7 @@ void homeform::setTileNames() {
     groundContactMS->setName(tr("Ground C.(ms)"));
     verticalOscillationMM->setName(tr("Vert.Osc.(mm)"));
     stepCount->setName(tr("Step Count"));
+    stepCount->setIcon(QStringLiteral("icons/icons/steps.png"));
     setHrZoneTileNames(settings.value(QZSettings::tile_hr_time_in_zone_individual_mode,
                                       QZSettings::default_tile_hr_time_in_zone_individual_mode)
                            .toBool());
@@ -5170,6 +5239,27 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 target_speed->setGridId(i);
                 addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
+            if ((all || settings.value(QZSettings::tile_required_speed_enabled,
+                                       QZSettings::default_tile_required_speed_enabled).toBool()) &&
+                settings.value(QZSettings::tile_required_speed_order,
+                               QZSettings::default_tile_required_speed_order).toInt() == i) {
+                required_speed->setGridId(i);
+                addTile(list, required_speed, QZSettings::tile_required_speed_enabled, QZSettings::tile_required_speed_order);
+            }
+            if ((all || settings.value(QZSettings::tile_required_speed_2_enabled,
+                                       QZSettings::default_tile_required_speed_2_enabled).toBool()) &&
+                settings.value(QZSettings::tile_required_speed_2_order,
+                               QZSettings::default_tile_required_speed_2_order).toInt() == i) {
+                required_speed_2->setGridId(i);
+                addTile(list, required_speed_2, QZSettings::tile_required_speed_2_enabled, QZSettings::tile_required_speed_2_order);
+            }
+            if ((all || settings.value(QZSettings::tile_required_speed_3_enabled,
+                                       QZSettings::default_tile_required_speed_3_enabled).toBool()) &&
+                settings.value(QZSettings::tile_required_speed_3_order,
+                               QZSettings::default_tile_required_speed_3_order).toInt() == i) {
+                required_speed_3->setGridId(i);
+                addTile(list, required_speed_3, QZSettings::tile_required_speed_3_enabled, QZSettings::tile_required_speed_3_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_incline_order, 29).toInt() == i) {
@@ -5428,6 +5518,9 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
+        // steps, not the turns of a crank
+        cadence->setName(tr("Cadence (spm)"));
+        cadence->setIcon(QStringLiteral("icons/icons/steps.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
@@ -6384,6 +6477,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
+        // strokes, not the turns of a crank
+        cadence->setName(tr("Stroke Rate"));
+        cadence->setIcon(QStringLiteral("icons/icons/rowing.png"));
+        target_cadence->setName(tr("T.Stroke Rate"));
+        target_cadence->setIcon(QStringLiteral("icons/icons/rowing.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_rower_pace_level_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rower_pace_level_order, 86).toInt() == i) {
@@ -6399,7 +6497,6 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                cadence->setName(tr("Stroke Rate"));
                 addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
@@ -6761,6 +6858,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
+        // jumps, not the turns of a crank
+        //: Tile title on a jump rope: jumps per minute
+        cadence->setName(tr("Cadence (jpm)"));
+        cadence->setIcon(QStringLiteral("icons/icons/jumprope.png"));
+        //: Tile title on a jump rope: target jumps per minute
+        target_cadence->setName(tr("T.Cadence(jpm)"));
+        target_cadence->setIcon(QStringLiteral("icons/icons/jumprope.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
@@ -6809,6 +6913,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 inclination->setGridId(i);
                 //: Tile title on a jump rope: jumps in a row without a miss
                 inclination->setName(tr("Sequence"));
+                inclination->setIcon(QStringLiteral("icons/icons/link.png"));
                 addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
@@ -6968,6 +7073,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
                 stepCount->setGridId(i);
                 stepCount->setName(tr("Jumps Count"));
+                stepCount->setIcon(QStringLiteral("icons/icons/numbers.png"));
                 addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 
@@ -9106,6 +9212,8 @@ bool homeform::updateTargetPowerOverride(bike *device) {
 
 void homeform::clearTargetPowerOverride() {
     m_overridePower = false;
+    if (m_overridePowerWarned)
+        clearToasts(QStringLiteral("target power"));
     m_overridePowerWarned = false;
     if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
         ((bike *)bluetoothManager->device())->setTargetPowerOverrideActive(false);
@@ -9671,6 +9779,67 @@ static QString paceOrDash(const QTime &pace) {
     return pace.toString(QStringLiteral("m:ss"));
 }
 
+bool homeform::requiredSpeedUsesMiles() const {
+    QSettings settings;
+    return settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+}
+
+void homeform::configureRequiredSpeedTarget(double averageSpeedKmh, int durationMinutes) {
+    // Advisory display only: never change the physical treadmill speed.
+    if (!requiredspeedgoal::validGoal(averageSpeedKmh, durationMinutes))
+        return;
+    m_requiredSpeedTargetAverageKmh = averageSpeedKmh;
+    m_requiredSpeedTargetDurationMinutes = durationMinutes;
+    QSettings settings;
+    settings.setValue(QZSettings::required_speed_target_average_kmh, averageSpeedKmh);
+    settings.setValue(QZSettings::required_speed_target_duration_minutes, durationMinutes);
+    refreshRequiredSpeedTile();
+}
+
+void homeform::configureRequiredSpeedTarget2(double averageSpeedKmh, int durationMinutes) {
+    // Advisory display only: never change the physical treadmill speed.
+    if (!requiredspeedgoal::validGoal(averageSpeedKmh, durationMinutes))
+        return;
+    m_requiredSpeedTargetAverageKmh2 = averageSpeedKmh;
+    m_requiredSpeedTargetDurationMinutes2 = durationMinutes;
+    QSettings settings;
+    settings.setValue(QZSettings::required_speed_2_target_average_kmh, averageSpeedKmh);
+    settings.setValue(QZSettings::required_speed_2_target_duration_minutes, durationMinutes);
+    refreshRequiredSpeedTile();
+}
+
+void homeform::configureRequiredSpeedTarget3(double averageSpeedKmh, int durationMinutes) {
+    // Advisory display only: never change the physical treadmill speed.
+    if (!requiredspeedgoal::validGoal(averageSpeedKmh, durationMinutes))
+        return;
+    m_requiredSpeedTargetAverageKmh3 = averageSpeedKmh;
+    m_requiredSpeedTargetDurationMinutes3 = durationMinutes;
+    QSettings settings;
+    settings.setValue(QZSettings::required_speed_3_target_average_kmh, averageSpeedKmh);
+    settings.setValue(QZSettings::required_speed_3_target_duration_minutes, durationMinutes);
+    refreshRequiredSpeedTile();
+}
+
+void homeform::refreshRequiredSpeedTile() {
+    DataObject *tiles[] = {required_speed, required_speed_2, required_speed_3};
+    const double averages[] = {m_requiredSpeedTargetAverageKmh, m_requiredSpeedTargetAverageKmh2, m_requiredSpeedTargetAverageKmh3};
+    const int durations[] = {m_requiredSpeedTargetDurationMinutes, m_requiredSpeedTargetDurationMinutes2, m_requiredSpeedTargetDurationMinutes3};
+    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    for (int i = 0; i < 3; ++i) {
+        if (!device || device->deviceType() != TREADMILL) {
+            tiles[i]->setValue(tr("N/A"));
+            tiles[i]->setSecondLine(QString());
+            continue;
+        }
+        const auto result = requiredspeedgoal::calculate(averages[i], durations[i], QTime(0, 0).secsTo(device->elapsedTime()), device->odometer());
+        const bool miles = requiredSpeedUsesMiles();
+        if (result.state == requiredspeedgoal::State::TimeUp) tiles[i]->setValue(tr("Time up"));
+        else if (result.state == requiredspeedgoal::State::Invalid) tiles[i]->setValue(tr("N/A"));
+        else tiles[i]->setValue(QString::number(requiredspeedgoal::displaySpeed(result.kmh, miles), 'f', 1));
+        tiles[i]->setSecondLine(tr("Avg %1 / %2 min").arg(QString::number(requiredspeedgoal::displaySpeed(averages[i], miles), 'f', 1)).arg(durations[i]));
+    }
+}
+
 void homeform::update() {
 
     QSettings settings;
@@ -10140,6 +10309,7 @@ void homeform::update() {
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             double _rss = ((treadmill *)bluetoothManager->device())->runningStressScore();
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
+            refreshRequiredSpeedTile();
             if (bluetoothManager->device()->currentSpeed().value()) {
                 pace = 10000 / (((treadmill *)bluetoothManager->device())->currentPace().second() +
                                 (((treadmill *)bluetoothManager->device())->currentPace().minute() * 60));
@@ -10575,7 +10745,8 @@ void homeform::update() {
                         bluetoothManager->device()->autoResistance())) {
                     m_overridePowerWarned = true;
                     qDebug() << QStringLiteral("target power tile is overriding the external app commands");
-                    setToastRequested(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."));
+                    setToastUntilTapped(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."),
+                                        QStringLiteral("target power"));
                 }
             }
 
@@ -13885,9 +14056,9 @@ void homeform::errorOccurredUploadStrava(QNetworkReply::NetworkError code) {
             qDebug() << "JSON error message:" << jsonResponse.toJson();
         }
         
-        setToastRequested(QObject::tr("Strava Upload Failed: %1").arg(replyStrava->errorString()));        
+        setToastUntilTapped(QObject::tr("Strava Upload Failed: %1").arg(replyStrava->errorString()));        
     } else {
-        setToastRequested(QObject::tr("Strava Upload Failed"));
+        setToastUntilTapped(QObject::tr("Strava Upload Failed"));
     }
 }
 
@@ -13901,6 +14072,10 @@ void homeform::writeFileCompleted() {
     // NOTE: clazy-unused-non-trivial-variable
 
     qDebug() << "reply:" << response;
+
+    // finished comes after an error too, errorOccurredUploadStrava() has told it
+    if (reply->error() != QNetworkReply::NoError)
+        return;
 
     setToastRequested(QObject::tr("Strava Upload Completed!"));
 }
@@ -14124,7 +14299,7 @@ void homeform::garmin_connect_login() {
         });
 
         connect(garminConnect, &GarminConnect::uploadFailed, this, [this](const QString &error) {
-            setToastRequested(QObject::tr("Garmin Connect Upload Failed: %1").arg(error));
+            setToastUntilTapped(QObject::tr("Garmin Connect Upload Failed: %1").arg(error));
         });
 
         connect(garminConnect, &GarminConnect::mfaRequired, this, [this]() {
@@ -15040,7 +15215,7 @@ void homeform::garmin_upload_file_prepare() {
 
     // Final check before upload
     if (!garminConnect || !garminConnect->isAuthenticated()) {
-        setToastRequested(QObject::tr("Garmin: Not authenticated. Please login first."));
+        setToastUntilTapped(QObject::tr("Garmin: Not authenticated. Please login first."));
         return;
     }
 
@@ -16473,9 +16648,9 @@ void homeform::errorOccurredUploadIntervalsICU(QNetworkReply::NetworkError code)
         qDebug() << "Error string:" << replyIntervalsICU->errorString();
         qDebug() << "HTTP status code:" << replyIntervalsICU->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
-        setToastRequested(QObject::tr("Intervals.icu upload failed: %1").arg(replyIntervalsICU->errorString()));
+        setToastUntilTapped(QObject::tr("Intervals.icu upload failed: %1").arg(replyIntervalsICU->errorString()));
     } else {
-        setToastRequested(QObject::tr("Intervals.icu upload failed"));
+        setToastUntilTapped(QObject::tr("Intervals.icu upload failed"));
     }
 }
 

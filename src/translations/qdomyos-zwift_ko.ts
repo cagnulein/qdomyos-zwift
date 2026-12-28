@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy년 M월 d일</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Would you like to enable the required services?</source>
     <message>
         <source>Tile options: %1</source>
         <translation>타일 옵션: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>필요 속도 목표</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>목표 평균 속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>목표 평균 속도</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>총 시간 (분)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>총 시간(분)</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>참고용입니다. 러닝머신 속도를 변경하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>속도 목표 수정</translation>
     </message>
 </context>
 <context>
@@ -4855,7 +4884,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">없음</translation>
+        <translation>없음</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5653,6 +5682,36 @@ QZ를 다시 시작하세요</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>케이던스 (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>목표 스트로크 속도</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>필요 속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>필요 속도 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>시간 종료</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>평균 %1 / %2분</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>케이던스 (회/분)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>목표 케이던스(회/분)</translation>
     </message>
 </context>
 <context>
@@ -10080,6 +10139,14 @@ Please enter it below:</source>
         <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>트레드밀이 멈추면 운동 저장</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>호환되는 FTMS 트레드밀이 콘솔에서 정지(Stop)를 알리면 QZ 운동을 종료하고 저장합니다. 일시 중지로는 운동이 종료되지 않습니다. 기본값: 꺼짐.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>
@@ -12118,7 +12185,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>구형 DKN TC174 로잉 머신 전용입니다. FTMS Bike와 FTMS Rower를 비활성화로 설정하고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
+        <translation>구형 DKN TC174 로잉 머신 전용입니다. ‘FTMS 자전거’ 및 ‘FTMS 로잉 머신’ 설정을 ‘사용 안 함’으로 바꾸고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
     </message>
 </context>
 <context>
@@ -13002,7 +13069,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>order index:</source>
-        <translation>정렬 순서:</translation>
+        <translation type="vanished">정렬 순서:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13019,6 +13086,18 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhoosh와 같은 OpenBikeControl 앱용 왼쪽 및 오른쪽 탐색 버튼을 표시합니다. 이 버튼은 자전거를 조향하는 대신 경로 방향을 선택합니다.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>필요 속도 (목표 평균)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>필요 속도 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>러닝머신 전용입니다. 선택한 시간에 목표 평균 속도에 도달하는 데 필요한 속도를 표시합니다. 타일을 눌러 목표를 변경할 수 있으며 러닝머신을 제어하지 않습니다.</translation>
     </message>
 </context>
 <context>

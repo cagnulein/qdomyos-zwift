@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Kacheloptionen: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Ziel für erforderliche Geschwindigkeit</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Zieldurchschnitt (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Angestrebte Durchschnittsgeschwindigkeit</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Gesamtdauer (Minuten)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Gesamtdauer in Minuten</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Nur zur Information. Ändert die Geschwindigkeit des Laufbands nicht.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Geschwindigkeitsziel bearbeiten</translation>
     </message>
 </context>
 <context>
@@ -2501,7 +2530,7 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation>Trittfrequenz</translation>
+        <translation>Schlagfrequenz</translation>
     </message>
     <message>
         <source>Strokes/min</source>
@@ -4907,7 +4936,7 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">k. A.</translation>
+        <translation>k. A.</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5652,15 +5681,45 @@ und QZ neu starten</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nach links navigieren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nach rechts navigieren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadenz (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Z.Schlagfrequenz</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Erford. Tempo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Erford. Tempo %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Zeit abgelaufen</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Durchschn. %1 / %2 Min.</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenz (Spr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>T.Kadenz(Spr./min)</translation>
     </message>
 </context>
 <context>
@@ -11145,6 +11204,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android 16 und neuer: Auf einem Laufband zeigt der Chip in der Statusleiste diese Metrik statt „Android Live Update-Metrik“. Standard ist der Kilometerzähler.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Training speichern, wenn das Laufband stoppt</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Beendet und speichert das QZ-Training, wenn ein kompatibles FTMS-Laufband einen Stopp über seine Konsole meldet. Eine Pause beendet das Training nicht. Standard: aus.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manuell</translation>
     </message>
@@ -12134,7 +12201,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie FTMS Bike und FTMS Rower auf Deaktiviert und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
+        <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie „FTMS Fahrrad“ und „FTMS Rudergerät“ auf „Deaktiviert“ und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
     </message>
 </context>
 <context>
@@ -13030,7 +13097,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sortierindex:</translation>
+        <translation type="vanished">Sortierindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13047,6 +13114,18 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Zeigt linke und rechte Navigationstasten für OpenBikeControl-Apps wie MyWhoosh an. Diese Tasten wählen die Streckenrichtung aus, statt das Fahrrad zu lenken.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Erforderliche Geschwindigkeit (Zieldurchschnitt)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Erforderliche Geschwindigkeit %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Nur Laufband. Zeigt die erforderliche Geschwindigkeit, um den Zieldurchschnitt in der gewählten Dauer zu erreichen. Tippe auf die Kachel, um die Ziele zu ändern; sie steuert das Laufband nicht.</translation>
     </message>
 </context>
 <context>

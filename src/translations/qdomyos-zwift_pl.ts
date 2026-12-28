@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Czy chcesz włączyć wymagane usługi?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Opcje kafelka: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cel wymaganej prędkości</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Docelowa średnia (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Docelowa średnia prędkość</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Całkowity czas (minuty)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Całkowity czas w minutach</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Tylko informacyjnie. Nie zmienia prędkości bieżni.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Edytuj cel prędkości</translation>
     </message>
 </context>
 <context>
@@ -4855,7 +4884,7 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">b.d.</translation>
+        <translation>b.d.</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5644,15 +5673,45 @@ i uruchom ponownie QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nawiguj w lewo</translation>
+        <translation>Naw. lewo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nawiguj w prawo</translation>
+        <translation>Naw. prawo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadencja (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doc. tempo wiosł.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Wym. prędkość (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Wym. prędkość %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Czas minął</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Śr. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencja (sk./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Doc. kad. (sk./min)</translation>
     </message>
 </context>
 <context>
@@ -10080,6 +10139,14 @@ Wprowadź go poniżej:</translation>
         <translation>Android 16 i nowsze: na bieżni chip na pasku stanu pokazuje ten wskaźnik zamiast „Wskaźnik Live Update (Android)”. Domyślnie przebieg.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Zapisz trening po zatrzymaniu bieżni</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Kończy i zapisuje trening QZ, gdy zgodna bieżnia FTMS zgłosi zatrzymanie (Stop) ze swojej konsoli. Pauza nie kończy treningu. Domyślnie: wyłączone.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Tag bieżni Strava</translation>
     </message>
@@ -12118,7 +12185,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw FTMS Bike i FTMS Rower na Wyłączone i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
+        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw „Rower FTMS” i „Ergometr wioślarski FTMS” na „Wyłączone” i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
     </message>
 </context>
 <context>
@@ -13002,7 +13069,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks kolejności:</translation>
+        <translation type="vanished">Indeks kolejności:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13019,6 +13086,18 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Wyświetla przyciski nawigacji w lewo i w prawo dla aplikacji OpenBikeControl, takich jak MyWhoosh. Te przyciski wybierają kierunek trasy zamiast sterować rowerem.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Wymagana prędkość (docelowa średnia)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Wymagana prędkość %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Tylko bieżnia. Pokazuje prędkość potrzebną do osiągnięcia docelowej średniej w wybranym czasie. Dotknij kafelka, aby zmienić cele; nie steruje on bieżnią.</translation>
     </message>
 </context>
 <context>

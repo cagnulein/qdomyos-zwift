@@ -837,6 +837,34 @@ Would you like to enable the required services?</source>
         <source>Tile options: %1</source>
         <translation>टाइल के विकल्प: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>आवश्यक गति का लक्ष्य</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>लक्ष्य औसत (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>लक्ष्य औसत गति</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>कुल अवधि (मिनट)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>मिनटों में कुल अवधि</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>केवल जानकारी के लिए। ट्रेडमिल की गति नहीं बदलता।</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>गति लक्ष्य बदलें</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5203,6 +5231,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>उपलब्ध नहीं</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5552,15 +5584,45 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>बाएँ नेविगेट करें</translation>
+        <translation>नेवि. बाएँ</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>दाएँ नेविगेट करें</translation>
+        <translation>नेवि. दाएँ</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>कैडेंस (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>लक्ष्य स्ट्रोक दर</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>आवश्यक गति (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>आवश्यक गति %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>समय समाप्त</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>औसत %1 / %2 मिनट</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>कैडेंस (छलांग/मि)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>लक्ष्य कैडेंस (छलांग/मि)</translation>
     </message>
 </context>
 <context>
@@ -9743,6 +9805,14 @@ Please enter it below:</source>
         <translation>Android 16 और नए: ट्रेडमिल पर स्टेटस बार की चिप “Live Update मीट्रिक (Android)” की जगह यह मीट्रिक दिखाती है। डिफ़ॉल्ट: कुल दूरी।</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>ट्रेडमिल रुकने पर वर्कआउट सहेजें</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>जब कोई संगत FTMS ट्रेडमिल अपने कंसोल से Stop की सूचना देती है, तो QZ वर्कआउट समाप्त करके सहेजता है। विराम से वर्कआउट समाप्त नहीं होता। डिफ़ॉल्ट: बंद।</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12083,7 +12153,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रम सूचकांक:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -12805,7 +12875,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>क्रम सूचकांक:</translation>
+        <translation type="vanished">क्रम सूचकांक:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12822,6 +12892,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhoosh जैसे OpenBikeControl ऐप्स के लिए बाएँ और दाएँ नेविगेशन बटन दिखाता है। ये बटन साइकिल को मोड़ने के बजाय मार्ग की दिशा चुनते हैं।</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>आवश्यक गति (लक्ष्य औसत)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>आवश्यक गति %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>केवल ट्रेडमिल के लिए। चुनी गई अवधि में लक्ष्य औसत तक पहुँचने के लिए आवश्यक गति दिखाता है। लक्ष्य बदलने के लिए टाइल पर टैप करें; यह ट्रेडमिल को नियंत्रित नहीं करता।</translation>
     </message>
 </context>
 <context>

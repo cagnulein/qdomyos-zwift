@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. MMMM d.</translation>
     </message>
     <message>
@@ -839,6 +840,34 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Csempe beállításai: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Szükséges sebesség célja</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Célátlag (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Célzott átlagsebesség</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Teljes időtartam (perc)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Teljes időtartam percben</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Csak tájékoztató jellegű. Nem módosítja a futópad sebességét.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sebességcél módosítása</translation>
     </message>
 </context>
 <context>
@@ -4839,7 +4868,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5628,15 +5657,45 @@ majd indítsa újra a QZ-t</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigálás balra</translation>
+        <translation>Nav. balra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigálás jobbra</translation>
+        <translation>Nav. jobbra</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadencia (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Célcsapásszám</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Szükséges sebesség (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Szükséges sebesség %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Az idő lejárt</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Átlag %1 / %2 perc</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencia (ugrás/p)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Célkad.(ugrás/p)</translation>
     </message>
 </context>
 <context>
@@ -10032,6 +10091,14 @@ Please enter it below:</source>
         <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Edzés mentése a futópad leállásakor</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Befejezi és menti a QZ-edzést, amikor egy kompatibilis FTMS-futópad leállítást (Stop) jelez a konzoljáról. A szünet nem fejezi be az edzést. Alapértelmezett: ki.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -12094,7 +12161,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az FTMS Bike és az FTMS Rower beállítást Letiltva értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az „FTMS-kerékpár” és az „FTMS-evezőgép” beállítást „Kikapcsolva” értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
     </message>
 </context>
 <context>
@@ -12978,7 +13045,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Rendezési index:</translation>
+        <translation type="vanished">Rendezési index:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12995,6 +13062,18 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Bal és jobb navigációs gombokat jelenít meg az OpenBikeControl-alkalmazásokhoz, például a MyWhooshhoz. Ezek a gombok az útvonal irányát választják ki a kerékpár kormányzása helyett.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Szükséges sebesség (célátlag)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Szükséges sebesség %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Csak futópadhoz. Megmutatja a célátlag eléréséhez szükséges sebességet a kiválasztott időtartamon belül. A célok módosításához koppints a csempére; az nem vezérli a futópadot.</translation>
     </message>
 </context>
 <context>

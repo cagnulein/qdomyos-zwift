@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -839,6 +840,34 @@ Vill du aktivera de tjänster som krävs?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Panelalternativ: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mål för nödvändig hastighet</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Målsnitt (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Önskad medelhastighet</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Total tid (minuter)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Total tid i minuter</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Endast vägledning. Ändrar inte löpbandets hastighet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Ändra hastighetsmål</translation>
     </message>
 </context>
 <context>
@@ -4839,7 +4868,7 @@ Det kan ta en stund vid första starten.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5628,15 +5657,45 @@ och starta om QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigera åt vänster</translation>
+        <translation>Nav. vänster</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigera åt höger</translation>
+        <translation>Nav. höger</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadens (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nödvändig hastighet (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nödvändig hastighet %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiden är slut</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Snitt %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Målkadens (hopp/min)</translation>
     </message>
 </context>
 <context>
@@ -10032,6 +10091,14 @@ Ange den nedan:</translation>
         <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spara träningspasset när löpbandet stannar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Avslutar och sparar träningspasset i QZ när ett kompatibelt FTMS-löpband rapporterar stopp från konsolen. Paus avslutar inte passet. Standard: av.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-tagg för löpband</translation>
     </message>
@@ -12094,7 +12161,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in FTMS Bike och FTMS Rower på Inaktiverad och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
     </message>
 </context>
 <context>
@@ -12978,7 +13045,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteringsindex:</translation>
+        <translation type="vanished">Sorteringsindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12995,6 +13062,18 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Visar vänster och höger navigeringsknappar för OpenBikeControl-appar som MyWhoosh. Dessa knappar väljer färdriktning i stället för att styra cykeln.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nödvändig hastighet (målsnitt)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nödvändig hastighet %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Endast löpband. Visar hastigheten som krävs för att nå målsnittet inom den valda tiden. Tryck på rutan för att ändra målen; den styr inte löpbandet.</translation>
     </message>
 </context>
 <context>

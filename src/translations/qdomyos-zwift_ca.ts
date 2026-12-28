@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM &apos;del&apos; yyyy</translation>
     </message>
     <message>
@@ -839,6 +840,34 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Opcions de la rajola: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objectiu de velocitat necessària</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Mitjana objectiu (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocitat mitjana objectiu</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durada total (minuts)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durada total en minuts</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Només informatiu. No canvia la velocitat de la cinta.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Edita l’objectiu de velocitat</translation>
     </message>
 </context>
 <context>
@@ -5218,6 +5247,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>desplaçament </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -5567,15 +5600,45 @@ i reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navega a l’esquerra</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navega a la dreta</translation>
+        <translation>Nav. dta.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadència (ppm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Palades/min obj.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necessària (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necessària %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Temps exhaurit</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Mitjana %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadència (salts/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. obj. (salts/min)</translation>
     </message>
 </context>
 <context>
@@ -9825,6 +9888,14 @@ Introdueix-lo a continuació:</translation>
         <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d’estat mostra aquesta mètrica en lloc de «Mètrica del Live Update (Android)». Per defecte: odòmetre.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Desa l’entrenament quan la cinta s’atura</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Finalitza i desa l’entrenament de QZ quan una cinta de córrer FTMS compatible comunica una aturada (Stop) des de la seva consola. La pausa no finalitza l’entrenament. Per defecte: desactivat.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Etiqueta de cinta de córrer de Strava</translation>
     </message>
@@ -11995,7 +12066,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Només per a l’antic rem DKN TC174. Configura FTMS Bike i FTMS Rower com a Desactivat i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
+        <translation>Només per a l’antic rem DKN TC174. Configura «Bicicleta FTMS» i «Rem FTMS» com a «Desactivat» i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
 </context>
 <context>
@@ -12879,7 +12950,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índex d’ordre:</translation>
+        <translation type="vanished">Índex d’ordre:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -12896,6 +12967,18 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Mostra botons de navegació esquerra i dreta per a aplicacions OpenBikeControl com MyWhoosh. Aquests botons seleccionen la direcció del recorregut en lloc de girar la bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocitat necessària (mitjana objectiu)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocitat necessària %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Només per a cinta de córrer. Mostra la velocitat necessària per assolir la mitjana objectiu en la durada triada. Toca la rajola per canviar els objectius; no controla la cinta.</translation>
     </message>
 </context>
 <context>

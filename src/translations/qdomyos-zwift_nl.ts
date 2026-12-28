@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -855,6 +856,34 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
     <message>
         <source>Tile options: %1</source>
         <translation>Tegelopties: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Doel voor vereiste snelheid</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Gemiddelde doelwaarde (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Beoogde gemiddelde snelheid</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Totale duur (minuten)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Totale duur in minuten</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Alleen ter informatie. Wijzigt de snelheid van de loopband niet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Snelheidsdoel wijzigen</translation>
     </message>
 </context>
 <context>
@@ -4855,7 +4884,7 @@ Bij de eerste start kan dit even duren.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">n.v.t.</translation>
+        <translation>n.v.t.</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5644,15 +5673,45 @@ en herstart QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naar links navigeren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naar rechts navigeren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
         <translation>Cadans (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doelslagfrequentie</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Benodigde snelheid (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Benodigde snelheid %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tijd verstreken</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Gem. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadans (spr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Doelcadans (spr./min)</translation>
     </message>
 </context>
 <context>
@@ -10080,6 +10139,14 @@ Voer de code hieronder in:</translation>
         <translation>Android 16 en nieuwer: op een loopband toont de chip in de statusbalk deze meetwaarde in plaats van “Live Update-meetwaarde (Android)”. Standaard is totale afstand.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Training opslaan als de loopband stopt</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Beëindigt de QZ-training en slaat deze op als een compatibele FTMS-loopband via de console een stop meldt. Pauze beëindigt de training niet. Standaard: uit.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-label loopband</translation>
     </message>
@@ -12118,7 +12185,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel FTMS Bike en FTMS Rower in op Uitgeschakeld en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
+        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel ‘FTMS-fiets’ en ‘FTMS-roeitrainer’ in op ‘Uitgeschakeld’ en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
     </message>
 </context>
 <context>
@@ -13002,7 +13069,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteerindex:</translation>
+        <translation type="vanished">Sorteerindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -13019,6 +13086,18 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Toont navigatieknoppen voor links en rechts voor OpenBikeControl-apps zoals MyWhoosh. Deze knoppen kiezen de richting van de route in plaats van de fiets te sturen.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Benodigde snelheid (gemiddeld doel)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Benodigde snelheid %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Alleen loopband. Toont de snelheid die nodig is om het beoogde gemiddelde binnen de gekozen duur te bereiken. Tik op de tegel om de doelen te wijzigen; de tegel bestuurt de loopband niet.</translation>
     </message>
 </context>
 <context>
