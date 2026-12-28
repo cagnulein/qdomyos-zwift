@@ -4,6 +4,11 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.IBinder;
+import android.os.Bundle;
+import android.os.Build;
+import android.os.SystemClock;
+import org.afferfree.client.AfferFree;
+import org.afferfree.QzBikePlusService;
 import android.util.Log;
 
 import java.util.concurrent.ExecutorService;
@@ -22,7 +27,7 @@ public class PelotonSensorHelper {
     private static final String TAG = "PelotonSensorHelper";
     
     // Singleton instance for static access
-    private static PelotonSensorHelper instance = null;
+    private static volatile PelotonSensorHelper instance = null;
     private static Context staticContext = null;
     
     // Update intervals
@@ -34,7 +39,12 @@ public class PelotonSensorHelper {
     private Runnable sensorUpdateRunnable;
     
     // Sensor components
-    private PelotonSensorBinder sensorBinder;
+    private volatile BikePlusProvider provider;
+    private volatile long lastNativeSample;
+    private long startedAt;
+    private boolean attemptedEmbedded;
+    private volatile Bundle providerSample;
+    private volatile PelotonSensorBinder sensorBinder;
     private PelotonSensorBinder.PowerSensor powerSensor;
     private PelotonSensorBinder.RpmSensor rpmSensor;
     private PelotonSensorBinder.ResistanceSensor resistanceSensor;
@@ -54,28 +64,46 @@ public class PelotonSensorHelper {
         this.context = context;
         this.mainHandler = new Handler(Looper.getMainLooper());
         this.executorService = Executors.newSingleThreadExecutor();
-        this.sensorBinder = new PelotonSensorBinder(context);
+
     }
     
     private void initializeInstance() throws Exception {
         QLog.i(TAG, "Initializing Peloton sensor connection...");
         
-        // Get binder to Peloton service (async operation)
-        IBinder serviceBinder = sensorBinder.getBinder().get(10, TimeUnit.SECONDS);
-        
-        if (serviceBinder == null) {
-            throw new Exception("Failed to get service binder");
+        if (Build.VERSION.SDK_INT < 24) return;
+        if (useProvider(BikePlusProvider.external(context))) return;
+        if (QzBikePlusService.hasUsbSession() && useProvider(BikePlusProvider.local(context))) return;
+        QzBikePlusService.setStockInUse(true);
+        sensorBinder = new PelotonSensorBinder(context);
+        IBinder serviceBinder;
+        try {
+            serviceBinder = sensorBinder.getBinder().get(3, TimeUnit.SECONDS);
+            if (serviceBinder == null) throw new IllegalStateException("No stock Bike+ service");
+        } catch (Exception error) {
+            sensorBinder.close();
+            sensorBinder = null;
+            QzBikePlusService.setStockInUse(false);
+            if (useProvider(BikePlusProvider.local(context))) return;
+            throw error;
         }
-        
+
         // Initialize individual sensors
         powerSensor = new PelotonSensorBinder.PowerSensor(serviceBinder);
         rpmSensor = new PelotonSensorBinder.RpmSensor(serviceBinder);
         resistanceSensor = new PelotonSensorBinder.ResistanceSensor(serviceBinder);
         
+        startedAt = SystemClock.elapsedRealtime();
         isInitialized = true;
         QLog.i(TAG, "Peloton sensor initialization completed");
     }
     
+    private boolean useProvider(BikePlusProvider candidate) {
+        if (candidate == null || !candidate.bind()) return false;
+        provider = candidate;
+        isInitialized = true;
+        return true;
+    }
+
     private void startSensorUpdatesInstance() {
         if (isUpdating || !isInitialized) {
             QLog.w(TAG, "Cannot start sensor updates - not ready");
@@ -114,6 +142,10 @@ public class PelotonSensorHelper {
     }
     
     private void readAllSensorValues() {
+        if (provider != null) {
+            providerSample = provider.latest();
+            return;
+        }
         try {
             // Read power
             if (powerSensor != null) {
@@ -134,9 +166,20 @@ public class PelotonSensorHelper {
                 currentResistance = resistanceSensor.readValue();
             }
             
+            lastNativeSample = SystemClock.elapsedRealtime();
         } catch (Exception e) {
             QLog.w(TAG, "Error reading sensor values", e);
-            // Don't throw exception, just log and continue
+            long lastGood = lastNativeSample != 0 ? lastNativeSample : startedAt;
+            if (!attemptedEmbedded && isUpdating && SystemClock.elapsedRealtime() - lastGood > 5000) {
+                attemptedEmbedded = true;
+                BikePlusProvider local = BikePlusProvider.local(context);
+                if (local != null) {
+                    sensorBinder.close();
+                    sensorBinder = null;
+                    QzBikePlusService.setStockInUse(false);
+                    useProvider(local);
+                }
+            }
         }
     }
     
@@ -178,6 +221,10 @@ public class PelotonSensorHelper {
             }
         }
         
+        if (provider != null) provider.close();
+        if (sensorBinder != null) sensorBinder.close();
+        QzBikePlusService.setStockInUse(false);
+        providerSample = null;
         // Clean up sensors
         powerSensor = null;
         rpmSensor = null;
@@ -207,7 +254,7 @@ public class PelotonSensorHelper {
     }
     
     public static void setContext(Context context) {
-        staticContext = context;
+        staticContext = context.getApplicationContext();
     }
     
     public static void startSensorUpdates() {
@@ -226,33 +273,24 @@ public class PelotonSensorHelper {
         }
     }
     
-    // Getter methods for current sensor values
-    public static float getCurrentPower() {
-        if (instance != null) {
-            return instance.currentPower;
+    /** One consistent JNI snapshot. Null means the provider has no fresh reading. */
+    public static float[] currentSample() {
+        PelotonSensorHelper helper = instance;
+        if (helper == null) return null;
+        if (helper.provider != null) {
+            Bundle sample = helper.providerSample;
+            if (!AfferFree.isFresh(sample)) return null;
+            float power = (float) sample.getDouble(AfferFree.WATTS);
+            return new float[] {power, sample.getInt(AfferFree.RPM), sample.getInt(AfferFree.RESISTANCE),
+                    helper.calculateSpeedFromPelotonV1Power(power)};
         }
-        return 0.0f;
+        if (!isConnected()) return null;
+        return new float[] {helper.currentPower, helper.currentCadence, helper.currentResistance,
+                helper.currentSpeed};
     }
-    
-    public static float getCurrentCadence() {
-        if (instance != null) {
-            return instance.currentCadence;
-        }
-        return 0.0f;
-    }
-    
-    public static float getCurrentResistance() {
-        if (instance != null) {
-            return instance.currentResistance;
-        }
-        return 0.0f;
-    }
-    
-    public static float getCurrentSpeed() {
-        if (instance != null) {
-            return instance.currentSpeed;
-        }
-        return 0.0f;
+
+    public static boolean canWriteResistance() {
+        return instance != null && instance.provider == null && isConnected();
     }
 
     /**
@@ -260,12 +298,14 @@ public class PelotonSensorHelper {
      * Called from the Qt/C++ backend through JNI.
      */
     public static boolean setResistance(int resistance) {
-        if (instance == null || !instance.isInitialized || instance.sensorBinder == null) {
+        PelotonSensorHelper helper = instance;
+        PelotonSensorBinder stock = helper == null ? null : helper.sensorBinder;
+        if (stock == null || !canWriteResistance()) {
             QLog.w(TAG, "Cannot set resistance: helper is not initialized");
             return false;
         }
 
-        boolean result = instance.sensorBinder.setResistance(resistance);
+        boolean result = stock.setResistance(resistance);
         if (!result) {
             QLog.w(TAG, "Failed to set Peloton resistance to " + resistance);
         }
@@ -273,8 +313,13 @@ public class PelotonSensorHelper {
     }
     
     public static boolean isConnected() {
-        if (instance != null && instance.sensorBinder != null) {
-            return instance.sensorBinder.isConnected();
+        PelotonSensorHelper helper = instance;
+        if (helper == null) return false;
+        if (helper.provider != null) return AfferFree.isFresh(helper.providerSample);
+        PelotonSensorBinder stock = helper.sensorBinder;
+        if (stock != null) {
+            return stock.isConnected() && helper.lastNativeSample != 0 &&
+                    SystemClock.elapsedRealtime() - helper.lastNativeSample <= 1500;
         }
         return false;
     }

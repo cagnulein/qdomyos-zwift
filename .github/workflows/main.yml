@@ -857,6 +857,14 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
         
+      - name: Replay Bike+ AfferFree telemetry
+        run: |
+          classes="$(mktemp -d)"
+          protocol=src/android/src/org/afferfree/protocol
+          javac --release 8 -d "$classes" "$protocol"/{Titan,BikeStatus,Exchange,Transport}.java \
+            tools/peloton-bike-plus-tests/TitanTelemetryTest.java
+          java -cp "$classes" org.afferfree.protocol.TitanTelemetryTest
+
       - name: Checkout submodules with specific branches
         run: |
           git submodule init
@@ -1158,6 +1166,11 @@ jobs:
       - name: Show ccache stats
         if: always()
         run: ccache --show-stats
+
+      - name: Verify AfferFree license in the Android APK
+        run: |
+          unzip -p output/android/build/outputs/apk/debug/android-debug.apk assets/licenses/AfferFree.txt \
+            | cmp - licenses/AfferFree-MIT.txt
 
       - name: Archive apk binary
         uses: actions/upload-artifact@v4

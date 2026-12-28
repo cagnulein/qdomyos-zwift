@@ -10,7 +10,6 @@ import android.os.Parcel;
 import android.util.Log;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import org.cagnulen.qdomyoszwift.QLog;
@@ -29,8 +28,9 @@ public class PelotonSensorBinder {
     private static final int TRANSACTION_SET_RESISTANCE = 7;
     
     private Context context;
-    private IBinder serviceBinder = null;
-    private boolean isConnected = false;
+    private volatile IBinder serviceBinder;
+    private ServiceConnection connection;
+    private volatile boolean isConnected;
     
     public PelotonSensorBinder(Context context) {
         this.context = context;
@@ -40,18 +40,19 @@ public class PelotonSensorBinder {
      * Asynchronously connects to the Peloton sensor service
      * Based on Grupetto's Binder.kt implementation
      */
-    public CompletableFuture<IBinder> getBinder() {
+    public synchronized CompletableFuture<IBinder> getBinder() {
         CompletableFuture<IBinder> future = new CompletableFuture<>();
-        CountDownLatch connectionLatch = new CountDownLatch(1);
         
         ServiceConnection serviceConnection = new ServiceConnection() {
             @Override
             public void onServiceConnected(ComponentName name, IBinder service) {
+                synchronized (PelotonSensorBinder.this) {
+                    if (connection != this) return;
+                    serviceBinder = service;
+                    isConnected = true;
+                }
                 QLog.i(TAG, "Service connected: " + name.getClassName());
-                serviceBinder = service;
-                isConnected = true;
                 future.complete(service);
-                connectionLatch.countDown();
             }
             
             @Override
@@ -84,10 +85,20 @@ public class PelotonSensorBinder {
             return future;
         }
         
+        connection = serviceConnection;
         QLog.i(TAG, "Binding to Peloton sensor service...");
         return future;
     }
     
+    public synchronized void close() {
+        if (connection != null) {
+            context.unbindService(connection);
+            connection = null;
+        }
+        serviceBinder = null;
+        isConnected = false;
+    }
+
     /**
      * Base sensor class similar to Grupetto's Sensor.kt
      */
