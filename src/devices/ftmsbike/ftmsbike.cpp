@@ -250,6 +250,17 @@ resistance_t ftmsbike::reanchorResistanceTarget(resistance_t observedLevel,
         static_cast<int>(observedLevel) + remainingGradeDelta, 32));
 }
 
+bool ftmsbike::shouldReanchorBi9200NativeTarget(bool nativeTarget, resistance_t desiredLevel,
+                                                resistance_t previousTarget, resistance_t observedLevel,
+                                                qint64 millisecondsSinceWrite) {
+    // A target adopted from a physical shift is not a request to move the
+    // motor back to that level after the old command's echo window expires.
+    // Preserve unfinished software ramps and ignore invalid native samples.
+    return nativeTarget && millisecondsSinceWrite >= 4000 &&
+           previousTarget >= 1 && previousTarget <= 32 && desiredLevel == previousTarget &&
+           observedLevel >= 1 && observedLevel <= 32 && observedLevel != previousTarget;
+}
+
 resistance_t ftmsbike::limitedResistanceTarget(resistance_t anchorLevel, resistance_t desiredLevel,
                                                 resistance_t maxStep) {
     if (maxStep < 1 || anchorLevel < 1)
@@ -356,6 +367,7 @@ bool ftmsbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
          data[0] == FTMS_SET_TARGET_POWER)) {
         const QDateTime now = QDateTime::currentDateTime();
         lastPhysicalGearControlCommand = now;
+        bi9200NativeTarget = false;
         if (data[0] == FTMS_SET_TARGET_RESISTANCE_LEVEL &&
             (data_len >= 3 || (domyosKnob && data_len == 2))) {
             // Domyos normally uses 04 <level>, not the BI9200's 04 <tenths LE16>.
@@ -821,6 +833,7 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             // A physical shift already at the desired target needs no replay.
             // Update the desired level so Zwift's next identical slope won't undo it.
             lastPhysicalGearTarget = targetLevel;
+            bi9200NativeTarget = false;
             return;
         }
         QByteArray packet = ftmsResistanceTargetPacket(targetLevel, 1, 32);
@@ -1207,6 +1220,19 @@ void ftmsbike::update() {
             }
             requestResistance = -1;
         } else if (relativePhysicalGearControl) {
+            const QDateTime now = QDateTime::currentDateTime();
+            const qint64 sinceWrite = lastPhysicalResistanceWrite.isValid()
+                ? lastPhysicalResistanceWrite.msecsTo(now) : 1200;
+            // Alejandro's BI9200: after an accepted 21->20 physical shift the
+            // bike reported 14, 4193 ms after the last write. Do not turn the
+            // old native target (20) into an unsolicited 16->18->20 ramp.
+            // Reanchor before applying any NEW grade or UI gear delta.
+            if (shouldReanchorBi9200NativeTarget(bi9200NativeTarget, desiredPhysicalResistance,
+                                                lastPhysicalGearTarget, lastPhysicalGearResistance, sinceWrite)) {
+                qDebug() << "BI9200 reanchor stale native target" << lastPhysicalGearTarget
+                         << "to" << lastPhysicalGearResistance << "after ms" << sinceWrite;
+                desiredPhysicalResistance = lastPhysicalGearTarget = lastPhysicalGearResistance;
+            }
             if (desiredPhysicalResistance < 1) {
                 desiredPhysicalResistance = lastPhysicalGearResistance >= 1
                     ? lastPhysicalGearResistance
@@ -1224,6 +1250,7 @@ void ftmsbike::update() {
                 if (lastPhysicalGearAutomaticBaseValid &&
                     rawGradeBase != lastPhysicalGearAutomaticBase) {
                     const resistance_t previousDesired = desiredPhysicalResistance;
+                    bi9200NativeTarget = false;
                     desiredPhysicalResistance = relativeResistanceTarget(
                         desiredPhysicalResistance, lastPhysicalGearAutomaticBase, rawGradeBase);
                     qDebug() << "BI9200 relative grade" << lastPhysicalGearAutomaticBase
@@ -1235,6 +1262,7 @@ void ftmsbike::update() {
             }
             if (gearChanged && replayGearChange && lastGearValue >= 0) {
                 const resistance_t uiShift = static_cast<resistance_t>(qRound(gears() - lastGearValue));
+                bi9200NativeTarget = false;
                 desiredPhysicalResistance = static_cast<resistance_t>(
                     qBound<int>(1, desiredPhysicalResistance + uiShift, 32));
                 qDebug() << "BI9200 UI gear" << uiShift
@@ -1242,9 +1270,6 @@ void ftmsbike::update() {
             }
             // A maximum two-level move once per 1200ms avoids an abrupt jump
             // after a new slope while retaining a cumulative grade target.
-            const QDateTime now = QDateTime::currentDateTime();
-            const qint64 sinceWrite = lastPhysicalResistanceWrite.isValid()
-                ? lastPhysicalResistanceWrite.msecsTo(now) : 1200;
             // Preserve the Domyos control-point rate limit and error backoff.
             const bool domyosWriteReady = !domyosKnob ||
                 (now >= domyosResistanceRetryAfter && lastDomyosResistanceCommand.msecsTo(now) >= 1500);
@@ -1271,6 +1296,7 @@ void ftmsbike::update() {
                 // level; it must not inherit an old workout's grade offset.
                 desiredPhysicalResistance = -1;
                 lastPhysicalGearAutomaticBaseValid = false;
+                bi9200NativeTarget = false;
             }
 
         // A new Matrix XR connection must not turn the initial gear change
@@ -2465,6 +2491,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                         nativeLevel, desiredPhysicalResistance, lastPhysicalGearTarget);
                     // A physical press moves the motor itself; do not replay it.
                     lastPhysicalGearTarget = nativeLevel;
+                    bi9200NativeTarget = true;
                     setGears(gears() + gearDelta);
                 }
                 lastPhysicalGearResistance = nativeLevel;
@@ -2479,6 +2506,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 lastPhysicalResistanceWrite = QDateTime();
                 lastPhysicalGearOtherControlCommand = QDateTime();
                 physicalGearChangePending = false;
+                bi9200NativeTarget = false;
             }
 
             if(!TITAN_7000 && !FS_YK && !FS_IB50 && !isManualResistanceBike()) {
@@ -3231,6 +3259,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         lastPhysicalResistanceWrite = QDateTime();
         lastPhysicalGearOtherControlCommand = QDateTime();
         physicalGearChangePending = false;
+        bi9200NativeTarget = false;
         if (bluetoothDevice.name().toUpper().startsWith("SUITO")) {
             qDebug() << QStringLiteral("SUITO found");
             max_resistance = 16;
@@ -3587,6 +3616,7 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         lastPacketFromFTMS.clear();
+        bi9200NativeTarget = false;
         if (domyosKnobEnabled()) {
             domyosGearBaselineValid = false;
             domyosAppSessionConnected = false;
