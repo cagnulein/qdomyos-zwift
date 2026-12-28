@@ -4075,7 +4075,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <name>homeform</name>
     <message>
         <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
-        <translation>Connessione all'attrezzo persa. I suoi dati non vengono registrati finché non torna.</translation>
+        <translation>Connessione all'attrezzo persa. I suoi dati non vengono registrati finché la connessione non viene ripristinata.</translation>
     </message>
     <message>
         <source>No enabled metrics</source>

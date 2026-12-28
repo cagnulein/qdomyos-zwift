@@ -4075,7 +4075,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <name>homeform</name>
     <message>
         <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
-        <translation>Se perdió la conexión con el equipo. Sus datos no se registran hasta que vuelva.</translation>
+        <translation>Se perdió la conexión con el equipo. Sus datos no se registran hasta que se restablezca la conexión.</translation>
     </message>
     <message>
         <source>No enabled metrics</source>

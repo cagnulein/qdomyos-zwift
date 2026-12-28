@@ -54,7 +54,8 @@ class ConnectionLostTest : public ::testing::Test {
     template <class Device> void start(Device &device) {
         device.trackConnection(true, true, 0);
         device.packet(6.0, 15.0, 140, 197);
-        device.tick();
+        device.tick(); // the first update sets the watts to zero
+        device.packet(6.0, 15.0, 140, 197);
         device.tick();
     }
     template <class Device> void lose(Device &device) {
@@ -71,6 +72,7 @@ class ConnectionLostTest : public ::testing::Test {
         lose(device);
         const double ascent = device.elevationGain().value();
         const double joules = device.joules();
+        EXPECT_GT(joules, 0);
         const double moving = device.movingSeconds();
         const double elapsed = device.elapsedSeconds();
         device.tick();
@@ -149,9 +151,10 @@ TEST_F(ConnectionLostTest, TheIncreaseOfTheConsoleIsTaken) {
     start(device);
     device.consoleIncrease(1.0);
     lose(device);
+    device.consoleIncrease(0.5); // before homeform has seen the connection
     device.trackConnection(true, true, 60000);
-    device.consoleIncrease(0.5);
-    EXPECT_DOUBLE_EQ(device.km(), 1.5);
+    device.consoleIncrease(0.1);
+    EXPECT_DOUBLE_EQ(device.km(), 1.6);
 }
 
 // The packet comes before homeform has seen the connection: nothing of the interruption is counted

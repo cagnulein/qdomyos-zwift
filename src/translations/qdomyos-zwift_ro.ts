@@ -4037,7 +4037,7 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <name>homeform</name>
     <message>
         <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
-        <translation>Conexiunea cu echipamentul s-a pierdut. Datele lui nu se înregistrează până când revine.</translation>
+        <translation>Conexiunea cu echipamentul s-a pierdut. Datele lui nu se înregistrează până când conexiunea este restabilită.</translation>
     </message>
     <message>
         <source>No enabled metrics</source>
