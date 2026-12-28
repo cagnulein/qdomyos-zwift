@@ -86,29 +86,34 @@ Rectangle {
         }
     }
 
-    // in the classic look too: the system font of an older Android has no U+2715 and draws a box
-    UiIcon {
-        visible: root.untilTapped
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        anchors.verticalCenter: parent.verticalCenter
-        width: 24
-        height: 24
-        name: "close"
-        color: message.color
-    }
-
-    // the whole message, not only the cross. A timed message takes no taps: the page under it does
-    MouseArea {
+    // Only for a message until tapped: on iOS each new element makes VoiceOver read the page anew, and a timed message
+    // has none to read
+    Loader {
         anchors.fill: parent
-        enabled: root.untilTapped
-        visible: root.untilTapped
-        onClicked: root.tapped()
-        Accessible.role: Accessible.Button
-        Accessible.name: message.text
-        // the message lies under the side menu and a question: like the page, it leaves the accessibility tree then
-        Accessible.ignored: window.modalOpen
-        Accessible.onPressAction: root.tapped()
+        active: root.untilTapped
+        sourceComponent: Item {
+            // in the classic look too: the system font of an older Android has no U+2715 and draws a box
+            UiIcon {
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
+                name: "close"
+                color: message.color
+            }
+
+            // the whole message, not only the cross. A timed message takes no taps: the page under it does
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.tapped()
+                Accessible.role: Accessible.Button
+                Accessible.name: message.text
+                // the message lies under the side menu and a question: like the page, it leaves the accessibility tree then
+                Accessible.ignored: window.modalOpen
+                Accessible.onPressAction: root.tapped()
+            }
+        }
     }
 
     NumberAnimation {

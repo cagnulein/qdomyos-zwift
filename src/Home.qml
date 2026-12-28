@@ -2232,8 +2232,9 @@ HomeForm {
             Accessible.role: Accessible.StaticText
             Accessible.name: name + ": " + value
             Accessible.description: shownLine !== "" ? shownLine : qsTr("Current value: ") + value
-            Accessible.focusable: !largeButton && !writable && id1.enabled && !window.modalOpen
-            Accessible.ignored: largeButton || writable || !id1.enabled || window.modalOpen
+            // the tile of a speed goal is read by its button (requiredSpeedTap)
+            Accessible.focusable: !largeButton && !writable && !requiredSpeedTap.enabled && id1.enabled && !window.modalOpen
+            Accessible.ignored: largeButton || writable || requiredSpeedTap.enabled || !id1.enabled || window.modalOpen
 
 
             SequentialAnimation on rotation {
@@ -2305,12 +2306,12 @@ HomeForm {
                 id: requiredSpeedTap
                 objectName: "requiredSpeedTap"
                 width: id1.width - 2 * settings.ui_zoom / 100
-                height: 123 * settings.ui_zoom / 100
+                height: id1.height - 2 * settings.ui_zoom / 100
                 property int goalIndex: identificator === "required_speed_2" ? 2 : identificator === "required_speed_3" ? 3 : 1
                 enabled: (identificator === "required_speed" || identificator === "required_speed_2" || identificator === "required_speed_3") && !window.lockTiles
                 onClicked: editRequiredSpeedGoal(goalIndex)
                 Accessible.role: Accessible.Button
-                Accessible.name: name + ": " + value + ". " + qsTr("Edit speed goal")
+                Accessible.name: name + ": " + value + (id1.shownLine !== "" ? ". " + id1.shownLine : "") + ". " + qsTr("Edit speed goal")
                 Accessible.focusable: !window.modalOpen
                 Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) editRequiredSpeedGoal(goalIndex) }
