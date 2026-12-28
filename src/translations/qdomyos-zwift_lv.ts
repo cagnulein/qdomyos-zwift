@@ -4784,6 +4784,24 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Treniņš (%1) tika pārtraukts: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Maršruts: %1 no %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Treniņu programma: %1. solis no %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Treniņu programma: %1. solis no %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Nospiediet „Sākt”, lai turpinātu.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Treniņš turpināsies, tiklīdz būs savienots trenažieris.</translation>
     </message>
