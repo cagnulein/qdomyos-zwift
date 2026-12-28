@@ -255,8 +255,8 @@ ColumnLayout {
                         rightPadding: window.ui.modern ? 0 : horizontalPadding
                         visible: !isSearching
                         onClicked: folderModel.folder = folderModel.parentFolder
-                        // Modern look: an icon without text, the screen reader needs a name
-                        Accessible.name: window.ui.modern ? qsTr("Parent folder") : text
+                        // an icon or an arrow, the screen reader needs a name
+                        Accessible.name: qsTr("Parent folder")
                         Accessible.ignored: window.modalOpen
                         UiIcon {
                             visible: window.ui.modern
@@ -297,7 +297,8 @@ ColumnLayout {
                         anchors.leftMargin: window.ui.modern ? programsPage.modernMargin : 0
                         anchors.rightMargin: window.ui.modern ? programsPage.modernMargin : 0
                         spacing: window.ui.modern ? 8 : 0
-                        clip: window.ui.modern
+                        // both looks: a row half out of the list was drawn over the filter and took its touches
+                        clip: true
                         // Modern look: a thin bar while the list moves, as in the other lists of the modern look (the
                         // Material bar that can be dragged is 13 dp with a 16 dp track), at the screen edge. A bar
                         // with another parent is not placed by Qt (QQuickScrollBarAttachedPrivate::layoutVertical),
@@ -337,13 +338,12 @@ ColumnLayout {
                             property string itemFileUrl: isSearching ? model.filePath : (folderModel.get(index, 'fileUrl') || folderModel.get(index, 'fileURL') || "")
                             property string itemRelativePath: isSearching ? model.relativePath : ""
 
-                            // Modern look: the card is read under its name, with the folder of a search
-                            // result (contentItem replaces the label, so the delegate text is empty).
-                            // Both looks: a connected press action makes the row clickable for the screen
-                            // reader, and Qt 5.15 then only emits it, so it opens the row as a tap does
-                            Accessible.name: window.ui.modern
-                                             ? (itemRelativePath !== "" ? fileName.text + ", " + itemRelativePath : fileName.text)
-                                             : text
+                            // The row is read under its name, with the folder of a search result: the text
+                            // of the delegate is not set (contentItem shows the name), and in Qt 5.15 a plain
+                            // Text has no accessible name of its own. A connected press action makes the row
+                            // clickable for the screen reader, and Qt 5.15 then only emits it, so it opens
+                            // the row as a tap does
+                            Accessible.name: itemRelativePath !== "" ? fileName.text + ", " + itemRelativePath : fileName.text
                             Accessible.onPressAction: workoutDelegate.clicked()
                             Accessible.ignored: window.modalOpen
 
@@ -397,11 +397,10 @@ ColumnLayout {
 
                                     Text {
                                         id: fileName
-                                        // modern look: the card is read through the delegate; a touch of
-                                        // the screen reader goes to the deepest accessible item under the
-                                        // finger, and the texts would take it from the card. The classic
-                                        // row as before
-                                        Accessible.ignored: window.ui.modern
+                                        // the row is read through the delegate; a touch of the screen
+                                        // reader goes to the deepest accessible item under the finger,
+                                        // and the texts would take it from the row
+                                        Accessible.ignored: true
                                         Layout.fillWidth: true
                                         text: !isItemFolder ?
                                               itemFileName.substring(0, itemFileName.lastIndexOf(".")) :
@@ -415,7 +414,7 @@ ColumnLayout {
                                     }
 
                                     Text {
-                                        Accessible.ignored: window.ui.modern
+                                        Accessible.ignored: true
                                         Layout.fillWidth: true
                                         text: itemRelativePath
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Grey)
@@ -733,6 +732,10 @@ ColumnLayout {
                                     rightPadding: detailColumn.sideBySide || descriptionBlock.expanded
                                         ? descriptionBar.width + 6 : 0
                                     text: rootItem.previewWorkoutDescription
+                                    // a plain Text has no accessible name of its own; read whole, also when folded
+                                    Accessible.role: Accessible.StaticText
+                                    Accessible.name: text
+                                    Accessible.ignored: window.modalOpen
                                     font.pixelSize: window.ui.modern ? window.ui.fontBody : window.fontPx(14)
                                     font.weight: window.ui.modern ? Font.DemiBold : Font.Bold
                                     color: window.ui.ink("white")
@@ -818,6 +821,9 @@ ColumnLayout {
                             Layout.leftMargin: 10
                             Layout.rightMargin: 10
                             text: rootItem.previewWorkoutTags
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: text
+                            Accessible.ignored: window.modalOpen
                             visible: !window.ui.modern || text !== ""
                             font.pixelSize: window.ui.modern ? window.ui.fontCaption : window.fontPx(12)
                             wrapMode: Text.WordWrap

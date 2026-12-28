@@ -1385,23 +1385,82 @@ static bool insideActionable(QAccessibleInterface *iface) {
     return false;
 }
 
+// Whether an item is not shown at a point of the screen: an item above it clips its content and does not hold
+// the point, or it lies in an item of a list that is wholly out of the list. A ListView keeps such items for a
+// while (cacheBuffer) and does not paint them, also without clip (setCulled(), qquicklistview.cpp
+// v5.15.0:826-832), but they stay visible for QQuickItem and for its accessible object
+static bool hiddenAt(QQuickItem *item, const QPoint &pos) {
+    if (QQuickItem *delegate = viewDelegate(item, nullptr)) {
+        const QQuickItem *view = delegate->parentItem()->parentItem();
+        const QRectF rect = delegate->mapRectToItem(view, QRectF(0, 0, delegate->width(), delegate->height()));
+        if (rect.bottom() <= 0.5 || rect.top() >= view->height() - 0.5 || rect.right() <= 0.5 ||
+            rect.left() >= view->width() - 0.5)
+            return true;
+    }
+    for (const QQuickItem *parent = item->parentItem(); parent; parent = parent->parentItem())
+        if (parent->clip() && !QRectF(0, 0, parent->width(), parent->height()).contains(parent->mapFromGlobal(pos)))
+            return true;
+    return false;
+}
+
+static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos, bool shownOnly);
+
+// The object shown under a point among those below item, the last painted first, as
+// QAccessibleQuickItem::childAt() of 5.15.0 (its paint order: by z, then as declared), without what is
+// hidden there (hiddenAt()). nodes: the items that are accessible children of the object
+static QAccessibleInterface *shownChildAt(const QQuickItem *item, const QSet<QObject *> &nodes, const QPoint &pos) {
+    QList<QQuickItem *> kids = item->childItems();
+    std::stable_sort(kids.begin(), kids.end(), [](QQuickItem *a, QQuickItem *b) { return a->z() < b->z(); });
+    for (int i = kids.size() - 1; i >= 0; --i) {
+        QQuickItem *kid = kids.at(i);
+        if (!nodes.contains(kid)) {
+            if (QAccessibleInterface *found = shownChildAt(kid, nodes, pos))
+                return found;
+            continue;
+        }
+        QAccessibleInterface *child = QAccessible::queryAccessibleInterface(kid);
+        if (!child || !child->isValid() || hiddenAt(kid, pos) || pageScrollBar(child))
+            continue;
+        if (QAccessibleInterface *found = touchedChildAt(child, pos, true))
+            return found;
+        if (!child->state().invisible && child->rect().contains(pos))
+            return child;
+    }
+    return nullptr;
+}
+
 // What childAt() finds under a point (the deepest visible object, QAccessibleQuickItem::childAt() of
 // 5.15.0), but not the scroll bar of a page (pageScrollBar()): then the visible child of the page under it,
 // from the last child, or else the page itself. Nor an item out of the list of a popup (outOfPopupList()):
 // childAt() does not clip by the list, which has no node, so a touch just above the popup found the item
-// scrolled out there
-static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos) {
+// scrolled out there. The same goes for a list or a Flickable of a page without a node: the row of a list of
+// files scrolled out above it took the touches of the filter and of the parent folder button. So with
+// shownOnly an object that is hidden at the point (hiddenAt()) gives way to the one shown there
+static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos, bool shownOnly) {
     QAccessibleInterface *child = iface->childAt(pos.x(), pos.y());
     QQuickItem *childItem = child ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
     if (childItem && outOfPopupList(childItem))
         return nullptr;
+    if (shownOnly && childItem && hiddenAt(childItem, pos)) {
+        const QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+        if (!item)
+            return nullptr;
+        QSet<QObject *> nodes;
+        for (int i = 0; i < iface->childCount(); ++i)
+            if (QAccessibleInterface *node = iface->child(i))
+                nodes.insert(node->object());
+        return shownChildAt(item, nodes, pos);
+    }
     if (!pageScrollBar(child))
         return child;
     QAccessibleInterface *page = child->parent();
     for (int i = page->childCount() - 1; i >= 0; --i) {
         QAccessibleInterface *other = page->child(i);
-        if (other && other->isValid() && !other->state().invisible && !pageScrollBar(other) &&
-            other->rect().contains(pos))
+        if (!other || !other->isValid() || other->state().invisible || pageScrollBar(other) ||
+            !other->rect().contains(pos))
+            continue;
+        QQuickItem *otherItem = qobject_cast<QQuickItem *>(other->object());
+        if (!shownOnly || !otherItem || !hiddenAt(otherItem, pos))
             return other;
     }
     return page;
@@ -1433,8 +1492,8 @@ static bool underCoveredTop(QAccessibleInterface *iface, const QPoint &pos) {
 // the band of a page under the toolbar (underCoveredTop()) does not count, and the touch goes on to
 // the children declared before, the toolbar: the home grid reaches up under it, and its own rect
 // (QAccessibleQuickItem::childAt returns the child whose rect holds the point) or a tile scrolled up
-// there took the touches of the toolbar buttons
-static QAccessibleInterface *accessibleAt(const QPoint &pos) {
+// there took the touches of the toolbar buttons. shownOnly: touchedChildAt()
+static QAccessibleInterface *accessibleAt(const QPoint &pos, bool shownOnly = true) {
     QAccessibleInterface *root = interfaceFromId(-1);
     if (!root || !root->isValid())
         return nullptr;
@@ -1443,13 +1502,13 @@ static QAccessibleInterface *accessibleAt(const QPoint &pos) {
         QAccessibleInterface *candidate = children.at(i);
         if (candidate->state().invisible)
             continue;
-        QAccessibleInterface *child = touchedChildAt(candidate, pos);
+        QAccessibleInterface *child = touchedChildAt(candidate, pos, shownOnly);
         if (!child && candidate->rect().contains(pos))
             child = candidate;
         QAccessibleInterface *lastChild = nullptr;
         while (child && child != lastChild) {
             lastChild = child;
-            child = touchedChildAt(child, pos);
+            child = touchedChildAt(child, pos, shownOnly);
         }
         if (lastChild && !underCoveredTop(lastChild, pos))
             return lastChild;
@@ -1465,7 +1524,9 @@ static bool coveredByActionable(QAccessibleInterface *iface, const QString &text
     const QRect rect = iface->rect();
     if (rect.isEmpty())
         return false;
-    QAccessibleInterface *hit = accessibleAt(rect.center());
+    // a text scrolled out of the view is hidden there together with the object over it
+    QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    QAccessibleInterface *hit = accessibleAt(rect.center(), !item || !hiddenAt(item, rect.center()));
     if (!hit || hit == iface || !hit->isValid())
         return false;
     for (QAccessibleInterface *node = hit; node && node->isValid(); node = node->parent()) {
