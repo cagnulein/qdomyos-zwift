@@ -248,3 +248,29 @@ void ZwiftWorkoutTestSuite::test_textEventsStayOnASingleRow() {
     ASSERT_EQ(rows.at(0).textEvents.length(), 1);
     EXPECT_EQ(rows.at(0).textEvents.first().timeoffset, 15u);
 }
+
+void ZwiftWorkoutTestSuite::test_intervalsKeepTheCadenceOfEachPart() {
+    const auto cadences = [](const QList<trainrow> &rows) {
+        QList<int> out;
+        for (const trainrow &row : rows)
+            out.append(row.cadence);
+        return out;
+    };
+
+    QByteArray xml = R"xml(<workout_file><sportType>bike</sportType><workout>
+        <SteadyState Duration="60" Power="0.5" Cadence="90"/>
+        <IntervalsT Repeat="2" OnDuration="30" OffDuration="60" OnPower="1.2" OffPower="0.5" Cadence="110" CadenceResting="85"/>
+    </workout></workout_file>)xml";
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, 110, 85, 110, 85}));
+
+    // Without CadenceResting there is no target for the rest
+    xml.replace(" CadenceResting=\"85\"", "");
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, 110, -1, 110, -1}));
+
+    xml.replace(" Cadence=\"110\"", "");
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, -1, -1, -1, -1}));
+
+    const QString json = QStringLiteral(R"json({"sportType":"bike","workout":[{"type":"IntervalsT","Repeat":2,
+        "OnDuration":30,"OffDuration":60,"OnPower":1.2,"OffPower":0.5,"Cadence":110,"CadenceResting":85}]})json");
+    EXPECT_EQ(cadences(zwiftworkout::loadJSON(json)), (QList<int>{110, 85, 110, 85}));
+}

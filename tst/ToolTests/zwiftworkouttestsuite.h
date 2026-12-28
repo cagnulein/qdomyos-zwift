@@ -15,6 +15,7 @@ public:
     void test_textEventsOfARampGoToTheirSecond();
     void test_textEventsOfAnIntervalSetGoToTheirInterval();
     void test_textEventsStayOnASingleRow();
+    void test_intervalsKeepTheCadenceOfEachPart();
 };
 
 TEST_F(ZwiftWorkoutTestSuite, XmlWorkoutFileParsesPercentIncline) {
@@ -51,6 +52,10 @@ TEST_F(ZwiftWorkoutTestSuite, TextEventsOfAnIntervalSetGoToTheirInterval) {
 
 TEST_F(ZwiftWorkoutTestSuite, TextEventsStayOnASingleRow) {
     this->test_textEventsStayOnASingleRow();
+}
+
+TEST_F(ZwiftWorkoutTestSuite, IntervalsKeepTheCadenceOfEachPart) {
+    this->test_intervalsKeepTheCadenceOfEachPart();
 }
 
 #endif // ZWIFTWORKOUTTESTSUITE_H
