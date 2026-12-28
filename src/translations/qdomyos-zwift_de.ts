@@ -26,6 +26,10 @@
         <translation>Größe</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Diese Größe zeigt nur den Wert. Für Ø, MAX oder ein Diagramm eine größere wählen.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Ø und MAX anzeigen</translation>
     </message>

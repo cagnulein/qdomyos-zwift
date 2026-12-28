@@ -26,6 +26,10 @@
         <translation>גודל</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>הצג AVG ו-MAX</translation>
     </message>

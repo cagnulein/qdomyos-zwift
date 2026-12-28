@@ -26,6 +26,10 @@
         <translation>Méret</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ez a méret csak az értéket mutatja. ÁTL, MAX vagy diagram megjelenítéséhez válasszon nagyobbat.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>ÁTL és MAX megjelenítése</translation>
     </message>

@@ -26,6 +26,10 @@
         <translation>Ukuran</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ukuran ini hanya menampilkan nilai. Untuk rata2, maks. atau grafik, pilih yang lebih besar.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Tampilkan rata2 dan maks.</translation>
     </message>

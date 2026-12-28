@@ -26,6 +26,10 @@
         <translation>Dimensione</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Questa dimensione mostra solo il valore. Per MEDIA, MAX o un grafico scegline una più grande.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Mostra MEDIA e MAX</translation>
     </message>

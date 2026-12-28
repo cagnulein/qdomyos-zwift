@@ -26,6 +26,10 @@
         <translation>ขนาด</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>ขนาดนี้​แสดง​เฉพาะ​ค่า หากต้องการ​ค่าเฉลี่ย ​ค่าสูงสุด ​หรือ​กราฟ ให้​เลือก​ขนาด​ที่​ใหญ่​กว่า</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>แสดงเฉลี่ยและ​สูงสุด</translation>
     </message>

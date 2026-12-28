@@ -26,6 +26,10 @@
         <translation>Taille</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Cette taille n’affiche que la valeur. Pour MOY, MAX ou un graphique, choisissez-en une plus grande.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Afficher MOY et MAX</translation>
     </message>

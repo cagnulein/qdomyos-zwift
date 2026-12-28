@@ -20,11 +20,15 @@ Item {
     // The tile can show a chart
     property bool hasChart: true
     readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
-    readonly property int tileRows: tile ? Math.max(1, tile.cellRows) : 1
+    readonly property real tileRows: !tile ? 1 : half ? 0.5 : Math.max(1, tile.cellRows)
+    // The tile may be half a row high, and it is: the icon and the value. Its chart, AVG and MAX stay stored for the larger
+    // sizes, their options are off
+    property bool canBeHalf: false
+    readonly property bool half: canBeHalf && tile !== null && tile.cellRows === 0.5
     // The tile has AVG and MAX to show or to hide
     readonly property bool hasAverages: tile !== null && tile.averages.maximum !== undefined
     signal closeRequested()
-    signal sizeChosen(int columns, int rows)
+    signal sizeChosen(int columns, real rows)
 
     // where a screen reader starts
     readonly property Item heading: titleText
@@ -36,7 +40,7 @@ Item {
     readonly property string style: !tile || tile.chartMetric === "" ? "off" : tile.chartFull ? "full" : "curve"
 
     function store(newStyle, minutes) {
-        if (tile)
+        if (tile && !half)
             rootItem.setTileChart(tile, newStyle, minutes)
     }
 
@@ -170,9 +174,10 @@ Item {
                 Row {
                     spacing: 8
                     Repeater {
-                        model: [[1, 1], [2, 1], [1, 2], [2, 2]]
+                        id: sizeCards
+                        model: panel.canBeHalf ? [[1, 0.5], [1, 1], [2, 1], [1, 2], [2, 2]] : [[1, 1], [2, 1], [1, 2], [2, 2]]
                         TileSizeCard {
-                            width: (sizes.width - 3 * 8) / 4
+                            width: (sizes.width - (sizeCards.count - 1) * 8) / sizeCards.count
                             columns: modelData[0]
                             rows: modelData[1]
                             caption: panel.sizeCaption
@@ -181,8 +186,21 @@ Item {
                         }
                     }
                 }
+                Text {
+                    visible: panel.half && (panel.hasAverages || panel.hasChart)
+                    width: parent.width
+                    topPadding: 4
+                    text: qsTr("This size shows only the value. For AVG, MAX or a chart choose a larger one.")
+                    color: window.ui.textMain
+                    font.pixelSize: window.ui.fontCaption
+                    wrapMode: Text.WordWrap
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.focusable: true
+                }
                 UiSwitchDelegate {
                     visible: panel.hasAverages
+                    enabled: !panel.half
                     width: parent.width
                     text: qsTr("Show AVG and MAX")
                     font.pixelSize: window.ui.fontBody
@@ -192,7 +210,9 @@ Item {
                     rightPadding: 0
                     checked: panel.tile !== null && panel.tile.averagesShown
                     onClicked: {
-                        rootItem.setTileAveragesShown(panel.tile, checked)
+                        // a screen reader presses it also while it is off
+                        if (enabled)
+                            rootItem.setTileAveragesShown(panel.tile, checked)
                         // the tap has taken the place of the binding: the next tile has its own
                         checked = Qt.binding(function() { return panel.tile !== null && panel.tile.averagesShown })
                     }
@@ -205,6 +225,8 @@ Item {
             Column {
                 id: styles
                 visible: panel.hasChart
+                enabled: !panel.half
+                opacity: enabled ? 1 : 0.38
                 x: panel.twoColumns ? sizes.width + 24 : 0
                 y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
                 width: sizes.width
@@ -280,6 +302,8 @@ Item {
             Column {
                 id: minutes
                 visible: panel.hasChart
+                enabled: !panel.half
+                opacity: enabled ? 1 : 0.38
                 // The caption says that they are of all the charts
                 y: panel.twoColumns ? sizes.y + sizes.height + 16 : styles.y + styles.height + 16
                 width: sizes.width

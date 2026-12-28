@@ -26,6 +26,10 @@
         <translation>आकार</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>यह आकार केवल मान दिखाता है। AVG, MAX या चार्ट के लिए बड़ा आकार चुनें।</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>AVG और MAX दिखाएँ</translation>
     </message>

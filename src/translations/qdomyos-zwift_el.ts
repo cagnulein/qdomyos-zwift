@@ -26,6 +26,10 @@
         <translation>Μέγεθος</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Αυτό το μέγεθος δείχνει μόνο την τιμή. Για ΜΕΣΗ, ΜΕΓ. ή γράφημα επιλέξτε μεγαλύτερο.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
     </message>

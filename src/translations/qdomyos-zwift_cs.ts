@@ -26,6 +26,10 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Tato velikost zobrazuje jen hodnotu. Pro prům., max. nebo graf zvolte větší.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Zobrazit prům. a max.</translation>
     </message>

@@ -26,6 +26,10 @@
         <translation>Suurus</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>See suurus näitab ainult väärtust. KESKM., MAKS. või graafiku jaoks vali suurem.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Näita KESKM. ja MAKS.</translation>
     </message>

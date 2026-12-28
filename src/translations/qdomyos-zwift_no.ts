@@ -26,6 +26,10 @@
         <translation>Størrelse</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Denne størrelsen viser bare verdien. Velg en større for GJ.SN., MAKS. eller et diagram.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Vis GJ.SN. og MAKS.</translation>
     </message>

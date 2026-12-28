@@ -26,6 +26,10 @@
         <translation>Storlek</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Den här storleken visar bara värdet. Välj en större för MEDEL, MAX eller ett diagram.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Visa MEDEL och MAX</translation>
     </message>

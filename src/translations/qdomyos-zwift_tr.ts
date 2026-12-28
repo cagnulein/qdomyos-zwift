@@ -26,6 +26,10 @@
         <translation>Boyut</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Bu boyut yalnızca değeri gösterir. Ort., maks. veya grafik için daha büyük bir boyut seçin.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Ort. ve maks. göster</translation>
     </message>

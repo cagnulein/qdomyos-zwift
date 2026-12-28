@@ -1,11 +1,12 @@
 import QtQuick 2.12
 
-// A size of a tile to choose in ChartTilePanel: the cells it takes of a square of four, and its numbers (width by height)
+// A size of a tile to choose in ChartTilePanel: the cells it takes of a square of four, and its numbers (width by height;
+// rows 0.5: half a cell)
 UiFrame {
     id: card
 
     property int columns: 1
-    property int rows: 1
+    property real rows: 1
     property bool selected: false
     // A screen reader says it before the size
     property string caption: ""
@@ -46,7 +47,7 @@ UiFrame {
         id: sizeText
         anchors.horizontalCenter: parent.horizontalCenter
         y: 44
-        text: card.columns + "×" + card.rows
+        text: card.columns + "×" + (card.rows === 0.5 ? "½" : card.rows)
         color: card.selected ? window.ui.accent : window.ui.textMain
         font.pixelSize: window.ui.fontLabelLarge
         font.weight: Font.Medium
