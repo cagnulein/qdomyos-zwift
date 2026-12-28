@@ -502,6 +502,10 @@
         <translation>Apri</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selezionato</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nessun file GPX qui</translation>
     </message>
@@ -1870,6 +1874,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Carica</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selezionato</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6476,6 +6484,10 @@ Consentire a QZ di modificare questo valore?
     <message>
         <source>Load</source>
         <translation>Carica</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selezionato</translation>
     </message>
     <message>
         <source>Profiles</source>

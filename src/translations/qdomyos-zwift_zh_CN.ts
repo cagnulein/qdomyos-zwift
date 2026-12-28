@@ -502,6 +502,10 @@
         <translation>打开</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>已选中</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>此处没有 GPX 文件</translation>
     </message>
@@ -1870,6 +1874,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Load</source>
         <translation>加载</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>已选中</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6480,6 +6488,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>加载</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>已选中</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -513,6 +513,10 @@
         <translation>Abrir</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nenhum arquivo GPX aqui</translation>
     </message>
@@ -1838,6 +1842,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Load</source>
         <translation>Carregar</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6333,6 +6341,10 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     <message>
         <source>Load</source>
         <translation>Carregar</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
     </message>
 </context>
 <context>

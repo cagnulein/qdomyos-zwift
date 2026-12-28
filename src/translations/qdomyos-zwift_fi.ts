@@ -514,6 +514,10 @@
         <translation>Avaa</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valittu</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Tässä ei ole GPX-tiedostoja</translation>
     </message>
@@ -1846,6 +1850,10 @@ Haluatko päivittää QZ:n asetukset?</translation>
     <message>
         <source>Load</source>
         <translation>Lataa</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valittu</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Load</source>
         <translation>Lataa</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valittu</translation>
     </message>
 </context>
 <context>

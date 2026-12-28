@@ -439,6 +439,10 @@
         <translation>Atvērt</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Šeit nav GPX failu</translation>
     </message>
@@ -1747,6 +1751,10 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>Load</source>
         <translation>Ielādēt</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Load</source>
         <translation>Ielādēt</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
     </message>
     <message>
         <source>Profiles</source>

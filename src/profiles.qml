@@ -318,9 +318,11 @@ ColumnLayout {
                 onClicked: profileCard.activate()
                 onPressAndHold: askDeleteProfileAt(index)
                 Accessible.role: Accessible.Button
-                // the labels of the card are ignored (below), so "Active" is read with the name
-                Accessible.name: profileCard.active ? profileCard.profileName + ", " + qsTr("Active")
-                                                    : profileCard.profileName
+                // the labels of the card are ignored (below), so "Active" is read with the name. "Selected"
+                // is the color of the card: in the name the screen reader says it after the first press
+                Accessible.name: profileCard.profileName
+                                 + (profileCard.active ? ", " + qsTr("Active") : "")
+                                 + (profileCard.selected ? ", " + qsTr("Selected") : "")
                 Accessible.onPressAction: profileCard.activate()
                 Accessible.ignored: window.modalOpen
             }
@@ -528,6 +530,8 @@ ColumnLayout {
                 model: folderModel
                 delegate: Component {
                     Rectangle {
+                        id: fileRow
+                        readonly property bool selected: ListView.isCurrentItem
                         property alias textColor: fileTextBox.color
                         // not parent.width: while the folder is set again (onFolderFilesRestored)
                         // the rows go and have no parent for a moment
@@ -548,7 +552,7 @@ ColumnLayout {
                             // a screen reader presses the row as a finger does: the first press
                             // chooses it, the second loads it
                             Accessible.role: Accessible.Button
-                            Accessible.name: fileTextBox.text
+                            Accessible.name: fileTextBox.text + (fileRow.selected ? ", " + qsTr("Selected") : "")
                             Accessible.onPressAction: activate()
                             onClicked: activate()
                             function activate() {

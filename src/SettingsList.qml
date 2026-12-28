@@ -150,7 +150,9 @@ ColumnLayout {
                     anchors.fill: parent
                     onClicked: settingsCard.activate()
                     Accessible.role: Accessible.Button
-                    Accessible.name: settingsName.text
+                    // "Selected" is the color of the card: in the name the screen reader says it
+                    // after the first press
+                    Accessible.name: settingsName.text + (settingsCard.selected ? ", " + qsTr("Selected") : "")
                     Accessible.onPressAction: settingsCard.activate()
                 }
 
@@ -250,6 +252,8 @@ ColumnLayout {
                 model: window.ui.modern ? null : folderModel
                 delegate: Component {
                     Rectangle {
+                        id: fileRow
+                        readonly property bool selected: ListView.isCurrentItem
                         property alias textColor: fileTextBox.color
                         // not parent.width: while the folder is set again (onFolderFilesRestored)
                         // the rows go and have no parent for a moment
@@ -271,7 +275,7 @@ ColumnLayout {
                             // a screen reader presses the row as a finger does: the first press
                             // chooses it, the second loads it
                             Accessible.role: Accessible.Button
-                            Accessible.name: fileTextBox.text
+                            Accessible.name: fileTextBox.text + (fileRow.selected ? ", " + qsTr("Selected") : "")
                             Accessible.onPressAction: activate()
                             onClicked: activate()
                             function activate() {

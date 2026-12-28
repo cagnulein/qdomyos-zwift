@@ -502,6 +502,10 @@
         <translation>開く</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>選択中</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>ここにGPXファイルはありません</translation>
     </message>
@@ -1870,6 +1874,10 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Load</source>
         <translation>読み込み</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>選択中</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6476,6 +6484,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Load</source>
         <translation>読み込み</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>選択中</translation>
     </message>
     <message>
         <source>Profiles</source>

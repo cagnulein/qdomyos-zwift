@@ -439,6 +439,10 @@
         <translation>Otvori</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Ovdje nema GPX datoteka</translation>
     </message>
@@ -1747,6 +1751,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Load</source>
         <translation>Učitaj</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
     <message>
         <source>Load</source>
         <translation>Učitaj</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
     </message>
     <message>
         <source>Profiles</source>

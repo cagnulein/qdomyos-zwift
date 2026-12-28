@@ -514,6 +514,10 @@
         <translation>Deschide</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nu există fișiere GPX aici</translation>
     </message>
@@ -1846,6 +1850,10 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Încarcă</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Load</source>
         <translation>Încarcă</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
     </message>
 </context>
 <context>

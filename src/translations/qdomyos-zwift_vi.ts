@@ -514,6 +514,10 @@
         <translation>Mở</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Không có tệp GPX ở đây</translation>
     </message>
@@ -1846,6 +1850,10 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>Load</source>
         <translation>Tải</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Load</source>
         <translation>Tải</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
     </message>
 </context>
 <context>

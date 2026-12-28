@@ -439,6 +439,10 @@
         <translation>Atverti</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Čia nėra GPX failų</translation>
     </message>
@@ -1747,6 +1751,10 @@ Ar norite atnaujinti QZ nustatymus?</translation>
     <message>
         <source>Load</source>
         <translation>Įkelti</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
     <message>
         <source>Load</source>
         <translation>Įkelti</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -439,6 +439,10 @@
         <translation>Odpri</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Tukaj ni datotek GPX</translation>
     </message>
@@ -1747,6 +1751,10 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Naloži</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
     <message>
         <source>Load</source>
         <translation>Naloži</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
     </message>
     <message>
         <source>Profiles</source>

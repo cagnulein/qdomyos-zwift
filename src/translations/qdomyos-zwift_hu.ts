@@ -502,6 +502,10 @@
         <translation>Megnyitás</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Kiválasztva</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Itt nincsenek GPX-fájlok</translation>
     </message>
@@ -1854,6 +1858,10 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>Load</source>
         <translation>Betöltés</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Kiválasztva</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6448,6 +6456,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Load</source>
         <translation>Betöltés</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Kiválasztva</translation>
     </message>
     <message>
         <source>Profiles</source>

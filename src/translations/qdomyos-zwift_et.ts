@@ -439,6 +439,10 @@
         <translation>Ava</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Siin pole GPX-faile</translation>
     </message>
@@ -1747,6 +1751,10 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>Load</source>
         <translation>Laadi</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
     <message>
         <source>Load</source>
         <translation>Laadi</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -514,6 +514,10 @@
         <translation>Obre</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Seleccionat</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Aquí no hi ha fitxers GPX</translation>
     </message>
@@ -1846,6 +1850,10 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Carrega</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Seleccionat</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Load</source>
         <translation>Carrega</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Seleccionat</translation>
     </message>
 </context>
 <context>

@@ -514,6 +514,10 @@
         <translation>Buka</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Dipilih</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Tidak ada file GPX di sini</translation>
     </message>
@@ -1846,6 +1850,10 @@ Perbarui pengaturan QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Muat</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Dipilih</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Load</source>
         <translation>Muat</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Dipilih</translation>
     </message>
 </context>
 <context>

@@ -502,6 +502,10 @@
         <translation>Відкрити</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Вибрано</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Тут немає GPX-файлів</translation>
     </message>
@@ -1870,6 +1874,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Load</source>
         <translation>Завантажити</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Вибрано</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6468,6 +6476,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>Завантажити</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Вибрано</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -439,6 +439,10 @@
         <translation>Otvoriť</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nie sú tu žiadne súbory GPX</translation>
     </message>
@@ -1747,6 +1751,10 @@ Chcete aktualizovať nastavenia QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Načítať</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -5895,6 +5903,10 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
     <message>
         <source>Load</source>
         <translation>Načítať</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
     </message>
     <message>
         <source>Profiles</source>

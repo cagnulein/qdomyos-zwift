@@ -502,6 +502,10 @@
         <translation>Öppna</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Inga GPX-filer här</translation>
     </message>
@@ -1854,6 +1858,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Load</source>
         <translation>Läs in</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6448,6 +6456,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Load</source>
         <translation>Läs in</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
     </message>
     <message>
         <source>Profiles</source>

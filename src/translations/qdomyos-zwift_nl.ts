@@ -502,6 +502,10 @@
         <translation>Openen</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Geselecteerd</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Geen GPX-bestanden hier</translation>
     </message>
@@ -1870,6 +1874,10 @@ Wil je de QZ-instellingen bijwerken?</translation>
     <message>
         <source>Load</source>
         <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Geselecteerd</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6464,6 +6472,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Load</source>
         <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Geselecteerd</translation>
     </message>
     <message>
         <source>Profiles</source>

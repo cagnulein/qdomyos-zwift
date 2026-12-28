@@ -255,7 +255,9 @@ ColumnLayout {
                         anchors.fill: parent
                         onClicked: gpxCard.activate()
                         Accessible.role: Accessible.Button
-                        Accessible.name: gpxName.text
+                        // "Selected" is the color of the card: in the name the screen reader says it
+                        // after the first press; a folder opens at the first one
+                        Accessible.name: gpxName.text + (gpxCard.selected && !gpxCard.folder ? ", " + qsTr("Selected") : "")
                         Accessible.onPressAction: gpxCard.activate()
                     }
 
@@ -391,6 +393,8 @@ ColumnLayout {
                 model: window.ui.modern ? null : folderModel
                 delegate: Component {
                     Rectangle {
+                        id: fileRow
+                        readonly property bool selected: ListView.isCurrentItem
                         property alias textColor: fileTextBox.color
                         // not parent.width: while the folder is set again (onFolderFilesRestored)
                         // the rows go and have no parent for a moment
@@ -436,7 +440,7 @@ ColumnLayout {
                             // a screen reader presses the row as a finger does: the first press
                             // chooses it, the second opens it
                             Accessible.role: Accessible.Button
-                            Accessible.name: fileTextBox.text
+                            Accessible.name: fileTextBox.text + (fileRow.selected ? ", " + qsTr("Selected") : "")
                             Accessible.onPressAction: activate()
                             onClicked: activate()
                             function activate() {

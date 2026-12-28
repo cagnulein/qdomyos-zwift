@@ -502,6 +502,10 @@
         <translation>Otevřít</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Žádné soubory GPX</translation>
     </message>
@@ -1870,6 +1874,10 @@ Aktualizovat nastavení QZ?</translation>
     <message>
         <source>Load</source>
         <translation>Načíst</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6464,6 +6472,10 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Load</source>
         <translation>Načíst</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
     </message>
     <message>
         <source>Profiles</source>

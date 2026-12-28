@@ -502,6 +502,10 @@
         <translation>Aç</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Seçili</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Burada GPX dosyası yok</translation>
     </message>
@@ -1870,6 +1874,10 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Load</source>
         <translation>Yükle</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Seçili</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6464,6 +6472,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Load</source>
         <translation>Yükle</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Seçili</translation>
     </message>
     <message>
         <source>Profiles</source>

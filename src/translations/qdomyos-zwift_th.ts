@@ -514,6 +514,10 @@
         <translation>เปิด</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>เลือกแล้ว</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>ไม่มีไฟล์ GPX ที่นี่</translation>
     </message>
@@ -1846,6 +1850,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Load</source>
         <translation>โหลด</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>เลือกแล้ว</translation>
     </message>
     <message>
         <source>No saved settings</source>
@@ -6385,6 +6393,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>โหลด</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>เลือกแล้ว</translation>
     </message>
 </context>
 <context>
