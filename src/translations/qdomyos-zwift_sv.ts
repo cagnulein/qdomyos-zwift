@@ -4058,6 +4058,10 @@ Det kan ta en stund vid första starten.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Anslutningen till utrustningen bröts. Dess data registreras inte förrän den är tillbaka.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Inga mätvärden är aktiverade</translation>
     </message>

@@ -4036,6 +4036,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>與設備的連線中斷。恢復連線前不會記錄設備資料。</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>沒有已啟用的指標</translation>
     </message>

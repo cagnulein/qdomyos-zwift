@@ -4058,6 +4058,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Mistet forbindelsen til utstyret. Dataene fra det registreres ikke før den er tilbake.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ingen målinger er aktivert</translation>
     </message>

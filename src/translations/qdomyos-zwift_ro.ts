@@ -4036,6 +4036,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Conexiunea cu echipamentul s-a pierdut. Datele lui nu se înregistrează până când revine.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Niciun indicator activat</translation>
     </message>

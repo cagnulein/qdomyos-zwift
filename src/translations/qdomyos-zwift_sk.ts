@@ -4036,6 +4036,10 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Spojenie s cvičebným zariadením sa prerušilo. Kým sa neobnoví, jeho údaje sa nezaznamenávajú.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Žiadne zapnuté údaje</translation>
     </message>

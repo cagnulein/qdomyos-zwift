@@ -4036,6 +4036,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Ühendus seadmega katkes. Selle andmeid ei salvestata enne, kui ühendus taastub.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ühtegi näitajat pole sisse lülitatud</translation>
     </message>

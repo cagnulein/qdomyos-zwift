@@ -4074,6 +4074,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Spojení se zařízením bylo přerušeno. Dokud se neobnoví, jeho data se nezaznamenávají.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Žádné zapnuté metriky</translation>
     </message>

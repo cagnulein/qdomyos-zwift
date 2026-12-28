@@ -4036,6 +4036,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Savienojums ar trenažieri pārtrūka. Kamēr tas neatjaunosies, trenažiera dati netiek ierakstīti.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nav ieslēgtu rādītāju</translation>
     </message>

@@ -4074,6 +4074,10 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Связь с тренажёром потеряна. Пока она не вернётся, его данные не записываются.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Нет включённых показателей</translation>
     </message>

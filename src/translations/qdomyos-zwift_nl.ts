@@ -4074,6 +4074,10 @@ Bij de eerste start kan dit even duren.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Verbinding met het apparaat verbroken. De gegevens ervan worden pas weer opgenomen als die terug is.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Geen meetwaarden ingeschakeld</translation>
     </message>

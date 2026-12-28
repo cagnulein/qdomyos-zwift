@@ -4036,6 +4036,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>S’ha perdut la connexió amb l’equip. Les seves dades no es registren fins que torni.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Cap mètrica activada</translation>
     </message>

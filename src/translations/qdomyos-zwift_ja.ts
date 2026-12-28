@@ -4074,6 +4074,10 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>機器との接続が切れました。接続が戻るまで機器のデータは記録されません。</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>有効な指標はありません</translation>
     </message>

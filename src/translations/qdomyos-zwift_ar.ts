@@ -4020,6 +4020,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>انقطع الاتصال بالجهاز. لن تُسجَّل بياناته حتى يعود الاتصال.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>لا توجد مقاييس مفعّلة</translation>
     </message>
