@@ -5174,11 +5174,11 @@ rồi khởi động lại QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Điều hướng trái</translation>
+        <translation>Hướng trái</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Điều hướng phải</translation>
+        <translation>Hướng phải</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

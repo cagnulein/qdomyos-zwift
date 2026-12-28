@@ -5158,11 +5158,11 @@ e reinicie o QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar à esquerda</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar à direita</translation>
+        <translation>Nav. dir.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

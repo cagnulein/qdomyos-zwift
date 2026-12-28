@@ -5174,11 +5174,11 @@ lalu mulai ulang QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigasi ke kiri</translation>
+        <translation>Nav. kiri</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigasi ke kanan</translation>
+        <translation>Nav. kanan</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

@@ -5228,11 +5228,11 @@ QZを再起動してください</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>左へナビゲーション</translation>
+        <translation>ナビ 左</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>右へナビゲーション</translation>
+        <translation>ナビ 右</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

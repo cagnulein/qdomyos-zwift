@@ -5174,11 +5174,11 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigoi vasemmalle</translation>
+        <translation>Nav. vasen</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigoi oikealle</translation>
+        <translation>Nav. oikea</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

@@ -4258,11 +4258,11 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigácia doľava</translation>
+        <translation>Nav. vľavo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigácia doprava</translation>
+        <translation>Nav. vpravo</translation>
     </message>
     <message>
         <source>Cruise</source>

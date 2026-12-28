@@ -5158,11 +5158,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>बाएँ नेविगेट करें</translation>
+        <translation>नेवि. बाएँ</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>दाएँ नेविगेट करें</translation>
+        <translation>नेवि. दाएँ</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

@@ -5204,11 +5204,11 @@ och starta om QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigera åt vänster</translation>
+        <translation>Nav. vänster</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigera åt höger</translation>
+        <translation>Nav. höger</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

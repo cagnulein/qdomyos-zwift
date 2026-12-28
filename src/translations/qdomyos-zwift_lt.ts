@@ -4258,11 +4258,11 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naršyti kairėn</translation>
+        <translation>Nav. kairėn</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naršyti dešinėn</translation>
+        <translation>Nav. dešinėn</translation>
     </message>
     <message>
         <source>Cruise</source>

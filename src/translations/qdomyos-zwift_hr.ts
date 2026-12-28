@@ -4258,11 +4258,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigacija lijevo</translation>
+        <translation>Nav. lijevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigacija desno</translation>
+        <translation>Nav. desno</translation>
     </message>
     <message>
         <source>Cruise</source>

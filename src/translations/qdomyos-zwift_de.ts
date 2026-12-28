@@ -5228,11 +5228,11 @@ und QZ neu starten</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nach links navigieren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nach rechts navigieren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

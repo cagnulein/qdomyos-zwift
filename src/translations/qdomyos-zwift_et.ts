@@ -4258,11 +4258,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Liigu vasakule</translation>
+        <translation>Nav. vasak</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Liigu paremale</translation>
+        <translation>Nav. parem</translation>
     </message>
     <message>
         <source>Cruise</source>

@@ -4258,11 +4258,11 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigēt pa kreisi</translation>
+        <translation>Nav. pa kreisi</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigēt pa labi</translation>
+        <translation>Nav. pa labi</translation>
     </message>
     <message>
         <source>Cruise</source>

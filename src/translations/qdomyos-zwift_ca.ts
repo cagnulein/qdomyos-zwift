@@ -5174,11 +5174,11 @@ i reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navega a l’esquerra</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navega a la dreta</translation>
+        <translation>Nav. dreta</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

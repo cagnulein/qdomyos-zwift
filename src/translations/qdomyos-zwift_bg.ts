@@ -5170,11 +5170,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навигация наляво</translation>
+        <translation>Нав. ляво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навигация надясно</translation>
+        <translation>Нав. дясно</translation>
     </message>
     <message>
         <source>Pace Level</source>

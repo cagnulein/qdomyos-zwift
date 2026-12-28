@@ -5220,11 +5220,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навігація ліворуч</translation>
+        <translation>Нав. вліво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навігація праворуч</translation>
+        <translation>Нав. вправо</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

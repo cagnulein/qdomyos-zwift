@@ -5174,11 +5174,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Πλοήγηση αριστερά</translation>
+        <translation>Πλοήγ. αρ.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Πλοήγηση δεξιά</translation>
+        <translation>Πλοήγ. δεξ.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

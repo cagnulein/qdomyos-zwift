@@ -5228,11 +5228,11 @@ y reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar a la izquierda</translation>
+        <translation>Nav. izq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar a la derecha</translation>
+        <translation>Nav. der.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

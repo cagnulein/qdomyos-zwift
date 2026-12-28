@@ -5220,11 +5220,11 @@ en herstart QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naar links navigeren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naar rechts navigeren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

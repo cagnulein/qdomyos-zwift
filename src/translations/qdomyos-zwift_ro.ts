@@ -5174,11 +5174,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navighează la stânga</translation>
+        <translation>Nav. stânga</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navighează la dreapta</translation>
+        <translation>Nav. dreapta</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

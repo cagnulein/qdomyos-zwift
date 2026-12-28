@@ -5220,11 +5220,11 @@ i uruchom ponownie QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nawiguj w lewo</translation>
+        <translation>Naw. lewo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nawiguj w prawo</translation>
+        <translation>Naw. prawo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

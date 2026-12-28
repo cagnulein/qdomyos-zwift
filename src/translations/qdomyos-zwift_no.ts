@@ -5204,11 +5204,11 @@ og start QZ på nytt</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naviger til venstre</translation>
+        <translation>Nav. venstre</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naviger til høyre</translation>
+        <translation>Nav. høyre</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

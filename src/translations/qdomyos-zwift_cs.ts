@@ -5220,11 +5220,11 @@ a restartujte QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigovat doleva</translation>
+        <translation>Nav. vlevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigovat doprava</translation>
+        <translation>Nav. vpravo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>

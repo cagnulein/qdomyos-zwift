@@ -5204,11 +5204,11 @@ majd indítsa újra a QZ-t</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigálás balra</translation>
+        <translation>Nav. balra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigálás jobbra</translation>
+        <translation>Nav. jobbra</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
