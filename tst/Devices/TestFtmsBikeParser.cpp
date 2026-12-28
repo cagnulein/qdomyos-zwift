@@ -385,7 +385,7 @@ TEST(FtmsBikeParserTest, Bi9200PhysicalTargetDoesNotRestartStaleRamp) {
     ASSERT_EQ(20, desired);
     EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(20, 14, -1, limits, &delta));
     const resistance_t observed = 14;
-    ASSERT_TRUE(ftmsbike::shouldReanchorBi9200NativeTarget(true, desired, target, observed, 4193));
+    ASSERT_TRUE(ftmsbike::shouldReanchorNativeResistanceTarget(true, desired, target, observed, 4193));
     desired = target = observed;
     // Repeated same-grade requests must not send 16, 18 or 20.
     desired = ftmsbike::relativeResistanceTarget(desired, 5, 5);
@@ -401,16 +401,16 @@ TEST(FtmsBikeParserTest, Bi9200PhysicalTargetDoesNotRestartStaleRamp) {
     EXPECT_TRUE(ftmsbike::shouldWriteResistanceTarget(desired + 1, target, observed));
 }
 
-TEST(FtmsBikeParserTest, Bi9200ReanchorPreservesPendingSoftwareTargetsAndEchoWindow) {
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 20, 20, 14, 3999));
-    EXPECT_TRUE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 20, 20, 14, 4000));
+TEST(FtmsBikeParserTest, NativeResistanceReanchorPreservesPendingSoftwareTargetsAndEchoWindow) {
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 14, 3999));
+    EXPECT_TRUE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 14, 4000));
     // A real, unfinished slope or manual ramp is not a stale native target.
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 24, 20, 14, 4193));
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(false, 20, 20, 14, 4193));
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 20, 20, 20, 4193));
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 20, 20, 0, 4193));
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, 20, 20, 33, 4193));
-    EXPECT_FALSE(ftmsbike::shouldReanchorBi9200NativeTarget(true, -1, -1, 14, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 24, 20, 14, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(false, 20, 20, 14, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 20, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 0, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 33, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, -1, -1, 14, 4193));
 }
 
 TEST(DaumBikeControlTest, AllowsZeroPowerFallbackWithConnectedVirtualFtmsBike) {
