@@ -1848,6 +1848,10 @@ Actualizezi setările QZ?</translation>
         <translation>Încarcă</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nicio setare salvată</translation>
     </message>
@@ -6385,6 +6389,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Load</source>
         <translation>Încarcă</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
     </message>
 </context>
 <context>

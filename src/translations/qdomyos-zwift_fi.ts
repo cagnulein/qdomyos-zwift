@@ -1848,6 +1848,10 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <translation>Lataa</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valittu</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Ei tallennettuja asetuksia</translation>
     </message>
@@ -6385,6 +6389,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Load</source>
         <translation>Lataa</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valittu</translation>
     </message>
 </context>
 <context>

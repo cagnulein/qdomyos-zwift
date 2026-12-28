@@ -1749,6 +1749,10 @@ Do you want to update QZ settings?</source>
         <translation>Зареди</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Избрано</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Няма запазени настройки</translation>
     </message>
@@ -5895,6 +5899,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>Зареди</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Избрано</translation>
     </message>
     <message>
         <source>Profiles</source>

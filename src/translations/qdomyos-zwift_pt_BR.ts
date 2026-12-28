@@ -1840,6 +1840,10 @@ Do you want to update QZ settings?</source>
         <translation>Carregar</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nenhuma configuração salva</translation>
     </message>
@@ -6333,6 +6337,10 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     <message>
         <source>Load</source>
         <translation>Carregar</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
     </message>
 </context>
 <context>

@@ -1872,6 +1872,10 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>Carregar</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nenhuma configuração salva</translation>
     </message>
@@ -6476,6 +6480,10 @@ Permitir que o QZ altere esse valor?
     <message>
         <source>Load</source>
         <translation>Carregar</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Selecionado</translation>
     </message>
     <message>
         <source>Profiles</source>

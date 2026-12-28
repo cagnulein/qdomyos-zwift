@@ -1749,6 +1749,10 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <translation>Įkelti</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Įrašytų nustatymų nėra</translation>
     </message>
@@ -5895,6 +5899,10 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
     <message>
         <source>Load</source>
         <translation>Įkelti</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
     </message>
     <message>
         <source>Profiles</source>

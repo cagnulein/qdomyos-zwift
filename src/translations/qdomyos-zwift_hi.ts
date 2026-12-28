@@ -1840,6 +1840,10 @@ Do you want to update QZ settings?</source>
         <translation>लोड करें</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>चयनित</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>कोई सहेजी गई सेटिंग नहीं</translation>
     </message>
@@ -6333,6 +6337,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>लोड करें</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>चयनित</translation>
     </message>
 </context>
 <context>

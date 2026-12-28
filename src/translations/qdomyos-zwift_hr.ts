@@ -1749,6 +1749,10 @@ Do you want to update QZ settings?</source>
         <translation>Učitaj</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nema spremljenih postavki</translation>
     </message>
@@ -5895,6 +5899,10 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
     <message>
         <source>Load</source>
         <translation>Učitaj</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -1856,6 +1856,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Läs in</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Inga sparade inställningar</translation>
     </message>
@@ -6448,6 +6452,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Load</source>
         <translation>Läs in</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
     </message>
     <message>
         <source>Profiles</source>

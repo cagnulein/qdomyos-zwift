@@ -1856,6 +1856,10 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <translation>Indlæs</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valgt</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Ingen gemte indstillinger</translation>
     </message>
@@ -6448,6 +6452,10 @@ Må QZ ændre værdien?
     <message>
         <source>Load</source>
         <translation>Indlæs</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valgt</translation>
     </message>
     <message>
         <source>Profiles</source>

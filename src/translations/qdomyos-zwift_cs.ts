@@ -1872,6 +1872,10 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Načíst</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Žádná uložená nastavení</translation>
     </message>
@@ -6464,6 +6468,10 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Load</source>
         <translation>Načíst</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
     </message>
     <message>
         <source>Profiles</source>

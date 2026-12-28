@@ -1749,6 +1749,10 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <translation>Ielādēt</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nav saglabātu iestatījumu</translation>
     </message>
@@ -5895,6 +5899,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Load</source>
         <translation>Ielādēt</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
     </message>
     <message>
         <source>Profiles</source>

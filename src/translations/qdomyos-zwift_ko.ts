@@ -1872,6 +1872,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>불러오기</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>선택됨</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>저장된 설정이 없습니다</translation>
     </message>
@@ -6464,6 +6468,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Load</source>
         <translation>불러오기</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>선택됨</translation>
     </message>
     <message>
         <source>Profiles</source>

@@ -1749,6 +1749,10 @@ Chcete aktualizovať nastavenia QZ?</translation>
         <translation>Načítať</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Žiadne uložené nastavenia</translation>
     </message>
@@ -5895,6 +5899,10 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
     <message>
         <source>Load</source>
         <translation>Načítať</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
     </message>
     <message>
         <source>Profiles</source>

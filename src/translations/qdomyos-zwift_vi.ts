@@ -1848,6 +1848,10 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Tải</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Không có cài đặt đã lưu</translation>
     </message>
@@ -6385,6 +6389,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Load</source>
         <translation>Tải</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
     </message>
 </context>
 <context>

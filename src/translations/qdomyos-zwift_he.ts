@@ -1840,6 +1840,10 @@ Do you want to update QZ settings?</source>
         <translation>טען</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>נבחר</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>אין הגדרות שמורות</translation>
     </message>
@@ -6333,6 +6337,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>טען</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>נבחר</translation>
     </message>
 </context>
 <context>

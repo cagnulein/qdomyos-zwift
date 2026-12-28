@@ -1872,6 +1872,10 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>Charger</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Sélectionné</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Aucun paramètre enregistré</translation>
     </message>
@@ -6476,6 +6480,10 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Load</source>
         <translation>Charger</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Sélectionné</translation>
     </message>
     <message>
         <source>Profiles</source>
