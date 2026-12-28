@@ -14,6 +14,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QThread>
@@ -77,6 +78,9 @@ class nordictrackifitadbtreadmill : public treadmill {
     bool canStartStop() override;
     double minStepSpeed() override { return 0.1; }
     bool changeFanSpeed(uint8_t speed) override;
+#ifdef Q_OS_ANDROID
+    void setIphoneRunningCadence(int strides);
+#endif
 
   private:
     struct DisplayValue {
@@ -115,6 +119,11 @@ class nordictrackifitadbtreadmill : public treadmill {
     uint16_t m_watts = 0;
     bool wattReadFromTM = false;
     bool cadenceReadFromTM = false;
+#ifdef Q_OS_ANDROID
+    QElapsedTimer iphoneCadenceAge;
+    int iphoneCadence = 0;
+    bool usingIphoneCadence = false;
+#endif
 
     bool initDone = false;
     bool initRequest = false;

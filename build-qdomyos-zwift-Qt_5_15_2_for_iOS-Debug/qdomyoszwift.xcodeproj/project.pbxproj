@@ -371,6 +371,8 @@
 		876BFCA027BE35D8001D7645 /* moc_proformelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876BFC9E27BE35D8001D7645 /* moc_proformelliptical.cpp */; };
 		876BFCA127BE35D8001D7645 /* moc_bowflext216treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876BFC9F27BE35D8001D7645 /* moc_bowflext216treadmill.cpp */; };
 		876C64712E74139F00F1BEC0 /* moc_fitbackupwriter.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */; };
+		87D1100A2F00000100D11003 /* workoutsnapshot.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87D1100A2F00000100D11002 /* workoutsnapshot.cpp */; };
+		87D1138A2F00000100D11003 /* currentsetup.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87D1138A2F00000100D11002 /* currentsetup.cpp */; };
 		876C64722E74139F00F1BEC0 /* fitbackupwriter.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */; };
 		876E4E142594748000BD5714 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 876E4E132594748000BD5714 /* Assets.xcassets */; };
 		876E4E1B2594748000BD5714 /* watchkit Extension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 876E4E1A2594748000BD5714 /* watchkit Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -856,6 +858,7 @@
 		5358E0030000000000000003 /* echelonunlock.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = echelonunlock.h; path = ../src/devices/echelonconnectsport/echelonunlock.h; sourceTree = "<group>"; };
 		DE5ECE020000000000000002 /* deviceregistry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = deviceregistry.cpp; path = ../src/devices/deviceregistry.cpp; sourceTree = "<group>"; };
 		DE5ECE030000000000000003 /* deviceregistry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deviceregistry.h; path = ../src/devices/deviceregistry.h; sourceTree = "<group>"; };
+		D1AC09070000000000000001 /* dyacomodels.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = dyacomodels.h; path = ../src/devices/dyacomodels.h; sourceTree = "<group>"; };
 		065DDC58C9522E1543A947AA /* moc_homeform.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = moc_homeform.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/moc_homeform.cpp"; sourceTree = "<absolute>"; };
 		069A8AD683D05D500F8DEC03 /* Qt5QuickControls2 */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Qt5QuickControls2; path = "$(QZ_QT_ROOT)/lib/libQt5QuickControls2$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		06BE5EDC8785D846B747D8E0 /* fit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit.hpp"; sourceTree = "<absolute>"; };
@@ -866,6 +869,7 @@
 		0C44F737E8A1E47FAFD2CA80 /* fit_ant_tx_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_ant_tx_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_ant_tx_mesg.hpp"; sourceTree = "<absolute>"; };
 		0CBC58328B13B864BBEBC59B /* fit_segment_id_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_segment_id_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_segment_id_mesg.hpp"; sourceTree = "<absolute>"; };
 		0DC4D824D91E60B5C0A374FB /* fit_exd_screen_configuration_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_exd_screen_configuration_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_exd_screen_configuration_mesg.hpp"; sourceTree = "<absolute>"; };
+		F55390000000000000000001 /* requiredspeedgoal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = requiredspeedgoal.h; path = "../src/requiredspeedgoal.h"; sourceTree = "<group>"; };
 		0E54D576FF30E5D766DB7E68 /* homeform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = homeform.h; path = "/Users/cagnulein/qdomyos-zwift/src/homeform.h"; sourceTree = "<absolute>"; };
 		101034AAD8EFB3F400299EC9 /* fit_video_mesg_listener.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_video_mesg_listener.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_video_mesg_listener.hpp"; sourceTree = "<absolute>"; };
 		117D1FC4DDE73408BFF87152 /* fit_gps_metadata_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_gps_metadata_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_gps_metadata_mesg.hpp"; sourceTree = "<absolute>"; };
@@ -1437,6 +1441,10 @@
 		876BFC9B27BE35C5001D7645 /* proformelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = proformelliptical.h; path = ../src/devices/proformelliptical/proformelliptical.h; sourceTree = "<group>"; };
 		876BFC9E27BE35D8001D7645 /* moc_proformelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_proformelliptical.cpp; sourceTree = "<group>"; };
 		876BFC9F27BE35D8001D7645 /* moc_bowflext216treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_bowflext216treadmill.cpp; sourceTree = "<group>"; };
+		87D1100A2F00000100D11001 /* workoutsnapshot.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutsnapshot.h; path = ../src/workoutsnapshot.h; sourceTree = SOURCE_ROOT; };
+		87D1138A2F00000100D11001 /* currentsetup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = currentsetup.h; path = ../src/currentsetup.h; sourceTree = SOURCE_ROOT; };
+		87D1100A2F00000100D11002 /* workoutsnapshot.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = workoutsnapshot.cpp; path = ../src/workoutsnapshot.cpp; sourceTree = SOURCE_ROOT; };
+		87D1138A2F00000100D11002 /* currentsetup.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = currentsetup.cpp; path = ../src/currentsetup.cpp; sourceTree = SOURCE_ROOT; };
 		876C646E2E74139F00F1BEC0 /* fitbackupwriter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fitbackupwriter.h; path = ../src/fitbackupwriter.h; sourceTree = SOURCE_ROOT; };
 		876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = fitbackupwriter.cpp; path = ../src/fitbackupwriter.cpp; sourceTree = SOURCE_ROOT; };
 		876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_fitbackupwriter.cpp; sourceTree = "<group>"; };
@@ -2577,6 +2585,10 @@
 				87BA10022F0000010000BA02 /* ios_background_keepalive.mm */,
 				87BA10112F0000010000BA01 /* ios_floating_metrics.h */,
 				87BA10122F0000010000BA02 /* ios_floating_metrics.mm */,
+				87D1100A2F00000100D11001 /* workoutsnapshot.h */,
+				87D1138A2F00000100D11001 /* currentsetup.h */,
+				87D1100A2F00000100D11002 /* workoutsnapshot.cpp */,
+				87D1138A2F00000100D11002 /* currentsetup.cpp */,
 				876C646E2E74139F00F1BEC0 /* fitbackupwriter.h */,
 				876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */,
 				876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */,
@@ -3137,10 +3149,12 @@
 				F87046DE0CFAC61EB6CFC66B /* bluetooth.h */,
 				A606E3B1B35A677B552BC3CA /* bluetoothdevice.h */,
 				DE5ECE030000000000000003 /* deviceregistry.h */,
+				D1AC09070000000000000001 /* dyacomodels.h */,
 				2F875FD21B3CE91076B48D2D /* domyostreadmill.h */,
 				D95B4E8B3F1AEB4D59A86FDE /* echelonconnectsport.h */,
 				5358E0030000000000000003 /* echelonunlock.h */,
 				0E54D576FF30E5D766DB7E68 /* homeform.h */,
+				F55390000000000000000001 /* requiredspeedgoal.h */,
 				DEBF0D8A499A60123F8BC482 /* keepawakehelper.h */,
 				2F795019957FB7C633DEF96D /* macos */,
 				2E99CE78422C13B5E8F1EB53 /* qfit.h */,
@@ -4420,6 +4434,8 @@
 				8738249727E646E3004F1B46 /* characteristicnotifier2a53.cpp in Compile Sources */,
 				876C64712E74139F00F1BEC0 /* moc_fitbackupwriter.cpp in Compile Sources */,
 				87EFC58F2E919DB7005BB573 /* QZWorkoutAttributes.swift in Compile Sources */,
+				87D1100A2F00000100D11003 /* workoutsnapshot.cpp in Compile Sources */,
+				87D1138A2F00000100D11003 /* currentsetup.cpp in Compile Sources */,
 				876C64722E74139F00F1BEC0 /* fitbackupwriter.cpp in Compile Sources */,
 				DF373364C5474D877506CB26 /* FitMesg.mm in Compile Sources */,
 				87FE06812D170D3C00CDAAF6 /* moc_trxappgateusbrower.cpp in Compile Sources */,

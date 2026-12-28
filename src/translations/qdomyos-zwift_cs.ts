@@ -9,6 +9,28 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>teď</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Zobrazit prům. a max.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +62,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ našel %1, ale nezná ho. Co to je?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Volba otevře nastavení, které je třeba zapnout. QZ sám nic nemění.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 je připojen, ale neposílá data. Pokud už cvičíte, co to je?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 teď s QZ funguje. Odeslat ladicí protokol, aby ho QZ připojoval sám všem?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-mail uvidíte před odesláním.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Odeslat protokol</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Běžecký pás</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoc</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 hlásí, že jde o kolo nebo eliptický trenažér, ne o běžecký pás. Co to je?</translation>
@@ -94,6 +152,232 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Velké díky&lt;br&gt;všem vývojářům&lt;br&gt;(v abecedním pořadí):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuální sestava</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Trenažér</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Senzory</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuální zařízení</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Připojení</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth je vypnuté</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Hledání zařízení…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Hledání zastaveno</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Žádný trenažér</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Žádné senzory</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Přímé připojení Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Přihlášeno</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nepřihlášeno</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Žádná připojení</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kolo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Běžecký pás</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptický trenažér</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Schodový trenažér</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Švihadlo</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Připojeno</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nepřipojeno</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulace</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Stav připojení neznámý, poslední hodnota %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Stav připojení neznámý</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Tep</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadence</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Výkon</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Čeká na trenažér</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Spustí se po připojení trenažéru</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Neběží</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Jen přes Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplikace připojena přes Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Žádná aplikace připojena přes Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Odesílá se v datech trenažéru i jako samostatná služba</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Odesílá se v datech trenažéru, samostatná služba se neinzeruje</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Odesílá se jen v datech trenažéru</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Odesílá se jen jako samostatná služba</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Odesílá se jen jako samostatná služba, která se neinzeruje</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Neodesílá se</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Hodinky mohou používat QZ jako krokoměr</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Hodinky mohou používat QZ jako snímač výkonu</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Hodinky ho nemohou používat: zapněte %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Toto virtuální zařízení ho nepoužívá</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Připojení aplikací: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplikace připojena</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Žádná aplikace připojena</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Naposledy použito: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Odebrat ze seznamu</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Odebrat „%1“ ze seznamu? Po opětovném připojení se vrátí.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Odebrat</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Odebrat %1 ze seznamu</translation>
     </message>
 </context>
 <context>
@@ -189,6 +473,10 @@
         <translation>Nalezené snímače tepu: %1</translation>
     </message>
     <message>
+        <source>Use the machine</source>
+        <translation>Použít tep z trenažéru</translation>
+    </message>
+    <message>
         <source>Connect</source>
         <translation>Připojit</translation>
     </message>
@@ -256,6 +544,10 @@
         <translation>QZ teď nemění odpor. „Použít“: úrovně z dlaždic Odpor, Cíl odp. a předvoleb platí, dokud zůstane automatický odpor vypnutý. Příkazy aplikací (např. Zwift) se dál ignorují.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ teď nemění rychlost ani sklon. „Použít“: dlaždice rychlosti a sklonu včetně předvoleb fungují, dokud zůstane automatický odpor vypnutý. Příkazy aplikací (např. Zwift) se dál ignorují.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Použít</translation>
     </message>
@@ -304,6 +596,22 @@ Restartovat nyní?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ má nový vzhled hlavní obrazovky, bočního menu, nastavení a průvodce. Kdykoli se můžete vrátit v Nastavení &gt; Obecné možnosti rozhraní.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Nedokončený trénink</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Pokračovat</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Uložit do historie</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Pokračovat v něm?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -472,6 +780,38 @@ Chcete zapnout požadované služby?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Odebrat dlaždici: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Možnosti dlaždice: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cíl požadované rychlosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Cílový průměr (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Cílová průměrná rychlost</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Celková doba (minuty)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Celková doba v minutách</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Pouze informativní údaj. Nemění rychlost pásu.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Upravit cíl rychlosti</translation>
     </message>
 </context>
 <context>
@@ -1583,6 +1923,13 @@ Aktualizovat nastavení QZ?</translation>
     </message>
 </context>
 <context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>šířka %1, výška %2</translation>
+    </message>
+</context>
+<context>
     <name>TrainingProgramsList</name>
     <message>
         <source>Delete workout?</source>
@@ -2590,6 +2937,16 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Grafy přepnete přejetím doleva nebo doprava</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Přepínat grafy automaticky</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Zastavit automatické přepínání grafů</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>PRŮM.</translation>
     </message>
@@ -2838,6 +3195,66 @@ Aktualizovat nastavení QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Pořiďte snímek obrazovky s touto stránkou. Potom QZ úplně zavřete, znovu otevřete a počkejte, až se připojí váš trenažér.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Nechte QZ na obrazovce.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Připojte QZ a %1 ke stejné síti.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Spusťte %1 na jiném zařízení.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>V %1 zapněte %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Vyberte %1 dvakrát: jako %2 a jako %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>V %1 vyberte %2 jako zdroj rychlosti běhu.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>V %1 vyberte %2 jako %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ nebo název tohoto zařízení</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Název tohoto zařízení</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 na Androidu zobrazuje jiný název: QZ nebo název tohoto zařízení.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>V %1 přidejte vybavení a vyberte značku %2, ne značku svého trenažéru.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Vyberte toto zařízení.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>V %1 vyberte toto zařízení, ne svůj trenažér, jako %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>V %1 vyberte toto zařízení jako veslovací trenažér.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Vítejte v QZ</translation>
     </message>
@@ -3020,6 +3437,14 @@ Následující otázky přizpůsobí QZ vašemu trenažéru a cílům.</translat
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Zde se zobrazí nastavení pro vybranou funkci.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Připojení %1 k QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>V %1 hledejte</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3664,6 +4089,26 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Zmenšit okno</translation>
     </message>
     <message>
+        <source>Minimize window</source>
+        <translation>Minimalizovat okno</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Okno tréninku QZ, minimalizované</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Otázka Peloton čeká na odpověď</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Přesunout na druhou stranu</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Zavřít okno</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Sklon (%)</translation>
     </message>
@@ -4237,6 +4682,19 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Bez dat tréninku: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Nedokončený trénink byl uložen do historie.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Trénink z %1 byl přerušen: %2.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Trénink bude pokračovat, jakmile se připojí zařízení.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Soubor tréninku nelze otevřít.</translation>
     </message>
@@ -4321,6 +4779,16 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android povoluje 5 hledání Bluetooth za 30 s, další začne za %1 s</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (snímač tepu): žádný tep. Trenažér posílá tep %2 bpm. Použít místo toho tento? Snímač můžete znovu vybrat v části „Možnosti tepu“.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Nenalezeno: %1 (snímač tepu). Trenažér posílá tep %2 bpm. Použít místo toho tento? Snímač můžete znovu vybrat v části „Možnosti tepu“.</translation>
     </message>
     <message>
         <source>paused</source>
@@ -4715,6 +5183,12 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Nepodařilo se otevřít e-mailovou aplikaci</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Povolte „Zařízení v okolí“
+a restartujte QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth je vypnuté</translation>
     </message>
@@ -4731,6 +5205,50 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ČERNÁ OBRAZOVKA</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Úroveň tempa</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Zatočit doleva</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Zatočit doprava</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Navigovat doleva</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Navigovat doprava</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadence (kr/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cíl. frekv. záběrů</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potřebná rychlost (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potřebná rychlost %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas vypršel</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Prům. %1 / %2 min</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4745,6 +5263,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Program byl úspěšně načten. Začněte stisknutím tlačítka „Start“!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Trasa zahájena</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4921,6 +5443,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
         <translation>K Intervals.icu jste již připojeni. Odhlásit se?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Chcete-li zobrazit mapu, připojte trenažér a otevřete trasu GPX.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Zpět</translation>
     </message>
@@ -4995,6 +5521,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
     <message>
         <source>Settings</source>
         <translation>Nastavení</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuální sestava</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5441,6 +5971,10 @@ Povolit QZ tuto hodnotu měnit?
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Komunikace přes obecný protokol FitPro selhala. Použijte fyzické tlačítko STOP na běžeckém pásu.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Dálkové ovládání FitPro bylo odmítnuto. Použijte konzoli běžeckého pásu.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5571,6 +6105,34 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Catalan</source>
         <translation>Katalánština</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonština</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lotyština</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litevština</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Chorvatština</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovinština</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovenština</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulharština</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -6762,6 +7324,14 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Na stránce Grafy, v živém grafu na hlavní obrazovce a v grafech e-mailu o tréninku kreslí čáry výkonu, kadence a rychlosti jako klouzavý průměr za zvolené okno místo surových hodnot po sekundách. V živém grafu je to průměr posledních sekund do každého bodu včetně. Auto: 3 sekundy během tréninku; po Stop 3 sekundy plus 2 za každých celých 30 minut tréninku, nejvýše 15. Průměry, maxima, zóny, rozložení výkonu a soubor FIT dál používají surové hodnoty. Výchozí je Vypnuto.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatické přepínání grafů (sekundy):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Jak dlouho zůstane každý graf na celé obrazovce, než se zobrazí další, od 1 do 60 sekund. Přepínání spustíte tak, že otevřete graf na celou obrazovku a klepnete na tlačítko přehrávání v pravém horním rohu. Výchozí hodnota je 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Rozložení tepové frekvence</translation>
     </message>
@@ -7741,8 +8311,8 @@ Zadejte ho níže:</translation>
         <translation>Veslovací trenažér FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Umožňuje vynutit připojení QZ k vašemu veslovacímu trenažéru FTMS. Pokud si nejste jisti, ponechte „Vypnuto“ a napište e-mail podpoře QZ. Výchozí: „Vypnuto“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Vyberte zde svůj veslařský trenažér, pokud se k němu QZ nepřipojí nebo nezobrazuje data, ale v jiných aplikacích funguje jako veslařský trenažér FTMS (například v Kinomap). Pokud QZ už data zobrazuje, ponechte Vypnuto. Výchozí je Vypnuto.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8521,6 +9091,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Po zapnutí bude virtuální veslovací trenažér používat protokol Concept2 PM5 místo FTMS. Zajistí kompatibilitu s aplikacemi jako MyWhoosh, které podporují jen veslovací trenažéry PM5. Výchozí: vypnuto.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nefunguje, dokud je zapnuté nastavení „%1“.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Vždy virtuální běžecký pás</translation>
     </message>
@@ -8731,6 +9305,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
         <translation>Pro veslování zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Ostatní aplikace vidí QZ jako kolo, dokud je nastavení „%1“ vypnuté.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9705,6 +10283,30 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Nejvyšší převod:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Nejvyšší povolená hodnota převodu. Výchozí hodnota je 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Nejnižší převod:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Nejnižší povolená hodnota převodu. Výchozí hodnota je -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimentální)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte FTMS Bike a FTMS Rower na Vypnuto a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -9864,8 +10466,8 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Rychlost</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>pořadí:</translation>
+        <source>Order index:</source>
+        <translation>Pořadí:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10262,16 +10864,16 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Předvolba odporu 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>hodnota:</translation>
+        <source>Value:</source>
+        <translation>Hodnota:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>popisek:</translation>
+        <source>Label:</source>
+        <translation>Popisek:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>barva:</translation>
+        <source>Color:</source>
+        <translation>Barva:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10338,8 +10940,8 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Předvolba zóny výkonu 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>hodnota zóny:</translation>
+        <source>Zone value:</source>
+        <translation>Hodnota zóny:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10548,6 +11150,74 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Preset Speed 10</source>
         <translation>Předvolba rychlosti 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (kolo)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuální tempo na míli nebo kilometr podle rychlosti kola, na druhém řádku průměrné a maximální tempo (kolo)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Styl grafu:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Zobrazené minuty (všechny grafy):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Hodnota a křivka</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Graf přes celou dlaždici</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Vypnuto</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Úroveň tempa veslování Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Upravte úroveň tempa veslování Peloton během tréninku.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation>Pořadový index:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Velká tlačítka řízení</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Zobrazí na přehledu tlačítka pro řízení doleva a doprava v připojených aplikacích. Restartujte QZ, aby se aktivovala virtuální služba řízení přes Bluetooth pro Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Velká navigační tlačítka</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Zobrazí levé a pravé navigační tlačítko pro aplikace OpenBikeControl, například MyWhoosh. Tato tlačítka vybírají směr trasy místo řízení kola.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potřebná rychlost (cílový průměr)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potřebná rychlost %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Pouze běžecký pás. Zobrazuje rychlost potřebnou k dosažení cílového průměru ve zvolené době. Klepnutím na dlaždici změníte cíle; pás neovládá.</translation>
     </message>
 </context>
 <context>

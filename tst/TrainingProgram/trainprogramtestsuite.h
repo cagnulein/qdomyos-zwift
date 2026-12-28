@@ -19,6 +19,11 @@ public:
     void test_seekWithinTimeOnlyWorkout();
     void test_seekRejectsBlockingAndDistanceRows();
     void test_liveSeekRequiresSupportedRunningTargetWorkout();
+
+    void test_MapStartIsKnownBeforeTheEquipmentMoves();
+    void test_MapStartGivesWayToTheTrainingProgram();
+    void test_MapStartOfTheNextRouteReplacesTheOldPosition();
+    void test_WorkoutWithoutCoordinatesHasNoMapStart();
 };
 
 TEST_F(TrainProgramTestSuite, LapButtonBarrierBlocksSkippedZeroDurationRow) {
@@ -75,6 +80,22 @@ TEST_F(TrainProgramTestSuite, SeekRejectsBlockingAndDistanceRows) {
 
 TEST_F(TrainProgramTestSuite, LiveSeekRequiresSupportedRunningTargetWorkout) {
     this->test_liveSeekRequiresSupportedRunningTargetWorkout();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartIsKnownBeforeTheEquipmentMoves) {
+    this->test_MapStartIsKnownBeforeTheEquipmentMoves();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartGivesWayToTheTrainingProgram) {
+    this->test_MapStartGivesWayToTheTrainingProgram();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartOfTheNextRouteReplacesTheOldPosition) {
+    this->test_MapStartOfTheNextRouteReplacesTheOldPosition();
+}
+
+TEST_F(TrainProgramTestSuite, WorkoutWithoutCoordinatesHasNoMapStart) {
+    this->test_WorkoutWithoutCoordinatesHasNoMapStart();
 }
 
 #endif // TRAINPROGRAMTESTSUITE_H

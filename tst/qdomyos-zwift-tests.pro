@@ -25,6 +25,8 @@ SOURCES += \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
+        Devices/fakedevicetests.cpp \
+        Devices/virtualroweradvertisingtests.cpp \
         Devices/kettlerracersbiketests.cpp \
         Erg/ergtabletestsuite.cpp \
         GarminConnect/garminconnecttestsuite.cpp \
@@ -32,6 +34,7 @@ SOURCES += \
         TrainingProgram/trainingprogrampathtests.cpp \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
+        ToolTests/sessiontargetspeedtests.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
         ToolTests/strydbatterytoasttests.cpp \
@@ -40,8 +43,14 @@ SOURCES += \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
+        ToolTests/datelocaletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
+        ToolTests/workoutsnapshottests.cpp \
+        ToolTests/charttiletests.cpp \
+        ToolTests/tilesizetests.cpp \
+        ToolTests/currentsetuptests.cpp \
+        ToolTests/requiredspeedgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -71,6 +80,7 @@ SOURCES += \
         Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
         Devices/TestTreadmillHeartRate.cpp \
+        Devices/TestTreadmillCadence.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
@@ -90,6 +100,7 @@ SOURCES += \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
         Devices/TestIConsoleTypeHint.cpp \
+        Devices/TestUnknownFtmsHint.cpp \
         Devices/TestFtmsBikeDataHint.cpp \
         Devices/TestFreebeatBoomBikeParser.cpp \
         Devices/TestKettlerClassicProtocol.cpp \
@@ -99,8 +110,10 @@ SOURCES += \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
+        Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
+        Devices/TestTargetZoneStep.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

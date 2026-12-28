@@ -640,6 +640,13 @@ void nordictrackifitadbtreadmill::onWatt(double watt) {
     wattReadFromTM = true;
 }
 
+#ifdef Q_OS_ANDROID
+void nordictrackifitadbtreadmill::setIphoneRunningCadence(int strides) {
+    iphoneCadence = strides;
+    iphoneCadenceAge.start();
+}
+#endif
+
 void nordictrackifitadbtreadmill::onCadence(double cadence) {
     Cadence = cadence;
     cadenceReadFromTM = true;
@@ -828,12 +835,31 @@ void nordictrackifitadbtreadmill::update() {
             emit debug(QString("gRPC Watts: %1").arg(currentWatts));
         }
         
-        if (currentCadence != Cadence.value() && currentCadence > 0) {
+        constexpr int cadenceTimeoutMs = 5000;
+        const bool externalCadenceRecent = lastCadenceSensorMs > 0 &&
+            QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < cadenceTimeoutMs;
+        if (externalCadenceRecent) {
+            usingIphoneCadence = false;
+        } else if (currentCadence > 0) {
+            if (currentCadence != Cadence.value())
+                emit debug(QString("gRPC Cadence: %1").arg(currentCadence));
             Cadence = currentCadence;
             cadenceReadFromTM = true;
-            emit debug(QString("gRPC Cadence: %1").arg(currentCadence));
+            usingIphoneCadence = false;
+        } else if (Speed.value() > 0 && iphoneCadenceAge.isValid() && !iphoneCadenceAge.hasExpired(cadenceTimeoutMs)) {
+            // The iPhone relays one-foot strides per minute. Store total steps per minute.
+            if (usingIphoneCadence && Cadence.value() > 0)
+                evaluateStepCount(true);
+            const double gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+            const double offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+            const double stepsPerMinute = iphoneCadence * 2.0 * gain + offset;
+            Cadence = iphoneCadence > 0 && qIsFinite(stepsPerMinute) ? qBound(0.0, stepsPerMinute, 255.0) : 0.0;
+            usingIphoneCadence = true;
+        } else if (usingIphoneCadence) {
+            Cadence = 0;
+            usingIphoneCadence = false;
         }
-        
+
         if (currentFanSpeed != FanSpeed) {
             FanSpeed = currentFanSpeed;
             emit debug(QString("gRPC Fan Speed: %1").arg(currentFanSpeed));

@@ -581,7 +581,7 @@ void echelonconnectsport::serviceScanDone(void) {
                 gattCommunicationChannelService->discoverDetails();
             } else {
                 if(homeform::singleton())
-                    homeform::singleton()->setToastRequested(QObject::tr("Bluetooth Service Error! Restart the bike!"));
+                    homeform::singleton()->setToastUntilTapped(QObject::tr("Bluetooth Service Error! Restart the bike!"), QStringLiteral("connection"));
                 m_control->disconnectFromDevice();
             }
     }
@@ -715,6 +715,8 @@ void echelonconnectsport::resetDirectUnlockState() {
 void echelonconnectsport::createVirtualBike(bool forceClassicMode, DirconManager *existingDirconManager) {
     qDebug() << QStringLiteral("creating virtual bike interface...")
              << (forceClassicMode ? QStringLiteral("(classic bridge)") : QStringLiteral("(echelon bridge)"));
+    // The advertising on Android has one callback for all: the old bike stops it, so it goes before the new one starts
+    this->setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE);
     auto virtualBike =
         new virtualbike(this, noWriteResistance, noHeartService, bikeResistanceOffset, bikeResistanceGain,
                         forceClassicMode, existingDirconManager);

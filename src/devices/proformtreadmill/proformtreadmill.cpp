@@ -2357,7 +2357,7 @@ void proformtreadmill::update() {
 //              Request start does not seem to get initiated automatically.
 //              Instead, trigger it when the treadmill is stopped and a new speed is set via the application.
 //              Note: Setting a speed directly on the treadmill will not work until the initiate commands are sent.
-                if (Distance.value() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
+                if (Distance.valueWithoutResumed() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
                     requestStart = 1;
                     emit debug(QStringLiteral("Request start = ") + QString::number(requestSpeed) + QStringLiteral("kph"));
                 }
@@ -4614,7 +4614,11 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             }
         }
 
-        if(!cadenceFromAppleWatch() && Speed.value() > 0) {
+        // An external cadence sensor wins over the cadence estimated from speed: a value received in the last 3
+        // seconds is still current.
+        bool sensorCadenceRecent =
+            lastCadenceSensorMs > 0 && QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < 3000;
+        if(!cadenceFromAppleWatch() && !sensorCadenceRecent && Speed.value() > 0) {
             bool hasPowerSensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                                     .toString()
                                     .startsWith(QStringLiteral("Disabled"));
@@ -4634,7 +4638,8 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         // debug("Current Distance: " + QString::number(distance));
         emit debug(QStringLiteral("Current Watt: ") + QString::number(watts(weight)));
 
-        if (m_control->error() != QLowEnergyController::NoError) {
+        // m_control is null only when notifications are fed without a controller (regression tests)
+        if (m_control && m_control->error() != QLowEnergyController::NoError) {
             qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
         }
     }

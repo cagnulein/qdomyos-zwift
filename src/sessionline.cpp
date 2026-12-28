@@ -1,6 +1,6 @@
 #include "sessionline.h"
 
-SessionLine::SessionLine(double speed, int8_t inclination, double distance, uint16_t watt, resistance_t resistance,
+SessionLine::SessionLine(double speed, double inclination, double distance, uint16_t watt, resistance_t resistance,
                          int8_t peloton_resistance, uint8_t heart, double pace, uint8_t cadence, double calories,
                          double elevationGain, double negativeElevationGain, uint32_t elapsed, bool lap, uint32_t totalStrokes, double avgStrokesRate,
                          double maxStrokesRate, double avgStrokesLength, const QGeoCoordinate coordinate,
@@ -72,7 +72,7 @@ QList<double> SessionLine::history(const QList<SessionLine> &session, const QStr
         else if (metric == QLatin1String("target_cadence"))
             values.append(line.target_cadence);
         else if (metric == QLatin1String("target_speed"))
-            values.append(line.target_speed);
+            values.append(miles ? line.target_speed * 0.621371 : line.target_speed);
         else if (metric == QLatin1String("target_inclination"))
             values.append(line.target_inclination);
         else if (metric == QLatin1String("target_resistance"))

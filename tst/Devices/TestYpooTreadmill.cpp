@@ -5,6 +5,7 @@
 #include "devices/ypootreadmill/ypootreadmill.h"
 #include "qzsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
+#include "characteristics/characteristicwriteprocessor2ad9.h"
 
 class YpooTreadmillTestPeer {
   public:
@@ -34,6 +35,9 @@ class YpooTreadmillTestPeer {
     }
     static bool requestIncline(ypootreadmill &device, double target) {
         return device.ypooM5Control.requestIncline(target);
+    }
+    static void forward(ypootreadmill &device, const QByteArray &data) {
+        device.ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
     }
     static void startFromApp(ypootreadmill &device) {
         device.initDone = true;
@@ -179,6 +183,26 @@ TEST_F(YpooTreadmillTest, IdleStopHookCancelsPhysicalCountdownWithTargetsQueued)
               YpooM5Control::Action::Stop);
     EXPECT_TRUE(device.isPaused());
     EXPECT_DOUBLE_EQ(device.odometer(), 0);
+}
+
+TEST_F(YpooTreadmillTest, VirtualFtmsFinishCancelsCountdownForBothModels) {
+    for (bool ypM1552 : {false, true}) {
+        ypootreadmill modelDevice{false, false};
+        YpooTreadmillTestPeer::model(modelDevice, ypM1552);
+        ASSERT_EQ(YpooTreadmillTestPeer::beginCountdown(modelDevice), YpooM5Control::Action::Start);
+        CharacteristicWriteProcessor2AD9 processor(1, 0, &modelDevice, nullptr);
+        QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                         [&modelDevice](const QLowEnergyCharacteristic &, const QByteArray &data) {
+                             YpooTreadmillTestPeer::forward(modelDevice, data);
+                         });
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        ASSERT_TRUE(YpooTreadmillTestPeer::stopPending(modelDevice));
+        YpooTreadmillTestPeer::processRequests(modelDevice);
+        EXPECT_EQ(YpooTreadmillTestPeer::next(modelDevice, YpooTreadmillTestPeer::now(modelDevice) + 1100).action,
+                  YpooM5Control::Action::Stop);
+    }
 }
 
 TEST_F(YpooTreadmillTest, AdvertisesModelRangesThroughGenericDeviceInterface) {

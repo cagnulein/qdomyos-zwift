@@ -567,6 +567,11 @@ class QZSettings {
     static const QString tile_target_power_order;
     static constexpr int default_tile_target_power_order = 20;
 
+    static const QString tile_rower_pace_level_enabled;
+    static constexpr bool default_tile_rower_pace_level_enabled = false;
+    static const QString tile_rower_pace_level_order;
+    static constexpr int default_tile_rower_pace_level_order = 86;
+
     static const QString tile_target_zone_enabled;
     static constexpr bool default_tile_target_zone_enabled = false;
 
@@ -2603,6 +2608,16 @@ class QZSettings {
     static const QString tile_biggears_order;
     static constexpr int default_tile_biggears_order = 54;
 
+    static const QString tile_steering_buttons_enabled;
+    static constexpr bool default_tile_steering_buttons_enabled = false;
+    static const QString tile_steering_buttons_order;
+    static constexpr int default_tile_steering_buttons_order = 98;
+
+    static const QString tile_navigation_buttons_enabled;
+    static constexpr bool default_tile_navigation_buttons_enabled = false;
+    static const QString tile_navigation_buttons_order;
+    static constexpr int default_tile_navigation_buttons_order = 96;
+
     static const QString domyostreadmill_notfmts;
     static constexpr bool default_domyostreadmill_notfmts = false;
 
@@ -3242,6 +3257,9 @@ class QZSettings {
     /**
      * @brief Show a confirmation dialog before stopping a workout from the UI.
      */
+    static const QString treadmill_ftms_stop_saves_workout;
+    static constexpr bool default_treadmill_ftms_stop_saves_workout = false;
+
     static const QString confirm_stop_workout;
     static constexpr bool default_confirm_stop_workout = false;
 
@@ -3752,6 +3770,11 @@ class QZSettings {
     static const QString console_type_hint_dismissed;
     static const QString default_console_type_hint_dismissed;
 
+    // The FTMS machine whose type was chosen on the hint about a machine QZ doesn't know (homeform::ftmsHintChoose()):
+    // once it works, QZ offers to send the debug log (homeform::MachineWorksHint). Empty: none
+    static const QString ftms_hint_device;
+    static const QString default_ftms_hint_device;
+
     /**
      * @brief Enable the Black screen tile: a black layer over QZ during a workout (OLED), off by default
      */
@@ -3765,6 +3788,79 @@ class QZSettings {
     static constexpr int default_tile_black_screen_order = 85;
     static const QString dkn_h2o_ar_tc174;
     static constexpr bool default_dkn_h2o_ar_tc174 = false;
+
+    /**
+     * @brief Enable the Pace tile on bikes (time per km or mile from the bike speed), off by default.
+     * Separate from tile_pace_enabled so that the home page of other device types does not change
+     */
+    static const QString tile_bike_pace_enabled;
+    static constexpr bool default_tile_bike_pace_enabled = false;
+
+    /**
+     * @brief Order of the Pace tile on bikes
+     */
+    static const QString tile_bike_pace_order;
+    static constexpr int default_tile_bike_pace_order = 86;
+
+    /**
+     * @brief The tiles with a chart of the last minutes and its style: "watt:full,heart:curve". "curve" - the value
+     * with a curve under it, "full" - the chart over the whole tile. A tile that is not here has no chart.
+     * Read and written by homeform::tileChartStyle() and tileChartsWith()
+     */
+    static const QString tile_charts;
+    static const QString default_tile_charts;
+    /**
+     * @brief Minutes shown by the charts of the tiles
+     */
+    static const QString tile_chart_minutes;
+    static constexpr int default_tile_chart_minutes = 5;
+
+    /**
+     * @brief Seconds (1 to 60) each full screen chart stays before the next one while they switch automatically
+     * (inner_templates/chartjs/chartfullscreen.js)
+     */
+    static const QString chart_auto_advance_seconds;
+    static constexpr int default_chart_auto_advance_seconds = 5;
+    // Optional treadmill tile: pace required to reach a target average at a finish time.
+    static const QString tile_required_speed_enabled;
+    static constexpr bool default_tile_required_speed_enabled = false;
+    static const QString tile_required_speed_order;
+    static constexpr int default_tile_required_speed_order = 85;
+    static const QString required_speed_target_average_kmh;
+    static constexpr double default_required_speed_target_average_kmh = 10.0;
+    static const QString required_speed_target_duration_minutes;
+    static constexpr int default_required_speed_target_duration_minutes = 60;
+    static const QString tile_required_speed_2_enabled;
+    static constexpr bool default_tile_required_speed_2_enabled = false;
+    static const QString tile_required_speed_2_order;
+    static constexpr int default_tile_required_speed_2_order = 98;
+    static const QString required_speed_2_target_average_kmh;
+    static constexpr double default_required_speed_2_target_average_kmh = 10.0;
+    static const QString required_speed_2_target_duration_minutes;
+    static constexpr int default_required_speed_2_target_duration_minutes = 60;
+    static const QString tile_required_speed_3_enabled;
+    static constexpr bool default_tile_required_speed_3_enabled = false;
+    static const QString tile_required_speed_3_order;
+    static constexpr int default_tile_required_speed_3_order = 99;
+    static const QString required_speed_3_target_average_kmh;
+    static constexpr double default_required_speed_3_target_average_kmh = 10.0;
+    static const QString required_speed_3_target_duration_minutes;
+    static constexpr int default_required_speed_3_target_duration_minutes = 60;
+
+    /**
+     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in
+     * tile_*_enabled. A tile that is not here takes one cell. Read and written by homeform::tileCells() and
+     * tileSizesWith()
+     */
+    static const QString tile_sizes;
+    static const QString default_tile_sizes;
+
+    /**
+     * @brief The tiles of the home page without AVG and MAX in the modern look: "watt,heart", the names as in
+     * tile_*_enabled. Read and written by homeform::tileAveragesHidden() and tileAveragesHiddenWith()
+     */
+    static const QString tile_averages_hidden;
+    static const QString default_tile_averages_hidden;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
