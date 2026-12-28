@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4434,7 +4435,7 @@ Při prvním spuštění to může chvíli trvat.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5219,11 +5220,11 @@ a restartujte QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigovat doleva</translation>
+        <translation>Nav. vlevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigovat doprava</translation>
+        <translation>Nav. vpravo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -8509,6 +8510,14 @@ Zadejte ho níže:</translation>
         <translation>Android 16 a novější: na běžeckém pásu se v čipu na stavovém řádku zobrazuje tato metrika místo „Metrika Live Update (Android)“. Výchozí je celková vzdálenost.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Uložit trénink při zastavení pásu</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ukončí a uloží trénink v QZ, když kompatibilní běžecký pás FTMS ohlásí zastavení (Stop) ze své konzole. Pauza trénink neukončí. Výchozí: vypnuto.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Štítek běžeckého pásu Strava</translation>
     </message>
@@ -10315,7 +10324,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte FTMS Bike a FTMS Rower na Vypnuto a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
+        <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte „Kolo FTMS“ a „Veslovací trenažér FTMS“ na „Vypnuto“ a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
     </message>
 </context>
 <context>
@@ -11199,7 +11208,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Pořadový index:</translation>
+        <translation type="vanished">Pořadový index:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

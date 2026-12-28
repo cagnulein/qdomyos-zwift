@@ -4805,6 +4805,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>לא זמין</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8199,6 +8203,14 @@ Please enter it below:</source>
         <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>שמירת האימון כשההליכון נעצר</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>מסיים ושומר את האימון ב-QZ כאשר הליכון FTMS תואם מדווח על עצירה (Stop) מהקונסולה שלו. השהיה אינה מסיימת את האימון. ברירת מחדל: כבוי.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10307,7 +10319,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>אינדקס מיון:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -11029,7 +11041,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>אינדקס מיון:</translation>
+        <translation type="vanished">אינדקס מיון:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -2407,7 +2408,7 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation>Trittfrequenz</translation>
+        <translation>Schlagfrequenz</translation>
     </message>
     <message>
         <source>Strokes/min</source>
@@ -4486,7 +4487,7 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">k. A.</translation>
+        <translation>k. A.</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5227,11 +5228,11 @@ und QZ neu starten</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nach links navigieren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nach rechts navigieren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9442,6 +9443,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android 16 und neuer: Auf einem Laufband zeigt der Chip in der Statusleiste diese Metrik statt „Android Live Update-Metrik“. Standard ist der Kilometerzähler.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Training speichern, wenn das Laufband stoppt</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Beendet und speichert das QZ-Training, wenn ein kompatibles FTMS-Laufband einen Stopp über seine Konsole meldet. Eine Pause beendet das Training nicht. Standard: aus.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manuell</translation>
     </message>
@@ -10335,7 +10344,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie FTMS Bike und FTMS Rower auf Deaktiviert und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
+        <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie „FTMS Fahrrad“ und „FTMS Rudergerät“ auf „Deaktiviert“ und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
     </message>
 </context>
 <context>
@@ -11231,7 +11240,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sortierindex:</translation>
+        <translation type="vanished">Sortierindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

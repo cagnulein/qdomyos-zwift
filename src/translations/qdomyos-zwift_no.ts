@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4418,7 +4419,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5203,11 +5204,11 @@ og start QZ på nytt</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naviger til venstre</translation>
+        <translation>Nav. venstre</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naviger til høyre</translation>
+        <translation>Nav. høyre</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -8461,6 +8462,14 @@ Skriv den inn nedenfor:</translation>
         <translation>Android 16 og nyere: på en tredemølle viser brikken i statuslinjen denne målingen i stedet for «Live Update-måling (Android)». Standard er total distanse.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Lagre treningsøkten når tredemøllen stopper</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Avslutter og lagrer treningsøkten i QZ når en kompatibel FTMS-tredemølle melder stopp fra konsollen. Pause avslutter ikke økten. Standard: av.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-merke for tredemølle</translation>
     </message>
@@ -10291,7 +10300,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Kun for den eldre romaskinen DKN TC174. Sett FTMS Bike og FTMS Rower til Deaktivert, og start QZ på nytt. Diagnosestøtte med kun lesetilgang.</translation>
+        <translation>Kun for den eldre romaskinen DKN TC174. Sett «FTMS-sykkel» og «FTMS-romaskin» til «Av», og start QZ på nytt. Diagnosestøtte med kun lesetilgang.</translation>
     </message>
 </context>
 <context>
@@ -11175,7 +11184,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteringsindeks:</translation>
+        <translation type="vanished">Sorteringsindeks:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

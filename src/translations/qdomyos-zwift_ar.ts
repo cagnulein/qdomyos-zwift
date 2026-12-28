@@ -4805,6 +4805,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>غير متاح</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8199,6 +8203,14 @@ Please enter it below:</source>
         <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>حفظ التمرين عند توقف المشاية</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>ينهي تمرين QZ ويحفظه عندما تبلغ مشاية متوافقة مع FTMS عن إيقاف (Stop) من وحدة التحكم الخاصة بها. الإيقاف المؤقت لا ينهي التمرين. الافتراضي: معطّل.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10307,7 +10319,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>فهرس الترتيب:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -11029,7 +11041,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>فهرس الترتيب:</translation>
+        <translation type="vanished">فهرس الترتيب:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4486,7 +4487,7 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5227,11 +5228,11 @@ et redémarrez QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naviguer à gauche</translation>
+        <translation>Nav. gauche</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naviguer à droite</translation>
+        <translation>Nav. droite</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -8248,6 +8249,14 @@ Veuillez le saisir ci-dessous :</translation>
         <translation>Activez ceci pour que QZ passe en mode Pause à l&apos;ouverture lors de l&apos;utilisation d&apos;un tapis de course. Ceci est uniquement pour les tapis de course. Par défaut, c&apos;est désactivé.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Enregistrer l’entraînement à l’arrêt du tapis</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Termine et enregistre l’entraînement QZ lorsqu’un tapis de course FTMS compatible signale un arrêt (Stop) depuis sa console. La pause ne termine pas l’entraînement. Désactivé par défaut.</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>Distance directe du tapis de course</translation>
     </message>
@@ -10355,7 +10364,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Uniquement pour l’ancien rameur DKN TC174. Réglez FTMS Bike et FTMS Rower sur Désactivé et redémarrez QZ. Prise en charge du diagnostic en lecture seule.</translation>
+        <translation>Uniquement pour l’ancien rameur DKN TC174. Réglez « Vélo FTMS » et « FTMS Rameur » sur « Désactivé » et redémarrez QZ. Prise en charge du diagnostic en lecture seule.</translation>
     </message>
 </context>
 <context>
@@ -11251,7 +11260,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indice de tri :</translation>
+        <translation type="vanished">Indice de tri :</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

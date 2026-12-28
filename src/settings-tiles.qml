@@ -1441,10 +1441,10 @@ ScrollView {
             card: true
             description: qsTr("Adjust the Peloton rowing pace level during a workout.")
             accordionContent: RowLayout {
-                Label { text: qsTr("order index:"); Layout.fillWidth: true }
+                Label { text: qsTr("Order index:"); Layout.fillWidth: true }
                 UiComboBox {
                     id: rowerPaceLevelOrder
-                    Accessible.name: rowerPaceLevelAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: rowerPaceLevelAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_rower_pace_level_order
                     onActivated: displayText = currentValue
@@ -1545,7 +1545,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelrequiredspeedOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1580,7 +1580,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelrequiredspeedOrder2
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1615,7 +1615,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelrequiredspeedOrder3
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight

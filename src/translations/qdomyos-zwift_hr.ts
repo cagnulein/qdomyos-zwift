@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy.</translation>
     </message>
     <message>
@@ -4257,11 +4258,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigacija lijevo</translation>
+        <translation>Nav. lijevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigacija desno</translation>
+        <translation>Nav. desno</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4844,6 +4845,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
         <translation>Otpor %1</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -8422,6 +8427,14 @@ Unesite ga u nastavku:</translation>
         <translation>Brzina</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spremi trening kad se traka zaustavi</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Završava i sprema QZ trening kad kompatibilna FTMS traka za trčanje javi zaustavljanje (Stop) sa svoje konzole. Pauza ne završava trening. Zadano: isključeno.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Mogućnosti za Echelon</translation>
     </message>
@@ -11111,7 +11124,7 @@ Zadano: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks redoslijeda:</translation>
+        <translation type="vanished">Indeks redoslijeda:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -4820,6 +4821,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>偏移 </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>無</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /分鐘</translation>
     </message>
@@ -8281,6 +8286,14 @@ Please enter it below:</source>
         <translation>Android 16 及更新版本：在跑步機上，狀態列膠囊顯示此指標，而不是「Live Update 指標 (Android)」。預設為總里程。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>跑步機停止時儲存訓練</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>相容的 FTMS 跑步機從控制台回報停止（Stop）時，結束並儲存 QZ 訓練。暫停不會結束訓練。預設關閉。</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 跑步機標籤</translation>
     </message>
@@ -10219,7 +10232,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>僅適用於舊款 DKN TC174 划船機。請將 FTMS Bike 和 FTMS Rower 設為停用，然後重新啟動 QZ。僅支援唯讀診斷。</translation>
+        <translation>僅適用於舊款 DKN TC174 划船機。請將「FTMS 健身車」和「FTMS 划船機」設為「已停用」，然後重新啟動 QZ。僅支援唯讀診斷。</translation>
     </message>
 </context>
 <context>
@@ -11103,7 +11116,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>order index:</source>
-        <translation>排序索引：</translation>
+        <translation type="vanished">排序索引：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
