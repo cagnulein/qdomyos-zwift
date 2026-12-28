@@ -24,10 +24,11 @@ The pictures show the new look of QZ. If your version has it, turn on Modern int
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 15}}}%%
 flowchart LR
     M["Your machine"] <-- "Bluetooth" --> Q["QZ"]
-    H["Heart rate sensor"] --> Q
-    Q <-- "Bluetooth or Wi-Fi" --> Z["Zwift"]
+    H["Heart rate"] --> Q
+    Q <-- "Bluetooth, Wi-Fi" --> Z["Zwift"]
 ```
 
 1. Close the app of the machine's maker: most machines talk to one app at a time.
