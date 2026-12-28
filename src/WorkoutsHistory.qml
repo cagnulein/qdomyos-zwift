@@ -622,7 +622,14 @@ Page {
                 }
                 // The row has no text of its own: without a name a screen reader stops on the texts
                 // inside it, which cannot be pressed, and the workout cannot be opened
-                Accessible.name: title + ", " + date + ", " + duration
+                Accessible.name: [title, date, duration, distanceText, caloriesText].join(", ")
+                // what the card shows, for its lines and for the name above
+                readonly property string distanceText: {
+                    var useMiles = settings && settings.miles_unit
+                    var displayDistance = useMiles ? (distance / 1.60934) : distance
+                    return displayDistance.toFixed(2) + " " + (useMiles ? qsTr("mi") : qsTr("km"))
+                }
+                readonly property string caloriesText: Math.round(calories) + " " + qsTr("kcal")
                 Accessible.ignored: workoutHistoryPage.popupOpen
                 // The width of the list: a row filtered out or deleted is destroyed with no parent, and
                 // parent.width then logged "Cannot read property 'width' of null"
@@ -1007,12 +1014,7 @@ Page {
                                 Layout.fillWidth: true
                                 Layout.rightMargin: actionRow.width > 0 ? actionRow.width + 8 : 0
                                 elide: Text.ElideRight
-                                text: {
-                                    var useMiles = settings && settings.miles_unit
-                                    var displayDistance = useMiles ? (distance / 1.60934) : distance
-                                    return duration + " · " + displayDistance.toFixed(2) + " " + (useMiles ? qsTr("mi") : qsTr("km"))
-                                           + " · " + Math.round(calories) + " " + qsTr("kcal")
-                                }
+                                text: duration + " · " + swipeDelegate.distanceText + " · " + swipeDelegate.caloriesText
                                 color: window.ui.textMuted
                             }
 
@@ -1032,11 +1034,7 @@ Page {
 
                                 Text {
                                     Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
-                                    text: {
-                                        var useMiles = settings && settings.miles_unit
-                                        var displayDistance = useMiles ? (distance / 1.60934) : distance
-                                        return wrapEmoji("📏 ") + displayDistance.toFixed(2) + " " + (useMiles ? qsTr("mi") : qsTr("km"))
-                                    }
+                                    text: wrapEmoji("📏 ") + swipeDelegate.distanceText
                                     textFormat: Qt.platform.os === "android" ? Text.RichText : Text.PlainText
                                 }
                             }
@@ -1048,8 +1046,8 @@ Page {
                                 Text {
                                     Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                                     text: Qt.platform.os === "android" ? 
-                                          wrapEmoji("🔥 ") + Math.round(calories) + " " + qsTr("kcal") :
-                                          "🔥 " + Math.round(calories) + " " + qsTr("kcal")
+                                          wrapEmoji("🔥 ") + swipeDelegate.caloriesText :
+                                          "🔥 " + swipeDelegate.caloriesText
                                     textFormat: Qt.platform.os === "android" ? Text.RichText : Text.PlainText
                                 }
                             }

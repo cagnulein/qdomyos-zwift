@@ -63,6 +63,12 @@ Rectangle {
     // price. The classic look keeps its own overlay (pendingRect)
     property string purchaseState: ""
     readonly property bool modernStatus: window.ui.modern && purchaseState !== ""
+    // The status of the purchase while the card shows it, for a screen reader
+    readonly property string shownStatus: window.ui.modern ? (modernStatus ? descriptionText.text : "")
+                                        : state === "PURCHASING" ? statusText.text : ""
+    // The user pressed the card and the store has not answered yet (a renewal can arrive on its own on iOS)
+    readonly property bool waiting: window.ui.modern ? purchaseState === "buying"
+                                                     : state === "PURCHASING" && spinBox.visible
 
     state: "NORMAL"
 
@@ -157,7 +163,9 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         Accessible.role: Accessible.Button
-        Accessible.name: product.title + ", " + product.price
+        // what the card shows: the status of the purchase takes the place of the description
+        Accessible.name: [product.title, storeItem.shownStatus !== "" ? storeItem.shownStatus : product.description,
+                          product.price].filter(function (part) { return part !== "" }).join(", ")
         Accessible.onPressAction: activate()
         // Modern look: the card stays tappable while buying, as on the classic look: an iOS
         // "Ask to Buy" request sends no result, so a disabled card would stay stuck
@@ -211,14 +219,18 @@ Rectangle {
         Connections {
             target: product
             function onPurchaseSucceeded() {
+                var asked = storeItem.waiting;
                 // Modern look: only the answer to a tap (a renewal can arrive on its own on iOS)
                 if (storeItem.purchaseState === "buying")
                     storeItem.purchaseState = "done";
                 statusText.text = qsTr("Purchase Succeeded");
                 spinBox.visible = false;
-
+                // the answer of the store comes later, the screen reader may be anywhere: said as a toast is
+                if (asked)
+                    rootItem.announceForAccessibility(statusText.text);
             }
             function onPurchaseFailed(transaction) {
+                var asked = storeItem.waiting;
                 // Modern look: a purchase the user cancelled in the store sheet is not an error –
                 // the card goes back as it was. 1 is InAppTransaction::CanceledByUser: the type is
                 // QML_UNAVAILABLE, so Transaction.CanceledByUser is undefined in QML
@@ -228,6 +240,9 @@ Rectangle {
                 statusText.text = qsTr("Purchase Failed");
                 spinBox.visible = false;
                 storeItem.state = "NORMAL";
+                // nothing after a cancelled purchase in the modern look: the card says nothing either
+                if (asked && (!window.ui.modern || storeItem.purchaseState !== ""))
+                    rootItem.announceForAccessibility(statusText.text);
             }
         }
     }
