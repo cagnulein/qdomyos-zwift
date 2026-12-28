@@ -168,6 +168,10 @@ TEST_F(ConnectionLostTest, ActiveCaloriesDontFall) {
     device.tick();
     EXPECT_GT(device.elapsedSeconds(), elapsed);
     EXPECT_DOUBLE_EQ(device.calories().value(), active);
+
+    // a new workout starts from zero
+    device.clearStats();
+    EXPECT_DOUBLE_EQ(device.calories().value(), 0);
 }
 
 // A console that counts by itself went on without QZ: its total is right

@@ -724,7 +724,7 @@ class bluetoothdevice : public QObject {
     // adds to the elapsed time; motion: see motionCounts()
     void addElapsed(double seconds, bool motion);
     // the elapsed time in which KCal has been counted too
-    double countedSeconds() { return elapsed.value() - m_secondsNotCounted; }
+    double countedSeconds() { return qMax(0.0, elapsed.value() - m_secondsNotCounted); }
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds

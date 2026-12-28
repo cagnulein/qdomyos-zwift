@@ -218,8 +218,8 @@ void bluetoothdevice::holdCounters(bool on) {
 }
 
 void bluetoothdevice::addElapsed(double seconds, bool motion) {
-    if (elapsed.value() <= 0)
-        m_secondsNotCounted = 0; // a new workout
+    if (elapsed.value() < m_secondsNotCounted)
+        m_secondsNotCounted = 0; // the time has started again: a new workout
     elapsed += seconds;
     if (!motion)
         m_secondsNotCounted += seconds;
