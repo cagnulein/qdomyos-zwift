@@ -113,6 +113,7 @@ SOURCES += \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
         Devices/TestTargetZoneStep.cpp \
+        Devices/TestConcept2SkiErgDistance.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 
