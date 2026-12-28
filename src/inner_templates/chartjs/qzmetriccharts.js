@@ -41,6 +41,9 @@
         + 'border:1px solid var(--qzmc-outline);border-radius:8px;background:transparent;color:inherit;font-family:inherit;font-size:14px;font-weight:500;line-height:1;'
         + 'cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}'
         + '.qzmc-chip:hover{border-color:var(--qzmc-outline)}'
+        // a tapped chip stays and keeps the focus: no ring around it (Chrome 86 to 89 draws one); the ring
+        // of a keyboard is left as it is. qz-webview: ok - Chrome 86; for the older ones see injectStyle()
+        + '.qzmc-chip:focus:not(:focus-visible){outline:none}'
         + '.qzmc-chip::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}'
         + '.qzmc-dot{width:10px;height:10px;border-radius:50%;margin:0 2px}'
         + '.qzmc-check{display:none;width:18px;height:18px}'
@@ -63,6 +66,12 @@
         var style = document.createElement('style');
         style.id = 'qzmc-style';
         style.textContent = STYLE;
+        // A WebView without :focus-visible (older than Chrome 86) drops the rule above for a tapped chip:
+        // no ring at all there
+        // qz-webview: ok - Chrome 86; only asked for here, an older WebView answers no
+        if (!(window.CSS && CSS.supports && CSS.supports('selector(:focus-visible)'))) {
+            style.textContent += '.qzmc-chip:focus{outline:none}';
+        }
         document.head.appendChild(style);
     }
 
@@ -297,55 +306,81 @@
             var CHECK = '<svg class="qzmc-check" viewBox="0 0 24 24" aria-hidden="true">'
                 + '<path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
 
+            // The chips in the bar, one for each metric: {key, button, dot, check}. While the metrics and
+            // the words are the same they stay, and only their state and colours change: a chip made anew
+            // takes the cursor of the screen reader off the one just pressed (VoiceOver went to the
+            // caption before the chips)
+            var chips = [];
+            var chipsOf = '';
+            // the keys the chips show as on: together, or every metric on the forced shared chart
+            var shownKeys = together;
+
+            function toggle(key) {
+                var on = shownKeys.indexOf(key) >= 0;
+                // a tap on the forced shared chart of a short view: from now on the
+                // choice stands; it starts from what the chips show (every metric),
+                // keeping the saved keys of metrics this workout does not have
+                if (shownKeys !== together) {
+                    touched = true;
+                    together = together.concat(shownKeys.filter(function (k) {
+                        return together.indexOf(k) < 0;
+                    }));
+                }
+                together = together.filter(function (k) { return k !== key; });
+                if (!on) {
+                    together.push(key);
+                }
+                writeTogether(options.storageKey, together);
+                draw(true);
+            }
+
+            function makeChip(series) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'qzmc-chip';
+                // the name on the button, its text hidden from the screen reader: with a text inside
+                // TalkBack reads it in place of the state, the same words for on and off
+                button.setAttribute('aria-label', series.label);
+                var dot = document.createElement('span');
+                dot.className = 'qzmc-dot';
+                var text = document.createElement('span');
+                text.setAttribute('aria-hidden', 'true');
+                text.textContent = series.label;
+                button.appendChild(dot);
+                button.insertAdjacentHTML('beforeend', CHECK);
+                var check = button.lastChild;
+                button.appendChild(text);
+                button.addEventListener('click', function () { toggle(series.key); });
+                bar.appendChild(button);
+                return { key: series.key, button: button, dot: dot, check: check };
+            }
+
             function drawBar(seriesList, shown) {
-                bar.innerHTML = '';
+                shownKeys = shown;
                 if (seriesList.length < 2) {
+                    bar.innerHTML = '';
+                    chips = [];
+                    chipsOf = '';
                     return;
                 }
                 var c = colors();
                 host.style.setProperty('--qzmc-outline', c.outline);
                 host.style.setProperty('--qzmc-tonal', c.tonal);
-                var caption = document.createElement('span');
-                caption.className = 'qzmc-caption';
-                caption.textContent = options.caption ? options.caption() : 'On one chart:';
-                bar.appendChild(caption);
-                seriesList.forEach(function (series) {
-                    var on = shown.indexOf(series.key) >= 0;
-                    var chip = document.createElement('button');
-                    chip.type = 'button';
-                    chip.className = 'qzmc-chip';
-                    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-                    // the name on the button, its text hidden from the screen reader: with a text inside
-                    // TalkBack reads it in place of the state, the same words for on and off
-                    chip.setAttribute('aria-label', series.label);
-                    var dot = document.createElement('span');
-                    dot.className = 'qzmc-dot';
-                    dot.style.backgroundColor = series.color;
-                    var text = document.createElement('span');
-                    text.setAttribute('aria-hidden', 'true');
-                    text.textContent = series.label;
-                    chip.appendChild(dot);
-                    chip.insertAdjacentHTML('beforeend', CHECK);
-                    chip.lastChild.style.color = series.color;
-                    chip.appendChild(text);
-                    chip.addEventListener('click', function () {
-                        // a tap on the forced shared chart of a short view: from now on the
-                        // choice stands; it starts from what the chips show (every metric),
-                        // keeping the saved keys of metrics this workout does not have
-                        if (shown !== together) {
-                            touched = true;
-                            together = together.concat(shown.filter(function (k) {
-                                return together.indexOf(k) < 0;
-                            }));
-                        }
-                        together = together.filter(function (k) { return k !== series.key; });
-                        if (!on) {
-                            together.push(series.key);
-                        }
-                        writeTogether(options.storageKey, together);
-                        draw(true);
-                    });
-                    bar.appendChild(chip);
+                var words = options.caption ? options.caption() : 'On one chart:';
+                var content = JSON.stringify([words, seriesList.map(function (s) { return [s.key, s.label]; })]);
+                if (content !== chipsOf) {
+                    chipsOf = content;
+                    bar.innerHTML = '';
+                    var caption = document.createElement('span');
+                    caption.className = 'qzmc-caption';
+                    caption.textContent = words;
+                    bar.appendChild(caption);
+                    chips = seriesList.map(makeChip);
+                }
+                chips.forEach(function (chip, i) {
+                    chip.button.setAttribute('aria-pressed', shown.indexOf(chip.key) >= 0 ? 'true' : 'false');
+                    chip.dot.style.backgroundColor = seriesList[i].color;
+                    chip.check.style.color = seriesList[i].color;
                 });
             }
 
