@@ -114,6 +114,85 @@ TEST_F(FakeDeviceTests, ADeviceFoundIsConnectedWhenASensorDoesNotShowUp) {
     bt.restart();
 }
 
+// A fake device does not need the search: it is made as soon as the main page is ready, with nothing found nearby
+TEST_F(FakeDeviceTests, IsMadeWithoutWaitingForTheSearch) {
+    const std::string classes[] = {"fakebike", "fakeelliptical", "fakerower", "faketreadmill"};
+    for (int i = 0; i < fakes.size(); ++i) {
+        for (int j = 0; j < fakes.size(); ++j)
+            testSettings.qsettings.setValue(fakes.at(j), i == j);
+
+        discoveryoptions options;
+        options.startDiscovery = false;
+        options.logs = false;
+        bluetooth bt(options);
+
+        QStringList names;
+        QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                         [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+        bt.onHomeformReady();
+        QCoreApplication::processEvents();
+        EXPECT_EQ(classes[i], std::string(names.join(',').toUtf8().constData()));
+
+        // what the search finds afterwards, and its end, make no second device
+        bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("Domyos nearby"), 0));
+        bt.deviceDiscovered(QBluetoothDeviceInfo());
+        EXPECT_EQ(classes[i], std::string(names.join(',').toUtf8().constData()));
+        bt.restart();
+    }
+}
+
+TEST_F(FakeDeviceTests, NothingIsMadeAtStartWithoutAFakeDevice) {
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    EXPECT_EQ(nullptr, bt.device());
+}
+
+// With a sensor on in the settings the fake device still waits for it, but not longer than the search
+TEST_F(FakeDeviceTests, WaitsForASensorUntilTheEndOfTheSearch) {
+    testSettings.qsettings.setValue(QZSettings::fakedevice_rower, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    EXPECT_EQ(nullptr, bt.device()) << "made while the sensor is still searched for";
+
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    ASSERT_NE(nullptr, bt.device()) << "not made at the end of the search";
+    EXPECT_STREQ("fakerower", bt.device()->metaObject()->className());
+    bt.restart();
+}
+
+// The treadmill nearby comes after the empty device of the start in the list: it is not connected too
+TEST_F(FakeDeviceTests, AMachineNearbyIsNotConnectedNextToIt) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+
+    QStringList names;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                     [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("Domyos nearby"), 0));
+    EXPECT_TRUE(names.isEmpty()) << "made while the sensor is still searched for";
+
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
+    bt.restart();
+}
+
 // The tests below call the slot of the 200 ms timer by hand: no event loop runs, so the timer does not
 static void tick(bluetoothdevice &device) {
     ASSERT_TRUE(QMetaObject::invokeMethod(&device, "update", Qt::DirectConnection));

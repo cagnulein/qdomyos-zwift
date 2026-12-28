@@ -315,12 +315,54 @@ void bluetooth::onHomeformReady() {
 #ifdef Q_OS_ANDROID
     // Only the bonded Coach S fast path needs this: it can complete inside
     // bluetooth's constructor, before homeform connects to deviceConnected.
-    // Normal discovery and fake devices retain their original startup path.
+    // Normal discovery retains its original startup path.
     if (coachSDirectPendingHomeform) {
         coachSDirectPendingHomeform = false;
         QTimer::singleShot(0, this, &bluetooth::startDiscovery);
     }
 #endif
+    QTimer::singleShot(0, this, &bluetooth::makeFakeDeviceAtStart);
+}
+
+void bluetooth::makeFakeDeviceAtStart() {
+    QSettings settings;
+    if (device() ||
+        (!settings.value(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice).toBool() &&
+         !settings.value(QZSettings::fakedevice_elliptical, QZSettings::default_fakedevice_elliptical).toBool() &&
+         !settings.value(QZSettings::fakedevice_rower, QZSettings::default_fakedevice_rower).toBool() &&
+         !settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool()))
+        return;
+
+    // The usual chain: with a sensor or controller on in the settings and not found yet it makes nothing, and
+    // the fake device comes with a later device found or at the end of the search, as before
+    searchBesideFakeDevice = true;
+    deviceDiscovered(QBluetoothDeviceInfo());
+    searchBesideFakeDevice = fakeBike || fakeElliptical || fakeRower || fakeTreadmill;
+    // the network search has nothing to look for any more: it could connect a second machine
+    if (searchBesideFakeDevice && dirconDiscovery)
+        dirconDiscovery->stopDiscovery();
+}
+
+bool bluetooth::connectMoxyOrCoreSensor(const QBluetoothDeviceInfo &b) {
+    if (b.name().toUpper().startsWith(QStringLiteral("MOXY6")) && !moxy5Sensor) {
+        // *** SPECIAL DEVICE ****
+        moxy5Sensor = new moxy5sensor();
+        connect(moxy5Sensor, &moxy5sensor::debug, this, &bluetooth::debug);
+        moxy5Sensor->deviceDiscovered(b);
+        return true;
+    }
+    if (b.name().toUpper().startsWith(QStringLiteral("CORE ")) && !coreSensor) {
+        // *** SPECIAL DEVICE ****
+        coreSensor = new coresensor();
+        connect(coreSensor, &coresensor::debug, this, &bluetooth::debug);
+        coreSensor->deviceDiscovered(b);
+        connect(coreSensor, &coresensor::coreBodyTemperatureChanged, this->device(), &bluetoothdevice::coreBodyTemperature);
+        connect(coreSensor, &coresensor::skinTemperatureChanged, this->device(), &bluetoothdevice::skinTemperature);
+        connect(coreSensor, &coresensor::heatStrainIndexChanged, this->device(), &bluetoothdevice::heatStrainIndex);
+        connect(coreSensor, &coresensor::isCelsiusChanged, this->device(), &bluetoothdevice::coreTemperatureCelsius);
+        return true;
+    }
+    return false;
 }
 
 void bluetooth::stopWaitingForAccessories() {
@@ -422,25 +464,6 @@ void bluetooth::finished() {
     bool fakedevice_treadmill =
         settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool();
     bool waterrower_usb = settings.value(QZSettings::waterrower_usb, QZSettings::default_waterrower_usb).toBool();
-    // wifi devices on windows
-    if (!onlyFillTheList && (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
-        // faking a bluetooth device for non-BLE devices
-        qDebug() << "faking a bluetooth device for non-BLE device";
-        deviceDiscovered(QBluetoothDeviceInfo());
-    }
-
-    if (device()) {
-        qDebug() << QStringLiteral("bluetooth::finished but discoveryAgent is not active");
-        return;
-    }
-
-    const QString manualDevice =
-        settings.value(QZSettings::filter_device, QZSettings::default_filter_device).toString();
-    if (!onlyDiscover && !gymModeEnabled() &&
-        manualDevice.compare(QZSettings::default_filter_device, Qt::CaseInsensitive) != 0) {
-        emit manualDeviceNotFound(manualDevice);
-    }
-
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     QString ftmsAccessoryName =
@@ -497,7 +520,9 @@ void bluetooth::finished() {
 
     bool thinkriderDeviceFound = !settings.value(QZSettings::thinkrider_controller, QZSettings::default_thinkrider_controller).toBool();
 
-    if ((!heartRateBeltFound && !heartRateBeltAvaiable()) || (!ftmsAccessoryFound && !ftmsAccessoryAvaiable()) ||
+    // before the fake and network devices below: they are tried once, and would wait for the sensor again
+    if (!device() &&
+        ((!heartRateBeltFound && !heartRateBeltAvaiable()) || (!ftmsAccessoryFound && !ftmsAccessoryAvaiable()) ||
         (!cscFound && !cscSensorAvaiable()) || !speedSensorFound || (!powerSensorFound && !powerSensorAvaiable()) ||
         (!eliteRizerFound && !eliteRizerAvaiable()) || (!eliteSterzoSmartFound && !eliteSterzoSmartAvaiable()) ||
         (!fitmetriaFanfitFound && !fitmetriaFanfitAvaiable()) ||
@@ -505,10 +530,29 @@ void bluetooth::finished() {
         (!sramDeviceFound && !sramDeviceAvaiable()) ||
         (!shimanoDi2DeviceFound && !shimanoDi2DeviceAvaiable()) ||
         (!cycplusBC2DeviceFound && !cycplusBC2DeviceAvaiable()) ||
-        (!thinkriderDeviceFound && !thinkriderDeviceAvaiable())) {
+        (!thinkriderDeviceFound && !thinkriderDeviceAvaiable()))) {
 
         // force heartRateBelt off
         forceHeartBeltOffForTimeout = true;
+    }
+
+    // wifi devices on windows
+    if (!onlyFillTheList && (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
+        // faking a bluetooth device for non-BLE devices
+        qDebug() << "faking a bluetooth device for non-BLE device";
+        deviceDiscovered(QBluetoothDeviceInfo());
+    }
+
+    if (device()) {
+        qDebug() << QStringLiteral("bluetooth::finished but discoveryAgent is not active");
+        return;
+    }
+
+    const QString manualDevice =
+        settings.value(QZSettings::filter_device, QZSettings::default_filter_device).toString();
+    if (!onlyDiscover && !gymModeEnabled() &&
+        manualDevice.compare(QZSettings::default_filter_device, Qt::CaseInsensitive) != 0) {
+        emit manualDeviceNotFound(manualDevice);
     }
 
     this->startDiscovery();
@@ -1456,7 +1500,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         return;
 
 #ifdef Q_OS_WIN
-    if (this->device()) {
+    if (this->device() && !searchBesideFakeDevice) {
         qDebug() << QStringLiteral("bluetooth::finished but discoveryAgent is not active");
         return;
     }
@@ -1566,8 +1610,12 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             // on a single else-if chain this long. A match in the first part skips the second part, as before.
             bool firstChainMatched = true;
             // This chain runs for every device in the list, and again as the scan goes on and ends: with two
-            // fake devices on, the next run made the second one, and both were advertised to the other apps
-            const bool noFakeDevice = !fakeBike && !fakeElliptical && !fakeRower && !fakeTreadmill;
+            // fake devices on, the next run made the second one, and both were advertised to the other apps. A
+            // fitness machine nearby must not be connected next to the fake device either
+            if (fakeBike || fakeElliptical || fakeRower || fakeTreadmill) {
+                connectMoxyOrCoreSensor(b);
+                continue;
+            }
             bool isDrumFit = upperDeviceName.endsWith(QStringLiteral("DRUMFIT"));
             if (isDrumFit) {
                 const int drumFitPrefixLength = deviceName.length() - QStringLiteral("DRUMFIT").length();
@@ -1595,8 +1643,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         emit searchingStop();
                     this->signalBluetoothDeviceConnected(m3iBike);
                 }
-            } else if (fake_bike && noFakeDevice) {
-                this->stopDiscovery();
+            } else if (fake_bike) {
+                if (!searchBesideFakeDevice)
+                    this->stopDiscovery();
                 fakeBike = new fakebike(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
                 connect(fakeBike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
@@ -1609,8 +1658,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(fakeBike);
-            } else if (fakedevice_elliptical && noFakeDevice) {
-                this->stopDiscovery();
+            } else if (fakedevice_elliptical) {
+                if (!searchBesideFakeDevice)
+                    this->stopDiscovery();
                 fakeElliptical = new fakeelliptical(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
                 connect(fakeElliptical, &bluetoothdevice::connectedAndDiscovered, this,
@@ -1624,8 +1674,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(fakeElliptical);
-            } else if (fakedevice_rower && noFakeDevice) {
-                this->stopDiscovery();
+            } else if (fakedevice_rower) {
+                if (!searchBesideFakeDevice)
+                    this->stopDiscovery();
                 fakeRower = new fakerower(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
                 connect(fakeRower, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
@@ -1638,8 +1689,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(fakeRower);
-            } else if (fakedevice_treadmill && noFakeDevice) {
-                this->stopDiscovery();
+            } else if (fakedevice_treadmill) {
+                if (!searchBesideFakeDevice)
+                    this->stopDiscovery();
                 fakeTreadmill = new faketreadmill(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
                 connect(fakeTreadmill, &bluetoothdevice::connectedAndDiscovered, this,
@@ -3751,20 +3803,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 this->signalBluetoothDeviceConnected(pafersTreadmill);
 
 
-            } else if (b.name().toUpper().startsWith(QStringLiteral("MOXY6")) && !moxy5Sensor) {
-                // *** SPECIAL DEVICE ****
-                moxy5Sensor = new moxy5sensor();
-                connect(moxy5Sensor, &moxy5sensor::debug, this, &bluetooth::debug);
-                moxy5Sensor->deviceDiscovered(b);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("CORE ")) && !coreSensor) {
-                // *** SPECIAL DEVICE ****
-                coreSensor = new coresensor();
-                connect(coreSensor, &coresensor::debug, this, &bluetooth::debug);
-                coreSensor->deviceDiscovered(b);
-                connect(coreSensor, &coresensor::coreBodyTemperatureChanged, this->device(), &bluetoothdevice::coreBodyTemperature);
-                connect(coreSensor, &coresensor::skinTemperatureChanged, this->device(), &bluetoothdevice::skinTemperature);
-                connect(coreSensor, &coresensor::heatStrainIndexChanged, this->device(), &bluetoothdevice::heatStrainIndex);
-                connect(coreSensor, &coresensor::isCelsiusChanged, this->device(), &bluetoothdevice::coreTemperatureCelsius);
+            } else if (connectMoxyOrCoreSensor(b)) {
+                // connected in the condition
             } else if (b.name().toUpper().startsWith(QStringLiteral("BOWFLEX T")) && !bowflexT216Treadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -5412,6 +5452,7 @@ void bluetooth::restart() {
 
     // the trainer is gone: the search still running may connect the next one
     deviceListScan = false;
+    searchBesideFakeDevice = false;
 
     if (settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
         exit(EXIT_SUCCESS);
