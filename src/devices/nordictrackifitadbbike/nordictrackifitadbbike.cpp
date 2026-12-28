@@ -1266,6 +1266,13 @@ void nordictrackifitadbbike::setGrpcResistance(double resistance) {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {
         if (QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "uses71017GearResistance", "()Z")) {
+            if (resistance > 0)
+                QAndroidJniObject::callStaticMethod<void>(
+                    "org/cagnulen/qdomyoszwift/FitProDeviceService", "set71017Gear", "(D)V", resistance);
+            return;
+        }
+        if (QAndroidJniObject::callStaticMethod<jboolean>(
                 "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z")) {
             if (resistance > 0)
                 QAndroidJniObject::callStaticMethod<void>(
