@@ -728,6 +728,7 @@ void nordictrackifitadbbike::update() {
         const bool s10iGearResistance = QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z");
         const bool s22iGearResistance = s10iGearResistance || QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "uses71017GearResistance", "()Z") || QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iGearResistance", "()Z");
         if (s10iGearResistance)
             _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
