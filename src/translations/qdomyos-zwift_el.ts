@@ -5174,7 +5174,7 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Πλοήγ. αρ.</translation>
+        <translation>Πλοήγ. αριστ.</translation>
     </message>
     <message>
         <source>Nav Right</source>

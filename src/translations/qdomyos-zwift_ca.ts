@@ -5178,7 +5178,7 @@ i reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nav. dreta</translation>
+        <translation>Nav. dta.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
