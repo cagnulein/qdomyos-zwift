@@ -17,9 +17,11 @@ Page {
     // this page; the classic look keeps them
     readonly property bool modern: window.ui.modern
 
-    // A screen reader names the page by this: the page has no title (the toolbar would show it),
-    // and without a name TalkBack stops on the whole page as "unlabelled"
-    Accessible.name: qsTr("Workout History")
+    // Only the items of the page are accessible, as on the home page (HomeForm.ui.qml), its headings name it.
+    // A Page of Qt 5.15 takes the role PageTab, which makes it focusable: TalkBack stops on the whole page,
+    // and on Android its texts count as a part of it and get no focus of their own (insideActionable() in
+    // main.cpp). Qt 6.11 made it a Pane (qtdeclarative 7a80cb7ff8)
+    Accessible.ignored: true
 
     // A menu or dialog of this page is open. Qt 5.15 keeps the items under a modal popup in the
     // accessibility tree (QTBUG-140200; related changes in Qt 6.11/6.12): a screen reader touch
@@ -32,7 +34,6 @@ Page {
                                       || modernDeleteDialog.visible || modernInfoDialog.visible
                                       || trainingProgramDialog.visible
                                       || window.modalOpen
-    Accessible.ignored: popupOpen
 
 
     Settings {
@@ -161,6 +162,9 @@ Page {
                     id: modernTitleText
                     width: parent.width
                     text: qsTr("Workout History")
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     font.pixelSize: window.ui.fontHeadline
                     font.weight: Font.DemiBold
                     color: window.ui.textMain
@@ -230,7 +234,8 @@ Page {
                         }
                     }
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Clear Filter")
+                    // the day of the filter is on the chip only
+                    Accessible.name: filterChipText.text + ", " + qsTr("Clear Filter")
                     Accessible.ignored: workoutHistoryPage.popupOpen
                 }
 
@@ -257,6 +262,11 @@ Page {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: (modernHeader.streak !== 1 ? qsTr("%1 days streak") : qsTr("%1 day streak")).arg(modernHeader.streak)
+                            // a plain Text has no Accessible object of its own (a Label creates one):
+                            // without a name a screen reader goes past it, here and below
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: text
+                            Accessible.ignored: workoutHistoryPage.popupOpen
                             font.pixelSize: window.ui.fontLabel
                             font.weight: Font.DemiBold
                             color: window.ui.accent
@@ -420,6 +430,9 @@ Page {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: qsTr("Workout History")
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     font.pixelSize: window.fontPx(24)
                     font.bold: true
                     fontSizeMode: Text.HorizontalFit
@@ -439,6 +452,9 @@ Page {
                     color: "#666666"
                     elide: Text.ElideRight
                     visible: workoutModel && workoutModel.isDateFiltered
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                 }
             }
 
@@ -565,6 +581,9 @@ Page {
                     topPadding: 4
                     text: workoutModel && workoutModel.isDateFiltered ? qsTr("No workouts on this day")
                                                                       : qsTr("No workouts yet")
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.pixelSize: window.ui.fontTitle
@@ -575,6 +594,9 @@ Page {
                     width: parent.width
                     visible: !(workoutModel && workoutModel.isDateFiltered)
                     text: qsTr("Finished workouts appear here: open one to see its charts.")
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.pixelSize: window.ui.fontLabel
@@ -1775,6 +1797,9 @@ Page {
                 // Current streak count
                 Text {
                     text: workoutModel ? (workoutModel.currentStreak !== 1 ? qsTr("%1 days streak") : qsTr("%1 day streak")).arg(workoutModel.currentStreak) : ""
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     font.pixelSize: window.fontPx(18)
                     font.bold: true
                     color: "white"
@@ -1829,6 +1854,9 @@ Page {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: workoutModel ? workoutModel.streakMessage : ""
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 font.pixelSize: window.fontPx(14)
                 font.italic: true
                 color: "white"
@@ -1840,6 +1868,9 @@ Page {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: workoutModel ? (workoutModel.longestStreak !== 1 ? qsTr("Personal best: %1 days") : qsTr("Personal best: %1 day")).arg(workoutModel.longestStreak) : ""
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 font.pixelSize: window.fontPx(12)
                 color: "white"
                 visible: workoutModel && workoutModel.longestStreak > workoutModel.currentStreak && workoutModel.longestStreak > 0
