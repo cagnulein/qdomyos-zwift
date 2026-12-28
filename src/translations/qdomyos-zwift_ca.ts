@@ -3238,6 +3238,11 @@ Vols actualitzar la configuració de QZ?</translation>
         <translation>Selecciona les mètriques</translation>
     </message>
     <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Controls</translation>
+    </message>
+    <message>
         <source>Full Controls</source>
         <translation>Controls complets</translation>
     </message>

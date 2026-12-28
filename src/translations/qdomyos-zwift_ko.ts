@@ -3325,6 +3325,11 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>항목 선택</translation>
     </message>
     <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>컨트롤</translation>
+    </message>
+    <message>
         <source>Full Controls</source>
         <translation>전체 컨트롤</translation>
     </message>
