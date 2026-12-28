@@ -203,6 +203,7 @@ class trainprogram : public QObject {
         qint32 stepElapsed = 0; // seconds since the current step started
         qint32 powerOffset = 0;
         qint32 resistanceOffset = 0;
+        QSet<QString> shownTextEvents; // the texts of the steps the user has seen already
 
         bool isEmpty() const { return rows.isEmpty(); }
         const trainrow &currentRow() const { return rows.at(currentStep); }

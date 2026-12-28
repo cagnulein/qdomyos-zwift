@@ -253,6 +253,7 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     a.program.stepElapsed = 42;
     a.program.powerOffset = 15;
     a.program.resistanceOffset = -2;
+    a.program.shownTextEvents = {QStringLiteral("0:1"), QStringLiteral("1:0")};
     a.routeFile = QStringLiteral("/sdcard/маршрут.gpx");
     ASSERT_TRUE(a.save(file));
     WorkoutSnapshot b;
@@ -271,6 +272,7 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     EXPECT_EQ(42, b.program.stepElapsed);
     EXPECT_EQ(15, b.program.powerOffset);
     EXPECT_EQ(-2, b.program.resistanceOffset);
+    EXPECT_EQ(a.program.shownTextEvents, b.program.shownTextEvents);
     EXPECT_EQ(a.routeFile, b.routeFile);
     EXPECT_TRUE(b.program.isRoute());
     EXPECT_TRUE(std::isnan(b.program.rows.at(0).latitude));

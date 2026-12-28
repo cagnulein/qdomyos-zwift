@@ -197,26 +197,40 @@ TEST_F(TrainProgramResumeTest, LapBeforeStart) {
 TEST_F(TrainProgramResumeTest, ATextAlreadyShownIsNotShownAgain) {
     QList<trainrow> rows = threeSteps();
     trainrow::TextEvent shown, next;
+    shown.message = QStringLiteral("faster");
+    next.timeoffset = 40;
+    next.message = QStringLiteral("last seconds");
+    rows[0].textEvents = {shown, next};
+    trainprogram before(rows, manager);
+    listen(before);
+    before.restart();
+    before.scheduler(); // the first call starts the step
+    before.scheduler();
+    ASSERT_EQ(QList<QString>{shown.message}, toasts);
+
+    trainprogram after(QList<trainrow>(), manager);
+    listen(after);
+    after.resume(before.state());
+    after.scheduler();
+    EXPECT_TRUE(toasts.isEmpty());
+}
+
+// The time of a step runs in a pause too, but its texts wait for the end of the pause
+TEST_F(TrainProgramResumeTest, ATextThatCameDueInAPauseIsShown) {
+    QList<trainrow> rows = threeSteps();
+    trainrow::TextEvent shown, due;
     shown.timeoffset = 5;
     shown.message = QStringLiteral("faster");
-    next.timeoffset = 21;
-    next.message = QStringLiteral("last seconds");
-    rows[1].textEvents = {shown, next};
-    trainprogram::State place = secondStep(rows);
+    due.timeoffset = 15;
+    due.message = QStringLiteral("last seconds");
+    rows[1].textEvents = {shown, due};
+    trainprogram::State place = secondStep(rows); // 20 s into the step
+    place.shownTextEvents = {QStringLiteral("1:0")};
     trainprogram program(QList<trainrow>(), manager);
     listen(program);
     program.resume(place);
     program.scheduler();
-    EXPECT_FALSE(toasts.contains(shown.message));
-
-    place.stepElapsed = 3;
-    trainprogram earlier(QList<trainrow>(), manager);
-    listen(earlier);
-    place.rows[1].textEvents[0].timeoffset = 3;
-    place.rows[1].textEvents[1].timeoffset = 0;
-    earlier.resume(place);
-    earlier.scheduler();
-    EXPECT_TRUE(toasts.isEmpty());
+    EXPECT_EQ(QList<QString>{due.message}, toasts);
 }
 
 TEST_F(TrainProgramResumeTest, ThePowerTheUserAddedStays) {

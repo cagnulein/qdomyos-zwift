@@ -119,7 +119,7 @@ QByteArray packProgram(const WorkoutSnapshot &s) {
     writeRows(out, p.loadedRows);
     out << qint32(p.loadedDeviceType) << p.isFitWorkout << p.description << p.tags << p.ticks << p.offset
         << p.currentStep << p.currentStepDistance << p.stepElapsed << p.powerOffset << p.resistanceOffset
-        << s.routeFile;
+        << p.shownTextEvents << s.routeFile;
     return qCompress(bytes, 1);
 }
 
@@ -135,7 +135,8 @@ void unpackProgram(const QByteArray &packed, WorkoutSnapshot &s) {
     readRows(in, p.rows);
     readRows(in, p.loadedRows);
     in >> type >> p.isFitWorkout >> p.description >> p.tags >> p.ticks >> p.offset >> p.currentStep >>
-        p.currentStepDistance >> p.stepElapsed >> p.powerOffset >> p.resistanceOffset >> routeFile;
+        p.currentStepDistance >> p.stepElapsed >> p.powerOffset >> p.resistanceOffset >>
+        p.shownTextEvents >> routeFile;
     p.loadedDeviceType = static_cast<BLUETOOTH_TYPE>(type);
     if (in.status() != QDataStream::Ok || p.currentStep >= p.rows.size()) {
         qDebug() << "workout snapshot: the training program is damaged, the workout goes on without it";
