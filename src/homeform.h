@@ -1110,6 +1110,9 @@ public:
     static QString getAndroidDataAppDir();
 #endif
     Q_INVOKABLE static QString getWritableAppDir();
+#ifdef Q_OS_WIN
+    static QString dataFolderLog; // what the first getWritableAppDir() chose and copied, for the debug log
+#endif
     Q_INVOKABLE static QUrl localFileUrl(const QString &path);
     static void hideDeletionMarker(const QString &markerPath);
     static QString safeFileName(const QString &name, const QString &fallback);
@@ -1533,7 +1536,7 @@ public:
     QList<SessionLine> Session;
 
     // The workout under way is written every minute (workout-current.dat). Found at the next start, it was cut off:
-    // it becomes workout-unfinished.dat until the user answers
+    // it becomes workout-unfinished.dat until the user answers. On Windows the names have the computer in them
     static QString currentWorkoutFile();
     static QString unfinishedWorkoutFile();
     // replaces: a file to remove once the snapshot is written

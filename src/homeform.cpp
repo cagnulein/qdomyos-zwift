@@ -83,6 +83,8 @@
 #include <algorithm>
 #include <chrono>
 #ifdef Q_OS_WIN
+#include "datafolder.h"
+#include <QTemporaryFile>
 #include <windows.h>
 #endif
 
@@ -1789,7 +1791,8 @@ static bool isQzWorkoutImageName(const QString &fileName) {
 
 // The screenshot and the chart images of each workout stay in the app folder for good (#157):
 // remove the ones older than 30 days. Only names written by QZ are matched (isQzWorkoutImageName):
-// on macOS/Windows the writable dir is Downloads / the current dir, so a plain *.jpg would hit the user's own files.
+// on macOS the writable dir is Downloads, on Windows it can be the current dir (windowsDataDir()), so a plain *.jpg
+// would hit the user's own files.
 void homeform::removeOldWorkoutImages() {
     const QDateTime limit = QDateTime::currentDateTime().addDays(-30);
     const QFileInfoList list =
@@ -2122,6 +2125,60 @@ void homeform::pelotonWorkoutChanged(const QString &name, const QString &instruc
 
 }
 
+#ifdef Q_OS_WIN
+QString homeform::dataFolderLog;
+
+namespace {
+// the computer and the running copy of QZ the workout snapshot belongs to, set by windowsDataDir()
+QString snapshotSuffix;
+QScopedPointer<QLockFile> snapshotLock;
+
+// Documents/QZ, as on Android. Earlier versions wrote to the current folder, usually the one of the program: a new
+// version unpacked to another folder started with an empty history. Their files are copied from there
+QString windowsDataDir() {
+    const QString current = QDir::currentPath();
+    const QString documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString dir = documents + QStringLiteral("/QZ");
+    // Windows can keep a program out of Documents (Controlled folder access), and qfit cannot open a file under a user
+    // name that is not in the code page of the system: the current folder then, as before
+    QTemporaryFile probe(dir + QStringLiteral("/XXXXXX.tmp"));
+    if (documents.isEmpty() || QString::fromLocal8Bit(dir.toLocal8Bit()) != dir || !QDir().mkpath(dir) ||
+        !probe.open()) {
+        snapshotSuffix = DataFolder::snapshotSuffix(current, QString(), QDir::tempPath(), snapshotLock);
+        homeform::dataFolderLog =
+            QStringLiteral(" (no access to %1) workout snapshot %2").arg(dir, snapshotSuffix);
+        return current + QStringLiteral("/");
+    }
+    const QByteArray id = QSysInfo::machineUniqueId().isEmpty() ? QSysInfo::machineHostName().toUtf8()
+                                                                : QSysInfo::machineUniqueId();
+    const QString computer =
+        QString::fromLatin1(QCryptographicHash::hash(id, QCryptographicHash::Sha1).toHex().left(8));
+    snapshotSuffix =
+        DataFolder::snapshotSuffix(dir, QStringLiteral("-") + computer, QDir::tempPath(), snapshotLock);
+    homeform::dataFolderLog = QStringLiteral(" workout snapshot ") + snapshotSuffix + QStringLiteral(";");
+    // the message handler comes later: main() logs the result
+    auto copyFrom = [&](const QString &from) {
+        const DataFolder::Result r = DataFolder::copyFrom(from, dir, computer, snapshotSuffix);
+        homeform::dataFolderLog += QStringLiteral(" from ") + from +
+                                   QStringLiteral(": %1 copied, %2 failed, %3 videos left%4;")
+                                       .arg(r.copied)
+                                       .arg(r.failed)
+                                       .arg(r.videos)
+                                       .arg(r.saved ? QString() : QStringLiteral(", the time not saved"));
+    };
+    copyFrom(current);
+    // a shortcut can start QZ in another folder. Not applicationDirPath(): -profile gets here before QApplication
+    wchar_t program[MAX_PATH];
+    const DWORD length = GetModuleFileNameW(nullptr, program, MAX_PATH);
+    const QString programDir = QFileInfo(QString::fromWCharArray(program, int(length))).absolutePath();
+    if (programDir.compare(current, Qt::CaseInsensitive) != 0) {
+        copyFrom(programDir);
+    }
+    return dir + QStringLiteral("/");
+}
+} // namespace
+#endif
+
 QString homeform::getWritableAppDir() {
     QString path = QLatin1String("");
 #if defined(Q_OS_ANDROID)
@@ -2144,7 +2201,8 @@ QString homeform::getWritableAppDir() {
 #elif defined(Q_OS_IOS)
     path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/";
 #elif defined(Q_OS_WINDOWS)
-    path = QDir::currentPath() + "/";
+    static const QString dir = windowsDataDir();
+    path = dir;
 #endif
     return path;
 }
@@ -2257,11 +2315,20 @@ LineTotals lineTotals(bluetoothdevice *dev) {
                   .value;
     return t;
 }
+
+QString workoutFile(const QString &name) {
+    const QString dir = homeform::getWritableAppDir();
+#ifdef Q_OS_WIN
+    return dir + name + snapshotSuffix + QStringLiteral(".dat");
+#else
+    return dir + name + QStringLiteral(".dat");
+#endif
+}
 } // namespace
 
-QString homeform::currentWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-current.dat"); }
+QString homeform::currentWorkoutFile() { return workoutFile(QStringLiteral("workout-current")); }
 
-QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-unfinished.dat"); }
+QString homeform::unfinishedWorkoutFile() { return workoutFile(QStringLiteral("workout-unfinished")); }
 
 void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces,
                                     const QString &equipmentName) {
@@ -3680,6 +3747,11 @@ void homeform::aboutToQuit() {
         bluetoothManager->device()->disconnect(this);
         bluetoothManager->device()->disconnectBluetooth();
     }
+
+#ifdef Q_OS_WIN
+    // the snapshot is written: the process restart() starts next, or the user, can take it over
+    snapshotLock.reset();
+#endif
 }
 
 void homeform::trainProgramSignals() {

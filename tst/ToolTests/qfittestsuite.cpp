@@ -11,6 +11,8 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QSettings>
+#include <QSqlQuery>
+#include <QSqlDatabase>
 #include "../../src/qzsettings.h"
 #include "../../src/fit-sdk/fit_decode.hpp"
 #include "../../src/fit-sdk/fit_record_mesg.hpp"
@@ -630,4 +632,41 @@ TEST(QFitExport, TreadmillGradePreservesFractionalIncline) {
     verify(TREADMILL, FIT_SPORT_RUNNING, "running_grade.fit");
     verify(TREADMILL, FIT_SPORT_WALKING, "walking_grade.fit");
     verify(BIKE, FIT_SPORT_CYCLING, "cycling_no_grade.fit");
+}
+
+TEST(FitDatabasePaths, OldAbsolutePathsBecomeRelative) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString dbPath = tempDir.filePath("ddb.sqlite");
+    // an empty list only opens the database, which makes the table and moves the old paths
+    const auto open = [&dbPath] { FitDatabaseProcessor(dbPath).importFiles({}); };
+    open();
+
+    const QString connection = "FitDatabasePaths";
+    QStringList paths;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(dbPath);
+        ASSERT_TRUE(db.open());
+        QSqlQuery query(db);
+        for (const QString &path : {QFileInfo(dbPath).absolutePath() + "/fit/a.fit", QString("/old/fit/b.fit"),
+                                    QString("/fit/qz/fit/c.fit"), QString("fit/d.fit"), QString("/other/e.fit")}) {
+            query.prepare("INSERT INTO workouts (file_hash, file_path) VALUES (?, ?)");
+            query.addBindValue(path);
+            query.addBindValue(path);
+            ASSERT_TRUE(query.exec());
+        }
+        query.finish();
+        db.close();
+
+        open();
+
+        ASSERT_TRUE(db.open());
+        QSqlQuery result("SELECT file_path FROM workouts ORDER BY id", db);
+        while (result.next())
+            paths << result.value(0).toString();
+    }
+    QSqlDatabase::removeDatabase(connection);
+
+    EXPECT_EQ(paths, QStringList({"fit/a.fit", "fit/b.fit", "fit/c.fit", "fit/d.fit", "/other/e.fit"}));
 }
