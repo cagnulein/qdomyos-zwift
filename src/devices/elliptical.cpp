@@ -12,7 +12,7 @@ void elliptical::update_metrics(bool watt_calc, const double watts) {
     const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         if (currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool()) {
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
         if (currentSpeed().value() > 0.0) {
             if (motion)

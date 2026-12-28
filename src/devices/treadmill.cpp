@@ -251,7 +251,7 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
         const bool clockRunning =
             currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool();
         if (clockRunning) {
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
         if (motion)
             accumulateCalories(deltaTime, clockRunning);
@@ -386,7 +386,7 @@ metric treadmill::calories() {
         Heart.value() > 0)
         return bluetoothdevice::calories();
     if (settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool()) {
-        setActiveCalories(modelKCal);
+        setActiveCalories(modelKCal, countedSeconds());
         return activeKCal;
     }
     return modelKCal;

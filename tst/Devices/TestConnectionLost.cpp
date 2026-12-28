@@ -5,6 +5,7 @@
 #include "Tools/testsettings.h"
 #include "devices/bike.h"
 #include "devices/elliptical.h"
+#include "devices/rower.h"
 #include "devices/treadmill.h"
 #include "qzsettings.h"
 
@@ -39,6 +40,11 @@ template <class Base> class LostDevice : public Base {
     double joules() { return this->m_jouls.value(); }
     double movingSeconds() { return this->moving.value(); }
     double elapsedSeconds() { return this->elapsed.value(); }
+};
+
+class LostRower : public LostDevice<rower> {
+  public:
+    void strokes(double count) { StrokesCount += count; }
 };
 
 class ConnectionLostTest : public ::testing::Test {
@@ -133,6 +139,35 @@ TEST_F(ConnectionLostTest, WhatTheDriversCountStops) {
     EXPECT_DOUBLE_EQ(device.kcal(), 2);
     EXPECT_DOUBLE_EQ(device.km(), 0.2);
     EXPECT_DOUBLE_EQ(device.steps(), 20);
+}
+
+TEST_F(ConnectionLostTest, StrokesStop) {
+    LostRower device;
+    start(device);
+    device.strokes(5);
+    lose(device);
+    device.strokes(5);
+    device.trackConnection(true, true, 60000);
+    device.strokes(100); // the whole interruption
+    EXPECT_DOUBLE_EQ(device.currentStrokesCount().value(), 5);
+    device.strokes(1);
+    EXPECT_DOUBLE_EQ(device.currentStrokesCount().value(), 6);
+}
+
+// The total stands still, so the resting calories of this time must not be taken off from it
+TEST_F(ConnectionLostTest, ActiveCaloriesDontFall) {
+    settings.qsettings.setValue(QZSettings::calories_active_only, true);
+    LostDevice<bike> device;
+    start(device);
+    device.count(1, 0);
+    lose(device);
+    const double active = device.calories().value();
+    const double elapsed = device.elapsedSeconds();
+    EXPECT_GT(active, 0);
+    device.tick();
+    device.tick();
+    EXPECT_GT(device.elapsedSeconds(), elapsed);
+    EXPECT_DOUBLE_EQ(device.calories().value(), active);
 }
 
 // A console that counts by itself went on without QZ: its total is right

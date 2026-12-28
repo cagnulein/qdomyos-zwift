@@ -452,7 +452,8 @@ function process_workout(arr) {
     syncTrainingProgramTimeline(arr, workoutElapsed);
 
     // Update speed data (actual)
-    pushSpeedPoint({x: workoutElapsed, y: arr.speed * miles});
+    // 0 when the connection to the equipment is lost: arr.speed is the last one received
+    pushSpeedPoint({x: workoutElapsed, y: arr.speed_not_recorded ? 0 : arr.speed * miles});
     if (speed_max < arr.speed * miles) {
         speed_max = Math.ceil(arr.speed * miles * 1.1);
         treadmillChart.options.scales['y-speed'].max = speed_max;

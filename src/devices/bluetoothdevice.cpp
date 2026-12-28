@@ -123,7 +123,7 @@ metric bluetoothdevice::calories() {
             interruptedHeartRate > 0 ? interruptedHeartRate : Heart.average(), elapsed.interrupted()));
         
         if (activeOnly) {
-            setActiveCalories(hrKCal);
+            setActiveCalories(hrKCal, elapsed.value());
             return activeKCal;
         } else {
             return hrKCal;
@@ -131,7 +131,7 @@ metric bluetoothdevice::calories() {
     } else {
         // Power-based calculation (current behavior)
         if (activeOnly) {
-            setActiveCalories(KCal);
+            setActiveCalories(KCal, countedSeconds());
             return activeKCal;
         } else {
             return KCal; 
@@ -139,8 +139,8 @@ metric bluetoothdevice::calories() {
     }
 }
 
-void bluetoothdevice::setActiveCalories(metric &total) {
-    activeKCal.setValue(metric::calculateActiveKCal(total.value(), elapsed.value()));
+void bluetoothdevice::setActiveCalories(metric &total, double seconds) {
+    activeKCal.setValue(metric::calculateActiveKCal(total.value(), seconds));
     activeKCal.setInterrupted(metric::calculateActiveKCal(total.interrupted(), elapsed.interrupted()));
 }
 
@@ -215,6 +215,14 @@ void bluetoothdevice::holdCounters(bool on) {
     KCal.hold(on);
     Distance.hold(on && !m_liveSpeed);
     StepCount.hold(on && !m_liveCadence);
+}
+
+void bluetoothdevice::addElapsed(double seconds, bool motion) {
+    if (elapsed.value() <= 0)
+        m_secondsNotCounted = 0; // a new workout
+    elapsed += seconds;
+    if (!motion)
+        m_secondsNotCounted += seconds;
 }
 
 bool bluetoothdevice::motionCounts() {
@@ -344,7 +352,7 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
     if (!_firstUpdate && !paused) {
         if (currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool()) {
 
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
         if (currentSpeed().value() > 0.0) {
 

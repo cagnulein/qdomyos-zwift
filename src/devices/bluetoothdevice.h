@@ -719,7 +719,12 @@ class bluetoothdevice : public QObject {
     double interruptedHeartRate = 0;
 
     // activeKCal, and its part of the interrupted workout, from the total calories shown
-    void setActiveCalories(metric &total);
+    void setActiveCalories(metric &total, double seconds);
+
+    // adds to the elapsed time; motion: see motionCounts()
+    void addElapsed(double seconds, bool motion);
+    // the elapsed time in which KCal has been counted too
+    double countedSeconds() { return elapsed.value() - m_secondsNotCounted; }
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
@@ -1050,9 +1055,11 @@ class bluetoothdevice : public QObject {
     bool m_liveSpeed = false;
     bool m_liveCadence = false;
     bool m_livePower = false;
-    void holdCounters(bool on);
+    double m_secondsNotCounted = 0;
 
   protected:
+    virtual void holdCounters(bool on);
+    bool liveCadence() const { return m_liveCadence; }
     // False while the connection is lost, and once after it is back: many drivers don't call update_metrics() without
     // a connection, so the first call after it covers the whole interruption.
     bool motionCounts();
