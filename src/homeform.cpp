@@ -2129,6 +2129,10 @@ void homeform::pelotonWorkoutChanged(const QString &name, const QString &instruc
 QString homeform::dataFolderLog;
 
 namespace {
+// the computer and the running copy of QZ the workout snapshot belongs to, set by windowsDataDir()
+QString snapshotSuffix;
+QScopedPointer<QLockFile> snapshotLock;
+
 // Documents/QZ, as on Android. Earlier versions wrote to the current folder, usually the one of the program: a new
 // version unpacked to another folder started with an empty history. Their files are copied from there
 QString windowsDataDir() {
@@ -2140,15 +2144,21 @@ QString windowsDataDir() {
     QTemporaryFile probe(dir + QStringLiteral("/XXXXXX.tmp"));
     if (documents.isEmpty() || QString::fromLocal8Bit(dir.toLocal8Bit()) != dir || !QDir().mkpath(dir) ||
         !probe.open()) {
-        homeform::dataFolderLog = QStringLiteral(" (no access to %1)").arg(dir);
+        snapshotSuffix = DataFolder::snapshotSuffix(current, QString(), QDir::tempPath(), snapshotLock);
+        homeform::dataFolderLog =
+            QStringLiteral(" (no access to %1) workout snapshot %2").arg(dir, snapshotSuffix);
         return current + QStringLiteral("/");
     }
+    const QByteArray id = QSysInfo::machineUniqueId().isEmpty() ? QSysInfo::machineHostName().toUtf8()
+                                                                : QSysInfo::machineUniqueId();
+    const QString computer =
+        QString::fromLatin1(QCryptographicHash::hash(id, QCryptographicHash::Sha1).toHex().left(8));
+    snapshotSuffix =
+        DataFolder::snapshotSuffix(dir, QStringLiteral("-") + computer, QDir::tempPath(), snapshotLock);
+    homeform::dataFolderLog = QStringLiteral(" workout snapshot ") + snapshotSuffix + QStringLiteral(";");
     // the message handler comes later: main() logs the result
     auto copyFrom = [&](const QString &from) {
-        const QByteArray computer = QSysInfo::machineUniqueId().isEmpty() ? QSysInfo::machineHostName().toUtf8()
-                                                                          : QSysInfo::machineUniqueId();
-        const DataFolder::Result r = DataFolder::copyFrom(
-            from, dir, QString::fromLatin1(QCryptographicHash::hash(computer, QCryptographicHash::Sha1).toHex().left(8)));
+        const DataFolder::Result r = DataFolder::copyFrom(from, dir, computer, snapshotSuffix);
         homeform::dataFolderLog += QStringLiteral(" from ") + from +
                                    QStringLiteral(": %1 copied, %2 failed, %3 videos left%4;")
                                        .arg(r.copied)
@@ -2305,11 +2315,20 @@ LineTotals lineTotals(bluetoothdevice *dev) {
                   .value;
     return t;
 }
+
+QString workoutFile(const QString &name) {
+    const QString dir = homeform::getWritableAppDir();
+#ifdef Q_OS_WIN
+    return dir + name + snapshotSuffix + QStringLiteral(".dat");
+#else
+    return dir + name + QStringLiteral(".dat");
+#endif
+}
 } // namespace
 
-QString homeform::currentWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-current.dat"); }
+QString homeform::currentWorkoutFile() { return workoutFile(QStringLiteral("workout-current")); }
 
-QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-unfinished.dat"); }
+QString homeform::unfinishedWorkoutFile() { return workoutFile(QStringLiteral("workout-unfinished")); }
 
 void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces,
                                     const QString &equipmentName) {
@@ -3728,6 +3747,11 @@ void homeform::aboutToQuit() {
         bluetoothManager->device()->disconnect(this);
         bluetoothManager->device()->disconnectBluetooth();
     }
+
+#ifdef Q_OS_WIN
+    // the snapshot is written: the process restart() starts next, or the user, can take it over
+    snapshotLock.reset();
+#endif
 }
 
 void homeform::trainProgramSignals() {

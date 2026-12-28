@@ -28,7 +28,9 @@ class DataFolderTest : public ::testing::Test {
     void old(const QString &name, const QByteArray &text) {
         ASSERT_TRUE(writeFile(from + "/" + name, text, QDateTime::currentDateTime().addDays(-1)));
     }
-    DataFolder::Result copy(const QString &computer = "pc") { return DataFolder::copyFrom(from, to, computer); }
+    DataFolder::Result copy(const QString &computer = "pc") {
+        return DataFolder::copyFrom(from, to, computer, "-" + computer);
+    }
     QByteArray copied(const QString &name) { return readFile(to + "/" + name); }
 
     QTemporaryDir temp;
@@ -61,7 +63,7 @@ TEST_F(DataFolderTest, CopiesTheUsersFilesOnlyAndLeavesTheOldFolder) {
     EXPECT_EQ(copied("gpx/route.gpx"), "gpx");
     EXPECT_EQ(copied("profiles/me.qzs"), "me");
     EXPECT_EQ(copied("settings/s.qzs"), "s");
-    EXPECT_EQ(copied("workout-current.dat"), "now");
+    EXPECT_EQ(copied("workout-current-pc.dat"), "now");
     EXPECT_EQ(copied("older.fit"), "older");
     EXPECT_FALSE(QFile::exists(to + "/0backup.fit"));
     EXPECT_FALSE(QFile::exists(to + "/debug-1.log"));
@@ -119,10 +121,10 @@ TEST_F(DataFolderTest, TheNextStartTriesOnlyTheFailedFileAgain) {
     EXPECT_EQ(first.failed, 1);
     EXPECT_EQ(first.copied, 3);
     EXPECT_TRUE(first.saved);
-    EXPECT_EQ(copied("workout-current.dat"), "now");
+    EXPECT_EQ(copied("workout-current-pc.dat"), "now");
 
     // saved and removed by QZ, deleted by the user
-    ASSERT_TRUE(QFile::remove(to + "/workout-current.dat"));
+    ASSERT_TRUE(QFile::remove(to + "/workout-current-pc.dat"));
     ASSERT_TRUE(QFile::remove(to + "/gpx/route.gpx"));
     EXPECT_EQ(copy().failed, 1);
     ASSERT_TRUE(QFile::remove(to + "/fit"));
@@ -134,7 +136,7 @@ TEST_F(DataFolderTest, TheNextStartTriesOnlyTheFailedFileAgain) {
 
     EXPECT_EQ(copy().copied, 1);
     EXPECT_EQ(copied("fit/a.fit"), "a");
-    EXPECT_FALSE(QFile::exists(to + "/workout-current.dat"));
+    EXPECT_FALSE(QFile::exists(to + "/workout-current-pc.dat"));
     EXPECT_FALSE(QFile::exists(to + "/gpx/route.gpx"));
 }
 
@@ -181,7 +183,86 @@ TEST_F(DataFolderTest, AFolderOfAnotherProgramIsLeftAlone) {
     const QString other = temp.filePath("other");
     ASSERT_TRUE(writeFile(other + "/settings/app.ini", "ini", QDateTime::currentDateTime()));
 
-    EXPECT_EQ(DataFolder::copyFrom(other, to, "pc").copied, 0);
+    EXPECT_EQ(DataFolder::copyFrom(other, to, "pc", "-pc").copied, 0);
 
     EXPECT_FALSE(QFile::exists(to + "/settings"));
+}
+
+TEST_F(DataFolderTest, EachComputerHasTheSnapshotOfItsOwnWorkout) {
+    old("workout-current.dat", "pc");
+    old("workout-unfinished.dat", "asked");
+    copy("pc");
+    old("workout-current.dat", "laptop");
+    copy("laptop");
+
+    EXPECT_EQ(copied("workout-current-pc.dat"), "pc");
+    EXPECT_EQ(copied("workout-unfinished-pc.dat"), "asked");
+    EXPECT_EQ(copied("workout-current-laptop.dat"), "laptop");
+    EXPECT_FALSE(QFile::exists(to + "/workout-current.dat"));
+}
+
+TEST_F(DataFolderTest, TheSecondCopyGetsTheSnapshotItBrought) {
+    old("workout-current.dat", "old");
+
+    DataFolder::copyFrom(from, to, "pc", "-pc-2");
+
+    EXPECT_EQ(copied("workout-current-pc-2.dat"), "old");
+    EXPECT_FALSE(QFile::exists(to + "/workout-current-pc.dat"));
+}
+
+TEST_F(DataFolderTest, EachRunningCopyHasANumber) {
+    // left by a copy that crashed: there is no process with this number
+    ASSERT_TRUE(writeFile(to + "/qdomyos-zwift-1.lock",
+                          "999999999\nqdomyos-zwift\n" + QSysInfo::machineHostName().toUtf8() + "\n",
+                          QDateTime::currentDateTime()));
+    QScopedPointer<QLockFile> first, second, third;
+
+    EXPECT_EQ(DataFolder::runningCopy(to, first), 1);
+    EXPECT_EQ(DataFolder::runningCopy(to, second), 2);
+    first.reset();
+    EXPECT_EQ(DataFolder::runningCopy(to, third), 1);
+}
+
+TEST_F(DataFolderTest, TheSnapshotOfARunningCopyIsLeftAlone) {
+    QScopedPointer<QLockFile> first, second;
+    ASSERT_EQ(DataFolder::snapshotSuffix(to, "-pc", temp.path(), first), "-pc");
+    ASSERT_TRUE(writeFile(to + "/workout-current-pc.dat", "under way", QDateTime::currentDateTime()));
+
+    EXPECT_EQ(DataFolder::snapshotSuffix(to, "-pc", temp.path(), second), "-pc-2");
+    EXPECT_EQ(copied("workout-current-pc.dat"), "under way");
+    EXPECT_FALSE(QFile::exists(to + "/workout-current-pc-2.dat"));
+}
+
+TEST_F(DataFolderTest, ARestartFindsTheSnapshot) {
+    QScopedPointer<QLockFile> before, after;
+    ASSERT_EQ(DataFolder::snapshotSuffix(to, "-pc", temp.path(), before), "-pc");
+    ASSERT_TRUE(writeFile(to + "/workout-current-pc.dat", "cut off", QDateTime::currentDateTime()));
+    before.reset(); // homeform::aboutToQuit(), before homeform::restart() starts the new process
+
+    EXPECT_EQ(DataFolder::snapshotSuffix(to, "-pc", temp.path(), after), "-pc");
+    EXPECT_EQ(copied("workout-current-pc.dat"), "cut off");
+}
+
+TEST_F(DataFolderTest, TheSnapshotOfACopyThatEndedIsTakenOver) {
+    const QDateTime now = QDateTime::currentDateTime();
+    ASSERT_TRUE(writeFile(to + "/workout-current-pc-2.dat", "cut off", now));
+    ASSERT_TRUE(writeFile(to + "/workout-current-laptop-2.dat", "of the laptop", now));
+    ASSERT_TRUE(writeFile(to + "/workout-unfinished-pc.dat", "own", now));
+    ASSERT_TRUE(writeFile(to + "/workout-unfinished-pc-2.dat", "later", now));
+    QScopedPointer<QLockFile> held;
+
+    EXPECT_EQ(DataFolder::snapshotSuffix(to, "-pc", temp.path(), held), "-pc");
+
+    EXPECT_EQ(copied("workout-current-pc.dat"), "cut off");
+    EXPECT_FALSE(QFile::exists(to + "/workout-current-pc-2.dat"));
+    EXPECT_EQ(copied("workout-current-laptop-2.dat"), "of the laptop");
+    // its own is not replaced: the other one waits for the next start
+    EXPECT_EQ(copied("workout-unfinished-pc.dat"), "own");
+    EXPECT_EQ(copied("workout-unfinished-pc-2.dat"), "later");
+}
+
+TEST_F(DataFolderTest, WithoutALockTheCopyIsTheFirstOne) {
+    QScopedPointer<QLockFile> held;
+    EXPECT_EQ(DataFolder::runningCopy(temp.filePath("no such folder"), held), 1);
+    EXPECT_TRUE(held.isNull());
 }

@@ -6,6 +6,8 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QLockFile>
+#include <QScopedPointer>
 #include <QSettings>
 #include <QString>
 #include <QStringList>
@@ -19,6 +21,56 @@ inline bool copyFile(const QString &from, const QString &to) {
     return QDir().mkpath(QFileInfo(to).absolutePath()) && QFile::copy(from, part) && QFile::rename(part, to);
 }
 
+const int MAX_COPIES = 9;
+
+inline QString lockFile(const QString &lockFolder, int number) {
+    return lockFolder + QStringLiteral("/qdomyos-zwift-%1.lock").arg(number);
+}
+
+// 1 for the first copy of QZ running on this computer, 2 for the second one; 1 also when no lock can be made. The number
+// is taken as long as the lock is held; the lock of a copy that crashed is free, as its process is gone
+inline int runningCopy(const QString &lockFolder, QScopedPointer<QLockFile> &held) {
+    for (int number = 1; number <= MAX_COPIES; number++) {
+        held.reset(new QLockFile(lockFile(lockFolder, number)));
+        held->setStaleLockTime(0); // a workout can take hours
+        if (held->tryLock(0)) {
+            return number;
+        }
+        if (held->error() != QLockFile::LockFailedError) {
+            break;
+        }
+    }
+    held.reset();
+    return 1;
+}
+
+// Each running copy keeps the snapshot of its own workout: workout-current<owner>.dat, workout-current<owner>-2.dat.
+// Returns what follows the name for this copy. A snapshot of a copy that does not run any more is taken over: the next
+// start can get another number
+inline QString snapshotSuffix(const QString &folder, const QString &owner, const QString &lockFolder,
+                              QScopedPointer<QLockFile> &held) {
+    const int own = runningCopy(lockFolder, held);
+    auto suffix = [&owner](int number) {
+        return number > 1 ? owner + QStringLiteral("-%1").arg(number) : owner;
+    };
+    const QStringList names = {QStringLiteral("/workout-current"), QStringLiteral("/workout-unfinished")};
+    for (const QString &name : names) {
+        const QString mine = folder + name + suffix(own) + QStringLiteral(".dat");
+        for (int number = 1; number <= MAX_COPIES; number++) {
+            const QString other = folder + name + suffix(number) + QStringLiteral(".dat");
+            if (number == own || QFileInfo::exists(mine) || !QFileInfo::exists(other)) {
+                continue;
+            }
+            QLockFile lock(lockFile(lockFolder, number));
+            lock.setStaleLockTime(0);
+            if (lock.tryLock(0)) {
+                QFile::rename(other, mine);
+            }
+        }
+    }
+    return suffix(own);
+}
+
 struct Result {
     int copied = 0;
     int failed = 0;
@@ -30,8 +82,10 @@ struct Result {
 // already in the new one is never replaced: with two histories the .fit files of both come together, and QZ adds the
 // new ones to its database at start. copied-folders-<computer>.ini has, for each folder, the time of the last copy and
 // the files that failed: later only those and what an earlier version wrote there since are copied, so a workout
-// deleted in the new folder does not come back. One file for each computer: OneDrive can share Documents between two
-inline Result copyFrom(const QString &from, const QString &to, const QString &computer) {
+// deleted in the new folder does not come back. One file for each computer: OneDrive can share Documents between two.
+// snapshotSuffix: of the copy that runs, it asks about the workout
+inline Result copyFrom(const QString &from, const QString &to, const QString &computer,
+                       const QString &snapshotSuffix) {
     Result result;
     const QDir source(from);
     // every start of QZ made both: without them this is not a folder of QZ
@@ -73,7 +127,10 @@ inline Result copyFrom(const QString &from, const QString &to, const QString &co
     for (const QString &path : files) {
         const QFileInfo file(path);
         const QString name = source.relativeFilePath(path);
-        const QString target = to + QLatin1Char('/') + name;
+        QString target = to + QLatin1Char('/') + name;
+        if (name == QStringLiteral("workout-current.dat") || name == QStringLiteral("workout-unfinished.dat")) {
+            target.insert(target.length() - 4, snapshotSuffix);
+        }
         if (!file.exists() || QFileInfo::exists(target)) {
             continue;
         }

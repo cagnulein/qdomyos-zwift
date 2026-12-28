@@ -466,7 +466,8 @@ QString FitDatabaseProcessor::makeRelativePath(const QString& absolutePath) {
 
     // If the path doesn't start with basePath, try to extract just the fit/filename part
     // This handles cases where the Application Container ID has changed on iOS
-    int fitIndex = absolutePath.indexOf("/fit/");
+    // The last one: QZ itself can be in a folder with this name
+    int fitIndex = absolutePath.lastIndexOf("/fit/");
     if (fitIndex != -1) {
         // Extract everything from "fit/" onwards
         return absolutePath.mid(fitIndex + 1); // +1 to skip the leading '/'
