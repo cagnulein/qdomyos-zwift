@@ -285,6 +285,12 @@
     .metric-selector-item.active {
       background-color: #4C70BF;
     }
+
+    /* the page writes the character of the magnet anew every second: a click whose press began on the old one would be
+       lost, so the button itself takes it */
+    .autoresistance > * {
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -299,7 +305,7 @@
   </div>
   <!-- Complete control panel (full vertical table) -->
     <div id="complete-panel" class="complete-panel">
-      <table id="maintable" class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
+      <table id="maintable" data-qz-step-names class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
         <tr class="speed" sort-order="0">
           <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
@@ -444,13 +450,13 @@
                 <td colspan=2 style="text-align:left"><button style="font-size: 16px; color: white; background-color:#4C70BF"
                     onclick="Lap()" data-i18n="floating.clear">CLEAR</button></td>
                 <td colspan="2"><button style="font-size: 16px; color: white; background-color:#4C70BF"
-                    onclick="Start()">▶/⏸</button></td>
-                <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()">⏹</button></td>
+                    onclick="Start()" aria-label="Start/Pause" data-i18n-aria-label="floating.startPause">▶/⏸</button></td>
+                <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button></td>
                 <td colspan=3 style="text-align:right">
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
-                    onclick="AutoResistance()">🧲</button>
+                    onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
-                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()" aria-label="Close" data-i18n-aria-label="floating.close">🗙</button>
                 </td>
               </tr>
             </table>
@@ -493,12 +499,12 @@
           <!-- Controls panel that appears when clicked -->
           <div id="controls-panel" class="controls-panel">
             <div class="control-row">
-              <button class="control-btn" onclick="Start()">▶/⏸</button>
-              <button class="control-btn" onclick="Stop()">⏹</button>
+              <button class="control-btn" onclick="Start()" aria-label="Start/Pause" data-i18n-aria-label="floating.startPause">▶/⏸</button>
+              <button class="control-btn" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button>
               <button class="control-btn" onclick="Lap()" data-i18n="floating.clear">CLEAR</button>
             </div>
             <div class="control-row">
-              <button class="control-btn autoresistance" onclick="AutoResistance()">🧲</button>
+              <button class="control-btn autoresistance" onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="control-btn" onclick="toggleMetricSelector()" data-i18n="floating.selectMetrics">Select Metrics</button>
               <button class="control-btn" onclick="toggleCompletePanel()" data-i18n="floating.fullControls">Full Controls</button>
             </div>
@@ -515,7 +521,7 @@
             <div class="quick-actions">
               <button class="quick-action-btn" onclick="Start()" title="Start/Pause" data-i18n-title="floating.startPause">▶/⏸</button>
               <button class="quick-action-btn" onclick="Stop()" title="Stop" data-i18n-title="floating.stop">⏹</button>
-              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
+              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
               <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
@@ -884,6 +890,7 @@
                         visibleMetrics.forEach(function(metric) {
                           metricsBar.innerHTML += createMetricHTML(metric);
                         });
+                        window.qzNameStepButtons(metricsBar);
                         fitMetricIcons();
                       }
 
@@ -1546,9 +1553,9 @@
                                                                             closeConfirmBox();
                                                                           } else if (key === 'autoresistance') {
                                                                             if((msg.content[key] === true || msg.content[key] === 'true'))
-                                                                              $(".autoresistance").html('🧲');
+                                                                              $(".autoresistance").html('<span aria-hidden="true">🧲</span>').attr('aria-pressed', 'true');
                                                                             else
-                                                                              $(".autoresistance").html('⊘')
+                                                                              $(".autoresistance").html('<span aria-hidden="true">⊘</span>').attr('aria-pressed', 'false');
                                                                           }
                                                                         }
 
