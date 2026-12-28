@@ -64,7 +64,8 @@ void writeRows(QDataStream &out, const QList<trainrow> &rows) {
             << r.upper_inclination << r.resistance << r.lower_resistance << r.average_resistance
             << r.upper_resistance << r.requested_peloton_resistance << r.lower_requested_peloton_resistance
             << r.average_requested_peloton_resistance << r.upper_requested_peloton_resistance << r.pace_intensity
-            << r.cadence << r.lower_cadence << r.average_cadence << r.upper_cadence << r.forcespeed << r.loopTimeHR
+            << r.peloton_rower_intensity << r.peloton_rower_difficulty << r.cadence << r.lower_cadence
+            << r.average_cadence << r.upper_cadence << r.forcespeed << r.loopTimeHR
             << r.zoneHR << r.HRmin << r.HRmax << qint8(r.pidHrMode) << r.HRabove << r.HRbelow << r.maxSpeed
             << r.minSpeed << r.maxInclination << r.maxResistance << r.power << r.rampIsFtpFraction
             << r.rampPowerFromOriginal << r.rampPowerToOriginal << r.mets << r.waitForLap << r.rampDuration
@@ -87,7 +88,8 @@ void readRows(QDataStream &in, QList<trainrow> &rows) {
             r.upper_inclination >> r.resistance >> r.lower_resistance >> r.average_resistance >>
             r.upper_resistance >> r.requested_peloton_resistance >> r.lower_requested_peloton_resistance >>
             r.average_requested_peloton_resistance >> r.upper_requested_peloton_resistance >> r.pace_intensity >>
-            r.cadence >> r.lower_cadence >> r.average_cadence >> r.upper_cadence >> r.forcespeed >> r.loopTimeHR >>
+            r.peloton_rower_intensity >> r.peloton_rower_difficulty >> r.cadence >> r.lower_cadence >>
+            r.average_cadence >> r.upper_cadence >> r.forcespeed >> r.loopTimeHR >>
             r.zoneHR >> r.HRmin >> r.HRmax >> pidHrMode >> r.HRabove >> r.HRbelow >> r.maxSpeed >> r.minSpeed >>
             r.maxInclination >> r.maxResistance >> r.power >> r.rampIsFtpFraction >> r.rampPowerFromOriginal >>
             r.rampPowerToOriginal >> r.mets >> r.waitForLap >> r.rampDuration >> r.rampElapsed >> r.gpxElapsed >>

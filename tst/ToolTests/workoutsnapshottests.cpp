@@ -89,6 +89,8 @@ trainrow fullRow() {
     r.average_requested_peloton_resistance = 20;
     r.upper_requested_peloton_resistance = 21;
     r.pace_intensity = 22;
+    r.peloton_rower_intensity = 52;
+    r.peloton_rower_difficulty = -1;
     r.cadence = 23;
     r.lower_cadence = 24;
     r.average_cadence = 25;
@@ -297,6 +299,8 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     EXPECT_EQ(x.average_requested_peloton_resistance, y.average_requested_peloton_resistance);
     EXPECT_EQ(x.upper_requested_peloton_resistance, y.upper_requested_peloton_resistance);
     EXPECT_EQ(x.pace_intensity, y.pace_intensity);
+    EXPECT_EQ(x.peloton_rower_intensity, y.peloton_rower_intensity);
+    EXPECT_EQ(x.peloton_rower_difficulty, y.peloton_rower_difficulty);
     EXPECT_EQ(x.cadence, y.cadence);
     EXPECT_EQ(x.lower_cadence, y.lower_cadence);
     EXPECT_EQ(x.average_cadence, y.average_cadence);

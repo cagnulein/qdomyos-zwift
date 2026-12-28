@@ -1822,9 +1822,10 @@ void trainprogram::resume(const State &state) {
     rows[currentStep].started = heldSince.addSecs(-state.stepElapsed);
     // the texts of the step the user has seen already
     shownTextEvents.clear();
-    for (const trainrow::TextEvent &event : rows.at(currentStep).textEvents) {
-        if (event.timeoffset <= static_cast<uint32_t>(state.stepElapsed)) {
-            shownTextEvents.insert(QStringLiteral("%1:%2").arg(currentStep).arg(event.timeoffset));
+    const QList<trainrow::TextEvent> &events = rows.at(currentStep).textEvents;
+    for (int i = 0; i < events.length(); i++) {
+        if (events.at(i).timeoffset <= static_cast<uint32_t>(state.stepElapsed)) {
+            shownTextEvents.insert(QStringLiteral("%1:%2").arg(currentStep).arg(i));
         }
     }
     started = true;
