@@ -25,11 +25,9 @@ The pictures show the new look of QZ. If your version has it, turn on Modern int
 
 ```mermaid
 flowchart LR
-    M["Your machine"] -- "speed, cadence, power" --> Q["QZ on a phone or a tablet"]
-    Q -- "resistance, incline, speed" --> M
+    M["Your machine"] <-- "Bluetooth" --> Q["QZ"]
     H["Heart rate sensor"] --> Q
-    Q -- "your numbers" --> Z["Zwift or another app"]
-    Z -- "the road or the workout" --> Q
+    Q <-- "Bluetooth or Wi-Fi" --> Z["Zwift"]
 ```
 
 1. Close the app of the machine's maker: most machines talk to one app at a time.
