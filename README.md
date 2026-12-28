@@ -19,7 +19,7 @@ QZ connects your treadmill, bike, elliptical or rower to Zwift and other trainin
 
 The pictures show the new look of QZ. If your version has it, turn on Modern interface in Settings > General UI Options.
 
-**Need help? Start with the [FAQ and troubleshooting guides](docs/faq/README.md).** They cover the setup, common problems, separate machines, and Zwift, Garmin, NordicTrack and ProForm iFIT, Rouvy and more.
+**Need help? Start with the [FAQ and troubleshooting guides](docs/faq/README.md).** They cover the setup, common problems, separate machines, and Zwift, Garmin, NordicTrack and ProForm iFIT, Rouvy and more. You can also ask in the [Facebook group](https://www.facebook.com/groups/149984563348738).
 
 ## How it works
 
@@ -107,6 +107,7 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 ## Help out
 
 - Something doesn't work? [Open an issue](https://github.com/cagnulein/qdomyos-zwift/issues) and attach the debug log.
+- Got a new machine or app working with QZ? Tell others in the [Facebook group](https://www.facebook.com/groups/149984563348738).
 - QZ is translated on [Weblate](https://hosted.weblate.org/engage/qz/). You can improve your language there or start a new one.
 - For developers: [build QZ](docs/10_Installation.md), [write tests](docs/50_writing_tests.md), [use the WebSocket API](docs/40_web_socket_api.md).
 - To support the work on QZ, you can [buy me a coffee](https://www.buymeacoffee.com/cagnulein).
