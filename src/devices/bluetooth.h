@@ -215,8 +215,8 @@ class bluetooth : public QObject, public SignalHandler {
     volatile bool homeformLoaded = false;
     // Notifies the Bluetooth manager when UI slots have been installed.
     // On a desktop it goes through the devices found before that.
-    // Defers bonded Coach S direct SPP, and makes the fake device without waiting for the search, unless a sensor
-    // or controller on in the settings is still searched for.
+    // Defers bonded Coach S direct SPP, and makes the fake device without waiting for the search, unless a sensor,
+    // a controller or a DirCon machine on in the settings is still searched for.
     void onHomeformReady();
     // QZ is closing: the searches stop, and what one finds or has already found connects no machine any more
     void endDiscovery();
@@ -564,6 +564,10 @@ class bluetooth : public QObject, public SignalHandler {
     void pruneScanStarts(qint64 now);
     // The search of searchForDeviceList() with a device connected: what it finds is not connected
     bool deviceListScan = false;
+    bool fakeDeviceOn() const;
+    // A DirCon machine is chosen in the settings: it goes before the fake device until discoveryTimeout, 15 s after the
+    // start
+    bool fakeDeviceWaitsForDircon() const;
     // Makes the fake device on in the settings, if any, as soon as the main page is ready
     void makeFakeDeviceAtStart();
     // The fake device was made by makeFakeDeviceAtStart(): the search goes on for the MOXY6 and CORE sensors

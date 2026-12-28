@@ -4,6 +4,7 @@
 
 #include "Tools/testsettings.h"
 #include "bluetooth.h"
+#include "devices/dircon/dircondiscovery.h"
 #include "discoveryoptions.h"
 #include "qzsettings.h"
 
@@ -18,7 +19,7 @@ class FakeDeviceTests : public testing::Test {
     void SetUp() override {
         testSettings.qsettings.clear();
         testSettings.activate();
-        // no virtual devices: no Bluetooth adapter and no network in the tests
+        // no virtual devices: no Bluetooth adapter in the tests, and nothing outside this computer
         testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
         testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
         testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
@@ -190,6 +191,91 @@ TEST_F(FakeDeviceTests, AMachineNearbyIsNotConnectedNextToIt) {
 
     ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
     EXPECT_EQ("fakebike", std::string(names.join(',').toUtf8().constData()));
+    bt.restart();
+}
+
+// A DirCon machine chosen in the settings goes before the fake device, whenever it shows up during the search: neither the
+// start nor a Bluetooth device nearby makes the fake one
+TEST_F(FakeDeviceTests, AChosenDirconMachineGoesFirst) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+    DirconDeviceInfo kickr;
+    kickr.name = QStringLiteral("KICKR 0001");
+    kickr.displayName = QStringLiteral("KICKR 0001 (DirCon)");
+    kickr.address = QStringLiteral("127.0.0.1");
+    kickr.port = 1;
+
+    for (bool beforeTheMainPage : {true, false}) {
+        discoveryoptions options;
+        options.deviceName = kickr.displayName;
+        options.startDiscovery = false;
+        options.logs = false;
+        bluetooth bt(options);
+        DirconDiscovery *dircon = bt.findChild<DirconDiscovery *>();
+        ASSERT_NE(nullptr, dircon);
+
+        QStringList names;
+        QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                         [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+        if (beforeTheMainPage)
+            dircon->addDevice(kickr);
+        bt.onHomeformReady();
+        QCoreApplication::processEvents();
+        if (!beforeTheMainPage) {
+            EXPECT_TRUE(names.isEmpty()) << "made at the start";
+            bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+            EXPECT_TRUE(names.isEmpty()) << "made with a Bluetooth device nearby";
+            dircon->addDevice(kickr);
+        }
+        EXPECT_EQ("wahoodirconbike", std::string(names.join(',').toUtf8().constData())) << beforeTheMainPage;
+
+        // discoveryTimeout comes with the DirCon machine connected too: no fake device and no machine by IP address
+        testSettings.qsettings.setValue(QZSettings::tdf_10_ip, QStringLiteral("192.0.2.1"));
+        testSettings.qsettings.setValue(QZSettings::nordictrack_ifit_adb_remote, false);
+        ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+        EXPECT_EQ("wahoodirconbike", std::string(names.join(',').toUtf8().constData())) << "a second machine";
+        testSettings.qsettings.remove(QZSettings::tdf_10_ip);
+        bt.restart();
+    }
+}
+
+TEST_F(FakeDeviceTests, IsMadeWhenTheChosenDirconMachineDoesNotShowUp) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+
+    discoveryoptions options;
+    options.deviceName = QStringLiteral("KICKR 0001 (DirCon)");
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    EXPECT_EQ(nullptr, bt.device()) << "made while the DirCon machine is still searched for";
+
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    ASSERT_NE(nullptr, bt.device()) << "not made at the end of the search";
+    EXPECT_STREQ("fakebike", bt.device()->metaObject()->className());
+    bt.restart();
+}
+
+// The machines that are not Bluetooth ones are tried once, at the end of the first search: a sensor that is not nearby must
+// not make them wait for another one
+TEST_F(FakeDeviceTests, AMachineByIpIsMadeAtTheEndOfTheSearchWithoutASensor) {
+    testSettings.qsettings.setValue(QZSettings::tdf_10_ip, QStringLiteral("192.0.2.1"));
+    testSettings.qsettings.setValue(QZSettings::nordictrack_ifit_adb_remote, false);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+    EXPECT_EQ(nullptr, bt.device()) << "made while the sensor is still searched for";
+
+    // the end of the first search, once
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    ASSERT_NE(nullptr, bt.device()) << "waits for another search";
+    EXPECT_STREQ("nordictrackifitadbbike", bt.device()->metaObject()->className());
     bt.restart();
 }
 

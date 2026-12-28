@@ -158,16 +158,32 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
     return;
 #endif
 
+    // Discover network equipment independently of BLE, including systems without an adapter.
+    dirconDiscovery = new DirconDiscovery(this);
+    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::deviceFound);
+    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::onDirconDeviceDiscovered);
+
     if (!startDiscovery) {
         this->discoveryAgent = nullptr;
         return;
     }
 
-    // Discover network equipment independently of BLE, including systems without an adapter.
-    dirconDiscovery = new DirconDiscovery(this);
-    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::deviceFound);
-    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::onDirconDeviceDiscovered);
     dirconDiscovery->startDiscovery();
+
+    // Safety net: on some platforms (e.g. Android containers/emulators without a functional
+    // Bluetooth adapter, such as Waydroid) the discovery agent's finished()/timeout signal never
+    // fires even though a discoveryAgent object was created, leaving fake devices (Fake
+    // Treadmill/Bike/etc) stuck forever waiting for a scan that will never complete. finished()
+    // guards against being invoked twice, so this is a no-op once the real signal has fired.
+    // Only armed when a fake/virtual device is actually configured: real hardware users have
+    // nothing depending on this fallback, so we don't risk cutting a genuine (if slow) scan short.
+    // It is also how long a fake device waits for the DirCon machine chosen in the settings (finished() does not make
+    // it before that), with or without an adapter.
+    if (reliesOnFakeOrVirtualDevice) {
+        connect(&discoveryTimeout, &QTimer::timeout, this, &bluetooth::finished);
+        discoveryTimeout.setSingleShot(true);
+        discoveryTimeout.start(15000);
+    }
 
 #if !defined(WIN32) && !defined(Q_OS_IOS)
     if (virtualdevice::noBluetoothAdapter()) {
@@ -258,19 +274,6 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
                 bluetoothSwitchedOn();
         });
 #endif
-        // Safety net: on some platforms (e.g. Android containers/emulators without a functional
-        // Bluetooth adapter, such as Waydroid) the discovery agent's finished()/timeout signal never
-        // fires even though a discoveryAgent object was created, leaving fake devices (Fake
-        // Treadmill/Bike/etc) stuck forever waiting for a scan that will never complete. finished()
-        // guards against being invoked twice, so this is a no-op once the real signal has fired.
-        // Only armed when a fake/virtual device is actually configured: real hardware users have
-        // nothing depending on this fallback, so we don't risk cutting a genuine (if slow) scan short.
-        if (reliesOnFakeOrVirtualDevice) {
-            connect(&discoveryTimeout, &QTimer::timeout, this, &bluetooth::finished);
-            discoveryTimeout.setSingleShot(true);
-            discoveryTimeout.start(15000);
-        }
-
         // Start a discovery
 #ifndef Q_OS_WIN
         discoveryAgent->setLowEnergyDiscoveryTimeout(10000);
@@ -324,13 +327,21 @@ void bluetooth::onHomeformReady() {
     QTimer::singleShot(0, this, &bluetooth::makeFakeDeviceAtStart);
 }
 
-void bluetooth::makeFakeDeviceAtStart() {
+bool bluetooth::fakeDeviceOn() const {
     QSettings settings;
-    if (device() ||
-        (!settings.value(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice).toBool() &&
-         !settings.value(QZSettings::fakedevice_elliptical, QZSettings::default_fakedevice_elliptical).toBool() &&
-         !settings.value(QZSettings::fakedevice_rower, QZSettings::default_fakedevice_rower).toBool() &&
-         !settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool()))
+    return settings.value(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice).toBool() ||
+           settings.value(QZSettings::fakedevice_elliptical, QZSettings::default_fakedevice_elliptical).toBool() ||
+           settings.value(QZSettings::fakedevice_rower, QZSettings::default_fakedevice_rower).toBool() ||
+           settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool();
+}
+
+bool bluetooth::fakeDeviceWaitsForDircon() const {
+    return !discoveryFinishedHandled && filterDevice.contains(QStringLiteral("(DirCon)"));
+}
+
+void bluetooth::makeFakeDeviceAtStart() {
+    // the DirCon machine chosen in the settings comes first: finished() makes the fake device if it does not show up
+    if (device() || !fakeDeviceOn() || fakeDeviceWaitsForDircon())
         return;
 
     // The usual chain: with a sensor or controller on in the settings and not found yet it makes nothing, and
@@ -395,6 +406,11 @@ void bluetooth::finished() {
 #endif
     // DIRCON can be discovered before or after the BLE scan completes.
     if (!device() && tryConnectSelectedDirconDevice())
+        return;
+
+    // The fake device waits for the DirCon machine chosen in the settings until discoveryTimeout, not only until the end
+    // of the Bluetooth search: with Bluetooth off, or without an adapter, that comes at once
+    if (!device() && fakeDeviceOn() && fakeDeviceWaitsForDircon() && discoveryTimeout.isActive())
         return;
 
     if (discoveryFinishedHandled) {
@@ -1499,6 +1515,15 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if (gymModeEnabled() && gymModeSessionDevice.isEmpty())
         return;
 
+    // Any device found makes the fake one below, and that would stop the search for the DirCon machine chosen in the
+    // settings
+    if (fakeDeviceWaitsForDircon()) {
+        fake_bike = false;
+        fakedevice_elliptical = false;
+        fakedevice_rower = false;
+        fakedevice_treadmill = false;
+    }
+
 #ifdef Q_OS_WIN
     if (this->device() && !searchBesideFakeDevice) {
         qDebug() << QStringLiteral("bluetooth::finished but discoveryAgent is not active");
@@ -1611,8 +1636,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             bool firstChainMatched = true;
             // This chain runs for every device in the list, and again as the scan goes on and ends: with two
             // fake devices on, the next run made the second one, and both were advertised to the other apps. A
-            // fitness machine nearby must not be connected next to the fake device either
-            if (fakeBike || fakeElliptical || fakeRower || fakeTreadmill) {
+            // fitness machine nearby must not be connected next to the fake device either, nor any of them next to a
+            // DirCon one
+            if (fakeBike || fakeElliptical || fakeRower || fakeTreadmill || wahooDirconBike || wahooDirconTreadmill) {
                 connectMoxyOrCoreSensor(b);
                 continue;
             }

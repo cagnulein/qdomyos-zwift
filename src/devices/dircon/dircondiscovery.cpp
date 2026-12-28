@@ -151,7 +151,10 @@ void DirconDiscovery::onResolved(const QHostAddress &address) {
     // Create display name
     deviceInfo.displayName = createDisplayName(name);
 
-    // Add to list
+    addDevice(deviceInfo);
+}
+
+void DirconDiscovery::addDevice(const DirconDeviceInfo &deviceInfo) {
     devices.append(deviceInfo);
 
     qDebug() << "DirconDiscovery: discovered device"
