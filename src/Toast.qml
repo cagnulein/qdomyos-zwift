@@ -106,6 +106,8 @@ Rectangle {
         onClicked: root.tapped()
         Accessible.role: Accessible.Button
         Accessible.name: message.text
+        // the message lies under the side menu and a question: like the page, it leaves the accessibility tree then
+        Accessible.ignored: window.modalOpen
         Accessible.onPressAction: root.tapped()
     }
 

@@ -113,7 +113,7 @@ HomeForm {
                     objectName: "requiredSpeedAverageField"
                     width: parent.width
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
-                    Accessible.name: qsTr("Target average speed")
+                    Accessible.name: qsTr("Target average speed") + ": " + text
                 }
                 Label {
                     width: parent.width
@@ -126,7 +126,7 @@ HomeForm {
                     objectName: "requiredSpeedDurationField"
                     width: parent.width
                     inputMethodHints: Qt.ImhDigitsOnly
-                    Accessible.name: qsTr("Total duration in minutes")
+                    Accessible.name: qsTr("Total duration in minutes") + ": " + text
                 }
                 Label {
                     width: parent.width
@@ -2311,8 +2311,8 @@ HomeForm {
                 onClicked: editRequiredSpeedGoal(goalIndex)
                 Accessible.role: Accessible.Button
                 Accessible.name: name + ": " + value + ". " + qsTr("Edit speed goal")
-                Accessible.focusable: true
-                Accessible.ignored: !enabled
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) editRequiredSpeedGoal(goalIndex) }
             }
 
