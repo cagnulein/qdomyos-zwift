@@ -47,6 +47,17 @@ class solef80treadmill : public treadmill {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    // In Windows experimental mode, do not let an unrelated service block the Sole control service.
+    // Preserve the existing discovery path if the expected service is absent.
+    static QList<QBluetoothUuid> servicesToDiscover(const QList<QBluetoothUuid> &services, bool windows,
+                                                    bool inclination) {
+        const QBluetoothUuid soleService(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+        if (windows && inclination && services.contains(soleService))
+            return {soleService};
+        return services;
+    }
+
+
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,

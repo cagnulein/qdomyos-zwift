@@ -33,6 +33,9 @@ class TreadmillHeartRateTestAccess {
     template <class Device> static void feed(Device &device, const QBluetoothUuid &uuid, const QByteArray &packet) {
         device.processCharacteristic(uuid, packet);
     }
+    static QList<QBluetoothUuid> soleServices(const QList<QBluetoothUuid> &services, bool windows, bool inclination) {
+        return solef80treadmill::servicesToDiscover(services, windows, inclination);
+    }
     // As when the device name matches the FTMS elliptical setting: 0x2ACE packets are parsed one by one.
     static void selectFtmsElliptical(ypooelliptical &device) { device.FTMS = true; }
 };
@@ -572,4 +575,24 @@ TYPED_TEST(TreadmillHeartRateTest, HealthKitSourceTrackingWithTheSameBpm) {
     this->feedNoHeart();
     EXPECT_DOUBLE_EQ(this->heart(), 120);
     EXPECT_TRUE(this->device->fromHealthKit());
+}
+
+
+TEST(SoleServiceDiscovery, WindowsExperimentalSkipsUnrelatedServices) {
+    const QBluetoothUuid stuck(QStringLiteral("49535343-5d82-6099-9348-7aac4d5fbc51"));
+    const QBluetoothUuid sole(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+    const QList<QBluetoothUuid> services{QBluetoothUuid(quint16(0x1826)), stuck, sole};
+    const auto selected = TreadmillHeartRateTestAccess::soleServices(services, true, true);
+    ASSERT_EQ(selected.size(), 1);
+    EXPECT_EQ(selected.first(), sole);
+}
+
+TEST(SoleServiceDiscovery, OtherModesAndMissingServiceKeepExistingDiscovery) {
+    const QBluetoothUuid stuck(QStringLiteral("49535343-5d82-6099-9348-7aac4d5fbc51"));
+    const QBluetoothUuid sole(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+    const QList<QBluetoothUuid> services{stuck, sole};
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(services, false, true), services);
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(services, true, false), services);
+    const QList<QBluetoothUuid> withoutSole{stuck};
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(withoutSole, true, true), withoutSole);
 }

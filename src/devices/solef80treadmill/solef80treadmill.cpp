@@ -858,6 +858,14 @@ void solef80treadmill::serviceScanDone(void) {
     initRequest = false;
     firstStateChanged = 0;
     auto services_list = m_control->services();
+#ifdef Q_OS_WIN
+    QSettings settings;
+    const bool inclination = settings.value(QZSettings::sole_treadmill_inclination,
+                                            QZSettings::default_sole_treadmill_inclination).toBool();
+    services_list = servicesToDiscover(services_list, true, inclination);
+    if (inclination)
+        qDebug() << "Sole Windows service discovery:" << services_list;
+#endif
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
         gattCommunicationChannelService.append(m_control->createServiceObject(s));
         connect(gattCommunicationChannelService.constLast(), &QLowEnergyService::stateChanged, this,
