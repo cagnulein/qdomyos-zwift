@@ -111,6 +111,7 @@ SOURCES += \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
+        Devices/TestConnectionLost.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \

@@ -184,6 +184,45 @@ bool bluetoothdevice::changeFanSpeed(uint8_t speed) {
     return false;
 }
 bool bluetoothdevice::connected() { return false; }
+
+bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connected, bool workoutRunning, qint64 nowMs) {
+    if (connected) {
+        m_wasConnected = true;
+        m_notConnectedSince = -1;
+        if (!m_connectionLost)
+            return ConnectionUnchanged;
+        m_connectionLost = false;
+        m_connectionBack = true;
+        holdCounters(false);
+        return ConnectionBack;
+    }
+
+    if (!m_wasConnected || m_connectionLost)
+        return ConnectionUnchanged;
+    if (m_notConnectedSince < 0)
+        m_notConnectedSince = nowMs;
+    // a machine at rest has nothing to count: no message when it is switched off
+    const bool moving = Speed.value() > 0 || Cadence.value() > 0 || m_watt.value() > 0;
+    if (!workoutRunning || !moving || nowMs - m_notConnectedSince < CONNECTION_LOST_MS)
+        return ConnectionUnchanged;
+    m_connectionLost = true;
+    holdCounters(true);
+    return ConnectionLost;
+}
+
+// The drivers add to these by themselves, many of them for the whole interruption with the first packet after it
+void bluetoothdevice::holdCounters(bool on) {
+    KCal.hold(on);
+    Distance.hold(on && !m_liveSpeed);
+    StepCount.hold(on && !m_liveCadence);
+}
+
+bool bluetoothdevice::motionCounts() {
+    const bool counts = !m_connectionLost && !m_connectionBack;
+    if (!m_connectionLost)
+        m_connectionBack = false;
+    return counts;
+}
 metric bluetoothdevice::elevationGain() { return elevationAcc; }
 metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
 void bluetoothdevice::heartRate(uint8_t heart) {
@@ -301,6 +340,7 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
     if(deviceType() == BIKE && !from_accessory)  // append only if it's coming from the bike, not from the power sensor
         _ergTable.collectData(Cadence.value(), m_watt.value(), Resistance.value());
 
+    const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         if (currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool()) {
 
@@ -308,8 +348,10 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
         }
         if (currentSpeed().value() > 0.0) {
 
-            moving += deltaTime;
-            m_jouls += (m_watt.value() * deltaTime);
+            if (motion) {
+                moving += deltaTime;
+                m_jouls += (m_watt.value() * deltaTime);
+            }
             WeightLoss = metric::calculateWeightLoss(KCal.value());
             if (watt_calc) {
                 m_watt = watts;
@@ -335,9 +377,9 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
         WattKg = 0;
     }
     METS = calculateMETS();
-    if (currentInclination().value() > 0)
+    if (motion && currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
-    else if (currentInclination().value() < 0)
+    else if (motion && currentInclination().value() < 0)
         negativeElevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * fabs(currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;

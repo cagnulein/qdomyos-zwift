@@ -389,7 +389,24 @@ double metric::average20s() {
 
 void metric::operator=(double v) { setValue(v); }
 
-void metric::operator+=(double v) { store(m_value + v, true, false); }
+void metric::operator+=(double v) {
+    if (m_held || m_afterHold) {
+        m_afterHold = false;
+        v = 0;
+    }
+    store(m_value + v, true, false);
+}
+
+void metric::addMeasured(double v) {
+    m_afterHold = false;
+    store(m_value + v, true, false);
+}
+
+void metric::hold(bool on) {
+    if (m_held && !on)
+        m_afterHold = true;
+    m_held = on;
+}
 
 double metric::min() { return m_min; }
 

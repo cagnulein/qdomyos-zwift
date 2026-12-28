@@ -1707,7 +1707,7 @@ void horizontreadmill::setDirectDistance(double treadmillDistance, bool incremen
         if (increase > maxIncrease)
             qDebug() << "direct distance: increase ignored" << increase << "max" << maxIncrease;
         else if (!isPaused())
-            Distance += increase;
+            Distance.addMeasured(increase);
     }
     if (treadmillDistance != lastDirectDistance)
         lastDirectDistanceChanged = now;

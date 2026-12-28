@@ -3479,6 +3479,53 @@ void homeform::removePreviousDevice(const QString &id) {
     updateCurrentSetup();
 }
 
+void homeform::trackEquipmentConnection() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device)
+        return;
+    const CurrentSetup::Link link = linkOf(device);
+    if (link != CurrentSetup::Connected && link != CurrentSetup::NotConnected)
+        return;
+
+    // the sensors connected next to the machine go on without it
+    bool cadence = false;
+    bool power = false;
+    const auto accessories = bluetoothManager->accessories();
+    for (const auto &accessory : accessories) {
+        if (accessory.first != CurrentSetup::Cadence && accessory.first != CurrentSetup::Power)
+            continue;
+        if (linkOf(accessory.second) != CurrentSetup::Connected)
+            continue;
+        cadence = true;
+        if (accessory.first == CurrentSetup::Power)
+            power = true;
+    }
+    // the other machines ignore the cadence of a sensor
+    const BLUETOOTH_TYPE type = device->deviceType();
+    cadence = cadence && (type == BIKE || type == ROWING || type == TREADMILL);
+    bool speed = false;
+    if (type == TREADMILL) {
+        speed = power && QSettings()
+                             .value(QZSettings::stryd_speed_instead_treadmill,
+                                    QZSettings::default_stryd_speed_instead_treadmill)
+                             .toBool();
+        // a foot pod without power: the power is estimated from the speed of the treadmill
+        power = power && static_cast<treadmill *>(device)->externalPowerMeasured();
+    }
+    device->setLiveSensors(speed, cadence, power);
+
+    const auto change = device->trackConnection(link == CurrentSetup::Connected, !paused && !stopped,
+                                                QDateTime::currentMSecsSinceEpoch());
+    if (change == bluetoothdevice::ConnectionLost) {
+        qDebug() << QStringLiteral("connection to the equipment lost, nothing more is counted from its last values");
+        setToastUntilTapped(tr("Connection to the equipment lost. Its data is not recorded until it is back."),
+                            QStringLiteral("equipment connection"));
+    } else if (change == bluetoothdevice::ConnectionBack) {
+        qDebug() << QStringLiteral("connection to the equipment is back");
+        clearToasts(QStringLiteral("equipment connection"));
+    }
+}
+
 void homeform::updateCurrentSetup() {
     if (!m_currentSetupShown)
         return;
@@ -9843,6 +9890,7 @@ void homeform::update() {
     updateAndroidNotification(settings);
     saveConnectedDevices();
     updateCurrentSetup();
+    trackEquipmentConnection();
 
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
@@ -12328,15 +12376,26 @@ void homeform::update() {
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
+
+            // While the connection to the equipment is lost its metrics are the last ones received: record 0 instead
+            const double recordedSpeed =
+                bluetoothManager->device()->recordsSpeed() ? bluetoothManager->device()->currentSpeed().value() : 0;
+            if (!bluetoothManager->device()->recordsSpeed())
+                pace = 0;
+            if (!bluetoothManager->device()->recordsPower())
+                watts = 0;
+            if (!bluetoothManager->device()->recordsCadence())
+                cadence = 0;
+
             if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
-                if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
-                    bluetoothManager->device()->addCurrentDistance1s((bluetoothManager->device()->currentSpeed().value() / 3600.0));
+                if(recordedSpeed > 0 && !isinf(recordedSpeed))
+                    bluetoothManager->device()->addCurrentDistance1s(recordedSpeed / 3600.0);
                 distance1s = bluetoothManager->device()->currentDistance1s().value();
             }
 
-            qDebug() << "Current Distance 1s:" << distance1s << bluetoothManager->device()->currentSpeed().value() << watts;
+            qDebug() << "Current Distance 1s:" << distance1s << recordedSpeed << watts;
 
             // Calculate current elapsed time in seconds
             uint32_t currentElapsedSeconds = bluetoothManager->device()->elapsedTime().second() +
@@ -12358,7 +12417,7 @@ void homeform::update() {
                     uint32_t lastRecordedTime = Session.last().elapsedTime;
                     for (int i = 1; i <= missedSeconds; i++) {
                         SessionLine gapFill(
-                            bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
+                            recordedSpeed, inclination, distance1s,
                             watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
                             pace, cadence, bluetoothManager->device()->calories().value(),
                             bluetoothManager->device()->elevationGain().value(),
@@ -12399,7 +12458,7 @@ void homeform::update() {
             }
 
             SessionLine s(
-                bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
+                recordedSpeed, inclination, distance1s,
                 watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
                 pace, cadence, bluetoothManager->device()->calories().value(),
                 bluetoothManager->device()->elevationGain().value(),

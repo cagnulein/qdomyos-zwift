@@ -2135,7 +2135,15 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
             obj.setProperty(QStringLiteral("inclination_avg"), dep.average());
         }
         if (!device->isPaused()) {
-            sessionArray.append(QJsonObject::fromVariantMap(obj.toVariant().toMap()));
+            QJsonObject point = QJsonObject::fromVariantMap(obj.toVariant().toMap());
+            // as in the recorded workout: nothing from the last values of a lost connection
+            if (!device->recordsSpeed())
+                point[QStringLiteral("speed")] = 0;
+            if (!device->recordsCadence())
+                point[QStringLiteral("cadence")] = 0;
+            if (!device->recordsPower())
+                point[QStringLiteral("watts")] = 0;
+            sessionArray.append(point);
         }
     }
 }

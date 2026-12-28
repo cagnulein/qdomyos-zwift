@@ -50,6 +50,11 @@ class metric {
     void operator=(double);
     void operator+=(double);
     void setPaused(bool p);
+    // While on, += adds nothing, and once more after it is off: that value covers the time on hold. The totals set
+    // with = (a console that counts by itself) are not affected.
+    void hold(bool on);
+    // The increase of a counter of the console: it is right also after a hold
+    void addMeasured(double v);
     void setLap(bool accumulator);
 
     // What a workout has put in the metric so far, to continue it after a restart of QZ (WorkoutSnapshot)
@@ -153,6 +158,8 @@ class metric {
     BLUETOOTH_TYPE m_bluetooth_type = UNKNOWN;
 
     bool paused = false;
+    bool m_held = false;
+    bool m_afterHold = false;
 
     double applySettings(double v, bool applyGainAndOffset);
 };

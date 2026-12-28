@@ -1665,6 +1665,7 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    void trackEquipmentConnection();
     static QList<CurrentSetup::Device> loadPreviousDevices();
     void savePreviousDevices();
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
