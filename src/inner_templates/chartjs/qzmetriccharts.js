@@ -315,10 +315,14 @@
                     chip.type = 'button';
                     chip.className = 'qzmc-chip';
                     chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    // the name on the button, its text hidden from the screen reader: with a text inside
+                    // TalkBack reads it in place of the state, the same words for on and off
+                    chip.setAttribute('aria-label', series.label);
                     var dot = document.createElement('span');
                     dot.className = 'qzmc-dot';
                     dot.style.backgroundColor = series.color;
                     var text = document.createElement('span');
+                    text.setAttribute('aria-hidden', 'true');
                     text.textContent = series.label;
                     chip.appendChild(dot);
                     chip.insertAdjacentHTML('beforeend', CHECK);
