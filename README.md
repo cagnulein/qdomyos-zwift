@@ -19,7 +19,7 @@ QZ connects your treadmill, bike, elliptical or rower to Zwift and other trainin
 
 The pictures show the new look of QZ. If your version has it, turn on Modern interface in Settings > General UI Options.
 
-**Need help? Start with the [FAQ and troubleshooting guides](docs/faq/README.md).**
+**Need help? Start with the [FAQ and troubleshooting guides](docs/faq/README.md).** They cover the setup, common problems, separate machines, and Zwift, Garmin, NordicTrack and ProForm iFIT, Rouvy and more.
 
 ## How it works
 
@@ -53,6 +53,7 @@ Is your machine supported? QZ works with machines from Bowflex, Concept2, Domyos
 
 - Change the resistance, the incline, the speed and the fan from QZ, if the machine supports it
 - On a bike, shift virtual gears with Zwift Click, Zwift Play, a Bluetooth remote or the volume buttons
+- On an elliptical, shift the resistance with a Bluetooth remote or the volume buttons
 
 ### Heart rate
 
@@ -71,7 +72,7 @@ Is your machine supported? QZ works with machines from Bowflex, Concept2, Domyos
 
 ## Apps
 
-QZ should work with any app that reads a standard Bluetooth fitness machine (FTMS). These have been used with it; an empty cell means that we don't know yet:
+QZ should work with any app that reads a standard Bluetooth fitness machine (FTMS). These have been used with it; an empty cell means that we don't know yet. BKool and Fulgaz are in the [list of supported applications](docs/20_supported_devices_and_applications.md).
 
 |App|Bike|Treadmill|Elliptical|Rower|Notes|
 |:---|:---:|:---:|:---:|:---:|:---|
