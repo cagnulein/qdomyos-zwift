@@ -798,7 +798,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                               ((double)lastTimeCharacteristicChanged.msecsTo(
                                   QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
                                                                     // kg * 3.5) / 200 ) / 60
-                    DistanceCalculated +=
+                    Distance +=
                         ((speed / 3600.0) /
                          (1000.0 / (lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
                     lastTimeCharacteristicChanged = QDateTime::currentDateTime();
@@ -813,7 +813,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit debug(QStringLiteral("Current speed: ") + QString::number(speed));
                 emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
                 emit debug(QStringLiteral("Current Distance: ") + QString::number(distance));
-                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(DistanceCalculated));
+                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(Distance.value()));
                 emit debug(QStringLiteral("Current KCal from the Machine: ") + QString::number(kcal));
                 emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
                 emit debug(QStringLiteral("Current step countl: ") + QString::number(step_count));
@@ -861,7 +861,6 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 if (truetimer)
                     elapsed = seconds_elapsed;
-                Distance = DistanceCalculated;
 #ifdef Q_OS_ANDROID
                 if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
                     Heart = (uint8_t)KeepAwakeHelper::heart();
