@@ -1163,6 +1163,11 @@ QString bluetooth::unknownFtmsMachine(const QList<QBluetoothDeviceInfo> &found, 
     return name;
 }
 
+// Optimizing this very long function takes clang minutes on one core: in the ThinLTO link on Android, in the compiler
+// on iOS. It runs only while searching for devices, so it is not optimized.
+#if defined(__clang__)
+__attribute__((optnone))
+#endif
 void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     QSettings settings;
