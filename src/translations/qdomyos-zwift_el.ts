@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5246,6 +5247,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>διόρθ. </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Μ/Δ</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -5595,11 +5600,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Πλοήγηση αριστερά</translation>
+        <translation>Πλοήγ. αριστ.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Πλοήγηση δεξιά</translation>
+        <translation>Πλοήγ. δεξ.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9883,6 +9888,14 @@ Please enter it below:</source>
         <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για «Μέτρηση Live Update (Android)». Προεπιλογή: συνολική απόσταση.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Αποθήκευση προπόνησης όταν σταματά ο διάδρομος</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ολοκληρώνει και αποθηκεύει την προπόνηση του QZ όταν ένας συμβατός διάδρομος FTMS αναφέρει διακοπή (Stop) από την κονσόλα του. Η παύση δεν ολοκληρώνει την προπόνηση. Προεπιλογή: απενεργοποιημένο.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Ετικέτα διαδρόμου Strava</translation>
     </message>
@@ -12053,7 +12066,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα FTMS Bike και FTMS Rower σε Απενεργοποιημένο και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
+        <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα «Ποδήλατο FTMS» και «Κωπηλατικό FTMS» σε «Απενεργοποιημένο» και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
     </message>
 </context>
 <context>
@@ -12937,7 +12950,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Δείκτης ταξινόμησης:</translation>
+        <translation type="vanished">Δείκτης ταξινόμησης:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

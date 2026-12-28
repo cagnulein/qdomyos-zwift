@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -4935,7 +4936,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">无</translation>
+        <translation>无</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -9634,6 +9635,14 @@ Please enter it below:</source>
         <translation>开启此项后，使用跑步机时，QZ在启动时会自动进入暂停模式。仅适用于跑步机。默认关闭。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>跑步机停止时保存训练</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>兼容的 FTMS 跑步机从控制台报告停止（Stop）时，结束并保存 QZ 训练。暂停不会结束训练。默认关闭。</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>直接读取跑步机距离</translation>
     </message>
@@ -12228,7 +12237,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>仅适用于旧款 DKN TC174 划船机。请将 FTMS Bike 和 FTMS Rower 设为禁用，然后重启 QZ。仅支持只读诊断。</translation>
+        <translation>仅适用于旧款 DKN TC174 划船机。请将“FTMS 自行车”和“FTMS划船机”设为“已禁用”，然后重启 QZ。仅支持只读诊断。</translation>
     </message>
 </context>
 <context>
@@ -13124,7 +13133,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>排序索引：</translation>
+        <translation type="vanished">排序索引：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

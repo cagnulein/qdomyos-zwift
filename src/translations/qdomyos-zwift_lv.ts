@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. &apos;gada&apos; d. MMMM</translation>
     </message>
     <message>
@@ -4257,11 +4258,11 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigēt pa kreisi</translation>
+        <translation>Nav. pa kreisi</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigēt pa labi</translation>
+        <translation>Nav. pa labi</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4844,6 +4845,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
         <translation>Pret. %1</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/P</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -8422,6 +8427,14 @@ Ievadiet to zemāk:</translation>
         <translation>Ātrums</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Saglabāt treniņu, kad skrejceliņš apstājas</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Pabeidz un saglabā QZ treniņu, kad saderīgs FTMS skrejceliņš no savas konsoles ziņo par apturēšanu (Stop). Pauze treniņu nepabeidz. Pēc noklusējuma: izslēgts.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echelon opcijas</translation>
     </message>
@@ -11111,7 +11124,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Kārtošanas indekss:</translation>
+        <translation type="vanished">Kārtošanas indekss:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

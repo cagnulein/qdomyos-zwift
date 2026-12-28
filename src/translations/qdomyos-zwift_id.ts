@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -5246,6 +5247,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>offset </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /mnt</translation>
     </message>
@@ -5595,11 +5600,11 @@ lalu mulai ulang QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigasi ke kiri</translation>
+        <translation>Nav. kiri</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigasi ke kanan</translation>
+        <translation>Nav. kanan</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9883,6 +9888,14 @@ Masukkan kode di bawah:</translation>
         <translation>Android 16 dan yang lebih baru: pada treadmill, chip di bilah status menampilkan metrik ini, bukan “Metrik Live Update (Android)”. Bawaan: jarak total.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Simpan latihan saat treadmill berhenti</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Mengakhiri dan menyimpan latihan QZ saat treadmill FTMS yang kompatibel melaporkan berhenti (Stop) dari konsolnya. Jeda tidak mengakhiri latihan. Bawaan: nonaktif.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Tag treadmill Strava</translation>
     </message>
@@ -12053,7 +12066,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur FTMS Bike dan FTMS Rower ke Dinonaktifkan lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
+        <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur “Sepeda FTMS” dan “Mesin dayung FTMS” ke “Nonaktif”, lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
     </message>
 </context>
 <context>
@@ -12937,7 +12950,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks urutan:</translation>
+        <translation type="vanished">Indeks urutan:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

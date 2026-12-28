@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4883,7 +4884,7 @@ Bij de eerste start kan dit even duren.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">n.v.t.</translation>
+        <translation>n.v.t.</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5672,11 +5673,11 @@ en herstart QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Naar links navigeren</translation>
+        <translation>Nav. links</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Naar rechts navigeren</translation>
+        <translation>Nav. rechts</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -10138,6 +10139,14 @@ Voer de code hieronder in:</translation>
         <translation>Android 16 en nieuwer: op een loopband toont de chip in de statusbalk deze meetwaarde in plaats van “Live Update-meetwaarde (Android)”. Standaard is totale afstand.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Training opslaan als de loopband stopt</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Beëindigt de QZ-training en slaat deze op als een compatibele FTMS-loopband via de console een stop meldt. Pauze beëindigt de training niet. Standaard: uit.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-label loopband</translation>
     </message>
@@ -12176,7 +12185,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel FTMS Bike en FTMS Rower in op Uitgeschakeld en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
+        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel ‘FTMS-fiets’ en ‘FTMS-roeitrainer’ in op ‘Uitgeschakeld’ en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
     </message>
 </context>
 <context>
@@ -13060,7 +13069,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteerindex:</translation>
+        <translation type="vanished">Sorteerindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

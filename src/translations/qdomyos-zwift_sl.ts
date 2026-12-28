@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4846,6 +4847,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Upor %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Ni podatka</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 utr/min</translation>
@@ -8422,6 +8427,14 @@ Vnesite jo spodaj:</translation>
         <translation>Hitrost</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Shrani vadbo, ko se steza ustavi</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Konča in shrani vadbo QZ, ko združljiva tekalna steza FTMS s svoje konzole sporoči ustavitev (Stop). Premor vadbe ne konča. Privzeto: izklopljeno.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Možnosti Echelon</translation>
     </message>
@@ -11111,7 +11124,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Vrstni indeks:</translation>
+        <translation type="vanished">Vrstni indeks:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

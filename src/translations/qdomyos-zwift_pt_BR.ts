@@ -5231,6 +5231,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5580,11 +5584,11 @@ e reinicie o QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar à esquerda</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar à direita</translation>
+        <translation>Nav. dir.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9801,6 +9805,14 @@ Please enter it below:</source>
         <translation>Android 16 e posterior: em uma esteira, o chip da barra de status mostra esta métrica em vez de “Android Live Update Metric”. Padrão: odômetro.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvar o treino quando a esteira parar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Encerra e salva o treino do QZ quando uma esteira FTMS compatível informa uma parada (Stop) pelo console. A pausa não encerra o treino. Padrão: desativado.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12141,7 +12153,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>Índice de ordenação:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -12863,7 +12875,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de ordenação:</translation>
+        <translation type="vanished">Índice de ordenação:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

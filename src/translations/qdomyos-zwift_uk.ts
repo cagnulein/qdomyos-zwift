@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4969,7 +4970,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">Н/Д</translation>
+        <translation>Н/Д</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5672,11 +5673,11 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навігація ліворуч</translation>
+        <translation>Нав. вліво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навігація праворуч</translation>
+        <translation>Нав. вправо</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9959,6 +9960,14 @@ Please enter it below:</source>
         <translation>Швидкість</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Зберігати тренування після зупинки доріжки</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завершує та зберігає тренування QZ, коли сумісна бігова доріжка FTMS повідомляє про зупинку (Stop) зі своєї консолі. Пауза тренування не завершує. Типово вимкнено.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Параметри Echelon</translation>
     </message>
@@ -12180,7 +12189,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Лише для старої моделі веслувального тренажера DKN TC174. Вимкніть FTMS Bike і FTMS Rower та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
+        <translation>Лише для старої моделі гребного тренажера DKN TC174. Виберіть «Вимкнено» у налаштуваннях «Велотренажер FTMS» і «Гребний тренажер FTMS» та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
     </message>
 </context>
 <context>
@@ -13064,7 +13073,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Індекс порядку:</translation>
+        <translation type="vanished">Індекс порядку:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

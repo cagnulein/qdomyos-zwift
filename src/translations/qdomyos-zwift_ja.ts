@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -4935,7 +4936,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">該当なし</translation>
+        <translation>該当なし</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5680,11 +5681,11 @@ QZを再起動してください</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>左へナビゲーション</translation>
+        <translation>ナビ 左</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>右へナビゲーション</translation>
+        <translation>ナビ 右</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -9645,6 +9646,14 @@ Please enter it below:</source>
         <translation>トレッドミル使用時にQZを起動した際、ポーズモードにするにはこれをオンにしてください。トレッドミル専用です。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>トレッドミル停止時にワークアウトを保存</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>対応するFTMSトレッドミルのコンソールから停止（Stop）が通知されると、QZのワークアウトを終了して保存します。一時停止ではワークアウトは終了しません。デフォルトはオフです。</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>トレッドミルからの直接距離</translation>
     </message>
@@ -12232,7 +12241,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>旧型のDKN TC174ローイングマシン専用です。FTMS BikeとFTMS Rowerを無効に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+        <translation>旧型のDKN TC174ローイングマシン専用です。「FTMS規格対応バイクの個別選択」と「FTMS ローイングマシン」を「無効」に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
     </message>
 </context>
 <context>
@@ -13128,7 +13137,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>order index:</source>
-        <translation>表示順：</translation>
+        <translation type="vanished">表示順：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

@@ -1934,10 +1934,8 @@ Page {
                 
                 Text {
                     Layout.fillWidth: true
-                    // Modern: the standalone month name of the locale (nominative, capitalised)
-                    text: workoutHistoryPage.modern
-                          ? workoutHistoryPage.monthTitle(calendar.selectedDate)
-                          : calendar.selectedDate.toLocaleDateString(workoutHistoryPage.dateLocale, "MMMM yyyy")
+                    // The standalone month name of the locale (nominative, capitalised)
+                    text: workoutHistoryPage.monthTitle(calendar.selectedDate)
                     font.pixelSize: workoutHistoryPage.modern ? window.ui.fontTitle : window.fontPx(18)
                     // Modern look: with a bigger text size a long month may not fit between the
                     // buttons; it then shrinks to the width, down to the caption size. The item

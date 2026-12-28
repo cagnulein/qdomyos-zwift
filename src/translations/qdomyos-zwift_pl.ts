@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4883,7 +4884,7 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">b.d.</translation>
+        <translation>b.d.</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5672,11 +5673,11 @@ i uruchom ponownie QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Nawiguj w lewo</translation>
+        <translation>Naw. lewo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Nawiguj w prawo</translation>
+        <translation>Naw. prawo</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -10138,6 +10139,14 @@ Wprowadź go poniżej:</translation>
         <translation>Android 16 i nowsze: na bieżni chip na pasku stanu pokazuje ten wskaźnik zamiast „Wskaźnik Live Update (Android)”. Domyślnie przebieg.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Zapisz trening po zatrzymaniu bieżni</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Kończy i zapisuje trening QZ, gdy zgodna bieżnia FTMS zgłosi zatrzymanie (Stop) ze swojej konsoli. Pauza nie kończy treningu. Domyślnie: wyłączone.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Tag bieżni Strava</translation>
     </message>
@@ -12176,7 +12185,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw FTMS Bike i FTMS Rower na Wyłączone i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
+        <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw „Rower FTMS” i „Ergometr wioślarski FTMS” na „Wyłączone” i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
     </message>
 </context>
 <context>
@@ -13060,7 +13069,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks kolejności:</translation>
+        <translation type="vanished">Indeks kolejności:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

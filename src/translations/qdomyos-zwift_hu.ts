@@ -418,6 +418,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. MMMM d.</translation>
     </message>
     <message>
@@ -4867,7 +4868,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5656,11 +5657,11 @@ majd indítsa újra a QZ-t</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigálás balra</translation>
+        <translation>Nav. balra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigálás jobbra</translation>
+        <translation>Nav. jobbra</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -10090,6 +10091,14 @@ Please enter it below:</source>
         <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Edzés mentése a futópad leállásakor</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Befejezi és menti a QZ-edzést, amikor egy kompatibilis FTMS-futópad leállítást (Stop) jelez a konzoljáról. A szünet nem fejezi be az edzést. Alapértelmezett: ki.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -12152,7 +12161,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az FTMS Bike és az FTMS Rower beállítást Letiltva értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az „FTMS-kerékpár” és az „FTMS-evezőgép” beállítást „Kikapcsolva” értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
     </message>
 </context>
 <context>
@@ -13036,7 +13045,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Rendezési index:</translation>
+        <translation type="vanished">Rendezési index:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
