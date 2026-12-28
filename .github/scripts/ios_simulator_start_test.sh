@@ -50,14 +50,14 @@ case "$VERSION" in
 esac
 codesign --force --deep --sign - "$APP" || fail "codesign failed"
 
-# The first iPhone of the newest iOS runtime
+# The first non-Duo iPhone of the newest iOS runtime
 UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
 for runtime in sorted(devices, reverse=True):
     if "iOS" in runtime:
         for device in devices[runtime]:
-            if device["name"].startswith("iPhone"):
+            if device["name"].startswith("iPhone") and "Duo" not in device["name"]:
                 print(device["udid"], device["name"], runtime, file=sys.stderr)
                 print(device["udid"])
                 sys.exit()

@@ -49,6 +49,10 @@ if [[ ! -f "qdomyos-zwift.pro" ]]; then
     exit 1
 fi
 
+if [[ "${QZ_BUILD_DUO_QPA_PREVIEW:-0}" == 1 ]]; then
+    bash "$PROJECT_ROOT/tools/build_qios_duo_preview.sh" /tmp/Qt-5.15.2/ios
+fi
+
 echo "Current directory: $(pwd)"
 echo "Running qmake for iOS Debug build..."
 
