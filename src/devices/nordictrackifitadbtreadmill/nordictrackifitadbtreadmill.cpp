@@ -838,13 +838,14 @@ void nordictrackifitadbtreadmill::update() {
         constexpr int cadenceTimeoutMs = 5000;
         const bool externalCadenceRecent = lastCadenceSensorMs > 0 &&
             QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < cadenceTimeoutMs;
-        if (externalCadenceRecent) {
-            usingIphoneCadence = false;
-        } else if (currentCadence > 0) {
-            if (currentCadence != Cadence.value())
+        if (currentCadence > 0) {
+            if (currentCadence != Cadence.value()) {
+                Cadence = currentCadence;
+                cadenceReadFromTM = true;
                 emit debug(QString("gRPC Cadence: %1").arg(currentCadence));
-            Cadence = currentCadence;
-            cadenceReadFromTM = true;
+            }
+            usingIphoneCadence = false;
+        } else if (externalCadenceRecent) {
             usingIphoneCadence = false;
         } else if (Speed.value() > 0 && iphoneCadenceAge.isValid() && !iphoneCadenceAge.hasExpired(cadenceTimeoutMs)) {
             // The iPhone relays one-foot strides per minute. Store total steps per minute.
