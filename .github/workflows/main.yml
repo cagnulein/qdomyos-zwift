@@ -2316,7 +2316,7 @@ jobs:
   window-msvc2022-build:
     runs-on: windows-2022
     # Exercise the actual nightly job on its dedicated maintenance PR without publishing.
-    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'ci/msvc2022-nightly-qt6' || github.head_ref == 'fix/sole-windows-service-discovery'))
     strategy:
       fail-fast: false
       matrix:
@@ -2328,9 +2328,24 @@ jobs:
       - name: Checkout Qt6 branch
         uses: actions/checkout@v4
         with:
-          ref: qt6
+          ref: ${{ github.head_ref == 'fix/sole-windows-service-discovery' && 'ab26d684f97bedc3f7c7917ce7deb223a3d5a5d5' || 'qt6' }}
+          fetch-depth: 0
           submodules: recursive 
     
+      - name: Apply Sole PR changes to pinned Qt6
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/sole-windows-service-discovery'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin c7bb3b81614226ded1b7ffdc6e335bf38239abc7
+          git diff --binary 2109443a17690d78e7901935a46d0903af71a7d4 c7bb3b81614226ded1b7ffdc6e335bf38239abc7 -- src/devices/solef80treadmill/solef80treadmill.cpp > sole.patch
+          test -s sole.patch
+          git apply --3way sole.patch
+          git show c7bb3b81614226ded1b7ffdc6e335bf38239abc7:src/devices/solef80treadmill/solef80treadmill.h > pr-sole.h
+          python -c "from pathlib import Path; p=Path('src/devices/solef80treadmill/solef80treadmill.h'); s=p.read_text(); pr=Path('pr-sole.h').read_text(); start=pr.index('    // In Windows experimental mode'); end=pr.index('    void processCharacteristic', start); anchor='    void writeCharacteristic'; assert s.count(anchor)==1 and 'servicesToDiscover' not in s; p.write_text(s.replace(anchor, pr[start:end]+anchor))"
+          git diff -- src/devices/solef80treadmill/
+          echo "Qt6 base ab26d684f97bedc3f7c7917ce7deb223a3d5a5d5; Sole PR source c7bb3b81614226ded1b7ffdc6e335bf38239abc7"
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
