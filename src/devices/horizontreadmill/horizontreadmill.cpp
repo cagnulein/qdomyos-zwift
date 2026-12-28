@@ -968,6 +968,21 @@ void horizontreadmill::btinit() {
 
 float horizontreadmill::float_one_point_round(float value) { return ((float)((int)(value * 10))) / 10; }
 
+void horizontreadmill::start() {
+    ftmsConsolePauseSeen = false;
+    ftmsConsoleResumeDeadline = 0;
+    ftmsConsoleSyncBlocked = false;
+    treadmill::start();
+}
+
+void horizontreadmill::stop(bool pause) {
+    ftmsConsolePauseSeen = false;
+    ftmsConsoleResumeDeadline = 0;
+    // Do not turn a QZ-requested pause/stop into an automatic workout resume.
+    ftmsConsoleSyncBlocked = true;
+    treadmill::stop(pause);
+}
+
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
@@ -1771,6 +1786,21 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
     }
 
+    // Wait for a new speed packet after the console's pause/resume sequence.
+    if (domyos_tc_treadmill && uuid == QBluetoothUuid((quint16)0x2ADA)) {
+        if (newValue == QByteArray::fromHex("0202")) {
+            ftmsConsoleResumeDeadline = 0;
+            ftmsConsolePauseSeen = !ftmsConsoleSyncBlocked && rawSpeed.value() == 0;
+        } else if (newValue == QByteArray::fromHex("0201")) {
+            ftmsConsolePauseSeen = false;
+            ftmsConsoleResumeDeadline = 0;
+        } else if (newValue == QByteArray::fromHex("04") && ftmsConsolePauseSeen &&
+                   !ftmsConsoleSyncBlocked && isPaused()) {
+            ftmsConsolePauseSeen = false;
+            ftmsConsoleResumeDeadline = QDateTime::currentMSecsSinceEpoch() + 15000;
+        }
+    }
+
     // Opt in only to a definitive FTMS Stop. Pause and speed zero never finish a session.
     // RUN BT has its own existing Start/Pause/Stop handling above.
     if (!run_bt_treadmill && uuid == QBluetoothUuid((quint16)0x2ADA) &&
@@ -2200,6 +2230,16 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 parseSpeed(speed);
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
+            if (domyos_tc_treadmill && ftmsConsoleResumeDeadline) {
+                if (QDateTime::currentMSecsSinceEpoch() > ftmsConsoleResumeDeadline ||
+                    ftmsConsoleSyncBlocked || !isPaused()) {
+                    ftmsConsoleResumeDeadline = 0;
+                } else if (speed > 0) {
+                    ftmsConsoleResumeDeadline = 0;
+                    emit debug(QStringLiteral("FTMS console resume confirmed by belt speed"));
+                    emit buttonHWStart();
+                }
+            }
         }
 
         if (Flags.avgSpeed) {
@@ -3013,6 +3053,9 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         }
         domyos_tc_treadmill = device.name().toUpper().startsWith(QStringLiteral("DOMYOS-TC-"));
         domyos_tc_ftms_control_requested = false;
+        ftmsConsolePauseSeen = false;
+        ftmsConsoleResumeDeadline = 0;
+        ftmsConsoleSyncBlocked = false;
         ks_esp_treadmill = device.name().toUpper().startsWith(QStringLiteral("KS-ESP-"));
         if (ks_esp_treadmill) {
             maxInclination = 25.0;
@@ -3249,8 +3292,12 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
-    if (state == QLowEnergyController::UnconnectedState)
+    if (state == QLowEnergyController::UnconnectedState) {
         domyos_tc_ftms_control_requested = false;
+        ftmsConsolePauseSeen = false;
+        ftmsConsoleResumeDeadline = 0;
+        ftmsConsoleSyncBlocked = false;
+    }
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
