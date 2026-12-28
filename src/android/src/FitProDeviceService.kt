@@ -192,6 +192,9 @@ object FitProDeviceService {
     @JvmStatic fun getCurrentCadence(): Double = (latest.cadence ?: 0).toDouble()
     @JvmStatic fun usesS22iGearResistance(): Boolean = (session as? V1Session)?.usesS22iGearResistance() == true
     @JvmStatic fun uses71017GearResistance(): Boolean = (session as? V1Session)?.uses71017GearResistance() == true
+    @JvmStatic fun set71017Gear(target: Double) {
+        if (uses71017GearResistance() && target > 0) send(DeviceCommand.SetResistance(target.roundToInt().coerceIn(1, 24)))
+    }
     @JvmStatic fun usesS10iGearResistance(): Boolean = (session as? V1Session)?.usesS10iGearResistance() == true
     @JvmStatic fun setS10iGear(target: Double) {
         if (usesS10iGearResistance() && target > 0) send(DeviceCommand.SetResistance(target.roundToInt().coerceIn(1, 22)))
