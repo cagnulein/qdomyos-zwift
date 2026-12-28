@@ -377,6 +377,8 @@ ColumnLayout {
                 Layout.preferredWidth: 100
                 Layout.minimumHeight: 150
                 Layout.fillHeight: true
+                // a row half out of the list was drawn over the filter and took its touches
+                clip: true
                 ScrollBar.vertical: ScrollBar {}
                 id: list
                 FolderListModel {

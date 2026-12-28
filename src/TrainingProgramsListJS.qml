@@ -297,7 +297,8 @@ ColumnLayout {
                         anchors.leftMargin: window.ui.modern ? programsPage.modernMargin : 0
                         anchors.rightMargin: window.ui.modern ? programsPage.modernMargin : 0
                         spacing: window.ui.modern ? 8 : 0
-                        clip: window.ui.modern
+                        // both looks: a row half out of the list was drawn over the filter and took its touches
+                        clip: true
                         // Modern look: a thin bar while the list moves, as in the other lists of the modern look (the
                         // Material bar that can be dragged is 13 dp with a 16 dp track), at the screen edge. A bar
                         // with another parent is not placed by Qt (QQuickScrollBarAttachedPrivate::layoutVertical),
