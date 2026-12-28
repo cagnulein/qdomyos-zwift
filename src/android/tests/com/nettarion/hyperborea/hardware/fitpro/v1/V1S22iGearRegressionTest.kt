@@ -24,6 +24,30 @@ class V1S22iGearRegressionTest {
     private val controlReads = setOf(motor, V1DataField.WORKOUT_MODE, gear, erg)
     private val capturedGear = listOf<Byte>(7, 2, 3, 4, 1, 24, 6, 1)
 
+    @Test fun model71017UsesAll24GearsInsteadOfMotorResistance() = runBlocking {
+        val controller = FakeController()
+        val session = session(controller)
+        set(session, "model", 71017)
+        set(session, "partNumber", 396913)
+        set(session, "capabilities", V1Capabilities(equipmentDeviceId = 8, maxResistance = 22))
+        assertTrue(session.uses71017GearResistance())
+        assertFalse(session.usesS22iGearResistance())
+        assertFalse(session.usesS10iGearResistance())
+        assertTrue(session.commandToFields(DeviceCommand.SetResistance(23)).isEmpty())
+        controller.selectedGear = 23
+        poll(session)
+        assertEquals(23, session.exerciseData.value!!.resistance)
+        assertEquals(24f, session.commandToFields(DeviceCommand.SetResistance(99))[gear])
+        set(session, "pendingWriteFields", session.commandToFields(DeviceCommand.SetResistance(24)))
+        poll(session)
+        assertEquals(24, session.exerciseData.value!!.resistance)
+        assertEquals(0, controller.motorWrites)
+        assertEquals(capturedGear.toMutableList().also { it[4] = 24 }, controller.lastWrittenGear)
+        set(session, "supportedBitFields", setOf(motor.fieldIndex))
+        assertFalse(session.uses71017GearResistance())
+        assertTrue(session.commandToFields(DeviceCommand.SetResistance(5)).containsKey(motor))
+    }
+
     @Test fun s22iUsesClampedGearTargetsAndExitsErg() {
         val session = session(FakeController())
         set(session, "lastGearPayload", capturedGear)
