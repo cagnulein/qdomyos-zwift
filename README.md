@@ -23,13 +23,7 @@ The pictures show the new look of QZ. If your version has it, turn on Modern int
 
 ## How it works
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 15}}}%%
-flowchart LR
-    M["Your machine"] <-- "Bluetooth" --> Q["QZ"]
-    H["Heart rate"] --> Q
-    Q <-- "Bluetooth, Wi-Fi" --> Z["Zwift"]
-```
+<img src="docs/img/how-it-works.svg" width="760" alt="Your machine and a heart rate sensor connect to QZ, and QZ connects to Zwift or another app">
 
 1. Close the app of the machine's maker: most machines talk to one app at a time.
 2. Open QZ. It finds the machine and shows its numbers.
