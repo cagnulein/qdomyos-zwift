@@ -63,6 +63,9 @@ public:
     // as they were before the first modern call (color is then not used).
     // Nothing elsewhere.
     Q_INVOKABLE void setSystemBarsColor(const QColor &color, bool dark, bool modern) const;
+    // Android: hides the status and navigation bars (the Black screen tile) or shows them again.
+    // Nothing elsewhere.
+    Q_INVOKABLE void setSystemBarsHidden(bool hidden) const;
     // iOS 11+: the safe area (status bar and cutout, home indicator, sides held sideways) in points,
     // and the size of the UIWindow it belongs to (the screen, or the window of the app on an iPad
     // with several apps on the screen), as { top, bottom, left, right, width, height }. Read again
