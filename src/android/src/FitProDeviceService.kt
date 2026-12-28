@@ -191,6 +191,7 @@ object FitProDeviceService {
     @JvmStatic fun getCurrentWatts(): Double = (latest.power ?: 0).toDouble()
     @JvmStatic fun getCurrentCadence(): Double = (latest.cadence ?: 0).toDouble()
     @JvmStatic fun usesS22iGearResistance(): Boolean = (session as? V1Session)?.usesS22iGearResistance() == true
+    @JvmStatic fun uses71017GearResistance(): Boolean = (session as? V1Session)?.uses71017GearResistance() == true
     @JvmStatic fun usesS10iGearResistance(): Boolean = (session as? V1Session)?.usesS10iGearResistance() == true
     @JvmStatic fun setS10iGear(target: Double) {
         if (usesS10iGearResistance() && target > 0) send(DeviceCommand.SetResistance(target.roundToInt().coerceIn(1, 22)))
@@ -204,7 +205,7 @@ object FitProDeviceService {
     }
     @JvmStatic fun softwareErgMaxResistance(): Int {
         val limit = (session as? V1Session)?.softwareErgMaxResistance() ?: 0
-        if (usesS10iGearResistance() || usesS22iSoftwareErg()) return limit // Native gear scale, not catalog motor scale.
+        if (usesS10iGearResistance() || uses71017GearResistance() || usesS22iSoftwareErg()) return limit // Native gear scale, not catalog motor scale.
         return if (qzMaxResistance in 1 until sourceMaxResistance) {
             minOf(limit, qzMaxResistance)
         } else limit
@@ -217,7 +218,7 @@ object FitProDeviceService {
     // is left at its large "unset" default (>= the catalog scale) we pass the level through unchanged.
     @JvmStatic fun getCurrentResistance(): Double {
         val level = latest.resistance ?: 0
-        if (usesS10iGearResistance() || usesS22iSoftwareErg()) return level.toDouble()
+        if (usesS10iGearResistance() || uses71017GearResistance() || usesS22iSoftwareErg()) return level.toDouble()
         val src = sourceMaxResistance
         val target = qzMaxResistance
         return if (src > 0 && target in 1 until src) {
