@@ -6,6 +6,7 @@ import QtQuick.Window 2.12
 import Qt.labs.settings 1.0
 import Qt.labs.platform 1.1
 import QtMultimedia 5.15
+import AndroidStatusBar 1.0
 import "TileLayout.js" as TileLayout
 
 HomeForm {
@@ -1040,32 +1041,31 @@ HomeForm {
     function tileSecondLine(tile) {
         return tileAveragesOff(tile) ? tile.averages.zone || "" : tile.secondLine
     }
-    // Another size for the tile of the panel, at once. A tile that grows in the last column stays where it is: it takes
-    // the place of its left neighbour
-    function chooseTileSize(tile, columns, rows) {
-        if (!tile || (tile.cellColumns === columns && tile.cellRows === rows))
-            return
-        // the numbers below are of the list in use; the list of the move just before is still to come
-        var waiting = gridView.moveSent
-        if (waiting)
-            gridView.forgetMove()
-        var index = chartPanelIndex()
-        if (index < 0)
-            return
+    // The sizes of the tiles in the order of the list, also while all of them take one cell
+    function tileSizeList() {
         var sizes = gridView.tileSizes.slice()
         while (sizes.length < tileRepeater.count)
             sizes.push([1, 1])
+        return sizes
+    }
+    // Where the tile of that index goes with another size. One that grows in the last column stays where it is: it takes
+    // the place of its left neighbour
+    function resizedIndex(sizes, index, columns, rows) {
         var to = TileLayout.growIndex(sizes, gridView.tileColumns, index, [columns, rows])
         // the two tiles of a pair (steering, gears) have one key: they grow together and keep their order
-        if (rootItem.tileEnabledKey(appModel[to]) === rootItem.tileEnabledKey(tile))
-            to = index
+        return rootItem.tileEnabledKey(appModel[to]) === rootItem.tileEnabledKey(appModel[index]) ? index : to
+    }
+    function resizeTile(tile, from, to, columns, rows) {
         gridView.sliding = true
         gridView.resizedTile = tile
         rootItem.setTileCells(tile, columns, rows)
-        if (to !== index)
-            gridView.movePlace(index, to)
+        if (to !== from)
+            gridView.movePlace(from, to)
         gridView.sliding = false
         gridView.resizedTile = null
+    }
+    // Shows the tile that got its size and stores its place. waiting: the list of the move just before is still to come
+    function tileResized(tile, index, to, waiting) {
         showChartPanelTile()
         if (to !== index || waiting) {
             keptContentY = chartPanelScroll.running ? chartPanelScroll.to : gridView.contentY
@@ -1074,6 +1074,22 @@ HomeForm {
         if (to !== index)
             rootItem.moveTile(tile.name, to, index)
     }
+    // Another size for the tile of the panel, at once
+    function chooseTileSize(tile, columns, rows) {
+        // a finger pulls its edge
+        if (loc.resizing || !tile || (tile.cellColumns === columns && tile.cellRows === rows))
+            return
+        // the numbers below are of the list in use; the list of the move just before is still to come
+        var waiting = gridView.moveSent
+        if (waiting)
+            gridView.forgetMove()
+        var index = chartPanelIndex()
+        if (index < 0)
+            return
+        var to = resizedIndex(tileSizeList(), index, columns, rows)
+        resizeTile(tile, index, to, columns, rows)
+        tileResized(tile, index, to, waiting)
+    }
     // The tile whose options are open at the bottom of the page (ChartTilePanel), null - closed. The tile
     // itself, not its place: a new appModel has the same objects in it
     property QtObject chartPanelTile: null
@@ -1081,6 +1097,8 @@ HomeForm {
     readonly property real chartPanelRoom: chartPanelTile && chartPanel.item
         ? Math.max(0, chartPanel.item.height - (footerItem.visible ? footerItem.height : 0)) : 0
     onChartPanelTileChanged: {
+        if (loc.resizing && chartPanelTile !== loc.sizedTile)
+            loc.putBack()
         if (chartPanelTile)
             showChartPanelTile()
         else
@@ -1141,7 +1159,8 @@ HomeForm {
         var y = Math.max(gridView.contentY, top + gridView.cardHeight(cell.h) + 8 - gridView.height)
         y = gridView.clampContentY(Math.min(y, top - 8))
         chartPanelScroll.stop()
-        if (Math.abs(y - gridView.contentY) < 1)
+        // not from under the finger that pulls the edge of the tile
+        if (loc.resizing || Math.abs(y - gridView.contentY) < 1)
             return
         chartPanelScroll.to = y
         chartPanelScroll.start()
@@ -1961,6 +1980,8 @@ HomeForm {
         // Another size of the tiles closes it: the page would scroll the size buttons away from the finger
         onHeightChanged: Qt.callLater(showChartPanelTile)
         onTileColumnsChanged: {
+            if (loc.resizing)
+                loc.putBack()
             // The width of a turned page comes before its height: for that moment the new, fewer rows end above the
             // bottom of the page and Flickable scrolls it up. The place is set again once both are there, the top of
             // the page as the top: the header may have got higher
@@ -2059,6 +2080,95 @@ HomeForm {
                     continue
                 item.parent = gridBox
                 item.parent = gridView.contentItem
+            }
+        }
+
+        // Edit mode: the tile of the panel gets another size also by its edges, the side one and the lower one. Each has a
+        // handle, loc takes the finger on it. A tile of one cell in the last column has the side one on the left: on the
+        // right there is no room to grow. A screen reader has the size buttons of the panel instead
+        Item {
+            id: tileEdges
+            readonly property real zoom: settings.ui_zoom / 100
+            readonly property int place: {
+                var i = gridView.shownList.indexOf(chartPanelTile)
+                return i >= 0 && gridView.places.length ? gridView.places[i] : i
+            }
+            readonly property var cell: gridView.cellOf(Math.max(0, place))
+            // as modernCard
+            readonly property real oneWidth: gridView.cellWidth - gridView.tileGap - 2 * zoom
+            x: cell.col * gridView.cellWidth
+            y: cell.row * gridView.cellHeight
+            Behavior on y { enabled: gridView.sliding; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            z: 2
+            width: (cell.w - 1) * gridView.cellWidth + oneWidth
+            height: gridView.cardHeight(cell.h)
+            // on a smaller tile they would lie on the buttons in its corners
+            visible: editMode && place >= 0 && zoom >= 0.8
+            readonly property bool handleLeft: loc.resizing ? loc.edgeLeft : cell.w === 1 && cell.col > 0 && cell.col + 1 === gridView.tileColumns
+            // The handle at a point of loc: "x" - the side edge, "y" - the lower one, "" - none. 40 across the edge, 48 along
+            function edgeAt(mx, my) {
+                if (!visible)
+                    return ""
+                var p = loc.mapToItem(tileEdges, mx, my)
+                if (sideHandle.visible && Math.abs(p.x - (handleLeft ? 0 : width)) <= 20 && Math.abs(p.y - height / 2) <= 24)
+                    return "x"
+                return Math.abs(p.y - height) <= 20 && Math.abs(p.x - width / 2) <= 24 ? "y" : ""
+            }
+            // The side handle of a wide tile is at the edge of the screen, and a pull inwards would be the Back gesture of
+            // Android. Its place on the page, by the numbers it depends on: mapToItem() is no binding
+            readonly property bool atScreenEdge: visible && cell.w > 1 && cell.col + cell.w === gridView.tileColumns
+            readonly property string screenPlace: atScreenEdge ? [x, y, width, height, gridView.x, gridView.contentY, gridBox.y,
+                                                                  homePage.width, homePage.height, window.getLeftPadding(), window.getTopPadding()].join(" ") : ""
+            onScreenPlaceChanged: Qt.callLater(keepFromBackGesture)
+            function keepFromBackGesture() {
+                var px = Screen.devicePixelRatio, p = mapToItem(null, width, height / 2)
+                AndroidStatusBar.setBackGestureExclusion((p.x - 40) * px, (p.y - 24) * px,
+                                                         atScreenEdge ? 80 * px : 0, atScreenEdge ? 48 * px : 0)
+            }
+            // It goes with the finger, the tile under it takes one cell or two
+            Rectangle {
+                id: edgeShade
+                readonly property bool byWidth: loc.resizing && loc.edge === "x"
+                x: byWidth && loc.edgeLeft ? loc.edgeStart + loc.edgeLength - loc.edgeNow - tileEdges.x : 0
+                width: byWidth ? loc.edgeNow : tileEdges.width
+                height: loc.resizing && loc.edge === "y" ? loc.edgeNow : tileEdges.height
+                radius: 16 * tileEdges.zoom
+                color: window.ui.alpha(window.ui.accent, loc.resizing ? 0.16 : 0)
+                Accessible.ignored: true
+            }
+            Rectangle {
+                id: sideHandle
+                visible: gridView.tileColumns > 1
+                x: edgeShade.x + (tileEdges.handleLeft ? 0 : edgeShade.width) - width / 2
+                y: (edgeShade.height - height) / 2
+                width: 12
+                height: 36
+                radius: 6
+                color: window.ui.surface
+                Accessible.ignored: true
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 4
+                    color: window.ui.accent
+                    Accessible.ignored: true
+                }
+            }
+            Rectangle {
+                x: edgeShade.x + (edgeShade.width - width) / 2
+                y: edgeShade.height - height / 2
+                width: 36
+                height: 12
+                radius: 6
+                color: window.ui.surface
+                Accessible.ignored: true
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 4
+                    color: window.ui.accent
+                    Accessible.ignored: true
+                }
             }
         }
 
@@ -3352,6 +3462,94 @@ HomeForm {
                 newIndex = idx
             }
         }
+        // The edge of the tile of the panel under the finger (tileEdges.edgeAt), "" - none; resizing: it is pulled
+        property string edge: ""
+        property bool resizing: false
+        property bool edgeLeft: false
+        // the left end of the card and its width, or its height, as the pull began; edgeNow: that length by the finger
+        property real edgeStart: 0
+        property real edgeLength: 0
+        property real edgeNow: 0
+        // the tile, its cells, its index in the list and the sizes of the list, as the pull began; where it stands now
+        property QtObject sizedTile: null
+        property var sizedCells: [1, 1]
+        property var sizedList: []
+        property int sizedIndex: -1
+        property int sizedPlace: -1
+        // the list of the move just before the pull is still to come
+        property bool sizedWaiting: false
+        // The finger on the handle has moved. True: it pulls the edge, or may still do so
+        function pullEdge() {
+            var side = edge === "x"
+            var along = side ? mouseX - pressX : mouseY - pressY
+            if (!resizing) {
+                if (Math.abs(along) <= 8) {
+                    // past the handle the other way: no pull and no tap. Up or down it scrolls the page
+                    if (Math.abs(side ? mouseY - pressY : mouseX - pressX) > 10) {
+                        edge = ""
+                        isSwiping = true
+                    }
+                    return edge !== ""
+                }
+                sizedWaiting = gridView.moveSent
+                if (sizedWaiting)
+                    gridView.forgetMove()
+                sizedIndex = chartPanelIndex()
+                if (sizedIndex < 0) {
+                    edge = ""
+                    return false
+                }
+                sizedTile = chartPanelTile
+                sizedCells = [sizedTile.cellColumns, sizedTile.cellRows]
+                sizedList = tileSizeList()
+                sizedPlace = sizedIndex
+                edgeLeft = tileEdges.handleLeft
+                edgeStart = tileEdges.x
+                edgeLength = side ? tileEdges.width : tileEdges.height
+                edgeNow = edgeLength
+                resizing = true
+            }
+            var d = side && edgeLeft ? -along : along
+            var one = side ? tileEdges.oneWidth : gridView.cardHeight(1)
+            var cell = side ? gridView.cellWidth : gridView.cellHeight
+            edgeNow = Math.max(0.9 * one, Math.min(one + 1.05 * cell, edgeLength + d))
+            // the other size past the middle, not to and fro under a finger that stands still there
+            var part = (edgeNow - one) / cell
+            var had = side ? sizedTile.cellColumns : sizedTile.cellRows
+            var cells = part > (had > 1 ? 0.45 : 0.55) ? 2 : 1
+            if (cells !== had) {
+                var columns = side ? cells : sizedTile.cellColumns, rows = side ? sizedTile.cellRows : cells
+                var to = resizedIndex(sizedList, sizedIndex, columns, rows)
+                resizeTile(sizedTile, sizedPlace, to, columns, rows)
+                sizedPlace = to
+            }
+            return true
+        }
+        function leaveEdge() {
+            edge = ""
+            resizing = false
+            sizedTile = null
+        }
+        // The finger is off: the size stays
+        function dropEdge() {
+            var tile = sizedTile
+            leaveEdge()
+            tileResized(tile, sizedIndex, sizedPlace, sizedWaiting)
+        }
+        // The pull did not end with the finger lifted: the size and the place from before it
+        function putEdgeBack() {
+            var tile = sizedTile
+            leaveEdge()
+            if (tile.cellColumns !== sizedCells[0] || tile.cellRows !== sizedCells[1])
+                resizeTile(tile, sizedPlace, sizedIndex, sizedCells[0], sizedCells[1])
+            if (sizedWaiting) {
+                keptContentY = gridView.contentY
+                gridView.moveSent = true
+            }
+            isSwiping = true
+            fingerVelocity = 0
+            lastScrollY = mouseY
+        }
         // The held tile goes back to where it was taken
         function putBack() {
             if (currentId !== -1 && newIndex !== startIndex)
@@ -3361,6 +3559,9 @@ HomeForm {
         // The edit mode was left or another list of tiles came while one was held: nothing to drop, and lifting the
         // finger is no tap either
         function letGo() {
+            if (resizing)
+                putEdgeBack()
+            edge = ""
             if (currentId === -1)
                 return
             autoScrollTimer.running = false
@@ -3395,7 +3596,9 @@ HomeForm {
             tileInfoWasFor = tileInfoBadge ? tileInfoTile : null
             tileInfoBadge = null
             lastScrollY = mouseY
+            pressX = mouseX
             pressY = mouseY
+            edge = tileInfoPressedOn || stoppedFlick ? "" : tileEdges.edgeAt(mouseX, mouseY)
             isSwiping = false
             fingerVelocity = 0
             lastMoveTime = Date.now()
@@ -3405,6 +3608,7 @@ HomeForm {
         property real fingerVelocity: 0
         property real lastMoveTime: 0
         // where the finger came down: a slow scroll moves less than 5 px between two events
+        property real pressX: 0
         property real pressY: 0
         // where the long press took the tile: the edge scroll starts from there
         property real holdX: 0
@@ -3416,8 +3620,8 @@ HomeForm {
         property bool stoppedFlick: false
 
         onPressAndHold: {
-            // a hold on the tooltip of a tile takes no tile under it
-            if (isSwiping || tileInfoPressedOn) return
+            // a hold on the tooltip of a tile takes no tile under it, one on a handle only waits to pull it
+            if (isSwiping || tileInfoPressedOn || edge !== "") return
             var idx = indexAtMouse(mouseX, mouseY)
             holdX = mouseX
             holdY = mouseY
@@ -3442,6 +3646,12 @@ HomeForm {
 
         onReleased: {
             autoScrollTimer.running = false
+            if (resizing) {
+                dropEdge()
+                tileInfoWasFor = null
+                return
+            }
+            edge = ""
             // Modern look, edit mode: a tap that neither moved a tile nor scrolled goes
             // to the control under it (remove, add, tile size)
             if (currentId === -1 && !isSwiping && !stoppedFlick && editMode) {
@@ -3495,6 +3705,8 @@ HomeForm {
         }
 
         onPositionChanged: {
+            if (edge !== "" && pullEdge())
+                return
             if (currentId === -1) {
                 // No drag in progress: scroll the grid like a normal flick
                 var dy = mouseY - lastScrollY

@@ -173,6 +173,25 @@ void AndroidStatusBar::setSystemBarsHidden(bool hidden) const
 #endif
 }
 
+void AndroidStatusBar::setBackGestureExclusion(int x, int y, int width, int height) const
+{
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "setBackGestureExclusion",
+                                              "(IIII)V", static_cast<jint>(x), static_cast<jint>(y),
+                                              static_cast<jint>(x + width), static_cast<jint>(y + height));
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+    }
+#else
+    Q_UNUSED(x)
+    Q_UNUSED(y)
+    Q_UNUSED(width)
+    Q_UNUSED(height)
+#endif
+}
+
 QVariantMap AndroidStatusBar::safeAreaInsets() const
 {
     double top = 0, bottom = 0, left = 0, right = 0, width = 0, height = 0;

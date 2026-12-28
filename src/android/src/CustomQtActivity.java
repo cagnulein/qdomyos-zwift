@@ -3,6 +3,7 @@ package org.cagnulen.qdomyoszwift;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -1326,6 +1327,28 @@ public class CustomQtActivity extends QtActivity {
                         setLightBar(window, false, savedLightNavigation);
                 }
                 activity.applyWindowBackground();
+            }
+        });
+    }
+
+    // Android 10+ (API 29): Back, the swipe from a side edge of the screen, does not start in this part of the page, in px
+    // from its top left corner. Empty: it starts everywhere
+    public static void setBackGestureExclusion(final int left, final int top, final int right, final int bottom) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                // the layout of Qt: its corner is that of the page, the window may begin higher (API 29-30)
+                ViewGroup content = (ViewGroup) activity.findViewById(android.R.id.content);
+                View page = content == null ? null : content.getChildAt(0);
+                if (page == null)
+                    return;
+                List<Rect> rects = new ArrayList<>();
+                if (right > left && bottom > top)
+                    rects.add(new Rect(left, top, right, bottom));
+                page.setSystemGestureExclusionRects(rects);
             }
         });
     }
