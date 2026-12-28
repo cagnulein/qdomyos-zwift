@@ -107,7 +107,6 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 ## Help out
 
 - Something doesn't work? [Open an issue](https://github.com/cagnulein/qdomyos-zwift/issues) and attach the debug log.
-- Got a new machine or app working with QZ? Tell others in the [Facebook group](https://www.facebook.com/groups/149984563348738).
 - QZ is translated on [Weblate](https://hosted.weblate.org/engage/qz/). You can improve your language there or start a new one.
 - For developers: [build QZ](docs/10_Installation.md), [write tests](docs/50_writing_tests.md), [use the WebSocket API](docs/40_web_socket_api.md).
 - To support the work on QZ, you can [buy me a coffee](https://www.buymeacoffee.com/cagnulein).
@@ -116,7 +115,7 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 
 ## More
 
-- [QZ website](https://www.qzfitness.com/) and [Roberto Viola's blog](https://robertoviola.cloud)
+- [QZ website](https://www.qzfitness.com/), [Facebook group](https://www.facebook.com/groups/149984563348738) and [Roberto Viola's blog](https://robertoviola.cloud)
 - Related project: [treadmill-bridge](https://github.com/ProH4Ck/treadmill-bridge) by ProH4Ck
 - Icons in this documentation are from [Flaticon](https://www.flaticon.com)
 - License: [GPL-3.0](LICENSE)
