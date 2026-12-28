@@ -263,7 +263,7 @@ private slots:
     int zwift_player_id = -1;
 
     // Track which text events have been shown for each row
-    QSet<QString> shownTextEvents;  // Format: "row_index:timeoffset"
+    QSet<QString> shownTextEvents;  // Format: "row_index:event_index"
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

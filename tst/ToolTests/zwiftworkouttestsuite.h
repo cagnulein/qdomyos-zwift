@@ -12,6 +12,9 @@ public:
     void test_xmlWorkoutFileParsesDirectSpeed();
     void test_simpleWorkoutStepFormatParsesSpeedAndIncline();
     void test_xmlExtensionWorkoutFileUsesZwiftParser();
+    void test_textEventsOfARampGoToTheirSecond();
+    void test_textEventsOfAnIntervalSetGoToTheirInterval();
+    void test_textEventsStayOnASingleRow();
 };
 
 TEST_F(ZwiftWorkoutTestSuite, XmlWorkoutFileParsesPercentIncline) {
@@ -36,6 +39,18 @@ TEST_F(ZwiftWorkoutTestSuite, XmlExtensionWorkoutFileUsesZwiftParser) {
 
 TEST_F(ZwiftWorkoutTestSuite, IntervalsTextIncline) {
     this->test_intervalsTextIncline();
+}
+
+TEST_F(ZwiftWorkoutTestSuite, TextEventsOfARampGoToTheirSecond) {
+    this->test_textEventsOfARampGoToTheirSecond();
+}
+
+TEST_F(ZwiftWorkoutTestSuite, TextEventsOfAnIntervalSetGoToTheirInterval) {
+    this->test_textEventsOfAnIntervalSetGoToTheirInterval();
+}
+
+TEST_F(ZwiftWorkoutTestSuite, TextEventsStayOnASingleRow) {
+    this->test_textEventsStayOnASingleRow();
 }
 
 #endif // ZWIFTWORKOUTTESTSUITE_H

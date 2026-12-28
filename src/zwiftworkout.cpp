@@ -126,6 +126,27 @@ static trainrow rowFromDirectRunningStep(uint32_t duration, double speedKph, dou
     return row;
 }
 
+// The timeoffset of a text event counts from the start of its segment, but a ramp or an interval set is loaded
+// as many rows and the training program counts from the start of the row: put each event on the row it falls in.
+static void applyTextEvents(QList<trainrow> &list, int segmentStart, const QList<trainrow::TextEvent> &events) {
+    if (segmentStart < 0 || segmentStart >= list.length())
+        return;
+
+    for (trainrow::TextEvent evt : events) {
+        int row = segmentStart;
+        while (row < list.length() - 1) {
+            const uint32_t rowSeconds = QTime(0, 0, 0, 0).secsTo(list.at(row).duration);
+            // a row by distance has no duration
+            if (rowSeconds == 0 || evt.timeoffset < rowSeconds)
+                break;
+            evt.timeoffset -= rowSeconds;
+            row++;
+        }
+        list[row].textEvents.append(evt);
+        qDebug() << "Applied text event to trainrow at index" << row << "timeoffset=" << evt.timeoffset;
+    }
+}
+
 void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType, const QString &durationType,
                               QList<trainrow> &list, const char *tag, ...) {
     va_list args;
@@ -518,7 +539,8 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
             // Parse text event
             if (atts.hasAttribute(QStringLiteral("timeoffset")) && atts.hasAttribute(QStringLiteral("message"))) {
                 trainrow::TextEvent evt;
-                evt.timeoffset = atts.value(QStringLiteral("timeoffset")).toUInt();
+                // Zwift also writes fractions of a second, e.g. "60.000004"
+                evt.timeoffset = qRound(qMax(0.0, atts.value(QStringLiteral("timeoffset")).toDouble()));
                 evt.message = atts.value(QStringLiteral("message")).toString();
                 pendingTextEvents.append(evt);
                 qDebug() << "Found textevent: timeoffset=" << evt.timeoffset << " message=" << evt.message;
@@ -533,10 +555,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 localFtpOverride = val;
         } else if (!atts.isEmpty()) {
             // Apply pending text events to previous segment before starting new one
-            if (currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.length() && !pendingTextEvents.isEmpty()) {
-                list[currentSegmentStartIndex].textEvents = pendingTextEvents;
-                qDebug() << "Applied" << pendingTextEvents.length() << "text events to trainrow at index" << currentSegmentStartIndex;
-            }
+            applyTextEvents(list, currentSegmentStartIndex, pendingTextEvents);
 
             // Mark start of new segment and clear pending text events
             currentSegmentStartIndex = list.length();
@@ -682,10 +701,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
     }
 
     // Apply any remaining text events to the last segment
-    if (currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.length() && !pendingTextEvents.isEmpty()) {
-        list[currentSegmentStartIndex].textEvents = pendingTextEvents;
-        qDebug() << "Applied" << pendingTextEvents.length() << "text events to final trainrow at index" << currentSegmentStartIndex;
-    }
+    applyTextEvents(list, currentSegmentStartIndex, pendingTextEvents);
 
     // Apply ftpOverride: scale power values relative to the FTP used during convertTag()
     if (localFtpOverride > 0) {
