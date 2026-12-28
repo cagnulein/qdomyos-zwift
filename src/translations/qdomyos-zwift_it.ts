@@ -502,6 +502,10 @@
         <translation>Apri</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selezionato</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nessun file GPX qui</translation>
     </message>

@@ -513,6 +513,10 @@
         <translation>פתח</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>נבחר</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>אין כאן קובצי GPX</translation>
     </message>

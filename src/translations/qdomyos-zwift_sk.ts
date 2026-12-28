@@ -439,6 +439,10 @@
         <translation>Otvoriť</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nie sú tu žiadne súbory GPX</translation>
     </message>

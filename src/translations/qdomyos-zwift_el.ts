@@ -514,6 +514,10 @@
         <translation>Άνοιγμα</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Επιλεγμένο</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Δεν υπάρχουν αρχεία GPX εδώ</translation>
     </message>

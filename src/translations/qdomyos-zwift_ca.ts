@@ -514,6 +514,10 @@
         <translation>Obre</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Seleccionat</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Aquí no hi ha fitxers GPX</translation>
     </message>

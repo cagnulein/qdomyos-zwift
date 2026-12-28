@@ -514,6 +514,10 @@
         <translation>Deschide</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Selectat</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nu există fișiere GPX aici</translation>
     </message>

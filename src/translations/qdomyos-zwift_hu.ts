@@ -502,6 +502,10 @@
         <translation>Megnyitás</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Kiválasztva</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Itt nincsenek GPX-fájlok</translation>
     </message>

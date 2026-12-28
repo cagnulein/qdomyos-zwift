@@ -439,6 +439,10 @@
         <translation>Atvērt</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Šeit nav GPX failu</translation>
     </message>

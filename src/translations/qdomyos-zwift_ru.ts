@@ -502,6 +502,10 @@
         <translation>Открыть</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Выбрано</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Здесь нет GPX-файлов</translation>
     </message>

@@ -502,6 +502,10 @@
         <translation>Öffnen</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Ausgewählt</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Keine GPX-Dateien vorhanden</translation>
     </message>

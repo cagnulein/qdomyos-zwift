@@ -514,6 +514,10 @@
         <translation>Mở</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Đã chọn</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Không có tệp GPX ở đây</translation>
     </message>

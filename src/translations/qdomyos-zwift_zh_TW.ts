@@ -514,6 +514,10 @@
         <translation>開啟</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>已選取</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>這裡沒有 GPX 檔案</translation>
     </message>

@@ -439,6 +439,10 @@
         <translation>Otvori</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Ovdje nema GPX datoteka</translation>
     </message>

@@ -502,6 +502,10 @@
         <translation>Aç</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Seçili</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Burada GPX dosyası yok</translation>
     </message>

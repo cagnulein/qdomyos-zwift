@@ -502,6 +502,10 @@
         <translation>打开</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>已选中</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>此处没有 GPX 文件</translation>
     </message>

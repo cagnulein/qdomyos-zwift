@@ -502,6 +502,10 @@
         <translation>開く</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>選択中</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>ここにGPXファイルはありません</translation>
     </message>

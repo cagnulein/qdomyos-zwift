@@ -513,6 +513,10 @@
         <translation>खोलें</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>चयनित</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>यहाँ कोई GPX फ़ाइल नहीं है</translation>
     </message>

@@ -439,6 +439,10 @@
         <translation>Atverti</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Čia nėra GPX failų</translation>
     </message>

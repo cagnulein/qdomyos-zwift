@@ -502,6 +502,10 @@
         <translation>Otevřít</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybráno</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Žádné soubory GPX</translation>
     </message>

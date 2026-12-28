@@ -502,6 +502,10 @@
         <translation>Öppna</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vald</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Inga GPX-filer här</translation>
     </message>
