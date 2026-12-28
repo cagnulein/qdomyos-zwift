@@ -5199,6 +5199,16 @@ and restart QZ</source>
         <source>Avg %1 / %2 min</source>
         <translation>Medie %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadență (săr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. țintă (săr./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

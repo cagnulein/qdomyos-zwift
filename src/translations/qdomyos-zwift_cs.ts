@@ -5249,6 +5249,16 @@ a restartujte QZ</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Prům. %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadence (sk/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cíl. kadence (sk/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

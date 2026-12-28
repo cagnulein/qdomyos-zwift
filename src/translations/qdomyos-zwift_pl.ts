@@ -5249,6 +5249,16 @@ i uruchom ponownie QZ</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Śr. %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencja (sk./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Doc. kad. (sk./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5261,6 +5261,16 @@ and restart QZ</source>
         <source>Avg %1 / %2 min</source>
         <translation>平均 %1 / %2 分钟</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>跳绳频率 (次/分)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>目标跳绳频率 (次/分)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

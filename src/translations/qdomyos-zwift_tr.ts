@@ -5249,6 +5249,16 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Ort. %1 / %2 dk</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadans (atl./dk)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Hedef kad. (atl./dk)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

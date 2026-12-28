@@ -761,7 +761,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     watt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                           QStringLiteral("watt"), 48, labelFontSize);
     weightLoss = new DataObject(QString(),
-                                QStringLiteral("icons/icons/kcal.png"), QStringLiteral("0"), false,
+                                QStringLiteral("icons/icons/scale.png"), QStringLiteral("0"), false,
                                 QStringLiteral("weight_loss"), 48, labelFontSize);
     avgWatt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
                              false, QStringLiteral("avgWatt"), 48, labelFontSize);
@@ -802,7 +802,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                 QStringLiteral("0"), false, QStringLiteral("targetmets"), 48, labelFontSize);
     rss = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                 QStringLiteral("0"), false, QStringLiteral("rss"), 48, labelFontSize);
-    steeringAngle = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
+    steeringAngle = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                    QStringLiteral("0"), false, QStringLiteral("steeringangle"), 48, labelFontSize);
     peloton_offset =
         new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
@@ -814,15 +814,15 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                   QStringLiteral("0"), false, QStringLiteral("strokes_count"), 48, labelFontSize);
     strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/ruler.png"),
                                    QStringLiteral("0"), false, QStringLiteral("strokes_length"), 48, labelFontSize);
-    gears = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    gears = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                            QStringLiteral("0"), true, QStringLiteral("gears"), 48, labelFontSize);
-    biggearsPlus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsPlus = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsplus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear +", QStringLiteral("red"));
-    biggearsMinus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsMinus = new DataObject(QString(), QStringLiteral("icons/icons/gears.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsminus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear -", QStringLiteral("green"));
-    steeringLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    steeringLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                        QStringLiteral("0"), false, QStringLiteral("steerleft"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "←", QStringLiteral("#345c86"));
-    steeringRightButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
+    steeringRightButton = new DataObject(QString(), QStringLiteral("icons/icons/steering.png"),
                                         QStringLiteral("0"), false, QStringLiteral("steerright"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "→", QStringLiteral("#345c86"));
     navigationLeftButton = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                                        QStringLiteral("0"), false, QStringLiteral("navleft"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Nav ←", QStringLiteral("#46654d"));
@@ -846,16 +846,16 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                 QStringLiteral("0.0"), true, QStringLiteral("external_inclination"), 48, labelFontSize);
     instantaneousStrideLengthCM =
-        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/ruler.png"),
                        QStringLiteral("0"), false, QStringLiteral("stride_length"), 48, labelFontSize);
-    groundContactMS = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+    groundContactMS = new DataObject(QString(), QStringLiteral("icons/icons/timer.png"),
                                      QStringLiteral("0"), false, QStringLiteral("ground_contact"), 48, labelFontSize);
     verticalOscillationMM =
-        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/oscillation.png"),
                        QStringLiteral("0"), false, QStringLiteral("vertical_oscillation"), 48, labelFontSize);
 
     stepCount =
-        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/steps.png"),
                        QStringLiteral("0"), false, QStringLiteral("step_count"), 48, labelFontSize);
 
     ergMode = new DataObject(
@@ -1061,7 +1061,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     tile_heat_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
+    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/thermometer.png"),
                                   QStringLiteral("0"), false, QStringLiteral("coretemperature"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""));
 
     setTileNames();
@@ -4375,6 +4375,7 @@ void homeform::setTileNames() {
 
     speed->setName(tr("Speed (%1/h)").arg(unit));
     inclination->setName(tr("Inclination (%)"));
+    inclination->setIcon(QStringLiteral("icons/icons/inclination.png"));
     negative_inclination->setName(tr("Descent (%1)").arg(meters));
     cadence->setName(tr("Cadence (rpm)"));
     cadence->setIcon(QStringLiteral("icons/icons/cadence.png"));
@@ -4459,6 +4460,7 @@ void homeform::setTileNames() {
     groundContactMS->setName(tr("Ground C.(ms)"));
     verticalOscillationMM->setName(tr("Vert.Osc.(mm)"));
     stepCount->setName(tr("Step Count"));
+    stepCount->setIcon(QStringLiteral("icons/icons/steps.png"));
     setHrZoneTileNames(settings.value(QZSettings::tile_hr_time_in_zone_individual_mode,
                                       QZSettings::default_tile_hr_time_in_zone_individual_mode)
                            .toBool());
@@ -5431,6 +5433,9 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
+        // steps, not the turns of a crank
+        cadence->setName(tr("Cadence (spm)"));
+        cadence->setIcon(QStringLiteral("icons/icons/steps.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
@@ -6768,6 +6773,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
             }
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
+        // jumps, not the turns of a crank
+        //: Tile title on a jump rope: jumps per minute
+        cadence->setName(tr("Cadence (jpm)"));
+        cadence->setIcon(QStringLiteral("icons/icons/jumprope.png"));
+        //: Tile title on a jump rope: target jumps per minute
+        target_cadence->setName(tr("T.Cadence(jpm)"));
+        target_cadence->setIcon(QStringLiteral("icons/icons/jumprope.png"));
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
@@ -6816,6 +6828,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 inclination->setGridId(i);
                 //: Tile title on a jump rope: jumps in a row without a miss
                 inclination->setName(tr("Sequence"));
+                inclination->setIcon(QStringLiteral("icons/icons/link.png"));
                 addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
@@ -6975,6 +6988,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
                 stepCount->setGridId(i);
                 stepCount->setName(tr("Jumps Count"));
+                stepCount->setIcon(QStringLiteral("icons/icons/numbers.png"));
                 addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 

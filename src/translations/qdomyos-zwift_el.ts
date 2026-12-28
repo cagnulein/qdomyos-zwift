@@ -5199,6 +5199,16 @@ and restart QZ</source>
         <source>Avg %1 / %2 min</source>
         <translation>Μέσος όρος %1 / %2 λεπτά</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Συχνότητα (άλμ./λ)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Στόχος συχνότητας (άλμ./λ)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

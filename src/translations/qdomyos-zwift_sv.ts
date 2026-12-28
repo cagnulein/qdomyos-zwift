@@ -5233,6 +5233,16 @@ och starta om QZ</translation>
         <source>Avg %1 / %2 min</source>
         <translation>Snitt %1 / %2 min</translation>
     </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Målkadens (hopp/min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
