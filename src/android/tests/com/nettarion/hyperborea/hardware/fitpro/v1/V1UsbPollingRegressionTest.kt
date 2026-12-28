@@ -2,6 +2,7 @@ package com.nettarion.hyperborea.hardware.fitpro.v1
 
 import com.nettarion.hyperborea.core.AppLogger
 import com.nettarion.hyperborea.core.model.DeviceInfo
+import com.nettarion.hyperborea.core.model.DeviceType
 import com.nettarion.hyperborea.hardware.fitpro.transport.HidTransport
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
@@ -20,6 +21,14 @@ class V1UsbPollingRegressionTest {
     )
     private val controls = setOf(V1DataField.RESISTANCE, V1DataField.GEAR,
         V1DataField.WORKOUT_MODE, V1DataField.IS_CONSTANT_WATTS_MODE)
+
+    // EXP 10i / C1650-style treadmill poll: rower + bike-only fields filtered out, still >64 bytes.
+    private val treadmillFields = V1DataField.periodicReadFields - setOf(
+        V1DataField.STROKES, V1DataField.STROKES_PER_MINUTE,
+        V1DataField.FIVE_HUNDRED_SPLIT, V1DataField.AVG_FIVE_HUNDRED_SPLIT,
+        V1DataField.GEAR, V1DataField.RESISTANCE, V1DataField.IS_CONSTANT_WATTS_MODE,
+    )
+    private val treadmillControls = treadmillUsbControlFields
 
     @Test fun scottRequestFitsUsbWithoutLosingTailFields() {
         assertEquals(92, 5 + scottFields.sumOf { it.sizeBytes })
@@ -84,6 +93,38 @@ class V1UsbPollingRegressionTest {
         assertTrue(decoded.fields.isEmpty())
     }
 
+    @Test fun treadmillRequestFitsUsbWithoutLosingModeOrSpeedFields() {
+        val frameBytes = 5 + treadmillFields.sumOf { it.sizeBytes }
+        assertTrue("single treadmill poll must exceed USB capacity: $frameBytes", frameBytes > 64)
+        val batches = treadmillUsbReadBatches(treadmillFields)
+        assertEquals(treadmillControls.intersect(treadmillFields), batches.first())
+        assertEquals(treadmillFields, batches.flatten().toSet())
+        assertEquals(treadmillFields.size, batches.sumOf { it.size })
+        for (batch in batches) {
+            assertTrue(5 + batch.sumOf { it.sizeBytes } <= 64)
+            val request = V1Codec.encode(V1Message.Outgoing.ReadWriteData(readFields = batch))
+            assertEquals(1, request.size)
+            assertTrue(request.single().size <= 64)
+        }
+        val controlReply = response(batches.first())
+        val decoded = V1Codec.decodeUsbDataResponse(controlReply, batches.first())!!
+        assertFalse(decoded.isTruncated)
+        assertTrue(V1DataField.WORKOUT_MODE in decoded.fields)
+        assertTrue(V1DataField.KPH in decoded.fields)
+        assertTrue(V1DataField.GRADE in decoded.fields)
+    }
+
+    @Test fun oversizedTreadmillReplyRejectedUntilBatched() {
+        val full = response(treadmillFields)
+        assertTrue(full.size > 64)
+        assertNull(V1Codec.decodeUsbDataResponse(full.copyOf(64), treadmillFields))
+        val short = full.copyOf(64).also { it[1] = 64; checksum(it) }
+        assertNull(V1Codec.decodeUsbDataResponse(short, treadmillFields))
+        val legacy = V1Codec.decodeSingleDataResponse(short, treadmillFields)!!
+        assertTrue(legacy.isTruncated)
+        assertTrue(legacy.fields.size < treadmillFields.size)
+    }
+
     @Test fun realSessionPollSendsCommandOnceAndRetainsMetricsAcrossBatches() = runBlocking {
         val transport = FakeUsb()
         val session = session(transport)
@@ -94,6 +135,22 @@ class V1UsbPollingRegressionTest {
         assertEquals(80, session.exerciseData.value!!.cadence)
         assertEquals(150, session.exerciseData.value!!.power)
         assertEquals(1, session.exerciseData.value!!.resistance)
+        poll(session)
+        assertEquals(1, transport.writesWithData)
+        assertTrue(transport.replyLengths.all { it <= 64 })
+    }
+
+    @Test fun treadmillSessionPollKeepsSpeedInclineAndModeAcrossBatches() = runBlocking {
+        val transport = FakeUsb()
+        val session = treadmillSession(transport)
+        setField(session, "pendingWriteFields", mapOf(V1DataField.KPH to 2.0f, V1DataField.GRADE to 1.5f))
+        poll(session)
+        assertEquals(1, transport.writesWithData)
+        val data = session.exerciseData.value!!
+        assertEquals(2.0f, data.speed!!, 0.01f)
+        assertEquals(1.5f, data.targetIncline!!, 0.01f)
+        assertEquals(1.5f, data.incline!!, 0.01f)
+        assertEquals(2, data.workoutMode)
         poll(session)
         assertEquals(1, transport.writesWithData)
         assertTrue(transport.replyLengths.all { it <= 64 })
@@ -122,6 +179,19 @@ class V1UsbPollingRegressionTest {
         }
         return V1Session(transport, logger, CoroutineScope(Job()), DeviceInfo.DEFAULT_INDOOR_BIKE).also {
             setField(it, "pollReadBatches", bikeUsbReadBatches(scottFields))
+        }
+    }
+
+    private fun treadmillSession(transport: FakeUsb): V1Session {
+        val logger = object : AppLogger {
+            override fun d(tag: String, message: String) {}
+            override fun i(tag: String, message: String) {}
+            override fun w(tag: String, message: String) {}
+            override fun e(tag: String, message: String, throwable: Throwable?) {}
+        }
+        return V1Session(transport, logger, CoroutineScope(Job()), DeviceInfo.DEFAULT_INDOOR_BIKE).also {
+            setField(it, "detectedDeviceType", DeviceType.TREADMILL)
+            setField(it, "pollReadBatches", treadmillUsbReadBatches(treadmillFields))
         }
     }
 
@@ -179,6 +249,13 @@ class V1UsbPollingRegressionTest {
                 V1DataField.WORKOUT_MODE -> frame[offset] = 2
                 V1DataField.WATTS -> frame[offset] = 150.toByte()
                 V1DataField.RPM -> frame[offset] = 80
+                // SPEED/GRADE are value * 100 as 16-bit LE (2.00 kph, 1.50 %).
+                V1DataField.KPH, V1DataField.ACTUAL_KPH -> {
+                    frame[offset] = 200.toByte(); frame[offset + 1] = 0
+                }
+                V1DataField.GRADE, V1DataField.ACTUAL_INCLINE -> {
+                    frame[offset] = 150.toByte(); frame[offset + 1] = 0
+                }
                 else -> {}
             }
             offset += field.sizeBytes
