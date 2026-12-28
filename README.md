@@ -23,13 +23,22 @@ The pictures show the new look of QZ. If your version has it, turn on Modern int
 
 ## How it works
 
+```mermaid
+flowchart LR
+    M["Your machine"] -- "speed, cadence, power" --> Q["QZ on a phone or a tablet"]
+    Q -- "resistance, incline, speed" --> M
+    H["Heart rate sensor"] --> Q
+    Q -- "your numbers" --> Z["Zwift or another app"]
+    Z -- "the road or the workout" --> Q
+```
+
 1. Close the app of the machine's maker: most machines talk to one app at a time.
 2. Open QZ. It finds the machine and shows its numbers.
 3. Open Zwift or another app on a second device and pair it with QZ instead of the machine. With the beta for iPhone and iPad, both can run [on the same device](docs/faq/ios.md#can-i-run-qz-together-with-zwift-or-mywhoosh-on-the-same-iphone-or-ipad).
 
 You can also use QZ alone, without any other app.
 
-Is your machine supported? Look at the [equipment list](https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility). If it isn't there, try QZ anyway, and if it doesn't connect, [ask for support](docs/20_supported_devices_and_applications.md#ask-for-device-support).
+Is your machine supported? QZ works with machines from Bowflex, Concept2, Domyos, Echelon, Horizon, Keiser, Kettler, KingSmith (WalkingPad), Life Fitness, Merach, Nautilus, NordicTrack, Peloton, ProForm, Schwinn, Sole, Spirit, Sportstech, Tacx, Technogym, Toorx, Wahoo, Yesoul and other makers, but not with every model: look at the [equipment list](https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility). If yours isn't there, try QZ anyway, and if it doesn't connect, [ask for support](docs/20_supported_devices_and_applications.md#ask-for-device-support).
 
 ## What you can do
 
@@ -105,6 +114,7 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 
 - Something doesn't work? [Open an issue](https://github.com/cagnulein/qdomyos-zwift/issues) and attach the debug log.
 - QZ is translated on [Weblate](https://hosted.weblate.org/engage/qz/). You can improve your language there or start a new one.
+- For developers: [build QZ](docs/10_Installation.md), [write tests](docs/50_writing_tests.md), [use the WebSocket API](docs/40_web_socket_api.md).
 - To support the work on QZ, you can [buy me a coffee](https://www.buymeacoffee.com/cagnulein).
 
 [![Translation status](https://hosted.weblate.org/widget/qz/multi-auto.svg)](https://hosted.weblate.org/engage/qz/)
@@ -115,5 +125,9 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 - Related project: [treadmill-bridge](https://github.com/ProH4Ck/treadmill-bridge) by ProH4Ck
 - Icons in this documentation are from [Flaticon](https://www.flaticon.com)
 - License: [GPL-3.0](LICENSE)
+
+## Stars
+
+<a href="https://www.star-history.com/#cagnulein/qdomyos-zwift&Date"><img src="https://api.star-history.com/svg?repos=cagnulein/qdomyos-zwift&type=Date" width="600" alt="Chart of the GitHub stars of QZ over time"></a>
 
 QZ is not affiliated with or endorsed by any subscription service or maker of exercise equipment.
