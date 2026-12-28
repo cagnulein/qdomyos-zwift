@@ -238,6 +238,164 @@ TEST_F(FakeDeviceTests, AChosenDirconMachineGoesFirst) {
     }
 }
 
+// The DirCon machine chosen in the settings and what the Bluetooth search finds next to it. There is no search in the tests, and
+// without one a DirCon machine is connected as soon as it is announced. So it is not announced here: it is in the list only,
+// as it is for deviceDiscovered() in the middle of a search
+class ChosenDirconTests : public FakeDeviceTests {
+  protected:
+    const QString kickr = QStringLiteral("KICKR 0001 (DirCon)");
+    const QString belt = QStringLiteral("HRM 0001");
+
+    discoveryoptions chosen() const {
+        discoveryoptions options;
+        options.deviceName = kickr;
+        options.startDiscovery = false;
+        options.logs = false;
+        return options;
+    }
+
+    void showUp(bluetooth &bt) {
+        DirconDiscovery *dircon = bt.findChild<DirconDiscovery *>();
+        ASSERT_NE(nullptr, dircon);
+        QObject::disconnect(dircon, &DirconDiscovery::deviceDiscovered, &bt, nullptr);
+        DirconDeviceInfo info;
+        info.name = QStringLiteral("KICKR 0001");
+        info.displayName = kickr;
+        info.address = QStringLiteral("127.0.0.1");
+        info.port = 1;
+        dircon->addDevice(info);
+    }
+
+    void found(bluetooth &bt, const QString &name) {
+        bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(qHash(name)) + 1), name, 0));
+        QCoreApplication::processEvents();
+    }
+
+    std::string connected(bluetooth &bt) {
+        return bt.device() ? bt.device()->metaObject()->className() : "";
+    }
+};
+
+TEST_F(ChosenDirconTests, IsConnectedBeforeTheEndOfTheSearch) {
+    bluetooth bt(chosen());
+    bt.onHomeformReady();
+    QCoreApplication::processEvents();
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("", connected(bt)) << "it is not on the network yet";
+    showUp(bt);
+    QStringList names;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                     [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+    found(bt, QStringLiteral("QZ nearby 2"));
+    EXPECT_EQ("wahoodirconbike", connected(bt)) << "it waits for the end of the search";
+    // the search goes on, and ends: no second machine
+    found(bt, QStringLiteral("Domyos nearby"));
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    EXPECT_EQ("wahoodirconbike", std::string(names.join(',').toUtf8().constData()));
+    bt.restart();
+}
+
+TEST_F(ChosenDirconTests, FoundWhileTheMainPageIsLoading) {
+    for (bool somethingNearby : {false, true}) {
+        bluetooth bt(chosen());
+        showUp(bt);
+        if (somethingNearby)
+            found(bt, QStringLiteral("QZ nearby"));
+        EXPECT_EQ("", connected(bt)) << "before the main page is ready";
+        bt.onHomeformReady();
+        QCoreApplication::processEvents();
+        EXPECT_EQ("wahoodirconbike", connected(bt)) << somethingNearby;
+        bt.restart();
+    }
+}
+
+// The accessories are connected with the machine, from the devices found so far
+TEST_F(ChosenDirconTests, WaitsForASensorOnInTheSettings) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    showUp(bt);
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("", connected(bt)) << "the belt would be lost";
+    found(bt, belt);
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    bt.restart();
+}
+
+// The first search gave the belt up, and the machine was not there either: the next one may find both
+TEST_F(ChosenDirconTests, WaitsForTheSensorInALaterSearchToo) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+    showUp(bt);
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("", connected(bt)) << "the belt would be lost";
+    found(bt, belt);
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    bt.restart();
+}
+
+TEST_F(ChosenDirconTests, IsConnectedWithoutTheSensorAtTheEndOfTheSearch) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    for (bool windows : {false, true}) {
+        bluetooth bt(chosen());
+        bt.homeformLoaded = true;
+        showUp(bt);
+        found(bt, QStringLiteral("QZ nearby"));
+        EXPECT_EQ("", connected(bt)) << windows;
+        if (windows)
+            bt.stopWaitingForAccessories();
+        else
+            ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+        EXPECT_EQ("wahoodirconbike", connected(bt)) << windows;
+        bt.restart();
+    }
+}
+
+// One fan found, or two Zwift controllers, does not mean that there are no more of them
+TEST_F(ChosenDirconTests, WaitsForTheWholeSearchWithTheFansOrTheZwiftControllersOn) {
+    for (const QString &key : {QZSettings::fitmetria_fanfit_enable, QZSettings::zwift_click, QZSettings::zwift_play}) {
+        testSettings.qsettings.setValue(key, true);
+        bluetooth bt(chosen());
+        bt.homeformLoaded = true;
+        showUp(bt);
+        found(bt, QStringLiteral("HEADWIND 0001"));
+        found(bt, QStringLiteral("Zwift Click"));
+        found(bt, QStringLiteral("Zwift Play"));
+        found(bt, QStringLiteral("QZ nearby"));
+        EXPECT_EQ("", connected(bt)) << "the next one would be lost: " << key.toUtf8().constData();
+        ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+        EXPECT_EQ("wahoodirconbike", connected(bt)) << key.toUtf8().constData();
+        bt.restart();
+        testSettings.qsettings.remove(key);
+    }
+}
+
+// Nothing nearby at all: without this it was never connected on Windows
+TEST_F(ChosenDirconTests, IsConnectedAtTheEndOfAnEmptySearch) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    showUp(bt);
+    bt.stopWaitingForAccessories();
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    bt.restart();
+}
+
+TEST_F(ChosenDirconTests, DoesNotTakeTheTurnOfTheMachinePickedInGymMode) {
+    testSettings.qsettings.setValue(QZSettings::gym_mode, true);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    bt.selectGymModeDevice(QStringLiteral("Another bike"));
+    showUp(bt);
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("", connected(bt));
+    bt.stopWaitingForAccessories();
+    EXPECT_EQ("", connected(bt)) << "the end of the search on Windows";
+    bt.restart();
+}
+
 TEST_F(FakeDeviceTests, IsMadeWhenTheChosenDirconMachineDoesNotShowUp) {
     testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
 
@@ -253,6 +411,21 @@ TEST_F(FakeDeviceTests, IsMadeWhenTheChosenDirconMachineDoesNotShowUp) {
     ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
     ASSERT_NE(nullptr, bt.device()) << "not made at the end of the search";
     EXPECT_STREQ("fakebike", bt.device()->metaObject()->className());
+
+    // too late: it is not connected next to the fake one
+    QStringList names;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt,
+                     [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
+    DirconDiscovery *dircon = bt.findChild<DirconDiscovery *>();
+    ASSERT_NE(nullptr, dircon);
+    DirconDeviceInfo kickr;
+    kickr.name = QStringLiteral("KICKR 0001");
+    kickr.displayName = options.deviceName;
+    kickr.address = QStringLiteral("127.0.0.1");
+    kickr.port = 1;
+    dircon->addDevice(kickr);
+    EXPECT_EQ("", std::string(names.join(',').toUtf8().constData())) << "a second machine";
+    EXPECT_FALSE(dircon->findDeviceByName(kickr.displayName).displayName.isEmpty()) << "it is not in the device list";
     bt.restart();
 }
 
