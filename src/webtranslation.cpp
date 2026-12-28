@@ -331,6 +331,8 @@ const WebTranslationEntry entries[] = {
     {"floating.layoutClassicHint", QT_TRANSLATE_NOOP("WebTranslations", "The original table")},
     {"floating.selectMetricsToDisplay", QT_TRANSLATE_NOOP("WebTranslations", "Select metrics to display")},
     {"floating.selectMetrics", QT_TRANSLATE_NOOP("WebTranslations", "Select Metrics")},
+    //: Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.
+    {"floating.controls", QT_TRANSLATE_NOOP("WebTranslations", "Controls")},
     {"floating.fullControls", QT_TRANSLATE_NOOP("WebTranslations", "Full Controls")},
     {"floating.close", QT_TRANSLATE_NOOP("WebTranslations", "Close")},
     {"floating.startPause", QT_TRANSLATE_NOOP("WebTranslations", "Start/Pause")},

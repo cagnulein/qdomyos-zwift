@@ -3238,6 +3238,11 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Chọn chỉ số</translation>
     </message>
     <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Bảng điều khiển</translation>
+    </message>
+    <message>
         <source>Full Controls</source>
         <translation>Bảng điều khiển đầy đủ</translation>
     </message>
