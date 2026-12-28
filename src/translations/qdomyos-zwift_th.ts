@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4820,6 +4821,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>ออฟเซ็ต </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>ไม่มี</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -8281,6 +8286,14 @@ Please enter it below:</source>
         <translation>Android 16 ขึ้นไป: บนลู่วิ่ง ชิปบนแถบสถานะจะ​แสดงค่านี้แทน “ค่าที่แสดงใน Live Update (Android)” ค่าเริ่มต้นคือ​ระยะทางรวม</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>บันทึกการออกกำลังกายเมื่อลู่วิ่งหยุด</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>จบและบันทึกการออกกำลังกายของ QZ เมื่อลู่วิ่ง FTMS ที่รองรับแจ้งการหยุด (Stop) จากคอนโซล การพักไม่ทำให้การออกกำลังกายจบลง ค่าเริ่มต้น: ปิด</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>แท็กลู่วิ่งของ Strava</translation>
     </message>
@@ -10219,7 +10232,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>สำหรับเครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า FTMS Bike และ FTMS Rower เป็นปิดใช้งาน แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัยแบบอ่านอย่างเดียว</translation>
+        <translation>สำหรับเครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า “จักรยาน FTMS” และ “เครื่องกรรเชียงบก FTMS” เป็น “ปิดใช้งาน” แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัยแบบอ่านอย่างเดียว</translation>
     </message>
 </context>
 <context>
@@ -11103,7 +11116,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>ดัชนีลำดับ:</translation>
+        <translation type="vanished">ดัชนีลำดับ:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

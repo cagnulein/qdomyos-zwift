@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4830,6 +4831,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Съпр. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Н/П</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 уд./мин</translation>
@@ -5176,13 +5181,13 @@ and restart QZ</source>
         <translation>Ниво на темпото</translation>
     </message>
     <message>
-            <source>Cadence (spm)</source>
-            <translation>Каданс (кр./мин)</translation>
-        </message>
-        <message>
-            <source>T.Stroke Rate</source>
-            <translation>Целева честота загр.</translation>
-        </message>
+        <source>Cadence (spm)</source>
+        <translation>Каданс (кр./мин)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Целева честота загр.</translation>
+    </message>
     <message>
         <source>Req. Speed (%1/h)</source>
         <translation>Необх. скорост (%1/h)</translation>
@@ -9162,6 +9167,14 @@ IMPORTANT NOTES:
         <translation>Android 16 и по-нови: при бягаща пътека този показател се показва в лентата на състоянието вместо „Показател за Live Update в Android“. По подразбиране е одометър.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Запазване на тренировката при спиране на пътеката</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завършва и запазва тренировката в QZ, когато съвместима FTMS пътека съобщи за спиране (Stop) от конзолата си. Паузата не завършва тренировката. По подразбиране е изключено.</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Закъснение на наклона:</translation>
     </message>
@@ -11111,7 +11124,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Индекс на подредбата:</translation>
+        <translation type="vanished">Индекс на подредбата:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

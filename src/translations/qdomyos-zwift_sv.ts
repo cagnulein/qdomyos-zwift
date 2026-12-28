@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -4418,7 +4419,7 @@ Det kan ta en stund vid första starten.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -8461,6 +8462,14 @@ Ange den nedan:</translation>
         <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spara träningspasset när löpbandet stannar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Avslutar och sparar träningspasset i QZ när ett kompatibelt FTMS-löpband rapporterar stopp från konsolen. Paus avslutar inte passet. Standard: av.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-tagg för löpband</translation>
     </message>
@@ -10291,7 +10300,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in FTMS Bike och FTMS Rower på Inaktiverad och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
     </message>
 </context>
 <context>
@@ -11175,7 +11184,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteringsindex:</translation>
+        <translation type="vanished">Sorteringsindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

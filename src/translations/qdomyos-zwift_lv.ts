@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. &apos;gada&apos; d. MMMM</translation>
     </message>
     <message>
@@ -4846,6 +4847,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Pret. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/P</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 sit./min</translation>
@@ -8422,6 +8427,14 @@ Ievadiet to zemāk:</translation>
         <translation>Ātrums</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Saglabāt treniņu, kad skrejceliņš apstājas</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Pabeidz un saglabā QZ treniņu, kad saderīgs FTMS skrejceliņš no savas konsoles ziņo par apturēšanu (Stop). Pauze treniņu nepabeidz. Pēc noklusējuma: izslēgts.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echelon opcijas</translation>
     </message>
@@ -11111,7 +11124,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Kārtošanas indekss:</translation>
+        <translation type="vanished">Kārtošanas indekss:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

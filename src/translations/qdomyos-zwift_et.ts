@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4846,6 +4847,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Takist. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 l/min</translation>
@@ -8422,6 +8427,14 @@ Sisestage see allpool:</translation>
         <translation>Kiirus</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvesta treening jooksulindi peatumisel</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Lõpetab ja salvestab QZ treeningu, kui ühilduv FTMS-jooksulint teatab oma konsoolilt peatamisest (Stop). Paus treeningut ei lõpeta. Vaikimisi: väljas.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echeloni valikud</translation>
     </message>
@@ -11111,7 +11124,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestusindeks:</translation>
+        <translation type="vanished">Järjestusindeks:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

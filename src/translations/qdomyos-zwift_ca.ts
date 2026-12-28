@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM &apos;del&apos; yyyy</translation>
     </message>
     <message>
@@ -4820,6 +4821,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>desplaçament </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -8281,6 +8286,14 @@ Introdueix-lo a continuació:</translation>
         <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d’estat mostra aquesta mètrica en lloc de «Mètrica del Live Update (Android)». Per defecte: odòmetre.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Desa l’entrenament quan la cinta s’atura</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Finalitza i desa l’entrenament de QZ quan una cinta de córrer FTMS compatible comunica una aturada (Stop) des de la seva consola. La pausa no finalitza l’entrenament. Per defecte: desactivat.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Etiqueta de cinta de córrer de Strava</translation>
     </message>
@@ -10219,7 +10232,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Només per a l’antic rem DKN TC174. Configura FTMS Bike i FTMS Rower com a Desactivat i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
+        <translation>Només per a l’antic rem DKN TC174. Configura «Bicicleta FTMS» i «Rem FTMS» com a «Desactivat» i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
 </context>
 <context>
@@ -11103,7 +11116,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índex d’ordre:</translation>
+        <translation type="vanished">Índex d’ordre:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

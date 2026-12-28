@@ -34,7 +34,7 @@
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पावर</translation>
     </message>
     <message>
         <source>Heart Rate</source>
@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -1684,7 +1685,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">मदद</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -1930,7 +1931,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पावर</translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -2289,7 +2290,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पावर</translation>
     </message>
     <message>
         <source>Force Speed</source>
@@ -2753,11 +2754,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Jump Rope</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रस्सी कूद</translation>
     </message>
     <message>
         <source>Stair Climber</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">स्टेयर क्लाइंबर</translation>
     </message>
     <message>
         <source>Ramp Unit</source>
@@ -4359,7 +4360,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पावर</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -4693,7 +4694,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बंद</translation>
     </message>
     <message>
         <source>HRV (ms)</source>
@@ -4701,7 +4702,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Searching for the device...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">डिवाइस खोजा जा रहा है...</translation>
     </message>
     <message>
         <source>%1 found</source>
@@ -4803,6 +4804,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>लागू नहीं</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5426,7 +5431,7 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">मदद</translation>
     </message>
     <message>
         <source>Community</source>
@@ -8199,6 +8204,14 @@ Please enter it below:</source>
         <translation>Android 16 और नए: ट्रेडमिल पर स्टेटस बार की चिप “Live Update मीट्रिक (Android)” की जगह यह मीट्रिक दिखाती है। डिफ़ॉल्ट: कुल दूरी।</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>ट्रेडमिल रुकने पर वर्कआउट सहेजें</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>जब कोई संगत FTMS ट्रेडमिल अपने कंसोल से Stop की सूचना देती है, तो QZ वर्कआउट समाप्त करके सहेजता है। विराम से वर्कआउट समाप्त नहीं होता। डिफ़ॉल्ट: बंद।</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8812,7 +8825,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wahoo direct connect</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Wahoo डायरेक्ट कनेक्ट</translation>
     </message>
     <message>
         <source>MyWhoosh Compatibility</source>
@@ -9248,7 +9261,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Classic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">क्लासिक</translation>
     </message>
     <message>
         <source>Horizontal</source>
@@ -9404,7 +9417,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बंद</translation>
     </message>
     <message>
         <source>3 seconds</source>
@@ -9432,7 +9445,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पावर</translation>
     </message>
     <message>
         <source>Manual</source>
@@ -11029,7 +11042,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>क्रम सूचकांक:</translation>
+        <translation type="vanished">क्रम सूचकांक:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

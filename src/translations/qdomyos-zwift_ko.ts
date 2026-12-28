@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy년 M월 d일</translation>
     </message>
     <message>
@@ -4434,7 +4435,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">없음</translation>
+        <translation>없음</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -8509,6 +8510,14 @@ Please enter it below:</source>
         <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>트레드밀이 멈추면 운동 저장</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>호환되는 FTMS 트레드밀이 콘솔에서 정지(Stop)를 알리면 QZ 운동을 종료하고 저장합니다. 일시 중지로는 운동이 종료되지 않습니다. 기본값: 꺼짐.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>
@@ -10315,7 +10324,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>구형 DKN TC174 로잉 머신 전용입니다. FTMS Bike와 FTMS Rower를 비활성화로 설정하고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
+        <translation>구형 DKN TC174 로잉 머신 전용입니다. ‘FTMS 자전거’ 및 ‘FTMS 로잉 머신’ 설정을 ‘사용 안 함’으로 바꾸고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
     </message>
 </context>
 <context>
@@ -11199,7 +11208,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>order index:</source>
-        <translation>정렬 순서:</translation>
+        <translation type="vanished">정렬 순서:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

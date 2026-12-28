@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy &apos;m&apos;. MMMM d &apos;d&apos;.</translation>
     </message>
     <message>
@@ -4846,6 +4847,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Pasipr. %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Nėra</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 tv./min</translation>
@@ -8422,6 +8427,14 @@ Please enter it below:</source>
         <translation>Greitis</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Įrašyti treniruotę sustojus bėgimo takeliui</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Užbaigia ir įrašo QZ treniruotę, kai suderinamas FTMS bėgimo takelis iš savo pulto praneša apie sustabdymą (Stop). Pauzė treniruotės neužbaigia. Numatyta: išjungta.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Bėgimo takelio Echelon parinktys</translation>
     </message>
@@ -11111,7 +11124,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Rikiavimo indeksas:</translation>
+        <translation type="vanished">Rikiavimo indeksas:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

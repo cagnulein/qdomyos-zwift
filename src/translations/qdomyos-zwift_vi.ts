@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM, yyyy</translation>
     </message>
     <message>
@@ -4820,6 +4821,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>độ bù </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /phút</translation>
     </message>
@@ -8281,6 +8286,14 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Android 16 trở lên: trên máy chạy bộ, chip trên thanh trạng thái hiển thị chỉ số này thay cho Chỉ số Live Update (Android). Mặc định là tổng quãng đường.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Lưu buổi tập khi máy chạy bộ dừng</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Kết thúc và lưu buổi tập QZ khi máy chạy bộ FTMS tương thích báo dừng (Stop) từ bảng điều khiển. Tạm dừng không kết thúc buổi tập. Mặc định: tắt.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Thẻ máy chạy bộ Strava</translation>
     </message>
@@ -10219,7 +10232,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt FTMS Bike và FTMS Rower thành Tắt rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
+        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt “Xe đạp FTMS” và “Máy chèo thuyền FTMS” thành “Tắt” rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
     </message>
 </context>
 <context>
@@ -11103,7 +11116,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Chỉ số thứ tự:</translation>
+        <translation type="vanished">Chỉ số thứ tự:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

@@ -34,15 +34,15 @@
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potência</translation>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Frequência cardíaca</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadência</translation>
     </message>
     <message>
         <source>Resistance</source>
@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
     </message>
     <message>
@@ -1684,7 +1685,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ajuda</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -1930,7 +1931,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potência</translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -2285,11 +2286,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadência</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potência</translation>
     </message>
     <message>
         <source>Force Speed</source>
@@ -2297,7 +2298,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventilador</translation>
     </message>
     <message>
         <source>Peloton Res.</source>
@@ -2753,11 +2754,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Jump Rope</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Corda de pular</translation>
     </message>
     <message>
         <source>Stair Climber</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Escada</translation>
     </message>
     <message>
         <source>Ramp Unit</source>
@@ -2801,7 +2802,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Frequência cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -4359,7 +4360,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potência</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -4693,7 +4694,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desligado</translation>
     </message>
     <message>
         <source>HRV (ms)</source>
@@ -4701,7 +4702,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Searching for the device...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Procurando o dispositivo...</translation>
     </message>
     <message>
         <source>%1 found</source>
@@ -4803,6 +4804,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5426,7 +5431,7 @@ Não: o QZ o mantém como esteira e não pergunta de novo (o remo ergométrico a
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ajuda</translation>
     </message>
     <message>
         <source>Community</source>
@@ -6099,7 +6104,7 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventilador</translation>
     </message>
     <message>
         <source>Jouls</source>
@@ -8199,6 +8204,14 @@ Please enter it below:</source>
         <translation>Android 16 e posterior: em uma esteira, o chip da barra de status mostra esta métrica em vez de “Android Live Update Metric”. Padrão: odômetro.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvar o treino quando a esteira parar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Encerra e salva o treino do QZ quando uma esteira FTMS compatível informa uma parada (Stop) pelo console. A pausa não encerra o treino. Padrão: desativado.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8812,7 +8825,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wahoo direct connect</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Conexão direta Wahoo</translation>
     </message>
     <message>
         <source>MyWhoosh Compatibility</source>
@@ -9248,7 +9261,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Classic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clássico</translation>
     </message>
     <message>
         <source>Horizontal</source>
@@ -9404,7 +9417,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desligado</translation>
     </message>
     <message>
         <source>3 seconds</source>
@@ -9432,7 +9445,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potência</translation>
     </message>
     <message>
         <source>Manual</source>
@@ -9596,7 +9609,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Frequência cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -9608,7 +9621,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadência</translation>
     </message>
     <message>
         <source>Power Distribution</source>
@@ -10327,7 +10340,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadência</translation>
     </message>
     <message>
         <source>Enable Cadence color</source>
@@ -10443,7 +10456,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventilador</translation>
     </message>
     <message>
         <source>Built-in treadmill fan speed (Treadmill only)</source>
@@ -11029,7 +11042,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de ordenação:</translation>
+        <translation type="vanished">Índice de ordenação:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>

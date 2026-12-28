@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4846,6 +4847,10 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Odpor %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 tepov/min</translation>
@@ -8422,6 +8427,14 @@ Zadajte ho nižšie:</translation>
         <translation>Rýchlosť</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Uložiť tréning pri zastavení pásu</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ukončí a uloží tréning v QZ, keď kompatibilný bežecký pás FTMS ohlási zastavenie (Stop) zo svojej konzoly. Pauza tréning neukončí. Predvolené: vypnuté.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Možnosti Echelon</translation>
     </message>
@@ -11111,7 +11124,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Index poradia:</translation>
+        <translation type="vanished">Index poradia:</translation>
     </message>
     <message>
         <source>Required Speed (Target Average)</source>

@@ -355,6 +355,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -4820,6 +4821,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>korj. </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>–</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -8281,6 +8286,14 @@ Syötä se alle:</translation>
         <translation>Android 16 ja uudemmat: juoksumatolla tilapalkin siru näyttää tämän mittarin asetuksen ”Live Update -mittari (Android)” sijaan. Oletus on kokonaismatka.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Tallenna harjoitus, kun juoksumatto pysähtyy</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Päättää ja tallentaa QZ-harjoituksen, kun yhteensopiva FTMS-juoksumatto ilmoittaa konsolistaan pysäytyksestä (Stop). Tauko ei päätä harjoitusta. Oletus: pois.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Stravan juoksumattotunniste</translation>
     </message>
@@ -10219,7 +10232,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta FTMS Bike ja FTMS Rower tilaan Pois käytöstä ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
+        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta ”FTMS-pyörä” ja ”FTMS-soutulaite” tilaan ”Pois käytöstä” ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
     </message>
 </context>
 <context>
@@ -11103,7 +11116,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestysnumero:</translation>
+        <translation type="vanished">Järjestysnumero:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
