@@ -191,10 +191,12 @@ jobs:
           qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
           # Same sequential ABI build as main.yml to avoid Qt 5.15's shared metatypes race.
           make qmake_all
+          # Install each ABI right after its build: the next one rewrites qdomyos-zwift_qmltyperegistrations.cpp,
+          # so a make or make install for all the ABIs at the end would link the first three again.
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             make -j4 -C src -f Makefile.qdomyos-zwift "$abi-all"
+            make -C src -f Makefile.qdomyos-zwift INSTALL_ROOT=${{ github.workspace }}/output/android/ "$abi-install"
           done
-          make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
           cat src/android-qdomyos-zwift-deployment-settings.json
           python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
 
