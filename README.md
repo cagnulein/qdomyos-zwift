@@ -1,5 +1,7 @@
 # QZ (qdomyos-zwift)
 
+## QZ is not affiliated with or endorsed by any subscription service or maker of exercise equipment.
+
 QZ connects your treadmill, bike, elliptical or rower to Zwift and other training apps. It reads the machine over Bluetooth, shows your numbers, and passes them on to the app as if you had a supported smart trainer. Where the machine allows it, the app can also change the resistance, the incline and the speed.
 
 [<img src="docs/img/google_play.png" alt="Get it on Google Play" height="40">](https://play.google.com/store/apps/details?id=org.cagnulen.qdomyoszwift)
@@ -94,7 +96,7 @@ With Peloton, QZ sends your cadence and heart rate from a bike or an elliptical 
 
 |Where|How|
 |:---|:---|
-|Android phone or tablet|[Google Play](https://play.google.com/store/apps/details?id=org.cagnulen.qdomyoszwift)|
+|Android phone or tablet|[Google Play](https://play.google.com/store/apps/details?id=org.cagnulen.qdomyoszwift), or [join the beta](https://play.google.com/apps/testing/org.cagnulen.qdomyoszwift) to get new things earlier|
 |iPhone or iPad|[App Store](https://apps.apple.com/app/id1543684531)|
 |NordicTrack or ProForm console|[Guide](docs/faq/nordictrack-ifit.md)|
 |Peloton console|A separate build for each console, see the [guide](docs/faq/peloton.md)|
@@ -123,5 +125,3 @@ On a computer without a screen, run `sudo ./qdomyos-zwift -no-gui`.
 ## Stars
 
 <a href="https://www.star-history.com/#cagnulein/qdomyos-zwift&Date"><img src="https://api.star-history.com/svg?repos=cagnulein/qdomyos-zwift&type=Date" width="600" alt="Chart of the GitHub stars of QZ over time"></a>
-
-QZ is not affiliated with or endorsed by any subscription service or maker of exercise equipment.
