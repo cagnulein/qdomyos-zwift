@@ -4806,7 +4806,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation>लागू नहीं</translation>
+        <translation>उपलब्ध नहीं</translation>
     </message>
     <message>
         <source> /min</source>

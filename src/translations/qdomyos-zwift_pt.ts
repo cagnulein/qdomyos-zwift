@@ -10248,7 +10248,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation>Use os botões Di2 nas manetes de travão para mudar de relação no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (aumentar a marcha) e o outro a D-FLY Ch2 (reduzir a marcha). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
+        <translation>Use os botões Di2 nas manetes de travão para mudar as marchas no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir marcha) e o outro a D-FLY Ch2 (descer marcha). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
@@ -10256,7 +10256,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation>Ch1 passa a reduzir a marcha e Ch2 a aumentar a marcha.</translation>
+        <translation>Ch1 passa a descer marcha e Ch2 a subir marcha.</translation>
     </message>
     <message>
         <source>ProForm/NordicTrack Generic (Experimental)</source>
