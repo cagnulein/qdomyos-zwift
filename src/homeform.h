@@ -824,7 +824,7 @@ class homeform : public QObject {
     int zwiftLogin() { return m_zwiftLoginState; }
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
-    // the messages since the last call, in their order: { text, series } (main.qml, showPendingToasts())
+    // the messages since the last call, in their order: { text, series, untilTapped } (main.qml, showPendingToasts())
     Q_INVOKABLE QVariantList takeToasts();
     bool stravaUploadRequested() { return m_stravaUploadRequested; }
     bool garminMfaRequested() { return m_garminMfaRequested; }
@@ -900,9 +900,17 @@ class homeform : public QObject {
     // series: a name for messages that follow each other (a progress, the readings of a sensor); a new one replaces
     // the one on the screen instead of adding another toast
     void setToastRequested(const QString &value, const QString &series = QString());
-    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
+    // a message that asks the user to do something: it stays on the screen until it is tapped, or until
+    // clearToasts(series) once its reason is gone. With a series, a repeat is not shown for 5 minutes after the tap,
+    // or until clearToasts(): for a driver that sends it at every try
+    void setToastUntilTapped(const QString &value, const QString &series = QString());
+    void clearToasts(const QString &series);
+    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now.
+    // Once for each message: some drivers find the same thing at every write or at every connection
     void requestRestartToApply(QString message) {
-        m_restartToApply = true;
+        if (m_restartsToApply.contains(message))
+            return;
+        m_restartsToApply.append(message);
         emit restartToApplyRequested(message);
     }
     // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
@@ -1068,6 +1076,17 @@ class homeform : public QObject {
     // however short. Returns {page, pages}, {0, 0} for an empty view
     static QPair<int, int> voiceOverPage(qreal first, qreal last, qreal view, qreal now);
 
+    // User-adjustable advisory treadmill goal. Does not send speed commands.
+    Q_INVOKABLE void configureRequiredSpeedTarget(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh() const { return m_requiredSpeedTargetAverageKmh; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes() const { return m_requiredSpeedTargetDurationMinutes; }
+    Q_INVOKABLE bool requiredSpeedUsesMiles() const;
+    Q_INVOKABLE void configureRequiredSpeedTarget2(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh2() const { return m_requiredSpeedTargetAverageKmh2; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes2() const { return m_requiredSpeedTargetDurationMinutes2; }
+    Q_INVOKABLE void configureRequiredSpeedTarget3(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh3() const { return m_requiredSpeedTargetAverageKmh3; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes3() const { return m_requiredSpeedTargetDurationMinutes3; }
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
@@ -1436,6 +1455,9 @@ public:
     DataObject *target_zone;
     DataObject *rower_pace_level;
     DataObject *target_speed;
+    DataObject *required_speed;
+    DataObject *required_speed_2;
+    DataObject *required_speed_3;
     DataObject *target_pace;
     DataObject *target_incline;
     DataObject *ftp;
@@ -1536,6 +1558,12 @@ public:
     QHash<QObject *, QPair<QString, QString>> m_tileKeys;
     TemplateInfoSenderBuilder *userTemplateManager = nullptr;
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
+    double m_requiredSpeedTargetAverageKmh = 10.0;
+    int m_requiredSpeedTargetDurationMinutes = 60;
+    double m_requiredSpeedTargetAverageKmh2 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes2 = 60;
+    double m_requiredSpeedTargetAverageKmh3 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes3 = 60;
     QList<QObject *> dataList;
     QList<SessionLine> Session;
 
@@ -1678,8 +1706,9 @@ public:
     QTimer m_ftmsNoDataTimer;
     int m_ftmsNoDataSeconds = 0;
     bool m_ftmsHintHome = true;
-    // a driver found the setting for the machine by itself, and it works after a restart: nothing to ask about it
-    bool m_restartToApply = false;
+    // a driver found the setting for the machine by itself, and it works after a restart: the messages already asked,
+    // and with one of them nothing else to ask about the machine
+    QStringList m_restartsToApply;
     void ftmsNoDataCheck();
     bool offerMachineWorksHint();
     bool openSupportEmail(const QString &subject, QString body, const QString &attachmentPath);
@@ -1827,6 +1856,7 @@ public:
     const int32_t resistanceOffsetJog = 1;
 
     void update();
+    void refreshRequiredSpeedTile();
     void ten_hz();
     void checkClipboardForWorkout();
     double heartRateMax();

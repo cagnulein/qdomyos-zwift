@@ -769,6 +769,34 @@ Ali želite vklopiti zahtevane storitve?</translation>
         <source>Tile options: %1</source>
         <translation>Možnosti ploščice: %1</translation>
     </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cilj potrebne hitrosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Ciljno povprečje (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Ciljna povprečna hitrost</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Skupno trajanje (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Skupno trajanje v minutah</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Samo informativno. Ne spreminja hitrosti tekalne steze.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Uredi cilj hitrosti</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5150,6 +5178,36 @@ in znova zaženite QZ</translation>
     <message>
         <source>Cadence (spm)</source>
         <translation>Kadenca (kor/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cilj. zavesljaji/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potrebna hitrost (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potrebna hitrost %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas je potekel</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Povp. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenca (skok/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cilj. kad. (skok/min)</translation>
     </message>
 </context>
 <context>
@@ -11054,6 +11112,18 @@ Privzeto: A = -0.96, B = 1.33</translation>
     <message>
         <source>order index:</source>
         <translation>Vrstni indeks:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebna hitrost (ciljno povprečje)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebna hitrost %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Samo tekalna steza. Prikaže hitrost, potrebno za dosego ciljnega povprečja v izbranem času. Tapnite ploščico za spremembo ciljev; ne upravlja steze.</translation>
     </message>
 </context>
 <context>

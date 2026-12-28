@@ -454,6 +454,14 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
     QSettings settings;
     QList<trainrow> list;
     QXmlStreamReader stream(input);
+    // An explicit workout incline anywhere in the file takes precedence.
+    QXmlStreamReader inclineScan(input);
+    bool hasExplicitIncline = false;
+    while (!inclineScan.atEnd()) {
+        inclineScan.readNext();
+        if (inclineScan.isStartElement() && inclineScan.attributes().hasAttribute(QStringLiteral("Incline")))
+            hasExplicitIncline = true;
+    }
     double thresholdSecPerKm = 0;
     double localFtpOverride = -1.0;
     QString sportType = QStringLiteral("");
@@ -466,6 +474,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
     // Storage for text events to associate with current workout segment
     QList<trainrow::TextEvent> pendingTextEvents;
     int currentSegmentStartIndex = -1;
+    bool currentSegmentIsSteadyState = false;
 
     while (!stream.atEnd()) {
         stream.readNext();
@@ -487,6 +496,25 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 tags->append("#" + atts.value(QStringLiteral("name")).toString() + " ");
             }
         } else if (name.toLower().contains(QStringLiteral("textevent"))) {
+            // The Intervals.icu step description may contain (inc:1.5).
+            // It is a percentage, not the fractional ZWO Incline attribute.
+            if (stream.isStartElement() && !hasExplicitIncline && currentSegmentIsSteadyState &&
+                sportType.contains(QStringLiteral("run"), Qt::CaseInsensitive) &&
+                currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.size() &&
+                atts.hasAttribute(QStringLiteral("message")) &&
+                (!atts.hasAttribute(QStringLiteral("timeoffset")) ||
+                 atts.value(QStringLiteral("timeoffset")) == QStringLiteral("0"))) {
+                const QString message = atts.value(QStringLiteral("message")).toString();
+                const int start = message.indexOf(QStringLiteral("(inc:"), 0, Qt::CaseInsensitive);
+                const int end = start < 0 ? -1 : message.indexOf(QLatin1Char(')'), start + 5);
+                if (start >= 0 && end > start + 5 &&
+                    message.indexOf(QStringLiteral("(inc:"), end + 1, Qt::CaseInsensitive) < 0) {
+                    bool ok = false;
+                    const double incline = message.mid(start + 5, end - start - 5).trimmed().toDouble(&ok);
+                    if (ok && qIsFinite(incline))
+                        list[currentSegmentStartIndex].inclination = incline;
+                }
+            }
             // Parse text event
             if (atts.hasAttribute(QStringLiteral("timeoffset")) && atts.hasAttribute(QStringLiteral("message"))) {
                 trainrow::TextEvent evt;
@@ -512,6 +540,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
 
             // Mark start of new segment and clear pending text events
             currentSegmentStartIndex = list.length();
+            currentSegmentIsSteadyState = name.compare(QStringLiteral("SteadyState"), Qt::CaseInsensitive) == 0;
             pendingTextEvents.clear();
 
             if (name.compare(QStringLiteral("Step"), Qt::CaseInsensitive) == 0) {

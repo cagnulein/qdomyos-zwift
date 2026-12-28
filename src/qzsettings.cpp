@@ -1493,6 +1493,19 @@ const QString QZSettings::default_tile_sizes = QLatin1String("");
 const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
 const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
 
+const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
+const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
+const QString QZSettings::required_speed_target_average_kmh = QStringLiteral("required_speed_target_average_kmh");
+const QString QZSettings::required_speed_target_duration_minutes = QStringLiteral("required_speed_target_duration_minutes");
+const QString QZSettings::tile_required_speed_2_enabled = QStringLiteral("tile_required_speed_2_enabled");
+const QString QZSettings::tile_required_speed_2_order = QStringLiteral("tile_required_speed_2_order");
+const QString QZSettings::required_speed_2_target_average_kmh = QStringLiteral("required_speed_2_target_average_kmh");
+const QString QZSettings::required_speed_2_target_duration_minutes = QStringLiteral("required_speed_2_target_duration_minutes");
+const QString QZSettings::tile_required_speed_3_enabled = QStringLiteral("tile_required_speed_3_enabled");
+const QString QZSettings::tile_required_speed_3_order = QStringLiteral("tile_required_speed_3_order");
+const QString QZSettings::required_speed_3_target_average_kmh = QStringLiteral("required_speed_3_target_average_kmh");
+const QString QZSettings::required_speed_3_target_duration_minutes = QStringLiteral("required_speed_3_target_duration_minutes");
+
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
@@ -2676,6 +2689,18 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_sizes, QZSettings::default_tile_sizes},
     {QZSettings::ftms_hint_device, QZSettings::default_ftms_hint_device},
     {QZSettings::tile_averages_hidden, QZSettings::default_tile_averages_hidden},
+    {QZSettings::tile_required_speed_enabled, QZSettings::default_tile_required_speed_enabled},
+    {QZSettings::tile_required_speed_order, QZSettings::default_tile_required_speed_order},
+    {QZSettings::required_speed_target_average_kmh, QZSettings::default_required_speed_target_average_kmh},
+    {QZSettings::required_speed_target_duration_minutes, QZSettings::default_required_speed_target_duration_minutes},
+    {QZSettings::tile_required_speed_2_enabled, QZSettings::default_tile_required_speed_2_enabled},
+    {QZSettings::tile_required_speed_2_order, QZSettings::default_tile_required_speed_2_order},
+    {QZSettings::required_speed_2_target_average_kmh, QZSettings::default_required_speed_2_target_average_kmh},
+    {QZSettings::required_speed_2_target_duration_minutes, QZSettings::default_required_speed_2_target_duration_minutes},
+    {QZSettings::tile_required_speed_3_enabled, QZSettings::default_tile_required_speed_3_enabled},
+    {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
+    {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
+    {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

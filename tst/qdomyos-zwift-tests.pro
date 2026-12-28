@@ -51,6 +51,7 @@ SOURCES += \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
         ToolTests/currentsetuptests.cpp \
+        ToolTests/requiredspeedgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -113,6 +114,7 @@ SOURCES += \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
         Devices/TestTargetZoneStep.cpp \
+        Devices/TestConcept2SkiErgDistance.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

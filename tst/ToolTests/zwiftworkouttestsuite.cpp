@@ -104,3 +104,67 @@ void ZwiftWorkoutTestSuite::test_xmlExtensionWorkoutFileUsesZwiftParser() {
     EXPECT_DOUBLE_EQ(program->rows.at(7).inclination, 6.0);
     delete program;
 }
+
+void ZwiftWorkoutTestSuite::test_intervalsTextIncline() {
+    // The five steps from Dave's Intervals.icu export, with identifying metadata omitted.
+    const QByteArray workout = R"xml(<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workout_file>
+    <sportType>run</sportType>
+    <durationType>time</durationType>
+    <workout>
+        <SteadyState show_avg="1" Power="0.469" pace="2" CadenceHigh="115" CadenceLow="95" Duration="120">
+            <textevent message="Baseline (inc:0) | HR 90-129 bpm" duration="10"/>
+        </SteadyState>
+        <SteadyState show_avg="1" Power="0.469" pace="2" CadenceHigh="115" CadenceLow="95" Duration="120">
+            <textevent message="Hill (inc:1) | HR 90-129 bpm" duration="10"/>
+        </SteadyState>
+        <SteadyState show_avg="1" Power="0.469" pace="2" CadenceHigh="115" CadenceLow="95" Duration="120">
+            <textevent message="Hill (inc:1.5) | HR 90-129 bpm" duration="10"/>
+        </SteadyState>
+        <SteadyState show_avg="1" Power="0.469" pace="2" CadenceHigh="115" CadenceLow="95" Duration="120">
+            <textevent message="Hill (inc:3) | HR 90-129 bpm" duration="10"/>
+        </SteadyState>
+        <SteadyState show_avg="1" Power="0.469" pace="2" CadenceHigh="115" CadenceLow="95" Duration="120">
+            <textevent message="Recovery (inc:0) | HR 90-129 bpm" duration="10"/>
+        </SteadyState>
+    </workout>
+</workout_file>)xml";
+    const auto rows = zwiftworkout::load(workout);
+    QByteArray withoutText = workout;
+    withoutText.replace("(inc:", "(ignored:");
+    const auto baseline = zwiftworkout::load(withoutText);
+    ASSERT_EQ(rows.size(), 5);
+    ASSERT_EQ(baseline.size(), rows.size());
+    const double inclines[] = {0, 1, 1.5, 3, 0};
+    for (int i = 0; i < rows.size(); ++i) {
+        EXPECT_DOUBLE_EQ(rows.at(i).inclination, inclines[i]);
+        EXPECT_DOUBLE_EQ(rows.at(i).speed, baseline.at(i).speed);
+        EXPECT_EQ(rows.at(i).duration, baseline.at(i).duration);
+    }
+
+    // An explicit incline in any step disables text fallback for the whole file.
+    QByteArray explicitWorkout = workout;
+    const int first = explicitWorkout.indexOf("Duration=\"120\"");
+    explicitWorkout.insert(first + QByteArray("Duration=\"120\"").size(), " Incline=\"0.02\"");
+    const auto explicitRows = zwiftworkout::load(explicitWorkout);
+    const auto explicitBaseline = zwiftworkout::load(QByteArray(explicitWorkout).replace("(inc:", "(ignored:"));
+    ASSERT_EQ(explicitRows.size(), 5);
+    ASSERT_EQ(explicitBaseline.size(), 5);
+    EXPECT_DOUBLE_EQ(explicitRows.at(0).inclination, 2.0);
+    for (int i = 0; i < explicitRows.size(); ++i)
+        EXPECT_DOUBLE_EQ(explicitRows.at(i).inclination, explicitBaseline.at(i).inclination);
+
+    const QByteArray invalid = R"xml(<workout_file><sportType>run</sportType><durationType>time</durationType><workout>
+        <SteadyState Duration="60" Power="0.5"><textevent message="(inc:bad)"/></SteadyState>
+        <SteadyState Duration="60" Power="0.5"><textevent timeoffset="30" message="(inc:3)"/></SteadyState>
+        <SteadyState Duration="60" Power="0.5"><textevent message="(inc:1) (inc:2)"/></SteadyState>
+    </workout></workout_file>)xml";
+    QByteArray ignored = invalid;
+    ignored.replace("(inc:", "(ignored:");
+    const auto invalidRows = zwiftworkout::load(invalid);
+    const auto ignoredRows = zwiftworkout::load(ignored);
+    ASSERT_EQ(invalidRows.size(), 3);
+    ASSERT_EQ(ignoredRows.size(), 3);
+    for (int i = 0; i < invalidRows.size(); ++i)
+        EXPECT_DOUBLE_EQ(invalidRows.at(i).inclination, ignoredRows.at(i).inclination);
+}
