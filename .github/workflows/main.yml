@@ -2108,6 +2108,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         run: |
           docker run --rm --platform linux/arm/v6 \
             -v ${{ github.workspace }}:/workspace -w /workspace \
@@ -2122,7 +2123,7 @@ jobs:
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
               cat qdomyos-zwift.pro &&
-              qmake &&
+              qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
               make -j\$(nproc)
             "
 
@@ -2168,6 +2169,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi 64-bit
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         # Bullseye is EOL; pin APT to a snapshot containing the ARM64 toolchain.
         uses: docker://arm64v8/debian:bullseye-20241016
         with:
@@ -2185,7 +2187,7 @@ jobs:
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
             cat qdomyos-zwift.pro &&
-            qmake &&
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
             make -j$(nproc)
             "
 
