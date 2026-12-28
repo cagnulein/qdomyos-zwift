@@ -26,6 +26,10 @@
         <translation>大小</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>此尺寸只顯示數值。要顯示平均、最大或圖表，請選擇更大的尺寸。</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>顯示平均和最大</translation>
     </message>

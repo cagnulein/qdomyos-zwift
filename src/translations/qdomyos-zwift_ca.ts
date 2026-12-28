@@ -26,6 +26,10 @@
         <translation>Mida</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Aquesta mida només mostra el valor. Per a MITJ., MÀX. o un gràfic, trieu-ne una de més gran.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Mostra MITJ. i MÀX.</translation>
     </message>

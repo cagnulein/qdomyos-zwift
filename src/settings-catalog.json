@@ -17977,7 +17977,7 @@
     {
       "key": "tile_sizes",
       "name": "Tile Sizes",
-      "description": "Internal: the size of the tiles of the home page in cells, width x height (watt:2x1,heart:2x2). Chosen in the edit mode of the home page.",
+      "description": "Internal: the size of the tiles of the home page in cells, width x height (watt:2x1,heart:1x0.5). Chosen in the edit mode of the home page.",
       "parent": "Tiles Options",
       "type": "string",
       "qmlType": "string",

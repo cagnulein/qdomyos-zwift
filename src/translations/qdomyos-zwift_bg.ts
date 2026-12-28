@@ -26,6 +26,10 @@
         <translation>Размер</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Този размер показва само стойността. За СР., МАКС. или графика изберете по-голям.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Показвай СР. и МАКС.</translation>
     </message>

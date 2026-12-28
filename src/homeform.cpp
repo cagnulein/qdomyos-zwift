@@ -559,7 +559,7 @@ void DataObject::setChart(const QString &metric, bool full, int minutes) {
     m_chartMinutes = minutes;
     emit chartChanged();
 }
-void DataObject::setCells(const QSize &cells) {
+void DataObject::setCells(const QSizeF &cells) {
     if (m_cells == cells)
         return;
     m_cells = cells;
@@ -4721,12 +4721,12 @@ void homeform::updateTileCharts() {
 }
 
 // The setting may come from a file edited by hand or from another version: spaces and capitals do not matter, an entry
-// that is not a size of 1 or 2 cells each way is as if it was not there, the first good one of a tile counts
+// that is not a size of 1 or 2 cells each way, or 1x0.5, is as if it was not there, the first good one of a tile counts
 static QString tileSizeEntryName(const QString &entry) {
     return entry.split(QLatin1Char(':')).at(0).trimmed().toLower();
 }
 
-QSize homeform::tileCells(const QString &sizes, const QString &name) {
+QSizeF homeform::tileCells(const QString &sizes, const QString &name) {
     for (const QString &entry : sizes.split(QLatin1Char(','))) {
         const QStringList parts = entry.split(QLatin1Char(':'));
         if (parts.size() != 2 || name.isEmpty() || tileSizeEntryName(entry) != name)
@@ -4734,14 +4734,17 @@ QSize homeform::tileCells(const QString &sizes, const QString &name) {
         const QStringList cells = parts.at(1).toLower().split(QLatin1Char('x'));
         if (cells.size() != 2)
             continue;
-        const QSize size(cells.at(0).trimmed().toInt(), cells.at(1).trimmed().toInt());
+        const QString rows = cells.at(1).trimmed();
+        const QSize size(cells.at(0).trimmed().toInt(), rows.toInt());
+        if (size.width() == 1 && rows == QLatin1String("0.5"))
+            return QSizeF(1, 0.5);
         if (size.width() >= 1 && size.width() <= 2 && size.height() >= 1 && size.height() <= 2)
             return size;
     }
-    return QSize(1, 1);
+    return QSizeF(1, 1);
 }
 
-QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSize &cells) {
+QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells) {
     QStringList entries;
     for (const QString &entry : sizes.split(QLatin1Char(','))) {
         // those of other tiles stay as they are, also of the ones this version does not know
@@ -4749,7 +4752,7 @@ QString homeform::tileSizesWith(const QString &sizes, const QString &name, const
         if (!other.isEmpty() && other != name)
             entries.append(entry.trimmed());
     }
-    if (cells != QSize(1, 1))
+    if (cells != QSizeF(1, 1))
         entries.append(QStringLiteral("%1:%2x%3").arg(name).arg(cells.width()).arg(cells.height()));
     return entries.join(QLatin1Char(','));
 }
@@ -4762,15 +4765,16 @@ QString homeform::tileSizeName(QObject *tile) const {
     return key.mid(prefix.size(), key.size() - prefix.size() - suffix.size());
 }
 
-void homeform::setTileCells(QObject *tile, int columns, int rows) {
+void homeform::setTileCells(QObject *tile, int columns, double rows) {
     const QString name = tileSizeName(tile);
     if (name.isEmpty())
         return;
     qDebug() << "setTileCells" << name << columns << rows;
     QSettings settings;
     const QString sizes = settings.value(QZSettings::tile_sizes, QZSettings::default_tile_sizes).toString();
-    settings.setValue(QZSettings::tile_sizes,
-                      tileSizesWith(sizes, name, QSize(qBound(1, columns, 2), qBound(1, rows, 2))));
+    const bool half = columns == 1 && rows == 0.5;
+    const QSizeF cells = half ? QSizeF(1, 0.5) : QSizeF(qBound(1, columns, 2), qBound(1, qRound(rows), 2));
+    settings.setValue(QZSettings::tile_sizes, tileSizesWith(sizes, name, cells));
     updateTileSizes();
 }
 

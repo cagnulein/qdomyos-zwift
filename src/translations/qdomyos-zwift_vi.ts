@@ -26,6 +26,10 @@
         <translation>Kích thước</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Kích thước này chỉ hiển thị giá trị. Để xem TB, MAX hoặc biểu đồ, hãy chọn kích thước lớn hơn.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Hiển thị TB và MAX</translation>
     </message>

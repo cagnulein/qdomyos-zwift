@@ -26,6 +26,10 @@
         <translation>Izmērs</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Šis izmērs rāda tikai vērtību. Lai redzētu VID., MAKS. vai grafiku, izvēlieties lielāku.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Rādīt VID. un MAKS.</translation>
     </message>

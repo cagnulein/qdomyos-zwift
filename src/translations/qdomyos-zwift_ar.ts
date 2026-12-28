@@ -26,6 +26,10 @@
         <translation>الحجم</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>يعرض هذا الحجم القيمة فقط. لعرض AVG أو MAX أو المخطط اختر حجمًا أكبر.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>إظهار AVG وMAX</translation>
     </message>

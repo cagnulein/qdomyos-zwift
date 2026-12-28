@@ -26,6 +26,10 @@
         <translation>크기</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>이 크기는 값만 표시합니다. 평균, 최대 또는 그래프를 보려면 더 큰 크기를 선택하세요.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>평균 및 최대 표시</translation>
     </message>

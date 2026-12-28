@@ -26,6 +26,10 @@
         <translation>Tamaño</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Este tamaño muestra solo el valor. Para PROM, MÁX o un gráfico, elige uno mayor.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Mostrar PROM y MÁX</translation>
     </message>

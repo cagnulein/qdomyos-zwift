@@ -26,6 +26,10 @@
         <translation>Grootte</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Dit formaat toont alleen de waarde. Kies een groter formaat voor gem., max. of een grafiek.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Gem. en max. tonen</translation>
     </message>
