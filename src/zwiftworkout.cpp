@@ -162,6 +162,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
         double Incline = -100;
         int Pace = -1;
         int Cadence = -1;
+        int CadenceResting = -1;
         repeat = va_arg(args, uint32_t);
         if (repeat <= 0)
             repeat = 1;
@@ -172,6 +173,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
         Pace = va_arg(args, int);
         Cadence = va_arg(args, int);
         Incline = va_arg(args, double);
+        CadenceResting = va_arg(args, int);
         for (uint32_t i = 0; i < repeat; i++) {
             trainrow row;
             if (!durationAsDistance(sportType, durationType))
@@ -187,6 +189,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
             } else {
                 row.power = OnPower * settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
             }
+            row.cadence = Cadence;
             list.append(row);
             if (!durationAsDistance(sportType, durationType))
                 row.duration = QTime(OffDuration / 3600, (OffDuration % 3600) / 60, OffDuration % 60, 0);
@@ -201,8 +204,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
             } else {
                 row.power = OffPower * settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
             }
-            if(Cadence != -1)
-                row.cadence = Cadence;
+            row.cadence = CadenceResting;
             qDebug() << "TrainRow" << row.toString();
             list.append(row);
         }
@@ -403,6 +405,7 @@ QList<trainrow> zwiftworkout::loadJSON(const QString &input, QString *descriptio
                     double OffPower = 1;
                     int Pace = -1;
                     int Cadence = -1;
+                    int CadenceResting = -1;
                     repeat = element[QStringLiteral("Repeat")].toInt();
                     if (!repeat)
                         repeat = 1;
@@ -416,8 +419,11 @@ QList<trainrow> zwiftworkout::loadJSON(const QString &input, QString *descriptio
                     if (element.contains(QStringLiteral("Cadence"))) {
                         Cadence = element[QStringLiteral("Cadence")].toInt();
                     }
+                    if (element.contains(QStringLiteral("CadenceResting"))) {
+                        CadenceResting = element[QStringLiteral("CadenceResting")].toInt();
+                    }
                     convertTag(0.0, sportType, durationType, list, type.toUtf8().constData(), repeat, OnDuration,
-                               OffDuration, OnPower, OffPower, Pace, Cadence);
+                               OffDuration, OnPower, OffPower, Pace, Cadence, -100.0, CadenceResting);
                 } else if (type == QStringLiteral("FreeRide")) {
                     uint32_t Duration = 1;
                     // double FlatRoad = 1;
@@ -588,6 +594,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 double OffPower = 1;
                 int Pace = -1;
                 int Cadence = -1;
+                int CadenceResting = -1;
                 double Incline = -100;
 
                 if (atts.hasAttribute(QStringLiteral("Repeat"))) {
@@ -611,12 +618,15 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 if (atts.hasAttribute(QStringLiteral("Cadence"))) {
                     Cadence = atts.value(QStringLiteral("Cadence")).toUInt();
                 }
+                if (atts.hasAttribute(QStringLiteral("CadenceResting"))) {
+                    CadenceResting = atts.value(QStringLiteral("CadenceResting")).toUInt();
+                }
                 if (atts.hasAttribute(QStringLiteral("Incline"))) {
                     Incline = atts.value(QStringLiteral("Incline")).toDouble();
                 }
 
                 convertTag(thresholdSecPerKm, sportType, durationType, list, name.toUtf8().constData(), repeat,
-                           OnDuration, OffDuration, OnPower, OffPower, Pace, Cadence, Incline);
+                           OnDuration, OffDuration, OnPower, OffPower, Pace, Cadence, Incline, CadenceResting);
             } else if (name.contains(QStringLiteral("FreeRide"))) {
                 uint32_t Duration = 1;
                 // double FlatRoad = 1;
