@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Koko</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Tämä koko näyttää vain arvon. Valitse suurempi, jos haluat KESKIM., MAKS. tai kaavion.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näytä KESKIM. ja MAKS.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ löysi laitteen %1, mutta ei tunne sitä. Mikä se on?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Valinta avaa asetuksen, joka on otettava käyttöön. QZ ei muuta mitään itse.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 on yhdistetty, mutta ei lähetä tietoja. Jos harjoittelet jo, mikä se on?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 toimii nyt QZ:n kanssa. Lähetetäänkö virheenkorjausloki, jotta QZ yhdistää laitteen kaikille itse?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Näet sähköpostin ennen lähettämistä.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Lähetä loki</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Juoksumatto</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Soutulaite</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Apua</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 ilmoittaa olevansa kuntopyörä tai crosstrainer, ei juoksumatto. Kumpi se on?</translation>
@@ -300,6 +351,38 @@
     <message>
         <source>No app connected</source>
         <translation>Ei yhdistettyä sovellusta</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Viimeksi käytetty: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Poista luettelosta</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Poistetaanko ”%1” luettelosta? Se palaa, kun laite yhdistetään uudelleen.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Poista %1 luettelosta</translation>
     </message>
 </context>
 <context>
@@ -688,8 +771,36 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
         <translation>Poista ruutu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Kaavion asetukset: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Ruudun asetukset: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Vaaditun nopeuden tavoite</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Tavoitekeskiarvo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tavoiteltu keskinopeus</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kokonaisaika (minuuttia)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kokonaisaika minuutteina</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Vain tiedoksi. Ei muuta juoksumaton nopeutta.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Muokkaa nopeustavoitetta</translation>
     </message>
 </context>
 <context>
@@ -1798,6 +1909,13 @@ Haluatko päivittää QZ:n asetukset?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Portti %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>leveys %1, korkeus %2</translation>
     </message>
 </context>
 <context>
@@ -3054,6 +3172,66 @@ Haluatko päivittää QZ:n asetukset?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ota kuvakaappaus tästä sivusta. Sulje sitten QZ kokonaan, avaa se uudelleen ja odota, että kuntolaitteesi yhdistyy.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Pidä QZ näytöllä.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Yhdistä QZ ja %1 samaan verkkoon.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Käytä sovellusta %1 toisella laitteella.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Ota sovelluksessa %1 käyttöön %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Valitse %1 kahdesti: kohtiin %2 ja %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Valitse sovelluksessa %1 juoksunopeuden lähteeksi %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Valitse %2 sovelluksessa %1 kohtaan %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ tai tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tämän laitteen nimi</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 näyttää Androidissa toisen nimen: QZ tai tämän laitteen nimen.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lisää laite sovelluksessa %1 ja valitse merkiksi %2, ei oman kuntolaitteesi merkkiä.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Valitse tämä laite.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite, ei kuntolaitettasi, kohtaan %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Valitse sovelluksessa %1 tämä laite soutulaitteeksi.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Tervetuloa QZ:aan</translation>
     </message>
@@ -3224,6 +3402,14 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tässä näet valitulle toiminnolle mukautetut asetukset.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Yhdistä %1 QZ:aan</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Etsi sovelluksesta %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4639,6 +4825,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>korj. </translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>–</translation>
+    </message>
+    <message>
         <source> /min</source>
         <translation> /min</translation>
     </message>
@@ -4973,6 +5163,60 @@ ja käynnistä QZ uudelleen</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MUSTA NÄYTTÖ</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Vauhtitaso</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Ohjaa vasemmalle</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Ohjaa oikealle</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. vasen</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. oikea</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenssi (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Tavoitevetotiheys</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vaadittu nopeus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vaadittu nopeus %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Aika päättyi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Keskiarvo %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenssi (hyp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Tavoitekadenssi (hyp/min)</translation>
     </message>
 </context>
 <context>
@@ -5674,6 +5918,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Tiedonsiirto yleisellä FitPro-protokollalla epäonnistui. Käytä juoksumaton fyysistä STOP-painiketta.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-etäohjaus hylättiin. Käytä juoksumaton konsolia.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5804,6 +6052,22 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Catalan</source>
         <translation>Katalaani</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Viro</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Liettua</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatia</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -7838,8 +8102,8 @@ Syötä se alle:</translation>
         <translation>FTMS-soutulaite:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Pakottaa QZ:n yhdistämään FTMS-soutulaitteeseen. Jos olet epävarma, jätä arvoksi ”Pois käytöstä” ja lähetä sähköpostia QZ:n tukeen. Oletus: ”Pois käytöstä”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Valitse soutulaitteesi tästä, jos QZ ei yhdistä siihen tai ei näytä tietoja, mutta se toimii muissa sovelluksissa FTMS-soutulaitteena (esimerkiksi Kinomapissa). Jos QZ näyttää jo tietosi, jätä Pois käytöstä. Oletus on Pois käytöstä.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8024,6 +8288,14 @@ Syötä se alle:</translation>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 ja uudemmat: juoksumatolla tilapalkin siru näyttää tämän mittarin asetuksen ”Live Update -mittari (Android)” sijaan. Oletus on kokonaismatka.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Tallenna harjoitus, kun juoksumatto pysähtyy</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Päättää ja tallentaa QZ-harjoituksen, kun yhteensopiva FTMS-juoksumatto ilmoittaa konsolistaan pysäytyksestä (Stop). Tauko ei päätä harjoitusta. Oletus: pois.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -9942,6 +10214,30 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Suurin vaihde:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Suurin sallittu vaihdearvo. Oletusarvo on 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Pienin vaihde:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Pienin sallittu vaihdearvo. Oletusarvo on -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, kokeellinen)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta ”FTMS-pyörä” ja ”FTMS-soutulaite” tilaan ”Pois käytöstä” ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10813,6 +11109,46 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-soudun vauhtitaso</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Säädä Peloton-soudun vauhtitasoa harjoituksen aikana.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Järjestysnumero:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Suuret ohjauspainikkeet</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Näyttää kojelaudassa vasemmalle ja oikealle ohjaavat painikkeet yhdistetyille sovelluksille. Käynnistä QZ uudelleen ottaaksesi Zwiftin virtuaalisen Bluetooth-ohjauspalvelun käyttöön.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Suuret navigointipainikkeet</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Näyttää vasemman ja oikean navigointipainikkeen OpenBikeControl-sovelluksille, kuten MyWhooshille. Nämä painikkeet valitsevat reitin suunnan pyörän ohjaamisen sijaan.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vaadittu nopeus (tavoitekeskiarvo)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vaadittu nopeus %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Vain juoksumatolle. Näyttää nopeuden, jolla tavoitekeskiarvo saavutetaan valitussa ajassa. Muuta tavoitteita napauttamalla ruutua; se ei ohjaa juoksumattoa.</translation>
     </message>
 </context>
 <context>

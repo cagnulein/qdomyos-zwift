@@ -30,6 +30,7 @@
 #include <QQuickItem>
 #include <QQuickItemGrabResult>
 #include <QSet>
+#include <QSizeF>
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
@@ -81,6 +82,11 @@ class DataObject : public QObject {
     // the chart over the whole tile, not a curve under the value
     Q_PROPERTY(bool chartFull READ chartFull NOTIFY chartChanged)
     Q_PROPERTY(int chartMinutes READ chartMinutes NOTIFY chartChanged)
+    // The cells the tile takes on the home page of the modern look (tile_sizes): 1 or 2 each way, or half a row
+    Q_PROPERTY(int cellColumns READ cellColumns NOTIFY cellsChanged)
+    Q_PROPERTY(double cellRows READ cellRows NOTIFY cellsChanged)
+    // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
+    Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -89,6 +95,7 @@ class DataObject : public QObject {
                const QString largeButtonLabel = QLatin1String(""),
                const QString largeButtonColor = QZSettings::default_tile_preset_resistance_1_color);
     void setName(const QString &value);
+    void setIcon(const QString &value);
     void setValue(const QString &value);
     void setSecondLine(const QString &value);
     void setValueFontSize(int value);
@@ -100,6 +107,8 @@ class DataObject : public QObject {
     void setLargeButtonColor(const QString &color);
     void setLargeButtonLabel(const QString &label);
     void setChart(const QString &metric, bool full, int minutes);
+    void setCells(const QSizeF &cells);
+    void setAveragesShown(bool shown);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -122,6 +131,9 @@ class DataObject : public QObject {
     QString chartMetric() { return m_chartMetric; }
     bool chartFull() { return m_chartFull; }
     int chartMinutes() { return m_chartMinutes; }
+    int cellColumns() { return static_cast<int>(m_cells.width()); }
+    double cellRows() { return m_cells.height(); }
+    bool averagesShown() { return m_averagesShown; }
 
     QString m_id;
     QString m_name;
@@ -141,6 +153,8 @@ class DataObject : public QObject {
     QString m_chartMetric;
     bool m_chartFull = false;
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
+    QSizeF m_cells = QSizeF(1, 1);
+    bool m_averagesShown = true;
 
   signals:
     void valueChanged(QString value);
@@ -160,6 +174,8 @@ class DataObject : public QObject {
     void largeButtonLabelChanged(QString value);
     void largeButtonColorChanged(QString value);
     void chartChanged();
+    void cellsChanged();
+    void averagesShownChanged();
 };
 
 class homeform : public QObject {
@@ -225,7 +241,6 @@ class homeform : public QObject {
     Q_PROPERTY(bool autoResistance READ autoResistance NOTIFY autoResistanceChanged WRITE setAutoResistance)
     Q_PROPERTY(bool stopRequested READ stopRequested NOTIFY stopRequestedChanged WRITE setStopRequestedChanged)
     Q_PROPERTY(bool startRequested READ startRequested NOTIFY startRequestedChanged WRITE setStartRequestedChanged)
-    Q_PROPERTY(QString toastRequested READ toastRequested NOTIFY toastRequestedChanged WRITE setToastRequested)
     // a workout import (file or folder) is copying or adding to the history
     Q_PROPERTY(bool fitImportRunning READ fitImportRunning NOTIFY fitImportRunningChanged)
     // a workout import is at file fitImportDone of fitImportTotal: copying the files out of the
@@ -269,10 +284,12 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantMap machineHeartRateOffer READ machineHeartRateOffer NOTIFY machineHeartRateOfferChanged)
     // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
     // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
-    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint. The hints of FtmsHint too
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
     Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
+    // For Qt.locale() of the dates written in words, see dateLocaleNameFor()
+    Q_PROPERTY(QString dateLocaleName READ dateLocaleName NOTIFY appLanguageChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
     // workout preview
@@ -399,11 +416,29 @@ class homeform : public QObject {
         m_currentSetupShown = shown;
         updateCurrentSetup();
     }
+    // Removes one of the previous devices (the id of its row) from the page; it comes back when it connects again
+    Q_INVOKABLE void removePreviousDevice(const QString &id);
 
     QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
+    // Next to trxappgateusbtreadmill::ConsoleTypeHint (1, 2) and horizontreadmill::BikeDataConsoleTypeHint (3)
+    enum FtmsHint {
+        UnknownFtmsHint = 4,  // nothing connected, an FTMS machine nearby QZ doesn't know
+        NoDataFtmsHint = 5,   // advertises FTMS, connected by a driver of another protocol, but no data comes
+        MachineWorksHint = 6, // the type chosen on one of the two above works: send the log
+    };
+    // A type tapped on the hints 4 and 5: remembers the machine for the hint 6. The page opens the setting
+    Q_INVOKABLE void ftmsHintChoose();
+    // The email of the hint 6 to the developer, with the debug log. Nothing is sent without the user
+    Q_INVOKABLE bool composeMachineWorksEmail();
+    // Whether the home page is on top, from ConsoleTypeHint.qml. Back on it, a hint 4 or 5 answered meanwhile in
+    // the wizard or in the settings closes
+    Q_INVOKABLE void ftmsHintHomeShown(bool shown);
+    // The hint 5: seconds on the home page without speed, power and cadence, none of them seen since the machine
+    // connected
+    static constexpr int ftmsNoDataSeconds = 60;
     // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
     static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
     // console_type_hint_dismissed: the names separated by ","
@@ -784,7 +819,8 @@ class homeform : public QObject {
     int zwiftLogin() { return m_zwiftLoginState; }
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
-    QString toastRequested() { return m_toastRequested; }
+    // the messages since the last call, in their order: { text, series, untilTapped } (main.qml, showPendingToasts())
+    Q_INVOKABLE QVariantList takeToasts();
     bool stravaUploadRequested() { return m_stravaUploadRequested; }
     bool garminMfaRequested() { return m_garminMfaRequested; }
     bool garminWorkoutPromptRequested() { return m_garminWorkoutPromptRequested; }
@@ -856,9 +892,22 @@ class homeform : public QObject {
     void videoSeekPosition(int ms);      // in realtime
     void setVideoRate(double rate);
     void setMapsVisible(bool value);
-    void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
-    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
-    void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
+    // series: a name for messages that follow each other (a progress, the readings of a sensor); a new one replaces
+    // the one on the screen instead of adding another toast
+    void setToastRequested(const QString &value, const QString &series = QString());
+    // a message that asks the user to do something: it stays on the screen until it is tapped, or until
+    // clearToasts(series) once its reason is gone. With a series, a repeat is not shown for 5 minutes after the tap,
+    // or until clearToasts(): for a driver that sends it at every try
+    void setToastUntilTapped(const QString &value, const QString &series = QString());
+    void clearToasts(const QString &series);
+    // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now.
+    // Once for each message: some drivers find the same thing at every write or at every connection
+    void requestRestartToApply(QString message) {
+        if (m_restartsToApply.contains(message))
+            return;
+        m_restartsToApply.append(message);
+        emit restartToApplyRequested(message);
+    }
     // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
     // treadmills do): ask the user instead of switching
     void requestFitshowBikeQuestion() { emit fitshowBikeQuestionRequested(); }
@@ -994,6 +1043,17 @@ class homeform : public QObject {
     Q_INVOKABLE void handleOAuthCallbackFromQml(const QString &callbackUrl);
     Q_INVOKABLE void selectGymModeDevice(const QString &deviceName);
     Q_INVOKABLE bool hasConnectedDevice() const;
+    // User-adjustable advisory treadmill goal. Does not send speed commands.
+    Q_INVOKABLE void configureRequiredSpeedTarget(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh() const { return m_requiredSpeedTargetAverageKmh; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes() const { return m_requiredSpeedTargetDurationMinutes; }
+    Q_INVOKABLE bool requiredSpeedUsesMiles() const;
+    Q_INVOKABLE void configureRequiredSpeedTarget2(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh2() const { return m_requiredSpeedTargetAverageKmh2; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes2() const { return m_requiredSpeedTargetDurationMinutes2; }
+    Q_INVOKABLE void configureRequiredSpeedTarget3(double averageSpeedKmh, int durationMinutes);
+    Q_INVOKABLE double requiredSpeedTargetAverageKmh3() const { return m_requiredSpeedTargetAverageKmh3; }
+    Q_INVOKABLE int requiredSpeedTargetDurationMinutes3() const { return m_requiredSpeedTargetDurationMinutes3; }
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
@@ -1021,12 +1081,26 @@ public:
     // setting with another style for that tile
     Q_INVOKABLE static QString tileChartStyle(const QString &charts, const QString &metric);
     Q_INVOKABLE static QString tileChartsWith(const QString &charts, const QString &metric, const QString &style);
+    // The metric of SessionLine::history its curve is drawn from
+    static QString tileChartHistory(const QString &metric);
     // The name of a tile in tile_charts, empty for a tile that has no chart to show
     Q_INVOKABLE QString tileChartMetric(QObject *tile) const;
     // Edit mode of the home page (ChartTilePanel.qml): the chart of one tile and the minutes of all of them, stored
     // and shown at once
     Q_INVOKABLE void setTileChart(QObject *tile, const QString &style, int minutes);
     static void storeTileChart(const QString &metric, const QString &style, int minutes);
+    // The setting tile_sizes, "watt:2x1,heart:2x2": the cells of one tile, 1 x 1 when it is not there, and the setting
+    // with another size for that tile
+    static QSizeF tileCells(const QString &sizes, const QString &name);
+    static QString tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells);
+    // Edit mode of the home page (ChartTilePanel.qml): the size of a tile, stored and shown at once
+    Q_INVOKABLE void setTileCells(QObject *tile, int columns, double rows);
+    // The setting tile_averages_hidden, "watt,heart": whether AVG and MAX of a tile are hidden, and the setting with
+    // them shown or hidden on that tile
+    static bool tileAveragesHidden(const QString &hidden, const QString &name);
+    static QString tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown);
+    // Edit mode of the home page (ChartTilePanel.qml): AVG and MAX of a tile, stored and shown at once
+    Q_INVOKABLE void setTileAveragesShown(QObject *tile, bool shown);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1037,6 +1111,9 @@ public:
     static QString getAndroidDataAppDir();
 #endif
     Q_INVOKABLE static QString getWritableAppDir();
+#ifdef Q_OS_WIN
+    static QString dataFolderLog; // what the first getWritableAppDir() chose and copied, for the debug log
+#endif
     Q_INVOKABLE static QUrl localFileUrl(const QString &path);
     static void hideDeletionMarker(const QString &markerPath);
     static QString safeFileName(const QString &name, const QString &fallback);
@@ -1140,6 +1217,13 @@ public:
     // Applies the app language at once, without a restart: "auto", "en" or a translation code
     Q_INVOKABLE void setAppLanguage(const QString &language);
     static void loadAppTranslation(const QString &language);
+    // The locale of the texts shown, English without a translation: QLocale() is the one of the system, which may be
+    // in another language
+    static QLocale appLocale();
+    // Empty, the locale of the system, when it is in the language of the app: it knows the region too (26 December
+    // in en_GB, December 26 in en_US). Otherwise the name of the app locale
+    static QString dateLocaleNameFor(const QLocale &app, const QLocale &system);
+    QString dateLocaleName() const { return dateLocaleNameFor(appLocale(), QLocale()); }
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
     // Edit mode of the home page: the tiles of this device type that are off, and a tile
     // (modelData of the grid or of hiddenTiles()) on, at the end, or off
@@ -1338,7 +1422,11 @@ public:
     DataObject *target_cadence;
     DataObject *target_power;
     DataObject *target_zone;
+    DataObject *rower_pace_level;
     DataObject *target_speed;
+    DataObject *required_speed;
+    DataObject *required_speed_2;
+    DataObject *required_speed_3;
     DataObject *target_pace;
     DataObject *target_incline;
     DataObject *ftp;
@@ -1428,6 +1516,10 @@ public:
     };
     QList<ChartableTile> chartableTiles() const;
     void updateTileCharts();
+    // The name of a tile in tile_sizes and tile_averages_hidden: that of tile_*_enabled
+    QString tileSizeName(QObject *tile) const;
+    void updateTileSizes();
+    void updateTileAverages();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
@@ -1435,11 +1527,17 @@ public:
     QHash<QObject *, QPair<QString, QString>> m_tileKeys;
     TemplateInfoSenderBuilder *userTemplateManager = nullptr;
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
+    double m_requiredSpeedTargetAverageKmh = 10.0;
+    int m_requiredSpeedTargetDurationMinutes = 60;
+    double m_requiredSpeedTargetAverageKmh2 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes2 = 60;
+    double m_requiredSpeedTargetAverageKmh3 = 10.0;
+    int m_requiredSpeedTargetDurationMinutes3 = 60;
     QList<QObject *> dataList;
     QList<SessionLine> Session;
 
     // The workout under way is written every minute (workout-current.dat). Found at the next start, it was cut off:
-    // it becomes workout-unfinished.dat until the user answers
+    // it becomes workout-unfinished.dat until the user answers. On Windows the names have the computer in them
     static QString currentWorkoutFile();
     static QString unfinishedWorkoutFile();
     // replaces: a file to remove once the snapshot is written
@@ -1548,9 +1646,9 @@ public:
     peloton *pelotonHandler = nullptr;
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
-    QString m_toastRequested = "";
-    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
-    QString m_toastSaidByTts;
+    QVariantList m_pendingToasts;
+    // the toasts the voice of TTS already said (onToastRequested): not announced a second time
+    QStringList m_toastsSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
@@ -1568,6 +1666,22 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    static QList<CurrentSetup::Device> loadPreviousDevices();
+    void savePreviousDevices();
+    QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
+    QSet<QString> m_savedDevices; // already there with the date of today
+    void saveConnectedDevices();
+    QSet<QString> m_ftmsHintsClosed; // names: closed with Not now, the search would offer them again
+    QTimer m_ftmsNoDataTimer;
+    int m_ftmsNoDataSeconds = 0;
+    bool m_ftmsHintHome = true;
+    // a driver found the setting for the machine by itself, and it works after a restart: the messages already asked,
+    // and with one of them nothing else to ask about the machine
+    QStringList m_restartsToApply;
+    void ftmsNoDataCheck();
+    bool offerMachineWorksHint();
+    bool openSupportEmail(const QString &subject, QString body, const QString &attachmentPath);
+    QString supportLogAttachment(QString &body);
     bool m_heartRateSensorOfferOnTap = false;
     QVariantMap m_machineHeartRateOffer;
     QString m_machineHeartRateOfferSensor;
@@ -1711,6 +1825,7 @@ public:
     const int32_t resistanceOffsetJog = 1;
 
     void update();
+    void refreshRequiredSpeedTile();
     void ten_hz();
     void checkClipboardForWorkout();
     double heartRateMax();
@@ -1763,6 +1878,7 @@ public:
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }
+    void changeRowerPaceLevel(int delta);
     void Minus(const QString &);
     void Plus(const QString &);
     void trainprogram_open_clicked(const QUrl &fileName);
@@ -1910,7 +2026,7 @@ public:
     void changeLabelHelp(bool value);
     void changePelotonAskStart(bool value);
     void changePelotonProvider(QString value);
-    void toastRequestedChanged(QString value);
+    void toastAdded();
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
@@ -1941,6 +2057,7 @@ public:
     void heartRateSensorOfferTurnedOff();
     // the same for Don't ask again of the console type bar (console_type_hint_dismissed, the new list)
     void consoleTypeHintDismissedSaved(const QString &dismissed);
+    void ftmsHintDeviceSaved(const QString &name);
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);
     void pelotonPopupVisibleChanged(bool value);

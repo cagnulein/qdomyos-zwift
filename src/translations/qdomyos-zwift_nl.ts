@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Grootte</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Dit formaat toont alleen de waarde. Kies een groter formaat voor gem., max. of een grafiek.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Gem. en max. tonen</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ heeft %1 gevonden, maar kent het niet. Wat is het?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Je keuze opent de instelling die je moet inschakelen. QZ verandert zelf niets.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 is verbonden, maar stuurt geen gegevens. Als je al traint: wat is het?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 werkt nu met QZ. Het debuglogboek sturen, zodat QZ het bij iedereen zelf verbindt?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Je ziet de e-mail voordat die wordt verstuurd.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Logboek sturen</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Loopband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roeitrainer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Help</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 meldt een fiets of crosstrainer te zijn, geen loopband. Welke is het?</translation>
@@ -300,6 +351,38 @@
     <message>
         <source>No app connected</source>
         <translation>Geen app verbonden</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Laatst gebruikt: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Uit de lijst verwijderen</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>&quot;%1&quot; uit de lijst verwijderen? Het apparaat komt terug zodra het weer verbinding maakt.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>%1 uit de lijst verwijderen</translation>
     </message>
 </context>
 <context>
@@ -704,8 +787,36 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
         <translation>Tegel verwijderen: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Grafiekopties: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Tegelopties: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Doel voor vereiste snelheid</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Gemiddelde doelwaarde (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Beoogde gemiddelde snelheid</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Totale duur (minuten)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Totale duur in minuten</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Alleen ter informatie. Wijzigt de snelheid van de loopband niet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Snelheidsdoel wijzigen</translation>
     </message>
 </context>
 <context>
@@ -1814,6 +1925,13 @@ Wil je de QZ-instellingen bijwerken?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1-poort:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>breedte %1, hoogte %2</translation>
     </message>
 </context>
 <context>
@@ -3082,6 +3200,66 @@ Wil je de QZ-instellingen bijwerken?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Maak een schermafbeelding van deze pagina. Sluit QZ daarna helemaal af, open het opnieuw en wacht tot je trainingstoestel verbinding maakt.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Houd QZ op het scherm.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Verbind QZ en %1 met hetzelfde netwerk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Gebruik %1 op een ander apparaat.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Zet %2 aan in %1.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selecteer %1 twee keer: als %2 en als %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Selecteer %2 in %1 als bron voor de loopsnelheid.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Selecteer %2 in %1 als %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ of de naam van dit apparaat</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>De naam van dit apparaat</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 op Android toont een andere naam: QZ of de naam van dit apparaat.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Voeg in %1 een toestel toe en kies het merk %2, niet het merk van je trainingstoestel.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selecteer dit apparaat.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Selecteer in %1 dit apparaat, niet je trainingstoestel, als %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Selecteer in %1 dit apparaat als roeitrainer.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Welkom bij QZ</translation>
     </message>
@@ -3264,6 +3442,14 @@ Met de volgende vragen stem je QZ af op je apparatuur en doelen.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Hier zie je de instellingen voor de gekozen functie.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 met QZ verbinden</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Zoek in %1 naar</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4253,7 +4439,7 @@ Bij de eerste start kan dit even duren.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">n.v.t.</translation>
+        <translation>n.v.t.</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5024,6 +5210,60 @@ en herstart QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ZWART SCHERM</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Temponiveau</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Naar links sturen</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Naar rechts sturen</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. links</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. rechts</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadans (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Doelslagfrequentie</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Benodigde snelheid (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Benodigde snelheid %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tijd verstreken</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Gem. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadans (spr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Doelcadans (spr./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5746,6 +5986,10 @@ Mag QZ deze waarde wijzigen?
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Communicatie via het generieke FitPro-protocol is mislukt. Gebruik de fysieke STOP-knop van de loopband.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-afstandsbediening geweigerd. Gebruik de console van de loopband.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5876,6 +6120,22 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Catalan</source>
         <translation>Catalaans</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estisch</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lets</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litouws</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatisch</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -8066,8 +8326,8 @@ Voer de code hieronder in:</translation>
         <translation>FTMS-roeitrainer:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Hiermee dwing je QZ verbinding te maken met je FTMS-roeitrainer. Twijfel je, laat dit dan op ‘Uitgeschakeld’ staan en stuur een e-mail naar het supportteam van QZ. Standaard: ‘Uitgeschakeld’.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Kies hier je roeitrainer als QZ er geen verbinding mee maakt of geen gegevens toont, terwijl hij in andere apps als FTMS-roeitrainer werkt (bijvoorbeeld in Kinomap). Toont QZ je gegevens al, laat dan Uitgeschakeld staan. Standaard is Uitgeschakeld.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8252,6 +8512,14 @@ Voer de code hieronder in:</translation>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 en nieuwer: op een loopband toont de chip in de statusbalk deze meetwaarde in plaats van “Live Update-meetwaarde (Android)”. Standaard is totale afstand.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Training opslaan als de loopband stopt</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Beëindigt de QZ-training en slaat deze op als een compatibele FTMS-loopband via de console een stop meldt. Pauze beëindigt de training niet. Standaard: uit.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10038,6 +10306,30 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Hoogste versnelling:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Hoogst toegestane versnellingswaarde. De standaardwaarde is 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Laagste versnelling:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Laagst toegestane versnellingswaarde. De standaardwaarde is -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimenteel)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel ‘FTMS-fiets’ en ‘FTMS-roeitrainer’ in op ‘Uitgeschakeld’ en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10909,6 +11201,46 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Uit</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roeitemponiveau</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Pas het Peloton-roeitemponiveau aan tijdens een training.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Sorteerindex:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Grote stuurknoppen</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Toont op het dashboard knoppen om naar links en rechts te sturen in verbonden apps. Start QZ opnieuw om de virtuele Bluetooth-stuurservice voor Zwift in te schakelen.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Grote navigatieknoppen</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Toont navigatieknoppen voor links en rechts voor OpenBikeControl-apps zoals MyWhoosh. Deze knoppen kiezen de richting van de route in plaats van de fiets te sturen.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Benodigde snelheid (gemiddeld doel)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Benodigde snelheid %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Alleen loopband. Toont de snelheid die nodig is om het beoogde gemiddelde binnen de gekozen duur te bereiken. Tik op de tegel om de doelen te wijzigen; de tegel bestuurt de loopband niet.</translation>
     </message>
 </context>
 <context>

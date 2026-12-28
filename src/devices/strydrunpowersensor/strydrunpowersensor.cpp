@@ -179,11 +179,10 @@ void strydrunpowersensor::update() {
 }
 
 void strydrunpowersensor::publishBatteryToast() {
-    // Do not enqueue QML toasts while the app is inactive or overwrite an
-    // unrelated pending notification. update() retries with the latest value.
+    // Do not enqueue QML toasts while the app is inactive. update() retries
+    // with the latest value.
     auto *form = homeform::singleton();
-    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive ||
-        !form->toastRequested().isEmpty())
+    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive)
         return;
 
     const int battery = batteryToastPolicy.take(batteryToastClock.elapsed(), true);

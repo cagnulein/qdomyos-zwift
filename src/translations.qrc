@@ -33,5 +33,9 @@
         <file>translations/qdomyos-zwift_bg.qm</file>
         <file>translations/qdomyos-zwift_sk.qm</file>
         <file>translations/qdomyos-zwift_sl.qm</file>
+        <file>translations/qdomyos-zwift_et.qm</file>
+        <file>translations/qdomyos-zwift_lv.qm</file>
+        <file>translations/qdomyos-zwift_lt.qm</file>
+        <file>translations/qdomyos-zwift_hr.qm</file>
     </qresource>
 </RCC>

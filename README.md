@@ -5,7 +5,7 @@ Zwift bridge for Treadmills and Bike!
 
 [<img src="docs/img/google_play.png" alt="Get it on Google Play" height="40">](https://play.google.com/store/apps/details?id=org.cagnulen.qdomyoszwift&fbclid=IwAR3CVoYb0scvGf7gb0Y20VFh5Na5fDWwe7VACk-2c45Tm0x5s8sXpIGhGyw)
 [<img src="docs/img/app_store.png" alt="Download on the App Store" height="40">](https://apps.apple.com/app/id1543684531?fbclid=IwAR10H6y3mEgwkTlGJON3e8voYOh2wt3kLFOpFzoIXaYZ_N0y0pDvKxHMUaM)
-<a href="https://www.buymeacoffee.com/cagnulein" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" height="40" style="height: 40px !important;width: auto !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
+<a href="https://www.buymeacoffee.com/cagnulein" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="40" style="height: 40px !important;width: auto !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
 <a href="https://hosted.weblate.org/engage/qz/" target="_blank"><img src="https://hosted.weblate.org/widget/qz/svg-badge.svg" alt="Translation status" /></a>
 
 **Need help? Check the [QZ FAQ and troubleshooting guides](docs/faq/README.md).**
@@ -13,19 +13,19 @@ Zwift bridge for Treadmills and Bike!
 <table>
 <tr>
   <td>
-<img src="icons/AppScreen/iOS%20Phones%20-%206.5_/screenshot1.jpeg" style="height: 400px !important; box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" >
+<img src="icons/AppScreen/iPhone%20-%20modern%20look/1-your-app.png" width="184" alt="The home page of QZ, light and dark">
     </td>
   <td>
-<img src="icons/AppScreen/iOS%20Phones%20-%206.5_/screenshot2.jpeg" style="height: 400px !important; box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" >
+<img src="icons/AppScreen/iPhone%20-%20modern%20look/2-numbers.png" width="184" alt="Tiles with numbers and controls">
     </td>
   <td>
-<img src="icons/AppScreen/iOS%20Phones%20-%206.5_/screenshot3.jpeg" style="height: 400px !important; box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" >
+<img src="icons/AppScreen/iPhone%20-%20modern%20look/3-workouts.png" width="184" alt="A workout with a plan">
     </td>
   <td>
-<img src="icons/AppScreen/iOS%20Phones%20-%206.5_/screenshot4.jpeg" style="height: 400px !important; box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" >
+<img src="icons/AppScreen/iPhone%20-%20modern%20look/4-floating-window.png" width="184" alt="The numbers of QZ over a video">
     </td>
   <td>
-<img src="icons/AppScreen/iOS%20Phones%20-%206.5_/screenshot5.jpeg" style="height: 400px !important; box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" >
+<img src="icons/AppScreen/iPhone%20-%20modern%20look/5-charts.png" width="184" alt="Charts of a ride">
     </td>
   </tr>
 </table>

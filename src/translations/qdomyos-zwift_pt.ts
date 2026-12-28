@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Este tamanho mostra apenas o valor. Para MÉD, MÁX ou um gráfico, escolha um maior.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Mostrar MÉD e MÁX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>O QZ encontrou %1, mas não o conhece. O que é?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>A sua escolha abre a definição a ativar. O QZ não altera nada sozinho.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 está ligado, mas não envia dados. Se já está a treinar, o que é?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 já funciona com o QZ. Enviar o registo de depuração para que o QZ o ligue sozinho para todos?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Verá o e-mail antes de ser enviado.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Enviar registo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Esteira</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Remo</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajuda</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indica que é uma bicicleta ou um elíptico, não uma esteira. Qual é?</translation>
@@ -300,6 +351,38 @@
     <message>
         <source>No app connected</source>
         <translation>Nenhum aplicativo conectado</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d &apos;de&apos; MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Última utilização: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Remover da lista</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Remover «%1» da lista? O dispositivo volta a aparecer quando se ligar de novo.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Remover %1 da lista</translation>
     </message>
 </context>
 <context>
@@ -704,8 +787,36 @@ Pretende ativar os serviços necessários?</translation>
         <translation>Remover bloco: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opções do gráfico: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opções do bloco: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objetivo de velocidade necessária</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Média pretendida (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocidade média pretendida</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Duração total (minutos)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Duração total em minutos</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Apenas informativo. Não altera a velocidade da passadeira.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editar objetivo de velocidade</translation>
     </message>
 </context>
 <context>
@@ -1814,6 +1925,13 @@ Deseja atualizar as configurações do QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Porta %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>largura %1, altura %2</translation>
     </message>
 </context>
 <context>
@@ -3082,6 +3200,66 @@ Deseja atualizar as configurações do QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Faça uma captura de tela desta página. Depois feche o QZ completamente, abra-o de novo e espere seu equipamento se conectar.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Mantenha o QZ na tela.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conecte o QZ e %1 à mesma rede.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Execute %1 em outro dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Em %1, ative %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selecione %1 duas vezes: como %2 e como %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Em %1, selecione %2 como fonte da velocidade de corrida.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Em %1, selecione %2 como %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ ou o nome deste dispositivo</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>O nome deste dispositivo</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 no Android mostra outro nome: QZ ou o nome deste dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Em %1, adicione um equipamento e escolha a marca %2, não a marca do seu equipamento.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selecione este dispositivo.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Em %1, selecione este dispositivo, não seu equipamento, como %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Em %1, selecione este dispositivo como remo.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Bem-vindo ao QZ</translation>
     </message>
@@ -3300,6 +3478,14 @@ As seguintes perguntas personalizarão o QZ para o seu equipamento e objetivos.<
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aqui você verá configurações personalizadas com base no recurso selecionado.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectar %1 ao QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Em %1, procure</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4305,7 +4491,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -5032,6 +5218,60 @@ e reinicie o QZ</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>TELA PRETA</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nível de ritmo</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Virar à esquerda</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Virar à direita</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. esq.</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. dir.</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadência (ppm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Remadas/min alvo</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necessária (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necessária %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tempo esgotado</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Média %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadência (salt./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. alvo (salt./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5753,6 +5993,10 @@ Permitir que o QZ altere esse valor?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Falha na comunicação através do protocolo FitPro genérico. Utilize o botão físico STOP da passadeira.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Controle remoto FitPro rejeitado. Use o console da esteira.</translation>
     </message>
 </context>
 <context>
@@ -7083,6 +7327,22 @@ Permitir que o QZ altere esse valor?
         <translation>Catalão</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estoniano</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letão</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituano</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croata</translation>
+    </message>
+    <message>
         <source>Slovenian</source>
         <translation>Esloveno</translation>
     </message>
@@ -8411,8 +8671,8 @@ Insira-o abaixo:</translation>
         <translation>Remo FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Permite conectar o QZ ao seu remo FTMS. Se tiver dúvidas, deixe desativado e contate o suporte do QZ por e-mail. O padrão é desativado.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Escolha aqui o seu remo se o QZ não se ligar a ele ou não mostrar dados, mas noutras aplicações funcionar como remo FTMS (por exemplo, no Kinomap). Se o QZ já mostra os seus dados, deixe Desativado. Predefinição: Desativado.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -9191,6 +9451,14 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Android 16 e posterior: numa passadeira, o chip da barra de estado mostra esta métrica em vez de «Métrica do Live Update (Android)». Predefinição: odômetro.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvar o treino quando a esteira parar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Encerra e salva o treino do QZ quando uma esteira FTMS compatível informa uma parada (Stop) pelo console. A pausa não encerra o treino. Padrão: desativado.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manual</translation>
     </message>
@@ -9848,7 +10116,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use Console Gears</source>
-        <translation>Usar mudanças da consola</translation>
+        <translation>Usar marchas do console</translation>
     </message>
     <message>
         <source>Treadmill Calories from Walking/Running Model</source>
@@ -9856,7 +10124,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation>Para esteiras cuja consola não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de uma consola, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
+        <translation>Para esteiras cujo console não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de um console, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
@@ -9936,7 +10204,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation>Perfil de mudanças virtuais</translation>
+        <translation>Perfil de marchas virtuais</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
@@ -9956,7 +10224,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation>Seleciona o mesmo perfil de mudanças sequenciais que no Rouvy.</translation>
+        <translation>Seleciona o mesmo perfil de marchas sequenciais que no Rouvy.</translation>
     </message>
     <message>
         <source>Use Zwift Right Controller Only</source>
@@ -9984,7 +10252,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation>Use os botões Di2 nas manetes de travão para mudar de relação no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir uma mudança) e o outro a D-FLY Ch2 (descer uma mudança). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
+        <translation>Use os botões Di2 nas manetes de travão para mudar as marchas no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir marcha) e o outro a D-FLY Ch2 (descer marcha). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
@@ -9992,7 +10260,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation>Ch1 passa a descer uma mudança e Ch2 a subir uma mudança.</translation>
+        <translation>Ch1 passa a descer marcha e Ch2 a subir marcha.</translation>
     </message>
     <message>
         <source>ProForm/NordicTrack Generic (Experimental)</source>
@@ -10036,7 +10304,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
-        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas definições das mudanças. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
+        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas configurações de marchas. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
@@ -10061,6 +10329,30 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Marcha máxima:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valor máximo de marcha permitido. O padrão é 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Marcha mínima:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valor mínimo de marcha permitido. O padrão é -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Apenas para o antigo remo DKN TC174. Defina “Bike FTMS” e “Remo FTMS” como “Desativado” e reinicie o QZ. Suporte de diagnóstico somente leitura.</translation>
     </message>
 </context>
 <context>
@@ -10949,6 +11241,46 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Desligado</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nível de ritmo de remo Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajuste o nível de ritmo de remo Peloton durante um treino.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Índice de ordenação:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Botões grandes de direção</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Mostra no painel botões para virar à esquerda e à direita nas aplicações ligadas. Reinicie o QZ para ativar o serviço Bluetooth virtual de direção para o Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Botões grandes de navegação</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Mostra botões de navegação à esquerda e à direita para aplicações OpenBikeControl como o MyWhoosh. Estes botões selecionam a direção do percurso em vez de virar a bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocidade necessária (média pretendida)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocidade necessária %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Apenas passadeira. Mostra a velocidade necessária para atingir a média pretendida na duração escolhida. Toque no bloco para alterar os objetivos; não controla a passadeira.</translation>
     </message>
 </context>
 <context>

@@ -124,6 +124,8 @@ For example, with a smart treadmill, Apple Watch, and a Bluetooth heart-rate str
 
 You do not need to pair the chest strap separately to QZ for this setup. QZ's current treadmill code includes Apple Watch cadence handling, and its external heart-rate path explicitly supports Apple Watch heart-rate data.
 
+The direct Apple Watch cadence input in the current treadmill code is iOS-only. An Android FitPro treadmill console user reported receiving Apple Watch heart rate but not cadence, even though cadence appeared in the Watch app. Receiving relayed heart rate on Android does not establish support for relayed Apple Watch cadence.
+
 ## Can QZ bridge a trainer and heart rate to Zwift on Apple TV over Wi-Fi so Bluetooth remains available for Zwift Click?
 
 Yes. QZ supports the Wahoo DIRCON-compatible Wi-Fi virtual-trainer path. This can be useful on Apple TV when you want Zwift to receive the trainer data and heart rate through QZ over the local network while keeping Apple TV's Bluetooth connection available for a Zwift Click controller.
@@ -544,3 +546,12 @@ If QZ connects to the ProForm bike over Wi-Fi and the bike's own incline buttons
 In Incyclist, check the **Resistance** device. If QZ is selected as the Wi-Fi Wahoo KICKR 0000 but incline no longer follows the route, try selecting QZ's **Bluetooth virtual bike** in that same Resistance field instead. Keep QZ's virtual Bluetooth enabled, and test a short hill to check physical tilt.
 
 A ProForm rider confirmed that switching the Incyclist-to-QZ Resistance connection from Wi-Fi to Bluetooth restored automatic incline/decline. The physical bike remained connected to QZ over Wi-Fi. This confirms a transport workaround; it does not establish which app caused the missing Wi-Fi gradient commands.
+
+
+## Can a Garmin Epix 2 record indoor cycling data live from QZ on Android?
+
+An owner of a Taurus IC90 Pro / iConsole bike confirmed that QZ **2.22.0** on an Android tablet displayed power, cadence, speed and distance from the bike, and that pairing QZ as a **Power** sensor on a Garmin Epix 2 delivered live power and cadence to the watch. Speed and distance were not received by the watch through that pairing, even when the owner tried adding a speed/distance sensor. The availability of those metrics in QZ does not mean a watch will record all of them through its Bluetooth Cycling Power connection.
+
+If you need speed and distance on the watch itself, QZ's ANT+ cycling sensor path is a separate option on Android devices with compatible ANT+ transmission support. The exact tablet/dongle combination was not tested in this case. Without additional hardware, recording in QZ and [uploading the finished FIT activity to Garmin Connect](#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch) is an alternative to native live recording on the watch. Avoid duplicate uploads if recording in both places.
+
+Before buying a USB ANT+ stick, check that the required Android ANT USB Service, ANT Radio Service and ANT+ Plugins Service are available for your device. The owner of a Samsung Galaxy Tab A9 (SM-X110) reported that Google Play did not offer any of these services and chose to keep the confirmed Bluetooth power/cadence setup. No USB ANT+ stick was tested on that tablet; this is not proof that all Galaxy Tab A9 variants or all Android tablets lack ANT+ support.

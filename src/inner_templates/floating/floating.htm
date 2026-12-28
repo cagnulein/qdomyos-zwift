@@ -20,6 +20,8 @@
       // Android WebView has "; wv)": the overlay keeps its look even if the interface came late
       var browser = typeof Android === 'undefined' && navigator.userAgent.indexOf('; wv)') < 0;
       if (browser) root.classList.add('browser');
+      // no zoom in the overlay, as in hfloating.htm: zoomed in, the ends of the rows are out of the small window
+      else document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1.0, user-scalable=no';
 
       // The layout of a browser window, chosen in the menu of the bottom row (layoutSelector() below) and kept by
       // the browser, so each device keeps its own: auto (the tiles, compact rows when they do not fit the window),
@@ -256,6 +258,11 @@
       min-height: 40px;
       margin: 4px;
     }
+
+    /* the overlay of Android: a button not narrower than its label, fitRows() makes the whole row smaller */
+    html.modern:not(.browser) .floating-actions button {
+      flex-shrink: 0;
+    }
   </style>
 </head>
 
@@ -384,7 +391,7 @@
     <tr class="rowremainingtime" sort-order="14">
       <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
       <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
-      <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
+      <td class="rowremainingtime-value values" colspan="5"><b>&ndash;</b></td>
     </tr>
     <tr class="pelotonoffset" sort-order="15">
       <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
@@ -418,7 +425,7 @@
       <td colspan=3 style="text-align:right">
         <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
           onclick="AutoResistance()">🧲</button>
-        <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+        <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">✕</button>
       </td>
     </tr>
   </table>
@@ -609,15 +616,27 @@
       var bar = document.createElement('div');
       bar.className = 'floating-actions';
       var buttons = row.querySelectorAll('button');
-      for (var i = 0; i < buttons.length; i++) {
-        // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the classic look
-        // the row runs past the right edge and it is not seen, here it is: U+2715 instead
-        if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
-        bar.appendChild(buttons[i]);
-      }
+      for (var i = 0; i < buttons.length; i++) bar.appendChild(buttons[i]);
       row.parentNode.removeChild(row);
       table.parentNode.insertBefore(bar, table.nextSibling);
     });
+  </script>
+  <script>
+    // The overlay of Android: rows wider than the window (a narrow window, long words of a language) are made
+    // smaller until they fit; without it the icons and MAX, or "+", are out of the window. Not below 0.6: such a
+    // window scrolls. Again when the window or the texts change
+    function fitRows() {
+      if (document.documentElement.classList.contains('browser')) return;
+      var room = document.body.clientWidth;
+      [document.getElementById('maintable'), document.querySelector('.floating-actions')].forEach(function (rows) {
+        if (!rows || !rows.offsetWidth) return;  // hidden by the Peloton question: the size stays for after it
+        rows.style.zoom = '';
+        var need = Math.max(rows.offsetWidth, rows.scrollWidth);
+        if (need > room) rows.style.zoom = Math.max(room / (need + 1), 0.6);
+      });
+    }
+    window.addEventListener('resize', fitRows);
+    document.addEventListener('qz-translations-updated', fitRows);
   </script>
   <script>
     // Modern look in a browser window (html.modern.browser, floating-modern.css): the rows are tiles as on the
@@ -1089,11 +1108,6 @@
     }
     window.addEventListener("resize", fitWindowToQuestion);
     document.addEventListener("qz-translations-updated", fitWindowToQuestion);
-    // A touch of Yes or No does not show the drag margins (the touchstart listener of the document below):
-    // they narrow the page, the text can wrap to one more line and the button moves away under the finger
-    Array.prototype.forEach.call(document.querySelectorAll(".confirm-box button"), function (button) {
-      button.addEventListener("touchstart", function (event) { event.stopPropagation(); });
-    });
     function isConfirm(answer) {
       if (answer) {
         peloton_ask_already_running = false;
@@ -1568,7 +1582,7 @@
         'inclination', 'inclination_lapavg',
         'inclination_lapmax', 'target_inclination', 'power_zone', 'power_zone_lapavg', 'power_zone_lapmax', 'target_power_zone', 'jouls',
         'row_remaining_time_s', 'row_remaining_time_m', 'row_remaining_time_h' , 'autoresistance', 'gears', 'elevation', 'pace_s' , 'pace_m',
-        'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow']
+        'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow', 'training_row_index']
       let ell = new MainWSQueueElement(null, function (msg) {
         if (msg.msg === 'workout') {
           var speed = 0;
@@ -1627,6 +1641,7 @@
           var peloton_offset = 0;
           var gears = 0;
           var nextrow = "";
+          var training_row_index = -1; // -1: no workout loaded
           var deviceType = -1;
           var TREADMILL_TYPE = -1;
 
@@ -1709,6 +1724,8 @@
               remaining_time_s = msg.content[key];
             } else if (key === 'nextrow') {
               nextrow = msg.content[key];
+            } else if (key === 'training_row_index') {
+              training_row_index = msg.content[key];
                                 } else if (key === 'target_pace_h') {
                                   target_pace_h = msg.content[key];
                                 } else if (key === 'target_pace_m') {
@@ -1850,7 +1867,10 @@
           $('.pelotonresistance-avg').html(peloton_resistance_lapavg.toFixed(0));
           $('.pelotonresistance-max').html(peloton_resistance_lapmax.toFixed(0));
           $('.distance-value').html("<b>" + odometer.toFixed(2) + "</b>");
-          $('.rowremainingtime-value').html("<b>" + row_remaining_time_h.toString().padStart(2, "0") + ":" + row_remaining_time_m.toString().padStart(2, "0") + ":" + row_remaining_time_s.toString().padStart(2, "0") + "</b>");
+          if (training_row_index < 0)
+            $('.rowremainingtime-value').html("<b>&ndash;</b>");
+          else
+            $('.rowremainingtime-value').html("<b>" + row_remaining_time_h.toString().padStart(2, "0") + ":" + row_remaining_time_m.toString().padStart(2, "0") + ":" + row_remaining_time_s.toString().padStart(2, "0") + "</b>");
           $('.nextrow-value').html("<b>" + nextrow + "</b>");
           $('.elapsed-value').html("<b>" + elapsed_h.toString().padStart(2, "0") + ":" + elapsed_m.toString().padStart(2, "0") + ":" + elapsed_s.toString().padStart(2, "0") + "</b>" + (remaining_time_h > 0 || remaining_time_m > 0 || remaining_time_s > 0 ? " / " + "<b>" + remaining_time_h.toString().padStart(2, "0") + ":" + remaining_time_m.toString().padStart(2, "0") + ":" + remaining_time_s.toString().padStart(2, "0") + "</b>" : ""));
           $('.gears-value').html("<b>" + gears.toFixed(0) + "</b>");
@@ -1897,6 +1917,7 @@
           $('.powerzone-avg').html(powerzone_lapavg.toFixed(1));
           $('.powerzone-max').html(powerzone_lapmax.toFixed(1));
         }
+        fitRows();
         return null;
       }, 15000, 3);
       ell.enqueue().then(onWorkout).catch(function (err) {
@@ -1905,17 +1926,22 @@
     }
     setTimeout(a, 0);
     
-    // Add global event listeners for any touch/click to enable dragging margins
-    document.addEventListener('click', function(event) {
-      if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
+    // A touch asks for the dragging margins, but not on a button: it only does its own action. A click without
+    // a touch (TalkBack, a keyboard) still asks for them anywhere, on a button too
+    var buttonTouched = false;
+    function askDraggingMargins() {
+      if (!buttonTouched && typeof Android !== 'undefined' && Android.enableDraggingMargins) {
         Android.enableDraggingMargins();
       }
+    }
+    document.addEventListener('click', function(event) {
+      askDraggingMargins();
+      buttonTouched = false;
     });
     
     document.addEventListener('touchstart', function(event) {
-      if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-        Android.enableDraggingMargins();
-      }
+      buttonTouched = event.target.closest('button') !== null;
+      askDraggingMargins();
     });
   </script>
 </body>

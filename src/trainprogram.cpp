@@ -954,9 +954,11 @@ void trainprogram::scheduler() {
     ticks++;
     qDebug() << QStringLiteral("trainprogram ticks") << ticks << QStringLiteral("currentTimerJitter") << currentTimerJitter;
 
+    int skippedSeconds = 0;
     if(qAbs(currentTimerJitter) > 1000) {
         int seconds = currentTimerJitter / 1000;
         ticks += seconds;
+        skippedSeconds = qMax(0, seconds);
         currentTimerJitter -= (seconds * 1000);
         qDebug() << QStringLiteral("fixing jitter!") << seconds << ticks << currentTimerJitter;
     }
@@ -1198,6 +1200,7 @@ void trainprogram::scheduler() {
 
     bool distanceEvaluation = false;
     int sameIteration = 0;
+    const int previousStep = currentStep;
 
     do {
 
@@ -1336,24 +1339,31 @@ void trainprogram::scheduler() {
             }
         }
 
-        // Check for text events that should be displayed at this time
-        if (currentStep < rows.length() &&
-            !isBlockingTransitionRow(rows.at(currentStep)) &&
-            !rows.at(currentStep).textEvents.isEmpty()) {
-            // Calculate elapsed time in current step
-            uint32_t elapsedInCurrentStep = 0;
-            if (rows.at(currentStep).started.isValid()) {
-                elapsedInCurrentStep = rows.at(currentStep).started.secsTo(QDateTime::currentDateTime());
+        // Check for text events that should be displayed at this time.
+        // A ramp has a row for every second, so the jitter fix above can jump over rows: show their events too.
+        const int firstTextEventRow =
+            qMin<int>(currentStep, qMax<int>(previousStep + 1, currentStep - skippedSeconds));
+        for (int row = firstTextEventRow; row <= currentStep && row < rows.length(); row++) {
+            if (isBlockingTransitionRow(rows.at(row)) || rows.at(row).textEvents.isEmpty())
+                continue;
+
+            // Calculate elapsed time in the row
+            uint32_t elapsedInRow = 0;
+            if (row < currentStep) {
+                elapsedInRow = calculateTimeForRow(row);
+            } else if (rows.at(row).started.isValid()) {
+                elapsedInRow = rows.at(row).started.secsTo(QDateTime::currentDateTime());
             }
 
             // Check each text event
-            foreach (const trainrow::TextEvent &evt, rows.at(currentStep).textEvents) {
+            for (int i = 0; i < rows.at(row).textEvents.length(); i++) {
+                const trainrow::TextEvent evt = rows.at(row).textEvents.at(i);
                 // Create unique key for this event
-                QString eventKey = QString("%1:%2").arg(currentStep).arg(evt.timeoffset);
+                QString eventKey = QString("%1:%2").arg(row).arg(i);
 
                 // Check if this event should be shown now and hasn't been shown yet
-                if (elapsedInCurrentStep >= evt.timeoffset && !shownTextEvents.contains(eventKey)) {
-                    qDebug() << "Showing text event at step" << currentStep << "offset" << evt.timeoffset << ":" << evt.message;
+                if (elapsedInRow >= evt.timeoffset && !shownTextEvents.contains(eventKey)) {
+                    qDebug() << "Showing text event at step" << row << "offset" << evt.timeoffset << ":" << evt.message;
 
                     // Emit toast request
                     emit toastRequest(evt.message);

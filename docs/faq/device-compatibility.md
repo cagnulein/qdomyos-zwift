@@ -287,3 +287,18 @@ A Horizon 5.0Ui owner on iPhone confirmed that QZ automatically adjusted resista
 QZ has dedicated support for the Adidas C-1 bike (which advertises with an `ADIDAS` name followed by digits), distinct from the Adidas treadmill protocol. If QZ cannot complete the initial connection or the setup wizard does not retain the selected bike in your current Android store build, try the [QZ Google Play beta](https://play.google.com/apps/testing/org.cagnulen.qdomyoszwift) and update QZ through the Play Store. Restart QZ with the bike awake and select the bike if prompted.
 
 An Adidas C-1 owner confirmed that updating to the Android Play Store beta restored the connection and live cadence, power and resistance readings. The owner also confirmed using QZ with MyWhoosh afterward. The exact beta build number was not reported, and this result does not establish that the same change is present in an older stable release or that every resistance/terrain-control mode has been validated.
+
+
+## Can I connect a Toorx SpeedMAG Pro bike to MyWhoosh through QZ?
+
+A Toorx SpeedMAG Pro owner reported successful use of QZ on Android with MyWhoosh. QZ's current device registry recognizes the `SPEEDMAGPRO` Bluetooth name prefix. Close other apps connected to the bike, let QZ discover it, and verify live data in QZ before pairing the QZ virtual trainer in MyWhoosh.
+
+The user reported that the MyWhoosh setup worked, but did not individually test or report specific automatic resistance or ERG modes; this does not establish compatibility with every training app or firmware.
+
+## Does QZ support the NordicTrack T Series 9 bike with a basic LCD console?
+
+A NordicTrack T Series 9 owner (model NTEX50725CW-INT.0) confirmed using QZ on an iPhone to display bike metrics. QZ's current device registry includes a NordicTrack/ProForm bike discovery path for Bluetooth names beginning with `I_EB`. Close iFIT and let QZ discover the bike automatically. Check that live data updates in QZ before connecting another training app.
+
+A separate T Series 9 owner on Android confirmed that disabling **Virtual iFit** in **Experimental Settings** and restarting QZ resolved a MyWhoosh virtual-device discovery problem after the physical bike already connected successfully.
+
+A separate owner of the exact **NTEX50725** model also confirmed live metrics on an iPhone via the `I_EB` discovery path, with iFIT closed. However, the physical resistance did not change when using QZ's Resistance + / Resistance - buttons while pedaling. These cases confirm telemetry and a MyWhoosh connection workaround on the reported setups, not manual remote resistance, automatic gradient resistance or ERG control for the exact NTEX50725 variant. The fact that iFIT can change the resistance does not by itself establish that QZ can use that control protocol.

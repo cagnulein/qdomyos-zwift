@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1136,
+  "settingCount": 1154,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -8776,7 +8776,7 @@
     {
       "key": "ftms_rower",
       "name": "FTMS Rower",
-      "description": "Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”",
+      "description": "Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”",
       "parent": "Rower Options",
       "type": "string",
       "qmlType": "string",
@@ -15481,7 +15481,11 @@
           "ca",
           "bg",
           "sk",
-          "sl"
+          "sl",
+          "et",
+          "lv",
+          "lt",
+          "hr"
         ],
         "labels": [
           "Auto (System)",
@@ -15517,7 +15521,11 @@
           "Catalan",
           "Bulgarian",
           "Slovak",
-          "Slovenian"
+          "Slovenian",
+          "Estonian",
+          "Latvian",
+          "Lithuanian",
+          "Croatian"
         ]
       },
       "restartRequired": false
@@ -17130,9 +17138,9 @@
         ]
       },
       "restartRequired": false
-       },
-	{
-	  "key": "trixter_xdream_bike_enabled",
+    },
+    {
+      "key": "trixter_xdream_bike_enabled",
       "name": "Trixter X-Dream Enabled",
       "description": null,
       "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
@@ -17144,8 +17152,8 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": false
-	},
-	{
+    },
+    {
       "key": "trixter_xdream_bike_connection_timeout_ms",
       "name": "Initial connection timeout (ms)",
       "description": null,
@@ -17157,9 +17165,9 @@
       "defaultValue": 500,
       "defaultExpression": "500",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_heartrate_enabled",
       "name": "Heart Rate Signal Enabled",
       "description": null,
@@ -17171,9 +17179,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_enabled",
       "name": "Steering Enabled",
       "description": null,
@@ -17185,9 +17193,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_l",
       "name": "Unadjusted steering angle that is 100% left.",
       "description": null,
@@ -17199,9 +17207,9 @@
       "defaultValue": -45,
       "defaultExpression": "-45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cl",
       "name": "Leftmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17213,9 +17221,9 @@
       "defaultValue": -2,
       "defaultExpression": "-2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_cr",
       "name": "Rightmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -17227,9 +17235,9 @@
       "defaultValue": 2,
       "defaultExpression": "2",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_r",
       "name": "Unadjusted steering angle that is 100% right.",
       "description": null,
@@ -17241,9 +17249,9 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
-	{
+      "restartRequired": false
+    },
+    {
       "key": "trixter_xdream_bike_steering_max",
       "name": "Maximum steering value.",
       "description": null,
@@ -17255,8 +17263,8 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false	
-	},
+      "restartRequired": false
+    },
     {
       "key": "proform_treadmill_cst_505_pftl59420_2026",
       "name": "ProForm 505 CST PFTL59420 (iFIT 2026)",
@@ -17932,6 +17940,270 @@
       "visible": true,
       "defaultValue": 5,
       "defaultExpression": "5",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_rower_pace_level_enabled",
+      "name": "Peloton Rowing Pace Level",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_rower_pace_level_order",
+      "name": "order index",
+      "description": "Adjust the Peloton rowing pace level during a workout.",
+      "parent": "tile_rower_pace_level_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 86,
+      "defaultExpression": "86",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "tile_sizes",
+      "name": "Tile Sizes",
+      "description": "Internal: the size of the tiles of the home page in cells, width x height (watt:2x1,heart:1x0.5). Chosen in the edit mode of the home page.",
+      "parent": "Tiles Options",
+      "type": "string",
+      "qmlType": "string",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": "",
+      "defaultExpression": "\"\"",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "ftms_hint_device",
+      "name": "FTMS Hint Device",
+      "description": "Internal: the FTMS machine whose type was chosen on the hint about a machine QZ doesn't know. Once it works, QZ offers to send the debug log.",
+      "parent": "Advanced Settings",
+      "type": "string",
+      "qmlType": "string",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": "",
+      "defaultExpression": "\"\"",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "treadmill_ftms_stop_saves_workout",
+      "name": "Save workout when treadmill stops",
+      "description": "Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.",
+      "parent": "Treadmill Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_averages_hidden",
+      "name": "Tiles without AVG and MAX",
+      "description": "Internal: the tiles of the home page that do not show AVG and MAX in the modern look (watt,heart). Chosen in the edit mode of the home page.",
+      "parent": "Tiles Options",
+      "type": "string",
+      "qmlType": "string",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": "",
+      "defaultExpression": "\"\"",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_enabled",
+      "name": "Required Speed (Target Average)",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_order",
+      "name": "order index",
+      "description": null,
+      "parent": "tile_required_speed_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 85,
+      "defaultExpression": "85",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_target_average_kmh",
+      "name": "Required Speed Target Average",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "number",
+      "qmlType": "real",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 10.0,
+      "defaultExpression": "10.0",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_target_duration_minutes",
+      "name": "Required Speed Target Duration",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 60,
+      "defaultExpression": "60",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_2_enabled",
+      "name": "Required Speed (Target Average) 2",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_2_order",
+      "name": "order index 2",
+      "description": null,
+      "parent": "tile_required_speed_2_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 98,
+      "defaultExpression": "98",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_2_target_average_kmh",
+      "name": "Required Speed Target Average 2",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "number",
+      "qmlType": "real",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 10.0,
+      "defaultExpression": "10.0",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_2_target_duration_minutes",
+      "name": "Required Speed Target Duration 2",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 60,
+      "defaultExpression": "60",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_3_enabled",
+      "name": "Required Speed (Target Average) 3",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "tile_required_speed_3_order",
+      "name": "order index 3",
+      "description": null,
+      "parent": "tile_required_speed_3_enabled",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 99,
+      "defaultExpression": "99",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.tile_order"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_3_target_average_kmh",
+      "name": "Required Speed Target Average 3",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "number",
+      "qmlType": "real",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 10.0,
+      "defaultExpression": "10.0",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "required_speed_3_target_duration_minutes",
+      "name": "Required Speed Target Duration 3",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 60,
+      "defaultExpression": "60",
       "options": null,
       "restartRequired": false
     }
@@ -19130,7 +19402,8 @@
       "history_chart_power_curve_order": "historyChartsAccordion",
       "history_chart_pace_order": "historyChartsAccordion",
       "nordictrack_tseries8_treadmill": "proformTreadmillAccordion",
-      "dkn_h2o_ar_tc174": "ftmsRowerTextField"
+      "dkn_h2o_ar_tc174": "ftmsRowerTextField",
+      "treadmill_ftms_stop_saves_workout": "treadmillAccordion"
     },
     "virtualNodeByKey": {
       "nordictrack_bike_model": "proformBikeAccordion",
@@ -20239,7 +20512,22 @@
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
       "history_chart_pace_order": "settings.qml",
-      "dkn_h2o_ar_tc174": "settings.qml"
+      "dkn_h2o_ar_tc174": "settings.qml",
+      "tile_rower_pace_level_order": "settings-tiles.qml",
+      "tile_rower_pace_level_enabled": "settings-tiles.qml",
+      "treadmill_ftms_stop_saves_workout": "settings.qml",
+      "tile_required_speed_enabled": "settings-tiles.qml",
+      "tile_required_speed_order": "settings-tiles.qml",
+      "required_speed_target_average_kmh": "settings.qml",
+      "required_speed_target_duration_minutes": "settings.qml",
+      "tile_required_speed_2_enabled": "settings-tiles.qml",
+      "tile_required_speed_2_order": "settings-tiles.qml",
+      "required_speed_2_target_average_kmh": "settings.qml",
+      "required_speed_2_target_duration_minutes": "settings.qml",
+      "tile_required_speed_3_enabled": "settings-tiles.qml",
+      "tile_required_speed_3_order": "settings-tiles.qml",
+      "required_speed_3_target_average_kmh": "settings.qml",
+      "required_speed_3_target_duration_minutes": "settings.qml"
     },
     "itemOrderByKey": {
       "speed_sensor_name": 14614,
@@ -21180,7 +21468,9 @@
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
       "history_chart_pace_order": 7157,
-      "dkn_h2o_ar_tc174": 16183
+      "dkn_h2o_ar_tc174": 16183,
+      "treadmill_ftms_stop_saves_workout": 14010,
+      "tile_required_speed_order": 1444
     },
     "externalEntryOrderByKey": {
       "tile_preset_speed_6_order": 3882,
@@ -21511,7 +21801,8 @@
       "tts_max_speed": 167,
       "tts_max_watt": 391,
       "tts_max_watt_kg": 685,
-      "tts_summary_sec": 101
+      "tts_summary_sec": 101,
+      "tile_required_speed_order": 1444
     },
     "pageNodeByKey": {
       "page_custom_gear_table": "bikeOptionsAccordion",
@@ -21547,4 +21838,3 @@
     ]
   }
 }
-

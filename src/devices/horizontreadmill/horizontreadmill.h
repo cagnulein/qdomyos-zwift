@@ -85,6 +85,8 @@ class horizontreadmill : public treadmill {
     bool horizon74InclinationReported = false;
     quint64 horizon74StopGeneration = 0;
     bool horizon74Model() const;
+    bool proprietarySpeedInMiles() const;
+    quint16 proprietarySpeedCommandValue(double speedKmh) const;
     bool horizon74FtmsControl() const;
     void syncWorkoutStopState(bool stopped);
     bool shouldSendInclination(double target);

@@ -34,6 +34,9 @@ class Horizon74ControlTestAccess {
     static void setName(horizontreadmill &device, const QString &name) {
         device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")), name, 0);
     }
+    static quint16 encodeSpeed(const horizontreadmill &device, double speedKmh) {
+        return device.proprietarySpeedCommandValue(speedKmh);
+    }
     static void finishStop(horizontreadmill &device) { device.requestStop = -1; }
     static bool stopped(const horizontreadmill &device) { return device.horizon74AutomaticStopped; }
     static bool inclinationReported(const horizontreadmill &device) { return device.horizon74InclinationReported; }
@@ -170,6 +173,51 @@ TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietarySpeedUsesConfiguredUnits
     settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
     feed(0xFFF4, packet);
     EXPECT_NEAR(device.currentSpeed().value(), 16.0934, 0.0001);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietaryMetricSpeedRequestsUseConsoleUnits) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, false);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    // Five real requests from Roger's 1843 log. Before the fix they were encoded as 22, 16, 12, 9 and 6.
+    for (bool displayMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::miles_unit, displayMiles);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 35);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.5), 25);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.0), 20);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 1.5), 15);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 1.0), 10);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 0.0), 0);
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietaryMilesSpeedRequestsPreserveLegacyEncoding) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, true);
+    for (bool displayMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::miles_unit, displayMiles);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.5), 16);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 10.0), 62);
+    }
+    settings.qsettings.remove(QZSettings::sole_treadmill_miles);
+    EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    for (const QString &name : {QStringLiteral("HORIZON 7.8AT 1234"), QStringLiteral("HORIZON 7.4ATX 1AB4"),
+                                QStringLiteral("HORIZON 7.0AT 1234")}) {
+        Horizon74ControlTestAccess::setName(device, name);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonFtmsSpeedReadingIgnoresProprietaryUnits) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    for (bool protocolMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::sole_treadmill_miles, protocolMiles);
+        feed(TreadmillData, QByteArray::fromHex("00005e01")); // 350 hundredths of km/h
+        EXPECT_NEAR(device.currentSpeed().value(), 3.5, 0.0001);
+    }
 }
 
 TEST_F(HorizonTreadmillHeartRateTest, Horizon74StopSuppressesAutomaticTargetsButAllowsManualTargets) {
@@ -539,4 +587,24 @@ TEST_F(HorizonTreadmillHeartRateTest, UsedOrIgnoredTreadmillHeartRateIsNotOffere
     settings.qsettings.setValue(QZSettings::heart_ignore_builtin, true);
     feed(TreadmillData, heartPacket(TreadmillData, 141));
     EXPECT_EQ(device.unusedDeviceHeart(), 0);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, FtmsPhysicalStopIsOptInAndPauseNeverFinishes) {
+    int stops = 0;
+    QObject::connect(&device, &treadmill::buttonHWStop, [&stops]() { ++stops; });
+    const auto packet = [](const char *hex) { return QByteArray::fromHex(hex); };
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 0);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, true);
+    feed(0x2ADA, packet("0202")); // pause
+    feed(0x2ADA, packet("04"));   // start/resume
+    feed(0x2ADA, packet("02"));   // incomplete
+    feed(0x2ADA, packet("020100")); // malformed
+    feed(0x2AD9, packet("0201")); // wrong characteristic
+    EXPECT_EQ(stops, 0);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
+    settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, false);
+    feed(0x2ADA, packet("0201"));
+    EXPECT_EQ(stops, 1);
 }

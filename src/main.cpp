@@ -1716,8 +1716,16 @@ int main(int argc, char *argv[]) {
     qRegisterMetaType<FIT_SPORT>("FIT_SPORT");
     qRegisterMetaType<WorkoutSnapshot>("WorkoutSnapshot");
 
+#ifdef Q_OS_WIN
+    // The first call chooses the folder and copies the files of an earlier version to it: before the handler, which
+    // needs the folder for each message
+    homeform::getWritableAppDir();
+#endif
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();
+#ifdef Q_OS_WIN
+    qDebug().noquote() << "data folder" << homeform::getWritableAppDir() + homeform::dataFolderLog;
+#endif
     // Foreground/background switches: Android may throttle or kill QZ in the background, and without this the
     // log can't tell whether a lost connection to Zwift happened while QZ was on screen
     if (QGuiApplication *guiApp = qobject_cast<QGuiApplication *>(app.data())) {
@@ -2091,6 +2099,13 @@ int main(int argc, char *argv[]) {
 #endif
             // screen and CPU will stay awake during this section
             // lock will be released when helper object goes out of scope
+#ifdef Q_OS_ANDROID
+            // CustomQtActivity.onDestroy() must not wait for Qt before this
+            QTimer::singleShot(0, [] {
+                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                          "qtEventLoopStarted", "()V");
+            });
+#endif
             return app->exec();
         }
 #ifdef Q_OS_MACOS

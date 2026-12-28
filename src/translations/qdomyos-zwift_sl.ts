@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ta velikost prikazuje samo vrednost. Za povp., najv. ali grafikon izberite večjo.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Prikaži povp. in najv.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ je našel %1, vendar te naprave ne pozna. Kaj je to?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Vaša izbira odpre nastavitev, ki jo je treba vklopiti. QZ sam ničesar ne spremeni.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Naprava %1 je povezana, vendar ne pošilja podatkov. Če že vadite, kaj je to?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>Naprava %1 zdaj deluje s QZ. Želite poslati dnevnik razhroščevanja, da jo bo QZ pri vseh povezal samodejno?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-pošto boste videli, preden bo poslana.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Pošlji dnevnik</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tekalna steza</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslaški trenažer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoč</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 sporoča, da je sobno kolo ali eliptični trenažer, ne tekalna steza. Kaj od tega je?</translation>
@@ -300,6 +351,38 @@
     <message>
         <source>No app connected</source>
         <translation>Nobena aplikacija ni povezana</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d. MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d. MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Zadnja uporaba: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Odstranitev s seznama</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Ali želite »%1« odstraniti s seznama? Ko se naprava znova poveže, se spet prikaže.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Odstrani</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Odstrani %1 s seznama</translation>
     </message>
 </context>
 <context>
@@ -688,8 +771,36 @@ Ali želite vklopiti zahtevane storitve?</translation>
         <translation>Odstrani ploščico: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Možnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Možnosti ploščice: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cilj potrebne hitrosti</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Ciljno povprečje (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Ciljna povprečna hitrost</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Skupno trajanje (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Skupno trajanje v minutah</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Samo informativno. Ne spreminja hitrosti tekalne steze.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Uredi cilj hitrosti</translation>
     </message>
 </context>
 <context>
@@ -1798,6 +1909,13 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Vrata %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, višina %2</translation>
     </message>
 </context>
 <context>
@@ -3054,6 +3172,66 @@ Ali želite posodobiti nastavitve QZ?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Naredite posnetek zaslona te strani. Nato popolnoma zaprite QZ, ga znova odprite in počakajte, da se vaš trenažer poveže.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>QZ naj ostane na zaslonu.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Povežite QZ in %1 v isto omrežje.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Zaženite %1 v drugi napravi.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>V %1 vklopite %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Izberite %1 dvakrat: kot %2 in kot %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>V %1 izberite %2 kot vir hitrosti teka.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>V %1 izberite %2 kot %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ ali ime te naprave</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Ime te naprave</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 v sistemu Android prikaže drugo ime: QZ ali ime te naprave.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>V %1 dodajte opremo in izberite znamko %2, ne znamke svojega trenažerja.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Izberite to napravo.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>V %1 izberite to napravo, ne svojega trenažerja, kot %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>V %1 izberite to napravo kot veslaški trenažer.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Dobrodošli v QZ</translation>
     </message>
@@ -3272,6 +3450,14 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tukaj boste videli konfiguracije po meri glede na izbrano funkcijo.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Povezava %1 s QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>V %1 poiščite</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4665,6 +4851,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Upor %1</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>Ni podatka</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 utr/min</translation>
@@ -4989,6 +5179,44 @@ in znova zaženite QZ</translation>
         <source>BLACK SCREEN</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>ČRN ZASLON</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Raven tempa</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cilj. zavesljaji/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potrebna hitrost (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potrebna hitrost %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Čas je potekel</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Povp. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenca (skok/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cilj. kad. (skok/min)</translation>
     </message>
 </context>
 <context>
@@ -5820,6 +6048,22 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
     <message>
         <source>Catalan</source>
         <translation>Katalonščina</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estonščina</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Latvijščina</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litovščina</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Hrvaščina</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -8187,6 +8431,14 @@ Vnesite jo spodaj:</translation>
         <translation>Hitrost</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Shrani vadbo, ko se steza ustavi</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Konča in shrani vadbo QZ, ko združljiva tekalna steza FTMS s svoje konzole sporoči ustavitev (Stop). Premor vadbe ne konča. Privzeto: izklopljeno.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Možnosti Echelon</translation>
     </message>
@@ -8443,8 +8695,8 @@ Vnesite jo spodaj:</translation>
         <translation>Veslaški trenažer FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Omogoča, da QZ prisilite v povezavo z vašim veslaškim trenažerjem FTMS. Če ste v dvomih, pustite to na »Izklopljeno« in pošljite e-pošto podpori QZ. Privzeto: »Izklopljeno«.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Tukaj izberite svoj veslaški trenažer, če se QZ z njim ne poveže ali ne prikazuje podatkov, v drugih aplikacijah (na primer Kinomap) pa deluje kot veslaški trenažer FTMS. Če QZ že prikazuje vaše podatke, pustite »Izklopljeno«. Privzeto: »Izklopljeno«.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10865,6 +11117,30 @@ Privzeto: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Izklopljeno</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Raven tempa veslanja Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Med vadbo prilagodite raven tempa veslanja Peloton.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Vrstni indeks:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebna hitrost (ciljno povprečje)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebna hitrost %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Samo tekalna steza. Prikaže hitrost, potrebno za dosego ciljnega povprečja v izbranem času. Tapnite ploščico za spremembo ciljev; ne upravlja steze.</translation>
     </message>
 </context>
 <context>

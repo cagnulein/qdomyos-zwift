@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Méret</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ez a méret csak az értéket mutatja. ÁTL, MAX vagy diagram megjelenítéséhez válasszon nagyobbat.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>ÁTL és MAX megjelenítése</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>A QZ megtalálta ezt: %1, de nem ismeri. Mi ez?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>A választás megnyitja a bekapcsolandó beállítást. A QZ magától semmit sem módosít.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 csatlakoztatva van, de nem küld adatokat. Ha már edz, mi ez?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 most már működik a QZ-vel. Elküldi a hibakeresési naplót, hogy a QZ mindenkinél magától csatlakozzon hozzá?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Az e-mailt elküldés előtt látni fogja.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Napló küldése</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Futópad</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Evezőgép</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Segítség</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>A(z) %1 szerint ez kerékpár vagy elliptikus tréner, nem futópad. Melyik?</translation>
@@ -300,6 +351,38 @@
     <message>
         <source>No app connected</source>
         <translation>Nincs csatlakozó alkalmazás</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>MMMM d.</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>yyyy. MMMM d.</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Utoljára használva: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Eltávolítás a listáról</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Eltávolítja a listáról: „%1”? Az eszköz visszakerül, amikor újra csatlakozik.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Eltávolítás a listáról: %1</translation>
     </message>
 </context>
 <context>
@@ -688,8 +771,36 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
         <translation>Csempe eltávolítása: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagram beállításai: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Csempe beállításai: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Szükséges sebesség célja</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Célátlag (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Célzott átlagsebesség</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Teljes időtartam (perc)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Teljes időtartam percben</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Csak tájékoztató jellegű. Nem módosítja a futópad sebességét.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sebességcél módosítása</translation>
     </message>
 </context>
 <context>
@@ -1798,6 +1909,13 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port (%1):</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>szélesség %1, magasság %2</translation>
     </message>
 </context>
 <context>
@@ -3066,6 +3184,66 @@ Szeretné frissíteni a QZ beállításait?</translation>
 <context>
     <name>Wizard</name>
     <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Készítsen képernyőképet erről az oldalról. Ezután zárja be teljesen a QZ-t, nyissa meg újra, és várja meg, amíg az edzőgép csatlakozik.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Tartsa a QZ-t a képernyőn.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Csatlakoztassa a QZ-t és a(z) %1 alkalmazást ugyanahhoz a hálózathoz.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Futtassa a(z) %1 alkalmazást egy másik eszközön.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>A(z) %1 alkalmazásban kapcsolja be ezt: %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Válassza ki kétszer ezt: %1 – egyszer mint %2, egyszer mint %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>A(z) %1 alkalmazásban a futási sebesség forrásaként ezt válassza: %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>A(z) %1 alkalmazásban ezt válassza: %2, a következőként: %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ vagy ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Ennek az eszköznek a neve</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>A(z) %1 Androidon más nevet mutat: a QZ-t vagy ennek az eszköznek a nevét.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>A(z) %1 alkalmazásban adjon hozzá egy gépet, és a(z) %2 márkát válassza, ne az edzőgépe márkáját.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Válassza ki ezt az eszközt.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza a következőként: %2, és ne az edzőgépét.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>A(z) %1 alkalmazásban ezt az eszközt válassza evezőgépként.</translation>
+    </message>
+    <message>
         <source>Welcome to QZ</source>
         <translation>Üdvözöljük a QZ-ben</translation>
     </message>
@@ -3248,6 +3426,14 @@ A következő kérdésekkel a QZ-t az edzőgépéhez és a céljaihoz szabhatja.
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Itt jelennek majd meg a kiválasztott funkcióhoz tartozó egyéni konfigurációk.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>%1 csatlakoztatása a QZ-hez</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Ezt keresse itt: %1</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -4237,7 +4423,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -5008,6 +5194,60 @@ majd indítsa újra a QZ-t</translation>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>FEKETE KÉPERNYŐ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Tempószint</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Kormányzás balra</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Kormányzás jobbra</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. balra</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. jobbra</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadencia (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Célcsapásszám</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Szükséges sebesség (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Szükséges sebesség %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Az idő lejárt</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Átlag %1 / %2 perc</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencia (ugrás/p)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Célkad.(ugrás/p)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5730,6 +5970,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Az általános FitPro-protokoll kommunikációja sikertelen. Használja a futópad fizikai STOP gombját.</translation>
     </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>A FitPro távoli vezérlése elutasítva. Használja a futópad konzolját.</translation>
+    </message>
 </context>
 <context>
     <name>settings</name>
@@ -5860,6 +6104,22 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Catalan</source>
         <translation>Katalán</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Észt</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lett</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litván</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Horvát</translation>
     </message>
     <message>
         <source>Slovenian</source>
@@ -8018,8 +8278,8 @@ Please enter it below:</source>
         <translation>FTMS-evezőgép:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Ezzel beállíthatja, hogy a QZ mindenképpen az FTMS-evezőgépéhez csatlakozzon. Ha bizonytalan, hagyja Kikapcsolva értéken, és írjon e-mailt a QZ ügyfélszolgálatának. Alapértelmezett: „Kikapcsolva”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Itt válassza ki az evezőgépét, ha a QZ nem csatlakozik hozzá vagy nem mutat adatokat, de más alkalmazásokban FTMS-evezőgépként működik (például a Kinomapben). Ha a QZ már mutatja az adatokat, hagyja Kikapcsolva állapotban. Alapértelmezés: Kikapcsolva.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8204,6 +8464,14 @@ Please enter it below:</source>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Edzés mentése a futópad leállásakor</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Befejezi és menti a QZ-edzést, amikor egy kompatibilis FTMS-futópad leállítást (Stop) jelez a konzoljáról. A szünet nem fejezi be az edzést. Alapértelmezett: ki.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10014,6 +10282,30 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Legmagasabb fokozat:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>A megengedett legmagasabb fokozatérték. Az alapértelmezett érték 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Legalacsonyabb fokozat:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>A megengedett legalacsonyabb fokozatérték. Az alapértelmezett érték -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, kísérleti)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az „FTMS-kerékpár” és az „FTMS-evezőgép” beállítást „Kikapcsolva” értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10885,6 +11177,46 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Off</source>
         <translation>Ki</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton evezési tempószint</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Edzés közben állítsd be a Peloton evezési tempószintet.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Rendezési index:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Nagy kormányzógombok</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Balra és jobbra kormányzó gombokat jelenít meg a műszerfalon a csatlakoztatott alkalmazásokhoz. Indítsa újra a QZ-t a Zwift virtuális Bluetooth-kormányzási szolgáltatásának engedélyezéséhez.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Nagy navigációs gombok</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Bal és jobb navigációs gombokat jelenít meg az OpenBikeControl-alkalmazásokhoz, például a MyWhooshhoz. Ezek a gombok az útvonal irányát választják ki a kerékpár kormányzása helyett.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Szükséges sebesség (célátlag)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Szükséges sebesség %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Csak futópadhoz. Megmutatja a célátlag eléréséhez szükséges sebességet a kiválasztott időtartamon belül. A célok módosításához koppints a csempére; az nem vezérli a futópadot.</translation>
     </message>
 </context>
 <context>

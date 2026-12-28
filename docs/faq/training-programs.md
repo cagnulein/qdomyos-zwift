@@ -97,6 +97,14 @@ A running ZWO export can contain relative pace percentages rather than absolute 
 
 QZ's current ZWO parser maps `pace="2"` to the 10 km pace setting. A Horizon T101-08 user confirmed the preview became correct after aligning the reference pace; a subsequent physical workout at the corrected targets was not yet confirmed. This is distinct from a treadmill reporting the wrong live speed. See also [Intervals.icu workout downloads](integrations.md#can-qz-download-planned-workouts-from-intervalsicu-or-only-upload-completed-activities).
 
+## Can I set treadmill incline in an Intervals.icu running workout using its interval description?
+
+Yes, in a QZ build containing [PR #6533](https://github.com/cagnulein/qdomyos-zwift/pull/6533), which is merged into master. Add a single incline marker to the description of each steady-state running interval in Intervals.icu, for example `Hill (inc:1.5)` for a 1.5% grade or `(inc:0)` for flat terrain. Sync the workout normally and check the imported QZ workout preview before using automatic treadmill control.
+
+This works when the downloaded running ZWO contains the marker in a `SteadyState` interval's `textevent` message at the beginning of the interval (no `timeoffset`, or `timeoffset="0"`). The marker expresses a percentage; the explicit ZWO `Incline` attribute instead uses a fractional grade, for example `Incline="0.015"` for 1.5%. If there is any explicit `Incline` attribute in the file, QZ uses the explicit incline data rather than the description fallback throughout that workout. Other arbitrary incline descriptions are not interpreted as commands.
+
+A Horizon T101 owner confirmed the Android test build automatically applied 0%, 1%, 1.5%, 3% and 0% on the physical treadmill while keeping the programmed speed approximately constant (2 mph). This verifies both speed and fractional incline on that setup, not every treadmill or the stable store release. Check the preview and test at a low speed with the belt unoccupied first; use the treadmill's physical safety controls if its behavior is unexpected.
+
 ## Why does bike resistance fall when I pedal faster during a QZ workout?
 
 If the workout has a **target power in watts (ERG mode)**, this is expected: the controller changes resistance to keep power near the target. At a higher cadence it generally needs less resistance; when you slow down it increases resistance. This is different from a workout that holds a specified **resistance level**.
@@ -147,6 +155,8 @@ In **QZ Settings > Tiles Options**, enable **Peloton Offset** and **Remaining Ti
 
 A treadmill user explicitly confirmed that the **Peloton Offset** tile aligned the transitions of a QZ workout with a workout in Zwift. The tile adjusts QZ's interval timing; it does **not** eliminate Bluetooth/network latency between Zwift, QZ and the treadmill, and it does not change the external workout itself.
 
+For Peloton Power Zone classes, first check whether QZ and Peloton start together. Under **Settings > Peloton Options**, enable **Auto Start (with intro)** if you watch the introduction, or **Auto Start (without intro)** if you skip it. Open QZ, connect the trainer and leave QZ paused; then start the class in Peloton and let QZ start automatically. Start with **Peloton Offset** at zero, and adjust it only if the interval callouts still differ. A Tacx NEO 2T owner confirmed that enabling Auto Start synchronized a Power Zone ride that previously ran behind the instructor. The exact intro mode was not specified. This confirms timeline alignment, not resistance conversion in regular non-Power Zone classes.
+
 ## Does switching on Auto Resistance by itself make a bike change resistance during an interval workout?
 
 **No.** The **Auto Resistance** toggle allows QZ to apply supported resistance/power requests, but it does not start a training program or create interval targets on its own. Open and **start** a QZ resistance-based workout, or connect a supported training app that sends resistance or ERG targets through QZ. A bike must also accept remote resistance commands for the physical load to change.
@@ -182,3 +192,10 @@ If QZ controls your bike using gradient commands, changing **Resistance Gain** m
 On compatible bikes using gradient-based local virtual gearing, downshifting reduces the effective gradient sent to the trainer; it does not change the elevation profile of the GPX file. This is separate from changing the reported watts with Watt Gain.
 
 A Toputure TEB5 rider reported that everything worked after receiving these instructions together with a separate MyWhoosh power-setting correction. This is a confirmed configuration workaround for that setup, not a guarantee that every trainer uses the same gradient/gear control path. See [local virtual gear controls](zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift).
+
+
+## Can QZ show the speed I need to reach a target average at a specified workout time?
+
+In a build containing [PR #5539](https://github.com/cagnulein/qdomyos-zwift/pull/5539), now merged into master, enable one or more of the three **Required Speed (Target Average)** tiles in **Settings > Tiles Options** (the additional tiles have suffixes **2** and **3**). Tap each tile to set its own desired average speed and total workout duration in minutes. QZ calculates the speed required over the remaining time from the distance already covered and session elapsed time, independently for each goal.
+
+An Android test-build user initially confirmed the single tile and editing its goal during a run, and later explicitly confirmed that all three tiles appeared and worked. These tiles are advisory only: they do not command the treadmill. A displayed required speed may exceed your machine's limits or your safe running speed. The test confirms the feature in an Android build, not its availability in the stable store release.

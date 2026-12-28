@@ -38,7 +38,7 @@ void proformtreadmill::genericFail(const QString &reason) {
     genericClearRequests();
     // A timed-out motor command might have reached the console. Never retry,
     // switch protocols, or claim that communication failure stopped the belt.
-    if (homeform::singleton()) homeform::singleton()->setToastRequested(
+    if (homeform::singleton()) homeform::singleton()->setToastUntilTapped(
         tr("FitPro generic communication failed. Use the treadmill's physical STOP button."));
 }
 void proformtreadmill::genericSend(GenericStep step, uint8_t device, uint8_t opcode, const Bytes &content) {
@@ -137,7 +137,7 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
             genericReducedControl=genericLegacyArm=genericArmed=genericArmPartial=genericStartPending=false;
             genericClearRequests();
             emit debug(QStringLiteral("FitPro legacy arming field 95 rejected; retaining read-only telemetry"));
-            if (homeform::singleton()) homeform::singleton()->setToastRequested(
+            if (homeform::singleton()) homeform::singleton()->setToastUntilTapped(
                 tr("FitPro remote control rejected. Use the treadmill console."));
             genericNext=GenericStep::Poll; return;
         }
