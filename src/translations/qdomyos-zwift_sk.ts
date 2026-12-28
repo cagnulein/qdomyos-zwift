@@ -8680,7 +8680,7 @@ Zadajte ho nižšie:</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Iba pre starší veslársky trenažér DKN TC174. Nastavte Bicykel FTMS a Veslársky trenažér FTMS na Vypnuté a reštartujte QZ. Diagnostická podpora iba na čítanie.</translation>
+        <translation>Iba pre starší veslársky trenažér DKN TC174. Nastavte „Bicykel FTMS“ a „Veslársky trenažér FTMS“ na „Vypnuté“ a reštartujte QZ. Diagnostická podpora iba na čítanie.</translation>
     </message>
     <message>
         <source>PM3, PM4 Options</source>

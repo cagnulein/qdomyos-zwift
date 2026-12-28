@@ -5992,7 +5992,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation>Controlo remoto FitPro rejeitado. Utilize a consola da passadeira.</translation>
+        <translation>Controle remoto FitPro rejeitado. Use o console da esteira.</translation>
     </message>
 </context>
 <context>
@@ -10112,7 +10112,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use Console Gears</source>
-        <translation>Usar mudanças da consola</translation>
+        <translation>Usar marchas do console</translation>
     </message>
     <message>
         <source>Treadmill Calories from Walking/Running Model</source>
@@ -10120,7 +10120,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation>Para esteiras cuja consola não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de uma consola, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
+        <translation>Para esteiras cujo console não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de um console, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
@@ -10200,7 +10200,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation>Perfil de mudanças virtuais</translation>
+        <translation>Perfil de marchas virtuais</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
@@ -10220,7 +10220,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation>Seleciona o mesmo perfil de mudanças sequenciais que no Rouvy.</translation>
+        <translation>Seleciona o mesmo perfil de marchas sequenciais que no Rouvy.</translation>
     </message>
     <message>
         <source>Use Zwift Right Controller Only</source>
@@ -10248,7 +10248,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation>Use os botões Di2 nas manetes de travão para mudar de relação no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir uma mudança) e o outro a D-FLY Ch2 (descer uma mudança). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
+        <translation>Use os botões Di2 nas manetes de travão para mudar de relação no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (aumentar a marcha) e o outro a D-FLY Ch2 (reduzir a marcha). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
@@ -10256,7 +10256,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation>Ch1 passa a descer uma mudança e Ch2 a subir uma mudança.</translation>
+        <translation>Ch1 passa a reduzir a marcha e Ch2 a aumentar a marcha.</translation>
     </message>
     <message>
         <source>ProForm/NordicTrack Generic (Experimental)</source>
@@ -10300,7 +10300,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
-        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas definições das mudanças. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
+        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas configurações de marchas. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>

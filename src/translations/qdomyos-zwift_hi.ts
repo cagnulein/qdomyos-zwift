@@ -34,7 +34,7 @@
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
-        <translation type="unfinished">पावर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Heart Rate</source>
@@ -355,7 +355,6 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
-        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -1685,7 +1684,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished">मदद</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Apply</source>
@@ -1931,7 +1930,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished">पावर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -2290,7 +2289,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished">पावर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Force Speed</source>
@@ -2754,11 +2753,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Jump Rope</source>
-        <translation type="unfinished">रस्सी कूद</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stair Climber</source>
-        <translation type="unfinished">स्टेयर क्लाइंबर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Ramp Unit</source>
@@ -4360,7 +4359,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished">पावर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -4694,7 +4693,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished">बंद</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>HRV (ms)</source>
@@ -4702,7 +4701,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Searching for the device...</source>
-        <translation type="unfinished">डिवाइस खोजा जा रहा है...</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 found</source>
@@ -5431,7 +5430,7 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished">मदद</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Community</source>
@@ -8825,7 +8824,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wahoo direct connect</source>
-        <translation type="unfinished">Wahoo डायरेक्ट कनेक्ट</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>MyWhoosh Compatibility</source>
@@ -9261,7 +9260,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Classic</source>
-        <translation type="unfinished">क्लासिक</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Horizontal</source>
@@ -9417,7 +9416,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished">बंद</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>3 seconds</source>
@@ -9445,7 +9444,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished">पावर</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Manual</source>
@@ -10320,7 +10319,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रम सूचकांक:</translation>
     </message>
     <message>
         <source>OK</source>
