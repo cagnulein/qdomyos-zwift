@@ -86,8 +86,8 @@ Rectangle {
         }
     }
 
-    // Only for a message until tapped: on iOS each new element makes VoiceOver read the page anew, and a timed message
-    // has none to read
+    // Only for a message until tapped. A timed message has nothing for a screen reader, and for each new element Qt
+    // asks VoiceOver to read the accessibility tree again (iOS)
     Loader {
         anchors.fill: parent
         active: root.untilTapped
