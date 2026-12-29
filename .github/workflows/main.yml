@@ -857,6 +857,14 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
         
+      - name: Replay Bike+ AfferFree telemetry
+        run: |
+          classes="$(mktemp -d)"
+          protocol=src/android/src/org/afferfree/protocol
+          javac --release 8 -d "$classes" "$protocol"/{Titan,BikeStatus,Exchange,Transport}.java \
+            tools/peloton-bike-plus-tests/TitanTelemetryTest.java
+          java -cp "$classes" org.afferfree.protocol.TitanTelemetryTest
+
       - name: Checkout submodules with specific branches
         run: |
           git submodule init
@@ -1158,6 +1166,11 @@ jobs:
       - name: Show ccache stats
         if: always()
         run: ccache --show-stats
+
+      - name: Verify AfferFree license in the Android APK
+        run: |
+          unzip -p output/android/build/outputs/apk/debug/android-debug.apk assets/licenses/AfferFree.txt \
+            | cmp - licenses/AfferFree-MIT.txt
 
       - name: Archive apk binary
         uses: actions/upload-artifact@v4
@@ -3186,7 +3199,7 @@ jobs:
   peloton-bike-plus-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'pull_request' && github.event.pull_request.number == 6583))
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -3198,7 +3211,7 @@ jobs:
       - name: Checkout PR code
         uses: actions/checkout@v3
         with:
-          ref: refs/pull/3632/head
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'refs/pull/3632/head' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
         

@@ -1,4 +1,7 @@
 #include "pelotonbike.h"
+#ifdef Q_OS_ANDROID
+#include <QAndroidJniEnvironment>
+#endif
 #include "homeform.h"
 #include "ios/lockscreen.h"
 #include "keepawakehelper.h"
@@ -55,6 +58,12 @@ pelotonbike::pelotonbike(bool noWriteResistance, bool noHeartService) {
         }
     }
     // ********************************************************************************************************
+}
+
+pelotonbike::~pelotonbike() {
+#ifdef Q_OS_ANDROID
+    shutdownPelotonSensorService();
+#endif
 }
 
 bool pelotonbike::inclinationAvailableByHardware() { return true; }
@@ -381,20 +390,30 @@ void pelotonbike::update() {
     QSettings settings;
     
 #ifdef Q_OS_ANDROID
-    // Use Peloton sensor data if available, otherwise fall back to OCR
-    if (pelotonSensorInitialized && isPelotonSensorConnected()) {
-        // Read sensor values from Java backend
-        float power = getPelotonPower();
-        float cadence = getPelotonCadence();
-        float resistance = getPelotonResistance();
-        float speed = getPelotonSpeed();
-        
-        // Update metrics with sensor data
-        m_watt = power;
-        Cadence = cadence;
-        Resistance = resistance;
-        Speed = speed;
-
+    QAndroidJniObject sample;
+    if (pelotonSensorInitialized) {
+        sample = QAndroidJniObject::callStaticObjectMethod(
+            "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "currentSample", "()[F");
+    }
+    const bool fresh = sample.isValid();
+    if (fresh) {
+        QAndroidJniEnvironment env;
+        jfloat metrics[4];
+        env->GetFloatArrayRegion(sample.object<jfloatArray>(), 0, 4, metrics);
+        m_watt = metrics[0];
+        Cadence = metrics[1];
+        Resistance = metrics[2];
+        Speed = metrics[3];
+    } else if (hadPelotonSample) {
+        m_watt = 0;
+        Cadence = 0;
+        Resistance = 0;
+        Speed = 0;
+    }
+    hadPelotonSample = fresh;
+    const bool controls = fresh && QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/cagnulen/qdomyoszwift/PelotonSensorHelper", "canWriteResistance", "()Z");
+    if (controls) {
         if (requestResistance != -1) {
             // Explicit resistance control keeps its existing direct-write path.
             const int targetResistance = qBound(0, static_cast<int>(requestResistance), 100);
@@ -402,11 +421,14 @@ void pelotonbike::update() {
                 forceResistance(targetResistance))
                 requestResistance = -1;
         } else {
-            updateErg(power, cadence, resistance);
+            updateErg(m_watt.value(), Cadence.value(), Resistance.value());
         }
-    } else if (m_ergActive) {
-        emit debug(QStringLiteral("Peloton Bike+ ERG stopped: sensor disconnected"));
-        resetErg();
+    } else {
+        requestResistance = -1;
+        if (m_ergActive) {
+            emit debug(QStringLiteral("Peloton Bike+ ERG stopped: resistance control unavailable"));
+            resetErg();
+        }
     }
 #endif
     
@@ -526,59 +548,15 @@ void pelotonbike::startPelotonSensorUpdates() {
     }
 }
 
-void pelotonbike::stopPelotonSensorUpdates() {
+void pelotonbike::shutdownPelotonSensorService() {
     if (pelotonSensorInitialized) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/PelotonSensorHelper",
-            "stopSensorUpdates",
+            "shutdown",
             "()V"
         );
-        emit debug("Stopped Peloton sensor updates");
+        pelotonSensorInitialized = false;
     }
-}
-
-float pelotonbike::getPelotonPower() {
-    if (pelotonSensorInitialized) {
-        return QAndroidJniObject::callStaticMethod<jfloat>(
-            "org/cagnulen/qdomyoszwift/PelotonSensorHelper",
-            "getCurrentPower",
-            "()F"
-        );
-    }
-    return 0.0f;
-}
-
-float pelotonbike::getPelotonCadence() {
-    if (pelotonSensorInitialized) {
-        return QAndroidJniObject::callStaticMethod<jfloat>(
-            "org/cagnulen/qdomyoszwift/PelotonSensorHelper",
-            "getCurrentCadence",
-            "()F"
-        );
-    }
-    return 0.0f;
-}
-
-float pelotonbike::getPelotonResistance() {
-    if (pelotonSensorInitialized) {
-        return QAndroidJniObject::callStaticMethod<jfloat>(
-            "org/cagnulen/qdomyoszwift/PelotonSensorHelper",
-            "getCurrentResistance",
-            "()F"
-        );
-    }
-    return 0.0f;
-}
-
-float pelotonbike::getPelotonSpeed() {
-    if (pelotonSensorInitialized) {
-        return QAndroidJniObject::callStaticMethod<jfloat>(
-            "org/cagnulen/qdomyoszwift/PelotonSensorHelper",
-            "getCurrentSpeed",
-            "()F"
-        );
-    }
-    return 0.0f;
 }
 
 bool pelotonbike::isPelotonSensorConnected() {

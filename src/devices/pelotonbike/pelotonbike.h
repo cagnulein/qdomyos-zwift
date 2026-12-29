@@ -36,6 +36,7 @@ class pelotonbike : public bike {
     Q_OBJECT
   public:
     pelotonbike(bool noWriteResistance, bool noHeartService);
+    ~pelotonbike() override;
     bool connected() override;
     bool inclinationAvailableByHardware() override;
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
@@ -56,11 +57,7 @@ class pelotonbike : public bike {
     // Peloton sensor integration methods (similar to nordictrackadbbike GRPC)
     void initializePelotonSensorService();
     void startPelotonSensorUpdates();
-    void stopPelotonSensorUpdates();
-    float getPelotonPower();
-    float getPelotonCadence();
-    float getPelotonResistance();
-    float getPelotonSpeed();
+    void shutdownPelotonSensorService();
     bool isPelotonSensorConnected();
 
     QTimer *refresh;
@@ -76,6 +73,7 @@ class pelotonbike : public bike {
 
     bool noWriteResistance = false;
     bool noHeartService = false;
+    bool hadPelotonSample = false;
     bool pelotonSensorInitialized = false;
 
     // Grupetto Bike+ model and ERG motor controller (native Affernet telemetry).
