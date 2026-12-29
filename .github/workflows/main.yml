@@ -50,7 +50,7 @@ jobs:
   window-build:
     runs-on: windows-2022
     strategy:
-      # a failed test of one build must not cancel the other
+      # a failure of one build must not cancel the other
       fail-fast: false
       matrix:
         config:
