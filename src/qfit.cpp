@@ -18,6 +18,7 @@
 #include "fit_developer_field.hpp"
 #include "fit_mesg_broadcaster.hpp"
 #include "fit_timestamp_correlation_mesg.hpp"
+#include "fit_zones_target_mesg.hpp"
 
 #ifdef _WIN32
 #include <io.h>
@@ -27,21 +28,59 @@
 
 using namespace std;
 
+// MSVC builds use _ITERATOR_DEBUG_LEVEL=0 (qdomyos-zwift.pri) against the debug Qt5Cored.dll, which uses level 2,
+// so a std::wstring must not cross the Qt DLL boundary: QString::toStdWString()/fromStdWString() run inside the DLL
+// and hand over a string with a different layout (crash in the FIT SDK on save, #3053, #3095). These are the bodies
+// of the Qt 5.15 inline functions, built here; toWCharArray()/fromWCharArray() take only plain pointers.
+// A FIT string field holds at most 255 bytes with the terminating zero. FieldBase::SetSTRINGValue() keeps the UTF-8
+// length in a FIT_UINT8 and writes past its buffer for a longer string, so the string is cut to 254 bytes on a
+// character boundary. It is always rebuilt from those bytes: toUtf8() counts a lone surrogate as one byte, the FIT SDK
+// could write three for it.
+static std::wstring toFitString(const QString &s) {
+    const QByteArray utf8 = s.toUtf8();
+    int end = utf8.size();
+    if (end > 254) {
+        end = 254;
+        // do not leave the first bytes of a character whose continuation bytes are cut
+        while (end > 0 && (uchar(utf8.at(end)) & 0xC0) == 0x80)
+            end--;
+    }
+    const QString cut = QString::fromUtf8(utf8.constData(), end);
+    std::wstring w(cut.size(), L'\0');
+    w.resize(cut.toWCharArray(&w[0]));
+    return w;
+}
+
+static QString fromFitString(const std::wstring &w) { return QString::fromWCharArray(w.c_str(), int(w.size())); }
+
 qfit::qfit(QObject *parent) : QObject(parent) {}
 
 void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_TYPE type,
                 uint32_t processFlag, FIT_SPORT overrideSport, QString workoutName, QString bluetooth_device_name,
-                QString workoutSource, QString pelotonWorkoutId, QString pelotonUrl, QString trainingProgramFile) {
+                QString workoutSource, QString pelotonWorkoutId, QString pelotonUrl, QString trainingProgramFile,
+                int workoutRpe, int workoutFeel) {
     QSettings settings;
     bool strava_virtual_activity =
         settings.value(QZSettings::strava_virtual_activity, QZSettings::default_strava_virtual_activity).toBool();
+    const bool strava_synthetic_gps_track =
+        settings.value(QZSettings::strava_synthetic_gps_track,
+                       QZSettings::default_strava_synthetic_gps_track).toBool();
     bool strava_treadmill =
         settings.value(QZSettings::strava_treadmill, QZSettings::default_strava_treadmill).toBool();
+    bool treadmill_force_running_activity =
+        settings
+            .value(QZSettings::treadmill_force_running_activity,
+                   QZSettings::default_treadmill_force_running_activity)
+            .toBool();
     bool powr_sensor_running_cadence_half_on_strava =
         settings
             .value(QZSettings::powr_sensor_running_cadence_half_on_strava,
                    QZSettings::default_powr_sensor_running_cadence_half_on_strava)
             .toBool();
+    // Apply the same cadence conversion to FIT records and session summaries.
+    const auto cadenceForFit = [powr_sensor_running_cadence_half_on_strava](uint8_t cadence) -> uint8_t {
+        return powr_sensor_running_cadence_half_on_strava ? cadence / 2 : cadence;
+    };
     std::list<fit::RecordMesg> records;
     fit::Encode encode(fit::ProtocolVersion::V20);
     if (session.isEmpty()) {
@@ -57,7 +96,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
     }
     double startingDistanceOffset = 0.0;
-    if (!session.isEmpty()) {
+    if (!session.isEmpty() && !(processFlag & QFIT_PROCESS_SESSION_DISTANCE)) {
         startingDistanceOffset = session.at(firstRealIndex).distance;
     }
 
@@ -105,13 +144,26 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     }
     fileIdMesg.SetTimeCreated(session.at(firstRealIndex).time.toSecsSinceEpoch() - 631065600L);
 
+    // Compute user physiology once — shared by userMesg, zones_target, and training effect.
+    bool user_max_hr_override = settings.value(QZSettings::heart_max_override_enable,
+                                               QZSettings::default_heart_max_override_enable).toBool();
+    uint8_t user_max_hr = user_max_hr_override
+        ? (uint8_t)settings.value(QZSettings::heart_max_override_value,
+                                  QZSettings::default_heart_max_override_value).toUInt()
+        : (uint8_t)(220 - settings.value(QZSettings::age, QZSettings::default_age).toUInt());
+    uint8_t user_resting_hr = settings.value(QZSettings::heart_rate_resting,
+                                             QZSettings::default_heart_rate_resting).toUInt();
+
     fit::UserProfileMesg userMesg;
     userMesg.SetWeight(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat());
     userMesg.SetAge(settings.value(QZSettings::age, QZSettings::default_age).toUInt());
     userMesg.SetGender(settings.value(QZSettings::sex, QZSettings::default_sex).toString().startsWith(QZSettings::default_sex) ? FIT_GENDER_MALE
                                                                                                    : FIT_GENDER_FEMALE);
-    userMesg.SetFriendlyName(
-        settings.value(QZSettings::user_nickname, QZSettings::default_user_nickname).toString().toStdWString());
+    userMesg.SetFriendlyName(toFitString(
+        settings.value(QZSettings::user_nickname, QZSettings::default_user_nickname).toString()));
+    userMesg.SetHeight(settings.value(QZSettings::height, QZSettings::default_height).toFloat() / 100.0f);
+    userMesg.SetDefaultMaxHeartRate(user_max_hr);
+    userMesg.SetRestingHeartRate(user_resting_hr);
 
     fit::FileCreatorMesg fileCreatorMesg;
     if(fit_file_garmin_device_training_effect) {
@@ -163,10 +215,20 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     double watt_sum = 0;
     int watt_count = 0;
 
-    // Variables for jump rope cadence
+    // Cadence, power, and speed summaries (all device types)
     double cadence_sum = 0;
     int cadence_count = 0;
     uint8_t max_cadence = 0;
+    uint16_t max_watt = 0;
+    uint32_t total_work_joules = 0;
+    double max_speed_ms = 0;
+    std::vector<double> np_power_samples;
+
+    // Variables for core temperature summaries used by Garmin Connect.
+    double core_temp_sum = 0;
+    double core_temp_min = 0;
+    double core_temp_max = 0;
+    int core_temp_count = 0;
 
     for (int i = firstRealIndex; i < session.length(); i++) {
         if (session.at(i).coordinate.isValid()) {
@@ -174,6 +236,10 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             break;
         }
     }
+    // A synthetic track must never replace or fill gaps in genuine GPS data.
+    // Limit it to sports for which QZ writes the Virtual Activity sub-sport.
+    const bool writeSyntheticGpsTrack = strava_synthetic_gps_track && strava_virtual_activity && !gps_data &&
+                                        (type == TREADMILL || type == BIKE || type == ELLIPTICAL);
     for (int i = firstRealIndex; i < session.length(); i++) {
         if (gps_data) {
             if (session.at(i).coordinate.isValid()) {
@@ -184,8 +250,9 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             }
         } else {
             min_alt = 0;
-            if (max_alt < session.at(i).elevationGain)
-                max_alt = session.at(i).elevationGain;
+            double net_altitude = session.at(i).elevationGain - session.at(i).negativeElevationGain;
+            if (max_alt < net_altitude)
+                max_alt = net_altitude;
         }
 
         if (session.at(i).speed > 0) {
@@ -205,19 +272,40 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             }
         }
 
-        // Collect power data for TSS calculation
+        // Collect power data for TSS / NP / session stats
         if (session.at(i).watt > 0) {
             watt_sum += session.at(i).watt;
             watt_count++;
+            if ((uint16_t)session.at(i).watt > max_watt)
+                max_watt = (uint16_t)session.at(i).watt;
+            total_work_joules += (uint32_t)session.at(i).watt;
+        }
+        np_power_samples.push_back(session.at(i).watt > 0 ? session.at(i).watt : 0.0);
+
+        // Collect the values actually written to FIT records.
+        const uint8_t cadence = cadenceForFit(session.at(i).cadence);
+        if (cadence > 0) {
+            cadence_sum += cadence;
+            cadence_count++;
+            if (cadence > max_cadence)
+                max_cadence = cadence;
         }
 
-        // Collect cadence data for jump rope
-        if (type == JUMPROPE && session.at(i).cadence > 0) {
-            cadence_sum += session.at(i).cadence;
-            cadence_count++;
-            if (session.at(i).cadence > max_cadence) {
-                max_cadence = session.at(i).cadence;
+        // Max speed (m/s — session.speed is in km/h)
+        double speed_ms = session.at(i).speed / 3.6;
+        if (speed_ms > max_speed_ms)
+            max_speed_ms = speed_ms;
+
+        if (session.at(i).coreTemp > 0) {
+            double coreTemp = session.at(i).coreTemp;
+            core_temp_sum += coreTemp;
+            if (core_temp_count == 0 || coreTemp < core_temp_min) {
+                core_temp_min = coreTemp;
             }
+            if (core_temp_count == 0 || coreTemp > core_temp_max) {
+                core_temp_max = coreTemp;
+            }
+            core_temp_count++;
         }
     }
 
@@ -226,56 +314,22 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         qDebug() << "average speed from the fit file" << speed_avg;
     }
 
-    // Calculate training load: TSS for cycling with power, TRIMP otherwise
+    // Training load remains TRIMP-first for Garmin load/Training Effect compatibility.
+    // IF/TSS are calculated separately from Normalized Power below.
     float training_load = 0.0f;
-    float tss = 0.0f;  // Training Stress Score (for cycling with power)
+    float tss = 0.0f;
+    float intensity_factor = 0.0f;
+    float ftp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toFloat();
     uint32_t duration_seconds = session.last().elapsedTime;
     bool has_tss = false;
 
-    // For cycling with power data, calculate TSS (Training Stress Score)
-    if (type == BIKE && watt_count > 0) {
-        double avg_watt = watt_sum / watt_count;
-        float ftp = settings.value(QZSettings::ftp, QZSettings::default_ftp).toFloat();
-
-        if (ftp > 0 && avg_watt > 0) {
-            // TSS formula: (duration_seconds × average_power × IF) / (FTP × 36)
-            // where IF (Intensity Factor) = average_power / FTP
-            double intensity_factor = avg_watt / ftp;
-            tss = (duration_seconds * avg_watt * intensity_factor) / (ftp * 36.0);
-            training_load = tss;  // Use TSS as training load in the worst scenario
-            has_tss = true;
-
-            qDebug() << "Training Load (TSS) calculated:" << tss
-                     << "Duration:" << (duration_seconds / 60) << "min"
-                     << "Avg Power:" << avg_watt << "W"
-                     << "FTP:" << ftp << "W"
-                     << "IF:" << intensity_factor;
-        }
-    }
-
     // Always calculate TRIMP if we have HR data (fallback or additional metric)
-    if (hr_count > 0) {
+    if (hr_count > 0 && user_max_hr > user_resting_hr) {
         double avg_hr = hr_sum / hr_count;
         uint32_t duration_minutes = duration_seconds / 60;
 
-        // Get max HR: use override if enabled, otherwise calculate from age
-        bool max_hr_override_enabled = settings.value(QZSettings::heart_max_override_enable,
-                                                       QZSettings::default_heart_max_override_enable).toBool();
-        uint8_t max_hr;
-        if (max_hr_override_enabled) {
-            max_hr = settings.value(QZSettings::heart_max_override_value,
-                                   QZSettings::default_heart_max_override_value).toUInt();
-        } else {
-            uint8_t user_age = settings.value(QZSettings::age, QZSettings::default_age).toUInt();
-            max_hr = 220 - user_age;
-        }
-
-        // Get resting HR from settings
-        uint8_t resting_hr = settings.value(QZSettings::heart_rate_resting,
-                                            QZSettings::default_heart_rate_resting).toUInt();
-
         // Bannister's TRIMP formula: D * HR_ratio * exp(b * HR_ratio)
-        // where HR_ratio = (avg_hr - resting_hr) / (max_hr - resting_hr)
+        // where HR_ratio = (HR - resting_hr) / (max_hr - resting_hr)
         //
         // COEFFICIENT SELECTION:
         // Standard Bannister formula uses b = 1.92 (men) and b = 1.67 (women)
@@ -283,28 +337,172 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         // to match Garmin's training load calculations more closely.
         // We use b = 1.67 for everyone to ensure compatibility with Garmin Connect's
         // acute training load and training status features.
-        double hr_ratio = 0;
-        if (max_hr > resting_hr) {
-            hr_ratio = (avg_hr - resting_hr) / (double)(max_hr - resting_hr);
+        //
+        // INTEGRATION, NOT A SINGLE AVERAGE:
+        // exp() is convex, so applying the formula once to the *session average* HR
+        // (as opposed to integrating it sample by sample) systematically underestimates
+        // the true load for any workout with HR variability (intervals, surges, sprints):
+        // by Jensen's inequality, avg(exp(b*x)) >= exp(b*avg(x)). A steady Zone 2 ride and
+        // an interval session with the same average HR would otherwise score identically,
+        // even though the interval session carries more real physiological strain — this
+        // is also how a real Garmin device computes it, accumulating load minute by minute.
+        double b = 1.67;
+        double integrated_trimp = 0.0;
+        uint32_t prev_elapsed = session.at(firstRealIndex).elapsedTime;
+        for (int i = firstRealIndex; i < session.length(); i++) {
+            if (session.at(i).heart == 0)
+                continue;
+
+            uint32_t elapsed = session.at(i).elapsedTime;
+            double delta_seconds = (elapsed > prev_elapsed) ? (double)(elapsed - prev_elapsed) : 1.0;
+            if (delta_seconds > 30.0) // guard against pauses/reconnects: cap a single gap
+                delta_seconds = 30.0;
+            prev_elapsed = elapsed;
+
+            double hr_ratio_i = (session.at(i).heart - user_resting_hr) / (double)(user_max_hr - user_resting_hr);
+            if (hr_ratio_i <= 0)
+                continue;
+            if (hr_ratio_i > 1.5) // guard against sensor spikes/HR above configured max
+                hr_ratio_i = 1.5;
+
+            integrated_trimp += (delta_seconds / 60.0) * hr_ratio_i * std::exp(b * hr_ratio_i);
         }
 
-        // Use coefficient 1.67 (matches Garmin implementation)
-        double b = 1.67;
-
-        // Calculate TRIMP
-        if (hr_ratio > 0 && hr_ratio < 2.0) {  // Sanity check
-            training_load = duration_minutes * hr_ratio * std::exp(b * hr_ratio);
+        if (integrated_trimp > 0) {
+            training_load = (float)integrated_trimp;
             qDebug() << "Training Load (TRIMP) calculated:" << training_load
                      << "Duration:" << duration_minutes << "min"
                      << "Avg HR:" << avg_hr
-                     << "Max HR:" << max_hr << (max_hr_override_enabled ? "(override)" : "(calculated)")
-                     << "Resting HR:" << resting_hr;
+                     << "Max HR:" << user_max_hr << (user_max_hr_override ? "(override)" : "(calculated)")
+                     << "Resting HR:" << user_resting_hr;
         }
+    }
+
+    // Normalized Power: use complete 30-s rolling windows only, then
+    // fourth-power mean and fourth root. This is the value used by IF/TSS.
+    uint16_t normalized_power = 0;
+    if (np_power_samples.size() >= 30) {
+        std::vector<double> rolling30;
+        rolling30.reserve(np_power_samples.size() - 29);
+        for (size_t idx = 29; idx < np_power_samples.size(); idx++) {
+            double sum = 0;
+            for (size_t j = idx - 29; j <= idx; j++)
+                sum += np_power_samples[j];
+            rolling30.push_back(sum / 30.0);
+        }
+        double sum4 = 0;
+        for (double v : rolling30)
+            sum4 += std::pow(v, 4.0);
+        normalized_power = (uint16_t)std::pow(sum4 / rolling30.size(), 0.25);
+    }
+
+    // TSS was originally added in January 2026 before qfit had a Normalized Power
+    // calculation, so it used average power as an approximation. NP was added later
+    // for Garmin Endurance Score support; use it now for the canonical IF/TSS formulas.
+    if (type == BIKE && ftp > 0 && normalized_power > 0) {
+        intensity_factor = normalized_power / ftp;
+        tss = (duration_seconds * normalized_power * intensity_factor) / (ftp * 36.0f);
+        has_tss = true;
+        if (training_load == 0.0f)
+            training_load = tss;
+
+        qDebug() << "TSS calculated from Normalized Power:" << tss
+                 << "Duration:" << (duration_seconds / 60) << "min"
+                 << "NP:" << normalized_power << "W"
+                 << "FTP:" << ftp << "W"
+                 << "IF:" << intensity_factor;
+    }
+
+    // Training Effect (aerobic + anaerobic) from HR zones and power
+    float aerobic_te = 0.0f;
+    float anaerobic_te = 0.0f;
+    if (hr_count > 0 && user_max_hr > user_resting_hr) {
+        float zone1_pct = settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toFloat();
+        float zone2_pct = settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toFloat();
+        float zone3_pct = settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toFloat();
+        float zone4_pct = settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toFloat();
+        double z1 = zone1_pct / 100.0 * user_max_hr;
+        double z2 = zone2_pct / 100.0 * user_max_hr;
+        double z3 = zone3_pct / 100.0 * user_max_hr;
+        double z4 = zone4_pct / 100.0 * user_max_hr;
+
+        double time_in_zone[5] = {0, 0, 0, 0, 0};
+        for (int i = firstRealIndex; i < session.length(); i++) {
+            double hr = session.at(i).heart;
+            if (hr <= 0) continue;
+            if (hr < z1)      time_in_zone[0] += 1.0;
+            else if (hr < z2) time_in_zone[1] += 1.0;
+            else if (hr < z3) time_in_zone[2] += 1.0;
+            else if (hr < z4) time_in_zone[3] += 1.0;
+            else              time_in_zone[4] += 1.0;
+        }
+
+        // Aerobic TE: prefer the accumulated TRIMP load already calculated above.
+        // Garmin Training Effect accumulates during the activity, so a duration-normalized
+        // zone average underestimates steady aerobic workouts.
+        const double zone_weights[5] = {0.2, 0.5, 1.0, 1.5, 2.0};
+        double weighted = 0;
+        for (int z = 0; z < 5; z++)
+            weighted += (time_in_zone[z] / 60.0) * zone_weights[z];
+        double dur_min = duration_seconds / 60.0;
+        if (dur_min > 0) {
+            if (training_load > 0) {
+                aerobic_te = std::min(5.0f,
+                                       (float)(5.0 * (1.0 - std::exp(-training_load / 90.0))));
+            } else {
+                aerobic_te = std::min(5.0f, (float)((weighted / dur_min) * 2.0));
+            }
+            qDebug() << "Aerobic TE:" << aerobic_te
+                     << "Z1-Z5 min:" << time_in_zone[0]/60 << time_in_zone[1]/60
+                     << time_in_zone[2]/60 << time_in_zone[3]/60 << time_in_zone[4]/60;
+        }
+
+        // Anaerobic TE: from power if available, else from time in Z4+Z5
+        if (watt_count > 0) {
+            float ftp_for_te = settings.value(QZSettings::ftp, QZSettings::default_ftp).toFloat();
+            if (ftp_for_te > 0) {
+                double threshold_w = ftp_for_te * 1.05;
+                double time_above = 0, intensity_above = 0;
+                for (int i = firstRealIndex; i < session.length(); i++) {
+                    if (session.at(i).watt > threshold_w) {
+                        time_above += 1.0;
+                        intensity_above += session.at(i).watt / threshold_w;
+                    }
+                }
+                if (time_above > 0 && dur_min > 0) {
+                    double pct = (time_above / duration_seconds) * 100.0;
+                    anaerobic_te = std::min(5.0f, (float)((pct / 20.0) * (intensity_above / time_above)));
+                }
+            }
+        } else {
+            double high_intensity = time_in_zone[3] + time_in_zone[4];
+            if (high_intensity > 0 && dur_min > 0) {
+                double pct = (high_intensity / duration_seconds) * 100.0;
+                anaerobic_te = std::min(5.0f, (float)((pct / 25.0) * 2.0));
+                if (time_in_zone[4] > time_in_zone[3])
+                    anaerobic_te = std::min(5.0f, anaerobic_te * 1.3f);
+            }
+        }
+        qDebug() << "Anaerobic TE:" << anaerobic_te;
     }
 
     encode.Open(file);
     encode.Write(fileIdMesg);
     encode.Write(userMesg);
+
+    // zones_target: gives Garmin Connect the user's FTP and HR zones for load calculations
+    {
+        fit::ZonesTargetMesg zonesTargetMesg;
+        zonesTargetMesg.SetMaxHeartRate(user_max_hr);
+        float zone3_pct = settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toFloat();
+        zonesTargetMesg.SetThresholdHeartRate((uint8_t)(zone3_pct / 100.0f * user_max_hr));
+        uint16_t ftp_target = (uint16_t)settings.value(QZSettings::ftp, QZSettings::default_ftp).toFloat();
+        if (ftp_target > 0)
+            zonesTargetMesg.SetFunctionalThresholdPower(ftp_target);
+        zonesTargetMesg.SetHrCalcType(FIT_HR_ZONE_CALC_PERCENT_MAX_HR);
+        zonesTargetMesg.SetPwrCalcType(FIT_PWR_ZONE_CALC_PERCENT_FTP);
+        encode.Write(zonesTargetMesg);
+    }
 
     // Declare developer field descriptions (but don't write them yet)
     fit::FieldDescriptionMesg activityTitle;
@@ -401,31 +599,26 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     sessionMesg.SetTrigger(FIT_SESSION_TRIGGER_ACTIVITY_END);
     sessionMesg.SetMessageIndex(FIT_MESSAGE_INDEX_RESERVED);
 
-    // Set training load in FIT file
-    // Always set training_load_peak (Garmin uses this for acute training load)
-    // COMMENTED OUT: Garmin Connect doesn't properly reflect these values
-    // Moving to developer data message instead
+    // Perceived exertion (Borg CR10, 0-10 scale multiplied 10x) and how the user felt (0-100 scale)
+    if (workoutRpe >= 0)
+        sessionMesg.SetWorkoutRpe(static_cast<FIT_UINT8>(workoutRpe * 10));
+    if (workoutFeel >= 0)
+        sessionMesg.SetWorkoutFeel(static_cast<FIT_UINT8>(workoutFeel));
+
+    // Keep training_load_peak disabled: #4200/#4202 showed that Garmin Connect did
+    // not reflect this field reliably. TSS/IF/FTP below are independent cycling stats.
     if (training_load > 0) {
-        //sessionMesg.SetTrainingLoadPeak(training_load);
-        qDebug() << "Training load will be stored in developer data:" << training_load;
+        qDebug() << "Training load remains calculated but training_load_peak is not written:" << training_load;
     }
 
-    // For cycling with power, also set training_stress_score (TSS)
-    // COMMENTED OUT: Moving to developer data message
-    if (has_tss) {
-        //sessionMesg.SetTrainingStressScore(tss);
-        qDebug() << "TSS will be stored in developer data:" << tss;
-    }
+    const FIT_SPORT treadmill_activity_sport =
+        (speed_avg == 0 || speed_avg > 6.5 || strava_virtual_activity || treadmill_force_running_activity)
+            ? FIT_SPORT_RUNNING
+            : FIT_SPORT_WALKING;
 
     // First, set sport and subsport based on device type
     if (type == TREADMILL) {
-        if(session.last().stepCount > 0)
-            sessionMesg.SetTotalStrides(session.last().stepCount);
-
-        if (speed_avg == 0 || speed_avg > 6.5 || strava_virtual_activity)
-            sessionMesg.SetSport(FIT_SPORT_RUNNING);
-        else
-            sessionMesg.SetSport(FIT_SPORT_WALKING);
+        sessionMesg.SetSport(treadmill_activity_sport);
 
         if (strava_virtual_activity) {
             sessionMesg.SetSubSport(FIT_SUB_SPORT_VIRTUAL_ACTIVITY);
@@ -480,13 +673,69 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         sessionMesg.SetSport(FIT_SPORT_CYCLING);
         if (strava_virtual_activity) {
             sessionMesg.SetSubSport(FIT_SUB_SPORT_VIRTUAL_ACTIVITY);
+        } else {
+            sessionMesg.SetSubSport(FIT_SUB_SPORT_INDOOR_CYCLING);
         }
     }
+
+    // Write the native main field, not a sport-dependent subfield. The SDK silently
+    // rejects SetTotalStrides before the sport is set (and for unsupported sports).
+    const auto fitSteps = [](double steps) -> FIT_UINT32 {
+        return std::isfinite(steps) && steps >= 0 && steps < FIT_UINT32_INVALID
+            ? static_cast<FIT_UINT32>(steps) : 0;
+    };
+    const FIT_UINT32 totalSteps = type == TREADMILL ? fitSteps(session.last().stepCount) : 0;
 
     // Then, override the sport if requested (keeping the subsport from above)
     if (overrideSport != FIT_SPORT_INVALID) {
         sessionMesg.SetSport(overrideSport);
         qDebug() << "overriding FIT sport to" << overrideSport << "keeping subsport from device type";
+    }
+
+    // In running/walking FITs, one cadence cycle represents two physical steps
+    // when the user has selected half cadence. Convert cumulative totals before
+    // subtracting lap boundaries so odd steps cannot accumulate rounding errors.
+    const bool halfStepCycles = type == TREADMILL && powr_sensor_running_cadence_half_on_strava &&
+        (sessionMesg.GetSport() == FIT_SPORT_RUNNING || sessionMesg.GetSport() == FIT_SPORT_WALKING);
+    const auto cyclesForFit = [halfStepCycles](FIT_UINT32 steps) -> FIT_UINT32 {
+        return halfStepCycles ? steps / 2 : steps;
+    };
+    if (totalSteps > 0)
+        sessionMesg.SetTotalCycles(cyclesForFit(totalSteps));
+
+    // Session statistics derived from record data
+    if (hr_count > 0) {
+        sessionMesg.SetAvgHeartRate((uint8_t)(hr_sum / hr_count));
+        sessionMesg.SetMaxHeartRate(max_hr);
+        sessionMesg.SetMinHeartRate(min_hr);
+    }
+    if (cadence_count > 0 && type != ROWING) {
+        sessionMesg.SetAvgCadence((uint8_t)(cadence_sum / cadence_count));
+        sessionMesg.SetMaxCadence(max_cadence);
+    }
+    if (watt_count > 0) {
+        sessionMesg.SetAvgPower((uint16_t)(watt_sum / watt_count));
+        sessionMesg.SetMaxPower(max_watt);
+        if (normalized_power > 0)
+            sessionMesg.SetNormalizedPower(normalized_power);
+        if (total_work_joules > 0)
+            sessionMesg.SetTotalWork(total_work_joules);
+    }
+    if (type == BIKE && ftp > 0) {
+        sessionMesg.SetThresholdPower((uint16_t)ftp);
+        if (has_tss) {
+            sessionMesg.SetIntensityFactor(intensity_factor);
+            sessionMesg.SetTrainingStressScore(tss);
+            qDebug() << "Writing cycling stats to FIT: FTP" << ftp
+                     << "IF" << intensity_factor << "TSS" << tss;
+        }
+    }
+    if (max_speed_ms > 0) {
+        sessionMesg.SetEnhancedMaxSpeed((float)max_speed_ms);
+    }
+    if (aerobic_te > 0) {
+        sessionMesg.SetTotalTrainingEffect(aerobic_te);
+        sessionMesg.SetTotalAnaerobicTrainingEffect(anaerobic_te);
     }
 
     fit::DeveloperDataIdMesg devIdMesg;
@@ -513,65 +762,147 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     devIdMesg.SetDeveloperDataIndex(0);
     devIdMesg.SetApplicationVersion(70);
 
-           // Create developer field descriptions for custom temperature fields
-    fit::FieldDescriptionMesg coreTemperatureFieldDesc;
-    coreTemperatureFieldDesc.SetDeveloperDataIndex(0);
-    coreTemperatureFieldDesc.SetFieldDefinitionNumber(5);
-    coreTemperatureFieldDesc.SetFitBaseTypeId(FIT_BASE_TYPE_FLOAT32);
-    coreTemperatureFieldDesc.SetFieldName(0, L"core_temperature");
-    coreTemperatureFieldDesc.SetUnits(0, L"°C");
-        coreTemperatureFieldDesc.SetNativeMesgNum(FIT_MESG_NUM_RECORD);
-    coreTemperatureFieldDesc.SetNativeFieldNum(139);
+    fit::DeveloperDataIdMesg coreDevIdMesg;
+    // CORE app: 6957fe68-83fe-4ed6-8613-413f70624bb5
+    coreDevIdMesg.SetApplicationId(0, 0x69);
+    coreDevIdMesg.SetApplicationId(1, 0x57);
+    coreDevIdMesg.SetApplicationId(2, 0xfe);
+    coreDevIdMesg.SetApplicationId(3, 0x68);
+    coreDevIdMesg.SetApplicationId(4, 0x83);
+    coreDevIdMesg.SetApplicationId(5, 0xfe);
+    coreDevIdMesg.SetApplicationId(6, 0x4e);
+    coreDevIdMesg.SetApplicationId(7, 0xd6);
+    coreDevIdMesg.SetApplicationId(8, 0x86);
+    coreDevIdMesg.SetApplicationId(9, 0x13);
+    coreDevIdMesg.SetApplicationId(10, 0x41);
+    coreDevIdMesg.SetApplicationId(11, 0x3f);
+    coreDevIdMesg.SetApplicationId(12, 0x70);
+    coreDevIdMesg.SetApplicationId(13, 0x62);
+    coreDevIdMesg.SetApplicationId(14, 0x4b);
+    coreDevIdMesg.SetApplicationId(15, 0xb5);
+    coreDevIdMesg.SetDeveloperDataIndex(1);
+    coreDevIdMesg.SetApplicationVersion(78);
 
-    fit::FieldDescriptionMesg skinTemperatureFieldDesc;
-    skinTemperatureFieldDesc.SetDeveloperDataIndex(0);
-    skinTemperatureFieldDesc.SetFieldDefinitionNumber(6);
-    skinTemperatureFieldDesc.SetFitBaseTypeId(FIT_BASE_TYPE_FLOAT32);
-    skinTemperatureFieldDesc.SetFieldName(0, L"skin_temperature");
-    skinTemperatureFieldDesc.SetUnits(0, L"°C");
-        skinTemperatureFieldDesc.SetNativeMesgNum(FIT_MESG_NUM_RECORD);
-    skinTemperatureFieldDesc.SetNativeFieldNum(255); // Use invalid field number to indicate custom field
+    auto makeCoreFieldDescription = [](FIT_UINT8 fieldNumber,
+                                       FIT_UINT8 baseType,
+                                       const wchar_t *fieldName,
+                                       const wchar_t *units,
+                                       FIT_MESG_NUM nativeMesgNum,
+                                       FIT_UINT8 nativeFieldNum) {
+        fit::FieldDescriptionMesg desc;
+        desc.SetDeveloperDataIndex(1);
+        desc.SetFieldDefinitionNumber(fieldNumber);
+        desc.SetFitBaseTypeId(baseType);
+        desc.SetFieldName(0, fieldName);
+        desc.SetUnits(0, units);
+        desc.SetNativeMesgNum(nativeMesgNum);
+        desc.SetNativeFieldNum(nativeFieldNum);
+        return desc;
+    };
 
-    fit::FieldDescriptionMesg heatStrainIndexFieldDesc;
-    heatStrainIndexFieldDesc.SetDeveloperDataIndex(0);
-    heatStrainIndexFieldDesc.SetFieldDefinitionNumber(7);
-    heatStrainIndexFieldDesc.SetFitBaseTypeId(FIT_BASE_TYPE_FLOAT32);
-    heatStrainIndexFieldDesc.SetFieldName(0, L"heat_strain_index");
-    heatStrainIndexFieldDesc.SetUnits(0, L"a.u.");
-    heatStrainIndexFieldDesc.SetNativeMesgNum(FIT_MESG_NUM_RECORD);
-    heatStrainIndexFieldDesc.SetNativeFieldNum(255); // Use invalid field number to indicate custom field
+    fit::FieldDescriptionMesg coreTemperatureFieldDesc =
+        makeCoreFieldDescription(0, FIT_BASE_TYPE_FLOAT32, L"core_temperature", L"°C", FIT_MESG_NUM_RECORD, 139);
+    fit::FieldDescriptionMesg coreSkinTemperatureFieldDesc =
+        makeCoreFieldDescription(10, FIT_BASE_TYPE_FLOAT32, L"skin_temperature", L"°C", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg coreDataQualityFieldDesc =
+        makeCoreFieldDescription(19, FIT_BASE_TYPE_SINT16, L"core_data_quality", L"Q", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg coreReservedFieldDesc =
+        makeCoreFieldDescription(20, FIT_BASE_TYPE_SINT16, L"core_reserved", L"kcal", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg heatStrainIndexFieldDesc =
+        makeCoreFieldDescription(95, FIT_BASE_TYPE_FLOAT32, L"heat_strain_index", L"a.u.", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg ciqCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(81, FIT_BASE_TYPE_FLOAT32, L"CIQ_core_temperature", L"°", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg ciqSkinTemperatureFieldDesc =
+        makeCoreFieldDescription(82, FIT_BASE_TYPE_FLOAT32, L"CIQ_skin_temperature", L"°", FIT_MESG_NUM_RECORD, 255);
+    fit::FieldDescriptionMesg lapAvgCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(1, FIT_BASE_TYPE_FLOAT32, L"avg_core_temperature", L"°", FIT_MESG_NUM_LAP, 158);
+    fit::FieldDescriptionMesg lapMaxCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(2, FIT_BASE_TYPE_FLOAT32, L"max_core_temperature", L"°", FIT_MESG_NUM_LAP, 160);
+    fit::FieldDescriptionMesg lapMinCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(3, FIT_BASE_TYPE_FLOAT32, L"min_core_temperature", L"°", FIT_MESG_NUM_LAP, 159);
+    fit::FieldDescriptionMesg sessionAvgCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(5, FIT_BASE_TYPE_FLOAT32, L"avg_core_temperature", L"°", FIT_MESG_NUM_SESSION, 208);
+    fit::FieldDescriptionMesg sessionMaxCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(6, FIT_BASE_TYPE_FLOAT32, L"max_core_temperature", L"°", FIT_MESG_NUM_SESSION, 210);
+    fit::FieldDescriptionMesg sessionMinCoreTemperatureFieldDesc =
+        makeCoreFieldDescription(7, FIT_BASE_TYPE_FLOAT32, L"min_core_temperature", L"°", FIT_MESG_NUM_SESSION, 209);
+    fit::FieldDescriptionMesg ciqDeviceInfoFieldDesc =
+        makeCoreFieldDescription(26, FIT_BASE_TYPE_UINT8, L"CIQ_device_info", L"°", FIT_MESG_NUM_SESSION, 255);
 
     fit::DeveloperField ftpSessionField(ftpSessionMesg, devIdMesg);
     ftpSessionField.AddValue(settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble());
 
     fit::DeveloperField activityTitleField(activityTitle, devIdMesg);
-    activityTitleField.SetSTRINGValue(workoutName.toStdWString());
+    activityTitleField.SetSTRINGValue(toFitString(workoutName));
 
     // Create our new developer fields
     fit::DeveloperField workoutSourceField(workoutSourceMesg, devIdMesg);
     if (!workoutSource.isEmpty()) {
-        workoutSourceField.SetSTRINGValue(workoutSource.toStdWString());
+        workoutSourceField.SetSTRINGValue(toFitString(workoutSource));
     } else {
         workoutSourceField.SetSTRINGValue(L"QZ"); // Default to QZ if not specified
     }
 
     fit::DeveloperField pelotonWorkoutIdField(pelotonWorkoutIdMesg, devIdMesg);
     if (!pelotonWorkoutId.isEmpty()) {
-        pelotonWorkoutIdField.SetSTRINGValue(pelotonWorkoutId.toStdWString());
+        pelotonWorkoutIdField.SetSTRINGValue(toFitString(pelotonWorkoutId));
     }
 
     fit::DeveloperField pelotonUrlField(pelotonUrlMesg, devIdMesg);
     if (!pelotonUrl.isEmpty()) {
-        pelotonUrlField.SetSTRINGValue(pelotonUrl.toStdWString());
+        pelotonUrlField.SetSTRINGValue(toFitString(pelotonUrl));
     }
 
     fit::DeveloperField trainingProgramFileField(trainingProgramFileMesg, devIdMesg);
     if (!trainingProgramFile.isEmpty()) {
-        trainingProgramFileField.SetSTRINGValue(trainingProgramFile.toStdWString());
+        trainingProgramFileField.SetSTRINGValue(toFitString(trainingProgramFile));
     }
 
-    // Developer fields are now added to custom message instead of session
-    // This improves Garmin Connect compatibility
+    // Keep the exact QZ step count in files that use half-cadence cycles,
+    // including odd totals. Do not depend on the current setting when reopening.
+    fit::FieldDescriptionMesg exactStepsDesc;
+    if (halfStepCycles && totalSteps > 0) {
+        exactStepsDesc.SetDeveloperDataIndex(0);
+        exactStepsDesc.SetFieldDefinitionNumber(12);
+        exactStepsDesc.SetFitBaseTypeId(FIT_BASE_TYPE_UINT32);
+        exactStepsDesc.SetFieldName(0, L"QZ Step Count");
+        exactStepsDesc.SetUnits(0, L"steps");
+        exactStepsDesc.SetNativeMesgNum(FIT_MESG_NUM_SESSION);
+        // No native field override: Garmin must continue to read total_cycles.
+        fit::DeveloperField exactStepsField(exactStepsDesc, devIdMesg);
+        exactStepsField.SetUINT32Value(totalSteps);
+        sessionMesg.AddDeveloperField(exactStepsField);
+    }
+
+    auto addCoreTemperatureSummaryFields = [&](fit::Mesg &mesg,
+                                               const fit::FieldDescriptionMesg &avgDesc,
+                                               const fit::FieldDescriptionMesg &minDesc,
+                                               const fit::FieldDescriptionMesg &maxDesc,
+                                               double avgCoreTemp,
+                                               double minCoreTemp,
+                                               double maxCoreTemp) {
+        fit::DeveloperField avgCoreTemperatureField(avgDesc, coreDevIdMesg);
+        avgCoreTemperatureField.SetFLOAT32Value((float)avgCoreTemp);
+        mesg.AddDeveloperField(avgCoreTemperatureField);
+
+        fit::DeveloperField minCoreTemperatureField(minDesc, coreDevIdMesg);
+        minCoreTemperatureField.SetFLOAT32Value((float)minCoreTemp);
+        mesg.AddDeveloperField(minCoreTemperatureField);
+
+        fit::DeveloperField maxCoreTemperatureField(maxDesc, coreDevIdMesg);
+        maxCoreTemperatureField.SetFLOAT32Value((float)maxCoreTemp);
+        mesg.AddDeveloperField(maxCoreTemperatureField);
+    };
+
+    if (core_temp_count > 0) {
+        addCoreTemperatureSummaryFields(sessionMesg,
+                                        sessionAvgCoreTemperatureFieldDesc,
+                                        sessionMinCoreTemperatureFieldDesc,
+                                        sessionMaxCoreTemperatureFieldDesc,
+                                        core_temp_sum / core_temp_count,
+                                        core_temp_min,
+                                        core_temp_max);
+    }
 
     fit::ActivityMesg activityMesg;
     activityMesg.SetTimestamp(session.at(firstRealIndex).time.toSecsSinceEpoch() - 631065600L);
@@ -580,8 +911,9 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     activityMesg.SetType(FIT_ACTIVITY_MANUAL);
     activityMesg.SetEvent(FIT_EVENT_WORKOUT);
     activityMesg.SetEventType(FIT_EVENT_TYPE_START);
-    activityMesg.SetLocalTimestamp(fit::DateTime((time_t)session.last().time.toSecsSinceEpoch())
-                                       .GetTimeStamp()); // seconds since 00:00 Dec d31 1989 in local time zone
+    // Per the FIT spec, local_timestamp = timestamp + UTC offset (same instant as timestamp above)
+    activityMesg.SetLocalTimestamp(session.at(firstRealIndex).time.toSecsSinceEpoch() - 631065600L +
+                                   session.at(firstRealIndex).time.offsetFromUtc());
     activityMesg.SetEvent(FIT_EVENT_ACTIVITY);
     activityMesg.SetEventType(FIT_EVENT_TYPE_STOP);
 
@@ -593,6 +925,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     eventMesg.SetTimestamp(session.at(firstRealIndex).time.toSecsSinceEpoch() - 631065600L);
     encode.Write(fileCreatorMesg);
     encode.Write(devIdMesg);
+    encode.Write(coreDevIdMesg);
     
     // Write developer field descriptions (declared earlier)
     encode.Write(activityTitle);
@@ -604,10 +937,23 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     encode.Write(pelotonWorkoutIdMesg);
     encode.Write(pelotonUrlMesg);
     encode.Write(trainingProgramFileMesg);
-    
+    if (halfStepCycles && totalSteps > 0)
+        encode.Write(exactStepsDesc);
+
     encode.Write(coreTemperatureFieldDesc);
-    encode.Write(skinTemperatureFieldDesc);
+    encode.Write(coreSkinTemperatureFieldDesc);
+    encode.Write(coreDataQualityFieldDesc);
+    encode.Write(coreReservedFieldDesc);
     encode.Write(heatStrainIndexFieldDesc);
+    encode.Write(ciqCoreTemperatureFieldDesc);
+    encode.Write(ciqSkinTemperatureFieldDesc);
+    encode.Write(lapAvgCoreTemperatureFieldDesc);
+    encode.Write(lapMaxCoreTemperatureFieldDesc);
+    encode.Write(lapMinCoreTemperatureFieldDesc);
+    encode.Write(sessionAvgCoreTemperatureFieldDesc);
+    encode.Write(sessionMaxCoreTemperatureFieldDesc);
+    encode.Write(sessionMinCoreTemperatureFieldDesc);
+    encode.Write(ciqDeviceInfoFieldDesc);
     encode.Write(deviceInfoMesg);
 
     // Add Timestamp Correlation record
@@ -621,10 +967,11 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     // System Timestamp: Same as timestamp (session start)
     timestampCorrelationMesg.SetSystemTimestamp(sessionStartTimestamp);
 
-    // Local Timestamp: User's local time at session start
-    // Convert the local time to FIT format
-    fit::DateTime localDateTime((time_t)session.at(firstRealIndex).time.toSecsSinceEpoch());
-    timestampCorrelationMesg.SetLocalTimestamp(localDateTime.GetTimeStamp());
+    // Local Timestamp: session start expressed in the user's local wall-clock time.
+    // Per the FIT spec, local_timestamp = timestamp + UTC offset, so consumers can
+    // derive the offset as (local_timestamp - timestamp).
+    qint64 utcOffsetSeconds = session.at(firstRealIndex).time.offsetFromUtc();
+    timestampCorrelationMesg.SetLocalTimestamp(sessionStartTimestamp + utcOffsetSeconds);
 
     encode.Write(timestampCorrelationMesg);
 
@@ -640,9 +987,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         fit::WorkoutMesg workout;
         workout.SetSport(sessionMesg.GetSport());
         workout.SetSubSport(sessionMesg.GetSubSport());
-#ifndef _WIN32
-        workout.SetWktName(workoutName.toStdWString());
-#endif
+        workout.SetWktName(toFitString(workoutName));
         workout.SetNumValidSteps(1);
 
         // Add developer fields to workout message
@@ -691,7 +1036,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         lapMesg.SetSport(FIT_SPORT_GENERIC);
     } else if (type == TREADMILL) {
 
-        lapMesg.SetSport(FIT_SPORT_RUNNING);
+        lapMesg.SetSport(treadmill_activity_sport);
     } else if (type == ELLIPTICAL) {
 
         lapMesg.SetSport(FIT_SPORT_RUNNING);
@@ -709,9 +1054,6 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
         lapMesg.SetSport(FIT_SPORT_CYCLING);
     }
-
-    encode.Write(sessionMesg);
-    encode.Write(activityMesg);
 
     SessionLine sl;
     if (processFlag & QFIT_PROCESS_DISTANCENOISE) {
@@ -737,6 +1079,11 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     uint32_t lastLapTimer = 0;
     double lastLapOdometer = startingDistanceOffset;
+    FIT_UINT32 lastLapSteps = 0;
+    double lapCoreTempSum = 0;
+    double lapCoreTempMin = 0;
+    double lapCoreTempMax = 0;
+    int lapCoreTempCount = 0;
     for (int i = firstRealIndex; i < session.length(); i++) {
 
         fit::RecordMesg newRecord;
@@ -756,40 +1103,55 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
         // fit::DateTime date((time_t)session.at(i).time.toSecsSinceEpoch());
         newRecord.SetHeartRate(sl.heart);
-        uint8_t cad = sl.cadence;
-        if (powr_sensor_running_cadence_half_on_strava)
-            cad = cad / 2;
-        newRecord.SetCadence(cad);
+        newRecord.SetCadence(cadenceForFit(sl.cadence));
         newRecord.SetDistance((sl.distance - startingDistanceOffset) * 1000.0); // meters
         newRecord.SetSpeed(sl.speed / 3.6);                                     // meter per second
         newRecord.SetPower(sl.watt);
         newRecord.SetResistance(sl.resistance);
         newRecord.SetCalories(sl.calories);
         if (type == TREADMILL) {
+            if (std::isfinite(sl.inclination) && sl.inclination >= -327.68 && sl.inclination <= 327.66)
+                newRecord.SetGrade(sl.inclination);
             newRecord.SetStepLength(sl.instantaneousStrideLengthCM * 10);
             newRecord.SetVerticalOscillation(sl.verticalOscillationMM);
             newRecord.SetStanceTime(sl.groundContactMS);
         }
 
-               // Add custom developer fields for temperature data
+        // Add custom developer fields for temperature data
         if (sl.coreTemp) {
-            fit::DeveloperField coreTemperatureField(coreTemperatureFieldDesc, devIdMesg);
+            fit::DeveloperField coreTemperatureField(coreTemperatureFieldDesc, coreDevIdMesg);
             coreTemperatureField.SetFLOAT32Value((float)sl.coreTemp);
             newRecord.AddDeveloperField(coreTemperatureField);
+
+            fit::DeveloperField ciqCoreTemperatureField(ciqCoreTemperatureFieldDesc, coreDevIdMesg);
+            ciqCoreTemperatureField.SetFLOAT32Value((float)sl.coreTemp);
+            newRecord.AddDeveloperField(ciqCoreTemperatureField);
+
+            fit::DeveloperField coreDataQualityField(coreDataQualityFieldDesc, coreDevIdMesg);
+            coreDataQualityField.SetSINT16Value(20);
+            newRecord.AddDeveloperField(coreDataQualityField);
+
+            fit::DeveloperField coreReservedField(coreReservedFieldDesc, coreDevIdMesg);
+            coreReservedField.SetSINT16Value(0x7fff);
+            newRecord.AddDeveloperField(coreReservedField);
         }
         if (sl.bodyTemp) {
-            fit::DeveloperField skinTemperatureField(skinTemperatureFieldDesc, devIdMesg);
+            fit::DeveloperField skinTemperatureField(coreSkinTemperatureFieldDesc, coreDevIdMesg);
             skinTemperatureField.SetFLOAT32Value((float)sl.bodyTemp);
             newRecord.AddDeveloperField(skinTemperatureField);
+
+            fit::DeveloperField ciqSkinTemperatureField(ciqSkinTemperatureFieldDesc, coreDevIdMesg);
+            ciqSkinTemperatureField.SetFLOAT32Value((float)sl.bodyTemp);
+            newRecord.AddDeveloperField(ciqSkinTemperatureField);
         }
         if (sl.heatStrainIndex) {
-            fit::DeveloperField heatStrainIndexField(heatStrainIndexFieldDesc, devIdMesg);
+            fit::DeveloperField heatStrainIndexField(heatStrainIndexFieldDesc, coreDevIdMesg);
             heatStrainIndexField.SetFLOAT32Value((float)sl.heatStrainIndex);
             newRecord.AddDeveloperField(heatStrainIndexField);
         }
 
-               // if a gps track contains a point without the gps information, it has to be discarded, otherwise the database
-               // structure is corrupted and 2 tracks are saved in the FIT file causing mapping issue.
+        // if a gps track contains a point without the gps information, it has to be discarded, otherwise the database
+        // structure is corrupted and 2 tracks are saved in the FIT file causing mapping issue.
         if (!sl.coordinate.isValid() && gps_data) {
             continue;
         }
@@ -799,13 +1161,42 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             newRecord.SetPositionLat(pow(2, 31) * (sl.coordinate.latitude()) / 180.0);
             newRecord.SetPositionLong(pow(2, 31) * (sl.coordinate.longitude()) / 180.0);
         } else {
-            newRecord.SetAltitude(sl.elevationGain);
+            // With no GPS track, cumulative ascent/descent form the relative altitude profile.
+            newRecord.SetAltitude(sl.elevationGain - sl.negativeElevationGain);
+            if (writeSyntheticGpsTrack) {
+                // Watopia is a virtual location. Advance east by the recorded distance in
+                // metres; keep the original relative altitude, never infer it from GPS.
+                constexpr double watopiaLat = -11.64;
+                constexpr double watopiaLon = 166.95;
+                constexpr double degreesToSemicircles = 2147483648.0 / 180.0;
+                constexpr double pi = 3.14159265358979323846;
+                const double metresPerLongitudeDegree = 111320.0 * std::cos(watopiaLat * pi / 180.0);
+                const double relativeMetres = (sl.distance - startingDistanceOffset) * 1000.0;
+                const double distanceMetres = std::isfinite(relativeMetres) && relativeMetres > 0.0
+                                                  ? relativeMetres : 0.0;
+                newRecord.SetPositionLat(watopiaLat * degreesToSemicircles);
+                newRecord.SetPositionLong((watopiaLon + distanceMetres / metresPerLongitudeDegree) *
+                                          degreesToSemicircles);
+            }
         }
 
-               // using just the start point as reference in order to avoid pause time
-               // strava ignore the elapsed field
-               // this workaround could leads an accuracy issue.
+        // using just the start point as reference in order to avoid pause time
+        // strava ignore the elapsed field
+        // this workaround could leads an accuracy issue.
         newRecord.SetTimestamp(date.GetTimeStamp() + i);
+
+        if (sl.coreTemp > 0) {
+            double coreTemp = sl.coreTemp;
+            lapCoreTempSum += coreTemp;
+            if (lapCoreTempCount == 0 || coreTemp < lapCoreTempMin) {
+                lapCoreTempMin = coreTemp;
+            }
+            if (lapCoreTempCount == 0 || coreTemp > lapCoreTempMax) {
+                lapCoreTempMax = coreTemp;
+            }
+            lapCoreTempCount++;
+        }
+
         encode.Write(newRecord);
 
         // Write HRV messages with RR-intervals (standard FIT format)
@@ -835,7 +1226,27 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             lastLapTimer = sl.elapsedTime;
             lastLapOdometer = sl.distance;
 
-            encode.Write(lapMesg);
+            fit::LapMesg lapMesgToWrite(lapMesg);
+            if (totalSteps > 0) {
+                const FIT_UINT32 steps = qBound(lastLapSteps, fitSteps(sl.stepCount), totalSteps);
+                lapMesgToWrite.SetTotalCycles(cyclesForFit(steps) - cyclesForFit(lastLapSteps));
+                lastLapSteps = steps;
+            }
+            if (lapCoreTempCount > 0) {
+                addCoreTemperatureSummaryFields(lapMesgToWrite,
+                                                lapAvgCoreTemperatureFieldDesc,
+                                                lapMinCoreTemperatureFieldDesc,
+                                                lapMaxCoreTemperatureFieldDesc,
+                                                lapCoreTempSum / lapCoreTempCount,
+                                                lapCoreTempMin,
+                                                lapCoreTempMax);
+            }
+            encode.Write(lapMesgToWrite);
+
+            lapCoreTempSum = 0;
+            lapCoreTempMin = 0;
+            lapCoreTempMax = 0;
+            lapCoreTempCount = 0;
 
             lapMesg.SetStartTime(date.GetTimeStamp() + i);
             lapMesg.SetTimestamp(date.GetTimeStamp() + i);
@@ -851,7 +1262,21 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     lapMesg.SetEventType(FIT_EVENT_TYPE_STOP);
     lapMesg.SetLapTrigger(FIT_LAP_TRIGGER_SESSION_END);
     lapMesg.SetMessageIndex(lap_index++);
-    encode.Write(lapMesg);
+    fit::LapMesg lapMesgToWrite(lapMesg);
+    if (totalSteps > 0)
+        lapMesgToWrite.SetTotalCycles(cyclesForFit(totalSteps) - cyclesForFit(lastLapSteps));
+    if (lapCoreTempCount > 0) {
+        addCoreTemperatureSummaryFields(lapMesgToWrite,
+                                        lapAvgCoreTemperatureFieldDesc,
+                                        lapMinCoreTemperatureFieldDesc,
+                                        lapMaxCoreTemperatureFieldDesc,
+                                        lapCoreTempSum / lapCoreTempCount,
+                                        lapCoreTempMin,
+                                        lapCoreTempMax);
+    }
+    encode.Write(lapMesgToWrite);
+    encode.Write(sessionMesg);
+    encode.Write(activityMesg);
 
     if (!encode.Close()) {
 
@@ -928,24 +1353,24 @@ class Listener : public fit::FileIdMesgListener,
                 std::string fieldName = devField.GetName();
                 if (fieldName == "Activity Title" && workoutName != nullptr) {
                     std::wstring wWorkoutName = devField.GetSTRINGValue(0);
-                    *workoutName = QString::fromStdWString(wWorkoutName);
-                    printf("   Found Activity Title in workout: %s\n", workoutName->toStdString().c_str());
+                    *workoutName = fromFitString(wWorkoutName);
+                    printf("   Found Activity Title in workout: %s\n", qUtf8Printable(*workoutName));
                 } else if (fieldName == "Workout Source" && workoutSource != nullptr) {
                     std::wstring wWorkoutSource = devField.GetSTRINGValue(0);
-                    *workoutSource = QString::fromStdWString(wWorkoutSource);
-                    printf("   Found Workout Source in workout: %s\n", workoutSource->toStdString().c_str());
+                    *workoutSource = fromFitString(wWorkoutSource);
+                    printf("   Found Workout Source in workout: %s\n", qUtf8Printable(*workoutSource));
                 } else if (fieldName == "Peloton Workout ID" && pelotonWorkoutId != nullptr) {
                     std::wstring wPelotonWorkoutId = devField.GetSTRINGValue(0);
-                    *pelotonWorkoutId = QString::fromStdWString(wPelotonWorkoutId);
-                    printf("   Found Peloton Workout ID in workout: %s\n", pelotonWorkoutId->toStdString().c_str());
+                    *pelotonWorkoutId = fromFitString(wPelotonWorkoutId);
+                    printf("   Found Peloton Workout ID in workout: %s\n", qUtf8Printable(*pelotonWorkoutId));
                 } else if (fieldName == "Peloton URL" && pelotonUrl != nullptr) {
                     std::wstring wPelotonUrl = devField.GetSTRINGValue(0);
-                    *pelotonUrl = QString::fromStdWString(wPelotonUrl);
-                    printf("   Found Peloton URL in workout: %s\n", pelotonUrl->toStdString().c_str());
+                    *pelotonUrl = fromFitString(wPelotonUrl);
+                    printf("   Found Peloton URL in workout: %s\n", qUtf8Printable(*pelotonUrl));
                 } else if (fieldName == "Training Program File" && trainingProgramFile != nullptr) {
                     std::wstring wTrainingProgramFile = devField.GetSTRINGValue(0);
-                    *trainingProgramFile = QString::fromStdWString(wTrainingProgramFile);
-                    printf("   Found Training Program File in workout: %s\n", trainingProgramFile->toStdString().c_str());
+                    *trainingProgramFile = fromFitString(wTrainingProgramFile);
+                    printf("   Found Training Program File in workout: %s\n", qUtf8Printable(*trainingProgramFile));
                 }
             }
         }
@@ -1109,17 +1534,38 @@ class Listener : public fit::FileIdMesgListener,
             s.heart = record.GetHeartRate();
             s.cadence = record.GetCadence();
             s.distance = record.GetDistance() / 1000;
+            if (record.IsDistanceValid())
+                s.fitPreviewDistance = record.GetDistance();
+            if (record.IsGradeValid())
+                s.fitPreviewGrade = record.GetGrade();
+            if (record.IsEnhancedAltitudeValid())
+                s.fitPreviewAltitude = record.GetEnhancedAltitude();
+            else if (record.IsAltitudeValid())
+                s.fitPreviewAltitude = record.GetAltitude();
             s.speed = record.GetSpeed() * 3.6;
             s.watt = record.GetPower();
             s.resistance = record.GetResistance();
             s.calories = record.GetCalories();
+            if (record.IsCoreTemperatureValid()) {
+                s.coreTemp = record.GetCoreTemperature();
+            }
             s.instantaneousStrideLengthCM = record.GetStepLength() / 10;
             s.verticalOscillationMM = record.GetVerticalOscillation();
             s.groundContactMS = record.GetStanceTime();
-            s.coordinate.setAltitude(record.GetAltitude());
-            s.coordinate.setLatitude((record.GetPositionLat() * 180) / pow(2, 31));
-            s.coordinate.setLongitude((record.GetPositionLong() * 180) / pow(2, 31));
-            if (!s.coordinate.isValid()) {
+            // Missing FIT positions must not be interpreted as GPS coordinates.
+            // Multiply by a floating-point factor to avoid 32-bit integer overflow.
+            if (record.IsAltitudeValid()) {
+                s.coordinate.setAltitude(record.GetAltitude());
+            }
+            if (record.IsPositionLatValid() && record.IsPositionLongValid()) {
+                constexpr double degreesPerSemicircle = 180.0 / 2147483648.0;
+                s.coordinate.setLatitude(record.GetPositionLat() * degreesPerSemicircle);
+                s.coordinate.setLongitude(record.GetPositionLong() * degreesPerSemicircle);
+            }
+            s.elevationGain = 0.0;
+            s.negativeElevationGain = 0.0;
+            if (!s.coordinate.isValid() && record.IsAltitudeValid()) {
+                // Preserve the existing relative-altitude representation for indoor FIT files.
                 s.elevationGain = record.GetAltitude();
             }
             s.time = QDateTime::fromSecsSinceEpoch(record.GetTimestamp() + 631065600L);
@@ -1134,8 +1580,15 @@ class Listener : public fit::FileIdMesgListener,
         printf("   Field Number: %d\n", desc.GetFieldDefinitionNumber());
     }
 
+    double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN();
+
     void OnMesg(fit::SessionMesg &mesg) override {
         printf("Session Message:\n");
+        if (mesg.IsTotalAscentValid()) {
+            if (!std::isfinite(fitPreviewTotalAscent))
+                fitPreviewTotalAscent = 0.0;
+            fitPreviewTotalAscent += mesg.GetTotalAscent();
+        }
         
         // Extract sport type from SessionMesg
         if (sport != nullptr && mesg.IsSportValid()) {
@@ -1143,29 +1596,52 @@ class Listener : public fit::FileIdMesgListener,
             printf("   Sport type from session: %d\n", static_cast<int>(*sport));
         }
         
+        // Preserve the recorded workout total when reopening a running/walking FIT.
+        // Do not infer steps from cadence or interpret cycling/rowing cycles as steps.
+        if (sessionOpening != nullptr && !sessionOpening->isEmpty() &&
+            mesg.IsSportValid() && (mesg.GetSport() == FIT_SPORT_RUNNING || mesg.GetSport() == FIT_SPORT_WALKING) &&
+            mesg.IsTotalCyclesValid()) {
+            sessionOpening->last().stepCount = mesg.GetTotalCycles();
+            // Legacy files retain their previous interpretation. Only QZ's own
+            // exact-step field can override the native cycle count.
+            const std::vector<FIT_BYTE> qzAppId = {
+                0x37, 0x46, 0xce, 0x54, 0xa9, 0xe9, 0x42, 0xb0,
+                0x9b, 0xe9, 0xb8, 0x67, 0xf8, 0xd2, 0x0f, 0x7d
+            };
+            for (const auto &field : mesg.GetDeveloperFields()) {
+                if (field.GetAppId() == qzAppId && field.GetNum() == 12 &&
+                    field.GetName() == "QZ Step Count" && field.IsValueValid()) {
+                    const FIT_UINT32 exactSteps = field.GetUINT32Value();
+                    if (exactSteps != FIT_UINT32_INVALID)
+                        sessionOpening->last().stepCount = exactSteps;
+                    break;
+                }
+            }
+        }
+
         if (workoutName != nullptr) {
             for (auto devField : mesg.GetDeveloperFields()) {
                 std::string fieldName = devField.GetName();
                 if (fieldName == "Activity Title") {
                     std::wstring wWorkoutName = devField.GetSTRINGValue(0);
-                    *workoutName = QString::fromStdWString(wWorkoutName);
-                    printf("   Found Activity Title: %s\n", workoutName->toStdString().c_str());
+                    *workoutName = fromFitString(wWorkoutName);
+                    printf("   Found Activity Title: %s\n", qUtf8Printable(*workoutName));
                 } else if (fieldName == "Workout Source" && workoutSource != nullptr) {
                     std::wstring wWorkoutSource = devField.GetSTRINGValue(0);
-                    *workoutSource = QString::fromStdWString(wWorkoutSource);
-                    printf("   Found Workout Source: %s\n", workoutSource->toStdString().c_str());
+                    *workoutSource = fromFitString(wWorkoutSource);
+                    printf("   Found Workout Source: %s\n", qUtf8Printable(*workoutSource));
                 } else if (fieldName == "Peloton Workout ID" && pelotonWorkoutId != nullptr) {
                     std::wstring wPelotonWorkoutId = devField.GetSTRINGValue(0);
-                    *pelotonWorkoutId = QString::fromStdWString(wPelotonWorkoutId);
-                    printf("   Found Peloton Workout ID: %s\n", pelotonWorkoutId->toStdString().c_str());
+                    *pelotonWorkoutId = fromFitString(wPelotonWorkoutId);
+                    printf("   Found Peloton Workout ID: %s\n", qUtf8Printable(*pelotonWorkoutId));
                 } else if (fieldName == "Peloton URL" && pelotonUrl != nullptr) {
                     std::wstring wPelotonUrl = devField.GetSTRINGValue(0);
-                    *pelotonUrl = QString::fromStdWString(wPelotonUrl);
-                    printf("   Found Peloton URL: %s\n", pelotonUrl->toStdString().c_str());
+                    *pelotonUrl = fromFitString(wPelotonUrl);
+                    printf("   Found Peloton URL: %s\n", qUtf8Printable(*pelotonUrl));
                 } else if (fieldName == "Training Program File" && trainingProgramFile != nullptr) {
                     std::wstring wTrainingProgramFile = devField.GetSTRINGValue(0);
-                    *trainingProgramFile = QString::fromStdWString(wTrainingProgramFile);
-                    printf("   Found Training Program File: %s\n", trainingProgramFile->toStdString().c_str());
+                    *trainingProgramFile = fromFitString(wTrainingProgramFile);
+                    printf("   Found Training Program File: %s\n", qUtf8Printable(*trainingProgramFile));
                 } else if (fieldName == "Instructor Name" || fieldName == "Coach Name") {
                     // Future: handle instructor name if needed
                     printf("   Found Instructor/Coach field: %s\n", fieldName.c_str());
@@ -1198,7 +1674,7 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
 #endif
 
     if (!file.is_open()) {
-        std::system_error(errno, std::system_category(), "failed to open " + filename.toStdString());
+        std::system_error(errno, std::system_category(), std::string("failed to open ") + filename.toUtf8().constData());
         qDebug() << "opened " << filename << errno;
         printf("Error opening file ExampleActivity.fit\n");
         return;
@@ -1223,6 +1699,8 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
     mesgBroadcaster.AddListener((fit::SessionMesgListener &)listener);
     mesgBroadcaster.AddListener((fit::MesgListener &)listener);
     decode.Read(&s, &mesgBroadcaster, &mesgBroadcaster, &listener);
+    if (output && !output->isEmpty())
+        output->last().fitPreviewTotalAscent = listener.fitPreviewTotalAscent;
 
     file.close();
 }

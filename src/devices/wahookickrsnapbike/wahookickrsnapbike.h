@@ -113,6 +113,7 @@ class wahookickrsnapbike : public bike {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     double lastGearValue = -1;
+    double lastGearModifierValue = 0;
     double lastGrade = 0;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
@@ -133,8 +134,11 @@ class wahookickrsnapbike : public bike {
     bool WAHOO_KICKR = false;
     bool KICKR_BIKE = false;
     bool KICKR_SNAP = false;
+    // first connection: the init and every write wait for the wheel circumference question
+    bool waitForWheelQuestion(bool withoutWheelDiameter);
     
     bool lastCommandErgMode = false;
+    bool lastCommandResistanceMode = false;
 
     volatile int notificationSubscribed = 0;
 

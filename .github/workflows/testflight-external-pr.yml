@@ -1,0 +1,102 @@
+name: Publish external PR to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number (external targeting master or VoiceOver, or internal stacked PR)
+        type: number
+        required: true
+      expected_head_sha:
+        description: Full 40-character SHA of the reviewed PR head (copy from the PR)
+        type: string
+        required: true
+      publish:
+        description: Upload to TestFlight (false builds the IPA without publishing)
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  stage-external-pr:
+    # Do not expose Apple signing material to arbitrary workflow_dispatch users.
+    if: github.actor == 'cagnulein' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      source_sha: ${{ steps.stage.outputs.source_sha }}
+    steps:
+      - name: Checkout trusted master
+        uses: actions/checkout@v4
+
+      - name: Validate and pin the exact reviewed PR commit
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Enter a valid pull request number."
+            exit 1
+          fi
+
+          pr_json="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          state="$(jq -r '.state' <<< "$pr_json")"
+          base="$(jq -r '.base.ref' <<< "$pr_json")"
+          source_repo="$(jq -r '.head.repo.full_name // empty' <<< "$pr_json")"
+          source_sha="$(jq -r '.head.sha' <<< "$pr_json")"
+
+          # External fork PRs may target only explicitly approved branches.
+          # Internal stacked PRs may still target other branches.
+          if [[ "$state" != "open" || -z "$source_repo" ||
+                ( "$base" != "master" && "$base" != "codex/fix-voiceover-accessibility-issues" &&
+                  "$source_repo" != "$GITHUB_REPOSITORY" ) ]]; then
+            echo "::error::PR #$PR_NUMBER must be open and target master or codex/fix-voiceover-accessibility-issues, unless it is a stacked PR from this repository."
+            exit 1
+          fi
+          if ! [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid PR head SHA."
+            exit 1
+          fi
+
+          if ! [[ "$EXPECTED_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$source_sha" != "$EXPECTED_HEAD_SHA" ]]; then
+            echo "::error::The PR head does not match the explicitly approved commit SHA."
+            exit 1
+          fi
+
+          # Compare the fetched SHA with the reviewed API SHA. Never silently
+          # build a newer commit pushed by the external contributor.
+          git fetch --depth=1 --no-tags origin "refs/pull/$PR_NUMBER/head"
+          fetched_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$fetched_sha" != "$source_sha" ]]; then
+            echo "::error::PR head changed while preparing the build. Run the workflow again after review."
+            exit 1
+          fi
+
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### External PR TestFlight request"
+            echo "- Original PR: #$PR_NUMBER ($source_repo)"
+            printf '%s\n' "- Approved head commit: $source_sha"
+            echo "- Build the immutable commit directly; no temporary refs or PRs."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  release-ios:
+    needs: stage-external-pr
+    if: needs.stage-external-pr.outputs.source_sha != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-testflight.yml
+    with:
+      checkout_ref: ${{ needs.stage-external-pr.outputs.source_sha }}
+      publish: ${{ inputs.publish }}
+    secrets: inherit

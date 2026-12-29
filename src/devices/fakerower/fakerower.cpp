@@ -1,8 +1,10 @@
 #include "fakerower.h"
 #include "virtualdevices/virtualbike.h"
+#include "homeform.h"
 #include "virtualdevices/virtualrower.h"
 
 #include <QBluetoothLocalDevice>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QMetaEnum>
@@ -27,6 +29,14 @@ fakerower::fakerower(bool noWriteResistance, bool noHeartService, bool noVirtual
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &fakerower::update);
     refresh->start(200ms);
+
+    QTimer::singleShot(5000, this, []() {
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(
+                QCoreApplication::translate("main", "Fake device (%1) is active. If this was unintentional, disable it in Settings.")
+                    .arg(QCoreApplication::translate("main", "Rower")));
+        }
+    });
 }
 
 void fakerower::update() {
@@ -37,24 +47,38 @@ void fakerower::update() {
 
     update_metrics(false, watts());
 
-    if (RequestedPower.value() != -1) {
+    const qint64 sinceLastUpdate = lastRefreshCharacteristicChanged.msecsTo(now);
+    WorkoutReplay::Sample sample;
+    const WorkoutReplay::State replay = replayWorkout(sinceLastUpdate, &sample);
+    if (replay != WorkoutReplay::INACTIVE) {
+        // the replayed workout drives the rower, the requests of the app on the virtual device do not
+        if (sample.speed < 0)
+            Speed = 0;
+        StrokesCount += Cadence.value() * (double)sinceLastUpdate / 60000;
+        if (replay == WorkoutReplay::FINISHED_NOW && homeform::singleton())
+            homeform::singleton()->replayFinished();
+    } else if (paused && RequestedPower.value() != -1) {
+        // the rower stops rowing while the workout is paused or stopped; on resume the requested
+        // power drives the rower again. Without a request the values come from the sensors: kept
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+    } else if (RequestedPower.value() != -1) {
         m_watt = (double)RequestedPower.value() * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
-        if(RequestedPower.value())
-            Cadence = 50 + (static_cast<double>(rand()) / RAND_MAX) * 50;
-        else
+        if (RequestedPower.value() > 0) {
+            // strokes per minute: drifts by up to 0.5 per update inside the usual range of indoor rowing
+            Cadence = qBound(20.0, Cadence.value() + static_cast<double>(rand()) / RAND_MAX - 0.5, 28.0);
+            // the inverse of calculateWattsFromPace(): watts = 2.8 * (m/s)^3
+            Speed = cbrt(RequestedPower.value() / 2.8) * 3.6;
+        } else {
             Cadence = 0;
+            Speed = 0;
+        }
         StrokesCount += (Cadence.value()) *
                         ((double)lastRefreshCharacteristicChanged.msecsTo(now)) / 60000;
 
         emit debug(QStringLiteral("writing power ") + QString::number(RequestedPower.value()));
         //requestPower = -1;
-        // bepo70: Disregard the current inclination for calculating speed. When the video
-        //         has a high inclination you have to give many power to get the desired playback speed,
-        //         if inclination is very low little more power gives a quite high speed jump.
-        // Speed = metric::calculateSpeedFromPower(m_watt.value(), Inclination.value(),
-        // Speed.value(),fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), speedLimit());
-        Speed = metric::calculateSpeedFromPower(
-            m_watt.value(), 0, Speed.value(), fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), 0);
     }
 
 
@@ -81,7 +105,9 @@ void fakerower::update() {
             settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
         bool ios_peloton_workaround =
             settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence && !virtual_device_rower) {
+        bool virtual_device_echelon =
+            settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
+        if (ios_peloton_workaround && cadence && !virtual_device_rower && !virtual_device_echelon) {
             qDebug() << "ios_peloton_workaround activated!";
             h = new lockscreen();
             h->virtualbike_ios();
@@ -108,14 +134,16 @@ void fakerower::update() {
     // ********************************************************************************************************
 
     if (!noVirtualDevice) {
+        // the heart rate of a replayed workout is not overwritten by the one of a sensor
+        const bool heartFromFile = WorkoutReplay::instance()->heartFromFile();
 #ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+        if (!heartFromFile && settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
             Heart = (uint8_t)KeepAwakeHelper::heart();
             debug("Current Heart: " + QString::number(Heart.value()));
         }
 #endif
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-            update_hr_from_external();
+            update_hr_from_external(!heartFromFile);
         }
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -123,7 +151,9 @@ void fakerower::update() {
             settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
         bool ios_peloton_workaround =
             settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence && h && firstStateChanged) {
+        bool virtual_device_echelon =
+            settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
+        if (ios_peloton_workaround && cadence && h && firstStateChanged && !virtual_device_echelon) {
             h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
             h->virtualbike_setHeartRate((uint8_t)metrics_override_heartrate());
         }
@@ -135,7 +165,7 @@ void fakerower::update() {
         static double lastKcal = 0;
         if (KCal.value() < 0) // if the user pressed stop, the KCAL resets the accumulator
             lastKcal = abs(KCal.value());
-        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.value()) + lastKcal;
+        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.valueWithoutResumed()) + lastKcal;
     }
 
     if (requestResistance != -1 && requestResistance != currentResistance().value()) {

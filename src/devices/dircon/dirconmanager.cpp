@@ -42,7 +42,9 @@ using namespace std::chrono_literals;
 #define DM_BT(A) QByteArrayLiteral(A)
 
 #define DM_CHAR_OP(OP, P1, P2, P3, ZWIFT_ENABLED)                                                                     \
-    OP(FITNESS_MACHINE_CYCLE, 0x2ACC, DPKT_CHAR_PROP_FLAG_READ, DM_BT("\x83\x14\x00\x00\x0C\xE0\x00\x00"),             \
+    /* 0x5483 adds bit 14, power measurement. 0x2AD2 always carried power (flags bit 6); \
+       clients that trust this field - MyWhoosh does, Rouvy does not - saw 0 W. */       \
+    OP(FITNESS_MACHINE_CYCLE, 0x2ACC, DPKT_CHAR_PROP_FLAG_READ, DM_BT("\x83\x54\x00\x00\x0C\xE0\x00\x00"),             \
        DP_PROCESS_WRITE_NULL, P1, P2, P3)                                                                              \
     OP(FITNESS_MACHINE_CYCLE, 0x2AD6, DPKT_CHAR_PROP_FLAG_READ, DM_BT("\x0A\x00\x96\x00\x0A\x00"),                     \
        DP_PROCESS_WRITE_NULL, P1, P2, P3)                                                                              \
@@ -140,7 +142,7 @@ enum {
                 P2,                                                                                                    \
                 QString(QStringLiteral(NAME))                                                                          \
                     .replace(QStringLiteral("$uuid_hex$"), dircon_id),                                                 \
-                server_base_port + DM_MACHINE_##DESC, rouvy_compatibility ? dircon_id : QString(QStringLiteral("%1")).arg(DM_MACHINE_##DESC), mac,       \
+                server_base_port + DM_MACHINE_##DESC, rouvy_compatibility ? dircon_id : serialNumber(dircon_id_int, DM_MACHINE_##DESC), mac,       \
                 this);                                                                                                 \
             QString servdesc;                                                                                          \
             foreach (DirconProcessorService *s, P2) { servdesc += *s + QStringLiteral(","); }                          \
@@ -151,6 +153,12 @@ enum {
             }                                                                                                          \
         }                                                                                                              \
     }
+
+QString DirconManager::serialNumber(int dirconId, int machine) {
+    if (dirconId <= 0)
+        return QString::number(machine);
+    return QString::number(qint64(dirconId) * 10 + machine);
+}
 
 QString DirconManager::getMacAddress() {
     QSettings settings;
@@ -240,6 +248,17 @@ DirconManager::DirconManager(bluetoothdevice *Bike, int8_t bikeResistanceOffset,
     } else {
         DM_MACHINE_OP(DM_MACHINE_INIT_OP, services, proc_services, type)
     }
+    foreach (DirconProcessor *processor, processors) {
+        connect(processor, &DirconProcessor::clientDisconnected, this, [this]() {
+            // an app may keep more than one service open (the trainer and the HRM): only the last one closing counts
+            foreach (DirconProcessor *p, processors) {
+                if (p->hasClients()) {
+                    return;
+                }
+            }
+            emit clientDisconnected();
+        });
+    }
     
     if (zwift_play_emulator || settings.value(QZSettings::race_mode, QZSettings::default_race_mode).toBool())
         bikeTimer.start(50ms);
@@ -270,6 +289,15 @@ void DirconManager::bikeProvider() {
     foreach (DirconProcessor *processor, processors) {
         DM_CHAR_NOTIF_OP(DM_CHAR_NOTIF_NOTIF2_OP, processor, 0, 0)
     }
+}
+
+const DirconProcessor *DirconManager::serviceInUse() const {
+    const DirconProcessor *inUse = processors.value(0);
+    for (const DirconProcessor *processor : processors) {
+        if (processor->clientsCount() > inUse->clientsCount())
+            inUse = processor;
+    }
+    return inUse;
 }
 
 double DirconManager::currentGear() {

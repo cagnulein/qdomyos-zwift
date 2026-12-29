@@ -139,12 +139,12 @@ void cycleopsphantombike::update() {
         }
         if (requestInclination != -100 || lastGearValue != gears()) {
             emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
-            forceInclination(requestInclination + gears()); // since this bike doesn't have the concept of resistance,
+            forceInclination(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
                                                             // i'm using the gears in the inclination
             requestInclination = -100;
         } else if((virtualBike && virtualBike->ftmsDeviceConnected()) && lastGearValue != gears() && lastRawRequestedInclinationValue != -100) {
             // in order to send the new gear value ASAP
-            forceInclination(lastRawRequestedInclinationValue + gears());   // since this bike doesn't have the concept of resistance,
+            forceInclination(lastRawRequestedInclinationValue + gearsModifier());   // since this bike doesn't have the concept of resistance,
                                                             // i'm using the gears in the inclination
         }
 
@@ -185,25 +185,31 @@ void cycleopsphantombike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     QSettings settings;
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool tacx_neo2_peloton =
         settings.value(QZSettings::tacx_neo2_peloton, QZSettings::default_tacx_neo2_peloton).toBool();
 
-    qDebug() << QStringLiteral(" << char ") << characteristic.uuid();
+    qDebug() << QStringLiteral(" << char ") << uuid;
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
-    uint8_t heart = 0;
+    double heart = 0; // the heart rate in this notification, set at the end of the function
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
 
     const QBluetoothUuid CYCLEOPS_SERVICE_UUID = QBluetoothUuid(QString("C0F4013A-A837-4165-BAB9-654EF70747C6"));
     const QBluetoothUuid CONTROL_POINT_UUID = QBluetoothUuid(QString("CA31A533-A858-4DC7-A650-FDEB6DAD4C14"));
 
-    if (characteristic.uuid() == CONTROL_POINT_UUID) {
+    if (uuid == CONTROL_POINT_UUID) {
         // Parse response based on CycleOps protocol
         if (newValue.length() >= 10) {
             uint16_t commandId = (static_cast<uint8_t>(newValue[3]) << 8) | static_cast<uint8_t>(newValue[2]);
@@ -237,7 +243,7 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
         return;
     }
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A5B)) {
+    if (uuid == QBluetoothUuid((quint16)0x2A5B)) {
         lastPacket = newValue;
 
         uint8_t index = 1;
@@ -334,12 +340,9 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged2A5B.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         lastRefreshCharacteristicChanged2A5B = now;
 
         emit debug(QStringLiteral("Current CrankRevsRead: ") + QString::number(CrankRevsRead));
@@ -348,14 +351,14 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::HeartRateMeasurement) {
-        if (newValue.length() > 1 && !disable_hr_frommachinery) {
-            Heart = newValue[1];
-            heart = Heart.value();
+    } else if (uuid == QBluetoothUuid::HeartRateMeasurement) {
+        if (newValue.length() > 1 && !disable_hr_frommachinery && !antHeart) {
+            // Heart is set at the end of the function; unsigned, or a value above 127 is negative where char is signed
+            heart = (uint8_t)newValue.at(1);
         }
 
-        emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+        emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
+    } else if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
         bool cadence_present = false;
         bool wheel_revs = false;
@@ -512,17 +515,14 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
 
             if (watts())
                 KCal +=
-                    ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+                    ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChangedPower.msecsTo(
-                                    now)))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                      // in kg * 3.5) / 200 ) / 60
+                                    now))));
             emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
             lastRefreshCharacteristicChangedPower = now;
         }
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2AD2)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2AD2)) {
 
         union flags {
             struct {
@@ -675,13 +675,10 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                       // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -693,13 +690,13 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2A37
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolic) {
@@ -723,9 +720,8 @@ void cycleopsphantombike::characteristicChanged(const QLowEnergyCharacteristic &
         debug("Current Heart: " + QString::number(Heart.value()));
     }
 #endif
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) && (heart == 0 || disable_hr_frommachinery)) {
-        update_hr_from_external();
-    }
+    // The heart rate comes only in 0x2A37 and 0x2AD2, not in the other notifications
+    updateHeartFromDeviceOrExternal(heart);
 
     if (Cadence.value() > 0) {
         CrankRevs++;
@@ -747,7 +743,8 @@ h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError)
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError)
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
 }
 
@@ -982,7 +979,7 @@ void cycleopsphantombike::controllerStateChanged(QLowEnergyController::Controlle
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

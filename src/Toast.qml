@@ -1,4 +1,5 @@
-import QtQuick 2.0
+import QtQuick 2.12
+import QtQml 2.15
 
 /**
  * adapted from StackOverflow:
@@ -18,18 +19,29 @@ Rectangle {
       * @brief Shows this Toast
       *
       * @param {string} text Text to show
-      * @param {real} duration Duration to show in milliseconds, defaults to 3000
+      * @param {real} duration Duration to show in milliseconds, defaults to the time to read the text
       */
     function show(text, duration) {
         message.text = text;
+        if (untilTapped) {
+            animation.stop();
+            fadeIn.restart();
+            return;
+        }
         if (typeof duration !== "undefined") { // checks if parameter was passed
             time = Math.max(duration, 2 * fadeTime);
         }
         else {
-            time = defaultTime;
+            time = readingTime(text);
         }
-        animation.start();
+        animation.restart();
     }
+
+    /**
+      * @brief Stays until it is tapped, with a cross on the right: the message asks to do something
+      */
+    property bool untilTapped: false
+    signal tapped()
 
     /**
       * Private
@@ -37,8 +49,9 @@ Rectangle {
 
     id: root
 
-    readonly property real defaultTime: 3000
-    property real time: defaultTime
+    // 2 s to notice the message and 30 ms a character to read it, from 3 to 8 s
+    function readingTime(text) { return Math.min(8000, Math.max(3000, 2000 + 30 * text.length)) }
+    property real time: 3000
     readonly property real fadeTime: 300
 
     property real margin: 10
@@ -49,23 +62,59 @@ Rectangle {
         margins: margin
     }
 
-    height: message.height + margin
-    radius: margin
+    height: untilTapped ? Math.max(48, message.height + 16) : message.height + margin
+    radius: window.ui.modern ? 14 : margin
 
     opacity: 0
-    color: "#222222"
+    // Modern look: inverse of the theme, dark on a light page and light on a dark one
+    color: window.ui.modern ? window.ui.inverseSurface : "#222222"
 
     Text {
+        // a plain Text does not inherit the window font: the text size while it is not 100 %;
+        // modern look: Body (16) of the type scale
+        Binding on font.pixelSize { when: window.ui.modern || window.scaledFontPx > 0; value: window.ui.modern ? window.ui.fontBody : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
         id: message
-        color: "white"
+        color: window.ui.modern ? window.ui.inverseText : "white"
         wrapMode: Text.Wrap
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: root.untilTapped ? Text.AlignLeft : Text.AlignHCenter
+        y: root.untilTapped ? Math.round((root.height - height) / 2) : root.margin / 2
         anchors {
-            top: parent.top
             left: parent.left
             right: parent.right
-            margins: margin / 2
+            leftMargin: root.untilTapped ? 16 : root.margin / 2
+            rightMargin: root.untilTapped ? 48 : root.margin / 2
         }
+    }
+
+    // in the classic look too: the system font of an older Android has no U+2715 and draws a box
+    UiIcon {
+        visible: root.untilTapped
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 24
+        height: 24
+        name: "close"
+        color: message.color
+    }
+
+    // the whole message, not only the cross. A timed message takes no taps: the page under it does
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.untilTapped
+        visible: root.untilTapped
+        onClicked: root.tapped()
+        Accessible.role: Accessible.Button
+        Accessible.name: message.text
+        Accessible.onPressAction: root.tapped()
+    }
+
+    NumberAnimation {
+        id: fadeIn
+        target: root
+        property: "opacity"
+        to: 1
+        duration: fadeTime
     }
 
     SequentialAnimation on opacity {
@@ -87,10 +136,8 @@ Rectangle {
             duration: fadeTime
         }
 
-        onRunningChanged: {
-            if (!running) {
-+                toastManager.model.remove(index);
-            }
-        }
+        // the toast is a delegate of ToastManager: drop it from the list once faded. Not onRunningChanged:
+        // restart() of a repeated message stops it too
+        onFinished: root.ListView.view.model.remove(index)
     }
 }

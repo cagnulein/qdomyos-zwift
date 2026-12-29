@@ -23,10 +23,13 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QPointer>
+#include <QQueue>
 #include <QObject>
 #include <QString>
 
 #include "devices/bike.h"
+#include "bkoolcadenceparser.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -39,6 +42,12 @@ class bkoolbike : public bike {
     void changePower(int32_t power) override;
     bool connected() override;
     resistance_t pelotonToBikeResistance(int pelotonResistance);
+    // Keep the last explicit QZ resistance for standalone use: BKOOL reports
+    // an estimated resistance based on power/cadence, not the commanded value.
+    static resistance_t displayedResistance(resistance_t measured, resistance_t lastLocalCommand,
+                                            bool externalControlActive) {
+        return !externalControlActive && lastLocalCommand >= 0 ? lastLocalCommand : measured;
+    }
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
@@ -57,7 +66,21 @@ class bkoolbike : public bike {
     QLowEnergyCharacteristic gattWriteCharControlPointId;
     QLowEnergyCharacteristic gattWriteCharCustomId;
     QLowEnergyService *gattPowerService = nullptr;
-    QLowEnergyService *gattCustomService;
+    QPointer<QLowEnergyService> gattCustomService;
+    struct WriteRequest {
+        QByteArray data;
+        QString info;
+        bool disableLog = false;
+        bool waitForResponse = false;
+    };
+    QQueue<WriteRequest> writeQueue;
+    QTimer *writeTimeoutTimer = nullptr;
+    bool writeInProgress = false;
+    bool currentWriteWaitingForResponse = false;
+    bool customServiceReady() const;
+    void clearServices();
+    void processWriteQueue();
+    void completeCurrentWrite();
     // QLowEnergyCharacteristic gattNotify1Characteristic;
 
     uint8_t sec1Update = 0;
@@ -72,13 +95,21 @@ class bkoolbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool bkool_fitness_bike = false;
+    bool bkool_prefer_custom_cadence = false;
+    bool bkool_smart_pro_2 = false;
+    QDateTime lastPowerSample;
     uint16_t pollCounter = 0;
 
     uint16_t oldLastCrankEventTime = 0;
     uint16_t oldCrankRevs = 0;
     uint16_t CrankRevsRead = 0;
 
+    // Separate from CSC (0x2A5B), which has its own counter state.
+    BkoolCadence::Counter powerCadencePrevious;
+    bool powerCadenceBaselineValid = false;
+
     double lastGearValue = -1;
+    resistance_t lastLocalResistanceCommand = -1;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;
