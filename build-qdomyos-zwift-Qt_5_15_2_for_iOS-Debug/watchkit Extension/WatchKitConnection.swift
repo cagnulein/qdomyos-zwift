@@ -81,9 +81,9 @@ extension WatchKitConnection: WatchKitConnectionProtocol {
     {
         validReachableSession?.sendMessage(message, replyHandler: { (result) in
             print(result)
-            if let boundaries = result["qzSegmentBoundaries"] as? [Double] {
-                WorkoutTracking.shared.recordSegmentBoundaries(boundaries)
-            }
+            WorkoutTracking.shared.recordWorkoutBoundaries(decodedWorkoutBoundaries(
+                typed: result["qzWorkoutBoundaries"] as? [[Double]],
+                legacy: result["qzSegmentBoundaries"] as? [Double] ?? []))
             if let dDistance = WatchKitConnection.doubleValue(result["distance"]) {
                 WatchKitConnection.distance = dDistance
             }
@@ -139,9 +139,9 @@ extension WatchKitConnection: WCSessionDelegate {
     }
     
     func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
-        if let timestamp = WatchKitConnection.doubleValue(message["qzSegmentBoundary"]) {
-            WorkoutTracking.shared.recordSegmentBoundaries([timestamp])
-        }
+        let typed = (message["qzWorkoutBoundary"] as? [Double]).map { [$0] }
+        let legacy = WatchKitConnection.doubleValue(message["qzSegmentBoundary"]).map { [$0] } ?? []
+        WorkoutTracking.shared.recordWorkoutBoundaries(decodedWorkoutBoundaries(typed: typed, legacy: legacy))
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String : Any], replyHandler: @escaping ([String : Any]) -> Void) {

@@ -209,6 +209,18 @@ void lockscreen::recordHealthSegment() {
     }
 }
 
+void lockscreen::recordHealthDistanceLap(double meters) {
+    if (@available(iOS 17, *)) {
+        [workoutTracking recordHealthDistanceLap:meters];
+    }
+}
+
+void lockscreen::recordHealthLapReset() {
+    if (@available(iOS 17, *)) {
+        [workoutTracking recordHealthLapReset];
+    }
+}
+
 bool lockscreen::canWriteHistoricalWorkoutToHealthKit(unsigned short sport) {
     if (![HKHealthStore isHealthDataAvailable]) {
         return false;

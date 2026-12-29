@@ -33,23 +33,23 @@ class WatchKitConnection: NSObject {
     static var steps = 0
     static var elevationGain = 0.0
     private static let segmentLock = NSLock()
-    private static var segmentBoundaries: [Double] = []
+    private static var workoutBoundaries: [WorkoutBoundary] = []
 
-    static func recordSegmentBoundary(_ timestamp: Double) {
+    static func recordWorkoutBoundary(_ boundary: WorkoutBoundary) {
         segmentLock.lock()
-        // Bound memory use without losing recent events when the Watch reconnects.
-        segmentBoundaries = segmentBoundaries.filter { $0 >= timestamp - 24 * 3600 }
-        segmentBoundaries.append(timestamp)
+        workoutBoundaries = workoutBoundaries.filter { $0.timestamp >= boundary.timestamp - 24 * 3600 }
+        workoutBoundaries.append(boundary)
         segmentLock.unlock()
-        shared.validReachableSession?.sendMessage(["qzSegmentBoundary": timestamp], replyHandler: nil) { error in
-            print("Watch segment delivery deferred: \(error)")
+        shared.SwiftDebug.qtDebug("HealthKit boundary kind=\(boundary.kind.rawValue) meters=\(boundary.meters)")
+        shared.validReachableSession?.sendMessage(["qzWorkoutBoundary": boundary.wire, "qzSegmentBoundary": boundary.timestamp], replyHandler: nil) { error in
+            print("Watch boundary delivery deferred: \(error)")
         }
     }
 
-    static func recordedSegmentBoundaries() -> [Double] {
+    static func recordedWorkoutBoundaries() -> [WorkoutBoundary] {
         segmentLock.lock()
         defer { segmentLock.unlock() }
-        return segmentBoundaries
+        return workoutBoundaries
     }
     
     private override init() {
@@ -182,7 +182,9 @@ extension WatchKitConnection: WCSessionDelegate {
         replyValues["speed"] = WatchKitConnection.speed
         replyValues["steps"] = Double(WatchKitConnection.steps)
         replyValues["elevationGain"] = WatchKitConnection.elevationGain
-        replyValues["qzSegmentBoundaries"] = WatchKitConnection.recordedSegmentBoundaries()
+        let boundaries = WatchKitConnection.recordedWorkoutBoundaries()
+        replyValues["qzWorkoutBoundaries"] = boundaries.map { $0.wire }
+        replyValues["qzSegmentBoundaries"] = boundaries.map { $0.timestamp }
 
         SwiftDebug.qtDebug(replyValues.debugDescription)
 

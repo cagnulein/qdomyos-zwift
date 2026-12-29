@@ -46,15 +46,23 @@ class WorkoutTracking: NSObject {
     var workoutBuilder: HKLiveWorkoutBuilder!
 
     private let segmentLock = NSLock()
-    private var segmentBoundaries: Set<Double> = []
+    private var segmentBoundaries: Set<WorkoutBoundary> = []
     private var segmentSessionStart: Date?
 
-    func recordSegmentBoundaries(_ timestamps: [Double]) {
+    func recordWorkoutBoundaries(_ boundaries: [WorkoutBoundary]) {
         segmentLock.lock()
-        defer { segmentLock.unlock() }
-        guard let start = segmentSessionStart else { return }
-        for timestamp in timestamps where timestamp.isFinite && timestamp > start.timeIntervalSince1970 {
-            segmentBoundaries.insert(timestamp)
+        guard let start = segmentSessionStart else {
+            segmentLock.unlock()
+            return
+        }
+        let previousCount = segmentBoundaries.count
+        for boundary in boundaries where boundary.timestamp.isFinite && boundary.timestamp > start.timeIntervalSince1970 {
+            segmentBoundaries.insert(boundary)
+        }
+        let count = segmentBoundaries.count
+        segmentLock.unlock()
+        if count != previousCount {
+            WatchKitConnection.shared.sendDebug("HealthKit boundaries received=\(count)")
         }
     }
 
@@ -62,7 +70,7 @@ class WorkoutTracking: NSObject {
                                            completion: @escaping (Bool, Error?) -> Void) {
         segmentLock.lock()
         let start = segmentSessionStart
-        let boundaries = segmentBoundaries.sorted()
+        let boundaries = Array(segmentBoundaries)
         segmentSessionStart = nil
         segmentBoundaries.removeAll()
         segmentLock.unlock()
@@ -71,14 +79,20 @@ class WorkoutTracking: NSObject {
             return
         }
         let collectionStart = builder.startDate ?? sessionStart
-        let intervals = workoutSegmentIntervals(start: collectionStart, end: end, boundaries: boundaries)
-        guard !intervals.isEmpty else {
+        let segments = workoutTrainingSegments(start: collectionStart, end: end, boundaries: boundaries)
+        let laps = workoutDistanceLaps(start: collectionStart, end: end, boundaries: boundaries)
+        guard !segments.isEmpty || !laps.isEmpty else {
+            WatchKitConnection.shared.sendDebug("HealthKit no eligible laps or segments")
             builder.endCollection(withEnd: end, completion: completion)
             return
         }
-        let events = intervals.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) }
-        builder.addWorkoutEvents(events) { _, error in
-            if let error = error { print("Watch workout segments: \(error)") }
+        let events = segments.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) } +
+            laps.map { HKWorkoutEvent(type: .lap, dateInterval: $0.interval,
+                                      metadata: [HKMetadataKeyLapLength: HKQuantity(unit: .meter(), doubleValue: $0.meters)]) }
+        WatchKitConnection.shared.sendDebug("HealthKit laps=\(laps.count) segments=\(segments.count)")
+        builder.addWorkoutEvents(events) { success, error in
+            WatchKitConnection.shared.sendDebug("HealthKit events added=\(success) error=\(String(describing: error))")
+            if let error = error { print("Watch workout events: \(error)") }
             builder.endCollection(withEnd: end, completion: completion)
         }
     }
@@ -545,6 +559,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                         if let error = error {
                             print(error)
                         }
+                        let savedEvents = workout?.workoutEvents ?? []
+                        WatchKitConnection.shared.sendDebug("HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count) error=\(String(describing: error))")
                         workout?.setValue(stepsQuantity, forKey: "totalSteps")
                         workout?.setValue(quantityMiles, forKey: "totalDistance")
                         // Set total energy burned on the workout

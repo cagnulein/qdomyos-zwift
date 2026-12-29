@@ -7765,13 +7765,23 @@ void homeform::recordHealthSegment() {
 #endif
 
 void homeform::Lap() {
+    lapWithDistance(0);
+}
+
+void homeform::lapWithDistance(double autoLapMeters) {
+    Q_UNUSED(autoLapMeters);
     qDebug() << QStringLiteral("lap pressed");
     if (bluetoothManager) {
         if (bluetoothManager->device()) {
 
             bluetoothManager->device()->setLap();
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-            recordHealthSegment();
+            if (!stopped && !paused && h && bluetoothManager->device()->deviceType() == TREADMILL) {
+                if (autoLapMeters > 0)
+                    h->recordHealthDistanceLap(autoLapMeters);
+                else
+                    h->recordHealthLapReset();
+            }
 #endif
             lapTrigger = true;
             if (trainProgram) {
@@ -10281,7 +10291,7 @@ void homeform::update() {
                 if (bluetoothManager->device()->currentDistance().lapValue() >=
                     settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble()) {
                         qDebug() << QStringLiteral("Autolap based on distance");
-                        Lap();
+                        lapWithDistance(settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble() * 1000.0);
                         setToastRequested(QObject::tr("AutoLap %1").arg(QString::number(settings.value(QZSettings::autolap_distance, QZSettings::default_autolap_distance).toDouble(), 'f', 1)));
                 }
             }

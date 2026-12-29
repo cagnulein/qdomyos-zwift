@@ -60,20 +60,34 @@ protocol WorkoutTrackingProtocol {
     weak var delegate: WorkoutTrackingDelegate?
 
     @objc func recordHealthSegment() {
-        WatchKitConnection.recordSegmentBoundary(Date().timeIntervalSince1970)
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .segment))
+    }
+
+    @objc func recordHealthDistanceLap(_ meters: Double) {
+        guard meters.isFinite, meters > 0 else { return }
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .distanceLap, meters: meters))
+    }
+
+    @objc func recordHealthLapReset() {
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .segmentAndLapReset))
     }
 
     private func endCollectionWithSegments(_ builder: HKWorkoutBuilder, end: Date,
                                            completion: @escaping (Bool, Error?) -> Void) {
         let start = builder.startDate ?? WorkoutTracking.sessionStartDate
-        let intervals = workoutSegmentIntervals(start: start, end: end, boundaries: WatchKitConnection.recordedSegmentBoundaries())
-        guard !intervals.isEmpty, WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1 else {
+        let boundaries = WatchKitConnection.recordedWorkoutBoundaries()
+        let segments = workoutTrainingSegments(start: start, end: end, boundaries: boundaries)
+        let laps = workoutDistanceLaps(start: start, end: end, boundaries: boundaries)
+        guard (!segments.isEmpty || !laps.isEmpty), WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1 else {
             builder.endCollection(withEnd: end, completion: completion)
             return
         }
-        let events = intervals.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) }
-        builder.addWorkoutEvents(events) { _, error in
-            if let error = error { SwiftDebug.qtDebug("WorkoutTracking segments: \(error)") }
+        let events = segments.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) } +
+            laps.map { HKWorkoutEvent(type: .lap, dateInterval: $0.interval,
+                                      metadata: [HKMetadataKeyLapLength: HKQuantity(unit: .meter(), doubleValue: $0.meters)]) }
+        SwiftDebug.qtDebug("WorkoutTracking HealthKit laps=\(laps.count) segments=\(segments.count)")
+        builder.addWorkoutEvents(events) { success, error in
+            SwiftDebug.qtDebug("WorkoutTracking HealthKit events added=\(success) error=\(String(describing: error))")
             builder.endCollection(withEnd: end, completion: completion)
         }
     }
@@ -548,6 +562,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                             return
                         }
 
+                        let savedEvents = workout?.workoutEvents ?? []
+                        SwiftDebug.qtDebug("WorkoutTracking HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count)")
                         // Set total energy burned on the workout
                         let totalEnergy = WorkoutTracking.totalKcal > 0 ? WorkoutTracking.totalKcal : activeEnergyBurned
                         let totalEnergyQuantity = HKQuantity(unit: unit, doubleValue: totalEnergy)
@@ -988,6 +1004,8 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
                 }
                 builder.finishWorkout { workout, error in
                     SwiftDebug.qtDebug("WorkoutTracking: Native workout finished: \(workout != nil), error: \(String(describing: error))")
+                    let savedEvents = workout?.workoutEvents ?? []
+                    SwiftDebug.qtDebug("WorkoutTracking HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count)")
                     DispatchQueue.main.async {
                         guard let self = self, self.nativeWorkoutSession === session else { return }
                         self.nativeWorkoutSession = nil
