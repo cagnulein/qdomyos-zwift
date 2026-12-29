@@ -23,6 +23,25 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                    cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
             settings.setValue(QZSettings::zwift_erg, false);
         }
+        if (dt == TREADMILL && cmd == FTMS_STOP_PAUSE) {
+            quint8 result = FTMS_INVALID_PARAMETER;
+            if (data.size() == 2 && (data.at(1) == 0x01 || data.at(1) == 0x02)) {
+                // Queue a single request; the physical driver retains its own stop logic.
+                if (static_cast<treadmill *>(Bike)->requestFtmsStop(data.at(1) == 0x02)) {
+                    result = FTMS_SUCCESS;
+                    emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
+                    qDebug() << "FTMS treadmill stop/pause queued" << quint8(data.at(1));
+                } else {
+                    result = FTMS_NOT_SUPPORTED;
+                }
+            }
+            reply.append(quint8(FTMS_RESPONSE_CODE));
+            reply.append(quint8(FTMS_STOP_PAUSE));
+            reply.append(result);
+            if (notifier)
+                notifier->answer = reply;
+            return CP_OK;
+        }
         if (dt == BIKE || dt == ROWING) {
             emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
             if (cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
@@ -120,7 +139,7 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 qDebug() << QStringLiteral("request to start");
             } else if ((char)data.at(0) == 0x08) // Stop request
             {
-                // Bike->stop();
+                // Elliptical behavior is unchanged; treadmill Stop is handled above.
                 qDebug() << QStringLiteral("request to stop");
             } else if ((char)data.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) // simulation parameter
             {

@@ -38,6 +38,8 @@ class concept2skierg : public rower {
   public:
     concept2skierg(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    // From a 0x31 packet of ce060080, at least 7 bytes long: bytes 4-6, little endian, in 0.1 m
+    static double distanceKm(const QByteArray &packet);
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,

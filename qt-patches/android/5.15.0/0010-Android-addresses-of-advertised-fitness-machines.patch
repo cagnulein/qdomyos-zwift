@@ -1,0 +1,71 @@
+diff --git a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLE.java b/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLE.java
+--- a/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLE.java
++++ b/src/android/bluetooth/src/org/qtproject/qt5/android/bluetooth/QtBluetoothLE.java
+@@ -57,16 +57,20 @@
+ import android.os.Handler;
+ import android.os.HandlerThread;
+ import android.os.Looper;
++import android.os.ParcelUuid;
++import android.text.TextUtils;
+ import android.util.Log;
+ import java.lang.reflect.Constructor;
+ import java.lang.reflect.Method;
+ import java.util.concurrent.atomic.AtomicInteger;
+ 
+ import java.util.ArrayList;
++import java.util.HashSet;
+ import java.util.Hashtable;
+ import java.util.LinkedList;
+ import java.util.List;
+ import java.util.NoSuchElementException;
++import java.util.Set;
+ import java.util.UUID;
+ 
+ 
+@@ -181,19 +185,45 @@
+         return (mLeScanRunning == isEnabled);
+     }
+ 
++    // The addresses of the devices that advertise the Fitness Machine service (FTMS), wherever it is in their lists of
++    // services: the native part takes only the first service of each list from the scan record
++    private static final ParcelUuid fitnessMachineUuid =
++            ParcelUuid.fromString("00001826-0000-1000-8000-00805f9b34fb");
++    private static final Set<String> fitnessMachines = new HashSet<String>();
++
++    private static void keepFitnessMachine(ScanResult result) {
++        List<ParcelUuid> services = result.getScanRecord().getServiceUuids();
++        if (services == null || !services.contains(fitnessMachineUuid))
++            return;
++        synchronized (fitnessMachines) {
++            if (fitnessMachines.add(result.getDevice().getAddress()))
++                Log.d(TAG, "Fitness Machine service advertised by " + result.getDevice().getAddress());
++        }
++    }
++
++    // Those found since the start of the app, separated with a comma
++    public static String fitnessMachineAddresses() {
++        synchronized (fitnessMachines) {
++            return TextUtils.join(",", fitnessMachines);
++        }
++    }
++
+     // Device scan callback (SDK v21+)
+     private final ScanCallback leScanCallback21 = new ScanCallback() {
+         @Override
+         public void onScanResult(int callbackType, ScanResult result) {
+             super.onScanResult(callbackType, result);
++            keepFitnessMachine(result);
+             leScanResult(qtObject, result.getDevice(), result.getRssi(), result.getScanRecord().getBytes());
+         }
+ 
+         @Override
+         public void onBatchScanResults(List<ScanResult> results) {
+             super.onBatchScanResults(results);
+-            for (ScanResult result : results)
++            for (ScanResult result : results) {
++                keepFitnessMachine(result);
+                 leScanResult(qtObject, result.getDevice(), result.getRssi(), result.getScanRecord().getBytes());
++            }
+ 
+         }
+ 
