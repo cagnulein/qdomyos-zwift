@@ -568,12 +568,14 @@ class V1Session(
             capabilities?.maxResistance == 22 && V1DataField.RESISTANCE.fieldIndex in supportedBitFields &&
             v1TargetPowerFields(true, supportedBitFields, 1).isEmpty()
 
-    fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance()
+    fun uses71017GearResistance(): Boolean = model == 71017 && hasGearControlFields()
+
+    fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance() || uses71017GearResistance()
 
     fun usesS22iSoftwareErg(): Boolean = usesS22iGearResistance() && softwareErgMaxResistance() > 0
 
     private fun gearMaxResistance(): Int =
-        capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
+        if (uses71017GearResistance()) 24 else capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
 
     /**
      * Asks the controller which request command opcodes it accepts. Returns the declared set, or

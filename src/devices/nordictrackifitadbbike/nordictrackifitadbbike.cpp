@@ -728,6 +728,7 @@ void nordictrackifitadbbike::update() {
         const bool s10iGearResistance = QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z");
         const bool s22iGearResistance = s10iGearResistance || QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "uses71017GearResistance", "()Z") || QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iGearResistance", "()Z");
         if (s10iGearResistance)
             _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
@@ -1264,6 +1265,13 @@ double nordictrackifitadbbike::getGrpcHeartRate() {
 void nordictrackifitadbbike::setGrpcResistance(double resistance) {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {
+        if (QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "uses71017GearResistance", "()Z")) {
+            if (resistance > 0)
+                QAndroidJniObject::callStaticMethod<void>(
+                    "org/cagnulen/qdomyoszwift/FitProDeviceService", "set71017Gear", "(D)V", resistance);
+            return;
+        }
         if (QAndroidJniObject::callStaticMethod<jboolean>(
                 "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z")) {
             if (resistance > 0)
