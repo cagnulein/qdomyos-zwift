@@ -31,6 +31,7 @@ void InitializeTrackedSettings()
     trackedSettings.insert(QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8);
     trackedSettings.insert(QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name);
     trackedSettings.insert(QZSettings::ftms_bike, QZSettings::default_ftms_bike);
+    trackedSettings.insert(QZSettings::ftms_rower, QZSettings::default_ftms_rower);
     trackedSettings.insert(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill);
     trackedSettings.insert(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical);
     trackedSettings.insert(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s);

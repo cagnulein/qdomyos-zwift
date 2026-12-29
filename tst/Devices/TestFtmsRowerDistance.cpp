@@ -17,11 +17,28 @@ TEST(FtmsRowerDistanceTest, CapabilityIsGenericButPreservesKnownFamilies) {
         EXPECT_FALSE(ftmsrower::usesDistanceForSpeed(name));
 }
 
+
+TEST(FtmsRowerDistanceTest, DiscoveryHarnessTracksRowerSelectionAndDefault) {
+    TestSettings settings("QZ Tests", "FTMS Rower discovery harness");
+    settings.activate();
+    settings.qsettings.clear();
+    DeviceDiscoveryInfo enabled(true);
+    EXPECT_EQ(QZSettings::default_ftms_rower, enabled.Value(QZSettings::ftms_rower).toString());
+    enabled.setValue(QZSettings::ftms_rower, QStringLiteral("FIT-D5B2"));
+    enabled.setValues(settings.qsettings);
+    EXPECT_EQ(QStringLiteral("FIT-D5B2"), settings.qsettings.value(QZSettings::ftms_rower).toString());
+    DeviceDiscoveryInfo disabled(true);
+    disabled.setValues(settings.qsettings);
+    EXPECT_EQ(QZSettings::default_ftms_rower, settings.qsettings.value(QZSettings::ftms_rower).toString());
+}
+
 TEST(FtmsRowerDistanceTest, SelectedRowerWinsInRegistryWithoutAffectingOtherFitDevices) {
     TestSettings settings("QZ Tests", "FTMS Rower routing");
     settings.activate();
     settings.qsettings.clear();
     settings.qsettings.setValue(QZSettings::ftms_rower, "FIT-3844");
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
     // Even legacy global flags must not reclassify unrelated equipment.
     settings.qsettings.setValue(QZSettings::fit_prefix_rower, true);
     for (const auto &entry : {qMakePair(QString("FIT-3844"), QString("ftmsrower")),
@@ -29,10 +46,39 @@ TEST(FtmsRowerDistanceTest, SelectedRowerWinsInRegistryWithoutAffectingOtherFitD
           qMakePair(QString("FIT-BK-100"), QString("ftmsbike")),
           qMakePair(QString("FIT-TM-100"), QString("horizontreadmill")),
           qMakePair(QString("FIT-RW-5500"), QString("ftmsrower"))}) {
-        const auto *match = DeviceRegistry::match(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), entry.first, 0));
+        // The pre-existing bike predicate requires FTMS Rower to be Disabled.
+        // Keep that default-bike case separate from explicit rower selection below.
+        const QString selectedRower = entry.first == QStringLiteral("FIT-BK-100")
+            ? QZSettings::default_ftms_rower : QStringLiteral("FIT-3844");
+        settings.qsettings.setValue(QZSettings::ftms_rower, selectedRower);
+        SCOPED_TRACE((entry.first + QStringLiteral(" / ftms_rower=") + selectedRower).toStdString());
+        const QBluetoothDeviceInfo info(QBluetoothAddress("00:11:22:33:44:55"), entry.first, 0);
+        const auto *match = DeviceRegistry::match(info);
         ASSERT_NE(nullptr, match);
         EXPECT_EQ(entry.second, match->id);
+
+        discoveryoptions options;
+        options.startDiscovery = false;
+        options.logs = false;
+        bluetooth factory(options);
+        factory.homeformLoaded = true;
+        factory.deviceDiscovered(info);
+        ASSERT_NE(nullptr, factory.device());
+        EXPECT_EQ(entry.second, QString::fromLatin1(factory.device()->metaObject()->className()));
+        factory.restart();
     }
+}
+
+TEST(FtmsRowerDistanceTest, ExplicitRowerSelectionPreservesExistingBikeSuppression) {
+    TestSettings settings("QZ Tests", "FTMS Rower explicit selection");
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::ftms_rower, QStringLiteral("FIT-3844"));
+    settings.qsettings.setValue(QZSettings::fit_prefix_rower, true);
+    const QBluetoothDeviceInfo info(QBluetoothAddress("00:11:22:33:44:55"), QStringLiteral("FIT-BK-100"), 0);
+    SCOPED_TRACE("FIT-BK-100 / ftms_rower=FIT-3844");
+    // This guard predates the FIT- rower fix: an explicit rower selection disables auto bikes.
+    EXPECT_EQ(nullptr, DeviceRegistry::match(info));
 }
 
 TEST(FtmsRowerDistanceTest, FactorySelectionAndRecordedNotificationsUpdateTheDisplayedSpeed) {
