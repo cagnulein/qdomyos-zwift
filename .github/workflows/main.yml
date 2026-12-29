@@ -188,7 +188,8 @@ jobs:
       - name: Build
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            # the tests are built and run in the build without python
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             make -j8
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
