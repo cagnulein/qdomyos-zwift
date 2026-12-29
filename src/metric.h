@@ -92,6 +92,8 @@ class metric {
     // For a total calculated anew from others (calories from the heart rate): the part of the interrupted workout
     void setInterrupted(double v) { m_interrupted = v; }
     double interrupted() const { return m_interrupted; }
+    // A console counts it: it has been set as a whole
+    bool isConsoleTotal() const { return m_firstTotal > 0; }
     // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
     // For a driver that adds up the counts of a console that starts again from zero: the last of them, for state()

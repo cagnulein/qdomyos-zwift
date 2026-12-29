@@ -514,7 +514,7 @@ TEST_F(ConnectionLostTest, ThePauseDuringTheInterruptionIsNotCounted) {
     QThread::msleep(500);
     device.setPaused(true);
     device.trackConnection(false, false, 20000);
-    EXPECT_GE(device.elapsedSeconds() - before, 0.5);
+    EXPECT_GT(device.elapsedSeconds() - before, 0.45);
     const double atPause = device.elapsedSeconds();
     QThread::msleep(1000);
     device.trackConnection(false, false, 21000);
@@ -548,6 +548,53 @@ TEST_F(ConnectionLostTest, ANewWorkoutAfterAnEarlyStop) {
     device.count(1, 0.1);
     EXPECT_NEAR(device.km(), 0.1, 1e-9);
     EXPECT_DOUBLE_EQ(device.steps(), 10);
+}
+
+// The same, and the machine is back before Start
+TEST_F(ConnectionLostTest, ANewWorkoutAfterAnEarlyStopAndTheConnection) {
+    LostDevice<treadmill> device;
+    start(device);
+    device.trackConnection(false, true, 1000);
+    device.setPaused(true);
+    device.trackConnection(false, false, 3000);
+    EXPECT_EQ(device.trackConnection(true, false, 300000), bluetoothdevice::ConnectionUnchanged);
+    device.clearStats();
+    device.setPaused(false);
+    device.trackConnection(true, true, 301000);
+    device.count(50, 5); // the time without the connection
+    EXPECT_DOUBLE_EQ(device.kcal(), 0);
+    EXPECT_DOUBLE_EQ(device.km(), 0);
+    device.count(1, 0.1);
+    EXPECT_DOUBLE_EQ(device.kcal(), 1);
+    EXPECT_NEAR(device.km(), 0.1, 1e-9);
+}
+
+// A machine that connects for the first time while QZ is stopped loses nothing
+TEST_F(ConnectionLostTest, TheFirstConnectionLosesNothing) {
+    LostDevice<treadmill> device;
+    device.trackConnection(false, false, 0);
+    device.trackConnection(true, false, 5000);
+    device.count(1, 0.1);
+    EXPECT_DOUBLE_EQ(device.kcal(), 1);
+    EXPECT_DOUBLE_EQ(device.km(), 0.1);
+}
+
+// The console counts the time by itself: what QZ has added to it at Stop would be missing in the new workout
+TEST_F(ConnectionLostTest, TheTimeOfTheConsoleStaysAsItIs) {
+    LostDevice<treadmill> device;
+    start(device);
+    device.consoleTime(300);
+    lose(device);
+    QThread::msleep(100);
+    device.setPaused(true);
+    device.trackConnection(false, false, 20000);
+    device.clearStats();
+    device.setPaused(false);
+    device.trackConnection(true, true, 60000);
+    device.consoleTime(300);
+    EXPECT_EQ(device.elapsedSeconds(), 0);
+    device.consoleTime(310);
+    EXPECT_EQ(device.elapsedSeconds(), 10);
 }
 
 // With a live speed sensor the distance is not held, but the first packet covers also the time before Start

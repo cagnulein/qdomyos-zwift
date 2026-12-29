@@ -189,9 +189,15 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
     const bool justPaused = m_workoutRan && !workoutRunning;
     m_workoutRan = workoutRunning;
     if (connected) {
+        // missing in a pause or after Stop, too short before it for a ConnectionLost: the first packet covers it too
+        const bool missingWhileIdle = m_wasConnected && m_idleWhileLost && !m_connectionLost;
+        if (missingWhileIdle)
+            holdCounters(true);
         m_wasConnected = true;
         m_notConnectedSince = -1;
         m_idleWhileLost = false;
+        if (missingWhileIdle)
+            holdCounters(false);
         if (!m_connectionLost)
             return ConnectionUnchanged;
         m_connectionLost = false;
@@ -201,10 +207,10 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
     }
 
     // many drivers don't call update_metrics() without a connection: count the time up to Pause or Stop now, the time
-    // from there to Resume or Start is not a part of what follows
+    // from there to Resume or Start is not a part of what follows. A console that counts the time brings its own
     if (!workoutRunning) {
         const QDateTime now = QDateTime::currentDateTime();
-        if (justPaused && !_firstUpdate &&
+        if (justPaused && !_firstUpdate && !elapsed.isConsoleTotal() &&
             (currentSpeed().value() > 0.0 || QSettings().value(QZSettings::continuous_moving, true).toBool()))
             addElapsed(_lastTimeUpdate.msecsTo(now) / 1000.0, !m_connectionLost);
         _lastTimeUpdate = now;
