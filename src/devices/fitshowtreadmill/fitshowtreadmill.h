@@ -94,6 +94,7 @@ class fitshowtreadmill : public treadmill {
 
   private:
     friend class FitShowTreadmillFeedbackTest;
+    friend class ConnectionLostTestAccess;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
     void cancelPendingStartTarget(const QString &reason);
@@ -125,7 +126,6 @@ class fitshowtreadmill : public treadmill {
     uint32_t pollDeviceTime = 200;
     bool searchStopped = false;
     uint8_t firstInit = 0;
-    double DistanceCalculated = 0;
     QByteArray lastPacket;
     // Time (ms) of the last non-zero cadence from the RSC characteristic. It arrives in its own packet, so the cadence
     // estimated from speed in the FitShow packet must not overwrite it while it is recent.

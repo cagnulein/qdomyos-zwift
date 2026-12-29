@@ -4047,6 +4047,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Povezava z napravo je prekinjena. Dokler se ne vrne, se njeni podatki ne beležijo.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ni vklopljenih meritev</translation>
     </message>

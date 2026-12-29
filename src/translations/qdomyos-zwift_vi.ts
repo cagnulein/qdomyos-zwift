@@ -4047,6 +4047,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Mất kết nối với thiết bị. Dữ liệu của thiết bị không được ghi cho đến khi có kết nối trở lại.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Không có chỉ số nào được bật</translation>
     </message>

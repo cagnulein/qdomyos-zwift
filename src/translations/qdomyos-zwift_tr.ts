@@ -4085,6 +4085,10 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Ekipmanla bağlantı koptu. Bağlantı geri gelene kadar verileri kaydedilmez.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Etkin ölçüm yok</translation>
     </message>

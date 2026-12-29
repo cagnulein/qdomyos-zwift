@@ -181,6 +181,34 @@ class bluetoothdevice : public QObject {
      */
     virtual bool connected();
 
+    enum ConnectionChange { ConnectionUnchanged, ConnectionLost, ConnectionBack };
+
+    /**
+     * @brief trackConnection Tells when the connection is lost during a workout, called once a second. The metrics
+     * keep their last values: the drivers send the current speed together with a new incline, so a zero here could
+     * stop the belt when the connection is back. Only what is counted and recorded from them stops.
+     * @param connected The device is connected now.
+     * @param workoutRunning The workout is neither paused nor stopped.
+     * @param nowMs The time in milliseconds.
+     */
+    ConnectionChange trackConnection(bool connected, bool workoutRunning, qint64 nowMs);
+
+    /**
+     * @brief connectionLost True from ConnectionLost to ConnectionBack: the metrics are the last ones received.
+     */
+    bool connectionLost() const { return m_connectionLost; }
+
+    /**
+     * @brief setLiveSensors Tells which metrics come from a sensor that is connected on its own: they are recorded
+     * also while the connection to the machine is lost. To be called before trackConnection().
+     */
+    void setLiveSensors(bool speed, bool cadence, bool power);
+    bool recordsSpeed() const { return !m_connectionLost || m_liveSpeed; }
+    bool recordsCadence() const { return !m_connectionLost || m_liveCadence; }
+    bool recordsPower() const { return !m_connectionLost || m_livePower; }
+
+    static constexpr qint64 CONNECTION_LOST_MS = 10000;
+
     /**
      * @brief currentResistance Gets a metric object to get or set the currently requested resistance.
      * Expected range: 0 to maxResistance()
@@ -687,7 +715,12 @@ class bluetoothdevice : public QObject {
     double interruptedHeartRate = 0;
 
     // activeKCal, and its part of the interrupted workout, from the total calories shown
-    void setActiveCalories(metric &total);
+    void setActiveCalories(metric &total, double seconds);
+
+    // adds to the elapsed time; motion: see motionCounts()
+    void addElapsed(double seconds, bool motion);
+    // the elapsed time in which KCal has been counted too
+    double countedSeconds() { return elapsed.counted(); }
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
@@ -1010,6 +1043,27 @@ class bluetoothdevice : public QObject {
     VIRTUAL_DEVICE_MODE virtualDeviceMode = VIRTUAL_DEVICE_MODE::NONE;
     virtualdevice *virtualDevice = nullptr;
 
+    // see trackConnection()
+    bool m_wasConnected = false;
+    bool m_connectionLost = false;
+    bool m_connectionBack = false;
+    bool m_idleWhileLost = false; // paused or stopped since the machine is missing
+    bool m_workoutRan = false;    // at the last trackConnection()
+    qint64 m_notConnectedSince = -1;
+    bool m_liveSpeed = false;
+    bool m_liveCadence = false;
+    bool m_livePower = false;
+
+  protected:
+    virtual void holdCounters(bool on);
+    // a sensor counts for the machine that is lost
+    bool liveSpeed() const { return m_liveSpeed && !m_idleWhileLost; }
+    bool liveCadence() const { return m_liveCadence && !m_idleWhileLost; }
+    // False while the connection is lost, and once after it is back: many drivers don't call update_metrics() without
+    // a connection, so the first call after it covers the whole interruption.
+    bool motionCounts();
+
+  private:
     // a connectBackLater() retry is already scheduled
     bool connectBackPending = false;
 

@@ -4047,6 +4047,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Koneksi ke alat terputus. Datanya tidak direkam sampai koneksi pulih.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Tidak ada metrik yang diaktifkan</translation>
     </message>

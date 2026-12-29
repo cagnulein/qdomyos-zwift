@@ -4069,6 +4069,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Megszakadt a kapcsolat az eszközzel. Az adatait a kapcsolat helyreálltáig nem rögzíti a QZ.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nincs engedélyezett mérőszám</translation>
     </message>

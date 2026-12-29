@@ -4085,6 +4085,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Verbindung zum Gerät verloren. Seine Daten werden erst wieder aufgezeichnet, wenn sie zurück ist.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Keine Messwerte aktiviert</translation>
     </message>

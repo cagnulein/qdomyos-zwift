@@ -246,20 +246,24 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
         !power_as_treadmill)
         watt_calc = false;
 
+    const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         const bool clockRunning =
             currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool();
         if (clockRunning) {
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
-        accumulateCalories(deltaTime, clockRunning);
+        if (motion)
+            accumulateCalories(deltaTime, clockRunning);
         if (currentSpeed().value() > 0.0) {
 
-            moving += deltaTime;
+            if (motion)
+                moving += deltaTime;
             if (watt_calc) {
                 m_watt = watts;
             }
-            m_jouls += (m_watt.value() * deltaTime);
+            if (motion)
+                m_jouls += (m_watt.value() * deltaTime);
             // from the calories shown, so it agrees with them
             WeightLoss = metric::calculateWeightLoss(m_calories.shown(KCal.value()));
             WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
@@ -283,9 +287,9 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
     }
 
     METS = calculateMETS();
-    if (currentInclination().value() > 0)
+    if (motion && currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
-    else if (currentInclination().value() < 0)
+    else if (motion && currentInclination().value() < 0)
         negativeElevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * fabs(currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;
@@ -382,7 +386,7 @@ metric treadmill::calories() {
         Heart.value() > 0)
         return bluetoothdevice::calories();
     if (settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool()) {
-        setActiveCalories(modelKCal);
+        setActiveCalories(modelKCal, countedSeconds());
         return activeKCal;
     }
     return modelKCal;

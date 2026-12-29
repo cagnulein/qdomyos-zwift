@@ -4047,6 +4047,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Yhteys laitteeseen katkesi. Sen tietoja ei tallenneta ennen kuin yhteys palautuu.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ei käytössä olevia mittareita</translation>
     </message>

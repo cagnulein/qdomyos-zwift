@@ -4047,6 +4047,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Ryšys su treniruokliu nutrūko. Kol jis neatsinaujins, treniruoklio duomenys neįrašomi.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nėra įjungtų rodiklių</translation>
     </message>

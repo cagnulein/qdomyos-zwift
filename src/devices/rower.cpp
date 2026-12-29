@@ -57,6 +57,12 @@ metric rower::lastRequestedCadence() { return RequestedCadence; }
 metric rower::lastRequestedPower() { return RequestedPower; }
 metric rower::currentResistance() { return Resistance; }
 metric rower::currentStrokesCount() { return StrokesCount; }
+
+void rower::holdCounters(bool on) {
+    bluetoothdevice::holdCounters(on);
+    StrokesCount.hold(on && !liveCadence());
+}
+
 metric rower::currentStrokesLength() { return StrokesLength; }
 uint8_t rower::fanSpeed() { return FanSpeed; }
 bool rower::connected() { return false; }
