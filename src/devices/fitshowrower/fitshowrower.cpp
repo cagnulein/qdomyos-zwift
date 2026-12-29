@@ -188,7 +188,7 @@ void fitshowrower::serviceStateChanged(QLowEnergyService::ServiceState state) {
             &fitshowrower::characteristicChanged);
     connect(communicationService, &QLowEnergyService::descriptorWritten, this, &fitshowrower::descriptorWritten);
     connect(communicationService,
-            static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error), this,
+            &QLowEnergyService::errorOccurred, this,
             &fitshowrower::serviceError);
     const QLowEnergyDescriptor ccc = notifyCharacteristic.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
     if (!ccc.isValid()) {
@@ -259,7 +259,7 @@ void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &fitshowrower::serviceDiscovered);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &fitshowrower::serviceScanDone);
     connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+            &QLowEnergyController::errorOccurred,
             this, &fitshowrower::controllerError);
     connect(m_control, &QLowEnergyController::connected, m_control, &QLowEnergyController::discoverServices);
     connect(m_control, &QLowEnergyController::disconnected, this, [this]() {
