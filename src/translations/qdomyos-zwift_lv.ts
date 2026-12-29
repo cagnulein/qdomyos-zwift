@@ -9764,7 +9764,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Imitē, ka QZ ir savienots ar velotrenažieri. Kad ieslēgts, QZ rēķina kcal pēc jūsu pulsa. Piemēri, kad izmantot šo iestatījumu: ○ Lai reģistrētu Peloton nodarbību datus nodarbībām bez pievienota trenažiera (piemēram, spēka vai jogas treniņam).. ○ Lai sakārtotu flīzes QZ panelī, nepievienojoties trenažierim. ○ Lai izmantotu QZ Apple Watch lietotni, nepievienojoties trenažierim.</translation>
+        <translation>Imitē, ka QZ ir savienots ar velotrenažieri. Kad ieslēgts, QZ rēķina kcal pēc jūsu pulsa. Piemēri, kad izmantot šo iestatījumu: ○ Lai reģistrētu Peloton nodarbību datus nodarbībām bez pievienota trenažiera (piemēram, spēka vai jogas treniņam). ○ Lai sakārtotu flīzes QZ panelī, nepievienojoties trenažierim. ○ Lai izmantotu QZ Apple Watch lietotni, nepievienojoties trenažierim.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>

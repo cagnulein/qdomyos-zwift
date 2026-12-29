@@ -9764,7 +9764,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simulira povezavo QZ s sobnim kolesom. Ko je to vklopljeno, QZ izračunava kcal na podlagi vašega srčnega utripa. Primeri uporabe te nastavitve: ○ Za zajem podatkov vadb Peloton, pri katerih ni povezane opreme (npr. vadba za moč ali joga).. ○ Za razporejanje ploščic na nadzorni plošči QZ brez povezave z opremo. ○ Za uporabo aplikacije QZ za Apple Watch brez povezave z opremo.</translation>
+        <translation>Simulira povezavo QZ s sobnim kolesom. Ko je to vklopljeno, QZ izračunava kcal na podlagi vašega srčnega utripa. Primeri uporabe te nastavitve: ○ Za zajem podatkov vadb Peloton, pri katerih ni povezane opreme (npr. vadba za moč ali joga). ○ Za razporejanje ploščic na nadzorni plošči QZ brez povezave z opremo. ○ Za uporabo aplikacije QZ za Apple Watch brez povezave z opremo.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
