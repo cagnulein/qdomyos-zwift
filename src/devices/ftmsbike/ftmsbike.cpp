@@ -160,7 +160,7 @@ resistance_t ftmsbike::domyosResistanceIntentTarget(resistance_t desired, resist
     // The local tile and ERG supply an absolute native level. Only subsequent
     // external grade updates are relative to the previous external base.
     if (!fromApp || previousAppBase < 0 || desired < 1)
-        return qBound<resistance_t>(1, requested, 32);
+        return qBound<resistance_t>(resistance_t(1), requested, resistance_t(32));
     return relativeResistanceTarget(desired, previousAppBase, requested);
 }
 
@@ -804,7 +804,7 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
 void ftmsbike::forceResistance(resistance_t requestResistance) {
     if (DOMYOS) {
         if (domyosRecoveringControl) {
-            domyosRejectedTarget = qBound<resistance_t>(1, requestResistance, 32);
+            domyosRejectedTarget = qBound<resistance_t>(resistance_t(1), requestResistance, resistance_t(32));
             return;
         }
         lastDomyosResistanceCommand = QDateTime::currentDateTime();
@@ -1702,7 +1702,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                         settings.value(QZSettings::gears_from_bike, QZSettings::default_gears_from_bike).toBool())) {
                     domyosRecoveringControl = true;
                     domyosRecoveryRequestAt = QDateTime();
-                    domyosRejectedTarget = qBound<resistance_t>(1, lastDomyosRequestedResistance, 32);
+                    domyosRejectedTarget = qBound<resistance_t>(resistance_t(1), lastDomyosRequestedResistance, resistance_t(32));
                     // A rejected command is neither an applied target nor a motor echo.
                     lastPhysicalGearTarget = -1;
                     if (!recentPhysicalResistanceCommands.isEmpty())
