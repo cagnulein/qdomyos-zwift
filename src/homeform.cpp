@@ -4481,7 +4481,7 @@ void homeform::setTileNames() {
     ftp->setName(tr("FTP Zone"));
     heart->setName(tr("Heart (bpm)"));
     fan->setName(tr("Fan Speed"));
-    jouls->setName(tr("KJouls"));
+    jouls->setName(tr("KJoules"));
     elapsed->setName(tr("Elapsed"));
     moving_time->setName(tr("Moving T."));
     datetime->setName(tr("Clock"));
@@ -12214,7 +12214,7 @@ void homeform::update() {
                             s.append((description ? tr(", max heart rate ") : ",") +
                                      QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_jouls, QZSettings::default_tts_act_jouls).toBool())
-                            s.append((description ? tr(", jouls ") : ",") +
+                            s.append((description ? tr(", joules ") : ",") +
                                      QString::number(bluetoothManager->device()->jouls().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_elapsed, QZSettings::default_tts_act_elapsed).toBool())
                             s.append((description ? tr(", elapsed ") : ",") +
