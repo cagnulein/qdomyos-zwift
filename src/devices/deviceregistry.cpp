@@ -612,7 +612,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("BODYCRAFT_")) ||
                      (c.upperName.startsWith(QStringLiteral("WT")) && c.name.length() == 5 &&
                       c.name.midRef(2).toInt() > 0)) &&
-                    !c.upperName.startsWith(QStringLiteral("MRK-T12-")) &&
+                    !c.isConfiguredFtmsRowerDevice && !c.upperName.startsWith(QStringLiteral("MRK-T12-")) &&
                     !c.upperName.startsWith(QStringLiteral("KS-HT-"));
          }},
 #ifndef Q_OS_IOS

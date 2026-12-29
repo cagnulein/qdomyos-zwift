@@ -12,7 +12,8 @@ CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
 
-SOURCES += \
+SOURCES += ToolTests/distancespeedestimatortests.cpp \
+        Devices/TestFtmsRowerDistance.cpp \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
         Devices/TrixterXDreamBike/trixterxdreambikestub.cpp \
         Devices/TrixterXDreamBike/trixterxdreambiketestsuite.cpp \

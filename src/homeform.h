@@ -930,6 +930,7 @@ class homeform : public QObject {
             settings.setValue(QZSettings::fitshow_rower_question, false);
         qDebug() << "fitshowRowerAnswer" << isRower;
     }
+    void notifyFitPrefixRowerDetected(QString name) { emit fitPrefixRowerDetected(name); }
     // Wahoo trainer at its first connection: true while QZ waits for the answer to the wheel circumference
     // question (asks it once per session), false when it is answered or was never needed
     bool wahooWheelQuestionPending();
@@ -2035,6 +2036,7 @@ public:
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
+    void fitPrefixRowerDetected(QString name);
     void stravaUploadRequestedChanged(bool value);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);

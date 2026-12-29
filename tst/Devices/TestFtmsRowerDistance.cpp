@@ -1,0 +1,82 @@
+#include <gtest/gtest.h>
+#include <QBluetoothAddress>
+#include "Tools/testsettings.h"
+#include "devices/bluetooth.h"
+#include "devices/deviceregistry.h"
+#include "devices/ftmsrower/ftmsrower.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
+#include "qzsettings.h"
+#include "ftmsrowerframes.h"
+
+TEST(FtmsRowerDistanceTest, CapabilityIsGenericButPreservesKnownFamilies) {
+    EXPECT_TRUE(ftmsrower::usesDistanceForSpeed(QStringLiteral("FIT-3844")));
+    EXPECT_TRUE(ftmsrower::usesDistanceForSpeed(QStringLiteral("fit-D5B2")));
+    for (const QString &name : {QStringLiteral("FIT-BK-100"), QStringLiteral("FIT-TM-100"),
+          QStringLiteral("FIT-RW-5500"), QStringLiteral("PM5ROW"), QStringLiteral("CR 001"),
+          QStringLiteral("WHIPR"), QStringLiteral("FS-1234")})
+        EXPECT_FALSE(ftmsrower::usesDistanceForSpeed(name));
+}
+
+TEST(FtmsRowerDistanceTest, SelectedRowerWinsInRegistryWithoutAffectingOtherFitDevices) {
+    TestSettings settings("QZ Tests", "FTMS Rower routing");
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::ftms_rower, "FIT-3844");
+    // Even legacy global flags must not reclassify unrelated equipment.
+    settings.qsettings.setValue(QZSettings::fit_prefix_rower, true);
+    for (const auto &entry : {qMakePair(QString("FIT-3844"), QString("ftmsrower")),
+          qMakePair(QString("FIT-1596"), QString("horizontreadmill")),
+          qMakePair(QString("FIT-BK-100"), QString("ftmsbike")),
+          qMakePair(QString("FIT-TM-100"), QString("horizontreadmill")),
+          qMakePair(QString("FIT-RW-5500"), QString("ftmsrower"))}) {
+        const auto *match = DeviceRegistry::match(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), entry.first, 0));
+        ASSERT_NE(nullptr, match);
+        EXPECT_EQ(entry.second, match->id);
+    }
+}
+
+TEST(FtmsRowerDistanceTest, FactorySelectionAndRecordedNotificationsUpdateTheDisplayedSpeed) {
+    TestSettings settings("QZ Tests", "FTMS Rower distance replay");
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::ftms_rower, "FIT-3844");
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth factory(options);
+    factory.homeformLoaded = true;
+    factory.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), "FIT-3844", 0));
+    auto *device = dynamic_cast<ftmsrower *>(factory.device());
+    ASSERT_NE(nullptr, device);
+    for (int i = 0; i <= 184; ++i)
+        device->processRowerData(QByteArray::fromHex(recordedRowerFrames[i].hex), recordedRowerFrames[i].ms);
+    // Last window is around 13 km/h, instead of the raw pace's 1.65 km/h.
+    EXPECT_GT(device->currentSpeed().value(), 10.0);
+    EXPECT_LT(device->currentSpeed().value(), 16.0);
+    const double before = device->currentSpeed().value();
+    device->processRowerData(QByteArray::fromHex("2c0b"), 92000); // truncated: no partial update
+    EXPECT_DOUBLE_EQ(before, device->currentSpeed().value());
+    for (int i = 185; i < 212; ++i)
+        device->processRowerData(QByteArray::fromHex(recordedRowerFrames[i].hex), recordedRowerFrames[i].ms);
+    EXPECT_EQ(0, device->currentSpeed().value()); // repeated packets after the last stroke
+    device->processRowerData(QByteArray::fromHex("00002c1c00"), 105500); // no distance: never fall back to bad pace
+    EXPECT_EQ(0, device->currentSpeed().value());
+    device->clearStats();
+    device->processRowerData(QByteArray::fromHex(recordedRowerFrames[211].hex), 106000);
+    EXPECT_EQ(0, device->currentSpeed().value());
+    factory.restart();
+}
+
+TEST(FtmsRowerDistanceTest, OtherRowersKeepTheirInstantaneousPace) {
+    TestSettings settings("QZ Tests", "FTMS Rower original pace");
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    ftmsrower device(false, false);
+    device.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), "CR 001", 0));
+    device.processRowerData(QByteArray::fromHex("2c0b2c1c0004010042047a001200a3020b006000"), 0);
+    EXPECT_NEAR(1800.0 / 1090, device.currentSpeed().value(), 0.001);
+}

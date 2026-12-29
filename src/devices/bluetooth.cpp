@@ -2747,7 +2747,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("BODYCRAFT_")) ||                         // Bodycraft T850 Treadmill
                         (b.name().toUpper().startsWith(QStringLiteral("WT")) && b.name().length() == 5 && b.name().midRef(2).toInt() > 0) // WT treadmill (e.g. WT703)
                         ) &&
-                       !horizonTreadmill && !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) &&
+                       !horizonTreadmill && !isConfiguredFtmsRowerDevice && !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) &&
                        // KingSmith rowers: kingsmithr1protreadmill used to save them as ftms_treadmill
                        !b.name().toUpper().startsWith(QStringLiteral("KS-HT-")) && filter) {
                 this->setLastBluetoothDevice(b);

@@ -3225,6 +3225,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int tile_required_speed_3_order: 99
             property real required_speed_3_target_average_kmh: 10.0
             property int required_speed_3_target_duration_minutes: 60
+            property bool fit_prefix_rower: false
+            property bool fit_prefix_rower_detection_done: false
 
         }
 
@@ -3251,6 +3253,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
             function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
             function onFtmsHintDeviceSaved(name) { settings.ftms_hint_device = name }
+            function onFitPrefixRowerDetected(name) { settings.ftms_rower = name; settings.fit_prefix_rower = true; settings.fit_prefix_rower_detection_done = true }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
