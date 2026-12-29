@@ -305,7 +305,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.name.startsWith(QStringLiteral("Domyos-EL"), Qt::CaseInsensitive) &&
                       c.settings.value(QZSettings::domyos_elliptical_fmts, QZSettings::default_domyos_elliptical_fmts)
                           .toBool()) ||
-                     (c.upperName.startsWith("SF-") && c.name.midRef(3).toInt() > 0) ||
+                     (c.upperName.startsWith("SF-") && c.name.mid(3).toInt() > 0) ||
                      c.upperName.startsWith(QStringLiteral("MYELLIPTICAL ")) ||
                      c.upperName.startsWith(QStringLiteral("CARDIOPOWER EEGO")) ||
                      (c.upperName.startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
@@ -611,7 +611,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("THERUN T15")) ||
                      c.upperName.startsWith(QStringLiteral("BODYCRAFT_")) ||
                      (c.upperName.startsWith(QStringLiteral("WT")) && c.name.length() == 5 &&
-                      c.name.midRef(2).toInt() > 0)) &&
+                      c.name.mid(2).toInt() > 0)) &&
                     !c.upperName.startsWith(QStringLiteral("MRK-T12-")) &&
                     !c.upperName.startsWith(QStringLiteral("KS-HT-"));
          }},
@@ -790,7 +790,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
          }},
         {QStringLiteral("technogymbike"), BIKE, [](const Context &c) {
              return ((c.upperName.startsWith("BIKE ") && (c.flywheel_life_fitness_ic8 || c.life_fitness_ic5) == false &&
-                      c.technogym_bike && c.name.midRef(5).toInt() > 0) ||
+                      c.technogym_bike && c.name.mid(5).toInt() > 0) ||
                      c.upperName.startsWith("MYCYCLING"));
          }},
         {QStringLiteral("horizongr7bike"), BIKE, [](const Context &c) {
