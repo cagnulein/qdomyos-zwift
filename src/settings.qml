@@ -3225,6 +3225,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int tile_required_speed_3_order: 99
             property real required_speed_3_target_average_kmh: 10.0
             property int required_speed_3_target_duration_minutes: 60
+            property bool tile_vam_enabled: false
+            property int tile_vam_order: 80
+            property bool tile_elevation_remaining_enabled: false
+            property int tile_elevation_remaining_order: 81
+            property bool tile_elevation_eta_enabled: false
+            property int tile_elevation_eta_order: 82
 
         }
 

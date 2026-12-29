@@ -57,7 +57,20 @@ def main() -> None:
     assert 'tR.upper_cadence = row[QStringLiteral("upper_cadence")].toInt()' in backend
     assert "key: 'HRmin'" in source and "key: 'HRmax'" in source
 
-    print("Workout Editor rower resistance and FIT regression checks passed")
+    # Elevation-based targets are exclusive to treadmill and must survive editor save/load.
+    elevation_field = re.search(
+        r"\{ key: 'elevationGain'.*?devices: \[(?P<devices>[^]]+)\]",
+        source,
+    )
+    assert elevation_field, "Workout Editor must expose an elevation gain field"
+    assert "'treadmill'" in elevation_field.group("devices")
+    assert "out.__enabled_elevationGain !== true" in source
+    assert "row.__enabled_elevationGain = false" in source
+    assert "row.elevationGain = target" in source
+    assert "interval.__enabled_elevationGain === true" in source
+    assert "duration = 60;" in source, "D+ chart duration is illustrative, not an ETA"
+
+    print("Workout Editor rower resistance, FIT and elevation regression checks passed")
 
 
 if __name__ == "__main__":

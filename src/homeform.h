@@ -1398,6 +1398,9 @@ public:
     DataObject *negative_inclination;
     DataObject *cadence;
     DataObject *elevation;
+    DataObject *vam;
+    DataObject *elevation_remaining;
+    DataObject *elevation_eta;
     DataObject *calories;
     DataObject *odometer;
     DataObject *pace;

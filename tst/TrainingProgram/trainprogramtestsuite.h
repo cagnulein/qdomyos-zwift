@@ -20,6 +20,9 @@ public:
     void test_MapStartGivesWayToTheTrainingProgram();
     void test_MapStartOfTheNextRouteReplacesTheOldPosition();
     void test_WorkoutWithoutCoordinatesHasNoMapStart();
+    void test_elevationTargetProgressAndCarry();
+    void test_elevationTargetRoundTripThroughXml();
+    void test_vamCalculations();
 };
 
 TEST_F(TrainProgramTestSuite, LapButtonBarrierBlocksSkippedZeroDurationRow) {
@@ -80,6 +83,18 @@ TEST_F(TrainProgramTestSuite, MapStartOfTheNextRouteReplacesTheOldPosition) {
 
 TEST_F(TrainProgramTestSuite, WorkoutWithoutCoordinatesHasNoMapStart) {
     this->test_WorkoutWithoutCoordinatesHasNoMapStart();
+}
+
+TEST_F(TrainProgramTestSuite, ElevationTargetProgressAndCarry) {
+    this->test_elevationTargetProgressAndCarry();
+}
+
+TEST_F(TrainProgramTestSuite, ElevationTargetRoundTripThroughXml) {
+    this->test_elevationTargetRoundTripThroughXml();
+}
+
+TEST_F(TrainProgramTestSuite, VamCalculations) {
+    this->test_vamCalculations();
 }
 
 #endif // TRAINPROGRAMTESTSUITE_H
