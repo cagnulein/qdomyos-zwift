@@ -48,6 +48,7 @@ SOURCES += \
         ToolTests/datelocaletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
+        ToolTests/windowonscreentests.cpp \
         ToolTests/workoutsnapshottests.cpp \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
