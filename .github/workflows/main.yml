@@ -2759,10 +2759,7 @@ jobs:
       - name: Checkout FitPro branch code
         uses: actions/checkout@v3
         with:
-          # Fork builds: use the branch/commit that triggered this run (workflow_dispatch
-          # branch selector, or the PR head). Upstream nightlies still select the FitPro
-          # integration branch explicitly when they dispatch from that ref.
-          ref: ${{ github.sha }}
+          ref: claude/fervent-newton-a25bb2
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
 
