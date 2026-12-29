@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Виберіть касету або окремі зірки, не більше %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Виберіть передні зірки, не більше %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>секунди</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Ваш велосипед</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Зуби зірок, на яких стоїть ланцюг. Під час їзди він залишається на них. Zwift Ride: передня зірка 42, Zwift Cog: задня зірка 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Віртуальні передачі</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Власні значення</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Стандартні (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Передні зірки</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Цю таблицю складено не з передніх зірок і касети. Вона залишиться як є, доки ви не збережете тут нові.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Передача %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Передавальні відношення</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Легше</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Важче</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Готові профілі передач</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Додатково</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Таблиця за кожною передачею, розмір колеса та протокол</translation>
     </message>
     <message>
         <source>Select a profile...</source>

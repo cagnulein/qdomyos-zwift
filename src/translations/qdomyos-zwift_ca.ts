@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Tria un casset o els seus pinyons, fins a %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Tria els plats, fins a %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2112,6 +2125,57 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>La teva bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Les dents del plat i del pinyó on va la cadena. S’hi queda mentre pedales. Zwift Ride: plat 42, Zwift Cog: pinyó 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marxes virtuals</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalitzat</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Estàndard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Plats</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Aquesta taula no es va crear a partir de plats i un casset. Es queda com està fins que en desis de nous aquí.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marxa %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relacions de transmissió</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Més suau</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Més dura</translation>
     </message>
 </context>
 <context>
@@ -4045,6 +4109,14 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Perfils de marxes predefinits</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avançat</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La taula marxa per marxa, la mida de la roda i el protocol</translation>
     </message>
     <message>
         <source>Select a profile...</source>

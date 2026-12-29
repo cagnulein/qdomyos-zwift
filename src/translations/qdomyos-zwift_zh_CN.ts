@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>选择飞轮或其中的齿片，最多 %1 片</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>选择牙盘，最多 %1 片</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>秒</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>您的自行车</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>链条实际所在的齿数。骑行时链条始终停留在该位置。Zwift Ride：牙盘 42，Zwift Cog：飞轮 14。</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>虚拟档位</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>标准 (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>牙盘</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飞轮</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>此档位表不是由牙盘和飞轮生成的。在您于此处保存新的齿数之前，它将保持不变。</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>档位 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>齿比</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>更轻</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>更重</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>预设档位配置</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>逐档设置的档位表、轮径和协议</translation>
     </message>
     <message>
         <source>Select a profile...</source>

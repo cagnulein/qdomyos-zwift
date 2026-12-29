@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Elige un casete o sus piñones, hasta %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Elige los platos, hasta %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>segundos</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Tu bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Los dientes del plato y del piñón en los que va la cadena. Se queda ahí mientras pedaleas. Zwift Ride: plato 42, Zwift Cog: piñón 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marchas virtuales</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizado</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Estándar (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Platos</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Esta tabla no se creó a partir de platos y un casete. Se queda como está hasta que guardes otros nuevos aquí.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marcha %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relaciones de transmisión</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Más suave</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Más dura</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Perfiles de marchas predefinidos</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanzado</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La tabla marcha a marcha, el tamaño de la rueda y el protocolo</translation>
     </message>
     <message>
         <source>Select a profile...</source>

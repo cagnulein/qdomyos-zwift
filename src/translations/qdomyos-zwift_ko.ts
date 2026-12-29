@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>카세트 또는 코그를 선택하세요(최대 %1개)</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>체인링을 선택하세요(최대 %1개)</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>sec</source>
         <translation>초</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>내 자전거</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>실제로 체인이 걸려 있는 톱니 수입니다. 주행 중에도 체인은 그 자리에 그대로 있습니다. Zwift Ride: 체인링 42, Zwift Cog: 코그 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>가상 기어</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>사용자 지정</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>표준 (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>체인링</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>이 표는 체인링과 카세트로 만든 것이 아닙니다. 여기에서 새 값을 저장할 때까지 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>기어 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>기어비</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>가볍게</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>무겁게</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>기어 프로필 프리셋</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>기어별 표, 휠 크기, 프로토콜</translation>
     </message>
     <message>
         <source>Select a profile...</source>
