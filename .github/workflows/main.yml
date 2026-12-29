@@ -312,6 +312,8 @@ jobs:
       - name: Test
         shell: pwsh
         timeout-minutes: 15
+        # upload_to_release needs this job: a failed test must not stop the nightly, as those of Linux do not
+        continue-on-error: ${{ github.event_name == 'schedule' || inputs.publish_nightly == true }}
         run: |
           $env:PATH = "$PWD\src\debug\output;$env:PATH"
           $env:QT_QPA_PLATFORM = "offscreen"
