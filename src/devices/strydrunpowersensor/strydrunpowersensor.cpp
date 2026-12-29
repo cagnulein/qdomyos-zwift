@@ -670,7 +670,7 @@ void strydrunpowersensor::stateChanged(QLowEnergyService::ServiceState state) {
         }
         connect(corosService, &QLowEnergyService::characteristicChanged, this, &strydrunpowersensor::characteristicChanged);
         connect(corosService, &QLowEnergyService::descriptorWritten, this, &strydrunpowersensor::descriptorWritten);
-        connect(corosService, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+        connect(corosService, &QLowEnergyService::errorOccurred,
                 this, &strydrunpowersensor::errorService);
         corosSubscriptionRequested = true;
         corosService->writeDescriptor(ccc, QByteArray::fromHex("0100"));
