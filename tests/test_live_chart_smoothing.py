@@ -155,9 +155,10 @@ def htm_scripts(page):
 
 
 def page_sources(page):
-    """The scripts the harness runs, in the order of the .htm: the moving average, the page
-    script and the heart chart below it, which shares the globals of the page."""
-    wanted = ("livesmooth.js", page["script"], "dochartliveheart.js")
+    """The scripts the harness runs, in the order of the .htm: globals.js (the time axis of the
+    charts), the moving average, the page script and the heart chart below it, which shares the
+    globals of the page."""
+    wanted = ("globals.js", "livesmooth.js", page["script"], "dochartliveheart.js")
     return [name for name in htm_scripts(page) if name in wanted]
 
 
@@ -188,13 +189,13 @@ def harness(page, smooth, session, live):
 
 class LiveChartSmoothing(unittest.TestCase):
     def test_page_loads_the_moving_average(self):
-        # the .htm loads livesmooth.js before the page script, and the app has it in its
-        # resources: the page is served from qml.qrc
+        # the .htm loads globals.js and livesmooth.js before the page script, and the app has
+        # them in its resources: the page is served from qml.qrc
         qrc = (ROOT / "src/qml.qrc").read_text(encoding="utf-8")
         for page in (BIKE, TREADMILL):
             with self.subTest(page=page["htm"]):
                 sources = page_sources(page)
-                self.assertEqual(sources, ["livesmooth.js", page["script"], "dochartliveheart.js"])
+                self.assertEqual(sources, ["globals.js", "livesmooth.js", page["script"], "dochartliveheart.js"])
                 for name in [page["htm"]] + sources:
                     self.assertIn("<file>inner_templates/chartjs/%s</file>" % name, qrc)
 

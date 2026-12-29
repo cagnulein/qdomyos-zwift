@@ -277,7 +277,7 @@ uint32_t trainprogram::calculateTimeForRow(int32_t row) {
         if (rows.at(row).started.isValid() && rows.at(row).ended.isValid())
             return rows.at(row).started.secsTo(rows.at(row).ended);
         if (row == currentStep && rows.at(row).started.isValid())
-            return rows.at(row).started.secsTo(QDateTime::currentDateTime());
+            return rows.at(row).started.secsTo(stepClock());
         return 0;
     }
 
@@ -948,9 +948,11 @@ void trainprogram::scheduler() {
     ticks++;
     qDebug() << QStringLiteral("trainprogram ticks") << ticks << QStringLiteral("currentTimerJitter") << currentTimerJitter;
 
+    int skippedSeconds = 0;
     if(qAbs(currentTimerJitter) > 1000) {
         int seconds = currentTimerJitter / 1000;
         ticks += seconds;
+        skippedSeconds = qMax(0, seconds);
         currentTimerJitter -= (seconds * 1000);
         qDebug() << QStringLiteral("fixing jitter!") << seconds << ticks << currentTimerJitter;
     }
@@ -966,6 +968,19 @@ void trainprogram::scheduler() {
         return;
     }
     
+    if (heldSince.isValid()) {
+        // the time QZ was closed and the wait for Start are not a part of the step
+        const QDateTime current = QDateTime::currentDateTime();
+        rows[currentStep].started =
+            qMin(rows.at(currentStep).started.addMSecs(heldSince.msecsTo(current)), current);
+        heldSince = QDateTime();
+        lastOdometer = odometerFromTheDevice;
+        qDebug() << "training program: goes on from row" << currentStep << "of" << rows.length() << "ticks" << ticks;
+        if (ticks > 1 || currentStep > 0) { // otherwise the entry point below sends the first row
+            applyCurrentStepSettings();
+        }
+    }
+
     // entry point
     if (ticks == 1 && currentStep == 0) {
         rows[currentStep].started = QDateTime::currentDateTime();
@@ -1192,6 +1207,7 @@ void trainprogram::scheduler() {
 
     bool distanceEvaluation = false;
     int sameIteration = 0;
+    const int previousStep = currentStep;
 
     do {
 
@@ -1330,24 +1346,31 @@ void trainprogram::scheduler() {
             }
         }
 
-        // Check for text events that should be displayed at this time
-        if (currentStep < rows.length() &&
-            !isBlockingTransitionRow(rows.at(currentStep)) &&
-            !rows.at(currentStep).textEvents.isEmpty()) {
-            // Calculate elapsed time in current step
-            uint32_t elapsedInCurrentStep = 0;
-            if (rows.at(currentStep).started.isValid()) {
-                elapsedInCurrentStep = rows.at(currentStep).started.secsTo(QDateTime::currentDateTime());
+        // Check for text events that should be displayed at this time.
+        // A ramp has a row for every second, so the jitter fix above can jump over rows: show their events too.
+        const int firstTextEventRow =
+            qMin<int>(currentStep, qMax<int>(previousStep + 1, currentStep - skippedSeconds));
+        for (int row = firstTextEventRow; row <= currentStep && row < rows.length(); row++) {
+            if (isBlockingTransitionRow(rows.at(row)) || rows.at(row).textEvents.isEmpty())
+                continue;
+
+            // Calculate elapsed time in the row
+            uint32_t elapsedInRow = 0;
+            if (row < currentStep) {
+                elapsedInRow = calculateTimeForRow(row);
+            } else if (rows.at(row).started.isValid()) {
+                elapsedInRow = rows.at(row).started.secsTo(QDateTime::currentDateTime());
             }
 
             // Check each text event
-            foreach (const trainrow::TextEvent &evt, rows.at(currentStep).textEvents) {
+            for (int i = 0; i < rows.at(row).textEvents.length(); i++) {
+                const trainrow::TextEvent evt = rows.at(row).textEvents.at(i);
                 // Create unique key for this event
-                QString eventKey = QString("%1:%2").arg(currentStep).arg(evt.timeoffset);
+                QString eventKey = QString("%1:%2").arg(row).arg(i);
 
                 // Check if this event should be shown now and hasn't been shown yet
-                if (elapsedInCurrentStep >= evt.timeoffset && !shownTextEvents.contains(eventKey)) {
-                    qDebug() << "Showing text event at step" << currentStep << "offset" << evt.timeoffset << ":" << evt.message;
+                if (elapsedInRow >= evt.timeoffset && !shownTextEvents.contains(eventKey)) {
+                    qDebug() << "Showing text event at step" << row << "offset" << evt.timeoffset << ":" << evt.message;
 
                     // Emit toast request
                     emit toastRequest(evt.message);
@@ -1374,6 +1397,7 @@ void trainprogram::end() {
         restart();
     } else {
         started = false;
+        emit programFinished();
         if (settings
                 .value(QZSettings::trainprogram_stop_at_end, QZSettings::default_trainprogram_stop_at_end)
                 .toBool())
@@ -1468,7 +1492,7 @@ bool trainprogram::advanceBlockingStep(const QString &toastMessage) {
         return false;
     }
 
-    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime now = stepClock();
     if (!rows.at(currentStep).started.isValid()) {
         rows[currentStep].started = now;
     }
@@ -1703,6 +1727,18 @@ void trainprogram::applyCurrentStepSettings() {
     }
 }
 
+void trainprogram::sendMapStart(bluetoothdevice *device) {
+    if (!device || (ticks > 0 && device->currentCordinate().isValid()))
+        return;
+    if (currentStep >= rows.length()) {
+        device->setMapStart(QGeoCoordinate(), 0, 0);
+        return;
+    }
+    const trainrow &row = rows.at(currentStep);
+    device->setMapStart(QGeoCoordinate(row.latitude, row.longitude, row.altitude), row.azimuth,
+                        avgAzimuthNext300Meters());
+}
+
 void trainprogram::goToPreviousRow() {
     if (currentStep == 0)
         return;
@@ -1720,27 +1756,73 @@ void trainprogram::goToPreviousRow() {
     }
     currentStep--;
 
-    rows[currentStep].started = QDateTime::currentDateTime();
+    rows[currentStep].started = stepClock();
     currentStepDistance = 0;
     applyCurrentStepSettings();
 }
 
-int trainprogram::currentLogicalStep() const {
-    int step = 0;
-    for (int i = 0; i <= (int)currentStep && i < rows.count(); i++) {
+int trainprogram::logicalSteps(const QList<trainrow> &rows, int count) {
+    int steps = 0;
+    for (int i = 0; i < count && i < rows.count(); i++) {
         if (rows.at(i).rampElapsed == QTime(0, 0, 0))
-            step++;
+            steps++;
     }
-    return step;
+    return steps;
 }
 
-int trainprogram::totalLogicalSteps() const {
-    int total = 0;
-    for (const auto &r : rows) {
-        if (r.rampElapsed == QTime(0, 0, 0))
-            total++;
+int trainprogram::currentLogicalStep() const { return logicalSteps(rows, currentStep + 1); }
+
+int trainprogram::totalLogicalSteps() const { return logicalSteps(rows, rows.count()); }
+
+trainprogram::State trainprogram::state() {
+    QMutexLocker locker(&this->schedulerMutex);
+    State s;
+    if (!started || currentStep >= rows.length()) {
+        return s;
     }
-    return total;
+    s.rows = rows;
+    s.loadedRows = loadedRows;
+    s.loadedDeviceType = loadedDeviceType;
+    s.isFitWorkout = isFitWorkout;
+    s.description = description;
+    s.tags = tags;
+    s.ticks = ticks;
+    s.offset = offset;
+    s.currentStep = currentStep;
+    s.currentStepDistance = currentStepDistance;
+    const QDateTime stepStarted = rows.at(currentStep).started;
+    if (stepStarted.isValid()) {
+        s.stepElapsed = qMax<qint64>(0, stepStarted.secsTo(stepClock()));
+    }
+    s.powerOffset = trainingProgramPowerOffset;
+    s.resistanceOffset = trainingProgramResistanceOffset;
+    s.shownTextEvents = shownTextEvents;
+    return s;
+}
+
+void trainprogram::resume(const State &state) {
+    QMutexLocker locker(&this->schedulerMutex);
+    if (state.currentStep >= state.rows.length()) {
+        return;
+    }
+    rows = state.rows;
+    loadedRows = state.loadedRows;
+    loadedDeviceType = state.loadedDeviceType;
+    isFitWorkout = state.isFitWorkout;
+    description = state.description;
+    tags = state.tags;
+    ticks = state.ticks;
+    offset = state.offset;
+    currentStep = state.currentStep;
+    currentStepDistance = state.currentStepDistance;
+    trainingProgramPowerOffset = state.powerOffset;
+    trainingProgramResistanceOffset = state.resistanceOffset;
+    currentTimerJitter = 0;
+
+    heldSince = QDateTime::currentDateTime();
+    rows[currentStep].started = heldSince.addSecs(-state.stepElapsed);
+    shownTextEvents = state.shownTextEvents;
+    started = true;
 }
 
 void trainprogram::onTapeStarted() { started = true; }
@@ -1764,6 +1846,7 @@ void trainprogram::restart() {
     offset = 0;
     currentStep = 0;
     currentTimerJitter = 0;
+    heldSince = QDateTime();
     shownTextEvents.clear();  // Reset shown text events when restarting
     started = true;
 }
@@ -2416,7 +2499,7 @@ int trainprogram::currentRowElapsedSeconds() const {
     if (!started || currentStep >= rows.length() || !rows.at(currentStep).started.isValid())
         return 0;
 
-    const QDateTime end = rows.at(currentStep).ended.isValid() ? rows.at(currentStep).ended : QDateTime::currentDateTime();
+    const QDateTime end = rows.at(currentStep).ended.isValid() ? rows.at(currentStep).ended : stepClock();
     return static_cast<int>(qMax<qint64>(0, rows.at(currentStep).started.secsTo(end)));
 }
 

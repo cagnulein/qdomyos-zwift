@@ -151,6 +151,17 @@ void treadmill::changeSpeedAndInclination(double speed, double inclination) {
     changeInclination(inclination, inclination);
 }
 
+bool treadmill::requestFtmsStop(bool pause) {
+    if (!canStartStop() || !virtualTreadmillControl().enabled)
+        return false;
+
+    // Cancel a queued Start, and let a later Finish supersede a pending Pause.
+    requestStart = -1;
+    requestPause = -1;
+    stop(pause);
+    return true;
+}
+
 void treadmill::stop(bool pause) {
     m_runnController.reset();
     bluetoothdevice::stop(pause);
@@ -256,7 +267,7 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
             if (Cadence.value() > 0 && instantaneousStrideLengthCMAvailableFromDevice == false) {
                 InstantaneousStrideLengthCM = ((Speed.value() / 60.0) * 100000) / Cadence.value();
             }
-        } else if (m_watt.value() > 0) {
+        } else if (m_watt.value() > 0 || WattKg.value() != 0) {
             m_watt = 0;
             WattKg = 0;
         }
@@ -266,7 +277,7 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
             m_watt = watts;
         }
         WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-    } else if (m_watt.value() > 0) {
+    } else if (m_watt.value() > 0 || WattKg.value() != 0) {
         m_watt = 0;
         WattKg = 0;
     }
@@ -371,7 +382,7 @@ metric treadmill::calories() {
         Heart.value() > 0)
         return bluetoothdevice::calories();
     if (settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool()) {
-        activeKCal.setValue(metric::calculateActiveKCal(modelKCal.value(), elapsed.value()));
+        setActiveCalories(modelKCal);
         return activeKCal;
     }
     return modelKCal;
@@ -393,6 +404,26 @@ uint16_t treadmill::watts(double weight) {
         m_watt.setValue(watts);
     }
     return m_watt.value();
+}
+
+QMap<QString, bluetoothdevice::WorkoutMetric> treadmill::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    r.insert(QStringLiteral("modelkcal"), {&modelKCal, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("rawspeed"), {&rawSpeed, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("rawinclination"), {&rawInclination, metric::RESUME_AVERAGE});
+    return r;
+}
+
+QMap<QString, metric::State> treadmill::workoutState() {
+    QMap<QString, metric::State> r = bluetoothdevice::workoutState();
+    // only says that the calories shown are those of the energy model
+    if (m_calories.modelUsed())
+        r.insert(QStringLiteral("caloriesmodel"), metric::State());
+    return r;
+}
+
+void treadmill::workoutResumed(const QMap<QString, metric::State> &state) {
+    m_calories.resume(state.contains(QStringLiteral("caloriesmodel")), KCal.value(), modelKCal.value());
 }
 
 void treadmill::clearStats() {
@@ -421,6 +452,7 @@ void treadmill::clearStats() {
     Inclination.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }    
 }
 
@@ -774,24 +806,22 @@ double treadmill::treadmillInclinationOverride(double Inclination) {
     return Inclination;
 }
 
-void treadmill::evaluateStepCount() {
-    // Auto-detect cadence format: if per-leg, needs doubling for step count
-    // Running (>6 km/h): double if cadence < 120
-    // Walking (<6 km/h): double if cadence < 60
-    double effectiveCadence = Cadence.value();
-
-    if (Speed.value() > 6.0 && Cadence.value() < 120 && Cadence.value() > 0) {
-        // Running: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
-    } else if (Speed.value() > 0 && Speed.value() <= 6.0 && Cadence.value() < 60 && Cadence.value() > 0) {
-        // Walking: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
+double treadmill::stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute) {
+    double effectiveCadence = cadence;
+    if (!cadenceAlreadyInStepsPerMinute && cadence > 0 &&
+        ((speed > 6.0 && cadence < 120) || (speed > 0 && speed <= 6.0 && cadence < 60))) {
+        effectiveCadence *= 2;
     }
+    return elapsedMs * (effectiveCadence / 60000.0) * stepGain;
+}
 
+void treadmill::evaluateStepCount(bool cadenceAlreadyInStepsPerMinute) {
     QSettings settings;
-    double step_gain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
-
-    StepCount += (Cadence.lastChanged().msecsTo(QDateTime::currentDateTime())) * (effectiveCadence / 60000) * step_gain;
+    const double stepGain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
+    StepCount += stepCountIncrement(Speed.value(), Cadence.value(),
+                                   Cadence.lastChanged().msecsTo(QDateTime::currentDateTime()),
+                                   stepGain, cadenceAlreadyInStepsPerMinute);
 }
 
 bool treadmill::cadenceFromAppleWatch() {

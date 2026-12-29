@@ -16,10 +16,16 @@ Item {
     property bool showHint: false
     property string reason: ""
     // The button is on the screen: the modern home grid keeps room for it under the last row
-    readonly property bool shown: activeOnHome && showHint
+    readonly property bool shown: activeOnHome && showHint && !covered
+    // The console type bar with its own Help is over the button
+    property bool covered: false
     // Modern look: the button, the window and its controls in the theme colours; the classic
     // look stays the Material one of the upstream
     readonly property bool modern: window.ui.modern
+
+    function openReport() {
+        supportDialog.open()
+    }
 
     onActiveOnHomeChanged: {
         if (!activeOnHome) {
@@ -115,6 +121,10 @@ Item {
         focus: true
         // Do not dismiss the report accidentally by tapping beside it.
         closePolicy: Popup.CloseOnEscape
+        // Opened from the home page: the chart under the tiles (a WebView) would be drawn over it
+        onAboutToShow: window.popupOverNativeViewsShown(supportDialog)
+        onAboutToHide: window.popupOverNativeViewsHidden(supportDialog)
+        Component.onDestruction: window.popupOverNativeViewsHidden(supportDialog)
         padding: 0
         margins: 0
 

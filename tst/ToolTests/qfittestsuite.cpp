@@ -11,10 +11,14 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QSettings>
+#include <QSqlQuery>
+#include <QSqlDatabase>
 #include "../../src/qzsettings.h"
 #include "../../src/fit-sdk/fit_decode.hpp"
 #include "../../src/fit-sdk/fit_record_mesg.hpp"
 #include "../../src/fit-sdk/fit_session_mesg.hpp"
+#include "../../src/fit-sdk/fit_lap_mesg.hpp"
+#include "../../src/fit-sdk/fit_user_profile_mesg.hpp"
 #include <fstream>
 #include <vector>
 
@@ -505,4 +509,258 @@ TEST(QFitExport, HalfCadenceSessionStatistics) {
     else
         settings.remove(key);
     settings.sync();
+}
+
+
+TEST(QFitExport, TreadmillNativeStepsInSessionAndLaps) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    const std::vector<FIT_UINT32> steps = {0, 31, 83, 120, 193};
+    for (int i = 0; i < static_cast<int>(steps.size()); ++i) {
+        SessionLine line(4.5, 0, i * 0.001, 100, 0, 0, 100, 0, 90, 0,
+                         0, 0, i, i == 2, 0, 0, 0, 0, QGeoCoordinate(),
+                         0, 0, 0, steps[i], 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                         QList<double>(), start.addSecs(i));
+        workout.append(line);
+    }
+    struct StepReader : fit::MesgListener {
+        FIT_UINT32 total = FIT_UINT32_INVALID;
+        std::vector<FIT_UINT32> laps;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() == FIT_MESG_NUM_SESSION)
+                total = fit::SessionMesg(mesg).GetTotalCycles();
+            else if (mesg.GetNum() == FIT_MESG_NUM_LAP)
+                laps.push_back(fit::LapMesg(mesg).GetTotalCycles());
+        }
+    };
+    QSettings settings;
+    const QString key = QZSettings::powr_sensor_running_cadence_half_on_strava;
+    struct RestoreSetting {
+        QSettings &settings;
+        QString key;
+        bool existed;
+        QVariant previous;
+        ~RestoreSetting() {
+            if (existed)
+                settings.setValue(key, previous);
+            else
+                settings.remove(key);
+            settings.sync();
+        }
+    } restore{settings, key, settings.contains(key), settings.value(key)};
+
+    const auto verify = [&](FIT_SPORT sport, bool half, FIT_UINT32 total,
+                            FIT_UINT32 expectedCycles, std::vector<FIT_UINT32> expectedLaps) {
+        settings.setValue(key, half);
+        settings.sync();
+        workout.last().stepCount = total;
+        const QString path = tempDir.filePath(QString::number(sport) + ".fit");
+        qfit::save(path, workout, TREADMILL, QFIT_PROCESS_NONE, sport);
+        std::ifstream file(path.toStdString(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        StepReader reader;
+        ASSERT_TRUE(decoder.Read(file, reader));
+        EXPECT_EQ(expectedCycles, reader.total);
+        EXPECT_EQ(expectedLaps, reader.laps);
+        file.close();
+        // Reopening must be independent of the current half-cadence preference.
+        settings.setValue(key, !half);
+        settings.sync();
+        QList<SessionLine> reopened;
+        FIT_SPORT reopenedSport = FIT_SPORT_INVALID;
+        qfit::open(path, &reopened, &reopenedSport);
+        ASSERT_FALSE(reopened.isEmpty());
+        EXPECT_EQ(sport, reopenedSport);
+        if (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING)
+            EXPECT_DOUBLE_EQ(static_cast<double>(total), reopened.last().stepCount);
+    };
+    for (FIT_SPORT sport : {FIT_SPORT_RUNNING, FIT_SPORT_WALKING}) {
+        verify(sport, false, 193, 193, {83, 110});
+        verify(sport, true, 193, 96, {41, 55});
+        verify(sport, true, 194, 97, {41, 56});
+        // An odd single step remains available to QZ even with zero full cycles.
+        verify(sport, true, 1, 0, {0, 0});
+    }
+    // A non-running/walking sport override retains the existing export behavior.
+    verify(FIT_SPORT_CYCLING, true, 193, 193, {83, 110});
+}
+
+
+TEST(QFitExport, TreadmillGradePreservesFractionalIncline) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const std::vector<double> grades = {0.0, 2.5, 7.25, -1.5};
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    for (int i = 0; i < static_cast<int>(grades.size()); ++i) {
+        workout.append(SessionLine(8.0, grades[i], i * 0.01, 100, 0, 0, 120, 0, 80, 0,
+                                  0, 0, i, false, 0, 0, 0, 0, QGeoCoordinate(),
+                                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                  QList<double>(), start.addSecs(i)));
+        EXPECT_DOUBLE_EQ(grades[i], workout.last().inclination);
+    }
+
+    struct GradeReader : fit::MesgListener {
+        std::vector<double> grades;
+        std::vector<bool> valid;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() != FIT_MESG_NUM_RECORD)
+                return;
+            fit::RecordMesg record(mesg);
+            valid.push_back(record.IsGradeValid());
+            grades.push_back(record.IsGradeValid() ? record.GetGrade() : 0.0);
+        }
+    };
+
+    const auto verify = [&](BLUETOOTH_TYPE type, FIT_SPORT sport, const QString &name) {
+        const QString path = tempDir.filePath(name);
+        qfit::save(path, workout, type, QFIT_PROCESS_NONE, sport);
+        std::ifstream file(path.toStdString(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        GradeReader reader;
+        ASSERT_TRUE(decoder.Read(file, reader));
+        ASSERT_EQ(grades.size(), reader.grades.size());
+        for (size_t i = 0; i < grades.size(); ++i) {
+            EXPECT_EQ(type == TREADMILL, reader.valid[i]);
+            if (type == TREADMILL)
+                EXPECT_NEAR(grades[i], reader.grades[i], 0.01);
+        }
+    };
+    verify(TREADMILL, FIT_SPORT_RUNNING, "running_grade.fit");
+    verify(TREADMILL, FIT_SPORT_WALKING, "walking_grade.fit");
+    verify(BIKE, FIT_SPORT_CYCLING, "cycling_no_grade.fit");
+}
+
+TEST(QFitExport, LongStringsAreCutTo254Utf8Bytes) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    for (int i = 0; i < 3; ++i) {
+        SessionLine line;
+        line.time = start.addSecs(i);
+        line.elapsedTime = i;
+        line.speed = 20.0;
+        line.distance = i * 0.01;
+        workout.append(line);
+    }
+
+    struct NicknameReader : fit::MesgListener {
+        QString nickname;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() != FIT_MESG_NUM_USER_PROFILE)
+                return;
+            const FIT_WSTRING name = fit::UserProfileMesg(mesg).GetFriendlyName();
+            nickname = QString::fromWCharArray(name.c_str(), static_cast<int>(name.size()));
+        }
+    };
+
+    QSettings settings;
+    const QString key = QZSettings::user_nickname;
+    struct RestoreSetting {
+        QSettings &settings;
+        QString key;
+        bool existed;
+        QVariant previous;
+        ~RestoreSetting() {
+            if (existed)
+                settings.setValue(key, previous);
+            else
+                settings.remove(key);
+            settings.sync();
+        }
+    } restore{settings, key, settings.contains(key), settings.value(key)};
+
+    // UTF-8 bytes of one character: a - 1, zhe - 2, euro - 3, emoji (a surrogate pair in UTF-16) - 4
+    const QString a = QStringLiteral("a");
+    const QString zhe = QString(QChar(0x0416));
+    const QString euro = QString(QChar(0x20AC));
+    const QString emoji = QString(QChar(0xD83D)) + QChar(0xDEB4);
+    struct Case {
+        const char *name;
+        QString text;
+        QString expected;
+    };
+    const std::vector<Case> cases = {
+        {"254 bytes", a.repeated(254), a.repeated(254)},
+        {"254 bytes, Cyrillic", zhe.repeated(127), zhe.repeated(127)},
+        {"255 bytes", a.repeated(255), a.repeated(254)},
+        {"256 bytes", a.repeated(256), a.repeated(254)},
+        {"300 bytes", a.repeated(300), a.repeated(254)},
+        {"300 bytes, Cyrillic", zhe.repeated(150), zhe.repeated(127)},
+        {"Cyrillic letter on the limit", a + zhe.repeated(150), a + zhe.repeated(126)},
+        {"3-byte character on the limit", a.repeated(252) + euro, a.repeated(252)},
+        {"emoji ends at 255 bytes", a.repeated(251) + emoji, a.repeated(251)},
+        {"emoji starts at 254 bytes", a.repeated(253) + emoji, a.repeated(253)},
+    };
+
+    int number = 0;
+    for (const Case &c : cases) {
+        SCOPED_TRACE(c.name);
+        settings.setValue(key, c.text);
+        settings.sync();
+        const QString path = tempDir.filePath(QString::number(number++) + ".fit");
+        qfit::save(path, workout, BIKE, QFIT_PROCESS_NONE, FIT_SPORT_CYCLING, c.text, "Test Device", c.text, c.text,
+                   c.text, c.text);
+
+        std::ifstream file(path.toLocal8Bit().constData(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        NicknameReader reader;
+        EXPECT_TRUE(decoder.Read(file, reader));
+        file.close();
+        EXPECT_STREQ(c.expected.toUtf8().constData(), reader.nickname.toUtf8().constData());
+
+        QList<SessionLine> reopened;
+        FIT_SPORT sport = FIT_SPORT_INVALID;
+        QString title, source, pelotonId, pelotonUrl, program;
+        qfit::open(path, &reopened, &sport, &title, &source, &pelotonId, &pelotonUrl, &program);
+        EXPECT_EQ(workout.size(), reopened.size());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), title.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), source.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), pelotonId.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), pelotonUrl.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), program.toUtf8().constData());
+    }
+}
+
+TEST(FitDatabasePaths, OldAbsolutePathsBecomeRelative) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString dbPath = tempDir.filePath("ddb.sqlite");
+    // an empty list only opens the database, which makes the table and moves the old paths
+    const auto open = [&dbPath] { FitDatabaseProcessor(dbPath).importFiles({}); };
+    open();
+
+    const QString connection = "FitDatabasePaths";
+    QStringList paths;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+        db.setDatabaseName(dbPath);
+        ASSERT_TRUE(db.open());
+        QSqlQuery query(db);
+        for (const QString &path : {QFileInfo(dbPath).absolutePath() + "/fit/a.fit", QString("/old/fit/b.fit"),
+                                    QString("/fit/qz/fit/c.fit"), QString("fit/d.fit"), QString("/other/e.fit")}) {
+            query.prepare("INSERT INTO workouts (file_hash, file_path) VALUES (?, ?)");
+            query.addBindValue(path);
+            query.addBindValue(path);
+            ASSERT_TRUE(query.exec());
+        }
+        query.finish();
+        db.close();
+
+        open();
+
+        ASSERT_TRUE(db.open());
+        QSqlQuery result("SELECT file_path FROM workouts ORDER BY id", db);
+        while (result.next())
+            paths << result.value(0).toString();
+    }
+    QSqlDatabase::removeDatabase(connection);
+
+    EXPECT_EQ(paths, QStringList({"fit/a.fit", "fit/b.fit", "fit/c.fit", "fit/d.fit", "/other/e.fit"}));
 }

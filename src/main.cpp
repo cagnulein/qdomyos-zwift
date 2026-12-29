@@ -12,6 +12,7 @@
 #include <unistd.h> // _exit
 #endif
 #include <QQmlContext>
+#include <qz_build_info.h>
 #include <QTranslator>
 #include <QLocale>
 #include "logwriter.h"
@@ -31,6 +32,11 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QList>
+
+// Android support logs must remain available even in optimized native builds.
+#if defined(Q_OS_ANDROID) && defined(QT_NO_DEBUG_OUTPUT)
+#error "QZ Android builds must keep qDebug output enabled"
+#endif
 #ifdef CHARTJS
 #include <QtWebView/QtWebView>
 #endif
@@ -45,6 +51,7 @@
 #include <QAccessible>
 #include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
+#include <QAtomicInt>
 #include <QKeyEvent>
 #include <QPointer>
 #include <QQuickItem>
@@ -59,6 +66,7 @@
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
+#include <chrono>
 #include <jni.h>
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
 #include <QtCore/private/qjni_p.h>
@@ -314,10 +322,59 @@ int __cdecl CustomRTCErrorHandler(int errorType, const wchar_t* filename, int li
 }
 #endif
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <io.h>
+
+// QZ is a console program, so that -h and -no-gui can print. Started from Explorer or a shortcut it gets a
+// console of its own, an empty window next to the one of QZ: close it. A console with other processes in it
+// (QZ was started from cmd or PowerShell) stays, with the log in it.
+static void closeOwnConsole() {
+    DWORD processes[2];
+    if (GetConsoleProcessList(processes, 2) != 1)
+        return;
+    const bool in = _isatty(_fileno(stdin));
+    // This closes the console handles too, and Windows gives their numbers to the next files QZ opens: printf
+    // and the log would write into those
+    FreeConsole();
+    if (in)
+        freopen("NUL", "r", stdin);
+    freopen("NUL", "w", stdout);
+    freopen("NUL", "w", stderr);
+}
+
+// The other way round for a start that needs one, see needsConsole(). From Windows 11 24H2 on, the manifest
+// (windows/qdomyos-zwift.manifest) keeps Windows from making a console, and this function of the same Windows makes
+// it, unless there is one already or the parent process asked for none. Older Windows has no such function and has
+// made the console before main()
+static void openConsole() {
+    typedef HRESULT(WINAPI * AllocConsoleWithOptionsFunction)(void *options, int *result);
+    const auto alloc = reinterpret_cast<AllocConsoleWithOptionsFunction>(reinterpret_cast<void *>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "AllocConsoleWithOptions")));
+    int result = 0;
+    if (!alloc || FAILED(alloc(nullptr, &result)) || result != 1) // 1 is ALLOC_CONSOLE_RESULT_NEW_CONSOLE
+        return;
+    // only the streams that go nowhere, not the ones redirected to a file or a pipe
+    if (_fileno(stdin) < 0)
+        freopen("CONIN$", "r", stdin);
+    if (_fileno(stdout) < 0)
+        freopen("CONOUT$", "w", stdout);
+    if (_fileno(stderr) < 0)
+        freopen("CONOUT$", "w", stderr);
+}
+
+static bool isRedirected(FILE *stream) { return _fileno(stream) >= 0 && !_isatty(_fileno(stream)); }
+
+// Without a window of QZ the console is the only thing to end it with. With the output redirected to a file or a pipe
+// the log has to get there: without a console window Qt sends its messages to the debugger and not to stderr
+static bool needsConsole(bool hasWindow) { return !hasWindow || isRedirected(stdout) || isRedirected(stderr); }
+#endif
+
 QCoreApplication *createApplication(int &argc, char *argv[]) {
 
     QSettings settings;
     bool nogui = false;
+    QString missingProfile;
 
     for (int i = 1; i < argc; ++i) {
         if (!qstrcmp(argv[i], "-h") || !qstrcmp(argv[i], "--help")) {
@@ -442,7 +499,7 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             if (QFile::exists(homeform::getProfileDir() + "/" + profileName + ".qzs")) {
                 profileToLoad = QUrl::fromLocalFile(homeform::getProfileDir() + "/" + profileName + ".qzs");
             } else {
-                qDebug() << homeform::getProfileDir() + "/" + profileName << "not found!";
+                missingProfile = homeform::getProfileDir() + "/" + profileName;
             }
         }
         if (!qstrcmp(argv[i], "-power-sensor-name")) {
@@ -467,6 +524,17 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             mqtt_deviceid = argv[++i];
         }
     }
+
+#ifdef Q_OS_WIN
+    // not with -noqml: some of its modes (-only-virtualbike, -test-peloton) have no window to end QZ with
+    if (needsConsole(!nogui && forceQml))
+        openConsole();
+    else
+        closeOwnConsole();
+#endif
+    // Only now: with its first message Qt decides for good if there is a console to write to
+    if (!missingProfile.isEmpty())
+        qDebug() << missingProfile << "not found!";
 
     if (nogui) {
         return new QCoreApplication(argc, argv);
@@ -688,6 +756,19 @@ static void runClick(QAccessibleInterface *iface, ClickKind kind) {
     }
 }
 
+// The object TalkBack pressed last and until when (steady clock, s) a change of its name is passed
+// to CustomQtActivity (androidAccessibilityUpdate): the tiles change their names every second, and
+// only the pressed one is of use there. Seconds in an int: a 64-bit atomic is not sure on the
+// 32-bit ABIs
+static QAtomicInt accessiblePressedId(-1);
+static QAtomicInt accessiblePressedUntil(0);
+
+static int steadySecs() {
+    return int(std::chrono::duration_cast<std::chrono::seconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+                   .count());
+}
+
 // CustomQtActivity: TalkBack's double tap on this accessible object (Android UI thread). Qt 5.15.0
 // runs the press of an object that is not a button and answers false even so, and does nothing for
 // a button and answers false; on false TalkBack taps the middle of the node too: such an object was
@@ -727,6 +808,10 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
             const ClickKind kind = clickKind(iface);
             pending->kind = kind;
             pending->found.release();
+            if (kind != ClickKind::None) {
+                accessiblePressedId.storeRelease(id);
+                accessiblePressedUntil.storeRelease(steadySecs() + 4);
+            }
             runClick(iface, kind);
         },
         Qt::QueuedConnection);
@@ -1402,6 +1487,17 @@ static void popupsOpened() {
 }
 
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
+    // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
+    // value in its name gets the new one from the device about a second after the press, and
+    // CustomQtActivity tells TalkBack, which else says the old name it keeps in its cache
+    if (event->type() == QAccessible::NameChanged || event->type() == QAccessible::DescriptionChanged) {
+        const int pressed = accessiblePressedId.loadAcquire();
+        if (pressed != -1 && steadySecs() <= accessiblePressedUntil.loadAcquire() && event->accessibleInterface()
+            && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityNameChanged", "(I)V", jint(pressed));
+        return;
+    }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
         return;
     if (!event->object() || accessibleIgnored(event->object()))
@@ -1678,9 +1774,18 @@ int main(int argc, char *argv[]) {
     qRegisterMetaType<BLUETOOTH_TYPE>("BLUETOOTH_TYPE");
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<FIT_SPORT>("FIT_SPORT");
+    qRegisterMetaType<WorkoutSnapshot>("WorkoutSnapshot");
 
+#ifdef Q_OS_WIN
+    // The first call chooses the folder and copies the files of an earlier version to it: before the handler, which
+    // needs the folder for each message
+    homeform::getWritableAppDir();
+#endif
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();
+#ifdef Q_OS_WIN
+    qDebug().noquote() << "data folder" << homeform::getWritableAppDir() + homeform::dataFolderLog;
+#endif
     // Foreground/background switches: Android may throttle or kill QZ in the background, and without this the
     // log can't tell whether a lost connection to Zwift happened while QZ was on screen
     if (QGuiApplication *guiApp = qobject_cast<QGuiApplication *>(app.data())) {
@@ -1693,6 +1798,8 @@ int main(int argc, char *argv[]) {
     // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
     // the decision is in the debug log
     homeform::startModernForNewInstall();
+    // Before the QML is loaded too: settings.qml would save the default floating window size in dp first
+    homeform::migrateFloatingSize();
 
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,
@@ -2003,6 +2110,8 @@ int main(int argc, char *argv[]) {
 #ifdef Q_OS_ANDROID
         engine.rootContext()->setContextProperty("fontManager", &fontManager);
 #endif
+        engine.rootContext()->setContextProperty("qzBuildCommit", QStringLiteral(QZ_BUILD_COMMIT));
+        engine.rootContext()->setContextProperty("qzBuildUtc", QStringLiteral(QZ_BUILD_UTC));
         // Expose FileSearcher for fast recursive file searching
         FileSearcher fileSearcher;
         engine.rootContext()->setContextProperty("fileSearcher", &fileSearcher);
@@ -2050,7 +2159,25 @@ int main(int argc, char *argv[]) {
 #endif
             // screen and CPU will stay awake during this section
             // lock will be released when helper object goes out of scope
+#ifdef Q_OS_ANDROID
+            // CustomQtActivity.onDestroy() must not wait for Qt before this
+            QTimer::singleShot(0, [] {
+                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                          "qtEventLoopStarted", "()V");
+            });
+#endif
+#if defined(Q_CC_MSVC) && defined(CHARTJS)
+            // Qt WebEngine sometimes never finishes in ~QApplication: its post routine stops a thread that
+            // waits for the GPU thread (qtwebengine commit 27216f1d15 fixes it in Qt 6.9), and the process of
+            // QZ stays without a window. The post routine added last runs first: the process ends before it,
+            // the other locals of main() are destroyed by then
+            static int exitCode;
+            exitCode = app->exec();
+            qAddPostRoutine([] { TerminateProcess(GetCurrentProcess(), exitCode); });
+            return exitCode;
+#else
             return app->exec();
+#endif
         }
 #ifdef Q_OS_MACOS
         unlockScreen();
