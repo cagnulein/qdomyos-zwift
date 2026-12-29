@@ -20,9 +20,12 @@ qtHaveModule(httpserver) {
         QT+= webview
         DEFINES += CHARTJS
     }
-#	 win32: {
-#	     DEFINES += CHARTJS
-#		}
+    # Windows too where Qt has a web view that works: its only plugin there needs Qt WebEngine, which
+    # exists for MSVC and not for MinGW
+    win32:qtHaveModule(webview):qtHaveModule(webengine) {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
 }
 
 # Native iOS mail composer (also compiled with IO_UNDER_QT).

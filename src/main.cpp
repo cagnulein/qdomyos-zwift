@@ -2106,7 +2106,18 @@ int main(int argc, char *argv[]) {
                                                           "qtEventLoopStarted", "()V");
             });
 #endif
+#if defined(Q_CC_MSVC) && defined(CHARTJS)
+            // Qt WebEngine sometimes never finishes in ~QApplication: its post routine stops a thread that
+            // waits for the GPU thread (qtwebengine commit 27216f1d15 fixes it in Qt 6.9), and the process of
+            // QZ stays without a window. The post routine added last runs first: the process ends before it,
+            // the other locals of main() are destroyed by then
+            static int exitCode;
+            exitCode = app->exec();
+            qAddPostRoutine([] { TerminateProcess(GetCurrentProcess(), exitCode); });
+            return exitCode;
+#else
             return app->exec();
+#endif
         }
 #ifdef Q_OS_MACOS
         unlockScreen();

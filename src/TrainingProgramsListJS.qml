@@ -99,7 +99,9 @@ ColumnLayout {
                 title: qsTr("Please choose a file")
                 folder: shortcuts.home
                 nameFilters: [qsTr("Training programs") + " (*.xml *.zwo *.mrc *.erg *.json *.xsr *.fit *.FIT)", qsTr("All files (*)")]
-                visible: true
+                // Not "visible: true": this is the FileDialog of Qt.labs.platform (the later import), which then
+                // opens before the title and the filters above are set: Windows would show every file
+                Component.onCompleted: open()
                 onAccepted: {
                     var chosenFile = fileDialog.fileUrl || fileDialog.file || (fileDialog.fileUrls && fileDialog.fileUrls.length > 0 ? fileDialog.fileUrls[0] : "")
                     console.log("You chose: " + chosenFile)

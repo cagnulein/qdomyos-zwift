@@ -2088,6 +2088,8 @@ public:
     void instructorNameChanged(QString name);
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
+    // a new workout is about to clear the data of the stopped one, whoever starts it (QZ, the console, a web page)
+    void newWorkoutStarting();
     void trainingProgramIntervalSoundRequested();
 
     void previewWorkoutPointsChanged(int value);
