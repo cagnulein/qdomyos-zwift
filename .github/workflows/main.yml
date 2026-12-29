@@ -50,6 +50,8 @@ jobs:
   window-build:
     runs-on: windows-2022
     strategy:
+      # a failed test of one build must not cancel the other
+      fail-fast: false
       matrix:
         config:
           - {python: true}
@@ -309,6 +311,7 @@ jobs:
       # After the archive: a failed test does not take the binary away
       - name: Test
         shell: pwsh
+        timeout-minutes: 15
         run: |
           $env:PATH = "$PWD\src\debug\output;$env:PATH"
           $env:QT_QPA_PLATFORM = "offscreen"
