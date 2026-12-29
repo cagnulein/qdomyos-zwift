@@ -1,0 +1,95 @@
+name: Bike+ AfferFree reader checks
+on:
+  pull_request:
+    branches: [peloton_gruppetto]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install Android APIs and Binder compiler
+        run: sdkmanager 'platforms;android-36' 'build-tools;37.0.0'
+      - name: Compile the Android bridge and replay telemetry
+        run: bash tools/peloton-bike-plus-tests/check-android.sh
+  upgrade:
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 6583
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: android-actions/setup-android@v3
+      - name: Install APK verification tools
+        run: sdkmanager 'build-tools;37.0.0'
+      - name: Resolve and download the dedicated APK for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bike-plus"
+          cd "$RUNNER_TEMP/bike-plus"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18125153950/zip" > baseline.zip
+          printf '%s  baseline.zip\n' fc30a0fcc49908814ed7dd82520a382a85e685d1e8b793eb33e6b233de85ba65 | sha256sum -c
+          unzip -p baseline.zip android-debug-peloton-bike-plus.apk > baseline.apk
+          artifact=
+          for attempt in $(seq 1 75); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main.yml/runs?event=pull_request&head_sha=$CANDIDATE_SHA")
+            run=$(jq -r '.workflow_runs[0].id // empty' <<< "$runs")
+            if [ -n "$run" ]; then
+              artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=peloton-bike-plus-android-trial")
+              artifact=$(jq -r '.artifacts[] | select(.expired == false) | .id' <<< "$artifacts")
+              if [ -n "$artifact" ]; then break; fi
+              if jq -e '.workflow_runs[0].status == "completed"' <<< "$runs" >/dev/null; then
+                echo "Dedicated Bike+ APK missing from completed run $run"
+                exit 1
+              fi
+            fi
+            sleep 30
+          done
+          [[ "$artifact" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > candidate.zip
+          digest=$(jq -r --argjson id "$artifact" '.artifacts[] | select(.id == $id) | .digest' <<< "$artifacts")
+          printf '%s  candidate.zip\n' "${digest#sha256:}" | sha256sum -c
+          unzip -p candidate.zip android-debug-peloton-bike-plus.apk > candidate.apk
+          printf 'Dedicated build run %s, artifact %s\n' "$run" "$artifact" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify manifest, signer, version and MIT attribution
+        run: |
+          bash tools/peloton-bike-plus-tests/check-upgrade.sh \
+            "$RUNNER_TEMP/bike-plus/baseline.apk" "$RUNNER_TEMP/bike-plus/candidate.apk" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the delivered build, upgrade in place and launch QZ
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install --no-streaming "$RUNNER_TEMP/bike-plus/baseline.apk"
+            adb install --no-streaming -r "$RUNNER_TEMP/bike-plus/candidate.apk"
+            adb logcat -c
+            adb shell monkey -p org.cagnulen.qdomyoszwift -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof org.cagnulen.qdomyoszwift

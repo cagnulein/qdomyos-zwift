@@ -42,7 +42,11 @@ public class PelotonSensorHelper {
     private volatile BikePlusProvider provider;
     private volatile long lastNativeSample;
     private long startedAt;
-    private boolean attemptedEmbedded;
+    private boolean preferEmbedded;
+    private long retryAt;
+    private long discoverAt;
+    private AfferFreeEndpoint availableEndpoint;
+    private AfferFreeEndpoint previousEndpoint;
     private volatile Bundle providerSample;
     private volatile PelotonSensorBinder sensorBinder;
     private PelotonSensorBinder.PowerSensor powerSensor;
@@ -67,41 +71,52 @@ public class PelotonSensorHelper {
 
     }
     
-    private void initializeInstance() throws Exception {
-        QLog.i(TAG, "Initializing Peloton sensor connection...");
-        
-        if (Build.VERSION.SDK_INT < 24) return;
-        if (useProvider(BikePlusProvider.external(context))) return;
-        if (QzBikePlusService.hasUsbSession() && useProvider(BikePlusProvider.local(context))) return;
-        QzBikePlusService.setStockInUse(true);
-        sensorBinder = new PelotonSensorBinder(context);
-        IBinder serviceBinder;
-        try {
-            serviceBinder = sensorBinder.getBinder().get(3, TimeUnit.SECONDS);
-            if (serviceBinder == null) throw new IllegalStateException("No stock Bike+ service");
-        } catch (Exception error) {
-            sensorBinder.close();
-            sensorBinder = null;
-            QzBikePlusService.setStockInUse(false);
-            if (useProvider(BikePlusProvider.local(context))) return;
-            throw error;
-        }
-
-        // Initialize individual sensors
-        powerSensor = new PelotonSensorBinder.PowerSensor(serviceBinder);
-        rpmSensor = new PelotonSensorBinder.RpmSensor(serviceBinder);
-        resistanceSensor = new PelotonSensorBinder.ResistanceSensor(serviceBinder);
-        
-        startedAt = SystemClock.elapsedRealtime();
-        isInitialized = true;
-        QLog.i(TAG, "Peloton sensor initialization completed");
+    private void initializeInstance() {
+        isInitialized = Build.VERSION.SDK_INT >= 24;
     }
-    
-    private boolean useProvider(BikePlusProvider candidate) {
-        if (candidate == null || !candidate.bind()) return false;
+
+    private void startStock(long now) {
+        QzBikePlusService.setStockInUse(true);
+        // The USB service also sees the stock reservation. Wait for its worker to release USB.
+        if (QzBikePlusService.hasUsbSession()) return;
+        sensorBinder = new PelotonSensorBinder(context);
+        try {
+            IBinder stock = sensorBinder.getBinder().get(3, TimeUnit.SECONDS);
+            if (stock == null) throw new IllegalStateException("Missing stock Binder");
+            powerSensor = new PelotonSensorBinder.PowerSensor(stock);
+            rpmSensor = new PelotonSensorBinder.RpmSensor(stock);
+            resistanceSensor = new PelotonSensorBinder.ResistanceSensor(stock);
+            startedAt = SystemClock.elapsedRealtime();
+            QLog.i(TAG, "Stock Affernet bound");
+        } catch (Exception error) {
+            releaseStock();
+            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+            preferEmbedded = true;
+            retryAt = now + 1000;
+            QLog.w(TAG, "Stock Affernet failed to bind", error);
+        }
+    }
+
+    private void releaseStock() {
+        lastNativeSample = 0;
+        if (sensorBinder != null) sensorBinder.close();
+        sensorBinder = null;
+        powerSensor = null;
+        rpmSensor = null;
+        resistanceSensor = null;
+        QzBikePlusService.setStockInUse(false);
+    }
+
+    private void releaseProvider() {
+        providerSample = null;
+        BikePlusProvider active = provider;
+        provider = null;
+        if (active != null) active.close();
+    }
+
+    private void useProvider(BikePlusProvider candidate) {
         provider = candidate;
-        isInitialized = true;
-        return true;
+        candidate.bind();
     }
 
     private void startSensorUpdatesInstance() {
@@ -118,10 +133,14 @@ public class PelotonSensorHelper {
                 if (!isUpdating || !isInitialized) return;
                 
                 executorService.execute(() -> {
-                    readAllSensorValues();
-                    
-                    if (isUpdating && isInitialized) {
-                        mainHandler.postDelayed(sensorUpdateRunnable, SENSOR_UPDATE_INTERVAL_MS);
+                    try {
+                        readAllSensorValues();
+                    } catch (RuntimeException error) {
+                        QLog.w(TAG, "Sensor update failed", error);
+                    } finally {
+                        if (isUpdating && isInitialized) {
+                            mainHandler.postDelayed(sensorUpdateRunnable, SENSOR_UPDATE_INTERVAL_MS);
+                        }
                     }
                 });
             }
@@ -142,47 +161,87 @@ public class PelotonSensorHelper {
     }
     
     private void readAllSensorValues() {
-        if (provider != null) {
-            providerSample = provider.latest();
+        long now = SystemClock.elapsedRealtime();
+        if (now >= discoverAt) {
+            discoverAt = now + 1000;
+            availableEndpoint = BikePlusProvider.discover(context, null);
+        }
+        BikePlusProvider active = provider;
+        if (availableEndpoint != null) {
+            if (sensorBinder != null) releaseStock();
+            if (active != null && (active.endpoint == null ||
+                    !active.isAvailable() || (active.endpoint == AfferFreeEndpoint.SHARED &&
+                    availableEndpoint != AfferFreeEndpoint.SHARED))) {
+                releaseProvider();
+                active = null;
+                previousEndpoint = null;
+            }
+            if (active != null) {
+                providerSample = active.latest(now);
+                AfferFreeEndpoint alternate = active.sampleTimedOut(now)
+                        ? BikePlusProvider.discover(context, active.endpoint) : null;
+                boolean nextAction = !active.failed() && alternate != null && alternate != active.endpoint;
+                if (active.failed() || nextAction) {
+                    if (nextAction) QLog.i(TAG, "No fresh readings before provider timeout");
+                    previousEndpoint = nextAction ? active.endpoint : null;
+                    releaseProvider();
+                    retryAt = now + 1000;
+                }
+            } else if (now >= retryAt && !QzBikePlusService.hasUsbSession()) {
+                QzBikePlusService.setStockInUse(false);
+                AfferFreeEndpoint endpoint = BikePlusProvider.discover(context, previousEndpoint);
+                if (endpoint != null) useProvider(BikePlusProvider.external(context, endpoint));
+            }
+            return; // A resolvable external owner reserves the controller even when offline.
+        }
+
+        if (active != null && active.endpoint != null) {
+            releaseProvider();
+            active = null;
+            previousEndpoint = null;
+            preferEmbedded = false;
+            retryAt = now + 1000;
+        }
+        if (active != null) {
+            providerSample = active.latest(now);
+            if (active.failed()) {
+                releaseProvider();
+                retryAt = now + 1000;
+            }
+            return;
+        }
+        if (sensorBinder == null) {
+            if (now < retryAt) return;
+            BikePlusProvider embedded = preferEmbedded || QzBikePlusService.hasUsbSession()
+                    ? BikePlusProvider.local(context) : null;
+            if (embedded != null) {
+                QzBikePlusService.setStockInUse(false);
+                useProvider(embedded);
+            } else {
+                startStock(now);
+            }
             return;
         }
         try {
-            // Read power
-            if (powerSensor != null) {
-                float newPower = powerSensor.readValue();
-                currentPower = newPower;
-                
-                // Calculate speed from power using Peloton V1 formula (from Grupetto)
-                currentSpeed = calculateSpeedFromPelotonV1Power(newPower);
-            }
-            
-            // Read cadence (RPM)
-            if (rpmSensor != null) {
-                currentCadence = rpmSensor.readValue();
-            }
-            
-            // Read resistance (with built-in filtering)
-            if (resistanceSensor != null) {
-                currentResistance = resistanceSensor.readValue();
-            }
-            
+            float power = powerSensor.readValue();
+            float cadence = rpmSensor.readValue();
+            float resistance = resistanceSensor.readValue();
+            currentPower = power;
+            currentCadence = cadence;
+            currentResistance = resistance;
+            currentSpeed = calculateSpeedFromPelotonV1Power(power);
             lastNativeSample = SystemClock.elapsedRealtime();
-        } catch (Exception e) {
-            QLog.w(TAG, "Error reading sensor values", e);
-            long lastGood = lastNativeSample != 0 ? lastNativeSample : startedAt;
-            if (!attemptedEmbedded && isUpdating && SystemClock.elapsedRealtime() - lastGood > 5000) {
-                attemptedEmbedded = true;
-                BikePlusProvider local = BikePlusProvider.local(context);
-                if (local != null) {
-                    sensorBinder.close();
-                    sensorBinder = null;
-                    QzBikePlusService.setStockInUse(false);
-                    useProvider(local);
-                }
+        } catch (Exception error) {
+            long lastGood = lastNativeSample == 0 ? startedAt : lastNativeSample;
+            if (now - lastGood >= 5000) {
+                QLog.w(TAG, "Stock Affernet timed out; releasing before retry", error);
+                releaseStock();
+                preferEmbedded = true;
+                retryAt = now + 1000;
             }
         }
     }
-    
+
     /**
      * Calculate speed from power using Peloton V1 bike formula
      * Based on Grupetto's exact implementation from Peloton.kt
@@ -221,10 +280,8 @@ public class PelotonSensorHelper {
             }
         }
         
-        if (provider != null) provider.close();
-        if (sensorBinder != null) sensorBinder.close();
-        QzBikePlusService.setStockInUse(false);
-        providerSample = null;
+        releaseProvider();
+        releaseStock();
         // Clean up sensors
         powerSensor = null;
         rpmSensor = null;

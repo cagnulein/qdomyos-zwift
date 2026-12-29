@@ -4,7 +4,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
@@ -34,20 +33,27 @@ public final class QzBikePlusService extends Service {
     private static volatile boolean stockInUse;
     private static volatile boolean usbInUse;
 
-    public static void setStockInUse(boolean active) { stockInUse = active; }
+    public static synchronized void setStockInUse(boolean active) { stockInUse = active; }
+    private static synchronized boolean reserveUsb() {
+        if (stockInUse || usbInUse) return false;
+        usbInUse = true;
+        return true;
+    }
+    private static synchronized void releaseUsb() { usbInUse = false; }
     public static boolean hasUsbSession() { return usbInUse; }
 
-    public static Intent externalProvider(Context context) {
-        Intent standalone = AfferFree.intent();
-        if (canBind(context, standalone, "org.afferfree.permission.BIKE")) return standalone;
-        Intent grupetto = new Intent(AfferFree.ACTION_EQUIPMENT).setPackage("com.spop.poverlay");
-        return canBind(context, grupetto, "com.spop.poverlay.permission.AFFERFREE") ? grupetto : null;
+    public static Intent sharedIntent() {
+        return new Intent(AfferFree.ACTION_EQUIPMENT).setPackage("com.spop.poverlay");
     }
 
-    private static boolean canBind(Context context, Intent intent, String permission) {
+    public static boolean resolves(Context context, Intent intent) {
         ResolveInfo result = context.getPackageManager().resolveService(intent, 0);
-        return result != null && result.serviceInfo.exported &&
-                context.checkCallingOrSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+        return result != null && result.serviceInfo != null && result.serviceInfo.exported;
+    }
+
+    private static boolean externalOwnerPresent(Context context) {
+        return resolves(context, AfferFree.intent()) || resolves(context, AfferFree.usbIntent())
+                || resolves(context, sharedIntent());
     }
 
     private final ScheduledExecutorService io = Executors.newSingleThreadScheduledExecutor();
@@ -107,7 +113,7 @@ public final class QzBikePlusService extends Service {
                 return;
             }
             // Never hold USB beside another exposed AfferFree owner or relay its samples.
-            if (externalProvider(this) != null) {
+            if (externalOwnerPresent(this)) {
                 disconnect("External AfferFree provider available");
                 return;
             }
@@ -132,9 +138,13 @@ public final class QzBikePlusService extends Service {
             if (reader == null) {
                 if (SystemClock.elapsedRealtime() < retryAt) return;
                 status = "Connecting to Titan over USB";
-                reader = new QzTitanReader(manager, device);
-                owner = device;
-                usbInUse = true;
+                if (!reserveUsb()) return;
+                try {
+                    reader = new QzTitanReader(manager, device);
+                    owner = device;
+                } finally {
+                    if (reader == null) releaseUsb();
+                }
                 Log.i(TAG, "Connected to Titan over USB");
             }
             BikeStatus metric = reader.poll();
@@ -184,8 +194,11 @@ public final class QzBikePlusService extends Service {
             QzTitanReader closing = reader;
             reader = null;
             owner = null;
-            closing.close();
-            usbInUse = false;
+            try {
+                closing.close();
+            } finally {
+                releaseUsb();
+            }
         }
         if (hadSample) publish(null);
     }

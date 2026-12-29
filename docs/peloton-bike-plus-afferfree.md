@@ -1,10 +1,19 @@
 # Bike+ telemetry through AfferFree
 
-The Android Bike+ branch first looks for standalone AfferFree and then Grupetto's
-AfferFree equipment provider. When neither is accessible, QZ uses stock Affernet
-while it returns readings. If stock cannot connect or its reads fail persistently,
-QZ releases that connection and switches to the embedded Titan USB reader.
-The controller must be a dedicated Titan USB device. Android may ask for USB access.
+QZ discovers standalone AfferFree equipment first, then its compatible USB
+endpoint, then Grupetto. It checks the Binder interface, subscribes, and uses
+a snapshot if callbacks have not provided a fresh Bike+ reading. Status and
+rejections are logged without recording raw hardware identifiers or packets.
+
+A resolved external service keeps priority even when it has no data or QZ
+lacks its read permission. Grupetto declines a binding when standalone is
+available. If standalone exposes both actions and an accepted connection has
+no valid samples after eight seconds, QZ can try the other action on that same
+provider after closing the first binding. Binding failures trigger rediscovery.
+QZ only attempts stock Affernet or embedded USB when external providers no
+longer resolve. If stock fails, QZ releases it before opening the embedded
+reader. Android may ask for USB access. A third-party app can still own the
+physical port independently, so a physical test is needed to verify coexistence.
 
 The embedded provider shares its session through the
 `org.afferfree.client.EQUIPMENT` service action in `org.cagnulen.qdomyoszwift`.
@@ -23,3 +32,9 @@ and that disconnecting one leaves the other working.
 
 The imported protocol and client contract use an identified upstream revision
 and the complete MIT license, as listed in `licenses/AfferFree-NOTICE.md`.
+
+
+The Bike+ reader workflow compiles the Android bridge and runs telemetry and
+provider policy checks. For PR 6583 it verifies the dedicated APK against the
+exact previously delivered artifact, installs both in order on an emulator,
+and launches QZ after the upgrade. The emulator cannot supply Titan telemetry.
