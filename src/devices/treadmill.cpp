@@ -308,7 +308,8 @@ uint16_t treadmill::wattsCalc(double weight, double speed, double inclination) {
         double VO2A = (VO2R * weight) / 1000.0;
         double hwatts = 75 * VO2A;
         double vwatts = ((9.8 * weight) * (inclination / 100.0));
-        watts = hwatts + vwatts;
+        // slow on a decline the sum is negative
+        watts = qMax(0.0, hwatts + vwatts);
     }
     return watts;
 }
@@ -551,7 +552,8 @@ void treadmill::powerSensor(uint16_t power) {
             }
         }
     }
-    m_watt.setValue(power + vwatts, false);
+    m_sensorPowerLostOnDecline = power > 0 && power + vwatts <= 0;
+    m_watt.setValue(qMax(0.0, power + vwatts), false);
 }
 
 void treadmill::speedSensor(double speed) {
@@ -961,13 +963,12 @@ bool treadmill::simulateInclinationWithSpeed() {
         if (requestInclination != -100) {
             qDebug() << QStringLiteral("treadmill_simulate_inclination_with_speed enabled!") << requestInclination
                      << requestSpeed << m_lastRawSpeedRequested;
-            if (requestSpeed != -1) {
-                requestSpeed =
-                    wattsCalc(w, requestSpeed, requestInclination) * requestSpeed / wattsCalc(w, requestSpeed, 0);
-            } else if (m_lastRawSpeedRequested != -1) {
-                requestSpeed = wattsCalc(w, m_lastRawSpeedRequested, requestInclination) * m_lastRawSpeedRequested /
-                               wattsCalc(w, m_lastRawSpeedRequested, 0);
-            }
+            const double speed = requestSpeed != -1 ? requestSpeed : m_lastRawSpeedRequested;
+            const uint16_t flatWatts = wattsCalc(w, speed, 0);
+            const uint16_t slopeWatts = wattsCalc(w, speed, requestInclination);
+            // no power on a steep decline: there is no speed to calculate, and 0 would stop the belt
+            if (flatWatts > 0 && slopeWatts > 0)
+                requestSpeed = slopeWatts * speed / flatWatts;
         }
         requestInclination = -100;
         return true;
@@ -1000,11 +1001,25 @@ bool treadmill::followPowerBySpeed() {
             m_followPowerLastSpeedWhenTargetSet = -1;
         }
 
-        if (currentInclination().value() != m_followPowerLastInclination && wattsMetric().value() != 0) {
+        // 0 is no data, except when a steep decline takes all the power: then a faster belt can give it back
+        const bool noPowerOnDecline =
+            currentSpeed().value() > 0 &&
+            (powerReceivedFromPowerSensor
+                 ? m_sensorPowerLostOnDecline
+                 : currentInclination().value() < 0 &&
+                       wattsCalc(w, currentSpeed().value(), currentInclination().value()) == 0);
+        if (currentInclination().value() != m_followPowerLastInclination &&
+            (wattsMetric().value() != 0 || noPowerOnDecline)) {
 
             // If not following power mode, calculate new target from current values
             if (targetWatts == -1) {
                 targetWatts = wattsCalc(w, currentSpeed().value(), m_followPowerLastInclination);
+                if (targetWatts <= 0) {
+                    // slow on a decline there was no power to keep
+                    targetWatts = -1;
+                    m_followPowerLastInclination = currentInclination().value();
+                    return false;
+                }
                 m_followPowerLastSpeedWhenTargetSet = currentSpeed().value();
                 qDebug() << "Starting power following mode with target watts:" << targetWatts
                          << "speed:" << m_followPowerLastSpeedWhenTargetSet;
