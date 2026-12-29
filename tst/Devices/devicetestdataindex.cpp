@@ -802,7 +802,7 @@ void DeviceTestDataIndex::Initialize() {
 
     // FIT- is shared by treadmills and rowers: the explicitly selected device
     // must take priority over Horizon's name match.
-    RegisterNewDeviceTestData(QStringLiteral("FIT prefix FTMS rower"))
+    RegisterNewDeviceTestData(DeviceIndex::FTMSRowerFitPrefix)
         ->expectDevice<ftmsrower>()
         ->acceptDeviceName("FIT-D5B2", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(QZSettings::ftms_rower, QStringLiteral("FIT-D5B2"), QZSettings::default_ftms_rower);
