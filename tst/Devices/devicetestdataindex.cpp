@@ -800,8 +800,8 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"YOSUDA-RM", "FEIER-RM", "NICEDAY-RM", "YSD-RM"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceNames({"PM5ROW","PM5XROW","SF-RW"}, DeviceNameComparison::IgnoreCase);
 
-    // FIT- is shared by treadmills and rowers: the override must take priority
-    // over Horizon's name match only when explicitly enabled.
+    // FIT- is shared by treadmills and rowers: the explicitly selected device
+    // must take priority over Horizon's name match.
     RegisterNewDeviceTestData(QStringLiteral("FIT prefix FTMS rower"))
         ->expectDevice<ftmsrower>()
         ->acceptDeviceName("FIT-D5B2", DeviceNameComparison::IgnoreCase)

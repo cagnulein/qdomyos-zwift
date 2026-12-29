@@ -55,6 +55,8 @@ TEST(FtmsRowerDistanceTest, FactorySelectionAndRecordedNotificationsUpdateTheDis
     // Last window is around 13 km/h, instead of the raw pace's 1.65 km/h.
     EXPECT_GT(device->currentSpeed().value(), 10.0);
     EXPECT_LT(device->currentSpeed().value(), 16.0);
+    EXPECT_NEAR(1800.0 / device->currentSpeed().value(),
+                QTime(0, 0).secsTo(device->currentPace()), 1.0);
     const double before = device->currentSpeed().value();
     device->processRowerData(QByteArray::fromHex("2c0b"), 92000); // truncated: no partial update
     EXPECT_DOUBLE_EQ(before, device->currentSpeed().value());
@@ -79,4 +81,30 @@ TEST(FtmsRowerDistanceTest, OtherRowersKeepTheirInstantaneousPace) {
     device.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), "CR 001", 0));
     device.processRowerData(QByteArray::fromHex("2c0b2c1c0004010042047a001200a3020b006000"), 0);
     EXPECT_NEAR(1800.0 / 1090, device.currentSpeed().value(), 0.001);
+}
+
+class FtmsRowerRoutingTestAccess {
+  public:
+    static void feed(horizontreadmill &device) {
+        device.processCharacteristic(QBluetoothUuid(quint16(0x2AD1)),
+            QByteArray::fromHex("2c0b2c1c0004010042047a001200a3020b006000"));
+    }
+};
+
+TEST(FtmsRowerDistanceTest, RowerNotificationSelectsOnlyItsDeviceAndRespectsManualSelection) {
+    TestSettings settings("QZ Tests", "FIT rower detection scope");
+    settings.activate();
+    settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    horizontreadmill device(false, false);
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:55"), "FIT-D5B2", 0);
+    settings.qsettings.setValue(QZSettings::ftms_rower, "OTHER ROWER");
+    FtmsRowerRoutingTestAccess::feed(device);
+    EXPECT_EQ(QString("OTHER ROWER"), settings.qsettings.value(QZSettings::ftms_rower).toString());
+    settings.qsettings.setValue(QZSettings::ftms_rower, QZSettings::default_ftms_rower);
+    FtmsRowerRoutingTestAccess::feed(device);
+    EXPECT_EQ(QString("FIT-D5B2"), settings.qsettings.value(QZSettings::ftms_rower).toString());
+    const auto *other = DeviceRegistry::match(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:66"), "FIT-1596", 0));
+    ASSERT_NE(nullptr, other);
+    EXPECT_EQ(QString("horizontreadmill"), other->id);
 }

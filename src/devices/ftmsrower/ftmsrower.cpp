@@ -462,7 +462,7 @@ void ftmsrower::processRowerData(const QByteArray &newValue, qint64 nowMs) {
                        1000.0;
         }
         index += 3;
-    } else {
+    } else if (!speedFromDistance) {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
