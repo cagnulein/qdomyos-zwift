@@ -38,6 +38,7 @@ int Serialport::closePort() {
 #ifdef WIN32
     if(devicePort != INVALID_HANDLE_VALUE)
         return (int)!CloseHandle(devicePort);
+    return 0; // not open yet: CsafeRunnerThread::run() closes the port before it opens it for the first time
 #elif defined(Q_OS_ANDROID)
     bufRX.clear();
     androidPortOpen = false;
