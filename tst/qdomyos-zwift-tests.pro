@@ -59,6 +59,7 @@ SOURCES += \
         ToolTests/testtrainingloadtestsuite.cpp \
         ToolTests/zwiftworkouttestsuite.cpp \
         ToolTests/workoutimporttestsuite.cpp \
+        ToolTests/windowsappmodetests.cpp \
         Tools/testsettings.cpp \
         Tools/typeidgenerator.cpp \
         Devices/TestSchwinn411510EParser.cpp \
