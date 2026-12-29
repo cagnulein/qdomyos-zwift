@@ -68,6 +68,8 @@ To skip the rest of the warm-up or current interval during an active time-based 
 
 **Next Rows is not limited to Peloton workouts.** A treadmill user confirmed that the interval preview works with QZ's structured training program, including the Garmin workout workflow. The interval-skipping action above was not part of that confirmation.
 
+To see the time remaining in the entire loaded XML (or other supported structured workout), also enable **Peloton Remaining** in **Tiles Options**. Despite its name, the dashboard's **Peloton Rem.** tile uses the loaded QZ training program's remaining time, not just Peloton classes. For an eligible running program with speed/incline or other supported chart targets, select the **Chart** (zigzag line) action on the main dashboard; in the current interface it may be in the three-dot menu. This displays the live workout chart. If no compatible program is loaded or the chart targets are absent, this action may not be visible. These behaviors are verified in the current dashboard and training-program chart code.
+
 ## How often does a heart-rate-controlled XML workout adjust treadmill speed?
 
 Set the `looptimehr` attribute, in seconds, on each HR-controlled XML row. For example, `looptimehr="3"` evaluates the heart-rate target about every three seconds, rather than every two seconds with `looptimehr="2"`. Less frequent updates can reduce competing commands but also slow the HR response; this setting does not change the speed step size.
