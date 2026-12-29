@@ -3758,6 +3758,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Feltöltés az Apple Health szolgáltatásba</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Edzés visszajátszása</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Edzés törlése</translation>
     </message>
@@ -4930,6 +4934,32 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Az edzés FIT-fájlját nem sikerült megosztani</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Előbb fejezd be a folytatott edzést</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Az edzés fájlját nem sikerült beolvasni</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Az edzés visszajátszásához a szimulált eszközök közül csak ezt kapcsold be: „%1”, majd indítsd újra a QZ-t</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>A visszajátszás kész: %1. Nyomd meg az Indítás gombot</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>A visszajátszás elindult: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>A visszajátszás véget ért, az edzés szünetel</translation>
     </message>
     <message>
         <source>meters</source>

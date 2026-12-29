@@ -3732,6 +3732,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Încarcă în Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Redă antrenamentul</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Șterge antrenamentul</translation>
     </message>
@@ -4630,6 +4634,32 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Nu s-a putut partaja fișierul FIT al acestui antrenament</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Încheie mai întâi antrenamentul reluat</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Fișierul antrenamentului nu a putut fi citit</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pentru a reda acest antrenament, activează doar „%1” dintre dispozitivele simulate și repornește QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Redarea este pregătită: %1. Apasă Pornește</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Redarea a început: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Redarea s-a încheiat, antrenamentul este în pauză</translation>
     </message>
     <message>
         <source>Watts</source>

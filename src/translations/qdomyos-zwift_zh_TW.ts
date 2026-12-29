@@ -3732,6 +3732,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>上傳到 Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>重播訓練</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>刪除訓練</translation>
     </message>
@@ -4630,6 +4634,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>無法分享此訓練的 FIT 檔案</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>請先結束已恢復的訓練</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>無法讀取訓練檔案</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>要重播此訓練，請在模擬裝置中只開啟「%1」，然後重新啟動 QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>重播已就緒：%1。請按「開始」</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>重播已開始：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>重播已結束，訓練已暫停</translation>
     </message>
     <message>
         <source>Watts</source>

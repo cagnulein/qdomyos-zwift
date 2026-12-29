@@ -3774,6 +3774,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Nahrát do Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Přehrát trénink</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Odstranit trénink</translation>
     </message>
@@ -4946,6 +4950,32 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Soubor FIT tohoto tréninku se nepodařilo sdílet</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Nejprve dokončete obnovený trénink</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Soubor tréninku nelze přečíst</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pro přehrání tohoto tréninku zapněte ze simulovaných zařízení jen „%1“ a restartujte QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Přehrávání je připraveno: %1. Stiskněte Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Přehrávání začalo: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Přehrávání skončilo, trénink je pozastaven</translation>
     </message>
     <message>
         <source>meters</source>

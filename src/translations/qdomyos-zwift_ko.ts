@@ -3774,6 +3774,10 @@ This may take a few moments on first startup.</source>
         <translation>Apple Health에 업로드</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>운동 다시 재생</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>운동 삭제</translation>
     </message>
@@ -4946,6 +4950,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>이 운동의 FIT 파일을 공유할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>먼저 이어서 하던 운동을 끝내세요</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>운동 파일을 읽을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>이 운동을 다시 재생하려면 시뮬레이션 기기 중 &quot;%1&quot;만 켜고 QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>재생 준비 완료: %1. 시작을 누르세요</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>재생 시작: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>재생이 끝났습니다. 운동이 일시 정지되었습니다</translation>
     </message>
     <message>
         <source>meters</source>

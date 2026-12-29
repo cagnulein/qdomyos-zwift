@@ -3728,6 +3728,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Laadi üles Apple Healthi</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Esita treening uuesti</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Kustuta treening</translation>
     </message>
@@ -4752,6 +4756,32 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Selle treeningu FIT-faili ei õnnestunud jagada</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Lõpeta kõigepealt jätkatud treening</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Treeningu faili ei õnnestunud lugeda</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Selle treeningu taasesitamiseks lülita simuleeritud seadmetest sisse ainult „%1“ ja taaskäivita QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Taasesitus on valmis: %1. Vajuta Alusta</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Taasesitus algas: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Taasesitus lõppes, treening on pausil</translation>
     </message>
     <message>
         <source>License Approved!</source>

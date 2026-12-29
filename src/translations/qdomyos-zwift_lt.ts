@@ -3728,6 +3728,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Įkelti į Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Atkurti treniruotę</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Ištrinti treniruotę</translation>
     </message>
@@ -4752,6 +4756,32 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Nepavyko bendrinti šios treniruotės FIT failo</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Pirmiausia užbaikite pratęstą treniruotę</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Nepavyko perskaityti treniruotės failo</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Norėdami atkurti šią treniruotę, iš imituojamų įrenginių įjunkite tik „%1“ ir paleiskite QZ iš naujo</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Atkūrimas paruoštas: %1. Paspauskite „Pradėti“</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Atkūrimas pradėtas: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Atkūrimas baigtas, treniruotė pristabdyta</translation>
     </message>
     <message>
         <source>License Approved!</source>

@@ -3732,6 +3732,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Μεταφόρτωση στο Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Αναπαραγωγή προπόνησης</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Διαγραφή προπόνησης</translation>
     </message>
@@ -4630,6 +4634,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Δεν ήταν δυνατή η κοινοποίηση του αρχείου FIT αυτής της προπόνησης</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Ολοκληρώστε πρώτα την προπόνηση που συνεχίζεται</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του αρχείου προπόνησης</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Για την αναπαραγωγή αυτής της προπόνησης, ενεργοποιήστε μόνο το «%1» από τις προσομοιωμένες συσκευές και επανεκκινήστε το QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Η αναπαραγωγή είναι έτοιμη: %1. Πατήστε Έναρξη</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Η αναπαραγωγή ξεκίνησε: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Η αναπαραγωγή τελείωσε, η προπόνηση είναι σε παύση</translation>
     </message>
     <message>
         <source>Watts</source>
