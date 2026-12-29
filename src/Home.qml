@@ -443,7 +443,10 @@ readonly property real tileGap: 2 * settings.ui_zoom / 100
                     repeat: true
                     running: true
                     triggeredOnStart: true
-                    onTriggered: workoutTargetFooter.workoutProfile = rootItem.workoutTargetProfile()
+                    onTriggered: {
+                        if (typeof rootItem !== "undefined" && rootItem)
+                            workoutTargetFooter.workoutProfile = rootItem.workoutTargetProfile()
+                    }
                 }
 
                 Rectangle {
