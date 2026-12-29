@@ -1390,7 +1390,7 @@ const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_c
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
 
-const uint32_t allSettingsCount = 1065;
+const uint32_t allSettingsCount = 1066;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
