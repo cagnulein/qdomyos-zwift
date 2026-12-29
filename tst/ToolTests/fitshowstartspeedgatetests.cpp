@@ -7,6 +7,17 @@
 #include <QBluetoothAddress>
 #include <QBluetoothDeviceInfo>
 
+TEST(FitShowDistance, PreservesLegacySpeedAtDefaultCalibration) {
+    EXPECT_DOUBLE_EQ(10.0, fitshowtreadmill::distanceSpeed(10.0, 6.44, 1.0, 0.0));
+}
+
+TEST(FitShowDistance, UsesCorrectedSpeedWithGainOrOffset) {
+    EXPECT_DOUBLE_EQ(6.44, fitshowtreadmill::distanceSpeed(10.0, 6.44, 0.61, 0.34));
+    EXPECT_DOUBLE_EQ(8.0, fitshowtreadmill::distanceSpeed(10.0, 8.0, 0.8, 0.0));
+    EXPECT_DOUBLE_EQ(9.0, fitshowtreadmill::distanceSpeed(10.0, 9.0, 1.0, -1.0));
+    EXPECT_DOUBLE_EQ(0.0, fitshowtreadmill::distanceSpeed(0.0, -1.0, 1.0, -1.0));
+}
+
 // The FitShow firmware may ACK speed commands while in its start countdown,
 // without applying those commands to the motor. Keep the queued workout target
 // until the physical machine reports RUNNING.
