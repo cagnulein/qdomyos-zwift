@@ -17,9 +17,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Install Android APIs and Binder compiler
-        run: sdkmanager 'platforms;android-36' 'build-tools;37.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" 'platforms;android-36' 'build-tools;37.0.0' 'platform-tools'
       - name: Compile the Android bridge and replay telemetry
         run: bash tools/peloton-bike-plus-tests/check-android.sh
   upgrade:
@@ -34,9 +34,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: android-actions/setup-android@v3
       - name: Install APK verification tools
-        run: sdkmanager 'build-tools;37.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" 'build-tools;37.0.0' 'platform-tools'
       - name: Resolve and download the dedicated APK for this commit
         env:
           GH_TOKEN: ${{ github.token }}
