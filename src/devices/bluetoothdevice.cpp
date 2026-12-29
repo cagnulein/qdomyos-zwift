@@ -186,25 +186,36 @@ bool bluetoothdevice::changeFanSpeed(uint8_t speed) {
 bool bluetoothdevice::connected() { return false; }
 
 bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connected, bool workoutRunning, qint64 nowMs) {
+    const bool justPaused = m_workoutRan && !workoutRunning;
+    m_workoutRan = workoutRunning;
     if (connected) {
         m_wasConnected = true;
         m_notConnectedSince = -1;
+        m_idleWhileLost = false;
         if (!m_connectionLost)
             return ConnectionUnchanged;
         m_connectionLost = false;
         m_connectionBack = true;
-        m_idleWhileLost = false;
         holdCounters(false);
         return ConnectionBack;
     }
 
-    // many drivers don't call update_metrics() without a connection: the time before Start or Resume is not a part
-    // of what follows
-    if (!workoutRunning)
-        _lastTimeUpdate = QDateTime::currentDateTime();
+    // many drivers don't call update_metrics() without a connection: count the time up to Pause or Stop now, the time
+    // from there to Resume or Start is not a part of what follows
+    if (!workoutRunning) {
+        const QDateTime now = QDateTime::currentDateTime();
+        if (justPaused && !_firstUpdate &&
+            (currentSpeed().value() > 0.0 || QSettings().value(QZSettings::continuous_moving, true).toBool()))
+            addElapsed(_lastTimeUpdate.msecsTo(now) / 1000.0, !m_connectionLost);
+        _lastTimeUpdate = now;
+    }
     // the same for the distance and the steps of a live sensor: held until the workout goes on
-    if (m_connectionLost && m_idleWhileLost == workoutRunning) {
-        m_idleWhileLost = !workoutRunning;
+    if (!workoutRunning && !m_idleWhileLost) {
+        m_idleWhileLost = true;
+        if (m_connectionLost)
+            holdCounters(true);
+    } else if (workoutRunning && m_idleWhileLost && m_connectionLost) {
+        m_idleWhileLost = false;
         holdCounters(true);
     }
 

@@ -505,6 +505,51 @@ TEST_F(ConnectionLostTest, TheTimeBeforeStartIsNotInTheNewWorkout) {
     EXPECT_NEAR(device.countedTime(), 0, 1e-9);
 }
 
+// Pause and Resume during the interruption: the time before the pause counts, the pause does not
+TEST_F(ConnectionLostTest, ThePauseDuringTheInterruptionIsNotCounted) {
+    LostDevice<treadmill> device;
+    start(device);
+    lose(device);
+    const double before = device.elapsedSeconds();
+    QThread::msleep(500);
+    device.setPaused(true);
+    device.trackConnection(false, false, 20000);
+    EXPECT_GE(device.elapsedSeconds() - before, 0.5);
+    const double atPause = device.elapsedSeconds();
+    QThread::msleep(1000);
+    device.trackConnection(false, false, 21000);
+    EXPECT_DOUBLE_EQ(device.elapsedSeconds(), atPause);
+    device.setPaused(false);
+    device.trackConnection(false, true, 22000);
+    device.trackConnection(true, true, 60000);
+    device.tick();
+    EXPECT_GT(device.elapsedSeconds(), atPause);
+    EXPECT_LT(device.elapsedSeconds() - atPause, 0.9);
+    // nothing else was counted in all this time
+    EXPECT_NEAR(device.countedTime(), before, 1e-9);
+}
+
+// Stop in the first 10 seconds, before the interruption counts as one
+TEST_F(ConnectionLostTest, ANewWorkoutAfterAnEarlyStop) {
+    LostDevice<treadmill> device;
+    start(device);
+    device.setLiveSensors(true, true, true);
+    device.trackConnection(false, true, 1000);
+    device.setPaused(true);
+    device.trackConnection(false, false, 3000);
+    device.clearStats();
+    device.setPaused(false);
+    EXPECT_EQ(device.trackConnection(false, true, 300000), bluetoothdevice::ConnectionLost);
+    device.trackConnection(false, true, 301000);
+    device.trackConnection(true, true, 360000);
+    device.count(50, 5);
+    EXPECT_DOUBLE_EQ(device.km(), 0);
+    EXPECT_DOUBLE_EQ(device.steps(), 0);
+    device.count(1, 0.1);
+    EXPECT_NEAR(device.km(), 0.1, 1e-9);
+    EXPECT_DOUBLE_EQ(device.steps(), 10);
+}
+
 // With a live speed sensor the distance is not held, but the first packet covers also the time before Start
 TEST_F(ConnectionLostTest, ANewWorkoutWithALiveSensor) {
     LostDevice<treadmill> device;

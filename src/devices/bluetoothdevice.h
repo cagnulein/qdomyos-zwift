@@ -1047,7 +1047,8 @@ class bluetoothdevice : public QObject {
     bool m_wasConnected = false;
     bool m_connectionLost = false;
     bool m_connectionBack = false;
-    bool m_idleWhileLost = false; // paused or stopped during the interruption
+    bool m_idleWhileLost = false; // paused or stopped since the machine is missing
+    bool m_workoutRan = false;    // at the last trackConnection()
     qint64 m_notConnectedSince = -1;
     bool m_liveSpeed = false;
     bool m_liveCadence = false;
