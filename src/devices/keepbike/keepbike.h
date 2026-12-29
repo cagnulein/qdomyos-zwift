@@ -52,6 +52,8 @@ class keepbike : public bike {
     static QByteArray buildNewProtocolResistancePayload(resistance_t resistance);
     static NewProtocolMetrics parseNewProtocolMetricsFrame(const QByteArray &packet);
     static resistance_t parseNewProtocolResistanceFrame(const QByteArray &packet);
+    static quint32 newProtocolSessionValue(const QByteArray &payload, quint16 frameIndex,
+                                           quint16 &sessionCounter);
 
     keepbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
@@ -88,6 +90,8 @@ class keepbike : public bike {
     uint8_t counterPoll = 1;
     uint16_t newProtocolSequence = 0x00a0;
     quint32 newProtocolSession = 0;
+    quint16 newProtocolSessionCounter = 0x077a;
+    quint16 newProtocolFrameIndex = 0;
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
