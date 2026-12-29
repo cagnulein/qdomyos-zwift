@@ -1050,6 +1050,32 @@ public:
     QString getStravaAuthUrl() { return stravaAuthUrl; }
     bool stravaWebVisible() { return stravaAuthWebVisible; }
     trainprogram *trainingProgram() { return trainProgram; }
+
+    // Target-power intervals for the live home-screen workout profile.
+    // Read the active program rows (not the workout preview or recorded session samples).
+    Q_INVOKABLE QVariantMap workoutTargetProfile() {
+        QVariantMap profile;
+        QVariantList steps;
+        if (!trainProgram || trainProgram->rows.isEmpty()) {
+            profile.insert(QStringLiteral("loaded"), false);
+            profile.insert(QStringLiteral("steps"), steps);
+            return profile;
+        }
+
+        for (const trainrow &row : qAsConst(trainProgram->rows)) {
+            QVariantMap step;
+            const int duration = row.duration.hour() * 3600 + row.duration.minute() * 60 + row.duration.second();
+            step.insert(QStringLiteral("duration"), duration);
+            step.insert(QStringLiteral("power"), row.power);
+            steps.append(step);
+        }
+
+        profile.insert(QStringLiteral("loaded"), true);
+        profile.insert(QStringLiteral("steps"), steps);
+        profile.insert(QStringLiteral("currentIndex"), trainProgram->currentRowIndex());
+        profile.insert(QStringLiteral("currentElapsed"), trainProgram->currentRowElapsedSeconds());
+        return profile;
+    }
     void updateGearsValue();
     
     DataObject *speed;
