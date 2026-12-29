@@ -436,7 +436,7 @@ readonly property real tileGap: 2 * settings.ui_zoom / 100
                 id: workoutTargetFooter
                 width: gridView.width
                 property var workoutProfile: ({ loaded: false, steps: [] })
-                height: window.ui.modern && workoutProfile.loaded ? 184 : 0
+                height: window.ui.modern && workoutProfile.loaded ? 326 : 0
 
                 Timer {
                     interval: 1000
@@ -444,8 +444,10 @@ readonly property real tileGap: 2 * settings.ui_zoom / 100
                     running: true
                     triggeredOnStart: true
                     onTriggered: {
-                        if (typeof rootItem !== "undefined" && rootItem)
+                        if (typeof rootItem !== "undefined" && rootItem) {
                             workoutTargetFooter.workoutProfile = rootItem.workoutTargetProfile()
+                            liveMetricsCanvas.requestPaint()
+                        }
                     }
                 }
 
@@ -544,6 +546,66 @@ readonly property real tileGap: 2 * settings.ui_zoom / 100
                         ctx.fillText("0 W", left, height - 5);
                         ctx.textAlign = "right";
                         ctx.fillText(Math.round(maxPower) + " W", right, height - 5);
+                    }
+                }
+                Text {
+                    x: 16
+                    y: 180
+                    text: qsTr("LIVE POWER / RESISTANCE")
+                    color: window.ui.textMuted
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    visible: workoutTargetFooter.height > 0
+                }
+
+                Row {
+                    x: 16
+                    y: 198
+                    spacing: 14
+                    visible: workoutTargetFooter.height > 0
+                    Rectangle { width: 14; height: 3; anchors.verticalCenter: parent.verticalCenter; color: window.ui.accent }
+                    Text { text: qsTr("Power"); color: window.ui.textMuted; font.pixelSize: 10 }
+                    Rectangle { width: 14; height: 3; anchors.verticalCenter: parent.verticalCenter; color: window.ui.ok }
+                    Text { text: qsTr("Resistance"); color: window.ui.textMuted; font.pixelSize: 10 }
+                }
+
+                Canvas {
+                    id: liveMetricsCanvas
+                    x: 14
+                    y: 218
+                    width: parent.width - 28
+                    height: 96
+                    visible: workoutTargetFooter.height > 0
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        if (typeof rootItem === "undefined" || !rootItem) return;
+                        var watts = rootItem.workout_watt_points || [];
+                        var resistance = rootItem.workout_resistance_points || [];
+                        var count = Math.min(watts.length, resistance.length);
+                        if (count < 2) return;
+
+                        var maxW = 1, maxR = 1;
+                        for (var i = 0; i < count; ++i) {
+                            maxW = Math.max(maxW, watts[i]);
+                            maxR = Math.max(maxR, resistance[i]);
+                        }
+                        var pad = 3, plotW = width - 2 * pad, plotH = height - 2 * pad;
+                        function drawSeries(values, maxValue, color) {
+                            ctx.strokeStyle = color;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (var j = 0; j < count; ++j) {
+                                var x = pad + plotW * j / (count - 1);
+                                var y = height - pad - plotH * Math.max(0, values[j]) / maxValue;
+                                if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                            }
+                            ctx.stroke();
+                        }
+                        drawSeries(watts, maxW, window.ui.accent);
+                        drawSeries(resistance, maxR, window.ui.ok);
                     }
                 }
             }
