@@ -1,4 +1,5 @@
 #include "soleelliptical.h"
+#include "soleprofile.h"
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -435,25 +436,29 @@ void soleelliptical::btinit(bool startTape) {
     bool sole_elliptical_e55 =
         settings.value(QZSettings::sole_elliptical_e55, QZSettings::default_sole_elliptical_e55).toBool();
 
+    const auto profile = SoleProfile::makePacket(
+        sole_elliptical_e55,
+        settings.value(QZSettings::sex, QZSettings::default_sex).toString().compare(QStringLiteral("Female"), Qt::CaseInsensitive) == 0,
+        settings.value(QZSettings::age, QZSettings::default_age).toDouble(),
+        settings.value(QZSettings::weight, QZSettings::default_weight).toDouble(),
+        settings.value(QZSettings::height, QZSettings::default_height).toDouble());
+
     if (!sole_elliptical_e55) {
         // set speed and incline to 0
         uint8_t initData1[] = {0x5b, 0x01, 0xf0, 0x5d};
         uint8_t initData2[] = {0x5b, 0x02, 0x03, 0x01, 0x5d};
-        uint8_t initData3[] = {0x5b, 0x06, 0x07, 0x01, 0x23, 0x00, 0x9b, 0xaa, 0x5d};
+        auto initData3 = profile;
         uint8_t initData4[] = {0x5b, 0x03, 0x08, 0x10, 0x01, 0x5d};
         uint8_t initData5[] = {0x5b, 0x05, 0x04, 0xFF, 0x00, 0x00, 0x00, 0x5d}; // 0xFF is the duration of the workout
         uint8_t initData6[] = {0x5b, 0x02, 0x02, 0x02, 0x5d};
         uint8_t initData7[] = {0x5b, 0x02, 0x03, 0x04, 0x5d};
 
-        initData3[4] = settings.value(QZSettings::age, QZSettings::default_age).toUInt();
-        initData3[6] = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 2.20462;
-
         writeCharacteristic(initData1, sizeof(initData1), QStringLiteral("init"));
         writeCharacteristic(initData1, sizeof(initData1), QStringLiteral("init"));
         writeCharacteristic(initData1, sizeof(initData1), QStringLiteral("init"));
         writeCharacteristic(initData2, sizeof(initData2), QStringLiteral("init"));
         writeCharacteristic(initData2, sizeof(initData2), QStringLiteral("init"));
-        writeCharacteristic(initData3, sizeof(initData3), QStringLiteral("init"));
+        writeCharacteristic(initData3.data(), initData3.size(), QStringLiteral("init"));
         writeCharacteristic(initData4, sizeof(initData4), QStringLiteral("init"));
         writeCharacteristic(initData5, sizeof(initData5), QStringLiteral("init"));
         writeCharacteristic(initData6, sizeof(initData6), QStringLiteral("init"));
@@ -463,7 +468,7 @@ void soleelliptical::btinit(bool startTape) {
         uint8_t initData2[] = {0x5b, 0x02, 0x03, 0x01, 0x5d};
         uint8_t initData3[] = {0x5b, 0x04, 0x00, 0x09, 0x4f, 0x4b, 0x5d};
         uint8_t initData4[] = {0x5b, 0x04, 0x00, 0x10, 0x4f, 0x4b, 0x5d};
-        uint8_t initData5[] = {0x5b, 0x06, 0x07, 0x01, 0x23, 0x00, 0x9b, 0x43, 0x5d};
+        auto initData5 = profile;
         uint8_t initData6[] = {0x5b, 0x03, 0x08, 0x10, 0x01, 0x5d};
         uint8_t initData7[] = {0x5b, 0x05, 0x04, 0x0a, 0x00, 0x00, 0x00, 0x5d};
         uint8_t initData8[] = {0x5b, 0x02, 0x02, 0x02, 0x5d};
@@ -479,7 +484,7 @@ void soleelliptical::btinit(bool startTape) {
         writeCharacteristic(initData3, sizeof(initData3), QStringLiteral("init"));
         writeCharacteristic(initData4, sizeof(initData4), QStringLiteral("init"));
         writeCharacteristic(initData4, sizeof(initData4), QStringLiteral("init"));
-        writeCharacteristic(initData5, sizeof(initData5), QStringLiteral("init"));
+        writeCharacteristic(initData5.data(), initData5.size(), QStringLiteral("init"));
         writeCharacteristic(initData6, sizeof(initData6), QStringLiteral("init"));
         writeCharacteristic(initData7, sizeof(initData7), QStringLiteral("init"));
         writeCharacteristic(initData8, sizeof(initData8), QStringLiteral("init"));
