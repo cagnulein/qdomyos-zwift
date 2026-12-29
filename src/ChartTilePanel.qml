@@ -199,7 +199,8 @@ Item {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.StaticText
                     Accessible.name: text
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                 }
                 UiSwitchDelegate {
                     visible: panel.hasAverages

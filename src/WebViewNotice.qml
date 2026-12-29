@@ -53,6 +53,7 @@ Column {
         font.pixelSize: window.ui.fontTitle
         font.weight: Font.DemiBold
         color: window.ui.modern ? window.ui.textMain : Material.foreground
+        Accessible.ignored: window.modalOpen
     }
 
     Label {
@@ -62,6 +63,7 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: window.ui.fontBody
         color: window.ui.modern ? window.ui.textMuted : Material.foreground
+        Accessible.ignored: window.modalOpen
     }
 
     UiButton {
@@ -70,5 +72,6 @@ Column {
         // the Back of the wizard, already translated
         text: qsTranslate("Wizard", "Back")
         onClicked: window.navigateBack(true)
+        Accessible.ignored: window.modalOpen
     }
 }
