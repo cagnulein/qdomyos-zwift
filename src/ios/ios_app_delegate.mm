@@ -83,11 +83,41 @@
 
 @end
 
+// The window of the scene becomes the key one as soon as it is shown or its scene is active. Qt does it when it
+// activates its window (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2), but at the start there is
+// no scene yet (qios-uiscene.patch), and the scene has no key window until the first touch (QTBUG-152760, open, Qt 6.12
+// too). VoiceOver may never give a touch, and the file dialogs of Qt (qiosfiledialog.mm:119-121) and the support email are
+// shown from the key window: with none, nothing opens. Another key window, of the system or of a sheet, is left as it is
+static void qzMakeSceneWindowKey(UIWindowScene *scene) {
+    UIWindow *shown = nil;
+    for (UIWindow *window in scene.windows) {
+        if (window.isKeyWindow)
+            return;
+        if (!shown && !window.hidden && [window isKindOfClass:NSClassFromString(@"QUIWindow")])
+            shown = window;
+    }
+    if (!shown)
+        return;
+    [shown makeKeyWindow];
+    qDebug() << "QZ iOS: the window of the scene is made key:" << bool(shown.isKeyWindow);
+}
+
 @implementation QIOSApplicationDelegate (QZApplicationDelegate)
 
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     qDebug() << "QZ iOS launch";
+
+    NSNotificationCenter *notifications = [NSNotificationCenter defaultCenter];
+    [notifications addObserverForName:UIWindowDidBecomeVisibleNotification object:nil queue:nil
+                           usingBlock:^(NSNotification *note) {
+                               qzMakeSceneWindowKey(((UIWindow *)note.object).windowScene);
+                           }];
+    [notifications addObserverForName:UISceneDidActivateNotification object:nil queue:nil
+                           usingBlock:^(NSNotification *note) {
+                               if ([note.object isKindOfClass:[UIWindowScene class]])
+                                   qzMakeSceneWindowKey((UIWindowScene *)note.object);
+                           }];
 
     UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
     [center requestAuthorizationWithOptions:UNAuthorizationOptionBadge
@@ -1008,9 +1038,8 @@ static QQuickItem *qzSpinBoxOf(QQuickItem *input) {
     }
     [self takeHint];
     [qtView addSubview:_clip]; // above the web views; its place for VoiceOver: standAmongElements
-    // The keyboard comes only for the key window. Qt makes its window that one when it activates it
-    // (QIOSWindow::requestActivateWindow, qioswindow.mm:290-304 of v5.15.2): not at the start when there is no scene
-    // yet (qios-uiscene.patch), and then at the first touch, which VoiceOver may never give
+    // The keyboard comes only for the key window. The window of Qt is that one from the start (qzMakeSceneWindowKey);
+    // here for another window that was key and is gone
     [qtView.window makeKeyWindow];
     if (![_field becomeFirstResponder]) {
         qDebug() << "QZ VoiceOver native field: no keyboard for" << item;
