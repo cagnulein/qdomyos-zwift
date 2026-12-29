@@ -102,6 +102,13 @@ TEST(FtmsRowerDistanceTest, RowerNotificationSelectsOnlyItsDeviceAndRespectsManu
     FtmsRowerRoutingTestAccess::feed(device);
     EXPECT_EQ(QString("OTHER ROWER"), settings.qsettings.value(QZSettings::ftms_rower).toString());
     settings.qsettings.setValue(QZSettings::ftms_rower, QZSettings::default_ftms_rower);
+    // A manual No from the earlier APK remains a No.
+    settings.qsettings.setValue(QZSettings::fit_prefix_rower_detection_done, true);
+    settings.qsettings.setValue(QZSettings::fit_prefix_rower, false);
+    FtmsRowerRoutingTestAccess::feed(device);
+    EXPECT_EQ(QZSettings::default_ftms_rower, settings.qsettings.value(QZSettings::ftms_rower).toString());
+    // Its old global Yes migrates only after this device reports actual Rower Data.
+    settings.qsettings.setValue(QZSettings::fit_prefix_rower, true);
     FtmsRowerRoutingTestAccess::feed(device);
     EXPECT_EQ(QString("FIT-D5B2"), settings.qsettings.value(QZSettings::ftms_rower).toString());
     const auto *other = DeviceRegistry::match(QBluetoothDeviceInfo(QBluetoothAddress("00:11:22:33:44:66"), "FIT-1596", 0));

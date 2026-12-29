@@ -1733,7 +1733,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         uuid == QBluetoothUuid((quint16)0x2AD1) && newValue.size() >= 5 &&
         (settings.value(QZSettings::ftms_rower, QZSettings::default_ftms_rower).toString().contains(QZSettings::default_ftms_rower) ||
          !bluetoothDevice.name().compare(settings.value(QZSettings::ftms_rower).toString(), Qt::CaseInsensitive)) &&
-        !settings.value(QZSettings::fit_prefix_rower_detection_done, QZSettings::default_fit_prefix_rower_detection_done).toBool()) {
+        (!settings.value(QZSettings::fit_prefix_rower_detection_done, QZSettings::default_fit_prefix_rower_detection_done).toBool() ||
+         settings.value(QZSettings::fit_prefix_rower, QZSettings::default_fit_prefix_rower).toBool())) {
         settings.setValue(QZSettings::fit_prefix_rower_detection_done, true);
         settings.setValue(QZSettings::fit_prefix_rower, true);
         settings.setValue(QZSettings::ftms_rower, bluetoothDevice.name());
