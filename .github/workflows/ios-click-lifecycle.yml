@@ -21,6 +21,8 @@ jobs:
         run: |
           c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -g tst/ios_gatt_lifecycle/reset.cpp -o /tmp/gatt-reset
           /tmp/gatt-reset
+      - name: Test cached Polar controller reuse
+        run: python3 tst/ios_peripheral_recovery/run_cached_hr.py
   native-ownership:
     runs-on: macos-15-intel
     steps:
@@ -29,3 +31,6 @@ jobs:
         run: |
           clang++ -std=c++11 -Wall -Wextra -Werror -fno-objc-arc -fsanitize=address,undefined -g tst/ios_gatt_lifecycle/ownership.mm -framework Foundation -o /tmp/gatt-ownership
           /tmp/gatt-ownership
+
+      - name: Test ROUVY publication reset and reconnect
+        run: python3 tst/ios_peripheral_recovery/run_swift.py
