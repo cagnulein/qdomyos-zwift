@@ -6660,7 +6660,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
-        <translation>Автоматичен наклон на бягащата пътека в Zwift (разпознаване на екрана с ИИ)</translation>
+        <translation>Автоматичен наклон на пътеката в Zwift (ИИ чете екрана)</translation>
     </message>
     <message>
         <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>

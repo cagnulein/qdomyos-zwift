@@ -7636,7 +7636,7 @@ Zezwolić QZ na zmianę tej wartości?
     </message>
     <message>
         <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
-        <translation>Automatyczne sterowanie nachyleniem bieżni przez Zwift (odczyt ekranu przez AI)</translation>
+        <translation>Automatyczne nachylenie bieżni ze Zwift (odczyt ekranu przez AI)</translation>
     </message>
     <message>
         <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>

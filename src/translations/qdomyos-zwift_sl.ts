@@ -7720,7 +7720,7 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
     </message>
     <message>
         <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
-        <translation>Samodejni naklon steze za Zwift (UI bere zaslon)</translation>
+        <translation>Samodejni naklon steze za Zwift (umetna inteligenca bere zaslon)</translation>
     </message>
     <message>
         <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>

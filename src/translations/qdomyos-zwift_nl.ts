@@ -7636,7 +7636,7 @@ Mag QZ deze waarde wijzigen?
     </message>
     <message>
         <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
-        <translation>Automatische helling van de loopband via Zwift (AI-schermherkenning)</translation>
+        <translation>Automatische helling loopband via Zwift (AI-schermherkenning)</translation>
     </message>
     <message>
         <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
