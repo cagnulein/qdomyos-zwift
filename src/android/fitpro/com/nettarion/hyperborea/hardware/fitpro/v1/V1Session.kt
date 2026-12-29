@@ -464,11 +464,15 @@ class V1Session(
         )
         pollFields = computePollFields(supportedBitFields)
         detectedDeviceType = DeviceDatabase.deviceTypeFromEquipmentId(equipmentDeviceId)
-        pollReadBatches = if (detectedDeviceType == DeviceType.BIKE) {
-            bikeUsbReadBatches(pollFields).also { batches ->
+        pollReadBatches = when (detectedDeviceType) {
+            DeviceType.BIKE -> bikeUsbReadBatches(pollFields).also { batches ->
                 logger.i(TAG, "V1 bike USB read batches: ${batches.map { 5 + it.sumOf { field -> field.sizeBytes } }} bytes")
             }
-        } else listOf(pollFields)
+            DeviceType.TREADMILL -> treadmillUsbReadBatches(pollFields).also { batches ->
+                logger.i(TAG, "V1 treadmill USB read batches: ${batches.map { 5 + it.sumOf { field -> field.sizeBytes } }} bytes")
+            }
+            else -> listOf(pollFields)
+        }
         logger.d(TAG, "Detected device type: $detectedDeviceType")
 
         delay(COMMAND_DELAY_MS)
@@ -571,6 +575,10 @@ class V1Session(
     fun uses71017GearResistance(): Boolean = model == 71017 && hasGearControlFields()
 
     fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance() || uses71017GearResistance()
+
+    /** Bikes (#5975) and treadmills (#6162 / C1650) need USB-sized batches and exact-length decode. */
+    private fun usesStrictUsbPolling(): Boolean =
+        detectedDeviceType == DeviceType.BIKE || detectedDeviceType == DeviceType.TREADMILL
 
     fun usesS22iSoftwareErg(): Boolean = usesS22iGearResistance() && softwareErgMaxResistance() > 0
 
@@ -942,7 +950,7 @@ class V1Session(
         }
 
         val decoded = try {
-            if (detectedDeviceType == DeviceType.BIKE) {
+            if (usesStrictUsbPolling()) {
                 V1Codec.decodeUsbDataResponse(firstPacket, readFields)
                     ?: throw IllegalStateException("Invalid USB data reply: bytes=${firstPacket.size}, declared=${firstPacket.getOrNull(1)?.toInt()?.and(0xFF)}, expected=${5 + readFields.sumOf { it.sizeBytes }}")
             } else readResponse(firstPacket, readFields)
