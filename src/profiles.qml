@@ -37,6 +37,13 @@ ColumnLayout {
         property string profile_name: "default"
     }
 
+    // Enter in the name field: written through C++, which tells the menu (window.currentProfileName).
+    // The copy too, so a later write of this copy does not put the old name back
+    function setNameInUse(name) {
+        settings.profile_name = name
+        rootItem.setProfileName(name)
+    }
+
     Loader {
         id: fileDialogLoader
         active: false
@@ -186,7 +193,7 @@ ColumnLayout {
                 Accessible.name: qsTr("Profile name") + ": " + text
                 text: settings.profile_name
                 font.pixelSize: window.ui.fontTitleSmall
-                onAccepted: settings.profile_name = text
+                onAccepted: setNameInUse(text)
                 onActiveFocusChanged: if (activeFocus) cursorPosition = text.length
             }
             RowLayout {
@@ -278,7 +285,7 @@ ColumnLayout {
             id: profileCard
             readonly property bool selected: ListView.isCurrentItem
             readonly property string profileName: fileName.substring(0, fileName.length-4)
-            readonly property bool active: profileName === settings.profile_name
+            readonly property bool active: profileName === window.currentProfileName
             width: ListView.view.width - profilesPage.modernMargin
             // Material 3 list item: two lines (name, "Active") at least 72, the icon and the button 16
             // from the edges, the text 16 after the icon; a bigger text grows it, 8 above and below
@@ -434,7 +441,7 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            onAccepted: settings.profile_name = text
+            onAccepted: setNameInUse(text)
             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
         }
         Button {
@@ -482,7 +489,7 @@ ColumnLayout {
                                 FolderListModel.Ready && list.clicked == false) {
                             for(var i=0; i<folderModel.count; i++) {
                                 if(folderModel.get(i,
-                                                   "fileBaseName") === settings.profile_name) {
+                                                   "fileBaseName") === window.currentProfileName) {
                                     list.currentIndex = i;
                                     modernList.currentIndex = i;
                                     return;

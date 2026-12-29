@@ -1,0 +1,250 @@
+name: QZ public attachment log inspector
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      attachment:
+        description: Public GitHub user-attachments/files URL
+        required: true
+        type: string
+      offset:
+        description: First diagnostic record (zero-based)
+        default: '0'
+        type: string
+      limit:
+        description: Maximum records (1-1000)
+        default: '300'
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/qz-log-inspector.yml'
+
+# No repository token access, secrets, checkout or third-party actions.
+permissions: {}
+
+jobs:
+  inspect:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.actor == github.repository_owner &&
+        (github.event_name == 'workflow_dispatch' ||
+         (github.event_name == 'issue_comment' &&
+          github.event.comment.user.login == github.repository_owner &&
+          startsWith(github.event.comment.body, '/qz-log '))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate or extract BLE diagnostics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import gzip
+          import io
+          import json
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          from collections import Counter
+
+          MAX_DOWNLOAD = 25 * 1024 * 1024
+          MAX_UNPACKED = 64 * 1024 * 1024
+          MAX_FILES = 32
+          ATTACHMENT = re.compile(
+              r'https://github\.com/user-attachments/files/[0-9]+/'
+              r'[A-Za-z0-9._%+()~-]{1,250}\Z', re.ASCII)
+          UUID = re.compile(
+              r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b', re.I)
+          INCOMING = re.compile(
+              r'(?<!<)<<\s+"?((?:[0-9a-fA-F]{2}[ \t]+){1,127}'
+              r'[0-9a-fA-F]{2}|[0-9a-fA-F]{2,256})"?\s*$')
+          METRIC = re.compile(
+              r'\bCurrent (Cadence|Speed|Distance|KCal|watt|Power|Resistance|'
+              r'CrankRevs(?:Read)?|heart):\s*"?'
+              r'(-?\d{1,15}(?:\.\d{1,12})?)"?\s*$', re.I)
+          EVENT_TIME = re.compile(r'\bLastCrankEventTime:\s*"?(\d{1,10})"?\s*$')
+
+          def valid_attachment(url):
+              return bool(ATTACHMENT.fullmatch(url))
+
+          def trusted_target(url):
+              try:
+                  p = urllib.parse.urlsplit(url)
+                  if p.scheme != 'https' or p.port not in (None, 443) or p.username or p.password:
+                      return False
+                  host = p.hostname or ''
+                  return host in {
+                      'github.com', 'objects.githubusercontent.com',
+                      'release-assets.githubusercontent.com',
+                      'user-images.githubusercontent.com',
+                      'private-user-images.githubusercontent.com',
+                  } or bool(re.fullmatch(
+                      r'github-production-user-asset-[a-f0-9]+\.s3'
+                      r'(?:[.-][a-z0-9-]+)?\.amazonaws\.com', host))
+              except ValueError:
+                  return False
+
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not trusted_target(newurl):
+                      raise ValueError('Untrusted redirect target')
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def read_limited(stream, maximum):
+              data = stream.read(maximum + 1)
+              if len(data) > maximum:
+                  raise ValueError('Size limit exceeded')
+              return data
+
+          def download(url):
+              if not valid_attachment(url):
+                  raise ValueError('Invalid attachment URL')
+              opener = urllib.request.build_opener(SafeRedirect())
+              req = urllib.request.Request(url, headers={'User-Agent': 'QZ-log-inspector/1'})
+              with opener.open(req, timeout=30) as response:
+                  if not trusted_target(response.geturl()):
+                      raise ValueError('Invalid final download URL')
+                  return read_limited(response, MAX_DOWNLOAD)
+
+          def unpack(data):
+              # Never extract paths or execute any downloaded content.
+              if zipfile.is_zipfile(io.BytesIO(data)):
+                  remaining = MAX_UNPACKED
+                  with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                      files = [x for x in archive.infolist() if not x.is_dir()]
+                      if len(files) > MAX_FILES:
+                          raise ValueError('Too many ZIP members')
+                      for member in files:
+                          if not member.filename.lower().endswith(('.log', '.txt')):
+                              continue
+                          if member.file_size > remaining:
+                              raise ValueError('Expanded size limit exceeded')
+                          with archive.open(member) as stream:
+                              contents = read_limited(stream, remaining)
+                          remaining -= len(contents)
+                          yield contents
+              elif data.startswith(b'\x1f\x8b'):
+                  with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+                      yield read_limited(stream, MAX_UNPACKED)
+              else:
+                  if len(data) > MAX_UNPACKED or b'\x00' in data[:4096]:
+                      raise ValueError('Unsupported binary attachment')
+                  yield data
+
+          def diagnostics(data):
+              # Export only validated incoming hex and numeric metrics;
+              # never publish complete settings, URLs or arbitrary log lines.
+              last_uuid = '-'
+              last_uuid_line = -100
+              for lineno, line in enumerate(io.BytesIO(data), 1):
+                  if len(line) > 16384:
+                      continue
+                  line = line.decode('utf-8', errors='replace').rstrip()
+                  if '<< char' in line:
+                      found = UUID.search(line)
+                      last_uuid = found.group(0).lower() if found else '-'
+                      last_uuid_line = lineno
+                  match = INCOMING.search(line)
+                  if match:
+                      payload = ''.join(match.group(1).split()).lower()
+                      if len(payload) % 2 == 0:
+                          uuid = last_uuid if lineno - last_uuid_line <= 3 else '-'
+                          yield lineno, 'BLE_RX', uuid + ' ' + payload
+                      continue
+                  match = METRIC.search(line)
+                  if match:
+                      yield lineno, 'METRIC', match.group(1).lower() + '=' + match.group(2)
+                      continue
+                  match = EVENT_TIME.search(line)
+                  if match:
+                      yield lineno, 'METRIC', 'crank_event_time=' + match.group(1)
+
+          def bounds(offset, limit):
+              if not re.fullmatch(r'[0-9]{1,9}', str(offset)) or not re.fullmatch(r'[0-9]{1,4}', str(limit)):
+                  raise ValueError('Invalid offset or limit')
+              offset, limit = int(offset), int(limit)
+              if not 1 <= limit <= 1000:
+                  raise ValueError('Limit must be 1..1000')
+              return offset, limit
+
+          def selftest():
+              url = 'https://github.com/user-attachments/files/123/example.log.gz'
+              assert valid_attachment(url)
+              for bad in [url + '?token=x', 'http://github.com/user-attachments/files/1/a.log',
+                          'https://github.com.evil.test/user-attachments/files/1/a.log']:
+                  assert not valid_attachment(bad)
+              assert trusted_target('https://objects.githubusercontent.com/a?signature=x')
+              assert not trusted_target('https://evil.test/a')
+              assert not trusted_target('https://github.com@evil.test/a')
+              sample = (b'Debug: << char QBluetoothUuid("{00002a63-0000-1000-8000-00805f9b34fb}")\n'
+                        b'Debug: "<< 30 00 10 00 23 00 00 00 fe 1f 00 00 00 00"\n'
+                        b'Debug: "Current Cadence: 82.5"\n'
+                        b'Debug: password=must-not-be-exported\n'
+                        b'Debug: "LastCrankEventTime: 1024"\n')
+              expected = [(2, 'BLE_RX', '00002a63-0000-1000-8000-00805f9b34fb 3000100023000000fe1f00000000'),
+                          (3, 'METRIC', 'cadence=82.5'),
+                          (5, 'METRIC', 'crank_event_time=1024')]
+              assert list(diagnostics(sample)) == expected
+              assert list(unpack(gzip.compress(sample))) == [sample]
+              zipped = io.BytesIO()
+              with zipfile.ZipFile(zipped, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+                  z.writestr('../test.log', sample)
+                  z.writestr('ignored.exe', b'not executable')
+              assert list(unpack(zipped.getvalue())) == [sample]
+              assert bounds('0', '300') == (0, 300)
+              try:
+                  read_limited(io.BytesIO(b'ab'), 1)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('Size limit not enforced')
+              print('SELFTEST PASS: URL policy, packet extraction, metric filtering, ZIP/gzip and size limits')
+
+          def main():
+              selftest()
+              event_name = os.environ['GITHUB_EVENT_NAME']
+              if event_name == 'pull_request':
+                  return
+              with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as f:
+                  event = json.load(f)
+              if event_name == 'issue_comment':
+                  parts = event['comment']['body'].strip().split()
+                  if not 2 <= len(parts) <= 4 or parts[0] != '/qz-log':
+                      raise ValueError('Usage: /qz-log URL [offset] [limit]')
+                  url = parts[1]
+                  offset, limit = bounds(*(parts[2:] + ['0', '300'][len(parts)-2:]))
+              else:
+                  inputs = event['inputs']
+                  url = inputs['attachment']
+                  offset, limit = bounds(inputs.get('offset', '0'), inputs.get('limit', '300'))
+              data = download(url)
+              print('Downloaded bytes:', len(data))
+              counts = Counter()
+              total = 0
+              selected = 0
+              members = 0
+              for member_no, contents in enumerate(unpack(data), 1):
+                  members += 1
+                  for line, kind, value in diagnostics(contents):
+                      counts[kind] += 1
+                      if offset <= total < offset + limit:
+                          print(f'{total:08d} file={member_no} line={line} {kind} {value}')
+                          selected += 1
+                      total += 1
+              print(f'Files={members} records={total} emitted={selected} offset={offset}')
+              print('Counts:', dict(counts))
+              if total > offset + limit:
+                  print('Next offset:', offset + limit)
+              if not total:
+                  print('No recognized diagnostics; do not infer missing packets from this result.')
+
+          try:
+              main()
+          except Exception as exc:
+              # Never print exception messages containing signed redirect URLs.
+              print('Inspector failed:', type(exc).__name__)
+              raise SystemExit(1)
+          PY

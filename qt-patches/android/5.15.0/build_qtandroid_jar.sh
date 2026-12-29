@@ -2,7 +2,8 @@
 # Rebuilds jar/QtAndroid.jar: the QtAndroid.jar of the Qt that CI builds with (stock 5.15.0
 # overlaid with qt-5.15.0-android-page16k) where only the classes of the patched sources in
 # qtbase/src/android/jar/src/ are replaced by the ones compiled from them (see the 000N-*.patch
-# files): QtInputConnection (0005) and QtAccessibilityDelegate with its inner classes (0007).
+# files): QtInputConnection (0005), QtAccessibilityDelegate with its inner classes (0007),
+# QtNative (0008).
 # Every class of a patched source is replaced, inner and anonymous ones too (QtAccessibilityDelegate$1
 # ...), so they come from one compilation; every other class stays byte-for-byte the original.
 #

@@ -38,6 +38,23 @@ T.Button {
         if (control.modern && control.applyOnSelect && control.enabled)
             control.clicked()
     }
+    // A screen reader's press (VoiceOver's double tap: accessibilityActivate() runs the press action
+    // and answers YES, quiaccessibilityelement.mm v5.15.2:170-183) did nothing: a Qt 5.15 button has
+    // no accessible press. As Qt 6.5+ does (qtdeclarative 705659eaaf, accessiblePressAction() ->
+    // trigger(), qquickabstractbutton.cpp v6.8.0:371-383, 1339-1343): clicked() while enabled. Not while
+    // hidden, as a finger cannot tap it either. A checkable button (Changed on the settings page) first
+    // changes its state as a finger's release does (nextCheckState(), v5.15.2:176-177, 1151-1155: a checked
+    // auto-exclusive one stays checked), so onClicked reads the new checked. A UiButton given an action
+    // would need action.trigger() here: clicked() does not trigger it.
+    // Not needed from Qt 6.5 (there this handler, when set, runs instead of trigger(): no double click).
+    // TalkBack does not come here: main.cpp presses a button with the space key (clickKind())
+    Accessible.onPressAction: {
+        if (!control.enabled || !control.visible)
+            return
+        if (control.checkable && !(control.checked && control.autoExclusive))
+            control.toggle()
+        control.clicked()
+    }
     Component.onCompleted: {
         if (!parent)
             return
@@ -110,6 +127,9 @@ T.Button {
     // is about 1.1 : 1 there and the pill is not seen, so it takes textMain at 10 % (12 % in the
     // dark), like the danger pill takes the danger colour at 16 %. The classic look ignores it
     property bool cardSurface: false
+    // Modern look: a 1 dp outline in the accent on the tonal pill - an action next to the buttons that
+    // only close (Help beside "Not now"), weaker than a highlighted one. The classic look ignores it
+    property bool outlined: false
     // the accent of the same name in the opposite theme
     readonly property color inverseAccent: {
         const u = window.ui
@@ -185,6 +205,8 @@ T.Button {
                   : window.ui.surfaceHighest)
                : (!control.enabled ? control.Material.buttonDisabledColor :
                   control.highlighted ? control.Material.highlightedButtonColor : control.Material.buttonColor)
+        border.width: control.modern && control.outlined && control.enabled ? 1 : 0
+        border.color: control.inverseAccent
 
         PaddedRectangle {
             y: parent.height - 4

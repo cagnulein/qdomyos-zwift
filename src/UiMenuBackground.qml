@@ -7,6 +7,10 @@ import QtQuick.Effects
 // gives a popup) made the list one colour with the page, a dark hole on a light card and lost
 // on a dark one; an outline does not lift it off the page as the shadow does
 Rectangle {
+    id: menuBackground
+    // A sheet at the bottom of the page has its shadow above it (ChartTilePanel)
+    property real shadowOffset: 2
+    property real shadowOpacity: window.ui.dark ? 0.5 : 0.22
     radius: 16
     color: window.ui.surfaceHigh
 
@@ -15,8 +19,8 @@ Rectangle {
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowHorizontalOffset: 0
-        shadowVerticalOffset: 2
+        shadowVerticalOffset: menuBackground.shadowOffset
         shadowBlur: 0.5
-        shadowColor: Qt.rgba(0, 0, 0, window.ui.dark ? 0.5 : 0.22)
+        shadowColor: Qt.rgba(0, 0, 0, menuBackground.shadowOpacity)
     }
 }

@@ -76,7 +76,14 @@ void npecablebike::update() {
         // BLE power readings already have watt gain/offset applied.
         // Preserve the periodic zero-power reset without reprocessing positive power.
         const uint16_t currentWatts = watts();
-        const bool resetPower = currentWatts == 0 || (!paused && currentSpeed().value() == 0);
+        QSettings settings;
+        // CABLE delivers power and cadence in separate notifications. Keep positive
+        // power until the next cadence packet can calculate speed from it.
+        const bool cablePowerBasedSpeed =
+            bluetoothDevice.name().startsWith(QStringLiteral(">CABLE"), Qt::CaseInsensitive) &&
+            settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool();
+        const bool resetPower = currentWatts == 0 ||
+                                (!cablePowerBasedSpeed && !paused && currentSpeed().value() == 0);
         update_metrics(resetPower, resetPower ? 0 : currentWatts);
 
         // updating the treadmill console every second
@@ -211,12 +218,9 @@ void npecablebike::characteristicChanged(const QLowEnergyCharacteristic &charact
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) * settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() *
-                   3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged2A5B.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
         lastRefreshCharacteristicChanged2A5B = now;
@@ -375,12 +379,9 @@ void npecablebike::characteristicChanged(const QLowEnergyCharacteristic &charact
         } else {
             if (watts())
                 KCal +=
-                    ((((0.048 * ((double)watts()) + 1.19) * settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() *
-                       3.5) /
-                      200.0) /
+                    ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(
-                                    now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                      // kg * 3.5) / 200 ) / 60
+                                    now))));
         }
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));

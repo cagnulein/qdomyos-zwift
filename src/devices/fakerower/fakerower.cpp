@@ -47,24 +47,28 @@ void fakerower::update() {
 
     update_metrics(false, watts());
 
-    if (RequestedPower.value() != -1) {
+    if (paused && RequestedPower.value() != -1) {
+        // the rower stops rowing while the workout is paused or stopped; on resume the requested
+        // power drives the rower again. Without a request the values come from the sensors: kept
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+    } else if (RequestedPower.value() != -1) {
         m_watt = (double)RequestedPower.value() * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
-        if(RequestedPower.value())
-            Cadence = 50 + (static_cast<double>(rand()) / RAND_MAX) * 50;
-        else
+        if (RequestedPower.value() > 0) {
+            // strokes per minute: drifts by up to 0.5 per update inside the usual range of indoor rowing
+            Cadence = qBound(20.0, Cadence.value() + static_cast<double>(rand()) / RAND_MAX - 0.5, 28.0);
+            // the inverse of calculateWattsFromPace(): watts = 2.8 * (m/s)^3
+            Speed = cbrt(RequestedPower.value() / 2.8) * 3.6;
+        } else {
             Cadence = 0;
+            Speed = 0;
+        }
         StrokesCount += (Cadence.value()) *
                         ((double)lastRefreshCharacteristicChanged.msecsTo(now)) / 60000;
 
         emit debug(QStringLiteral("writing power ") + QString::number(RequestedPower.value()));
         //requestPower = -1;
-        // bepo70: Disregard the current inclination for calculating speed. When the video
-        //         has a high inclination you have to give many power to get the desired playback speed,
-        //         if inclination is very low little more power gives a quite high speed jump.
-        // Speed = metric::calculateSpeedFromPower(m_watt.value(), Inclination.value(),
-        // Speed.value(),fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), speedLimit());
-        Speed = metric::calculateSpeedFromPower(
-            m_watt.value(), 0, Speed.value(), fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), 0);
     }
 
 
@@ -149,7 +153,7 @@ void fakerower::update() {
         static double lastKcal = 0;
         if (KCal.value() < 0) // if the user pressed stop, the KCAL resets the accumulator
             lastKcal = abs(KCal.value());
-        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.value()) + lastKcal;
+        KCal = metric::calculateKCalfromHR(Heart.average(), elapsed.valueWithoutResumed()) + lastKcal;
     }
 
     if (requestResistance != -1 && requestResistance != currentResistance().value()) {

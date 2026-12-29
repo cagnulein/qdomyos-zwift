@@ -679,12 +679,9 @@ void wahookickrsnapbike::handleCharacteristicValueChanged(const QBluetoothUuid &
 
             if (watts())
                 KCal +=
-                    ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+                    ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                    QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                      // in kg * 3.5) / 200 ) / 60
+                                    QDateTime::currentDateTime()))));
             emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
         }
 
@@ -920,7 +917,7 @@ void wahookickrsnapbike::serviceScanDone(void) {
         settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
         settings.sync();
             if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("Zwift Hub device found, please restart the app to enjoy virtual gearing!"));
+            homeform::singleton()->requestRestartToApply(QObject::tr("Zwift Hub device found, please restart the app to enjoy virtual gearing!"));
         return;
     }
 }

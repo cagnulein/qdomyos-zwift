@@ -43,7 +43,6 @@ ColumnLayout {
             folderModel.folder = fileUrl
         } else {
             trainprogram_open_clicked(fileUrl);
-            popup.open()
         }
     }
 
@@ -136,7 +135,8 @@ ColumnLayout {
                 Accessible.name: qsTr("Filter") + ": " + text
                 inputMethodHints: Qt.ImhNoPredictiveText
                 leftPadding: 44
-                onTextChanged: gpxPage.applyFilter(text)
+                // displayText, not text: also the word still being composed (underlined)
+                onDisplayTextChanged: gpxPage.applyFilter(displayText)
                 UiIcon {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
@@ -342,10 +342,11 @@ ColumnLayout {
                 {
                     function updateFilter()
                     {
-                        gpxPage.applyFilter(filterField.text)
+                        gpxPage.applyFilter(filterField.displayText)
                     }
                     id: filterField
-                    onTextChanged: updateFilter()
+                    // displayText, not text: also the word still being composed (underlined)
+                    onDisplayTextChanged: updateFilter()
                 }
                 Button {
                      // Rimuovere o aggiornare questo riferimento a mainRect se non esiste
@@ -435,9 +436,6 @@ ColumnLayout {
                                     let fileUrl = folderModel.get(list.currentIndex, "fileUrl") || folderModel.get(list.currentIndex, "fileURL");
                                     if (fileUrl && !folderModel.isFolder(list.currentIndex)) {
                                         trainprogram_open_clicked(fileUrl);
-                                        if (typeof popup !== 'undefined' && popup) {
-                                            popup.open()
-                                        }
                                     } else {
                                         folderModel.folder = fileUrl
                                     }

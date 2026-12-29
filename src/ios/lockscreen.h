@@ -23,11 +23,14 @@ class lockscreen {
     bool canWriteHistoricalWorkoutToHealthKit(unsigned short sport);
     bool saveHistoricalWorkoutToHealthKit(unsigned short sport, double startTimestamp, double endTimestamp,
                                           double distanceMeters, double calories);
+    // Everything here is of this run of QZ, as Apple Health records it. The Live Activity shows the whole workout:
+    // interruptedDistance (metres) and interruptedCalories are those of the interrupted workout it continues
     void workoutTrackingUpdate(double speed, unsigned short cadence, unsigned short watt, unsigned short currentCalories,
                                unsigned long long currentSteps, unsigned char deviceType, double currentDistance,
                                double totalKcal, double elevationGain, bool useMiles, unsigned char heartRate,
                                int liveActivityHeartRate, const char *compactLeadingMetric, int compactLeadingValue,
-                               const char *compactTrailingMetric, int compactTrailingValue);
+                               const char *compactTrailingMetric, int compactTrailingValue,
+                               double interruptedDistance, double interruptedCalories);
     bool appleWatchAppInstalled();
 
     // virtualbike
@@ -35,7 +38,8 @@ class lockscreen {
     void virtualbike_setHeartRate(unsigned char heartRate);
     void virtualbike_setCadence(unsigned short crankRevolutions, unsigned short lastCrankEventTime);
 
-    void virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx);
+    void virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx, bool steering = false);
+    void virtualbike_setSteeringAngle(float angle);
 
     double virtualbike_getCurrentSlope();
     double virtualbike_getCurrentCRR();
@@ -108,6 +112,7 @@ class lockscreen {
     // Zwift Click Remote
     void zwiftClickRemote(const char* Name, const char* UUID, void* deviceClass);
     void zwiftClickRemote_WriteCharacteristic(unsigned char* qdata, unsigned char length, void* deviceClass);
+    void zwiftClickRemote_ForceReconnect(void* deviceClass);
     
     // Zwift API
     void zwift_api_decodemessage_player(const char* data, int len);
@@ -159,6 +164,9 @@ class lockscreen {
 
     // the share sheet with a file (a saved workout)
     static void shareFile(const char* path);
+
+    // says a short text (a toast) with VoiceOver, when it is on
+    static void announceForAccessibility(const char* text);
 };
 
 #endif // LOCKSCREEN_H

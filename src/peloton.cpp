@@ -2337,9 +2337,7 @@ void peloton::performance_onfinish(QNetworkReply *reply) {
             if (metrics_ar.count() > 1 && !offset.isEmpty()) {
                 QJsonObject strokes_rate = metrics_ar.at(0).toObject();
                 QJsonObject pace_intensity = metrics_ar.at(1).toObject();
-                int peloton_rower_level =
-                    settings.value(QZSettings::peloton_rower_level, QZSettings::default_peloton_rower_level).toInt() -
-                    1;
+                int peloton_rower_level = qBound(1, settings.value(QZSettings::peloton_rower_level, QZSettings::default_peloton_rower_level).toInt(), 10) - 1;
                 double strokes_rate_lower = strokes_rate[QStringLiteral("lower")].toDouble();
                 double strokes_rate_upper = strokes_rate[QStringLiteral("upper")].toDouble();
                 int pace_intensity_lower = pace_intensity[QStringLiteral("lower")].toInt() + rower_pace_offset;
@@ -2359,14 +2357,12 @@ void peloton::performance_onfinish(QNetworkReply *reply) {
                 }
 
                 if (pace_intensity_lower >= 0 && pace_intensity_lower < 5) {
-                    r.average_speed =
-                        (rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].fast_pace) +
-                         rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].slow_pace)) /
-                        2.0;
-                    r.upper_speed =
-                        rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].fast_pace);
-                    r.lower_speed =
-                        rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].slow_pace);
+                    r.peloton_rower_intensity = pace_intensity_lower;
+                    r.peloton_rower_difficulty = !difficulty.toUpper().compare(QStringLiteral("LOWER")) ? -1 :
+                                                !difficulty.toUpper().compare(QStringLiteral("UPPER")) ? 1 : 0;
+                    applyRowingPace(r,
+                        rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].slow_pace),
+                        rowerpaceToSpeed(rower_pace[pace_intensity_lower].levels[peloton_rower_level].fast_pace));
 
                     if (!difficulty.toUpper().compare(QStringLiteral("LOWER"))) {
                         r.pace_intensity = pace_intensity_lower;
@@ -2434,6 +2430,32 @@ void peloton::performance_onfinish(QNetworkReply *reply) {
     }
 
     timer->start(30s); // check for a status changed
+}
+
+int peloton::rowingLevelStep(int level, int delta) {
+    return qBound(1, qBound(1, level, 10) + delta, 10);
+}
+
+void peloton::applyRowingPace(trainrow &row, double slowSpeed, double fastSpeed) {
+    row.lower_speed = slowSpeed;
+    row.upper_speed = fastSpeed;
+    row.average_speed = (slowSpeed + fastSpeed) / 2.0;
+    row.speed = row.peloton_rower_difficulty < 0 ? slowSpeed :
+                row.peloton_rower_difficulty > 0 ? fastSpeed : row.average_speed;
+}
+
+bool peloton::updateRowingLevel(QList<trainrow> &rows, int level) {
+    const int index = qBound(1, level, 10) - 1;
+    bool changed = false;
+    for (trainrow &row : rows) {
+        const int intensity = row.peloton_rower_intensity;
+        if (intensity < 0 || intensity >= 5)
+            continue;
+        const auto &pace = rower_pace[intensity].levels[index];
+        applyRowingPace(row, rowerpaceToSpeed(pace.slow_pace), rowerpaceToSpeed(pace.fast_pace));
+        changed = true;
+    }
+    return changed;
 }
 
 double peloton::rowerpaceToSpeed(double pace) {

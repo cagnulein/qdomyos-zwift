@@ -17,6 +17,12 @@ uint16_t jumprope::watts(double weight) {
     return m_watt.value();
 }
 
+QMap<QString, bluetoothdevice::WorkoutMetric> jumprope::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    r.insert(QStringLiteral("jumps"), {&JumpsCount, metric::RESUME_COUNTER});
+    return r;
+}
+
 void jumprope::clearStats() {
 
     moving.clear(true);
