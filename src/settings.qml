@@ -21106,6 +21106,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         leftPadding: 0
                                         clip: false
                                         checked: settings.bike_power_sensor
+                                        enabled: VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) === ""
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         onClicked: { settings.bike_power_sensor = checked; window.settings_restart_to_apply = true; }
@@ -21123,6 +21124,21 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    Label {
+                                        text: qsTr("Not active while “%1” is on.").arg(VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) === "virtual_device_ifit" ? qsTr("Virtual iFit") : qsTr("Virtual Heart Only"))
+                                        font.bold: true
+                                        font.italic: true
+                                        font.pixelSize: window.fontHint
+                                        bottomPadding: window.hintGap
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.WordWrap
+                                        verticalAlignment: Text.AlignVCenter
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        visible: VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) !== ""
+                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                                     }
 
                                     IndicatorOnlySwitch {
