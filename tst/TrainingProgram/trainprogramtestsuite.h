@@ -16,6 +16,10 @@ public:
     void test_pidHrModeWorkoutOverrideTakesPrecedence();
     void test_pidHrModeAndMaxInclinationRoundTripThroughXml();
     void test_ziproShredHighInclineXmlValuesArePreserved();
+    void test_MapStartIsKnownBeforeTheEquipmentMoves();
+    void test_MapStartGivesWayToTheTrainingProgram();
+    void test_MapStartOfTheNextRouteReplacesTheOldPosition();
+    void test_WorkoutWithoutCoordinatesHasNoMapStart();
     void test_elevationTargetProgressAndCarry();
     void test_elevationTargetRoundTripThroughXml();
     void test_vamCalculations();
@@ -63,6 +67,22 @@ TEST_F(TrainProgramTestSuite, PidHrModeAndMaxInclinationRoundTripThroughXml) {
 
 TEST_F(TrainProgramTestSuite, ZiproShredHighInclineXmlValuesArePreserved) {
     this->test_ziproShredHighInclineXmlValuesArePreserved();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartIsKnownBeforeTheEquipmentMoves) {
+    this->test_MapStartIsKnownBeforeTheEquipmentMoves();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartGivesWayToTheTrainingProgram) {
+    this->test_MapStartGivesWayToTheTrainingProgram();
+}
+
+TEST_F(TrainProgramTestSuite, MapStartOfTheNextRouteReplacesTheOldPosition) {
+    this->test_MapStartOfTheNextRouteReplacesTheOldPosition();
+}
+
+TEST_F(TrainProgramTestSuite, WorkoutWithoutCoordinatesHasNoMapStart) {
+    this->test_WorkoutWithoutCoordinatesHasNoMapStart();
 }
 
 TEST_F(TrainProgramTestSuite, ElevationTargetProgressAndCarry) {

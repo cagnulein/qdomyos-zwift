@@ -48,7 +48,7 @@ A treadmill interval may target vertical ascent rather than time or horizontal d
 </rows>
 ```
 
-Each ascent interval counts positive elevation gained **within that interval**; ascent during intervening time/distance rows is not included. Any overshoot is carried **only** into an immediately consecutive elevation-based interval. Descents do not reduce ascent progress, and pausing QZ freezes both ascent and descent counters. The Elevation Gain tile shows the active interval's progress and meters remaining; optionally enable the VAM tile to see instantaneous ascent rate and moving-time session average (m/h). Elevation targets are open-ended: QZ does not display an estimated time remaining.
+Each ascent interval counts positive elevation gained **within that interval**; ascent during intervening time/distance rows is not included. Any overshoot is carried **only** into an immediately consecutive elevation-based interval. Descents do not reduce ascent progress, and pausing QZ freezes both ascent and descent counters. The Elevation Gain tile shows the active interval's progress and meters remaining; optionally enable the VAM tile to see instantaneous ascent rate and moving-time session average (m/h). Elevation targets are open-ended. Optionally enable Estimated Elevation Time Left in Tiles Options for a live estimate based on remaining ascent and instantaneous VAM; it shows -- if the treadmill is paused, stopped, flat or descending, or no D+ interval is active. The estimate does not change workout transitions.
 
 ### Text Events (on-screen messages)
 
