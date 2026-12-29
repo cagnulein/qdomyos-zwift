@@ -786,6 +786,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                     incline = 0;
                 }
 
+                qint64 distanceElapsedMs = 0;
                 if (!firstCharacteristicChanged) {
                     if (watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()))
                         KCal +=
@@ -798,9 +799,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                               ((double)lastTimeCharacteristicChanged.msecsTo(
                                   QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
                                                                     // kg * 3.5) / 200 ) / 60
-                    DistanceCalculated +=
-                        ((speed / 3600.0) /
-                         (1000.0 / (lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
+                    distanceElapsedMs = lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime());
                     lastTimeCharacteristicChanged = QDateTime::currentDateTime();
                 }
 
@@ -813,7 +812,6 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit debug(QStringLiteral("Current speed: ") + QString::number(speed));
                 emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
                 emit debug(QStringLiteral("Current Distance: ") + QString::number(distance));
-                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(DistanceCalculated));
                 emit debug(QStringLiteral("Current KCal from the Machine: ") + QString::number(kcal));
                 emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
                 emit debug(QStringLiteral("Current step countl: ") + QString::number(step_count));
@@ -842,6 +840,11 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 if (!IS_RUNNING) {
                     Speed = 0.0;
                 }
+
+                const double gain = settings.value(QZSettings::speed_gain, QZSettings::default_speed_gain).toDouble();
+                const double offset = settings.value(QZSettings::speed_offset, QZSettings::default_speed_offset).toDouble();
+                DistanceCalculated += distanceSpeed(speed, Speed.value(), gain, offset) * distanceElapsedMs / 3600000.0;
+                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(DistanceCalculated));
 
                 if (!settings.value(QZSettings::stryd_speed_instead_treadmill,
                                     QZSettings::default_stryd_speed_instead_treadmill).toBool() &&
