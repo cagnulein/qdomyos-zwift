@@ -72,7 +72,14 @@ void npecablebike::update() {
         // BLE power readings already have watt gain/offset applied.
         // Preserve the periodic zero-power reset without reprocessing positive power.
         const uint16_t currentWatts = watts();
-        const bool resetPower = currentWatts == 0 || (!paused && currentSpeed().value() == 0);
+        QSettings settings;
+        // CABLE delivers power and cadence in separate notifications. Keep positive
+        // power until the next cadence packet can calculate speed from it.
+        const bool cablePowerBasedSpeed =
+            bluetoothDevice.name().startsWith(QStringLiteral(">CABLE"), Qt::CaseInsensitive) &&
+            settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool();
+        const bool resetPower = currentWatts == 0 ||
+                                (!cablePowerBasedSpeed && !paused && currentSpeed().value() == 0);
         update_metrics(resetPower, resetPower ? 0 : currentWatts);
 
         // updating the treadmill console every second
