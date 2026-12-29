@@ -3748,6 +3748,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Качи в Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Възпроизведи тренировката</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Изтрий тренировката</translation>
     </message>
@@ -4694,6 +4698,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT файлът на тази тренировка не може да бъде споделен</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Първо завършете продължената тренировка</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Файлът на тренировката не може да бъде прочетен</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>За да възпроизведете тази тренировка, включете само „%1“ от симулираните уреди и рестартирайте QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Възпроизвеждането е готово: %1. Натиснете „Старт“</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Възпроизвеждането започна: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Възпроизвеждането приключи, тренировката е на пауза</translation>
     </message>
     <message>
         <source>License Approved!</source>

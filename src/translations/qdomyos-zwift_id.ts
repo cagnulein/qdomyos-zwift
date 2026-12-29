@@ -3732,6 +3732,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Unggah ke Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Putar ulang latihan</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Hapus latihan</translation>
     </message>
@@ -4630,6 +4634,32 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Tidak dapat membagikan file FIT latihan ini</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Selesaikan dulu latihan yang dilanjutkan</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>File latihan tidak dapat dibaca</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Untuk memutar ulang latihan ini, aktifkan hanya &quot;%1&quot; di antara perangkat simulasi lalu mulai ulang QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Pemutaran ulang siap: %1. Tekan Mulai</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Pemutaran ulang dimulai: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Pemutaran ulang selesai, latihan dijeda</translation>
     </message>
     <message>
         <source>Watts</source>

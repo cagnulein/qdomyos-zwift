@@ -3782,6 +3782,10 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Envoyer vers Apple Santé</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Rejouer l&apos;entraînement</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Supprimer l&apos;entraînement</translation>
     </message>
@@ -4744,6 +4748,32 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Impossible de partager le fichier FIT de cet entraînement</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Terminez d&apos;abord l&apos;entraînement repris</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Impossible de lire le fichier de l&apos;entraînement</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pour rejouer cet entraînement, activez uniquement « %1 » parmi les appareils factices et redémarrez QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Relecture prête : %1. Appuyez sur Démarrer</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Relecture commencée : %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La relecture est terminée, l&apos;entraînement est en pause</translation>
     </message>
     <message>
         <source>License Approved!</source>

@@ -3716,6 +3716,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>إعادة تشغيل التمرين</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4614,6 +4618,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>أنهِ التمرين المستأنف أولاً</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>تعذرت قراءة ملف التمرين</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>لإعادة تشغيل هذا التمرين، فعّل &quot;%1&quot; فقط من بين الأجهزة الوهمية وأعد تشغيل QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>إعادة التشغيل جاهزة: %1. اضغط Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>بدأت إعادة التشغيل: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>انتهت إعادة التشغيل، والتمرين متوقف مؤقتًا</translation>
     </message>
     <message>
         <source>Watts</source>

@@ -6,6 +6,7 @@
 #include "metric.h"
 #include "qzsettings.h"
 #include "ergtable.h"
+#include "workoutreplay.h"
 
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QBluetoothDeviceInfo>
@@ -658,6 +659,14 @@ class bluetoothdevice : public QObject {
     void verticalOscillationChanged(double verticalOscillation);
 
   protected:
+    /**
+     * @brief replayWorkout For the fake devices: the next elapsedMs of the workout replayed from the history.
+     * Sets power, cadence, speed and heart rate from its file; a pause and the end of the replay set zeros.
+     * @param sample The second of the file, a field that is not in the file is negative.
+     * @return INACTIVE: there is no replay, nothing was set.
+     */
+    WorkoutReplay::State replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample);
+
     /**
      * @brief Mode of operation for the virtual device with the bluetoothdevice object.
      */

@@ -1031,6 +1031,11 @@ class homeform : public QObject {
     Q_INVOKABLE bool isIntervalsICULoggedIn();
     Q_INVOKABLE bool isGarminUploadConfigured();
     Q_INVOKABLE bool isIntervalsICUUploadConfigured();
+    // Replay of a workout of the history through the fake bike or rower; offered only with one of them turned on
+    Q_INVOKABLE bool workoutReplayAvailable() const;
+    Q_INVOKABLE void startWorkoutReplay(const QString &filePath);
+    // the file of the replay is over: called by the fake device
+    void replayFinished();
     Q_INVOKABLE void uploadHistoricalWorkoutToStrava(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToGarmin(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToIntervalsICU(const QString &filePath);

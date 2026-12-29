@@ -3732,6 +3732,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Lähetä Apple Health -sovellukseen</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Toista harjoitus uudelleen</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Poista harjoitus</translation>
     </message>
@@ -4630,6 +4634,32 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Tämän harjoituksen FIT-tiedostoa ei voitu jakaa</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Lopeta ensin jatkettu harjoitus</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Harjoitustiedostoa ei voitu lukea</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Jos haluat toistaa tämän harjoituksen, ota simuloiduista laitteista käyttöön vain ”%1” ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Toisto valmiina: %1. Paina Aloita</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Toisto alkoi: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Toisto päättyi, harjoitus on tauolla</translation>
     </message>
     <message>
         <source>Watts</source>

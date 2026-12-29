@@ -3732,6 +3732,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Puja a Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Reprodueix l’entrenament</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Suprimeix l’entrenament</translation>
     </message>
@@ -4630,6 +4634,32 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>No s’ha pogut compartir el fitxer FIT d’aquest entrenament</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Primer acaba l’entrenament reprès</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>No s’ha pogut llegir el fitxer de l’entrenament</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Per reproduir aquest entrenament, activa només «%1» entre els aparells simulats i reinicia QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reproducció a punt: %1. Prem Inicia</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reproducció iniciada: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La reproducció ha acabat, l’entrenament està en pausa</translation>
     </message>
     <message>
         <source>Watts</source>

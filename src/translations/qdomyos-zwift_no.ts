@@ -3758,6 +3758,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Last opp til Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Spill av treningsøkt</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Slett treningsøkt</translation>
     </message>
@@ -4930,6 +4934,32 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT-filen for denne økten kunne ikke deles</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Avslutt først den gjenopptatte treningsøkten</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Filen med treningsøkten kunne ikke leses</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>For å spille av denne treningsøkten må du slå på bare «%1» av de simulerte enhetene og starte QZ på nytt</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Avspilling klar: %1. Trykk på Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Avspilling startet: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Avspillingen er ferdig, treningsøkten er satt på pause</translation>
     </message>
     <message>
         <source>meters</source>

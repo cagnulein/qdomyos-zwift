@@ -3728,6 +3728,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Prenesi v Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Predvajaj vadbo</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Izbriši vadbo</translation>
     </message>
@@ -4752,6 +4756,32 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Datoteke FIT te vadbe ni bilo mogoče deliti</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Najprej končajte nadaljevano vadbo</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Datoteke vadbe ni bilo mogoče prebrati</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Za predvajanje te vadbe med simuliranimi napravami vklopite samo »%1« in znova zaženite QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Predvajanje je pripravljeno: %1. Pritisnite Začni</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Predvajanje se je začelo: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Predvajanje je končano, vadba je zaustavljena</translation>
     </message>
     <message>
         <source>License Approved!</source>

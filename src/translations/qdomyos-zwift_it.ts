@@ -3782,6 +3782,10 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Carica su Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Riproduci allenamento</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Elimina allenamento</translation>
     </message>
@@ -4744,6 +4748,32 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Impossibile condividere il file FIT di questo allenamento</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Termina prima l&apos;allenamento ripreso</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Impossibile leggere il file dell&apos;allenamento</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Per riprodurre questo allenamento, attiva solo &quot;%1&quot; tra i dispositivi fittizi e riavvia QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Riproduzione pronta: %1. Premi Inizia</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Riproduzione avviata: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La riproduzione è terminata, l&apos;allenamento è in pausa</translation>
     </message>
     <message>
         <source>License Approved!</source>

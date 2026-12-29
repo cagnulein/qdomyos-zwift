@@ -3728,6 +3728,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Augšupielādēt lietotnē Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Atskaņot treniņu</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Dzēst treniņu</translation>
     </message>
@@ -4752,6 +4756,32 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Šī treniņa FIT failu neizdevās kopīgot</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Vispirms pabeidziet turpināto treniņu</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Neizdevās nolasīt treniņa failu</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Lai atskaņotu šo treniņu, no simulētajām ierīcēm ieslēdziet tikai “%1” un restartējiet QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Atskaņošana ir gatava: %1. Nospiediet “Sākt”</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Atskaņošana sākta: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Atskaņošana beigusies, treniņš ir apturēts</translation>
     </message>
     <message>
         <source>License Approved!</source>

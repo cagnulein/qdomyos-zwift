@@ -3774,6 +3774,10 @@ This may take a few moments on first startup.</source>
         <translation>Apple Health&apos;e yükle</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Antrenmanı yeniden oynat</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Antrenmanı sil</translation>
     </message>
@@ -4946,6 +4950,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Bu antrenmanın FIT dosyası paylaşılamadı</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Önce devam ettirilen antrenmanı bitirin</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Antrenman dosyası okunamadı</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Bu antrenmanı yeniden oynatmak için simüle cihazlardan yalnızca &quot;%1&quot; seçeneğini açın ve QZ&apos;yi yeniden başlatın</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Yeniden oynatma hazır: %1. Başlat&apos;a basın</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Yeniden oynatma başladı: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Yeniden oynatma bitti, antrenman duraklatıldı</translation>
     </message>
     <message>
         <source>meters</source>

@@ -3716,6 +3716,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>वर्कआउट फिर से चलाएँ</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4614,6 +4618,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>पहले जारी किया गया वर्कआउट पूरा करें</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>वर्कआउट की फ़ाइल पढ़ी नहीं जा सकी</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>यह वर्कआउट फिर से चलाने के लिए, नकली उपकरणों में से केवल &quot;%1&quot; चालू करें और QZ को रीस्टार्ट करें</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>रीप्ले तैयार है: %1। Start दबाएँ</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>रीप्ले शुरू हुआ: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>रीप्ले पूरा हुआ, वर्कआउट रुका हुआ है</translation>
     </message>
     <message>
         <source>Watts</source>

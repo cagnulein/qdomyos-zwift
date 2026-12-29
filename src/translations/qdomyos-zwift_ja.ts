@@ -3782,6 +3782,10 @@ This may take a few moments on first startup.</source>
         <translation>Apple Healthにアップロード</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>ワークアウトを再生</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>ワークアウトを削除</translation>
     </message>
@@ -4744,6 +4748,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>このワークアウトのFITファイルを共有できませんでした</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>先に再開したワークアウトを終了してください</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>ワークアウトのファイルを読み込めませんでした</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>このワークアウトを再生するには、仮想デバイスのうち「%1」だけをオンにして QZ を再起動してください</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>再生の準備ができました：%1。「スタート」を押してください</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>再生を開始しました：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>再生が終わりました。ワークアウトは一時停止中です</translation>
     </message>
     <message>
         <source>License Approved!</source>

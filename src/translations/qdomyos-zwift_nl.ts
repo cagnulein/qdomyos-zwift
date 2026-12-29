@@ -3774,6 +3774,10 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Uploaden naar Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Training afspelen</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Training verwijderen</translation>
     </message>
@@ -4946,6 +4950,32 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Het FIT-bestand van deze training kon niet worden gedeeld</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Rond eerst de hervatte training af</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Het trainingsbestand kan niet worden gelezen</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Zet om deze training af te spelen van de gesimuleerde apparaten alleen &quot;%1&quot; aan en start QZ opnieuw</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Afspelen gereed: %1. Druk op Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Afspelen gestart: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Het afspelen is klaar, de training is gepauzeerd</translation>
     </message>
     <message>
         <source>meters</source>

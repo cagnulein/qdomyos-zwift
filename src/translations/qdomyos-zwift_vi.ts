@@ -3732,6 +3732,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Tải lên Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Phát lại buổi tập</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Xóa buổi tập</translation>
     </message>
@@ -4630,6 +4634,32 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Không chia sẻ được tệp FIT của buổi tập này</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Hãy kết thúc buổi tập đang tiếp tục trước</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Không đọc được tệp buổi tập</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Để phát lại buổi tập này, chỉ bật &quot;%1&quot; trong số các thiết bị giả lập rồi khởi động lại QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Sẵn sàng phát lại: %1. Nhấn Bắt đầu</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Đã bắt đầu phát lại: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Đã phát lại xong, buổi tập đang tạm dừng</translation>
     </message>
     <message>
         <source>Watts</source>
