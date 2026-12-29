@@ -152,6 +152,7 @@ SOURCES += \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
+    $$PWD/workoutreplay.cpp \
     $$PWD/workoutsnapshot.cpp \
     $$PWD/currentsetup.cpp \
     $$PWD/filesearcher.cpp \
@@ -481,6 +482,7 @@ HEADERS += \
     $$PWD/datafolder.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
+    $$PWD/workoutreplay.h \
     $$PWD/workoutsnapshot.h \
     $$PWD/currentsetup.h \
     $$PWD/filesearcher.h \

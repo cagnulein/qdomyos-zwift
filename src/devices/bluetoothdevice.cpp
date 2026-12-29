@@ -269,7 +269,35 @@ bool bluetoothdevice::motionCounts() {
 }
 metric bluetoothdevice::elevationGain() { return elevationAcc; }
 metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
+
+WorkoutReplay::State bluetoothdevice::replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample) {
+    const WorkoutReplay::State state = WorkoutReplay::instance()->next(elapsedMs, paused, sample);
+    // the heart rate of the file went off the screen: zero once, then the sensors give it
+    if (sample->clearHeart)
+        Heart = 0;
+    if (state == WorkoutReplay::INACTIVE)
+        return state;
+    if (state != WorkoutReplay::RUNNING || paused) {
+        // the values of the file do not stay into the pause or the next workout
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+        return state;
+    }
+    // the gain and the offset of the settings are in the file already
+    m_watt.setValue(qMax(0.0, sample->watt), false);
+    Cadence = qMax(0.0, sample->cadence);
+    if (sample->speed >= 0)
+        Speed.setValue(sample->speed, false);
+    if (sample->heart > 0)
+        Heart = sample->heart;
+    return state;
+}
+
 void bluetoothdevice::heartRate(uint8_t heart) {
+    // the heart rate of a replayed workout is not overwritten by the one of a sensor
+    if (WorkoutReplay::instance()->heartFromFile())
+        return;
     Heart.setValue(heart);
     heartRateFromHealthKit = false;
 #ifdef Q_OS_IOS

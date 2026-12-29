@@ -562,8 +562,15 @@ uint16_t bike::watts() { return 0; }
 metric bike::pelotonResistance() { return m_pelotonResistance; }
 resistance_t bike::pelotonToBikeResistance(int pelotonResistance) { return pelotonResistance; }
 resistance_t bike::resistanceFromPowerRequest(uint16_t power) { return power / 10; } // in order to have something
-void bike::cadenceSensor(uint8_t cadence) { Cadence.setValue(cadence); }
-void bike::powerSensor(uint16_t power) { m_watt.setValue(power, false); }
+// a replayed workout is not overwritten by the sensors
+void bike::cadenceSensor(uint8_t cadence) {
+    if (!WorkoutReplay::instance()->running())
+        Cadence.setValue(cadence);
+}
+void bike::powerSensor(uint16_t power) {
+    if (!WorkoutReplay::instance()->running())
+        m_watt.setValue(power, false);
+}
 
 BLUETOOTH_TYPE bike::deviceType() { return BIKE; }
 

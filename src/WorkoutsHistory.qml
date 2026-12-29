@@ -1257,6 +1257,8 @@ Page {
                 list.push({ label: qsTr("Upload to Intervals.icu"), icon: "upload_file", action: "intervals" })
             if (Qt.platform.os === "ios" && workoutModel && workoutModel.canWriteAppleHealth(uploadMenu.workoutId))
                 list.push({ label: qsTr("Upload to Apple Health"), icon: "upload_file", action: "health" })
+            if (rootItem && rootItem.workoutReplayAvailable())
+                list.push({ label: qsTr("Replay Workout"), icon: "play_arrow", action: "replay" })
             items = list
             // the Column lays out the new rows only on the next frame: do it now,
             // so the placement uses the height of this list, not the previous one
@@ -1275,6 +1277,8 @@ Page {
                 rootItem.uploadHistoricalWorkoutToIntervalsICU(uploadMenu.filePath)
             else if (action === "health")
                 workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
+            else if (action === "replay")
+                rootItem.startWorkoutReplay(uploadMenu.filePath)
         }
 
         contentItem: Column {
@@ -1454,6 +1458,15 @@ Page {
                      workoutModel.canWriteAppleHealth(uploadMenu.workoutId)
             height: visible ? implicitHeight : 0
             onTriggered: workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
+        }
+
+        MenuItem {
+            Accessible.onPressAction: triggered()
+            Accessible.name: text
+            text: qsTr("Replay Workout")
+            visible: rootItem && rootItem.workoutReplayAvailable()
+            height: visible ? implicitHeight : 0
+            onTriggered: rootItem.startWorkoutReplay(uploadMenu.filePath)
         }
     }
 
