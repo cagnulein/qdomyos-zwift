@@ -551,7 +551,7 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
 
     const qint64 packetIntervalMs = lastRefreshCharacteristicChanged.msecsTo(now);
     // Do not integrate a long disconnected/idle period into the new session.
-    const qint64 distanceIntervalMs = isSpeedSensorBike() ? qBound<qint64>(0, packetIntervalMs, 3000)
+    const qint64 distanceIntervalMs = isSpeedSensorBike() ? qBound<qint64>(qint64(0), packetIntervalMs, qint64(3000))
                                                         : packetIntervalMs;
     Distance += Speed.value() / 3600000.0 * double(distanceIntervalMs);
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
