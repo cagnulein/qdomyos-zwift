@@ -6,6 +6,7 @@
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/fakerower/fakerower.h"
 #include "devices/fitshowrower/fitshowrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -89,6 +90,8 @@
 #include <algorithm>
 #include <chrono>
 #ifdef Q_OS_WIN
+#include "datafolder.h"
+#include <QTemporaryFile>
 #include <windows.h>
 #endif
 
@@ -563,7 +566,7 @@ void DataObject::setChart(const QString &metric, bool full, int minutes) {
     m_chartMinutes = minutes;
     emit chartChanged();
 }
-void DataObject::setCells(const QSize &cells) {
+void DataObject::setCells(const QSizeF &cells) {
     if (m_cells == cells)
         return;
     m_cells = cells;
@@ -1795,7 +1798,8 @@ static bool isQzWorkoutImageName(const QString &fileName) {
 
 // The screenshot and the chart images of each workout stay in the app folder for good (#157):
 // remove the ones older than 30 days. Only names written by QZ are matched (isQzWorkoutImageName):
-// on macOS/Windows the writable dir is Downloads / the current dir, so a plain *.jpg would hit the user's own files.
+// on macOS the writable dir is Downloads, on Windows it can be the current dir (windowsDataDir()), so a plain *.jpg
+// would hit the user's own files.
 void homeform::removeOldWorkoutImages() {
     const QDateTime limit = QDateTime::currentDateTime().addDays(-30);
     const QFileInfoList list =
@@ -2128,6 +2132,60 @@ void homeform::pelotonWorkoutChanged(const QString &name, const QString &instruc
 
 }
 
+#ifdef Q_OS_WIN
+QString homeform::dataFolderLog;
+
+namespace {
+// the computer and the running copy of QZ the workout snapshot belongs to, set by windowsDataDir()
+QString snapshotSuffix;
+QScopedPointer<QLockFile> snapshotLock;
+
+// Documents/QZ, as on Android. Earlier versions wrote to the current folder, usually the one of the program: a new
+// version unpacked to another folder started with an empty history. Their files are copied from there
+QString windowsDataDir() {
+    const QString current = QDir::currentPath();
+    const QString documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString dir = documents + QStringLiteral("/QZ");
+    // Windows can keep a program out of Documents (Controlled folder access), and qfit cannot open a file under a user
+    // name that is not in the code page of the system: the current folder then, as before
+    QTemporaryFile probe(dir + QStringLiteral("/XXXXXX.tmp"));
+    if (documents.isEmpty() || QString::fromLocal8Bit(dir.toLocal8Bit()) != dir || !QDir().mkpath(dir) ||
+        !probe.open()) {
+        snapshotSuffix = DataFolder::snapshotSuffix(current, QString(), QDir::tempPath(), snapshotLock);
+        homeform::dataFolderLog =
+            QStringLiteral(" (no access to %1) workout snapshot %2").arg(dir, snapshotSuffix);
+        return current + QStringLiteral("/");
+    }
+    const QByteArray id = QSysInfo::machineUniqueId().isEmpty() ? QSysInfo::machineHostName().toUtf8()
+                                                                : QSysInfo::machineUniqueId();
+    const QString computer =
+        QString::fromLatin1(QCryptographicHash::hash(id, QCryptographicHash::Sha1).toHex().left(8));
+    snapshotSuffix =
+        DataFolder::snapshotSuffix(dir, QStringLiteral("-") + computer, QDir::tempPath(), snapshotLock);
+    homeform::dataFolderLog = QStringLiteral(" workout snapshot ") + snapshotSuffix + QStringLiteral(";");
+    // the message handler comes later: main() logs the result
+    auto copyFrom = [&](const QString &from) {
+        const DataFolder::Result r = DataFolder::copyFrom(from, dir, computer, snapshotSuffix);
+        homeform::dataFolderLog += QStringLiteral(" from ") + from +
+                                   QStringLiteral(": %1 copied, %2 failed, %3 videos left%4;")
+                                       .arg(r.copied)
+                                       .arg(r.failed)
+                                       .arg(r.videos)
+                                       .arg(r.saved ? QString() : QStringLiteral(", the time not saved"));
+    };
+    copyFrom(current);
+    // a shortcut can start QZ in another folder. Not applicationDirPath(): -profile gets here before QApplication
+    wchar_t program[MAX_PATH];
+    const DWORD length = GetModuleFileNameW(nullptr, program, MAX_PATH);
+    const QString programDir = QFileInfo(QString::fromWCharArray(program, int(length))).absolutePath();
+    if (programDir.compare(current, Qt::CaseInsensitive) != 0) {
+        copyFrom(programDir);
+    }
+    return dir + QStringLiteral("/");
+}
+} // namespace
+#endif
+
 QString homeform::getWritableAppDir() {
     QString path = QLatin1String("");
 #if defined(Q_OS_ANDROID)
@@ -2150,7 +2208,8 @@ QString homeform::getWritableAppDir() {
 #elif defined(Q_OS_IOS)
     path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/";
 #elif defined(Q_OS_WINDOWS)
-    path = QDir::currentPath() + "/";
+    static const QString dir = windowsDataDir();
+    path = dir;
 #endif
     return path;
 }
@@ -2263,17 +2322,30 @@ LineTotals lineTotals(bluetoothdevice *dev) {
                   .value;
     return t;
 }
+
+QString workoutFile(const QString &name) {
+    const QString dir = homeform::getWritableAppDir();
+#ifdef Q_OS_WIN
+    return dir + name + snapshotSuffix + QStringLiteral(".dat");
+#else
+    return dir + name + QStringLiteral(".dat");
+#endif
+}
 } // namespace
 
-QString homeform::currentWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-current.dat"); }
+QString homeform::currentWorkoutFile() { return workoutFile(QStringLiteral("workout-current")); }
 
-QString homeform::unfinishedWorkoutFile() { return getWritableAppDir() + QStringLiteral("workout-unfinished.dat"); }
+QString homeform::unfinishedWorkoutFile() { return workoutFile(QStringLiteral("workout-unfinished")); }
 
 void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString &replaces,
                                     const QString &equipmentName) {
     bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
     const int seconds = WorkoutSnapshot::secondsWithData(Session);
     if (!dev || !fitBackupThread->isRunning() || seconds < MIN_UNFINISHED_SECONDS || seconds == m_savedSeconds) {
+        return;
+    }
+    // A replay continued after a restart would lose the mark that keeps it from the uploads
+    if (WorkoutReplay::instance()->usedInSession()) {
         return;
     }
     WorkoutSnapshot s;
@@ -2295,6 +2367,12 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     }
     s.metrics = dev->workoutState();
     s.session = Session;
+    if (trainProgram) {
+        s.program = trainProgram->state();
+        if (s.program.isRoute()) {
+            s.routeFile = gpxRouteFile;
+        }
+    }
     QMetaObject::invokeMethod(fitBackupWriter, "writeWorkoutSnapshot", connection,
                               Q_ARG(QString, currentWorkoutFile()), Q_ARG(WorkoutSnapshot, s),
                               Q_ARG(QString, replaces));
@@ -2371,9 +2449,81 @@ QString homeform::unfinishedWorkoutText() const {
                        QCoreApplication::translate("WorkoutsHistory", "kcal"));
     }
     //: %1: date and time the workout started, %2: its time, distance and calories so far
-    return tr("The workout of %1 was interrupted: %2.")
-        .arg(QLocale().toString(m_unfinishedWorkout.session.constFirst().time, QLocale::ShortFormat),
-             numbers.join(QStringLiteral(", ")));
+    const QString workout = tr("The workout of %1 was interrupted: %2.")
+                                .arg(QLocale().toString(m_unfinishedWorkout.session.constFirst().time,
+                                                        QLocale::ShortFormat),
+                                     numbers.join(QStringLiteral(", ")));
+    const QString program = unfinishedProgramText();
+    return program.isEmpty() ? workout : workout + QLatin1Char('\n') + program;
+}
+
+bool homeform::unfinishedProgramGoesOn() const {
+    return !m_unfinishedWorkout.program.isEmpty() && (!trainProgram || trainProgram->rows.isEmpty()) &&
+           !(pelotonHandler && pelotonHandler->isWorkoutInProgress());
+}
+
+QString homeform::unfinishedProgramText() const {
+    if (!unfinishedProgramGoesOn()) {
+        return QString();
+    }
+    QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double unit = miles ? 0.621371 : 1.0;
+    const trainprogram::State &program = m_unfinishedWorkout.program;
+    if (program.isRoute()) {
+        double done = program.currentStepDistance, total = 0;
+        for (int i = 0; i < program.rows.size(); i++) {
+            const double km = qMax(0.0, program.rows.at(i).distance);
+            total += km;
+            if (i < program.currentStep) {
+                done += km;
+            }
+        }
+        //: a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi
+        return tr("Route: %1 of %2 %3.")
+            .arg(QString::number(qMin(done, total) * unit, 'f', 2), QString::number(total * unit, 'f', 2),
+                 miles ? tr("mi") : tr("km"));
+    }
+    const trainrow &row = program.currentRow();
+    QStringList targets;
+    if (row.forcespeed && row.speed > 0) {
+        targets.append(QString::number(row.speed * unit, 'f', 1) + QLatin1Char(' ') +
+                       (miles ? QCoreApplication::translate("WebTranslations", "mph")
+                              : QCoreApplication::translate("WebTranslations", "km/h")));
+    }
+    if (m_unfinishedWorkout.deviceType == TREADMILL && row.inclination > -200) {
+        targets.append(QString::number(row.inclination, 'f', 1) + QLatin1Char('%'));
+    }
+    if (row.power > 0) {
+        targets.append(QString::number(row.power) + QLatin1Char(' ') +
+                       QCoreApplication::translate("WebTranslations", "W"));
+    }
+    const int step = trainprogram::logicalSteps(program.rows, program.currentStep + 1);
+    const int steps = trainprogram::logicalSteps(program.rows, program.rows.size());
+    if (targets.isEmpty()) {
+        return tr("Training program: step %1 of %2.").arg(step).arg(steps);
+    }
+    //: %3: the targets of the step, e.g. 12.0 km/h, 2.0%
+    return tr("Training program: step %1 of %2, %3.").arg(step).arg(steps).arg(targets.join(QStringLiteral(", ")));
+}
+
+void homeform::resumeTrainingProgram() {
+    const trainprogram::State &program = m_unfinishedWorkout.program;
+    delete trainProgram;
+    trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
+    trainProgram->resume(program);
+    if (program.isRoute()) {
+        QString route = m_unfinishedWorkout.routeFile;
+        if (!route.isEmpty() && !QFile::exists(route)) {
+            // the folder of QZ may have moved, e.g. with an update on iOS
+            route = getWritableAppDir() + "gpx/" + QFileInfo(route).fileName();
+        }
+        if (QFile::exists(route)) {
+            gpxRouteFile = route;
+        }
+        setMapsVisible(true);
+    }
+    trainProgramSignals();
 }
 
 void homeform::requestUnfinishedWorkout() {
@@ -2495,6 +2645,11 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
+    }
+    if (unfinishedProgramGoesOn()) {
+        const QString program = unfinishedProgramText();
+        resumeTrainingProgram();
+        setToastRequested(underWay ? program : program + QLatin1Char('\n') + tr("Press Start to go on."));
     }
     emit workoutHistoryChanged();
     emit workoutStartDateChanged(workoutStartDate());
@@ -3444,6 +3599,53 @@ void homeform::removePreviousDevice(const QString &id) {
     updateCurrentSetup();
 }
 
+void homeform::trackEquipmentConnection() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device)
+        return;
+    const CurrentSetup::Link link = linkOf(device);
+    if (link != CurrentSetup::Connected && link != CurrentSetup::NotConnected)
+        return;
+
+    // the sensors connected next to the machine go on without it
+    bool cadence = false;
+    bool power = false;
+    const auto accessories = bluetoothManager->accessories();
+    for (const auto &accessory : accessories) {
+        if (accessory.first != CurrentSetup::Cadence && accessory.first != CurrentSetup::Power)
+            continue;
+        if (linkOf(accessory.second) != CurrentSetup::Connected)
+            continue;
+        cadence = true;
+        if (accessory.first == CurrentSetup::Power)
+            power = true;
+    }
+    // the other machines ignore the cadence of a sensor
+    const BLUETOOTH_TYPE type = device->deviceType();
+    cadence = cadence && (type == BIKE || type == ROWING || type == TREADMILL);
+    bool speed = false;
+    if (type == TREADMILL) {
+        speed = power && QSettings()
+                             .value(QZSettings::stryd_speed_instead_treadmill,
+                                    QZSettings::default_stryd_speed_instead_treadmill)
+                             .toBool();
+        // a foot pod without power: the power is estimated from the speed of the treadmill
+        power = power && static_cast<treadmill *>(device)->externalPowerMeasured();
+    }
+    device->setLiveSensors(speed, cadence, power);
+
+    const auto change = device->trackConnection(link == CurrentSetup::Connected, !paused && !stopped,
+                                                QDateTime::currentMSecsSinceEpoch());
+    if (change == bluetoothdevice::ConnectionLost) {
+        qDebug() << QStringLiteral("connection to the equipment lost, nothing more is counted from its last values");
+        setToastUntilTapped(tr("Connection to the equipment lost. Its data is not recorded until it is back."),
+                            QStringLiteral("equipment connection"));
+    } else if (change == bluetoothdevice::ConnectionBack) {
+        qDebug() << QStringLiteral("connection to the equipment is back");
+        clearToasts(QStringLiteral("equipment connection"));
+    }
+}
+
 void homeform::updateCurrentSetup() {
     if (!m_currentSetupShown)
         return;
@@ -3712,6 +3914,11 @@ void homeform::aboutToQuit() {
         bluetoothManager->device()->disconnect(this);
         bluetoothManager->device()->disconnectBluetooth();
     }
+
+#ifdef Q_OS_WIN
+    // the snapshot is written: the process restart() starts next, or the user, can take it over
+    snapshotLock.reset();
+#endif
 }
 
 void homeform::trainProgramSignals() {
@@ -4494,7 +4701,7 @@ void homeform::setTileNames() {
     ftp->setName(tr("FTP Zone"));
     heart->setName(tr("Heart (bpm)"));
     fan->setName(tr("Fan Speed"));
-    jouls->setName(tr("KJouls"));
+    jouls->setName(tr("KJoules"));
     elapsed->setName(tr("Elapsed"));
     moving_time->setName(tr("Moving T."));
     datetime->setName(tr("Clock"));
@@ -4734,12 +4941,12 @@ void homeform::updateTileCharts() {
 }
 
 // The setting may come from a file edited by hand or from another version: spaces and capitals do not matter, an entry
-// that is not a size of 1 or 2 cells each way is as if it was not there, the first good one of a tile counts
+// that is not a size of 1 or 2 cells each way, or 1x0.5, is as if it was not there, the first good one of a tile counts
 static QString tileSizeEntryName(const QString &entry) {
     return entry.split(QLatin1Char(':')).at(0).trimmed().toLower();
 }
 
-QSize homeform::tileCells(const QString &sizes, const QString &name) {
+QSizeF homeform::tileCells(const QString &sizes, const QString &name) {
     for (const QString &entry : sizes.split(QLatin1Char(','))) {
         const QStringList parts = entry.split(QLatin1Char(':'));
         if (parts.size() != 2 || name.isEmpty() || tileSizeEntryName(entry) != name)
@@ -4747,14 +4954,17 @@ QSize homeform::tileCells(const QString &sizes, const QString &name) {
         const QStringList cells = parts.at(1).toLower().split(QLatin1Char('x'));
         if (cells.size() != 2)
             continue;
-        const QSize size(cells.at(0).trimmed().toInt(), cells.at(1).trimmed().toInt());
+        const QString rows = cells.at(1).trimmed();
+        const QSize size(cells.at(0).trimmed().toInt(), rows.toInt());
+        if (size.width() == 1 && rows == QLatin1String("0.5"))
+            return QSizeF(1, 0.5);
         if (size.width() >= 1 && size.width() <= 2 && size.height() >= 1 && size.height() <= 2)
             return size;
     }
-    return QSize(1, 1);
+    return QSizeF(1, 1);
 }
 
-QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSize &cells) {
+QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells) {
     QStringList entries;
     for (const QString &entry : sizes.split(QLatin1Char(','))) {
         // those of other tiles stay as they are, also of the ones this version does not know
@@ -4762,7 +4972,7 @@ QString homeform::tileSizesWith(const QString &sizes, const QString &name, const
         if (!other.isEmpty() && other != name)
             entries.append(entry.trimmed());
     }
-    if (cells != QSize(1, 1))
+    if (cells != QSizeF(1, 1))
         entries.append(QStringLiteral("%1:%2x%3").arg(name).arg(cells.width()).arg(cells.height()));
     return entries.join(QLatin1Char(','));
 }
@@ -4775,15 +4985,16 @@ QString homeform::tileSizeName(QObject *tile) const {
     return key.mid(prefix.size(), key.size() - prefix.size() - suffix.size());
 }
 
-void homeform::setTileCells(QObject *tile, int columns, int rows) {
+void homeform::setTileCells(QObject *tile, int columns, double rows) {
     const QString name = tileSizeName(tile);
     if (name.isEmpty())
         return;
     qDebug() << "setTileCells" << name << columns << rows;
     QSettings settings;
     const QString sizes = settings.value(QZSettings::tile_sizes, QZSettings::default_tile_sizes).toString();
-    settings.setValue(QZSettings::tile_sizes,
-                      tileSizesWith(sizes, name, QSize(qBound(1, columns, 2), qBound(1, rows, 2))));
+    const bool half = columns == 1 && rows == 0.5;
+    const QSizeF cells = half ? QSizeF(1, 0.5) : QSizeF(qBound(1, columns, 2), qBound(1, qRound(rows), 2));
+    settings.setValue(QZSettings::tile_sizes, tileSizesWith(sizes, name, cells));
     updateTileSizes();
 }
 
@@ -7786,6 +7997,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 m_resumedDevice = dev;
             } else {
                 m_resumeHeld = false;
+                // its targets are for another type of equipment
+                if (trainProgram && trainProgram->isHeld()) {
+                    trainProgram->clearRows();
+                }
                 if (saveUnfinishedWorkout()) {
                     discardWorkoutSnapshot(Qt::QueuedConnection);
                 }
@@ -9279,7 +9494,10 @@ void homeform::Start_inner(bool send_event_to_device) {
         if (settings.value(QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive)
                 .toBool())
             iosBackgroundKeepAlive::start();
-        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device())
+        // a replay is a copy of a recorded workout: not a second one in Apple Health
+        const bool replay = WorkoutReplay::instance()->active() ||
+                            (!stopped && WorkoutReplay::instance()->usedInSession());
+        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device() && !replay)
             h->startWorkout(bluetoothManager->device()->deviceType());
 #endif
 #endif
@@ -9293,6 +9511,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         setWatchAwake(true, !watchWorkoutStarted);
 
         if (stopped) {
+            emit newWorkoutStarting();
             trainProgram->restart();
             if (bluetoothManager->device()) {
 
@@ -9301,6 +9520,7 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            WorkoutReplay::instance()->newSession();
             m_nextLineAfterInterruption = false;
             m_sessionHasData = false;
             m_savedSeconds = 0;
@@ -9435,6 +9655,8 @@ void homeform::Stop() {
     emit blackScreenDismissRequested();
 
     m_startRequested = false;
+    // also a replay that waits for Start
+    WorkoutReplay::instance()->stop();
     // like Start/Pause, Stop gives the load back to the external app or the bike
     clearTargetPowerOverride();
 
@@ -9868,6 +10090,7 @@ void homeform::update() {
     updateAndroidNotification(settings);
     saveConnectedDevices();
     updateCurrentSetup();
+    trackEquipmentConnection();
 
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
@@ -12239,7 +12462,7 @@ void homeform::update() {
                             s.append((description ? tr(", max heart rate ") : ",") +
                                      QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_jouls, QZSettings::default_tts_act_jouls).toBool())
-                            s.append((description ? tr(", jouls ") : ",") +
+                            s.append((description ? tr(", joules ") : ",") +
                                      QString::number(bluetoothManager->device()->jouls().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_elapsed, QZSettings::default_tts_act_elapsed).toBool())
                             s.append((description ? tr(", elapsed ") : ",") +
@@ -12353,15 +12576,26 @@ void homeform::update() {
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
+
+            // While the connection to the equipment is lost its metrics are the last ones received: record 0 instead
+            const double recordedSpeed =
+                bluetoothManager->device()->recordsSpeed() ? bluetoothManager->device()->currentSpeed().value() : 0;
+            if (!bluetoothManager->device()->recordsSpeed())
+                pace = 0;
+            if (!bluetoothManager->device()->recordsPower())
+                watts = 0;
+            if (!bluetoothManager->device()->recordsCadence())
+                cadence = 0;
+
             if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
-                if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
-                    bluetoothManager->device()->addCurrentDistance1s((bluetoothManager->device()->currentSpeed().value() / 3600.0));
+                if(recordedSpeed > 0 && !isinf(recordedSpeed))
+                    bluetoothManager->device()->addCurrentDistance1s(recordedSpeed / 3600.0);
                 distance1s = bluetoothManager->device()->currentDistance1s().value();
             }
 
-            qDebug() << "Current Distance 1s:" << distance1s << bluetoothManager->device()->currentSpeed().value() << watts;
+            qDebug() << "Current Distance 1s:" << distance1s << recordedSpeed << watts;
 
             // Calculate current elapsed time in seconds
             uint32_t currentElapsedSeconds = bluetoothManager->device()->elapsedTime().second() +
@@ -12383,7 +12617,7 @@ void homeform::update() {
                     uint32_t lastRecordedTime = Session.last().elapsedTime;
                     for (int i = 1; i <= missedSeconds; i++) {
                         SessionLine gapFill(
-                            bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
+                            recordedSpeed, inclination, distance1s,
                             watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
                             pace, cadence, bluetoothManager->device()->calories().value(),
                             bluetoothManager->device()->elevationGain().value(),
@@ -12424,7 +12658,7 @@ void homeform::update() {
             }
 
             SessionLine s(
-                bluetoothManager->device()->currentSpeed().value(), inclination, distance1s,
+                recordedSpeed, inclination, distance1s,
                 watts, resistance, peloton_resistance, (uint8_t)bluetoothManager->device()->currentHeart().value(),
                 pace, cadence, bluetoothManager->device()->calories().value(),
                 bluetoothManager->device()->elevationGain().value(),
@@ -13594,6 +13828,13 @@ void homeform::fit_save_clicked() {
         if (fitProcessor && workoutModel) {
             fitProcessor->processFile(filename);
             workoutModel->refresh();
+        }
+
+        // A replay is a copy of a workout that is already recorded: it stays in the history of QZ and is not sent
+        // to Health Connect, Strava, Garmin or Intervals.icu
+        if (WorkoutReplay::instance()->usedInSession()) {
+            qDebug() << QStringLiteral("fit_save_clicked: a replayed workout, no uploads") << filename;
+            return;
         }
 
 #ifdef Q_OS_ANDROID
@@ -14975,6 +15216,61 @@ void homeform::shareWorkoutFile(const QString &filePath) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(filePath).absolutePath()));
 #endif
 #endif
+}
+
+bool homeform::workoutReplayAvailable() const {
+    QSettings settings;
+    return settings.value(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice).toBool() ||
+           settings.value(QZSettings::fakedevice_rower, QZSettings::default_fakedevice_rower).toBool();
+}
+
+void homeform::startWorkoutReplay(const QString &filePath) {
+    // a continued workout waits for Start: the replay would go into it and keep all of it from the uploads
+    if (m_resumeHeld) {
+        setToastRequested(tr("Finish the continued workout first"));
+        return;
+    }
+    // no snapshots during a replay: the last seconds of the workout before it are stored now
+    if (!stopped)
+        storeWorkoutSnapshot(Qt::QueuedConnection);
+
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    WorkoutReplay::Kind expected = WorkoutReplay::KIND_NONE;
+    if (qobject_cast<fakebike *>(dev))
+        expected = WorkoutReplay::KIND_BIKE;
+    else if (qobject_cast<fakerower *>(dev))
+        expected = WorkoutReplay::KIND_ROWER;
+
+    WorkoutReplay *replay = WorkoutReplay::instance();
+    WorkoutReplay::Kind fileKind = WorkoutReplay::KIND_NONE;
+    switch (replay->load(filePath, expected, &fileKind)) {
+    case WorkoutReplay::UNREADABLE:
+        setToastRequested(tr("The workout file could not be read"));
+        return;
+    case WorkoutReplay::WRONG_KIND:
+        //: %1 is the name of a setting
+        setToastRequested(tr("To replay this workout, turn on only \"%1\" of the fake devices and restart QZ")
+                              .arg(fileKind == WorkoutReplay::KIND_ROWER
+                                       ? QCoreApplication::translate("settings", "Fake Rower")
+                                       : QCoreApplication::translate("settings", "Fake Device (Bike)")));
+        return;
+    case WorkoutReplay::LOADED:
+        break;
+    }
+    //: %1 is the name and the length of a workout
+    setToastRequested((paused || stopped ? tr("Replay ready: %1. Press Start") : tr("Replay started: %1"))
+                          .arg(replay->summary()));
+}
+
+void homeform::replayFinished() {
+    setToastRequested(tr("The replay is over, the workout is paused"));
+    // The time does not run on at 0 W. PauseFromDevice() toggles, so only when the workout runs by then, by the state
+    // of the device too: a recreated one starts with paused = false
+    QTimer::singleShot(0, this, [this]() {
+        bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+        if (!paused && !stopped && dev && !dev->isPaused())
+            PauseFromDevice();
+    });
 }
 
 void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {

@@ -420,6 +420,16 @@ If QZ opens as though a workout is already running while the treadmill is statio
 
 See [treadmill control diagnostics](../support-diagnostics/treadmill-controls.md#qz-reads-treadmill-metrics-but-some-commands-do-not-work) if control still fails.
 
+## My ProForm Power 995i reports speed and incline, but the QZ controls do not move the treadmill. What should I try?
+
+A ProForm Power 995i owner using QZ 2.20.29 on Android could read live speed and incline with the dedicated 995i profile, but its manual control commands had no effect. Switching to the **ProForm/NordicTrack Generic (Experimental)** profile in the December 28, 2026 Android nightly restored control. This profile is available in builds containing the merged [PR #6334](https://github.com/cagnulein/qdomyos-zwift/pull/6334).
+
+1. In a build containing the experimental profile, open **Settings > Treadmill Options > ProForm/NordicTrack Options > Specific Model** and select **ProForm/NordicTrack Generic (Experimental)** instead of ProForm 995i.
+2. Fully close QZ and any competing iFIT app, restart QZ and wait for the connection to finish.
+3. With the belt unoccupied, safety key attached and physical STOP within reach, press **Start in QZ**, then test small manual speed and incline changes. Verify Stop; if anything behaves unexpectedly, use the physical safety controls.
+
+The owner explicitly confirmed physical Start and speed and incline increases/decreases from QZ; the follow-up test also showed speed returning to zero following QZ Stop. This is a confirmed short Android experimental-profile test, not a guarantee of other 995i console revisions, automatic Zwift workouts, iOS or stable-store availability.
+
 ## My ProForm 905 CST connects to QZ, but its speed and incline controls do not respond. What should I try?
 
 On a ProForm 905 CST (PFTL10916, console firmware v80.44, Bluetooth name `I_TL`), an owner using an Android QZ test APK confirmed that control began working after starting the treadmill from QZ with the **ProForm/NordicTrack Generic (Experimental)** profile enabled.

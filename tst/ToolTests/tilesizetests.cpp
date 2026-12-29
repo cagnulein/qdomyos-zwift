@@ -2,11 +2,11 @@
 
 #include "homeform.h"
 
-static QSize cells(const char *sizes, const char *name) {
+static QSizeF cells(const char *sizes, const char *name) {
     return homeform::tileCells(QString::fromLatin1(sizes), QString::fromLatin1(name));
 }
 
-static QString sizesWith(const char *sizes, const char *name, const QSize &cells) {
+static QString sizesWith(const char *sizes, const char *name, const QSizeF &cells) {
     return homeform::tileSizesWith(QString::fromLatin1(sizes), QString::fromLatin1(name), cells);
 }
 
@@ -39,6 +39,21 @@ TEST(TileSizeTest, ReadsTheSizeOfATile) {
     EXPECT_EQ(QSize(1, 1), cells("", "watt"));
 }
 
+TEST(TileSizeTest, ATileMayTakeHalfARow) {
+    EXPECT_EQ(QSizeF(1, 0.5), cells("watt:1x0.5,heart:2x2", "watt"));
+    EXPECT_EQ(QSizeF(2, 2), cells("watt:1x0.5,heart:2x2", "heart"));
+    EXPECT_EQ(QSizeF(1, 0.5), cells(" watt : 1 X 0.5 ", "watt"));
+    // there is one such size only
+    for (const char *sizes : {"watt:2x0.5", "watt:0.5x1", "watt:0.5x0.5", "watt:1x0.4", "watt:1x1.5", "watt:1x.5",
+                              "watt:1x0,5", "watt:1x-0.5", "watt:1x0"})
+        EXPECT_EQ(QSizeF(1, 1), cells(sizes, "watt")) << sizes;
+
+    DataObject tile(QString(), QString(), QStringLiteral("0"), false, QStringLiteral("watt"), 48, 16);
+    tile.setCells(QSizeF(1, 0.5));
+    EXPECT_EQ(1, tile.property("cellColumns").toInt());
+    EXPECT_EQ(0.5, tile.property("cellRows").toDouble());
+}
+
 TEST(TileSizeTest, SpacesAndCapitalsDoNotMatter) {
     EXPECT_EQ(QSize(2, 1), cells(" watt : 2 x 1 , heart:2x2 ", "watt"));
     EXPECT_EQ(QSize(2, 2), cells(" watt : 2 x 1 , heart:2x2 ", "heart"));
@@ -69,6 +84,10 @@ TEST(TileSizeTest, ChangesTheSizeOfOneTile) {
     // the last one back to one cell: the setting is as if it was never set
     EXPECT_EQ(QString(), sizesWith("watt:2x1", "watt", QSize(1, 1)));
     EXPECT_EQ(QStringLiteral("watt_kg:2x2,watt:2x1"), sizesWith("watt_kg:2x2", "watt", QSize(2, 1)));
+    // what is written is read back
+    EXPECT_EQ(QStringLiteral("heart:2x2,watt:1x0.5"), sizesWith("watt:2x1,heart:2x2", "watt", QSizeF(1, 0.5)));
+    EXPECT_EQ(QStringLiteral("watt:1x0.5,heart:2x1"), sizesWith("watt:1x0.5", "heart", QSize(2, 1)));
+    EXPECT_EQ(QString(), sizesWith("watt:1x0.5", "watt", QSize(1, 1)));
 }
 
 TEST(TileSizeTest, AChangeKeepsTheOtherTilesAndDropsTheRest) {

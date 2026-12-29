@@ -26,6 +26,10 @@
         <translation>サイズ</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>このサイズでは値だけを表示します。平均、最大、グラフを表示するには、大きいサイズを選んでください。</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>平均と最大を表示</translation>
     </message>
@@ -3552,6 +3556,17 @@ QZの設定を更新しますか?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>このページを開けません</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>このバージョンのQZには、ページを表示するWebビューがありません。</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4213,6 +4228,10 @@ This may take a few moments on first startup.</source>
         <translation>Apple Healthにアップロード</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>ワークアウトを再生</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>ワークアウトを削除</translation>
     </message>
@@ -4516,6 +4535,10 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>機器との接続が切れました。接続が戻るまで機器のデータは記録されません。</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>有効な指標はありません</translation>
     </message>
@@ -4668,7 +4691,7 @@ This may take a few moments on first startup.</source>
         <translation>ファンの速度</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>仕事量(kJ)</translation>
     </message>
     <message>
@@ -5080,7 +5103,7 @@ This may take a few moments on first startup.</source>
         <translation>, 最大心拍数 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, ジュール </translation>
     </message>
     <message>
@@ -5189,6 +5212,32 @@ This may take a few moments on first startup.</source>
         <translation>このワークアウトのFITファイルを共有できませんでした</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>先に再開したワークアウトを終了してください</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>ワークアウトのファイルを読み込めませんでした</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>このワークアウトを再生するには、仮想デバイスのうち「%1」だけをオンにして QZ を再起動してください</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>再生の準備ができました：%1。「スタート」を押してください</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>再生を開始しました：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>再生が終わりました。ワークアウトは一時停止中です</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>ライセンスが承認されました！</translation>
     </message>
@@ -5282,6 +5331,24 @@ This may take a few moments on first startup.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>%1 のワークアウトが中断されました: %2。</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>ルート: %1 / %2 %3。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>トレーニングプログラム: ステップ %1 / %2。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>トレーニングプログラム: ステップ %1 / %2、%3。</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>「スタート」を押すと続行します。</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -8817,7 +8884,7 @@ QZ がこの値を変更することを許可しますか？
         <translation>ファン</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -9097,8 +9164,12 @@ QZ がこの値を変更することを許可しますか？
         <translation>AndroidおよびiOSのみ: QZはZwiftアプリから傾斜をリアルタイムで読み取り、トレッドミル上の傾斜を調整します。Zwiftのワークアウト中は機能しません</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZがZwiftと同じPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwiftトレッドミル自動傾斜調整（AI画面読み取り）</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZがZwiftと同じAndroid端末またはPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -9739,8 +9810,8 @@ Please enter it below:</source>
         <translation>最大傾斜を保存</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は -100 です。</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は 100 です。</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -9812,7 +9883,7 @@ Please enter it below:</source>
         <translation>FTMSトレッドミル：</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>一般的なFTMS対応トレッドミルをお持ちで、QZのメイン画面にタイルが表示されない場合は、ここで機器のBluetooth名を選択してください。</translation>
     </message>
     <message>
@@ -10785,7 +10856,7 @@ IMPORTANT NOTES:
         <translation>仮想デバイスへ実際の傾斜を送信</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>通常、QZは仮想Bluetooth/DIRCONデバイスにトレッドミルの現在の傾斜を送信します。これを有効にすると、傾斜ゲインやオフセットを考慮しない値が代わりに送信されます。デフォルト: オフ。</translation>
     </message>
     <message>
@@ -10885,7 +10956,7 @@ IMPORTANT NOTES:
         <translation>傾斜変更の遅延秒数を保存</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>各傾斜変化の間に遅延を挟むことで&#x3000;傾斜の自動変化スピードを緩やかにします（一部対応していないトレッドミルやバイクのモデルもあります）&#x3000;デフォルトは 0 です</translation>
     </message>
     <message>
@@ -11737,7 +11808,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
     </message>
     <message>
@@ -11809,7 +11880,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>Androidバックグラウンド通知保持</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Androidのみ：有効にするとQZがバックグラウンドで動作している際に&#x3000;Androidシステムによってアプリが強制終了されるのを防ぎます</translation>
     </message>
     <message>
@@ -12579,7 +12650,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>トレッドミル内蔵ファンの速度（トレッドミルのみ）</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -13495,7 +13566,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>最高心拍数</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>現在のエネルギー消費量（キロジュール）</translation>
     </message>
     <message>

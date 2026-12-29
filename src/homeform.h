@@ -30,7 +30,7 @@
 #include <QQuickItem>
 #include <QQuickItemGrabResult>
 #include <QSet>
-#include <QSize>
+#include <QSizeF>
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
@@ -82,9 +82,9 @@ class DataObject : public QObject {
     // the chart over the whole tile, not a curve under the value
     Q_PROPERTY(bool chartFull READ chartFull NOTIFY chartChanged)
     Q_PROPERTY(int chartMinutes READ chartMinutes NOTIFY chartChanged)
-    // The cells the tile takes on the home page of the modern look (tile_sizes)
+    // The cells the tile takes on the home page of the modern look (tile_sizes): 1 or 2 each way, or half a row
     Q_PROPERTY(int cellColumns READ cellColumns NOTIFY cellsChanged)
-    Q_PROPERTY(int cellRows READ cellRows NOTIFY cellsChanged)
+    Q_PROPERTY(double cellRows READ cellRows NOTIFY cellsChanged)
     // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
     Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
 
@@ -107,7 +107,7 @@ class DataObject : public QObject {
     void setLargeButtonColor(const QString &color);
     void setLargeButtonLabel(const QString &label);
     void setChart(const QString &metric, bool full, int minutes);
-    void setCells(const QSize &cells);
+    void setCells(const QSizeF &cells);
     void setAveragesShown(bool shown);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
@@ -131,8 +131,8 @@ class DataObject : public QObject {
     QString chartMetric() { return m_chartMetric; }
     bool chartFull() { return m_chartFull; }
     int chartMinutes() { return m_chartMinutes; }
-    int cellColumns() { return m_cells.width(); }
-    int cellRows() { return m_cells.height(); }
+    int cellColumns() { return static_cast<int>(m_cells.width()); }
+    double cellRows() { return m_cells.height(); }
     bool averagesShown() { return m_averagesShown; }
 
     QString m_id;
@@ -153,7 +153,7 @@ class DataObject : public QObject {
     QString m_chartMetric;
     bool m_chartFull = false;
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
-    QSize m_cells = QSize(1, 1);
+    QSizeF m_cells = QSizeF(1, 1);
     bool m_averagesShown = true;
 
   signals:
@@ -1037,6 +1037,11 @@ class homeform : public QObject {
     Q_INVOKABLE bool isIntervalsICULoggedIn();
     Q_INVOKABLE bool isGarminUploadConfigured();
     Q_INVOKABLE bool isIntervalsICUUploadConfigured();
+    // Replay of a workout of the history through the fake bike or rower; offered only with one of them turned on
+    Q_INVOKABLE bool workoutReplayAvailable() const;
+    Q_INVOKABLE void startWorkoutReplay(const QString &filePath);
+    // the file of the replay is over: called by the fake device
+    void replayFinished();
     Q_INVOKABLE void uploadHistoricalWorkoutToStrava(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToGarmin(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToIntervalsICU(const QString &filePath);
@@ -1125,10 +1130,10 @@ public:
     static void storeTileChart(const QString &metric, const QString &style, int minutes);
     // The setting tile_sizes, "watt:2x1,heart:2x2": the cells of one tile, 1 x 1 when it is not there, and the setting
     // with another size for that tile
-    static QSize tileCells(const QString &sizes, const QString &name);
-    static QString tileSizesWith(const QString &sizes, const QString &name, const QSize &cells);
+    static QSizeF tileCells(const QString &sizes, const QString &name);
+    static QString tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells);
     // Edit mode of the home page (ChartTilePanel.qml): the size of a tile, stored and shown at once
-    Q_INVOKABLE void setTileCells(QObject *tile, int columns, int rows);
+    Q_INVOKABLE void setTileCells(QObject *tile, int columns, double rows);
     // The setting tile_averages_hidden, "watt,heart": whether AVG and MAX of a tile are hidden, and the setting with
     // them shown or hidden on that tile
     static bool tileAveragesHidden(const QString &hidden, const QString &name);
@@ -1145,6 +1150,9 @@ public:
     static QString getAndroidDataAppDir();
 #endif
     Q_INVOKABLE static QString getWritableAppDir();
+#ifdef Q_OS_WIN
+    static QString dataFolderLog; // what the first getWritableAppDir() chose and copied, for the debug log
+#endif
     Q_INVOKABLE static QUrl localFileUrl(const QString &path);
     static void hideDeletionMarker(const QString &markerPath);
     static QString safeFileName(const QString &name, const QString &fallback);
@@ -1568,7 +1576,7 @@ public:
     QList<SessionLine> Session;
 
     // The workout under way is written every minute (workout-current.dat). Found at the next start, it was cut off:
-    // it becomes workout-unfinished.dat until the user answers
+    // it becomes workout-unfinished.dat until the user answers. On Windows the names have the computer in them
     static QString currentWorkoutFile();
     static QString unfinishedWorkoutFile();
     // replaces: a file to remove once the snapshot is written
@@ -1581,6 +1589,12 @@ public:
     // equipmentName: from deviceConnected(), the driver learns its own name only after that signal
     void resumeUnfinishedWorkout(const QString &equipmentName);
     void setUnfinishedWorkoutRequested(bool value);
+    // The unfinished workout had a training program, and nothing else takes its place: no program the user opened
+    // meanwhile, no Peloton class under way, which sends its own
+    bool unfinishedProgramGoesOn() const;
+    // where the program goes on: the step and its target, or the place on the route. Empty without a program
+    QString unfinishedProgramText() const;
+    void resumeTrainingProgram();
     WorkoutSnapshot m_unfinishedWorkout;
     bool m_unfinishedWorkoutRequested = false;
     // "Continue" answered, the equipment is not connected yet
@@ -1697,6 +1711,7 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    void trackEquipmentConnection();
     static QList<CurrentSetup::Device> loadPreviousDevices();
     void savePreviousDevices();
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
@@ -2122,6 +2137,8 @@ public:
     void instructorNameChanged(QString name);
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
+    // a new workout is about to clear the data of the stopped one, whoever starts it (QZ, the console, a web page)
+    void newWorkoutStarting();
     void trainingProgramIntervalSoundRequested();
 
     void previewWorkoutPointsChanged(int value);

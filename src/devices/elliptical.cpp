@@ -9,16 +9,19 @@ void elliptical::update_metrics(bool watt_calc, const double watts) {
     QDateTime current = QDateTime::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
+    const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         if (currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool()) {
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
         if (currentSpeed().value() > 0.0) {
-            moving += deltaTime;
+            if (motion)
+                moving += deltaTime;
             if (watt_calc) {
                 m_watt = watts;
             }
-            m_jouls += (m_watt.value() * deltaTime);
+            if (motion)
+                m_jouls += (m_watt.value() * deltaTime);
             WeightLoss = metric::calculateWeightLoss(KCal.value());
             WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
         } else if (m_watt.value() > 0 || WattKg.value() != 0) {
@@ -35,7 +38,7 @@ void elliptical::update_metrics(bool watt_calc, const double watts) {
     }
 
     METS = calculateMETS();
-    if (currentInclination().value() > 0)
+    if (motion && currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;

@@ -87,6 +87,14 @@ const bike = viewer.entities.add({
 
 viewer.trackedEntity = bike;
 
+// Once the model is loaded, Cesium moves the camera next to the bike, about 20 m away, and from then on camera.transform is
+// the one of the bike. Zooming out before that is lost, so it is done right after
+const stopWaitingForBikeView = viewer.scene.postRender.addEventListener(function () {
+    if (Cesium.Matrix4.equals(viewer.camera.transform, Cesium.Matrix4.IDENTITY)) return;
+    stopWaitingForBikeView();
+    viewer.camera.zoomOut(200);
+});
+
   </script>
  </div>
 </body>
@@ -110,7 +118,6 @@ viewer.trackedEntity = bike;
     let lastCoordinateTS = 0
     let altOffset = 0
     let lastBikeHeight = 0
-    let firstTime = 0
 
     function t(key, fallback) {
         return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
@@ -195,11 +202,6 @@ viewer.trackedEntity = bike;
     }
 
     function  process_latlon(msg) {
-
-    if(firstTime==0)
-        viewer.camera.zoomOut(200);
-    firstTime=1;
-
 
 	 /*if(!cameraComplete) return;*/
     cameraComplete = false;

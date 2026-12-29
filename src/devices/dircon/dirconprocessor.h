@@ -116,6 +116,7 @@ class DirconProcessor : public QObject {
     int clientsCount() const { return clientsMap.size(); }
     bool isListening() const { return server && server->isListening(); }
     const QString &name() const { return serverName; }
+    const QString &serialNumber() const { return serialN; }
   private slots:
     void tcpDataAvailable();
     void tcpDisconnected();

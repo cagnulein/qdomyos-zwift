@@ -26,6 +26,10 @@
         <translation>Dimensione</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Questa dimensione mostra solo il valore. Per MEDIA, MAX o un grafico scegline una più grande.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Mostra MEDIA e MAX</translation>
     </message>
@@ -3552,6 +3556,17 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Impossibile aprire questa pagina</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Questa versione di QZ non ha una vista web per mostrare la pagina.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4213,6 +4228,10 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Carica su Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Riproduci allenamento</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Elimina allenamento</translation>
     </message>
@@ -4516,6 +4535,10 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Connessione all'attrezzo persa. I suoi dati non vengono registrati finché la connessione non viene ripristinata.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nessuna metrica abilitata</translation>
     </message>
@@ -4668,7 +4691,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Velocità ventola</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJoule</translation>
     </message>
     <message>
@@ -5080,7 +5103,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>, frequenza cardiaca massima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -5189,6 +5212,32 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Impossibile condividere il file FIT di questo allenamento</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Termina prima l&apos;allenamento ripreso</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Impossibile leggere il file dell&apos;allenamento</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Per riprodurre questo allenamento, attiva solo &quot;%1&quot; tra i dispositivi fittizi e riavvia QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Riproduzione pronta: %1. Premi Inizia</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Riproduzione avviata: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La riproduzione è terminata, l&apos;allenamento è in pausa</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Licenza approvata!</translation>
     </message>
@@ -5282,6 +5331,24 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>L&apos;allenamento del %1 è stato interrotto: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Percorso: %1 di %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Programma di allenamento: passo %1 di %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Programma di allenamento: passo %1 di %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Premi Inizia per continuare.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -7273,8 +7340,12 @@ Consentire a QZ di modificare questo valore?
         <translation>Solo per Android e iOS: QZ leggerà l&apos;inclinazione in tempo reale dall&apos;app Zwift e aggiusterà l&apos;inclinazione sul tuo tapis roulant. Non funziona durante l&apos;allenamento</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Solo per PC dove QZ è in esecuzione sullo stesso dispositivo Zwift. Questa impostazione abilita l&apos;AI (Intelligenza Artificiale) su QZ che leggerà l&apos;inclinazione Zwift dall&apos;app Zwift e che aggiusterà l&apos;inclinazione sul tuo tapis roulant. Apparirà un popup sulla registrazione dello schermo per notificarlo.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift Tapis roulant Auto Inclinazione (lettura dello schermo con AI)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Solo per Android e PC dove QZ è in esecuzione sullo stesso dispositivo di Zwift. Questa impostazione abilita l&apos;AI (Intelligenza Artificiale) su QZ che leggerà l&apos;inclinazione Zwift dall&apos;app Zwift e che aggiusterà l&apos;inclinazione sul tuo tapis roulant. Apparirà un popup sulla registrazione dello schermo per notificarlo.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7537,8 +7608,8 @@ Consentire a QZ di modificare questo valore?
         <translation>Max. Inclinazione:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Questo sovrascrive il valore massimo di inclinazione del tuo tapis roulant (per ridurre il movimento di inclinazione). Predefinito: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Questo sovrascrive il valore massimo di inclinazione del tuo tapis roulant (per ridurre il movimento di inclinazione). Predefinito: 100</translation>
     </message>
     <message>
         <source>Inclination Overrides</source>
@@ -9232,8 +9303,8 @@ Inseriscilo qui sotto:</translation>
         <translation>Simula inclinazione con velocità</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Se hai una bici FTMS generica e la piastrella non appare sullo schermo principale di QZ, seleziona qui il nome Bluetooth della tua bici.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Se hai un tapis roulant FTMS generico e le piastrelle non appaiono sullo schermo principale di QZ, seleziona qui il nome Bluetooth del tuo tapis roulant.</translation>
     </message>
     <message>
         <source>KingSmith Options</source>
@@ -9356,7 +9427,7 @@ NOTE IMPORTANTI:
         <translation>Invia l&apos;inclinazione reale al ponte virtuale</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Di default QZ invia al bridge virtuale Bluetooth/DIRCON l&apos;inclinazione attuale del tapis roulant. Abilitando questa opzione, invierà invece il valore senza considerare il guadagno o lo scostamento di inclinazione. Predefinito: False.</translation>
     </message>
     <message>
@@ -10469,7 +10540,7 @@ NOTE IMPORTANTI:
         <translation>Ventola</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joule</translation>
     </message>
     <message>
@@ -10985,7 +11056,7 @@ NOTE IMPORTANTI:
         <translation>Salva inclinazione Ritardo</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Questo rallenta i cambiamenti di inclinazione aggiungendo un ritardo tra ogni cambiamento. Questo non è applicato a tutti i modelli di tapis roulant/cyclette. Predefinito è 0.</translation>
     </message>
     <message>
@@ -11725,7 +11796,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo Falso (bici)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula la connessione di QZ a una bici. Quando questa opzione è attiva, QZ calcolerà le KCal in base alla frequenza cardiaca. Esempi di quando utilizzare questa impostazione: ○ Per acquisire i dati delle lezioni Peloton per le classi senza attrezzatura connessa (ad esempio, un allenamento di forza o yoga). ○ Per disporre le piastrelle sulla dashboard di QZ senza connettersi all&apos;attrezzatura. ○ Per utilizzare l&apos;app QZ Apple Watch senza connettersi all&apos;attrezzatura.</translation>
     </message>
     <message>
@@ -11797,7 +11868,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Notifica Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Solo Android: abilita questo per forzare Android a non chiudere QZ quando è in background</translation>
     </message>
     <message>
@@ -12535,7 +12606,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Velocità ventola tapis roulant integrata (Solo tapis roulant)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joule</translation>
     </message>
     <message>
@@ -13451,7 +13522,7 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Max Frequenza Cardiaca</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Joule effettivi</translation>
     </message>
     <message>

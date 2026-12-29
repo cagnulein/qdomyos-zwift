@@ -168,3 +168,109 @@ void ZwiftWorkoutTestSuite::test_intervalsTextIncline() {
     for (int i = 0; i < invalidRows.size(); ++i)
         EXPECT_DOUBLE_EQ(invalidRows.at(i).inclination, ignoredRows.at(i).inclination);
 }
+
+// Every text event of the rows as "second of the workout: message"
+static QStringList textEventTimes(const QList<trainrow> &rows) {
+    QStringList times;
+    int start = 0;
+    for (const trainrow &row : rows) {
+        const int duration = QTime(0, 0, 0, 0).secsTo(row.duration);
+        for (const trainrow::TextEvent &evt : row.textEvents) {
+            // the training program shows an event only while its row is running
+            if (evt.timeoffset == 0 || static_cast<int>(evt.timeoffset) < duration)
+                times.append(QStringLiteral("%1: %2").arg(start + evt.timeoffset).arg(evt.message));
+        }
+        start += duration;
+    }
+    return times;
+}
+
+void ZwiftWorkoutTestSuite::test_textEventsOfARampGoToTheirSecond() {
+    const QByteArray bike = R"xml(<workout_file><sportType>bike</sportType><workout>
+        <Warmup Duration="300" PowerLow="0.4" PowerHigh="0.7">
+            <textevent timeoffset="0" message="Welcome"/>
+            <textevent timeoffset="20" message="Spin easy"/>
+            <textevent timeoffset="60.000004" message="One minute done"/>
+        </Warmup>
+        <Cooldown Duration="120" PowerLow="0.6" PowerHigh="0.4">
+            <textevent timeoffset="119" message="Well done"/>
+        </Cooldown>
+    </workout></workout_file>)xml";
+    const QStringList expected = {QStringLiteral("0: Welcome"), QStringLiteral("20: Spin easy"),
+                                  QStringLiteral("60: One minute done"), QStringLiteral("419: Well done")};
+    EXPECT_EQ(textEventTimes(zwiftworkout::load(bike)), expected);
+
+    QByteArray run = bike;
+    run.replace("<sportType>bike</sportType>", "<sportType>run</sportType><durationType>time</durationType>");
+    EXPECT_EQ(textEventTimes(zwiftworkout::load(run)), expected);
+}
+
+void ZwiftWorkoutTestSuite::test_textEventsOfAnIntervalSetGoToTheirInterval() {
+    const QList<trainrow> rows = zwiftworkout::load(QByteArray(R"xml(<workout_file><sportType>bike</sportType><workout>
+        <SteadyState Duration="60" Power="0.5"/>
+        <IntervalsT Repeat="4" OnDuration="30" OffDuration="60" OnPower="1.2" OffPower="0.5">
+            <textevent timeoffset="5" message="Go"/>
+            <textevent timeoffset="30" message="Easy"/>
+            <textevent timeoffset="120" message="Two down"/>
+            <textevent timeoffset="355" message="Almost there"/>
+        </IntervalsT>
+    </workout></workout_file>)xml"));
+
+    ASSERT_EQ(rows.length(), 9);
+    EXPECT_EQ(textEventTimes(rows), (QStringList{QStringLiteral("65: Go"), QStringLiteral("90: Easy"),
+                                                 QStringLiteral("180: Two down"), QStringLiteral("415: Almost there")}));
+    ASSERT_EQ(rows.at(4).textEvents.length(), 1);
+    EXPECT_EQ(rows.at(4).textEvents.first().timeoffset, 0u);
+}
+
+void ZwiftWorkoutTestSuite::test_textEventsStayOnASingleRow() {
+    QList<trainrow> rows = zwiftworkout::load(QByteArray(R"xml(<workout_file><sportType>bike</sportType><workout>
+        <SteadyState Duration="60" Power="0.5">
+            <textevent timeoffset="10" message="First line"/>
+            <textevent timeoffset="10" message="Second line"/>
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.6"/>
+    </workout></workout_file>)xml"));
+    ASSERT_EQ(rows.length(), 2);
+    ASSERT_EQ(rows.at(0).textEvents.length(), 2);
+    EXPECT_EQ(rows.at(0).textEvents.at(0).timeoffset, 10u);
+    EXPECT_EQ(rows.at(0).textEvents.at(1).timeoffset, 10u);
+    EXPECT_TRUE(rows.at(1).textEvents.isEmpty());
+
+    // The steps of a run by distance have no duration to count with
+    rows = zwiftworkout::load(QByteArray(R"xml(<workout_file><sportType>run</sportType>
+        <durationType>distance</durationType><workout>
+        <IntervalsT Repeat="2" OnDuration="400" OffDuration="200" OnPower="1.0" OffPower="0.7">
+            <textevent timeoffset="15" message="Relax your shoulders"/>
+        </IntervalsT>
+    </workout></workout_file>)xml"));
+    ASSERT_EQ(rows.length(), 4);
+    ASSERT_EQ(rows.at(0).textEvents.length(), 1);
+    EXPECT_EQ(rows.at(0).textEvents.first().timeoffset, 15u);
+}
+
+void ZwiftWorkoutTestSuite::test_intervalsKeepTheCadenceOfEachPart() {
+    const auto cadences = [](const QList<trainrow> &rows) {
+        QList<int> out;
+        for (const trainrow &row : rows)
+            out.append(row.cadence);
+        return out;
+    };
+
+    QByteArray xml = R"xml(<workout_file><sportType>bike</sportType><workout>
+        <SteadyState Duration="60" Power="0.5" Cadence="90"/>
+        <IntervalsT Repeat="2" OnDuration="30" OffDuration="60" OnPower="1.2" OffPower="0.5" Cadence="110" CadenceResting="85"/>
+    </workout></workout_file>)xml";
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, 110, 85, 110, 85}));
+
+    // Without CadenceResting there is no target for the rest
+    xml.replace(" CadenceResting=\"85\"", "");
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, 110, -1, 110, -1}));
+
+    xml.replace(" Cadence=\"110\"", "");
+    EXPECT_EQ(cadences(zwiftworkout::load(xml)), (QList<int>{90, -1, -1, -1, -1}));
+
+    const QString json = QStringLiteral(R"json({"sportType":"bike","workout":[{"type":"IntervalsT","Repeat":2,
+        "OnDuration":30,"OffDuration":60,"OnPower":1.2,"OffPower":0.5,"Cadence":110,"CadenceResting":85}]})json");
+    EXPECT_EQ(cadences(zwiftworkout::loadJSON(json)), (QList<int>{110, 85, 110, 85}));
+}

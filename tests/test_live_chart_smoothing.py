@@ -237,6 +237,20 @@ class LiveChartSmoothing(unittest.TestCase):
                     self.assertEqual(after["points"][:len(before["points"])], before["points"])
                     self.assertEqual(len(after["points"]), len(before["points"]) + 1)
 
+    def test_lost_connection_draws_zero(self):
+        # the message keeps the last value for the tiles and says that it is not recorded
+        for page in (BIKE, TREADMILL):
+            for smooth, seconds in ((str(OFF), 0), ("3", 5)):
+                with self.subTest(page=page["script"], smooth=smooth):
+                    session, live = workout(page, 10, 12, seed=11)
+                    raw = raw_line(page, session + live)
+                    for i in range(4, 9):
+                        live[i][page["field"] + "_not_recorded"] = True
+                        raw[len(session) + i]["y"] = 0
+                    lines = harness(page, smooth, session, live)
+                    expected = trailing(raw, seconds, page["digits"]) if seconds else raw
+                    self.assertEqual(lines[-1]["points"], expected)
+
     def test_page_opened_with_no_history(self):
         # the page opened at the start of the workout: every point comes from a message
         for page in (BIKE, TREADMILL):

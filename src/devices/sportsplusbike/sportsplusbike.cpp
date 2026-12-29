@@ -237,11 +237,11 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
                 m_watt = watt;
             }
         }
-        kcal = KCal.counter();
         if (m_watt.value() > 0 && lastRefreshCharacteristicChanged.msecsTo(now) > 0) {
-            kcal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(now))));
         }
+        kcal = KCal.counter();
     } else if (!sp_ht_9600ie && !carefitness_bike) {
         if (newValue.at(1) == 0x20) {
             double speed = GetSpeedFromPacket(newValue);

@@ -43,6 +43,7 @@
 - Average watts and live watts can be derived or exposed through different telemetry paths; seeing one does not prove that the live value is available to a receiving app.
 - Comparing QZ's own live metrics with the receiving app's pairing screen and in-activity values helps distinguish missing source telemetry from a virtual-device or app-interoperability problem.
 - Platform/build and device topology matter when the same rower behaves differently across a native QZ app and a separate bridge host. Recording the exact PM5 mode per run prevents a setting change from being mistaken for a code or platform difference.
+- A Joroto JR30 owner reported that switching the QZ bridge host from iOS to Android restored Peloton iPad pairing, with stroke rate and split pace visible but no desired output metric. Distinguish failed discovery from a receiver that accepts only a subset of rowing fields; verify QZ live and recorded watts/distance and the selected virtual profile before changing acquisition settings. The report establishes those displayed metrics for that setup, not the full set of transmitted fields or a universal limitation across Peloton versions.
 
 ## Rower is detected but remains at zero, or Start flashes briefly
 

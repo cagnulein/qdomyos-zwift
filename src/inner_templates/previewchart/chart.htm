@@ -27,6 +27,15 @@
         -webkit-user-select: none;
         -ms-user-select: none;
     }
+    /* In the wide window of a PC: a chart is as high as two thirds of its width, so over the whole
+       window it would be higher than the window */
+    @media (min-width: 1000px) and (pointer: fine) {
+        html body {
+            max-width: 960px;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
     #history-charts {
         display: flex;
         flex-direction: column;

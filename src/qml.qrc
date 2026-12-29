@@ -202,6 +202,7 @@
         <file>UiSwitchDelegate.qml</file>
         <file>UiSwitchIndicator.qml</file>
         <file>UiTextField.qml</file>
+        <file>WebViewNotice.qml</file>
         <file>fonts/MaterialSymbolsQZ.ttf</file>
         <file>StaticAccordionElement.qml</file>
         <file>inner_templates/chartjs/dotreadmillchartlive.js</file>

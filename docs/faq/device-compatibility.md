@@ -302,3 +302,7 @@ A NordicTrack T Series 9 owner (model NTEX50725CW-INT.0) confirmed using QZ on a
 A separate T Series 9 owner on Android confirmed that disabling **Virtual iFit** in **Experimental Settings** and restarting QZ resolved a MyWhoosh virtual-device discovery problem after the physical bike already connected successfully.
 
 A separate owner of the exact **NTEX50725** model also confirmed live metrics on an iPhone via the `I_EB` discovery path, with iFIT closed. However, the physical resistance did not change when using QZ's Resistance + / Resistance - buttons while pedaling. These cases confirm telemetry and a MyWhoosh connection workaround on the reported setups, not manual remote resistance, automatic gradient resistance or ERG control for the exact NTEX50725 variant. The fact that iFIT can change the resistance does not by itself establish that QZ can use that control protocol.
+
+## Can QZ read cycling metrics from a Zipro Flame WM exercise bike?
+
+A Zipro Flame WM (iConsole+) owner confirmed that QZ detected the bike and displayed cycling metrics on Android. The exact QZ build and individual metrics were not specified. This establishes local telemetry on that setup, not remote resistance control or compatibility with every training app. Verify the intended training app separately before relying on the bridge.
