@@ -431,6 +431,120 @@ readonly property real tileGap: 2 * settings.ui_zoom / 100
             z: -1
             Component.onCompleted: topBar.parent = this
         }
+        footer: Component {
+            Item {
+                id: workoutTargetFooter
+                width: gridView.width
+                property var workoutProfile: ({ loaded: false, steps: [] })
+                height: window.ui.modern && workoutProfile.loaded ? 184 : 0
+
+                Timer {
+                    interval: 1000
+                    repeat: true
+                    running: true
+                    triggeredOnStart: true
+                    onTriggered: workoutTargetFooter.workoutProfile = rootItem.workoutTargetProfile()
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    radius: 8
+                    color: window.ui.surface
+                    border.width: 1
+                    border.color: window.ui.alpha(window.ui.textMain, 0.18)
+                    visible: workoutTargetFooter.height > 0
+                }
+
+                Text {
+                    x: 16
+                    y: 12
+                    text: qsTr("WORKOUT POWER")
+                    color: window.ui.textMuted
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    visible: workoutTargetFooter.height > 0
+                }
+
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    y: 10
+                    text: workoutTargetFooter.workoutProfile.loaded
+                          ? qsTr("Target · W") : ""
+                    color: window.ui.textMuted
+                    font.pixelSize: 11
+                    visible: workoutTargetFooter.height > 0
+                }
+
+                Canvas {
+                    id: workoutTargetCanvas
+                    x: 14
+                    y: 34
+                    width: parent.width - 28
+                    height: 136
+                    visible: workoutTargetFooter.height > 0
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                    Connections {
+                        target: workoutTargetFooter
+                        function onWorkoutProfileChanged() { workoutTargetCanvas.requestPaint() }
+                    }
+                    onPaint: {
+                        var ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        var steps = workoutTargetFooter.workoutProfile.steps || [];
+                        var total = 0, maxPower = 0;
+                        for (var i = 0; i < steps.length; ++i) {
+                            total += Math.max(1, steps[i].duration);
+                            if (steps[i].power > maxPower) maxPower = steps[i].power;
+                        }
+                        if (total <= 0 || maxPower <= 0) return;
+
+                        var left = 2, right = width - 2, top = 8, bottom = height - 23;
+                        var plotHeight = bottom - top;
+                        ctx.strokeStyle = window.ui.alpha(window.ui.textMain, 0.18);
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(left, bottom);
+                        ctx.lineTo(right, bottom);
+                        ctx.stroke();
+
+                        var elapsed = 0;
+                        var currentIndex = workoutTargetFooter.workoutProfile.currentIndex || 0;
+                        var currentElapsed = workoutTargetFooter.workoutProfile.currentElapsed || 0;
+                        var cursorX = left;
+                        for (var j = 0; j < steps.length; ++j) {
+                            var duration = Math.max(1, steps[j].duration);
+                            var barWidth = (right - left) * duration / total;
+                            var power = steps[j].power;
+                            if (power > 0) {
+                                var barHeight = Math.max(2, plotHeight * power / maxPower);
+                                ctx.fillStyle = j === currentIndex ? window.ui.accent : window.ui.alpha(window.ui.accent, 0.42);
+                                ctx.fillRect(left + (right - left) * elapsed / total,
+                                             bottom - barHeight, Math.max(1, barWidth - 1), barHeight);
+                            }
+                            if (j < currentIndex) cursorX += barWidth;
+                            else if (j === currentIndex) cursorX += barWidth * Math.max(0, Math.min(1, currentElapsed / duration));
+                            elapsed += duration;
+                        }
+                        ctx.strokeStyle = window.ui.textMain;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cursorX, top);
+                        ctx.lineTo(cursorX, bottom + 3);
+                        ctx.stroke();
+
+                        ctx.fillStyle = window.ui.textMuted;
+                        ctx.font = "10px sans-serif";
+                        ctx.textAlign = "left";
+                        ctx.fillText("0 W", left, height - 5);
+                        ctx.textAlign = "right";
+                        ctx.fillText(Math.round(maxPower) + " W", right, height - 5);
+                    }
+                }
+            }
+        }
         // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap
         function keepAtTop() {
             if (contentY <= 0)
