@@ -26,12 +26,25 @@
         <translation>ขนาด</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>ภาพ</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>ขนาดนี้​แสดง​เฉพาะ​ค่า หากต้องการ​ค่าเฉลี่ย ​ค่าสูงสุด ​หรือ​กราฟ ให้​เลือก​ขนาด​ที่​ใหญ่​กว่า</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>แสดงเฉลี่ยและ​สูงสุด</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>เฟืองหลัง</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>โซ่</translation>
     </message>
 </context>
 <context>
@@ -685,6 +698,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>จาก %1</translation>
     </message>
     <message>
         <source>Return to app</source>

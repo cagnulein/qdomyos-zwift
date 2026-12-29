@@ -26,12 +26,25 @@
         <translation>Ukuran</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Gambar</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ukuran ini hanya menampilkan nilai. Untuk rata2, maks. atau grafik, pilih yang lebih besar.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Rantai</translation>
     </message>
 </context>
 <context>
@@ -685,6 +698,11 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>Cancel</source>
         <translation>Batal</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>dari %1</translation>
     </message>
     <message>
         <source>Return to app</source>

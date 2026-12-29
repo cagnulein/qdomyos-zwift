@@ -26,12 +26,25 @@
         <translation>आकार</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>चित्र</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>यह आकार केवल मान दिखाता है। AVG, MAX या चार्ट के लिए बड़ा आकार चुनें।</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>AVG और MAX दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>कैसेट</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>चेन</translation>
     </message>
 </context>
 <context>
@@ -681,6 +694,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

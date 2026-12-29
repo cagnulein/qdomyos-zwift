@@ -3227,6 +3227,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property string tile_gears_drawing: "cassette"
 
         }
 

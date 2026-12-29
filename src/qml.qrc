@@ -166,6 +166,8 @@
         <file>TileLayout.js</file>
         <file>TileAverages.qml</file>
         <file>TileColumns.qml</file>
+        <file>GearsDrive.qml</file>
+        <file>GearsDrawingCard.qml</file>
         <file>TileSizeCard.qml</file>
         <file>TileChartRows.qml</file>
         <file>ChartTilePanel.qml</file>

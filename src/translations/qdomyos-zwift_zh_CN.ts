@@ -26,12 +26,25 @@
         <translation>大小</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>图示</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>此尺寸只显示数值。要显示平均、最大或图表，请选择更大的尺寸。</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>显示平均和最大</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飞轮</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>链条</translation>
     </message>
 </context>
 <context>
@@ -745,6 +758,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>下次是否需要提醒您启用蓝牙或定位服务？</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

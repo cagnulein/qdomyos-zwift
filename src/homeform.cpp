@@ -667,6 +667,18 @@ void DataObject::setAveragesShown(bool shown) {
     m_averagesShown = shown;
     emit averagesShownChanged();
 }
+void DataObject::setDrive(const QVariantMap &drive) {
+    if (m_drive == drive)
+        return;
+    m_drive = drive;
+    emit driveChanged();
+}
+void DataObject::setDrawing(const QString &drawing) {
+    if (m_drawing == drawing)
+        return;
+    m_drawing = drawing;
+    emit drawingChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -5083,6 +5095,23 @@ void homeform::updateTileAverages() {
         static_cast<DataObject *>(it.key())->setAveragesShown(!tileAveragesHidden(hidden, tileSizeName(it.key())));
 }
 
+QString homeform::gearsDrawing(const QString &setting) {
+    return setting.trimmed().toLower() == QLatin1String("chain") ? QStringLiteral("chain") : QStringLiteral("cassette");
+}
+
+void homeform::setGearsDrawing(const QString &drawing) {
+    qDebug() << "setGearsDrawing" << drawing;
+    QSettings settings;
+    settings.setValue(QZSettings::tile_gears_drawing, gearsDrawing(drawing));
+    updateGearsDrawing();
+}
+
+void homeform::updateGearsDrawing() {
+    QSettings settings;
+    gears->setDrawing(
+        gearsDrawing(settings.value(QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing).toString()));
+}
+
 double homeform::recordedTargetIncline(const QString &tileValue) {
     bool requested = false;
     const double incline = tileValue.toDouble(&requested);
@@ -5241,6 +5270,7 @@ void homeform::sortTiles() {
     updateTileCharts();
     updateTileSizes();
     updateTileAverages();
+    updateGearsDrawing();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -9887,12 +9917,15 @@ void homeform::updateGearsValue() {
     if (gears_custom_table_enabled) {
         this->gears->setValue(QString::number(gear));
         this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
+        this->gears->setDrive(QVariantMap());
     } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
         this->gears->setValue(QString::number(gear));
         this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
+        this->gears->setDrive(wheelCircumference::gearsDrive(gear));
     } else {
         this->gears->setValue(QString::number(gear, 'f', 1));
         this->gears->setSecondLine(QStringLiteral(""));
+        this->gears->setDrive(QVariantMap());
     }
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
@@ -10938,6 +10971,7 @@ void homeform::update() {
             }
 
             this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
             this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
@@ -11162,6 +11196,7 @@ void homeform::update() {
                 QString::number(((elliptical *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->gears->setValue(QString::number(((elliptical *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->target_speed->setValue(QString::number(
                 ((elliptical *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
 

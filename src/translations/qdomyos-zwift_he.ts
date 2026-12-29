@@ -26,12 +26,25 @@
         <translation>גודל</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>ציור</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>הצג AVG ו-MAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>קסטה</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>שרשרת</translation>
     </message>
 </context>
 <context>
@@ -681,6 +694,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>ביטול</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>מתוך %1</translation>
     </message>
     <message>
         <source>Return to app</source>

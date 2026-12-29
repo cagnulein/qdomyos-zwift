@@ -26,12 +26,25 @@
         <translation>Tamaño</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Dibujo</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Este tamaño muestra solo el valor. Para PROM, MÁX o un gráfico, elige uno mayor.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Mostrar PROM y MÁX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Cadena</translation>
     </message>
 </context>
 <context>
@@ -745,6 +758,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>¿Quieres que la próxima vez te recordemos activar Bluetooth o los servicios de ubicación?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>de %1</translation>
     </message>
     <message>
         <source>Return to app</source>
