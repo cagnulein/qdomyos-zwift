@@ -11,6 +11,8 @@ CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
+# As in src/qdomyos-zwift.pri: the library is built in debug there, a release build of the tests would not find it
+mingw: CONFIG += debug
 
 SOURCES += \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
