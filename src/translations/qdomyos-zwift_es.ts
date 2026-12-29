@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Este tamaño muestra solo el valor. Para PROM, MÁX o un gráfico, elige uno mayor.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Mostrar PROM y MÁX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ ha encontrado %1, pero no lo conoce. ¿Qué es?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Tu elección abre el ajuste que hay que activar. QZ no cambia nada por sí solo.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 está conectado, pero no envía datos. Si ya estás entrenando, ¿qué es?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 ya funciona con QZ. ¿Enviar el registro de depuración para que QZ lo conecte solo a todos?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Verás el correo antes de enviarlo.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Enviar registro</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta de correr</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máquina de remo</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ayuda</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indica que es una bicicleta o una elíptica, no una cinta de correr. ¿Cuál es?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
     </message>
     <message>
@@ -735,8 +787,36 @@ Would you like to enable the required services?</source>
         <translation>Quitar mosaico: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Opciones del gráfico: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Opciones del mosaico: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Objetivo de velocidad necesaria</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media objetivo (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Velocidad media objetivo</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Duración total (minutos)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Duración total en minutos</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Solo informativo. No cambia la velocidad de la cinta.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editar objetivo de velocidad</translation>
     </message>
 </context>
 <context>
@@ -1845,6 +1925,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Puerto de %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>ancho %1, alto %2</translation>
     </message>
 </context>
 <context>
@@ -3108,6 +3195,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Desnivel positivo acumulado</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>No se puede abrir esta página</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Esta versión de QZ no tiene un visor web para mostrar la página.</translation>
     </message>
 </context>
 <context>
@@ -4404,7 +4502,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4737,6 +4835,24 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>El entrenamiento del %1 se interrumpió: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Ruta: %1 de %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Programa de entrenamiento: paso %1 de %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Programa de entrenamiento: paso %1 de %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Pulsa Empezar para continuar.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5145,11 +5261,45 @@ y reinicia QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar a la izquierda</translation>
+        <translation>Nav. izq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar a la derecha</translation>
+        <translation>Nav. der.</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadencia (ppm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Paladas/min obj.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vel. necesaria (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vel. necesaria %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiempo agotado</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Media %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadencia (salt./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cadencia obj.(salt./min)</translation>
     </message>
 </context>
 <context>
@@ -8132,6 +8282,14 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Activa esto para que QZ entre en modo Pausa al abrir cuando se usa una cinta de correr. Esto es solo para cintas de correr. Por defecto está desactivado.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Guardar el entrenamiento al parar la cinta</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Finaliza y guarda el entrenamiento de QZ cuando una cinta de correr FTMS compatible comunica una parada (Stop) desde su consola. La pausa no finaliza el entrenamiento. Predeterminado: desactivado.</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>Distancia directa de la cinta de correr</translation>
     </message>
@@ -8674,8 +8832,8 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Remo FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Permite forzar la conexión de QZ a tu remo FTMS. Si tienes dudas, déjalo Desactivado y envía un correo electrónico al soporte de QZ. El valor predeterminado es “Desactivado.”</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Elige aquí tu remo si QZ no se conecta a él o no muestra datos, pero en otras aplicaciones funciona como remo FTMS (por ejemplo, en Kinomap). Si QZ ya muestra tus datos, déjalo en Desactivado. Por defecto: Desactivado.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10227,7 +10385,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Solo para la antigua máquina de remo DKN TC174. Configura FTMS Bike y FTMS Rower como Desactivado y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
+        <translation>Solo para la antigua máquina de remo DKN TC174. Configura «Bicicleta FTMS» y «Remo FTMS» como «Desactivado» y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
     </message>
 </context>
 <context>
@@ -11127,7 +11285,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de orden:</translation>
+        <translation type="vanished">Índice de orden:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11144,6 +11302,18 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Muestra botones de navegación a izquierda y derecha para aplicaciones OpenBikeControl como MyWhoosh. Estos botones seleccionan la dirección de la ruta en lugar de girar la bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Velocidad necesaria (media objetivo)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Velocidad necesaria %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Solo para cinta de correr. Muestra la velocidad necesaria para alcanzar una media objetivo en la duración elegida. Toca la tarjeta para cambiar los objetivos; nunca controla la cinta.</translation>
     </message>
 </context>
 <context>

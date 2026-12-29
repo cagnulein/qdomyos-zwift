@@ -47,6 +47,7 @@
 
 - Verifying the downloaded artifact alone does not establish which package Android is running.
 - An installed-package checksum can separate a stale installation from a runtime command-path problem, preventing unnecessary repeated builds or downloads.
+- A FitShow Pause/Resume follow-up appeared to reproduce a fault after a corrected APK was assigned. The installed side-menu Build line revealed the older revision despite the identical 2.22.0 version label. Checking that line before requesting another treadmill test isolated the stale installation; the owner then confirmed correct operation after the intended APK update. Verify build ID or installed checksum rather than relying on download success or repeated reproduction.
 
 ## An embedded Peloton bike starts QZ but cannot initialize or read the bike
 

@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>الحجم</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>يعرض هذا الحجم القيمة فقط. لعرض AVG أو MAX أو المخطط اختر حجمًا أكبر.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>إظهار AVG وMAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>عثر QZ على %1 لكنه لا يعرفه. ما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>يفتح اختيارك الإعداد المطلوب تفعيله. لا يغيّر QZ أي شيء من تلقاء نفسه.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 متصل لكنه لا يرسل بيانات. إذا كنت تتمرن بالفعل، فما هذا الجهاز؟</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>يعمل %1 الآن مع QZ. هل تريد إرسال سجل التصحيح ليتصل به QZ تلقائيًا لدى الجميع؟</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>سترى الرسالة قبل إرسالها.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>إرسال السجل</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>مساعدة</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
@@ -716,8 +767,36 @@ Would you like to enable the required services?</source>
         <translation>إزالة مربع: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>خيارات المخطط: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>خيارات المربع: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>هدف السرعة المطلوبة</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>المتوسط المستهدف (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>متوسط السرعة المستهدف</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>المدة الإجمالية (دقائق)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>المدة الإجمالية بالدقائق</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>للعرض فقط. لا يغير سرعة جهاز المشي.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>تعديل هدف السرعة</translation>
     </message>
 </context>
 <context>
@@ -1822,6 +1901,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>العرض %1، الارتفاع %2</translation>
     </message>
 </context>
 <context>
@@ -3073,6 +3159,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>إجمالي الارتفاع المكتسب</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>لا يمكن فتح هذه الصفحة</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>لا يحتوي هذا الإصدار من QZ على عارض ويب لعرض الصفحة.</translation>
     </message>
 </context>
 <context>
@@ -4552,6 +4649,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>توقف تمرين %1 قبل اكتماله: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>المسار: %1 من %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>برنامج التدريب: الخطوة %1 من %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>برنامج التدريب: الخطوة %1 من %2، %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>اضغط Start للمتابعة.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>سيستمر التمرين عند اتصال الجهاز.</translation>
     </message>
@@ -4721,6 +4836,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>غير متاح</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5077,6 +5196,40 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>التنقل يمينًا</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>الإيقاع (خطوة/د)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>معدل التجديف المستهدف</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>السرعة المطلوبة (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>السرعة المطلوبة %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>انتهى الوقت</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>المتوسط %1 / %2 دقيقة</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>الإيقاع (قفزة/د)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>الإيقاع المستهدف (قفزة/د)</translation>
     </message>
 </context>
 <context>
@@ -7895,8 +8048,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>اختر جهاز التجديف هنا إذا كان QZ لا يتصل به أو لا يعرض بيانات، بينما يعمل كجهاز تجديف FTMS في تطبيقات أخرى (مثل Kinomap). إذا كان QZ يعرض بياناتك بالفعل، فاتركه معطّلًا. الإعداد الافتراضي: معطّل.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8081,6 +8234,14 @@ Please enter it below:</source>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>حفظ التمرين عند توقف المشاية</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>ينهي تمرين QZ ويحفظه عندما تبلغ مشاية متوافقة مع FTMS عن إيقاف (Stop) من وحدة التحكم الخاصة بها. الإيقاف المؤقت لا ينهي التمرين. الافتراضي: معطّل.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10191,7 +10352,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>فهرس الترتيب:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10913,7 +11074,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>فهرس الترتيب:</translation>
+        <translation type="vanished">فهرس الترتيب:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -10930,6 +11091,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>يعرض أزرار التنقل لليسار واليمين لتطبيقات OpenBikeControl مثل MyWhoosh. تحدد هذه الأزرار اتجاه المسار بدلاً من توجيه الدراجة.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>السرعة المطلوبة (المتوسط المستهدف)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>السرعة المطلوبة %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>لجهاز المشي فقط. يعرض السرعة اللازمة لبلوغ المتوسط المستهدف خلال المدة المحددة. اضغط على المربع لتغيير الأهداف؛ لا يتحكم في جهاز المشي.</translation>
     </message>
 </context>
 <context>

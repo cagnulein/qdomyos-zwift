@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Veličina</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ova veličina prikazuje samo vrijednost. Za prosj., maks. ili grafikon odaberite veću.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Prikaži prosj. i maks.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ je pronašao %1, ali ne prepoznaje tu spravu. Što je to?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Vaš odabir otvara postavku koju treba uključiti. QZ ništa ne mijenja sam.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 je povezan, ali ne šalje podatke. Ako već vježbate, koja je to sprava?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 sada radi s QZ-om. Poslati zapisnik za otklanjanje pogrešaka kako bi QZ tu spravu kod svih povezivao automatski?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>E-poruku ćete vidjeti prije slanja.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Pošalji zapisnik</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Traka za trčanje</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslački trenažer</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Pomoć</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 javlja da je sobni bicikl ili eliptični trenažer, a ne traka za trčanje. Što je od toga?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy.</translation>
     </message>
     <message>
@@ -715,12 +767,40 @@ Would you like to enable the required services?</source>
         <translation>Dodaj pločicu: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Mogućnosti grafikona: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Mogućnosti pločice: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
         <translation>Ukloni pločicu: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Cilj potrebne brzine</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Ciljni prosjek (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Ciljna prosječna brzina</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Ukupno trajanje (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Ukupno trajanje u minutama</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Samo informativno. Ne mijenja brzinu trake za trčanje.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Uredi cilj brzine</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Port (%1):</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>širina %1, visina %2</translation>
     </message>
 </context>
 <context>
@@ -3083,6 +3170,17 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Ovu stranicu nije moguće otvoriti</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Ova verzija aplikacije QZ nema komponentu za prikaz web-stranica.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4175,11 +4273,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigacija lijevo</translation>
+        <translation>Nav. lijevo</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigacija desno</translation>
+        <translation>Nav. desno</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4697,6 +4795,24 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Trening od %1 prekinut je: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Ruta: %1 od %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program treninga: korak %1 od %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program treninga: korak %1 od %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Pritisnite „Pokreni” za nastavak.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Trening se nastavlja kada se sprava poveže.</translation>
     </message>
@@ -4762,6 +4878,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
         <translation>Otpor %1</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -5092,6 +5212,40 @@ i ponovno pokrenite QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Razina tempa</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadenca (kor/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Cilj. zaveslaji/min</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Potr. brzina (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Potr. brzina %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Vrijeme je isteklo</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Prosj. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenca (skok/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cilj. kad. (skok/min)</translation>
     </message>
 </context>
 <context>
@@ -8306,6 +8460,14 @@ Unesite ga u nastavku:</translation>
         <translation>Brzina</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spremi trening kad se traka zaustavi</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Završava i sprema QZ trening kad kompatibilna FTMS traka za trčanje javi zaustavljanje (Stop) sa svoje konzole. Pauza ne završava trening. Zadano: isključeno.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Mogućnosti za Echelon</translation>
     </message>
@@ -8562,8 +8724,8 @@ Unesite ga u nastavku:</translation>
         <translation>FTMS veslački trenažer:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Omogućuje vam da prisilite QZ da se poveže s vašim FTMS veslačkim trenažerom. Ako niste sigurni, ostavite „Isključeno” i pošaljite e-poruku podršci za QZ. Zadano: „Isključeno”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Ovdje odaberite svoj veslački trenažer ako se QZ ne povezuje s njim ili ne prikazuje podatke, a u drugim aplikacijama (na primjer, Kinomap) radi kao FTMS veslački trenažer. Ako QZ već prikazuje vaše podatke, ostavite „Isključeno”. Zadano: „Isključeno”.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10995,7 +11157,19 @@ Zadano: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Indeks redoslijeda:</translation>
+        <translation type="vanished">Indeks redoslijeda:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Potrebna brzina (ciljni prosjek)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Potrebna brzina %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Samo za traku za trčanje. Prikazuje brzinu potrebnu za postizanje ciljne prosječne brzine u odabranom trajanju. Dodirnite pločicu za promjenu bilo kojeg cilja; ona nikada ne upravlja trakom za trčanje.</translation>
     </message>
 </context>
 <context>

@@ -3,6 +3,7 @@ package org.cagnulen.qdomyoszwift;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -847,6 +848,16 @@ public class CustomQtActivity extends QtActivity {
         super.onDestroy();
     }
 
+    // The system can clear the flags that hide the bars up to API 30 while another window has the focus
+    // (Qt 5.15 sets its own again here too); from API 31 the request stays and this changes nothing
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && systemBarsHidden) {
+            hideSystemBars();
+        }
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -915,6 +926,8 @@ public class CustomQtActivity extends QtActivity {
         // Wrap Qt's accessibility view as soon as Qt adds it, before TalkBack moves over it, and
         // watch each WebView Qt adds (paused and resumed with the activity)
         accessibilityActivity = this;
+        // a new page starts without the black layer (the process can outlive the activity)
+        systemBarsHidden = false;
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(
                 new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
@@ -1091,6 +1104,12 @@ public class CustomQtActivity extends QtActivity {
                     }
                 }
 
+                // Not while the bars are hidden: on API 31+ the paddings of the page come from these insets,
+                // and the page under the black layer keeps its place. Showing the bars brings new insets.
+                if (systemBarsHidden) {
+                    return v.onApplyWindowInsets(insets);
+                }
+
                 // Push the new, correct inset values to the C++ layer immediately for
                 // responsiveness. Guard against the race where Qt's native library hasn't
                 // finished loading yet when Android fires onApplyWindowInsets early.
@@ -1191,7 +1210,71 @@ public class CustomQtActivity extends QtActivity {
     private static int windowBackgroundColor = Color.BLACK;
 
     private void applyWindowBackground() {
-        getWindow().setBackgroundDrawable(new ColorDrawable(windowBackgroundColor));
+        getWindow().setBackgroundDrawable(new ColorDrawable(systemBarsHidden ? Color.BLACK : windowBackgroundColor));
+    }
+
+    // The black layer of the Black screen tile (main.qml): the status and navigation bars are hidden
+    // while it is shown, so their icons do not stay lit on an OLED screen. It is QZ's own window: no
+    // permission is needed. A swipe from the edge shows the bars for a moment. Qt 5.15 has a full
+    // screen mode too (QtActivityDelegate.setFullScreen), but leaving it clears every flag of the
+    // decor view, the dark icons of setSystemBars as well.
+    // API 31+ by WindowInsetsController. API 30 has it too, but there the behavior can be lost when the
+    // window gets new layout parameters, and then the first touch brings the bars back for good (seen on a
+    // phone; androidx WindowInsetsControllerCompat goes around it by the flag as well). So up to API 30 by
+    // the flags of the decor view; LAYOUT_STABLE keeps the insets of the hidden bars: the window lies
+    // between the bars there, and without it the page would grow and lose its scroll position. The places
+    // of the bars show the window background, black meanwhile.
+    // Used on the UI thread only.
+    private static boolean systemBarsHidden = false;
+    private static final int HIDDEN_BARS_FLAGS = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+
+    private void hideSystemBars() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility() | HIDDEN_BARS_FLAGS);
+        }
+    }
+
+    private void showSystemBars() {
+        View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 31) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility() & ~HIDDEN_BARS_FLAGS);
+        }
+        // the insets that came while the bars were hidden were not passed on (onCreate)
+        decor.requestApplyInsets();
+    }
+
+    public static void setSystemBarsHidden(final boolean hidden) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (systemBarsHidden == hidden)
+                    return;
+                systemBarsHidden = hidden;
+                Log.d(TAG, "setSystemBarsHidden " + hidden);
+                if (hidden)
+                    activity.hideSystemBars();
+                else
+                    activity.showSystemBars();
+                activity.applyWindowBackground();
+            }
+        });
     }
 
     public static void setSystemBars(final int color, final boolean modern, final boolean dark) {
@@ -1244,6 +1327,28 @@ public class CustomQtActivity extends QtActivity {
                         setLightBar(window, false, savedLightNavigation);
                 }
                 activity.applyWindowBackground();
+            }
+        });
+    }
+
+    // Android 10+ (API 29): Back, the swipe from a side edge of the screen, does not start in this part of the page, in px
+    // from its top left corner. Empty: it starts everywhere
+    public static void setBackGestureExclusion(final int left, final int top, final int right, final int bottom) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                // the layout of Qt: its corner is that of the page, the window may begin higher (API 29-30)
+                ViewGroup content = (ViewGroup) activity.findViewById(android.R.id.content);
+                View page = content == null ? null : content.getChildAt(0);
+                if (page == null)
+                    return;
+                List<Rect> rects = new ArrayList<>();
+                if (right > left && bottom > top)
+                    rects.add(new Rect(left, top, right, bottom));
+                page.setSystemGestureExclusionRects(rects);
             }
         });
     }

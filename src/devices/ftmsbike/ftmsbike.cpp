@@ -2812,11 +2812,11 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
     if(gattFTMSService == nullptr && DOMYOS) {
         settings.setValue(QZSettings::domyosbike_notfmts, true);
         if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("Domyos bike presents itself like a FTMS but it's not. Restart QZ to apply the fix, thanks."));
+            homeform::singleton()->requestRestartToApply(QObject::tr("Domyos bike presents itself like a FTMS but it's not. Restart QZ to apply the fix, thanks."));
     } else if(gattFTMSService == nullptr && PM5) {
         settings.setValue(QZSettings::ftms_rower, bluetoothDevice.name());
         if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("PM5 rower found. Restart QZ to apply the fix, thanks."));
+            homeform::singleton()->requestRestartToApply(QObject::tr("PM5 rower found. Restart QZ to apply the fix, thanks."));
     }
 
     if (gattFTMSService && gattWriteCharControlPointId.isValid() &&

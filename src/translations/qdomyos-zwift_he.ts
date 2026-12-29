@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>גודל</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>הצג AVG ו-MAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ מצא את %1 אך אינו מכיר אותו. מה זה?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>הבחירה פותחת את ההגדרה שיש להפעיל. QZ אינו משנה דבר בעצמו.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 מחובר אך אינו שולח נתונים. אם כבר התחלת להתאמן, מה זה?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 עובד כעת עם QZ. לשלוח את יומן ניפוי הבאגים כדי ש-QZ יחבר אותו בעצמו אצל כולם?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>האימייל יוצג לפני השליחה.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>שליחת יומן</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>הליכון</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>עזרה</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 מדווח שזה אופניים או אליפטיקל, ולא הליכון. מה מהם?</translation>
@@ -716,8 +767,36 @@ Would you like to enable the required services?</source>
         <translation>הסר אריח: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>אפשרויות תרשים: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>אפשרויות אריח: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>יעד המהירות הנדרשת</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>ממוצע יעד (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>מהירות ממוצעת רצויה</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>משך כולל (דקות)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>משך כולל בדקות</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>למידע בלבד. אינו משנה את מהירות ההליכון.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>עריכת יעד המהירות</translation>
     </message>
 </context>
 <context>
@@ -1822,6 +1901,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>רוחב %1, גובה %2</translation>
     </message>
 </context>
 <context>
@@ -3073,6 +3159,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>סה״כ עלייה מצטברת</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>לא ניתן לפתוח את הדף</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>בגרסה זו של QZ אין תצוגת אינטרנט להצגת הדף.</translation>
     </message>
 </context>
 <context>
@@ -4552,6 +4649,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>האימון מתאריך %1 הופסק: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>מסלול: %1 מתוך %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>תוכנית אימון: שלב %1 מתוך %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>תוכנית אימון: שלב %1 מתוך %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>יש ללחוץ על Start כדי להמשיך.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>האימון יימשך כשהמכשיר יתחבר.</translation>
     </message>
@@ -4721,6 +4836,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>לא זמין</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5077,6 +5196,40 @@ and restart QZ</source>
     <message>
         <source>Nav Right</source>
         <translation>ניווט ימינה</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>קדנס (צעד/דק&apos;)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>קצב חתירה יעד</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>מהירות נדרשת (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>מהירות נדרשת %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>הזמן הסתיים</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>ממוצע %1 / %2 דקות</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>קדנס (קפיצות/דק&apos;)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>קדנס יעד (קפיצות/דק&apos;)</translation>
     </message>
 </context>
 <context>
@@ -7895,8 +8048,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>יש לבחור כאן את מכשיר החתירה אם QZ אינו מתחבר אליו או אינו מציג נתונים, אבל הוא פועל כמכשיר חתירה FTMS באפליקציות אחרות (למשל Kinomap). אם QZ כבר מציג נתונים, יש להשאיר מושבת. ברירת המחדל: מושבת.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8081,6 +8234,14 @@ Please enter it below:</source>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>שמירת האימון כשההליכון נעצר</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>מסיים ושומר את האימון ב-QZ כאשר הליכון FTMS תואם מדווח על עצירה (Stop) מהקונסולה שלו. השהיה אינה מסיימת את האימון. ברירת מחדל: כבוי.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10191,7 +10352,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>אינדקס מיון:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10913,7 +11074,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>אינדקס מיון:</translation>
+        <translation type="vanished">אינדקס מיון:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -10930,6 +11091,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>מציג כפתורי ניווט שמאלה וימינה עבור יישומי OpenBikeControl כגון MyWhoosh. כפתורים אלה בוחרים את כיוון המסלול ואינם משמשים להיגוי האופניים.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>מהירות נדרשת (ממוצע יעד)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>מהירות נדרשת %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>להליכון בלבד. מציג את המהירות הנדרשת להשגת ממוצע היעד במשך הזמן שנבחר. יש להקיש על האריח כדי לשנות יעדים; הוא אינו שולט בהליכון.</translation>
     </message>
 </context>
 <context>

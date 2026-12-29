@@ -38,6 +38,12 @@ class DirconManager : public QObject {
     bluetoothdevice* bt = 0;
 
   public:
+    // The serial-number of a service in mDNS, outside the Rouvy mode. Zwift tells the devices of the network apart only
+    // by it, not by the name or the MAC address, so two QZ with the same one are one device for it. With dircon_id 0
+    // (or a negative one) it is the index of the service (DM_MACHINE_*), the same in every QZ: a different value would
+    // be a new device for the apps that know this QZ. The index is below 10, so the services of one QZ keep different
+    // numbers
+    static QString serialNumber(int dirconId, int machine);
     double currentGear();
     // The service apps use, for the Current setup page: the one with the most connections, without any the first,
     // which is the trainer (the heart rate one may listen while the port of the trainer is taken)

@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Цей розмір показує лише число. Для сер., макс. або графіка виберіть більший.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Показувати сер. і макс.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ виявив %1, але не знає його. Що це?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Кнопка відкриє налаштування, яке потрібно ввімкнути. Сам QZ нічого не змінює.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 під’єднано, але даних немає. Якщо ви вже тренуєтеся – що це?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 тепер працює з QZ. Надіслати журнал налагодження, щоб QZ під’єднував його сам у всіх?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Ви побачите лист перед надсиланням.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Надіслати журнал</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Бігова доріжка</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребний тренажер</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Допомога</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 повідомляє, що це велотренажер або орбітрек, а не бігова доріжка. Що саме?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -735,8 +787,36 @@ Would you like to enable the required services?</source>
         <translation>Прибрати плитку: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Параметри графіка: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Параметри плитки: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Ціль необхідної швидкості</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Цільове середнє (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Цільова середня швидкість</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Загальна тривалість (хвилини)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Загальна тривалість у хвилинах</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Лише для інформації. Не змінює швидкість доріжки.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Змінити ціль швидкості</translation>
     </message>
 </context>
 <context>
@@ -1845,6 +1925,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Порт %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>ширина %1, висота %2</translation>
     </message>
 </context>
 <context>
@@ -3108,6 +3195,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Сумарний набір висоти</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Не вдається відкрити сторінку</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>У цій збірці QZ немає компонента для показу вебсторінок.</translation>
     </message>
 </context>
 <context>
@@ -4438,7 +4536,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">Н/Д</translation>
+        <translation>Н/Д</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4729,6 +4827,24 @@ This may take a few moments on first startup.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Тренування від %1 перервалося: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Маршрут: %1 із %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Програма тренування: крок %1 із %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Програма тренування: крок %1 із %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Натисніть «Старт», щоб продовжити.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5137,11 +5253,45 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навігація ліворуч</translation>
+        <translation>Нав. вліво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навігація праворуч</translation>
+        <translation>Нав. вправо</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Каденс (кр/хв)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ц.темп веслування</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Потрібна швидкість (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Потрібна швидкість %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Час вичерпано</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Сер. %1 / %2 хв</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Каденс (ст/хв)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Ц.каденс (ст/хв)</translation>
     </message>
 </context>
 <context>
@@ -8390,6 +8540,14 @@ Please enter it below:</source>
         <translation>Швидкість</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Зберігати тренування після зупинки доріжки</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завершує та зберігає тренування QZ, коли сумісна бігова доріжка FTMS повідомляє про зупинку (Stop) зі своєї консолі. Пауза тренування не завершує. Типово вимкнено.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Параметри Echelon</translation>
     </message>
@@ -8638,8 +8796,8 @@ Please enter it below:</source>
         <translation>Гребний тренажер FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Дає змогу примусово під’єднати QZ до вашого гребного тренажера FTMS. Якщо сумніваєтеся, залиште «Вимкнено» й напишіть до підтримки QZ. Типово – «Вимкнено».</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Виберіть тут свій гребний тренажер, якщо QZ не під’єднується до нього або не показує даних, а в інших застосунках він працює як гребний тренажер FTMS (наприклад, у Kinomap). Якщо QZ уже показує дані, залиште «Вимкнено». Типово – «Вимкнено».</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10203,7 +10361,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Лише для старої моделі веслувального тренажера DKN TC174. Вимкніть FTMS Bike і FTMS Rower та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
+        <translation>Лише для старої моделі гребного тренажера DKN TC174. Виберіть «Вимкнено» у налаштуваннях «Велотренажер FTMS» і «Гребний тренажер FTMS» та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
     </message>
 </context>
 <context>
@@ -11087,7 +11245,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Індекс порядку:</translation>
+        <translation type="vanished">Індекс порядку:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11104,6 +11262,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Показує кнопки навігації ліворуч і праворуч для застосунків OpenBikeControl, як-от MyWhoosh. Ці кнопки вибирають напрямок маршруту, а не кермують велосипедом.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Потрібна швидкість (цільове середнє)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Потрібна швидкість %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Лише бігова доріжка. Показує швидкість, потрібну для досягнення цільової середньої за вибраний час. Торкніться плитки, щоб змінити цілі; вона не керує доріжкою.</translation>
     </message>
 </context>
 <context>

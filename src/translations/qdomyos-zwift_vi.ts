@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Kích thước</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Kích thước này chỉ hiển thị giá trị. Để xem TB, MAX hoặc biểu đồ, hãy chọn kích thước lớn hơn.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Hiển thị TB và MAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ tìm thấy %1 nhưng không nhận ra thiết bị này. Đây là gì?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Lựa chọn của bạn sẽ mở cài đặt cần bật. QZ không tự thay đổi gì.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 đã kết nối nhưng không gửi dữ liệu. Nếu bạn đang tập, đây là gì?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 hiện đã hoạt động với QZ. Gửi nhật ký gỡ lỗi để QZ tự kết nối thiết bị này cho mọi người?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Bạn sẽ thấy email trước khi gửi.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Gửi nhật ký</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Trợ giúp</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 báo rằng đây là xe đạp hoặc máy elip, không phải máy chạy bộ. Đó là loại nào?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM, yyyy</translation>
     </message>
     <message>
@@ -719,8 +771,36 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>Xóa ô: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Tùy chọn biểu đồ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Tùy chọn ô: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mục tiêu tốc độ cần thiết</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Trung bình mục tiêu (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tốc độ trung bình mục tiêu</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Tổng thời gian (phút)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Tổng thời gian tính bằng phút</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Chỉ để tham khảo. Không thay đổi tốc độ máy chạy.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sửa mục tiêu tốc độ</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Cổng %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>rộng %1, cao %2</translation>
     </message>
 </context>
 <context>
@@ -3080,6 +3167,17 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Tổng độ cao tích lũy</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Không thể mở trang này</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Bản QZ này không có thành phần web để hiển thị trang.</translation>
     </message>
 </context>
 <context>
@@ -4567,6 +4665,24 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Buổi tập ngày %1 đã bị gián đoạn: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Lộ trình: %1 / %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Chương trình tập luyện: bước %1 / %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Chương trình tập luyện: bước %1 / %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Nhấn Bắt đầu để tiếp tục.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Buổi tập sẽ tiếp tục khi thiết bị được kết nối.</translation>
     </message>
@@ -4736,6 +4852,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>offset </source>
         <translation>độ bù </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5087,11 +5207,45 @@ rồi khởi động lại QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Điều hướng trái</translation>
+        <translation>Hướng trái</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Điều hướng phải</translation>
+        <translation>Hướng phải</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Guồng chân (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Nhịp chèo mục tiêu</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Tốc độ cần thiết (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Tốc độ cần thiết %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Hết thời gian</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>TB %1 / %2 phút</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Nhịp nhảy (lần/ph)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Nhịp mục tiêu (lần/ph)</translation>
     </message>
 </context>
 <context>
@@ -7977,8 +8131,8 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Máy chèo thuyền FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Dùng để QZ luôn kết nối với máy chèo thuyền FTMS của bạn. Nếu không chắc, hãy để “Tắt” và gửi email cho bộ phận hỗ trợ QZ. Mặc định: “Tắt”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Chọn máy chèo thuyền của bạn tại đây nếu QZ không kết nối hoặc không hiển thị dữ liệu, trong khi máy hoạt động như máy chèo thuyền FTMS ở ứng dụng khác (ví dụ Kinomap). Nếu QZ đã hiển thị dữ liệu, hãy để Tắt. Mặc định là Tắt.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8163,6 +8317,14 @@ Vui lòng nhập mã bên dưới:</translation>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 trở lên: trên máy chạy bộ, chip trên thanh trạng thái hiển thị chỉ số này thay cho Chỉ số Live Update (Android). Mặc định là tổng quãng đường.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Lưu buổi tập khi máy chạy bộ dừng</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Kết thúc và lưu buổi tập QZ khi máy chạy bộ FTMS tương thích báo dừng (Stop) từ bảng điều khiển. Tạm dừng không kết thúc buổi tập. Mặc định: tắt.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10103,7 +10265,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt FTMS Bike và FTMS Rower thành Tắt rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
+        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt “Xe đạp FTMS” và “Máy chèo thuyền FTMS” thành “Tắt” rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
     </message>
 </context>
 <context>
@@ -10987,7 +11149,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Chỉ số thứ tự:</translation>
+        <translation type="vanished">Chỉ số thứ tự:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11004,6 +11166,18 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Hiển thị các nút điều hướng trái và phải cho ứng dụng OpenBikeControl như MyWhoosh. Các nút này chọn hướng của tuyến đường thay vì lái xe đạp.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Tốc độ cần thiết (trung bình mục tiêu)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Tốc độ cần thiết %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Chỉ dành cho máy chạy bộ. Hiển thị tốc độ cần thiết để đạt mức trung bình mục tiêu trong thời gian đã chọn. Nhấn ô để thay đổi mục tiêu; ô không điều khiển máy chạy.</translation>
     </message>
 </context>
 <context>

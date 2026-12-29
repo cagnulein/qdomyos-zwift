@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Storlek</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Den här storleken visar bara värdet. Välj en större för MEDEL, MAX eller ett diagram.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Visa MEDEL och MAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ hittade %1 men känner inte till den. Vad är det?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Ditt val öppnar inställningen som ska slås på. QZ ändrar inget på egen hand.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 är ansluten men skickar inga data. Om du redan tränar, vad är det?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 fungerar nu med QZ. Vill du skicka felsökningsloggen så att QZ ansluter den själv för alla?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Du ser e-postmeddelandet innan det skickas.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Skicka logg</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Löpband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roddmaskin</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hjälp</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 rapporterar att det är en cykel eller crosstrainer, inte ett löpband. Vilken är det?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -719,8 +771,36 @@ Vill du aktivera de tjänster som krävs?</translation>
         <translation>Ta bort panel: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Diagramalternativ: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Panelalternativ: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mål för nödvändig hastighet</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Målsnitt (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Önskad medelhastighet</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Total tid (minuter)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Total tid i minuter</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Endast vägledning. Ändrar inte löpbandets hastighet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Ändra hastighetsmål</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port för %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredd %1, höjd %2</translation>
     </message>
 </context>
 <context>
@@ -3095,6 +3182,17 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Sidan kan inte öppnas</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Den här versionen av QZ har ingen webbvy som kan visa sidan.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4336,7 +4434,7 @@ Det kan ta en stund vid första starten.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4591,6 +4689,24 @@ Det kan ta en stund vid första starten.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Träningspasset från %1 avbröts: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Rutt: %1 av %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Träningsprogram: steg %1 av %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Träningsprogram: steg %1 av %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Tryck på Starta för att fortsätta.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5121,11 +5237,45 @@ och starta om QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigera åt vänster</translation>
+        <translation>Nav. vänster</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigera åt höger</translation>
+        <translation>Nav. höger</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nödvändig hastighet (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nödvändig hastighet %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiden är slut</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Snitt %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Målkadens (hopp/min)</translation>
     </message>
 </context>
 <context>
@@ -8157,8 +8307,8 @@ Ange den nedan:</translation>
         <translation>FTMS-roddmaskin:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Gör att QZ ansluter till din FTMS-roddmaskin. Om du är osäker låter du inställningen vara av och skickar ett e-postmeddelande till QZ-supporten. Standard: ”Av”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Välj din roddmaskin här om QZ inte ansluter till den eller inte visar data, men den fungerar som FTMS-roddmaskin i andra appar (till exempel Kinomap). Om QZ redan visar dina data, låt det stå på Av. Standard är Av.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8343,6 +8493,14 @@ Ange den nedan:</translation>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spara träningspasset när löpbandet stannar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Avslutar och sparar träningspasset i QZ när ett kompatibelt FTMS-löpband rapporterar stopp från konsolen. Paus avslutar inte passet. Standard: av.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10175,7 +10333,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in FTMS Bike och FTMS Rower på Inaktiverad och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
     </message>
 </context>
 <context>
@@ -11059,7 +11217,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Sorteringsindex:</translation>
+        <translation type="vanished">Sorteringsindex:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11076,6 +11234,18 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Visar vänster och höger navigeringsknappar för OpenBikeControl-appar som MyWhoosh. Dessa knappar väljer färdriktning i stället för att styra cykeln.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nödvändig hastighet (målsnitt)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nödvändig hastighet %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Endast löpband. Visar hastigheten som krävs för att nå målsnittet inom den valda tiden. Tryck på rutan för att ändra målen; den styr inte löpbandet.</translation>
     </message>
 </context>
 <context>

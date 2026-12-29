@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Този размер показва само стойността. За СР., МАКС. или графика изберете по-голям.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Показвай СР. и МАКС.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ намери %1, но не разпознава уреда. Какъв е той?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Изборът ви отваря настройката, която трябва да включите. QZ не променя нищо самостоятелно.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 е свързан, но не изпраща данни. Ако вече тренирате, какъв е уредът?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 вече работи с QZ. Да се изпрати ли диагностичният журнал, за да може QZ да свързва този уред автоматично при всички?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Ще видите имейла, преди да бъде изпратен.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Изпрати журнала</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Бягаща пътека</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребен тренажор</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Помощ</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 съобщава, че е велоергометър или елиптичен тренажор, а не бягаща пътека. Кое от двете е?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -719,8 +771,36 @@ Would you like to enable the required services?</source>
         <translation>Премахни плочка: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Опции за графиката: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Опции за плочката: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Цел за необходимата скорост</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Целева средна скорост (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Целева средна скорост</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Обща продължителност (минути)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Обща продължителност в минути</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Само за информация. Не променя скоростта на пътеката.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Редактиране на целта за скорост</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>%1 порт:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>ширина %1, височина %2</translation>
     </message>
 </context>
 <context>
@@ -3080,6 +3167,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Общо изкачване</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Тази страница не може да бъде отворена</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Тази версия на QZ няма компонент за показване на уебстраници.</translation>
     </message>
 </context>
 <context>
@@ -4681,6 +4779,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Тренировката от %1 беше прекъсната: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Маршрут: %1 от %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Тренировъчна програма: стъпка %1 от %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Тренировъчна програма: стъпка %1 от %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Натиснете Старт, за да продължите.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Тренировката ще продължи след свързване на уреда.</translation>
     </message>
@@ -4746,6 +4862,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
         <translation>Съпр. %1</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>Н/П</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -5083,15 +5203,49 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Навигация наляво</translation>
+        <translation>Нав. ляво</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Навигация надясно</translation>
+        <translation>Нав. дясно</translation>
     </message>
     <message>
         <source>Pace Level</source>
         <translation>Ниво на темпото</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Каданс (кр./мин)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Целева честота загр.</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Необх. скорост (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Необх. скорост %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Времето изтече</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Средно %1 / %2 мин</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Каданс (ск./мин)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Целеви каданс (ск./мин)</translation>
     </message>
 </context>
 <context>
@@ -8706,8 +8860,8 @@ IMPORTANT NOTES:
         <translation>FTMS гребен тренажор:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Позволява принудително свързване на QZ към вашия FTMS гребен тренажор. При съмнение оставете изключено и пишете на поддръжката на QZ. По подразбиране е „Изключено“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Изберете гребния си тренажор тук, ако QZ не се свързва с него или не показва данни, но той работи като FTMS гребен тренажор в други приложения (например Kinomap). Ако QZ вече показва данните ви, оставете „Изключено“. По подразбиране е „Изключено“.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -9044,6 +9198,14 @@ IMPORTANT NOTES:
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 и по-нови: при бягаща пътека този показател се показва в лентата на състоянието вместо „Показател за Live Update в Android“. По подразбиране е одометър.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Запазване на тренировката при спиране на пътеката</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Завършва и запазва тренировката в QZ, когато съвместима FTMS пътека съобщи за спиране (Stop) от конзолата си. Паузата не завършва тренировката. По подразбиране е изключено.</translation>
     </message>
     <message>
         <source>Inclination Delay:</source>
@@ -10995,7 +11157,19 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Индекс на подредбата:</translation>
+        <translation type="vanished">Индекс на подредбата:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Необходима скорост (целева средна)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Необходима скорост %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Само за бягаща пътека. Показва скоростта, необходима за достигане на целевата средна стойност за избраното време. Докоснете плочката за промяна на целите; тя не управлява пътеката.</translation>
     </message>
 </context>
 <context>

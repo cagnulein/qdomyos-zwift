@@ -20,9 +20,12 @@ qtHaveModule(httpserver) {
         QT+= webview
         DEFINES += CHARTJS
     }
-#	 win32: {
-#	     DEFINES += CHARTJS
-#		}
+    # Windows too where Qt has a web view that works: its only plugin there needs Qt WebEngine, which
+    # exists for MSVC and not for MinGW
+    win32:qtHaveModule(webview):qtHaveModule(webengine) {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
 }
 
 # Native iOS mail composer (also compiled with IO_UNDER_QT).
@@ -429,6 +432,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 INCLUDEPATH += fit-sdk/ devices/
 
 HEADERS += \
+    $$PWD/requiredspeedgoal.h \
     $$PWD/EventHandler.h \
     $$PWD/characteristics/characteristicnotifier0002.h \
     $$PWD/characteristics/characteristicnotifier0004.h \
@@ -474,6 +478,7 @@ HEADERS += \
     $$PWD/ergtable.h \
     $$PWD/fitdatabaseprocessor.h \
     $$PWD/inclinationresistancetable.h \
+    $$PWD/datafolder.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
     $$PWD/workoutsnapshot.h \

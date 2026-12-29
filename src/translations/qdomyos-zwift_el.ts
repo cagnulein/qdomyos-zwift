@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Μέγεθος</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Αυτό το μέγεθος δείχνει μόνο την τιμή. Για ΜΕΣΗ, ΜΕΓ. ή γράφημα επιλέξτε μεγαλύτερο.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>Το QZ βρήκε το %1, αλλά δεν το γνωρίζει. Τι είναι;</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Η επιλογή σας ανοίγει τη ρύθμιση που πρέπει να ενεργοποιηθεί. Το QZ δεν αλλάζει τίποτα μόνο του.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Το %1 είναι συνδεδεμένο, αλλά δεν στέλνει δεδομένα. Αν γυμνάζεστε ήδη, τι είναι;</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>Το %1 λειτουργεί πλέον με το QZ. Αποστολή του αρχείου εντοπισμού σφαλμάτων, ώστε το QZ να το συνδέει μόνο του για όλους;</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Θα δείτε το email πριν σταλεί.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Αποστολή αρχείου</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Διάδρομος</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Κωπηλατικό</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Βοήθεια</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο ή ελλειπτικό, όχι διάδρομος. Ποιο από τα δύο είναι;</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d MMMM yyyy</translation>
     </message>
     <message>
@@ -719,8 +771,36 @@ Would you like to enable the required services?</source>
         <translation>Αφαίρεση πλακιδίου: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Επιλογές γραφήματος: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Επιλογές πλακιδίου: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Στόχος απαιτούμενης ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Μέσος όρος στόχος (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Επιθυμητή μέση ταχύτητα</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Συνολική διάρκεια (λεπτά)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Συνολική διάρκεια σε λεπτά</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Μόνο για ενημέρωση. Δεν αλλάζει την ταχύτητα του διαδρόμου.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Επεξεργασία στόχου ταχύτητας</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Θύρα %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>πλάτος %1, ύψος %2</translation>
     </message>
 </context>
 <context>
@@ -3080,6 +3167,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Συνολική υψομετρική άνοδος</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Δεν είναι δυνατό το άνοιγμα αυτής της σελίδας</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Αυτή η έκδοση του QZ δεν διαθέτει στοιχείο για την εμφάνιση ιστοσελίδων.</translation>
     </message>
 </context>
 <context>
@@ -4567,6 +4665,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Η προπόνηση της %1 διακόπηκε: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Διαδρομή: %1 από %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Πρόγραμμα προπόνησης: βήμα %1 από %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Πρόγραμμα προπόνησης: βήμα %1 από %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Πατήστε Έναρξη για να συνεχίσετε.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Η προπόνηση θα συνεχιστεί μόλις συνδεθεί ο εξοπλισμός.</translation>
     </message>
@@ -4736,6 +4852,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation>διόρθ. </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>Μ/Δ</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5087,11 +5207,45 @@ and restart QZ</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Πλοήγηση αριστερά</translation>
+        <translation>Πλοήγ. αριστ.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Πλοήγηση δεξιά</translation>
+        <translation>Πλοήγ. δεξ.</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Συχνότητα (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Στόχος ρυθμού κουπιού</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Απαιτ. ταχύτητα (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Απαιτ. ταχύτητα %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Ο χρόνος έληξε</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Μέσος όρος %1 / %2 λεπτά</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Συχνότητα (άλμ./λ)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Στόχος συχνότητας (άλμ./λ)</translation>
     </message>
 </context>
 <context>
@@ -7977,8 +8131,8 @@ Please enter it below:</source>
         <translation>Κωπηλατικό FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Επιτρέπει να αναγκάσετε το QZ να συνδεθεί στο κωπηλατικό FTMS σας. Αν έχετε αμφιβολίες, αφήστε το απενεργοποιημένο και στείλτε email στην υποστήριξη του QZ. Προεπιλογή: απενεργοποιημένο.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Επιλέξτε εδώ το κωπηλατικό σας αν το QZ δεν συνδέεται ή δεν δείχνει δεδομένα, ενώ σε άλλες εφαρμογές λειτουργεί ως κωπηλατικό FTMS (για παράδειγμα στο Kinomap). Αν το QZ δείχνει ήδη τα δεδομένα σας, αφήστε το Απενεργοποιημένο. Προεπιλογή: Απενεργοποιημένο.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -8163,6 +8317,14 @@ Please enter it below:</source>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για «Μέτρηση Live Update (Android)». Προεπιλογή: συνολική απόσταση.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Αποθήκευση προπόνησης όταν σταματά ο διάδρομος</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ολοκληρώνει και αποθηκεύει την προπόνηση του QZ όταν ένας συμβατός διάδρομος FTMS αναφέρει διακοπή (Stop) από την κονσόλα του. Η παύση δεν ολοκληρώνει την προπόνηση. Προεπιλογή: απενεργοποιημένο.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>
@@ -10103,7 +10265,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα FTMS Bike και FTMS Rower σε Απενεργοποιημένο και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
+        <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα «Ποδήλατο FTMS» και «Κωπηλατικό FTMS» σε «Απενεργοποιημένο» και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
     </message>
 </context>
 <context>
@@ -10987,7 +11149,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Δείκτης ταξινόμησης:</translation>
+        <translation type="vanished">Δείκτης ταξινόμησης:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11004,6 +11166,18 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>Εμφανίζει κουμπιά πλοήγησης αριστερά και δεξιά για εφαρμογές OpenBikeControl όπως το MyWhoosh. Αυτά τα κουμπιά επιλέγουν την κατεύθυνση της διαδρομής αντί να στρίβουν το ποδήλατο.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Απαιτούμενη ταχύτητα (μέσος όρος στόχος)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Απαιτούμενη ταχύτητα %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Μόνο για διάδρομο. Εμφανίζει την ταχύτητα που απαιτείται για την επίτευξη του μέσου όρου στόχου στον επιλεγμένο χρόνο. Πατήστε το πλακίδιο για αλλαγή στόχων· δεν ελέγχει τον διάδρομο.</translation>
     </message>
 </context>
 <context>

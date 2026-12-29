@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Suurus</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>See suurus näitab ainult väärtust. KESKM., MAKS. või graafiku jaoks vali suurem.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Näita KESKM. ja MAKS.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ leidis seadme %1, kuid ei tunne seda. Mis see on?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Teie valik avab sätte, mille peate sisse lülitama. QZ ei muuda ise midagi.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 on ühendatud, kuid ei saada andmeid. Kui te juba treenite, siis mis seade see on?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 töötab nüüd QZ-ga. Kas saata silumislogi, et QZ ühenduks selle seadmega kõigil automaatselt?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Näete e-kirja enne selle saatmist.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Saada logi</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Jooksulint</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Sõudeergomeeter</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Abi</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 teatab, et see on velotrenažöör või ellipstrenažöör, mitte jooksulint. Kumb see on?</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -715,12 +767,40 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
         <translation>Lisa paan: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>Graafiku valikud: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>Paani valikud: %1</translation>
     </message>
     <message>
         <source>Remove tile: %1</source>
         <translation>Eemalda paan: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Vajaliku kiiruse eesmärk</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Keskmine sihtkiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Keskmine sihtkiirus</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Kogukestus (minutites)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Kogukestus minutites</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Ainult soovituslik. Ei muuda jooksulindi kiirust.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Muuda sihtkiirust</translation>
     </message>
 </context>
 <context>
@@ -1829,6 +1909,13 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 port:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>laius %1, kõrgus %2</translation>
     </message>
 </context>
 <context>
@@ -3083,6 +3170,17 @@ Kas soovite QZ sätteid värskendada?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Seda lehte ei saa avada</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Selles QZ versioonis puudub komponent veebilehtede kuvamiseks.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4175,11 +4273,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Liigu vasakule</translation>
+        <translation>Nav. vasak</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Liigu paremale</translation>
+        <translation>Nav. parem</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -4697,6 +4795,24 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Treening (%1) katkes: %2.</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Marsruut: %1/%2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Treeningprogramm: samm %1/%2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Treeningprogramm: samm %1/%2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Jätkamiseks vajutage „Alusta“.</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>Treening jätkub, kui seade on ühendatud.</translation>
     </message>
@@ -4762,6 +4878,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
         <translation>Takist. %1</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -5092,6 +5212,40 @@ ja taaskäivitage QZ</translation>
     <message>
         <source>Pace Level</source>
         <translation>Tempotase</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadents (s/min)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Sihttõmbesagedus</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vajalik kiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vajalik kiirus %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Aeg on läbi</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Kesk. %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kad. (hüp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Sihtkad. (hüp/min)</translation>
     </message>
 </context>
 <context>
@@ -8306,6 +8460,14 @@ Sisestage see allpool:</translation>
         <translation>Kiirus</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvesta treening jooksulindi peatumisel</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Lõpetab ja salvestab QZ treeningu, kui ühilduv FTMS-jooksulint teatab oma konsoolilt peatamisest (Stop). Paus treeningut ei lõpeta. Vaikimisi: väljas.</translation>
+    </message>
+    <message>
         <source>Echelon Options</source>
         <translation>Echeloni valikud</translation>
     </message>
@@ -8562,8 +8724,8 @@ Sisestage see allpool:</translation>
         <translation>FTMS-sõudeergomeeter:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Võimaldab sundida QZ-d ühenduma teie FTMS-sõudeergomeetriga. Kui te pole kindel, jätke see väljalülitatuks ja saatke e-kiri QZ kasutajatoele. Vaikimisi: „Väljas“.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Valige siin oma sõudeergomeeter, kui QZ ei ühendu sellega või ei näita andmeid, kuid see töötab teistes rakendustes (näiteks Kinomap) FTMS-sõudeergomeetrina. Kui QZ juba näitab teie andmeid, jätke valikuks „Väljas“. Vaikimisi: „Väljas“.</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10995,7 +11157,19 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestusindeks:</translation>
+        <translation type="vanished">Järjestusindeks:</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Vajalik kiirus (keskmine sihtkiirus)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Vajalik kiirus %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Ainult jooksulindile. Kuvab kiiruse, mis on vajalik keskmise sihtkiiruse saavutamiseks valitud kestuse jooksul. Mõlema eesmärgi muutmiseks puuduta paani; paan ei juhi kunagi jooksulinti.</translation>
     </message>
 </context>
 <context>

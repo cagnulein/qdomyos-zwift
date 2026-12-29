@@ -20,6 +20,21 @@
     </message>
 </context>
 <context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>サイズ</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>このサイズでは値だけを表示します。平均、最大、グラフを表示するには、大きいサイズを選んでください。</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>平均と最大を表示</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -51,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZが%1を見つけましたが、未対応の名前です。これは何ですか？</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>選択すると、オンにする設定が開きます。QZが自動で変更することはありません。</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1は接続されていますが、データが届いていません。すでに運動中の場合、これは何ですか？</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1がQZで動作しました。すべてのユーザーでQZが自動接続できるように、デバッグログを送信しますか？</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>送信前にメールの内容を確認できます。</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>ログを送信</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>ヘルプ</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 はトレッドミルではなく、自転車またはエリプティカルだと応答しています。どちらですか？</translation>
@@ -308,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy年M月d日</translation>
     </message>
     <message>
@@ -735,8 +787,36 @@ Would you like to enable the required services?</source>
         <translation>タイルを削除: %1</translation>
     </message>
     <message>
-        <source>Chart options: %1</source>
-        <translation>グラフの設定: %1</translation>
+        <source>Tile options: %1</source>
+        <translation>タイルの設定: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>必要速度の目標</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>目標平均速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>目標平均速度</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>合計時間（分）</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>参考表示のみ。トレッドミルの速度は変更しません。</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>速度目標を編集</translation>
     </message>
 </context>
 <context>
@@ -1845,6 +1925,13 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>%1 ポート:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>幅%1、高さ%2</translation>
     </message>
 </context>
 <context>
@@ -3108,6 +3195,17 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Total Elevation Gain</source>
         <translation>累積上昇高度</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>このページを開けません</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>このバージョンのQZには、ページを表示するWebビューがありません。</translation>
     </message>
 </context>
 <context>
@@ -4404,7 +4502,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">該当なし</translation>
+        <translation>該当なし</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4737,6 +4835,24 @@ This may take a few moments on first startup.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>%1 のワークアウトが中断されました: %2。</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>ルート: %1 / %2 %3。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>トレーニングプログラム: ステップ %1 / %2。</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>トレーニングプログラム: ステップ %1 / %2、%3。</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>「スタート」を押すと続行します。</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5145,11 +5261,45 @@ QZを再起動してください</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>左へナビゲーション</translation>
+        <translation>ナビ 左</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>右へナビゲーション</translation>
+        <translation>ナビ 右</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>ケイデンス (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>目標ストロークレート</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>必要速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>必要速度 %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>時間終了</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>平均 %1 / %2 分</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>ケイデンス (回/分)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>目標ケイデンス(回/分)</translation>
     </message>
 </context>
 <context>
@@ -8156,6 +8306,14 @@ Please enter it below:</source>
         <translation>トレッドミル使用時にQZを起動した際、ポーズモードにするにはこれをオンにしてください。トレッドミル専用です。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>トレッドミル停止時にワークアウトを保存</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>対応するFTMSトレッドミルのコンソールから停止（Stop）が通知されると、QZのワークアウトを終了して保存します。一時停止ではワークアウトは終了しません。デフォルトはオフです。</translation>
+    </message>
+    <message>
         <source>Direct Distance from Treadmill</source>
         <translation>トレッドミルからの直接距離</translation>
     </message>
@@ -8702,8 +8860,8 @@ Please enter it below:</source>
         <translation>FTMS ローイングマシン：</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>QZをFTMSローイングマシンに強制接続できます。不明な場合は、これを無効のままにして、QZサポートにメールしてください。初期設定は「無効」です。</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>QZがローイングマシンに接続しない、またはデータを表示しないのに、他のアプリ（Kinomapなど）ではFTMSローイングマシンとして動作する場合、ここで選択してください。QZがすでにデータを表示している場合は「無効」のままにしてください。デフォルトは「無効」です。</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -10259,7 +10417,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>旧型のDKN TC174ローイングマシン専用です。FTMS BikeとFTMS Rowerを無効に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+        <translation>旧型のDKN TC174ローイングマシン専用です。「FTMS規格対応バイクの個別選択」と「FTMS ローイングマシン」を「無効」に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
     </message>
 </context>
 <context>
@@ -11155,7 +11313,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>order index:</source>
-        <translation>表示順：</translation>
+        <translation type="vanished">表示順：</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11172,6 +11330,18 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
         <translation>MyWhooshなどのOpenBikeControlアプリ用に左右のナビゲーションボタンを表示します。これらのボタンは自転車の操舵ではなく、ルートの方向を選択します。</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>必要速度（目標平均）</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>必要速度 %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>トレッドミル専用。指定時間で目標平均速度に到達するために必要な速度を表示します。タイルをタップして目標を変更できます。トレッドミルは制御しません。</translation>
     </message>
 </context>
 <context>

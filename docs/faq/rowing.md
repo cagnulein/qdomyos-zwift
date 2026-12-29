@@ -1,5 +1,17 @@
 # Rowing
 
+## My rower connects to Kinomap as "FTMS", but QZ doesn't connect to it or shows no data. What should I do?
+
+Many rowers use the standard Bluetooth protocol for fitness machines, FTMS. QZ connects them by their Bluetooth name, so a model it doesn't know yet has to be chosen once by hand:
+
+1. Close Kinomap and any other app that uses the rower, and wake up the console with a few strokes. If the console has a Bluetooth button, press it.
+2. In QZ, open **Settings > Rower Options > FTMS Rower**, tap **Refresh Devices List**, select your rower and tap **OK**.
+3. Fully close and reopen QZ, then start rowing.
+
+Leave **FTMS Rower** on **Disabled** if QZ already shows your data: some rowers use another protocol, and this option would stop them from working.
+
+On a new installation QZ may also ask on the home page what an unknown machine is and open the right setting for you.
+
 ## How do I connect a Topiom V2 (FS-442900) FitShow rower to QZ?
 
 1. In QZ, open **Settings > Rower Options** and enable **FitShow Rower**.
@@ -175,3 +187,10 @@ The Android tester confirmed the feature with SmartRow connected to QZ. If Smart
 An Android user confirmed that QZ connected to a physical SmartRow pulley and sent rowing metrics to the Peloton app on a separate Android tablet. Use **Virtual Rower = ON** and **Fake Rower = OFF**. Fake Rower simulates an equipment source inside QZ; it is not needed when using a real SmartRow. Check that QZ receives the real rowing metrics before opening the Peloton app and pairing its rower sensor.
 
 **iOS limitation:** This same SmartRow-to-Peloton setup was not successful with QZ on an iPhone and Peloton on Android, even though Peloton could see QZ as a heart-rate device. In QZ's current Android implementation, the standard FTMS rower advertisement includes service data `01 10 00` for service `0x1826`. The current iOS Core Bluetooth implementation advertises the FTMS service UUID and the local name QZ but does not include that rower service data. This is a plausible explanation for the different discovery behavior; Peloton's exact advertisement filtering has not been independently proven. Renaming or system-pairing the iPhone does not add the missing service data. Use the confirmed Android-to-Android arrangement if Peloton does not discover QZ as a rower on iOS. This limitation is specific to the Peloton discovery scenario, not a claim that all iOS virtual rowing integrations fail.
+
+
+## My ProForm 750R shows repeated abnormally high stroke-rate readings. What should I try?
+
+If the native ProForm rower connection otherwise works, update QZ to the latest Android beta via Google Play (see [Android](android.md)). Keep the existing matching native rower profile and **FTMS Rower** disabled if that is how the machine connects; there is no need to change the stroke-rate tile or Garmin settings merely to compensate for these readings.
+
+A ProForm 750R owner reported repeated spikes near 144 strokes per minute on both native profile tests, then explicitly confirmed that updating to the QZ 2.22.0 beta resolved the stroke-rate issue. The exact beta build was not reported. This confirms the stroke-rate correction, not the separate distance behavior when the console resets its counter after warm-up.

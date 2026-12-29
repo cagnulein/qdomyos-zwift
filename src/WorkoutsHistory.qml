@@ -1001,8 +1001,8 @@ Page {
 
                     // Emit signal with file URL for chart preview - same pattern as profiles.qml
                     console.log("Emitting fitfile_preview_clicked with path:", details.filePath)
-                    // Convert to URL like profiles.qml does with FolderListModel
-                    var fileUrl = "file://" + details.filePath
+                    // "file://" + path is not a valid URL on Windows
+                    var fileUrl = rootItem.localFileUrl(details.filePath)
                     console.log("Converted to URL:", fileUrl)
                     workoutHistoryPage.fitfile_preview_clicked(fileUrl)
 
@@ -1845,10 +1845,8 @@ Page {
                 
                 Text {
                     Layout.fillWidth: true
-                    // Modern: the standalone month name of the locale (nominative, capitalised)
-                    text: workoutHistoryPage.modern
-                          ? workoutHistoryPage.monthTitle(calendar.selectedDate)
-                          : calendar.selectedDate.toLocaleDateString(workoutHistoryPage.dateLocale, "MMMM yyyy")
+                    // The standalone month name of the locale (nominative, capitalised)
+                    text: workoutHistoryPage.monthTitle(calendar.selectedDate)
                     font.pixelSize: workoutHistoryPage.modern ? window.ui.fontTitle : window.fontPx(18)
                     // Modern look: with a bigger text size a long month may not fit between the
                     // buttons; it then shrinks to the width, down to the caption size. The item

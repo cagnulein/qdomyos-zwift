@@ -94,7 +94,7 @@ The layer goes away:
 
 With TalkBack or VoiceOver the layer is a button named **Black screen**; double-tap it to remove it.
 
-QZ does not hide the status bar and the navigation bar, and on an LCD screen the backlight stays on: the layer only makes the picture black. QZ's Android floating window is a separate window and is not covered. This behavior is verified in the current QZ code and was tested on Android phones and the iOS simulator; a support confirmation is not yet available.
+On Android the status bar and the navigation bar are hidden while the layer is shown (not in split screen); a swipe from the edge of the screen shows them for a moment. With gesture navigation **Back** takes a second swipe, while they are shown. The first time, Android may show its own note about the full screen: tap **Got it**. No extra permission is needed. On iOS the status bar stays. On an LCD screen the backlight stays on: the layer only makes the picture black. QZ's Android floating window is a separate window and is not covered. This behavior is verified in the current QZ code and was tested on Android phones and the iOS simulator (hiding the bars: on an Android 11 phone and the Android emulator); a support confirmation is not yet available.
 
 ## Can QZ show my pace (minutes per kilometer or mile) on a bike?
 

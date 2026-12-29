@@ -780,10 +780,6 @@ ApplicationWindow {
         }
     }
 
-    ToastManager {
-        id: toast
-    }
-
     property bool lapPromptVisible: false
     property string lapPromptText: ""
 
@@ -846,22 +842,32 @@ ApplicationWindow {
         onTriggered: window.lapPromptVisible = false
     }
 
-    Timer {
-        interval: 1
-        repeat: false
-        running: (rootItem.toastRequested !== "")
-        onTriggered: {
-            if (window.isLapPromptMessage(rootItem.toastRequested)) {
-                window.lapPromptText = rootItem.toastRequested;
+    // Every message of homeform, in their order: two in a row are two toasts
+    function showPendingToasts() {
+        var pending = rootItem ? rootItem.takeToasts() : []
+        for (var i = 0; i < pending.length; i++) {
+            var message = pending[i].text
+            if (message === "") {
+                toast.clear(pending[i].series)
+                continue
+            }
+            if (window.isLapPromptMessage(message)) {
+                window.lapPromptText = message;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
-                rootItem.announceForAccessibility(rootItem.toastRequested);
+                rootItem.announceForAccessibility(message);
             } else {
-                toast.show(rootItem.toastRequested);
+                toast.show(message, 0, pending[i].series, pending[i].untilTapped);
             }
-            rootItem.toastRequested = "";
         }
+    }
+
+    // callLater: the messages of the start are shown once the window runs, not while homeform is being made
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onToastAdded() { Qt.callLater(window.showPendingToasts) }
     }
 
     Timer {
@@ -1447,6 +1453,8 @@ ApplicationWindow {
     // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
     // that acts as a keyboard must still stop the workout
     readonly property bool blackScreenShown: blackScreenLayer.opened
+    // Android: the status and navigation bars are lit over the layer, so they go away with it
+    onBlackScreenShownChanged: AndroidStatusBar.setSystemBarsHidden(blackScreenShown)
     // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
     // last column and the first row stayed light), and that edge is cleared with the colour of the
     // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
@@ -1589,6 +1597,11 @@ ApplicationWindow {
         target: rootItem
         ignoreUnknownSignals: true
         function onRestartToApplyRequested(message) {
+            // one question at a time: the restart is the same
+            if (popupRestartAppDetected.visible) {
+                toast.show(message, 0, "", true);
+                return;
+            }
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
@@ -1944,7 +1957,7 @@ ApplicationWindow {
 
             } else {
                 console.log("coordinate is NOT valid for map");
-                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
+                toast.show(qsTr("To see the map, connect your equipment and open a GPX route."))
             }
         }
         function loadVideo() {
@@ -2775,9 +2788,12 @@ ApplicationWindow {
             break
         case "charts":
             console.log(CHARTJS)
-            if(CHARTJS)
+            if(CHARTJS) {
+                // A start by a key or a web page stays requested when no page took it: the charts page
+                // (chartJscheckStartFromWeb) would close itself at once
+                rootItem.startRequested = false
                 stackView.push("ChartJsTest.qml")
-            else
+            } else
                 stackView.push("ChartsEndWorkout.qml")
             break
         case "opengpx":
@@ -3569,6 +3585,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
             anchors.bottomMargin: 16 + window.getBottomPadding()
+            covered: consoleTypeHint.asksType
         }
     }
 
@@ -3576,9 +3593,14 @@ ApplicationWindow {
     // items from the last declared to the first, whatever their z (Qt 5.15; Qt 6.10.3 and 6.11
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
-    // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
+    // over the pages and not in a Popup goes here too (the lap prompt above has none).
     HeartRateSuggestion { id: heartRateSuggestion }
-    ConsoleTypeHint { above: heartRateSuggestion }
+    ConsoleTypeHint {
+        id: consoleTypeHint
+        above: heartRateSuggestion
+        onHelpClicked: supportHelpButton.openReport()
+    }
+    ToastManager { id: toast }
 }
 
 /*##^##

@@ -1,10 +1,10 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 
-// Modern look, edit mode of the home page: the chart of a tile at the bottom of the page, over the tiles. The options
-// are the ones of the tile settings (TileChartRows); a tap stores and shows them at once (homeform::setTileChart), there
-// is no OK. The page is not dimmed and stays usable: the tile changes in sight, a tap on another tile that can show a
-// chart brings its options here
+// Modern look, edit mode of the home page: the size and the chart of a tile at the bottom of the page, over the tiles.
+// The chart options are the ones of the tile settings (TileChartRows); a tap stores and shows them at once
+// (homeform::setTileCells, setTileAveragesShown, setTileChart), there is no OK. The page is not dimmed and stays usable:
+// the tile changes in sight, a tap on another tile brings its options here
 Item {
     id: panel
 
@@ -17,18 +17,30 @@ Item {
     property real maxHeight: 0
     // The page is wider than high: the style and the minutes side by side
     property bool twoColumns: false
+    // The tile can show a chart
+    property bool hasChart: true
+    readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
+    readonly property real tileRows: !tile ? 1 : half ? 0.5 : Math.max(1, tile.cellRows)
+    // The tile may be half a row high, and it is: the icon and the value. Its chart, AVG and MAX stay stored for the larger
+    // sizes, their options are off
+    property bool canBeHalf: false
+    readonly property bool half: canBeHalf && tile !== null && tile.cellRows === 0.5
+    // The tile has AVG and MAX to show or to hide
+    readonly property bool hasAverages: tile !== null && tile.averages.maximum !== undefined
     signal closeRequested()
+    signal sizeChosen(int columns, real rows)
 
     // where a screen reader starts
     readonly property Item heading: titleText
 
+    readonly property string sizeCaption: qsTr("Size")
     readonly property string styleCaption: qsTranslate("settings-tiles", "Chart style:")
     readonly property string minutesCaption: qsTranslate("settings-tiles", "Minutes shown (all chart tiles):")
     // as homeform::tileChartStyle
     readonly property string style: !tile || tile.chartMetric === "" ? "off" : tile.chartFull ? "full" : "curve"
 
     function store(newStyle, minutes) {
-        if (tile)
+        if (tile && !half)
             rootItem.setTileChart(tile, newStyle, minutes)
     }
 
@@ -71,6 +83,8 @@ Item {
             color: window.ui.textMain
             font.pixelSize: window.ui.fontTitle
             font.weight: Font.Medium
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             Accessible.role: Accessible.Heading
             Accessible.name: text
@@ -129,7 +143,8 @@ Item {
             x: 16
             width: panel.width - 32
             // To the bottom of the last chips: they are 8 above the end of their touch area
-            height: Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
+            height: !panel.hasChart ? sizes.y + sizes.height
+                                    : Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
 
             Text {
                 id: descriptionText
@@ -144,9 +159,77 @@ Item {
                 Accessible.focusable: true
             }
             Column {
-                id: styles
+                id: sizes
                 y: descriptionText.visible ? descriptionText.height + 12 : 0
-                width: panel.twoColumns ? (parent.width - 24) * 0.6 : parent.width
+                width: panel.twoColumns ? (parent.width - 24) / 2 : parent.width
+                spacing: 4
+                Text {
+                    width: parent.width
+                    text: panel.sizeCaption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    Accessible.ignored: true
+                }
+                Row {
+                    spacing: 8
+                    Repeater {
+                        id: sizeCards
+                        model: panel.canBeHalf ? [[1, 0.5], [1, 1], [2, 1], [1, 2], [2, 2]] : [[1, 1], [2, 1], [1, 2], [2, 2]]
+                        TileSizeCard {
+                            width: (sizes.width - (sizeCards.count - 1) * 8) / sizeCards.count
+                            columns: modelData[0]
+                            rows: modelData[1]
+                            caption: panel.sizeCaption
+                            selected: panel.tileColumns === columns && panel.tileRows === rows
+                            onChosen: panel.sizeChosen(columns, rows)
+                        }
+                    }
+                }
+                Text {
+                    visible: panel.half && (panel.hasAverages || panel.hasChart)
+                    width: parent.width
+                    topPadding: 4
+                    text: qsTr("This size shows only the value. For AVG, MAX or a chart choose a larger one.")
+                    color: window.ui.textMain
+                    font.pixelSize: window.ui.fontCaption
+                    wrapMode: Text.WordWrap
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    Accessible.focusable: true
+                }
+                UiSwitchDelegate {
+                    visible: panel.hasAverages
+                    enabled: !panel.half
+                    width: parent.width
+                    text: qsTr("Show AVG and MAX")
+                    font.pixelSize: window.ui.fontBody
+                    // a long title goes on to the next line, as on the settings pages
+                    pageWrap: true
+                    leftPadding: 0
+                    rightPadding: 0
+                    checked: panel.tile !== null && panel.tile.averagesShown
+                    onClicked: {
+                        // a screen reader presses it also while it is off
+                        if (enabled)
+                            rootItem.setTileAveragesShown(panel.tile, checked)
+                        // the tap has taken the place of the binding: the next tile has its own
+                        checked = Qt.binding(function() { return panel.tile !== null && panel.tile.averagesShown })
+                    }
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: { toggle(); clicked() }
+                }
+            }
+            Column {
+                id: styles
+                visible: panel.hasChart
+                enabled: !panel.half
+                opacity: enabled ? 1 : 0.38
+                x: panel.twoColumns ? sizes.width + 24 : 0
+                y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
+                width: sizes.width
                 spacing: 4
                 Text {
                     width: parent.width
@@ -218,10 +301,12 @@ Item {
             }
             Column {
                 id: minutes
+                visible: panel.hasChart
+                enabled: !panel.half
+                opacity: enabled ? 1 : 0.38
                 // The caption says that they are of all the charts
-                x: panel.twoColumns ? styles.width + 24 : 0
-                y: panel.twoColumns ? styles.y : styles.y + styles.height + 16
-                width: parent.width - x
+                y: panel.twoColumns ? sizes.y + sizes.height + 16 : styles.y + styles.height + 16
+                width: sizes.width
                 Text {
                     width: parent.width
                     text: panel.minutesCaption
