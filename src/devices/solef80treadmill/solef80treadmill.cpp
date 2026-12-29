@@ -59,6 +59,54 @@ void solef80treadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, QStr
         return;
     }
 
+#ifdef Q_OS_WIN
+    if (windowsSoleDiagnostics) {
+        const QByteArray payload(reinterpret_cast<const char *>(data), data_len);
+        const auto uuid = gattWriteCharCustomService.uuid();
+        const bool noResponse = gattWriteCharCustomService.properties().testFlag(QLowEnergyCharacteristic::WriteNoResponse);
+        bool gattAcknowledged = false;
+        bool solePacketObserved = false;
+        bool timedOut = false;
+        bool finished = false;
+        connect(gattCustomService, &QLowEnergyService::characteristicWritten, &loop,
+                [&](const QLowEnergyCharacteristic &characteristic, const QByteArray &value) {
+                    if (!noResponse && characteristic.uuid() == uuid && value == payload) {
+                        gattAcknowledged = true;
+                        if (!wait_for_response) {
+                            finished = true;
+                            loop.quit();
+                        }
+                    }
+                });
+        connect(this, &solef80treadmill::packetReceived, &loop, [&]() {
+            solePacketObserved = true;
+            if (wait_for_response) {
+                finished = true;
+                loop.quit();
+            }
+        });
+        QTimer::singleShot(2000, &loop, [&]() {
+            timedOut = true;
+            finished = true;
+            loop.quit();
+        });
+        qDebug() << "Sole Windows write attempt" << info << uuid << payload.toHex(' ')
+                 << (noResponse ? "WriteWithoutResponse" : "WriteWithResponse")
+                 << (wait_for_response ? "wait for Sole packet" :
+                      (noResponse ? "legacy wait (no GATT acknowledgement expected)" : "wait for GATT acknowledgement"));
+        gattCustomService->writeCharacteristic(gattWriteCharCustomService, payload,
+            noResponse ? QLowEnergyService::WriteWithoutResponse : QLowEnergyService::WriteWithResponse);
+        if (!finished)
+            loop.exec();
+        qDebug() << "Sole Windows write outcome" << info
+                 << "GATT acknowledgement expected" << !noResponse
+                 << "GATT acknowledgement observed" << gattAcknowledged
+                 << "Sole packet observed (not necessarily a command response)" << solePacketObserved
+                 << "wait expired" << timedOut;
+        return;
+    }
+#endif
+
     if (wait_for_response) {
         connect(this, &solef80treadmill::packetReceived, &loop, &QEventLoop::quit);
         timeout.singleShot(2000, &loop, SLOT(quit()));
@@ -255,6 +303,10 @@ void solef80treadmill::btinit() {
     }
 
     initDone = true;
+#ifdef Q_OS_WIN
+    if (windowsSoleDiagnostics)
+        qDebug() << "Sole Windows initialization attempts complete; motion enabled" << windowsSoleMotionAllowed();
+#endif
 }
 
 void solef80treadmill::waitForAPacket() {
@@ -265,7 +317,22 @@ void solef80treadmill::waitForAPacket() {
     loop.exec();
 }
 
+#ifdef Q_OS_WIN
+void solef80treadmill::discardWindowsSoleMotionRequests() {
+    if (requestSpeed != -1 || requestInclination != -100)
+        qDebug() << "Sole Windows discarded motion requests: no current Sole telemetry";
+    requestSpeed = -1;
+    requestInclination = -100;
+    requestSpeedState = IDLE;
+    requestInclinationState = IDLE;
+}
+#endif
+
 void solef80treadmill::update() {
+#ifdef Q_OS_WIN
+    if (!windowsSoleMotionAllowed())
+        discardWindowsSoleMotionRequests();
+#endif
 
     QSettings settings;
     bool f65 = settings.value(QZSettings::sole_treadmill_f65, QZSettings::default_sole_treadmill_f65).toBool();
@@ -312,6 +379,11 @@ void solef80treadmill::update() {
                 writeCharacteristic(noop2, sizeof(noop2), QStringLiteral("noop2"), false, true);
         }
 
+#ifdef Q_OS_WIN
+        // Polling itself remains enabled even without telemetry; only motion requests are dropped.
+        if (!windowsSoleMotionAllowed())
+            discardWindowsSoleMotionRequests();
+#endif
         int max_speed_loop = 0;
         if(requestSpeed != -1) {
             max_speed_loop = (fabs(requestSpeed - currentSpeed().value()) * 10.0) - 1;
@@ -420,6 +492,13 @@ void solef80treadmill::update() {
 double solef80treadmill::minStepInclination() { return 1.0; }
 
 void solef80treadmill::forceSpeed(double requestSpeed) {
+#ifdef Q_OS_WIN
+    if (!windowsSoleMotionAllowed()) {
+        qDebug() << "Sole Windows blocked forceSpeed: no current Sole telemetry";
+        discardWindowsSoleMotionRequests();
+        return;
+    }
+#endif
     uint8_t up[] = {0x5b, 0x02, 0xf1, 0x02, 0x5d};
     uint8_t down[] = {0x5b, 0x02, 0xf1, 0x03, 0x5d};
 
@@ -451,6 +530,13 @@ void solef80treadmill::forceSpeed(double requestSpeed) {
 }
 
 void solef80treadmill::forceIncline(double requestIncline) {
+#ifdef Q_OS_WIN
+    if (!windowsSoleMotionAllowed()) {
+        qDebug() << "Sole Windows blocked forceIncline: no current Sole telemetry";
+        discardWindowsSoleMotionRequests();
+        return;
+    }
+#endif
     uint8_t up[] = {0x5b, 0x02, 0xf1, 0x04, 0x5d};
     uint8_t down[] = {0x5b, 0x02, 0xf1, 0x05, 0x5d};
 
@@ -528,6 +614,14 @@ void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
         Inclination = (double)((uint8_t)newValue.at(11));
         emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
+#ifdef Q_OS_WIN
+        if (windowsSoleDiagnostics && windowsSoleTelemetryFrame(_gattNotifyCharId, newValue)) {
+            const bool first = !windowsSoleTelemetryAge.isValid();
+            windowsSoleTelemetryAge.start();
+            if (first)
+                qDebug() << "Sole Windows received first recognized speed/incline telemetry";
+        }
+#endif
 
         if (!disable_hr_frommachinery) {
             heart = (double)((uint8_t)newValue.at(9));
@@ -721,6 +815,12 @@ void solef80treadmill::stateChanged(QLowEnergyService::ServiceState state) {
     bool inclination =
         settings.value(QZSettings::sole_treadmill_inclination, QZSettings::default_sole_treadmill_inclination).toBool();
 
+#ifdef Q_OS_WIN
+    if (windowsSoleDiagnostics && state == QLowEnergyService::InvalidService) {
+        windowsSoleTelemetryAge.invalidate();
+        discardWindowsSoleMotionRequests();
+    }
+#endif
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
@@ -755,6 +855,18 @@ void solef80treadmill::stateChanged(QLowEnergyService::ServiceState state) {
                 for (const QLowEnergyDescriptor &d : qAsConst(descriptors_list)) {
                     qDebug() << QStringLiteral("descriptor uuid") << d.uuid() << QStringLiteral("handle") << d.handle();
                 }
+
+#ifdef Q_OS_WIN
+                if (windowsSoleDiagnostics) {
+                    const auto properties = c.properties();
+                    qDebug() << "Sole Windows characteristic" << c.uuid()
+                             << "Read" << properties.testFlag(QLowEnergyCharacteristic::Read)
+                             << "Notify" << properties.testFlag(QLowEnergyCharacteristic::Notify)
+                             << "Indicate" << properties.testFlag(QLowEnergyCharacteristic::Indicate)
+                             << "Write" << properties.testFlag(QLowEnergyCharacteristic::Write)
+                             << "WriteNoResponse" << properties.testFlag(QLowEnergyCharacteristic::WriteNoResponse);
+                }
+#endif
 
                 if ((c.properties() & QLowEnergyCharacteristic::Notify) == QLowEnergyCharacteristic::Notify &&
                     ((c.uuid() == _gattNotifyCharId && inclination) || (!inclination))) {
@@ -862,6 +974,10 @@ void solef80treadmill::serviceScanDone(void) {
     QSettings settings;
     const bool inclination = settings.value(QZSettings::sole_treadmill_inclination,
                                             QZSettings::default_sole_treadmill_inclination).toBool();
+    windowsSoleDiagnostics = inclination && services_list.contains(_gattWriteCharCustomService);
+    windowsSoleTelemetryAge.invalidate();
+    if (windowsSoleDiagnostics)
+        discardWindowsSoleMotionRequests();
     services_list = servicesToDiscover(services_list, true, inclination);
     if (inclination)
         qDebug() << "Sole Windows service discovery:" << services_list;
@@ -948,6 +1064,11 @@ void solef80treadmill::controllerStateChanged(QLowEnergyController::ControllerSt
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+#ifdef Q_OS_WIN
+        windowsSoleTelemetryAge.invalidate();
+        if (windowsSoleDiagnostics)
+            discardWindowsSoleMotionRequests();
+#endif
 
         initDone = false;
         connectBackLater();
