@@ -10,6 +10,7 @@ import android_ui_test as ui
 import fetch_ui_apks as fetch
 import compare_ui_videos as videos
 from ui_scenarios import workout_history_6083 as history
+from ui_scenarios import treadmill_speed_presets as presets
 
 class HarnessTests(unittest.TestCase):
     def test_checkout_sha_is_first_checkout_not_pr_head(self):
@@ -153,6 +154,28 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(matches[1]["alternate_match"]["frame"],5)
         self.assertFalse(matches[1]["alternate_match"]["within_match_tolerance"])
 
+    def test_repeated_dialog_matches_before_intervening_dashboard(self):
+        modal = bytes([20] * 4)
+        earlier_modal = bytes([22] * 4)
+        dashboard = bytes([80] * 4)
+        rpe = bytes([150] * 4)
+        frames = [earlier_modal] * 4 + [dashboard] * 3 + [modal] * 3 + [rpe] * 2
+        points = [{"name": "cancel-dialog", "seconds": 2/videos.FPS},
+                  {"name": "dashboard", "seconds": 5/videos.FPS},
+                  {"name": "confirm-dialog", "seconds": 8/videos.FPS},
+                  {"name": "rpe-dialog", "seconds": 10/videos.FPS}]
+        # The second modal is the better pixel match, but choosing it for
+        # Cancel would strand the dashboard checkpoint in the past.
+        matches = videos.match_checkpoints(points, frames, [modal, dashboard, modal, rpe])
+        self.assertEqual([p["frame"] for p in matches], [2, 5, 8, 10])
+        self.assertEqual(matches[0]["pixel_error"], 2)
+        self.assertTrue(all(p["pixel_error"] <= videos.MAX_MATCH_ERROR for p in matches))
+        # Never accept a missing intervening dashboard, even if the two
+        # dialogs themselves are visually identical.
+        with self.assertRaises(ValueError):
+            videos.match_checkpoints(points, [modal] * 10 + [rpe] * 2,
+                                     [modal, dashboard, modal, rpe])
+
     def test_content_matching_rejects_missing_or_out_of_order_states(self):
         frames = [bytes([20]*4)]*3 + [bytes([80]*4)]*3
         points = [{"name":"a","seconds":1},{"name":"b","seconds":2}]
@@ -181,6 +204,46 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(instance.checkpoints,[{"name":"summary","seconds":3}])
                 with self.assertRaises(ValueError):
                     instance.shot("summary")
+
+
+    def test_speed_preset_scenario_covers_both_uis(self):
+        names = [name for name, _ in presets.cases(None)]
+        self.assertEqual(names, ["classic-dashboard", "classic-settings", "classic-shortcuts",
+                                 "modern-dashboard", "modern-settings", "modern-shortcuts"])
+        for modern in (False, True):
+            before = presets.config(modern, 5)
+            after = presets.config(modern, 10)
+            self.assertIn("ui_modern="+str(modern).lower(), before)
+            for n in range(1, 6):
+                for suffix in ("enabled", "order", "label", "value", "color"):
+                    prefix = f"tile_preset_speed_{n}_{suffix}="
+                    old = next(line for line in before.splitlines() if line.startswith(prefix))
+                    self.assertIn(old, after.splitlines())
+            self.assertNotIn("tile_preset_speed_10_", before)
+            self.assertNotIn("shortcut_preset_speed_10=", before)
+            self.assertIn("tile_preset_speed_10_enabled=true", after)
+            self.assertIn("shortcut_preset_speed_10=J", after)
+
+    def test_preset_speed_reads_actual_tile_not_target_or_prefix(self):
+        instance = Mock()
+        instance.size = "720x1280"
+        for text, expected in (("Speed (km/h): 6.0", True),
+                               ("Speed (km/h): 6.01", False),
+                               ("T.Speed (km/h): 6.0", False),
+                               ("Speed (km/h): 1.5", False)):
+            instance.tree.return_value = ET.fromstring(
+                f'<hierarchy><node content-desc="{text}" bounds="[0,0][100,100]"/></hierarchy>')
+            self.assertEqual(presets.displayed_speed(instance, 6.0), expected)
+        instance.tree.return_value = ET.fromstring(
+            '<hierarchy><node text="Speed (km/h): 6.0" bounds="[0,0][0,0]"/></hierarchy>')
+        self.assertFalse(presets.displayed_speed(instance, 6.0))
+
+    def test_legacy_and_extended_preset_values_are_distinct(self):
+        self.assertEqual(presets.count(Mock(variant="before")), 5)
+        self.assertEqual(presets.count(Mock(variant="after")), 10)
+        self.assertEqual(len({presets.speed(n) for n in range(1, 11)}), 10)
+        self.assertNotEqual(presets.speed(1), presets.speed(10))
+        self.assertEqual(presets.label(10), "Preset-10")
 
 if __name__=="__main__":
     unittest.main()

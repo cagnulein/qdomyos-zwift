@@ -42,12 +42,14 @@ class ftmsrower : public rower {
     void clearStats() override;
 
   protected:
+    void parseFtmsData(const QByteArray &newValue, const QDateTime &now);
     static double correctedInstantPace(const QString &deviceName, double pace);
     void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
     enum class PM5StrokeSource { None, Concept2, Ftms };
     void updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source);
 
   private:
+    friend class RowerFtmsPowerReplay;
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -62,6 +64,7 @@ class ftmsrower : public rower {
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
+    QDateTime lastPowerDerivedDistance;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
     volatile int notificationSubscribed = 0;

@@ -2,6 +2,8 @@
 #include <gtest/gtest.h>
 #include "devices/ftmsrower/ftmsrower.h"
 #include "virtualdevices/virtualrower.h"
+#include "Tools/testsettings.h"
+#include "qzsettings.h"
 
 namespace {
 class ReplayRower : public ftmsrower {
@@ -146,6 +148,51 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokesAcrossConsecutivePelotonClasses) {
     EXPECT_EQ(QByteArray::fromHex("03 00"), readStrokes());
 }
 
+// QZ was closed during a workout and it is continued: Start comes before the first packet of the PM5
+TEST(RowerWorkoutCounters, ContinuedWorkoutTellsAKeptStrokeCountFromAResetOne) {
+    ReplayRower interrupted;
+    interrupted.ftmsStroke(500);
+    const auto state = interrupted.workoutState();
+
+    ReplayRower kept;
+    kept.resumeWorkout(state, kept.workoutCounters());
+    kept.holdResumedWorkout(state);
+    kept.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, kept.currentStrokesCount().value());
+    kept.ftmsStroke(512);
+    EXPECT_DOUBLE_EQ(502, kept.currentStrokesCount().value());
+
+    ReplayRower reset;
+    reset.resumeWorkout(state, reset.workoutCounters());
+    reset.holdResumedWorkout(state);
+    reset.ftmsStroke(1);
+    EXPECT_DOUBLE_EQ(501, reset.currentStrokesCount().value());
+    reset.ftmsStroke(3);
+    EXPECT_DOUBLE_EQ(503, reset.currentStrokesCount().value());
+
+    // a zero before the count it kept
+    ReplayRower zeroFirst;
+    zeroFirst.resumeWorkout(state, zeroFirst.workoutCounters());
+    zeroFirst.holdResumedWorkout(state);
+    zeroFirst.ftmsStroke(0);
+    zeroFirst.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, zeroFirst.currentStrokesCount().value());
+
+    // Two pieces before the interruption: the PM5 counted 100 in the second one, QZ 400 in both
+    ReplayRower pieces;
+    pieces.ftmsStroke(300);
+    pieces.ftmsStroke(0);
+    pieces.ftmsStroke(100);
+    const auto stateOfPieces = pieces.workoutState();
+    ReplayRower secondPiece;
+    secondPiece.resumeWorkout(stateOfPieces, secondPiece.workoutCounters());
+    secondPiece.holdResumedWorkout(stateOfPieces);
+    secondPiece.ftmsStroke(105);
+    EXPECT_DOUBLE_EQ(400, secondPiece.currentStrokesCount().value());
+    secondPiece.ftmsStroke(107);
+    EXPECT_DOUBLE_EQ(402, secondPiece.currentStrokesCount().value());
+}
+
 TEST(RowerWorkoutCounters, RetainsEstimatedStrokesWithoutHardwareCounter) {
     virtualrower::FtmsStrokeCount strokes;
     metric unavailable;
@@ -207,4 +254,171 @@ TEST(RowerPowerToSpeed, InvertsConcept2PaceAndRespondsToPower) {
     EXPECT_GT(rower::calculateSpeedFromPower(196), rower::calculateSpeedFromPower(139));
     EXPECT_DOUBLE_EQ(0.0, rower::calculateSpeedFromPower(0));
     EXPECT_DOUBLE_EQ(0.0, rower::calculateSpeedFromPower(-1));
+}
+
+
+// The actual FTMS notification callback delegates to parseFtmsData. Replay its
+// byte stream without a Bluetooth controller, at deterministic timestamps.
+class RowerFtmsPowerReplay : public ftmsrower {
+public:
+    explicit RowerFtmsPowerReplay(const QString &name = QStringLiteral("GENERIC"), bool pm5 = false)
+        : ftmsrower(true, true) {
+        bluetoothDevice = QBluetoothDeviceInfo(QBluetoothUuid(QStringLiteral("b8f79bac-32e5-11ed-a261-0242ac120002")), name, 0);
+        PM5 = pm5;
+        lastStroke = base;
+        lastRefreshCharacteristicChanged = base;
+    }
+
+    void frame(int t, int stroke, int spm, int meters, int pace, int power, int hr,
+               bool nativePower = true) {
+        QByteArray packet;
+        const uint16_t flags = 0x020c | (nativePower ? 0x0020 : 0);
+        packet.append(char(flags));
+        packet.append(char(flags >> 8));
+        packet.append(char(spm * 2));
+        append16(packet, stroke);
+        append16(packet, meters);
+        packet.append(char(meters >> 16));
+        append16(packet, pace);
+        if (nativePower)
+            append16(packet, power);
+        packet.append(char(hr));
+        parseFtmsData(packet, base.addMSecs(t));
+    }
+
+    void partial(int t, int power, int hr) {
+        QByteArray packet = QByteArray::fromHex("2102");
+        append16(packet, power);
+        packet.append(char(hr));
+        parseFtmsData(packet, base.addMSecs(t));
+    }
+
+    void idlePm5() { pm5RowStateReceived = true; pm5RowState = 0; }
+    double measuredPower() { return m_watt.value(); }
+private:
+    static void append16(QByteArray &packet, int value) {
+        packet.append(char(value));
+        packet.append(char(value >> 8));
+    }
+    const QDateTime base = QDateTime::currentDateTime();
+};
+
+class RowerFtmsPowerOptions : public ::testing::Test {
+protected:
+    TestSettings settings{QStringLiteral("Roberto Viola"), QStringLiteral("QDomyos-Zwift FTMS rower power tests")};
+    void SetUp() override {
+        settings.activate();
+        settings.qsettings.clear();
+        settings.qsettings.setValue(QZSettings::power_hr_hr1, 100);
+        settings.qsettings.setValue(QZSettings::power_hr_pwr1, 100);
+        settings.qsettings.setValue(QZSettings::power_hr_hr2, 150);
+        settings.qsettings.setValue(QZSettings::power_hr_pwr2, 200);
+        settings.qsettings.setValue(QZSettings::heart_ignore_builtin, false);
+        settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    }
+    void TearDown() override { settings.deactivate(); }
+    void options(bool hr, bool speed) {
+        settings.qsettings.setValue(QZSettings::rower_power_from_hr, hr);
+        settings.qsettings.setValue(QZSettings::speed_power_based, speed);
+    }
+};
+
+TEST_F(RowerFtmsPowerOptions, FourOptionCombinationsPreservePowerAndDistanceSources) {
+    for (bool hr : {false, true}) {
+        for (bool speed : {false, true}) {
+            options(hr, speed);
+            RowerFtmsPowerReplay r;
+            r.frame(1000, 1, 24, 100, 180, 90, 125);
+            r.frame(2000, 2, 24, 200, 180, 90, 125);
+            const double watts = hr ? 150.0 : 90.0;
+            const double kmh = speed ? rower::calculateSpeedFromPower(watts) : 10.0;
+            EXPECT_DOUBLE_EQ(watts, r.measuredPower());
+            EXPECT_NEAR(kmh, r.currentSpeed().value(), 1e-8);
+            EXPECT_NEAR(speed ? kmh / 3600.0 : .2, r.odometer(), 1e-8);
+        }
+    }
+}
+
+TEST_F(RowerFtmsPowerOptions, CorrectsMerachPaceAndFallbackWithoutChangingOtherModels) {
+    options(false, false);
+    RowerFtmsPowerReplay mrk(QStringLiteral("MRK-CRYDN-33A8")), other;
+    mrk.frame(1000, 1, 24, 120, 85, 0, 125, false);
+    other.frame(1000, 1, 24, 120, 85, 0, 125, false);
+    EXPECT_NEAR(1800.0 / 170.0, mrk.currentSpeed().value(), 1e-8);
+    EXPECT_NEAR(1800.0 / 85.0, other.currentSpeed().value(), 1e-8);
+    EXPECT_DOUBLE_EQ(qRound(rower::calculateWattsFromPace(170)), mrk.measuredPower());
+    EXPECT_DOUBLE_EQ(qRound(rower::calculateWattsFromPace(85)), other.measuredPower());
+    EXPECT_NEAR(.12, mrk.odometer(), 1e-8);
+    options(false, true);
+    RowerFtmsPowerReplay fallback(QStringLiteral("MRK-CRYDN-33A8"));
+    fallback.frame(1000, 1, 24, 120, 85, 0, 125, false);
+    EXPECT_NEAR(rower::calculateSpeedFromPower(qRound(rower::calculateWattsFromPace(170))), fallback.currentSpeed().value(), 1e-8);
+}
+
+TEST_F(RowerFtmsPowerOptions, SelectedExternalPowerIsNotOverwrittenByOptIn) {
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("External meter"));
+    for (bool hr : {false, true}) {
+        for (bool speed : {false, true}) {
+            if (!hr && !speed)
+                continue; // legacy behavior intentionally unchanged
+            options(hr, speed);
+            RowerFtmsPowerReplay r;
+            r.powerSensor(210);
+            r.frame(1000, 1, 24, 100, 180, 90, 125);
+            EXPECT_DOUBLE_EQ(210, r.measuredPower());
+            EXPECT_NEAR(speed ? rower::calculateSpeedFromPower(210) : 10.0, r.currentSpeed().value(), 1e-8);
+        }
+    }
+}
+
+TEST_F(RowerFtmsPowerOptions, Pm5RetainsNativeDataAndIdleGate) {
+    options(true, true);
+    RowerFtmsPowerReplay pm5(QStringLiteral("PM5 12345"), true);
+    pm5.frame(1000, 1, 24, 100, 180, 90, 125);
+    EXPECT_DOUBLE_EQ(90, pm5.measuredPower());
+    EXPECT_DOUBLE_EQ(10, pm5.currentSpeed().value());
+    EXPECT_NEAR(.1, pm5.odometer(), 1e-8);
+    pm5.idlePm5();
+    pm5.frame(2000, 2, 24, 200, 180, 90, 125);
+    EXPECT_DOUBLE_EQ(0, pm5.measuredPower());
+    EXPECT_DOUBLE_EQ(0, pm5.currentSpeed().value());
+    EXPECT_NEAR(.1, pm5.odometer(), 1e-8);
+}
+
+TEST_F(RowerFtmsPowerOptions, DerivedDistanceIgnoresGapsResetStopAndBackwardClock) {
+    options(true, true);
+    RowerFtmsPowerReplay r;
+    r.frame(1000, 1, 24, 100, 180, 90, 125);
+    EXPECT_DOUBLE_EQ(0, r.odometer()); // first packet is baseline
+    r.frame(2000, 2, 24, 200, 180, 90, 125);
+    const double step = rower::calculateSpeedFromPower(150) / 3600.0;
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+    r.partial(10000, 90, 125); // stale cadence is not active rowing
+    EXPECT_DOUBLE_EQ(0, r.currentSpeed().value());
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+    r.frame(11000, 3, 24, 400, 180, 90, 125);
+    r.frame(12000, 4, 24, 500, 180, 90, 125);
+    EXPECT_GT(r.odometer(), step);
+    r.clearStats();
+    r.frame(13000, 5, 24, 600, 180, 90, 125);
+    EXPECT_DOUBLE_EQ(0, r.odometer());
+    r.frame(14000, 6, 24, 700, 180, 90, 125);
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+    r.frame(13500, 7, 24, 800, 180, 90, 125);
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+    r.frame(15000, 7, 0, 800, 0, 0, 125);
+    EXPECT_DOUBLE_EQ(0, r.currentSpeed().value());
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+    r.frame(16000, 8, 24, 900, 180, 90, 0);
+    EXPECT_DOUBLE_EQ(0, r.measuredPower());
+    EXPECT_NEAR(step, r.odometer(), 1e-8);
+}
+
+TEST_F(RowerFtmsPowerOptions, InvalidNativePowerDoesNotGenerateDerivedSpeed) {
+    options(false, true);
+    RowerFtmsPowerReplay r;
+    r.frame(1000, 1, 24, 100, 180, 90, 125);
+    r.frame(2000, 2, 24, 200, 180, 0xffff, 125);
+    EXPECT_DOUBLE_EQ(0, r.currentSpeed().value());
+    EXPECT_DOUBLE_EQ(0, r.odometer());
 }

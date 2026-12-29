@@ -414,7 +414,7 @@ void skandikawiribike::serviceScanDone(void) {
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
     if (!gattCommunicationChannelService) {
-        homeform::singleton()->setToastRequested(
+        homeform::singleton()->setToastUntilTapped(
             QObject::tr("no service found, contact me to roberto.viola83@gmail.com!"));
         return;
     }

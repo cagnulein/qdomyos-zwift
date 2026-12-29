@@ -170,4 +170,223 @@ TEST(FitProProtocolTest, Sport50ConsoleSetpointNotActualBeltSpeed) {
     EXPECT_DOUBLE_EQ(0.5,dashboardSpeed(3,4.0,0.5));
     EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(4,4.0,0.0));
 }
+TEST(FitProProtocolTest, Power545iExtendedLimitsRequireStrictReducedQuery) {
+    // PETL79817.0, two captures from 2026-12-17. Both are valid
+    // success frames, but contain an extra byte versus the extended layout.
+    const Bytes first = decodeReply({hex("fe022504"),
+        hex("0012010402210421020201e80300000807640078"),
+        hex("0112007800012c0157030000b4020000b400b400"),
+        hex("ff011e")});
+    const Bytes second = decodeReply({hex("fe022504"),
+        hex("001201040221042102020ae80300000807640078"),
+        hex("0112007800012c0157030000b4020000b400b400"),
+        hex("ff0127")});
+    Fields fields;
+    for (const auto &frame : {first, second}) {
+        ASSERT_EQ(33u, frame.size());
+        ASSERT_TRUE(successfulReply(frame, 2, 5));
+        EXPECT_FALSE(decodeFields(frame, limitFields(), fields));
+        EXPECT_TRUE(fields.empty());
+        EXPECT_FALSE(decodeFields(frame, requiredLimitFields(), fields));
+        EXPECT_TRUE(fields.empty());
+    }
+    EXPECT_EQ(hex("0004000000d8"), readFields(requiredLimitFields()));
+    // Hardware-confirmed reduced reply from the 2026-12-18 capture.
+    const Bytes reduced = decodeReply({hex("fe021102"),
+        hex("ff110104020d040d0202e8030000080764007300")});
+    ASSERT_EQ(command(4, 2, hex("02e803000008076400")), reduced);
+    ASSERT_TRUE(decodeFields(reduced, requiredLimitFields(), fields));
+    EXPECT_EQ(1000u, fields.at(27));
+    EXPECT_EQ(0u, fields.at(28));
+    EXPECT_EQ(1800u, fields.at(30));
+    EXPECT_EQ(100u, fields.at(31));
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("02e80300000807")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("02e80300000807640000")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    Bytes corrupt = reduced;
+    corrupt.back() ^= 1;
+    EXPECT_FALSE(decodeFields(corrupt, requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("03e803000008076400")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    // Existing extended layout remains accepted by the original decoder.
+    Bytes legacy = first;
+    legacy.erase(legacy.end()-2);
+    legacy[1] = static_cast<uint8_t>(legacy.size());
+    legacy.back() = checksum(legacy, legacy.size()-1);
+    ASSERT_TRUE(decodeFields(legacy, limitFields(), fields));
+    EXPECT_EQ(1000u, fields.at(27));
+    EXPECT_EQ(1800u, fields.at(30));
+}
+TEST(FitProProtocolTest, Power545iExtendedTelemetryRequiresStrictReducedQuery) {
+    // PETL79817.0, capture 2026-12-18: 52-byte valid reply to the
+    // 17-field query, while the standard decoder expects 49 bytes.
+    const Bytes captured = decodeReply({hex("fe023805"),
+        hex("0012010402340434020200000000000000000000"),
+        hex("011200000101010000000000000000000000002c"),
+        hex("02120100000000b4000000000000000000000000"),
+        hex("ff020020")});
+    ASSERT_EQ(52u, captured.size());
+    ASSERT_TRUE(successfulReply(captured, 2, 5));
+    Fields fields;
+    EXPECT_FALSE(decodeFields(captured, telemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(captured, requiredTelemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_EQ(hex("0003031001"), readFields(requiredTelemetryFields()));
+
+    // Synthetic responses to the reduced query; their layout and reported
+    // values must still be confirmed on the physical Power 545i.
+    const Bytes stopped = command(4, 2, hex("0200000000010000"));
+    ASSERT_TRUE(decodeFields(stopped, requiredTelemetryFields(), fields));
+    EXPECT_EQ(0u, fields.at(0));
+    EXPECT_EQ(0u, fields.at(1));
+    EXPECT_EQ(1u, fields.at(12));
+    EXPECT_EQ(0u, fields.at(16));
+    EXPECT_EQ(0u, fields.count(10));
+
+    const Bytes running = command(4, 2, hex("02c800640002c900"));
+    ASSERT_TRUE(decodeFields(running, requiredTelemetryFields(), fields));
+    EXPECT_EQ(200u, fields.at(0));
+    EXPECT_EQ(100u, fields.at(1));
+    EXPECT_EQ(2u, fields.at(12));
+    EXPECT_EQ(201u, fields.at(16));
+    EXPECT_DOUBLE_EQ(2.0, dashboardSpeed(fields.at(12), fields.at(0)/100.0, fields.at(16)/100.0));
+    EXPECT_FALSE(decodeFields(running, telemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+
+    const Bytes legacy = hex("04310202a00096007f000700000000000000021100000011000000106101002c014f007400b400580200005802000000e3");
+    ASSERT_TRUE(decodeFields(legacy, telemetryFields(), fields));
+    EXPECT_FALSE(decodeFields(legacy, requiredTelemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+
+    Bytes corrupt = running;
+    corrupt.back() ^= 1;
+    for (const auto &invalid : {corrupt, command(4, 2, hex("02c800640002c9")),
+                                command(4, 2, hex("02c800640002c90000")),
+                                command(4, 2, hex("03c800640002c900")),
+                                command(4, 2, hex("02"))}) {
+        EXPECT_FALSE(decodeFields(invalid, requiredTelemetryFields(), fields));
+        EXPECT_TRUE(fields.empty());
+    }
+}
+TEST(FitProProtocolTest, Power545iRealReducedTelemetryAndSetpointControl) {
+    // All values below are actual 2026-12-18 reduced responses. The
+    // console reports running mode 10 and actual speed zero throughout.
+    struct Sample { const char *frame; unsigned speed, grade, mode; };
+    const Sample samples[]={
+        {"040c02020000000001000015",0,0,1},
+        {"040c0202c80000000a0000e6",200,0,10},
+        {"040c02022c0100000a00004b",300,0,10},
+        {"040c02022c01c8000a000013",300,200,10},
+        {"040c02029001c8000a000077",400,200,10},
+        {"040c0202900190010a000040",400,400,10},
+        {"040c020200009001030000a8",0,400,3},
+        {"040c02020000000003000017",0,0,3}
+    };
+    Fields fields;
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(decodeFields(hex(sample.frame),requiredTelemetryFields(),fields));
+        EXPECT_EQ(sample.speed,fields.at(0));
+        EXPECT_EQ(sample.grade,fields.at(1));
+        EXPECT_EQ(sample.mode,fields.at(12));
+        EXPECT_EQ(0u,fields.at(16));
+        EXPECT_DOUBLE_EQ(sample.speed/100.0,dashboardSpeed(sample.mode,fields.at(0)/100.0,0.0));
+        EXPECT_EQ(sample.speed>0,reducedControlRunning(sample.mode,fields.at(0)/100.0));
+        EXPECT_EQ(sample.mode==1,reducedControlIdle(sample.mode,fields.at(0)/100.0,0.0));
+        const Fields expected{{0,sample.speed},{1,sample.grade}};
+        EXPECT_TRUE(setpointsMatch(expected,fields));
+        EXPECT_FALSE(setpointsMatch(Fields{{0,sample.speed+1}},fields));
+    }
+    EXPECT_FALSE(reducedControlIdle(1,2.0,0.0)); // zero actual speed is insufficient
+    EXPECT_FALSE(reducedControlIdle(1,0.0,0.5));
+    EXPECT_FALSE(reducedControlIdle(3,0.0,0.0)); // no remote resume
+    EXPECT_FALSE(reducedControlRunning(10,0));
+    EXPECT_FALSE(reducedControlRunning(3,2));
+    EXPECT_TRUE(reducedControlRunning(2,2));
+    EXPECT_FALSE(setpointsMatch(Fields{{0,200},{1,0}},Fields{{0,200}}));
+    EXPECT_FALSE(setpointsMatch(Fields{},fields));
+    EXPECT_EQ(hex("040b0201032c01c800000a"),command(4,2,writeFields({{0,300},{1,200}})));
+    EXPECT_EQ(hex("040902020010040025"),command(4,2,writeFields({{12,4}})));
+
+    // The two captured discovery exchanges match, not arbitrary firmware.
+    const Bytes device=hex("041b81024e010300000000000ddbfefbdbfcfbfb0ce71f38c002ae");
+    const Bytes version=hex("041c84024ecf00302e312e30383137323031362e30373039012a0345");
+    ASSERT_TRUE(power545iControlCandidate(device,version,1,18,0,10));
+    EXPECT_FALSE(power545iControlCandidate(device,version,1,20,0,10));
+    Bytes other=version; other[4]^=1; other.back()=checksum(other,other.size()-1);
+    EXPECT_FALSE(power545iControlCandidate(device,other,1,18,0,10));
+    EXPECT_FALSE(power545iControlCandidate({},version,1,18,0,10));
+}
+TEST(FitProProtocolTest, ReducedTelemetryOptionalPulseStrictLayout) {
+    EXPECT_EQ(hex("0003031401"),readFields(reducedPulseTelemetryFields()));
+    Fields fields;
+    const Bytes frame=command(4,2,hex("02c8006400780000000ac900"));
+    ASSERT_TRUE(decodeFields(frame,reducedPulseTelemetryFields(),fields));
+    EXPECT_EQ(120u,fields.at(10)&255u);
+    EXPECT_EQ(200u,fields.at(0));
+    EXPECT_EQ(100u,fields.at(1));
+    EXPECT_EQ(10u,fields.at(12));
+    EXPECT_EQ(201u,fields.at(16));
+    EXPECT_FALSE(decodeFields(frame,requiredTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+    const Bytes core=hex("040c0202c80000000a0000e6");
+    EXPECT_FALSE(decodeFields(core,reducedPulseTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_TRUE(decodeFields(core,requiredTelemetryFields(),fields));
+    EXPECT_EQ(0u,fields.count(10));
+    Bytes invalid=frame; invalid.back()^=1;
+    EXPECT_FALSE(decodeFields(invalid,reducedPulseTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+}
+TEST(FitProProtocolTest, Power545iDiscoveryAndRejectedArmingReplay) {
+    // Two actual identical 0x81 discovery replies from the 2026-12-18
+    // test, including the 13-byte characteristic bitmap.
+    const Bytes power=decodeReply({hex("fe021f03"),
+        hex("00120104021b041b81024e010300000000000ddb"),
+        hex("ff0dfefbdbfcfbfb0ce71f38c002ae")});
+    ASSERT_EQ(27u,power.size());
+    for (unsigned id : {0u,1u,10u,12u,16u,27u,28u,30u,31u,95u})
+        EXPECT_TRUE(advertisedField(power,id));
+    EXPECT_FALSE(advertisedField(power,96));
+    EXPECT_FALSE(advertisedField(power,108));
+    EXPECT_FALSE(advertisedField(power,255));
+    EXPECT_EQ(ArmingSequence::LockoutOnly,advertisedArmingSequence(power));
+    const Bytes t65=hex("041d810251010300000000000fdbfefbdbfcfbfb0ce71f38c0d31818b6");
+    EXPECT_EQ(ArmingSequence::StartThenLockout,advertisedArmingSequence(t65));
+    // Reject malformed bitmap lengths even with a valid frame checksum.
+    Bytes bad=power; bad[12]=14; bad.back()=checksum(bad,bad.size()-1);
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    bad=power; bad[24]&=0x7f; bad.back()=checksum(bad,bad.size()-1);
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    bad=power; bad.back()^=1;
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence({}));
+    // Hardware accepted the unlock but rejected write 108, before Start.
+    const Bytes unlock=decodeReply({hex("fe020a02"),hex("ff0a010402060406900208a4")});
+    EXPECT_TRUE(successfulReply(unlock,0x90,6));
+    const Bytes rejected=decodeReply({hex("fe020902"),hex("ff0901040205040502040f")});
+    EXPECT_TRUE(explicitFieldWriteRejected(rejected));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{2})));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{3})));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{4,0})));
+    EXPECT_FALSE(explicitFieldWriteRejected({}));
+    // The alternate preparation is byte-identical to legacy Z1300i/L6.0S
+    // init noOpData4/5/6. Acceptance on Power 545i is not yet established.
+    EXPECT_EQ((Chunks{hex("fe021703"),
+        hex("0012020402130413020c00000000000000000000"),
+        hex("ff0500800000a500000000000000000000000000")}),
+        encode(command(4,2,writeFields({{95,0}}))));
+    // Actual reduced pulse poll from both sessions: idle, zero setpoint.
+    const Bytes idle=decodeReply({hex("fe021403"),
+        hex("0012010402100410020200000000000001010100"),
+        hex("ff02001b")});
+    Fields values;
+    ASSERT_TRUE(decodeFields(idle,reducedPulseTelemetryFields(),values));
+    EXPECT_EQ(1u,values.at(12));
+    EXPECT_EQ(0u,values.at(0));
+    EXPECT_EQ(0u,values.at(16));
+    EXPECT_FALSE(explicitFieldWriteRejected(idle));
+}
 } // namespace

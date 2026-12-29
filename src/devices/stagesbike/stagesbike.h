@@ -42,7 +42,17 @@ class stagesbike : public bike {
     bool ergManagedBySS2K() override { return true; }
     bool inclinationAvailableBySoftware() override { return true; }
 
+    // MYX bike sensor (name "BKSNSR..."): a Cycling Power Measurement with every byte XOR 0xAA.
+    // Shared by bluetooth::deviceDiscovered() and DeviceRegistry.
+    static bool isMyxSensorName(const QString &name);
+
+    // Elite simulation command (characteristic 347b0010). grade: percent, 1.0 is a 1% climb
+    static QByteArray setSimulationMode(double grade, double crr, double wrc, double windSpeedKPH,
+                                        double draftingFactor);
+
   private:
+    friend class MyxBikeSensorReplayAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &rawValue);
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic,
                                            uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
                                            bool wait_for_response = false);
@@ -55,7 +65,6 @@ class stagesbike : public bike {
     // Elite Methods
     QByteArray setTargetPower(quint16 watts);
     QByteArray setBrakeLevel(double level);
-    QByteArray setSimulationMode(double grade, double crr, double wrc, double windSpeedKPH, double draftingFactor);
 
     QTimer *refresh;
 
@@ -80,6 +89,7 @@ class stagesbike : public bike {
     bool noHeartService = false;
     bool noVirtualDevice = false;
     bool DR = false;
+    bool myxSensor = false;
 
     uint16_t oldLastCrankEventTime = 0;
     uint16_t oldCrankRevs = 0;
@@ -98,7 +108,7 @@ class stagesbike : public bike {
 
   private slots:
 
-    void characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
+    void characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &rawValue);
     void characteristicWritten(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
     void descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue);
     void characteristicRead(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);

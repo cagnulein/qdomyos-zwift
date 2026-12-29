@@ -108,7 +108,7 @@ def check(browser, url, kind, imperial=False, modern=False, light=False):
         assert chart["speedAxis"] == "y", chart
         summary = page.locator(".summary_elevation")
         if kind in ("running", "short", "missing"):
-            expected = "—" if kind == "missing" else "0 m" if kind == "short" else "187 ft" if imperial else "57 m"
+            expected = "–" if kind == "missing" else "0 m" if kind == "short" else "187 ft" if imperial else "57 m"
             assert summary.is_visible() and summary.inner_text() == expected
             assert not page.locator(".summary_resistance_avg").is_visible()
             assert summary.evaluate("(el) => el.closest(\"td\").cellIndex === document.querySelector(\".summary_distance\").cellIndex && el.closest(\"tr\").rowIndex === document.querySelector(\".summary_distance\").closest(\"tr\").rowIndex + 2")
@@ -217,7 +217,7 @@ def check_live(browser, url, kind, fragment, suffix, imperial=False, ascent=42):
         other_label = page.locator(".summary_resistance_label" if treadmill else ".summary_elevation_label")
         assert metric.is_visible() and label.is_visible()
         assert not other.is_visible() and not other_label.is_visible()
-        expected = ("—" if ascent is None else str(round(ascent * (3.28084 if imperial else 1))) +
+        expected = ("–" if ascent is None else str(round(ascent * (3.28084 if imperial else 1))) +
                     (" ft" if imperial else " m")) if treadmill else "32 lvl"
         assert metric.inner_text() == expected, (name, metric.inner_text(), expected)
         assert metric.evaluate("""el => {

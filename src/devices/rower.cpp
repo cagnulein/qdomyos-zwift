@@ -58,6 +58,12 @@ metric rower::lastRequestedCadence() { return RequestedCadence; }
 metric rower::lastRequestedPower() { return RequestedPower; }
 metric rower::currentResistance() { return Resistance; }
 metric rower::currentStrokesCount() { return StrokesCount; }
+
+void rower::holdCounters(bool on) {
+    bluetoothdevice::holdCounters(on);
+    StrokesCount.hold(on && !liveCadence());
+}
+
 metric rower::currentStrokesLength() { return StrokesLength; }
 uint8_t rower::fanSpeed() { return FanSpeed; }
 bool rower::connected() { return false; }
@@ -102,6 +108,23 @@ double rower::calculateWattsFromPace(double paceSeconds) {
 
 BLUETOOTH_TYPE rower::deviceType() { return ROWING; }
 
+QMap<QString, bluetoothdevice::WorkoutMetric> rower::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    // its own Resistance, which hides the one of bluetoothdevice
+    r.insert(QStringLiteral("resistance"), {&Resistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("pelotonresistance"), {&m_pelotonResistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("strokes"), {&StrokesCount, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("strokeslength"), {&StrokesLength, metric::RESUME_AVERAGE});
+    return r;
+}
+
+void rower::workoutResumed(const QMap<QString, metric::State> &state) {
+    Q_UNUSED(state);
+    // the pace of the last 500 m goes by the odometer, which has just jumped
+    qDeleteAll(speedLast500mValues);
+    speedLast500mValues.clear();
+}
+
 void rower::clearStats() {
 
     moving.clear(true);
@@ -131,6 +154,7 @@ void rower::clearStats() {
 
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }    
 }
 
