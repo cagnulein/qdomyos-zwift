@@ -55,6 +55,9 @@ class metric {
     void hold(bool on);
     // The increase of a counter of the console: it is right also after a hold
     void addMeasured(double v);
+    // A part of the total to leave out of counted(), until clear()
+    void leaveOut(double v) { m_leftOut += v; }
+    double counted() { return qMax(0.0, value() - m_leftOut); }
     void setLap(bool accumulator);
 
     // What a workout has put in the metric so far, to continue it after a restart of QZ (WorkoutSnapshot)
@@ -160,6 +163,7 @@ class metric {
     bool paused = false;
     bool m_held = false;
     bool m_afterHold = false;
+    double m_leftOut = 0;
 
     double applySettings(double v, bool applyGainAndOffset);
 };

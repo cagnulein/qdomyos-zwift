@@ -210,6 +210,16 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
     return ConnectionLost;
 }
 
+void bluetoothdevice::setLiveSensors(bool speed, bool cadence, bool power) {
+    const bool changed = speed != m_liveSpeed || cadence != m_liveCadence || power != m_livePower;
+    m_liveSpeed = speed;
+    m_liveCadence = cadence;
+    m_livePower = power;
+    // a sensor connected or lost during the interruption: its counters start or stop now
+    if (changed && m_connectionLost)
+        holdCounters(true);
+}
+
 // The drivers add to these by themselves, many of them for the whole interruption with the first packet after it
 void bluetoothdevice::holdCounters(bool on) {
     KCal.hold(on);
@@ -218,11 +228,9 @@ void bluetoothdevice::holdCounters(bool on) {
 }
 
 void bluetoothdevice::addElapsed(double seconds, bool motion) {
-    if (elapsed.value() < m_secondsNotCounted)
-        m_secondsNotCounted = 0; // the time has started again: a new workout
     elapsed += seconds;
     if (!motion)
-        m_secondsNotCounted += seconds;
+        elapsed.leaveOut(seconds);
 }
 
 bool bluetoothdevice::motionCounts() {

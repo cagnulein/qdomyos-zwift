@@ -213,6 +213,7 @@ void metric::clear(bool accumulator) {
     if (accumulator) {
         m_offset = m_value;
     }
+    m_leftOut = 0;
     m_resumed = 0;
     m_interrupted = 0;
     m_awaitsTotal = false;

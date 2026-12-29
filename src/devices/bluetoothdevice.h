@@ -202,11 +202,7 @@ class bluetoothdevice : public QObject {
      * @brief setLiveSensors Tells which metrics come from a sensor that is connected on its own: they are recorded
      * also while the connection to the machine is lost. To be called before trackConnection().
      */
-    void setLiveSensors(bool speed, bool cadence, bool power) {
-        m_liveSpeed = speed;
-        m_liveCadence = cadence;
-        m_livePower = power;
-    }
+    void setLiveSensors(bool speed, bool cadence, bool power);
     bool recordsSpeed() const { return !m_connectionLost || m_liveSpeed; }
     bool recordsCadence() const { return !m_connectionLost || m_liveCadence; }
     bool recordsPower() const { return !m_connectionLost || m_livePower; }
@@ -724,7 +720,7 @@ class bluetoothdevice : public QObject {
     // adds to the elapsed time; motion: see motionCounts()
     void addElapsed(double seconds, bool motion);
     // the elapsed time in which KCal has been counted too
-    double countedSeconds() { return qMax(0.0, elapsed.value() - m_secondsNotCounted); }
+    double countedSeconds() { return elapsed.counted(); }
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
@@ -1055,7 +1051,6 @@ class bluetoothdevice : public QObject {
     bool m_liveSpeed = false;
     bool m_liveCadence = false;
     bool m_livePower = false;
-    double m_secondsNotCounted = 0;
 
   protected:
     virtual void holdCounters(bool on);
