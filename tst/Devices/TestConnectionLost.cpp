@@ -5,6 +5,7 @@
 #include "Tools/testsettings.h"
 #include "devices/bike.h"
 #include "devices/elliptical.h"
+#include "devices/fitshowrower/fitshowrower.h"
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
 #include "devices/rower.h"
 #include "devices/sportsplusbike/sportsplusbike.h"
@@ -30,6 +31,20 @@ class ConnectionLostTestAccess {
         device.characteristicChanged(QLowEnergyCharacteristic(), frame);
     }
     static QDateTime lastPacket(const fitshowtreadmill &device) { return device.lastTimeCharacteristicChanged; }
+
+    // the totals of a FitShow rower
+    static void feed(fitshowrower &device, quint32 meters, double kcal, quint16 strokes) {
+        if (!device.distanceClock.isValid())
+            device.distanceClock.start();
+        fitshowrower::Packet packet;
+        packet.valid = true;
+        packet.command = 0x43;
+        packet.subcommand = 0x01;
+        packet.distanceMeters = meters;
+        packet.calories = kcal;
+        packet.strokeCount = strokes;
+        device.applyPacket(packet);
+    }
 
     static void makeHt(sportsplusbike &device) { device.ht_variant_bike = true; }
     // 25.0 km/h
@@ -472,6 +487,56 @@ TEST_F(ConnectionLostTest, ANewWorkoutWithoutTheConnection) {
     EXPECT_NEAR(device.movingSeconds(), device.countedTime(), 1e-9);
 }
 
+// Most drivers don't update without a connection: the first update after it must not bring the time before Start
+TEST_F(ConnectionLostTest, TheTimeBeforeStartIsNotInTheNewWorkout) {
+    LostDevice<treadmill> device;
+    start(device);
+    lose(device);
+    device.setPaused(true);
+    QThread::msleep(1000);
+    device.trackConnection(false, false, 20000);
+    device.clearStats();
+    device.setPaused(false);
+    device.trackConnection(false, true, 21000);
+    device.trackConnection(true, true, 60000);
+    device.tick();
+    EXPECT_GT(device.elapsedSeconds(), 0);
+    EXPECT_LT(device.elapsedSeconds(), 0.9);
+    EXPECT_NEAR(device.countedTime(), 0, 1e-9);
+}
+
+// With a live speed sensor the distance is not held, but the first packet covers also the time before Start
+TEST_F(ConnectionLostTest, ANewWorkoutWithALiveSensor) {
+    LostDevice<treadmill> device;
+    start(device);
+    device.setLiveSensors(true, true, true);
+    lose(device);
+    device.setPaused(true);
+    device.trackConnection(false, false, 20000);
+    device.clearStats();
+    device.setPaused(false);
+    device.trackConnection(false, true, 21000);
+    device.trackConnection(true, true, 60000);
+    device.count(50, 5);
+    EXPECT_DOUBLE_EQ(device.km(), 0);
+    EXPECT_DOUBLE_EQ(device.steps(), 0);
+    device.count(1, 0.1);
+    EXPECT_NEAR(device.km(), 0.1, 1e-9);
+    EXPECT_DOUBLE_EQ(device.steps(), 10);
+
+    // connected again before Start
+    lose(device);
+    device.setPaused(true);
+    device.trackConnection(false, false, 70000);
+    device.trackConnection(true, false, 80000);
+    device.clearStats();
+    device.setPaused(false);
+    device.count(50, 5);
+    EXPECT_NEAR(device.km(), 0, 1e-9);
+    device.count(1, 0.1);
+    EXPECT_NEAR(device.km(), 0.1, 1e-9);
+}
+
 // The console may set the time of the new workout before QZ has added a second to it
 TEST_F(ConnectionLostTest, TheTimeLeftOutEndsWithTheWorkout) {
     LostDevice<treadmill> device;
@@ -541,6 +606,29 @@ TEST_F(ConnectionLostTest, FitShowTreadmillDistanceStops) {
     QThread::msleep(20);
     Access::feed(device, 100);
     EXPECT_GT(device.km(), km);
+}
+
+// The FitShow rower sends totals: the distance is their increase, the rest is taken as it is
+TEST_F(ConnectionLostTest, FitShowRowerCountersOfANormalWorkout) {
+    DriverUnderTest<fitshowrower> device(false, false);
+    device.trackConnection(true, true, 0);
+    Access::feed(device, 100, 5, 10);
+    EXPECT_EQ(device.km(), 0);
+    Access::feed(device, 110, 6, 14);
+    Access::feed(device, 125, 7, 20);
+    EXPECT_NEAR(device.km(), 0.025, 1e-9);
+    EXPECT_DOUBLE_EQ(device.kcal(), 7);
+    EXPECT_DOUBLE_EQ(device.currentStrokesCount().value(), 20);
+
+    device.setPaused(true);
+    Access::feed(device, 200, 7, 20);
+    device.setPaused(false);
+    EXPECT_NEAR(device.km(), 0.025, 1e-9);
+
+    device.clearStats();
+    Access::feed(device, 230, 8, 26);
+    EXPECT_NEAR(device.km(), 0.03, 1e-9);
+    EXPECT_DOUBLE_EQ(device.kcal(), 1);
 }
 
 // Without an interruption the SportsPlus HT bike counts the calories of the power of every packet, as before

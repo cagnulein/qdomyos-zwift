@@ -1047,6 +1047,7 @@ class bluetoothdevice : public QObject {
     bool m_wasConnected = false;
     bool m_connectionLost = false;
     bool m_connectionBack = false;
+    bool m_idleWhileLost = false; // paused or stopped during the interruption
     qint64 m_notConnectedSince = -1;
     bool m_liveSpeed = false;
     bool m_liveCadence = false;
@@ -1054,7 +1055,9 @@ class bluetoothdevice : public QObject {
 
   protected:
     virtual void holdCounters(bool on);
-    bool liveCadence() const { return m_liveCadence; }
+    // a sensor counts for the machine that is lost
+    bool liveSpeed() const { return m_liveSpeed && !m_idleWhileLost; }
+    bool liveCadence() const { return m_liveCadence && !m_idleWhileLost; }
     // False while the connection is lost, and once after it is back: many drivers don't call update_metrics() without
     // a connection, so the first call after it covers the whole interruption.
     bool motionCounts();

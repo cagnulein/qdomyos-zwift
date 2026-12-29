@@ -193,8 +193,19 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
             return ConnectionUnchanged;
         m_connectionLost = false;
         m_connectionBack = true;
+        m_idleWhileLost = false;
         holdCounters(false);
         return ConnectionBack;
+    }
+
+    // many drivers don't call update_metrics() without a connection: the time before Start or Resume is not a part
+    // of what follows
+    if (!workoutRunning)
+        _lastTimeUpdate = QDateTime::currentDateTime();
+    // the same for the distance and the steps of a live sensor: held until the workout goes on
+    if (m_connectionLost && m_idleWhileLost == workoutRunning) {
+        m_idleWhileLost = !workoutRunning;
+        holdCounters(true);
     }
 
     if (!m_wasConnected || m_connectionLost)
@@ -223,8 +234,8 @@ void bluetoothdevice::setLiveSensors(bool speed, bool cadence, bool power) {
 // The drivers add to these by themselves, many of them for the whole interruption with the first packet after it
 void bluetoothdevice::holdCounters(bool on) {
     KCal.hold(on);
-    Distance.hold(on && !m_liveSpeed);
-    StepCount.hold(on && !m_liveCadence);
+    Distance.hold(on && !liveSpeed());
+    StepCount.hold(on && !liveCadence());
 }
 
 void bluetoothdevice::addElapsed(double seconds, bool motion) {
