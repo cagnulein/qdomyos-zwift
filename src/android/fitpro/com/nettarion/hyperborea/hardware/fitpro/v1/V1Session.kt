@@ -448,8 +448,20 @@ class V1Session(
         // supportedBitFields / equipment id to do anything useful. With no Connect step after it,
         // this is also where we detect "nothing is responding" — so a missing/garbled response is a
         // hard failure rather than something we paper over with defaults.
-        val deviceInfo = sendAndAwait(V1Message.Outgoing.DeviceInfo()) as? V1Message.Incoming.DeviceInfoResponse
-            ?: throw IllegalStateException("No DeviceInfo response — controller not responding")
+        val deviceInfo = awaitFitProDeviceInfo(
+            request = { attempt ->
+                logger.i(TAG, "DeviceInfo request attempt $attempt")
+                writeMessage(V1Message.Outgoing.DeviceInfo())
+            },
+            receive = {
+                val packet = readPacketOrNull()
+                val response = packet?.let { readResponse(it) }
+                if (packet != null && response !is V1Message.Incoming.DeviceInfoResponse) {
+                    logger.w(TAG, "Ignoring non-DeviceInfo startup packet (size=${packet.size}, first=${packet.firstOrNull()?.toInt()?.and(0xff)})")
+                }
+                response as? V1Message.Incoming.DeviceInfoResponse
+            },
+        ) ?: throw IllegalStateException("No DeviceInfo response — controller not responding")
         softwareVersion = deviceInfo.softwareVersion
         hardwareVersion = deviceInfo.hardwareVersion
         serialNumber = deviceInfo.serialNumber
@@ -1320,4 +1332,28 @@ internal fun v1ErgModeFields(
     val mode = V1DataField.IS_CONSTANT_WATTS_MODE
     if (bike && supported.isNotEmpty() && mode.fieldIndex !in supported) return emptyMap()
     return mapOf(mode to if (enable) 1f else 0f)
+}
+
+// Only the read-only DeviceInfo request is retried. Never repeat workout/control writes.
+internal suspend fun <T : Any> awaitFitProDeviceInfo(
+    request: suspend (Int) -> Unit,
+    receive: suspend () -> T?,
+    attempts: Int = 3,
+    responseTimeoutMs: Long = 1000,
+    retryDelayMs: Long = 100,
+): T? {
+    for (attempt in 1..attempts) {
+        request(attempt)
+        val result = withTimeoutOrNull(responseTimeoutMs) {
+            var response: T? = null
+            while (response == null) {
+                response = receive()
+                if (response == null) delay(20)
+            }
+            response
+        }
+        if (result != null) return result
+        if (attempt < attempts) delay(retryDelayMs)
+    }
+    return null
 }

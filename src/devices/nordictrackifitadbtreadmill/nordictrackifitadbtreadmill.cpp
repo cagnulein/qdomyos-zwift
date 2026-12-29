@@ -997,7 +997,15 @@ void nordictrackifitadbtreadmill::changeInclinationRequested(double grade, doubl
     changeInclination(grade, percentage);
 }
 
-bool nordictrackifitadbtreadmill::connected() { return true; }
+bool nordictrackifitadbtreadmill::connected() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        return QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "isSessionStreaming", "()Z");
+    }
+#endif
+    return true;
+}
 
 bool nordictrackifitadbtreadmill::canStartStop() {
 #ifdef Q_OS_ANDROID
