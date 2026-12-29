@@ -758,7 +758,8 @@ QByteArray stagesbike::setBrakeLevel(double level)
 QByteArray stagesbike::setSimulationMode(double grade, double crr, double wrc,
                                            double windSpeedKPH, double draftingFactor)
 {
-    quint16 gradeN = static_cast<quint16>(((grade * 100) + 200) * 100);
+    // 0.01% units from -200%: 0% is 20000. Bounded: past the limits the value would wrap around in 16 bits
+    quint16 gradeN = static_cast<quint16>(qRound(qBound(0.0, (grade + 200.0) * 100.0, 45000.0)));
     quint8 crrN = static_cast<quint8>(static_cast<int>(crr / 0.00005) & 0xFF);
     quint8 wrcN = static_cast<quint8>(static_cast<int>(wrc / 0.01) & 0xFF);
     quint8 windSpeed = static_cast<quint8>(qBound(-127.0, windSpeedKPH, 128.0) + 127);
