@@ -7780,6 +7780,14 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Tùy chọn máy chạy bộ</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Gửi quãng đường trên máy chạy bộ ảo</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Được bật theo mặc định. Tắt nếu ứng dụng như Peloton báo quãng đường không chính xác sau khi kết nối lại Bluetooth. Ứng dụng có thể yêu cầu bạn nhập quãng đường theo cách thủ công. QZ vẫn ghi lại quãng đường. Khởi động lại QZ sau khi thay đổi cài đặt này.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Dùng máy chạy bộ như xe đạp</translation>
     </message>

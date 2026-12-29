@@ -8301,6 +8301,14 @@ Please enter it below:</source>
         <translation>跑步机选项</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>在虚拟跑步机上发送距离</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>默认启用。如果 Peloton 等应用在蓝牙重新连接后显示的距离不正确，请禁用此选项。应用可能会要求您手动输入距离。QZ 仍会记录距离。更改此设置后请重启 QZ。</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>跑步机作为自行车</translation>
     </message>

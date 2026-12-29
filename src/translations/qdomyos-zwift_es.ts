@@ -8288,6 +8288,14 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Opciones de la cinta de correr</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Enviar distancia en la cinta de correr virtual</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Activado por defecto. Desactívalo si una aplicación como Peloton indica una distancia incorrecta después de reconectarse por Bluetooth. Es posible que la aplicación te pida introducir la distancia manualmente. QZ sigue registrando la distancia. Reinicia QZ después de cambiar este ajuste.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Cinta de correr como bicicleta</translation>
     </message>

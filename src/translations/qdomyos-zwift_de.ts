@@ -8240,6 +8240,14 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>Laufbandoptionen</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Distanz am virtuellen Laufband senden</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Standardmäßig aktiviert. Deaktiviere diese Option, wenn eine App wie Peloton nach einer Bluetooth-Wiederverbindung eine falsche Distanz meldet. Die App kann dich bitten, die Distanz manuell einzugeben. QZ zeichnet die Distanz weiterhin auf. Starte QZ nach der Änderung neu.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Laufband als Fahrrad</translation>
     </message>

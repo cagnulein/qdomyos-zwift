@@ -7956,6 +7956,14 @@ Indtast den herunder:</translation>
         <translation>Løbebåndsindstillinger</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Send distance på virtuelt løbebånd</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Aktiveret som standard. Deaktiver, hvis en app som Peloton viser forkert distance efter genforbindelse via Bluetooth. Appen kan bede dig om at indtaste distancen manuelt. QZ registrerer stadig distancen. Genstart QZ efter ændring af denne indstilling.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Løbebånd som cykel</translation>
     </message>

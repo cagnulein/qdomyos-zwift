@@ -7780,6 +7780,14 @@ Masukkan kode di bawah:</translation>
         <translation>Opsi treadmill</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Kirim jarak pada treadmill virtual</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Aktif secara default. Nonaktifkan jika aplikasi seperti Peloton melaporkan jarak yang salah setelah Bluetooth tersambung kembali. Aplikasi mungkin meminta Anda memasukkan jarak secara manual. QZ tetap merekam jarak. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Treadmill sebagai sepeda</translation>
     </message>

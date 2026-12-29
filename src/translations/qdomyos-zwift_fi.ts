@@ -7780,6 +7780,14 @@ Syötä se alle:</translation>
         <translation>Juoksumaton asetukset</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Lähetä matka virtuaalisella juoksumatolla</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Oletuksena käytössä. Poista käytöstä, jos esimerkiksi Peloton ilmoittaa väärän matkan Bluetooth-yhteyden muodostamisen jälkeen uudelleen. Sovellus voi pyytää syöttämään matkan manuaalisesti. QZ tallentaa matkan edelleen. Käynnistä QZ uudelleen asetuksen muuttamisen jälkeen.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Juoksumatto pyöränä</translation>
     </message>

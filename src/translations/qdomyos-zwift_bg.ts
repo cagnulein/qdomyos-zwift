@@ -10293,6 +10293,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Bulgarian</source>
         <translation>Български</translation>
     </message>
+    <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Изпращане на разстоянието от виртуалната бягаща пътека</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Включено по подразбиране. Изключете, ако приложение като Peloton отчита неправилно разстояние след повторно свързване чрез Bluetooth. Приложението може да поиска да въведете разстоянието ръчно. QZ продължава да записва разстоянието. Рестартирайте QZ след промяната на тази настройка.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

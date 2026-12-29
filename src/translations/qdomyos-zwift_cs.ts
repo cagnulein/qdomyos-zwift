@@ -7996,6 +7996,14 @@ Zadejte ho níže:</translation>
         <translation>Možnosti běžeckého pásu</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Odesílat vzdálenost na virtuálním běžeckém pásu</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Ve výchozím nastavení zapnuto. Vypněte, pokud aplikace jako Peloton po opětovném připojení Bluetooth hlásí nesprávnou vzdálenost. Aplikace vás může požádat o ruční zadání vzdálenosti. QZ nadále zaznamenává vzdálenost. Po změně tohoto nastavení restartujte QZ.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Běžecký pás jako kolo</translation>
     </message>

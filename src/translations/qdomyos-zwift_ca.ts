@@ -7780,6 +7780,14 @@ Introdueix-lo a continuació:</translation>
         <translation>Opcions de la cinta de córrer</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Envia la distància a la cinta de córrer virtual</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Activat per defecte. Desactiva-ho si una aplicació com Peloton informa d'una distància incorrecta després de reconnectar per Bluetooth. L'aplicació et pot demanar que introdueixis la distància manualment. QZ continua registrant la distància. Reinicia QZ després de canviar aquest ajust.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Cinta de córrer com a bicicleta</translation>
     </message>

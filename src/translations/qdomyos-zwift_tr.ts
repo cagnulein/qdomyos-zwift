@@ -7996,6 +7996,14 @@ Kodu aşağıya girin:</translation>
         <translation>Koşu bandı seçenekleri</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Sanal koşu bandında mesafeyi gönder</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Varsayılan olarak etkin. Peloton gibi bir uygulama Bluetooth yeniden bağlandıktan sonra yanlış mesafe gösteriyorsa devre dışı bırakın. Uygulama mesafeyi elle girmenizi isteyebilir. QZ mesafeyi kaydetmeye devam eder. Bu ayarı değiştirdikten sonra QZ'yi yeniden başlatın.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Koşu bandı bisiklet olarak</translation>
     </message>

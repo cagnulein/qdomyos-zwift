@@ -7697,6 +7697,14 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>वर्चुअल ट्रेडमिल पर दूरी भेजें</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>डिफ़ॉल्ट रूप से सक्षम। यदि Peloton जैसा ऐप Bluetooth से दोबारा कनेक्ट होने के बाद गलत दूरी दिखाता है, तो इसे बंद करें। ऐप आपसे दूरी मैन्युअल रूप से दर्ज करने के लिए कह सकता है। QZ दूरी रिकॉर्ड करना जारी रखता है। यह सेटिंग बदलने के बाद QZ को पुनः शुरू करें.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation type="unfinished"></translation>
     </message>

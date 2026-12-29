@@ -7780,6 +7780,14 @@ Please enter it below:</source>
         <translation>ตัวเลือกลู่วิ่ง</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>ส่งระยะทางบนลู่วิ่งเสมือน</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>เปิดใช้งานตามค่าเริ่มต้น ปิดหากแอป เช่น Peloton แสดงระยะทางไม่ถูกต้องหลังจากเชื่อมต่อ Bluetooth ใหม่ แอปอาจขอให้คุณกรอกระยะทางด้วยตนเอง QZ ยังคงบันทึกระยะทาง เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>ใช้ลู่วิ่งเป็นจักรยาน</translation>
     </message>

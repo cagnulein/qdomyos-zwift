@@ -3855,6 +3855,8 @@ class QZSettings {
      */
     static const QString tile_averages_hidden;
     static const QString default_tile_averages_hidden;
+    static const QString virtual_treadmill_send_distance;
+    static constexpr bool default_virtual_treadmill_send_distance = true;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

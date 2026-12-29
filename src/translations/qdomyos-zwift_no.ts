@@ -7956,6 +7956,14 @@ Skriv den inn nedenfor:</translation>
         <translation>Tredemøllealternativer</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Send distanse på virtuell tredemølle</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Aktivert som standard. Deaktiver hvis en app som Peloton viser feil distanse etter ny Bluetooth-tilkobling. Appen kan be deg om å angi distansen manuelt. QZ registrerer fortsatt distansen. Start QZ på nytt etter å ha endret denne innstillingen.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Tredemølle som sykkel</translation>
     </message>

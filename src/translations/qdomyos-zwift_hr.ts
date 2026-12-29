@@ -10293,6 +10293,14 @@ Zadano: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Pošalji udaljenost na virtualnoj traci za trčanje</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Omogućeno prema zadanim postavkama. Isključite ako aplikacija kao što je Peloton prikazuje pogrešnu udaljenost nakon ponovnog povezivanja putem Bluetootha. Aplikacija može zatražiti ručni unos udaljenosti. QZ i dalje bilježi udaljenost. Ponovno pokrenite QZ nakon promjene ove postavke.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

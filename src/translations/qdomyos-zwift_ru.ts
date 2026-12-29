@@ -8240,6 +8240,14 @@ Please enter it below:</source>
         <translation>Параметры беговой дорожки</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Передавать дистанцию на виртуальной беговой дорожке</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. The app may ask you to enter the distance manually. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Включено по умолчанию. Отключите, если приложение, например Peloton, показывает неверную дистанцию после повторного подключения по Bluetooth. Приложение может попросить вас ввести дистанцию вручную. QZ продолжит записывать дистанцию. Перезапустите QZ после изменения этой настройки.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Дорожка как велотренажёр</translation>
     </message>
