@@ -4218,7 +4218,7 @@ This may take a few moments on first startup.</source>
         <translation>Fan hızı</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4550,7 +4550,7 @@ This may take a few moments on first startup.</source>
         <translation>, maksimum nabız </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, jul </translation>
     </message>
     <message>
@@ -6338,7 +6338,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Fan</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Enerji (kJ)</translation>
     </message>
     <message>
@@ -7635,8 +7635,12 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Yalnızca Android ve iOS için: QZ, eğimi Zwift uygulamasından gerçek zamanlı olarak okur ve koşu bandınızın eğimini ayarlar. Zwift antrenmanlarında çalışmaz</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Yalnızca QZ&apos;nin Zwift ile aynı cihazda çalıştığı PC için. Bu ayar, QZ&apos;deki yapay zekâyı (YZ) etkinleştirir: YZ, eğimi Zwift uygulamasından okur ve koşu bandınızın eğimini ayarlar. Bunu bildirmek için ekran kaydıyla ilgili bir açılır pencere görünür.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: koşu bandında otomatik eğim (YZ ile ekran okuma)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Yalnızca QZ&apos;nin Zwift ile aynı cihazda çalıştığı Android ve PC için. Bu ayar, QZ&apos;deki yapay zekâyı (YZ) etkinleştirir: YZ, eğimi Zwift uygulamasından okur ve koşu bandınızın eğimini ayarlar. Bunu bildirmek için ekran kaydıyla ilgili bir açılır pencere görünür.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7997,8 +8001,8 @@ Kodu aşağıya girin:</translation>
         <translation>Maks. eğim:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Koşu bandınızın en yüksek eğim değeri yerine bu değer kullanılır (eğim hareketini azaltmak için). Varsayılan: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Koşu bandınızın en yüksek eğim değeri yerine bu değer kullanılır (eğim hareketini azaltmak için). Varsayılan: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8046,7 +8050,7 @@ Kodu aşağıya girin:</translation>
         <translation>FTMS koşu bandı:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Genel bir FTMS koşu bandınız varsa ve kutucuklar QZ ana ekranında görünmüyorsa, burada koşu bandınızın Bluetooth adını seçin.</translation>
     </message>
     <message>
@@ -8626,7 +8630,7 @@ IMPORTANT NOTES:
         <translation>Gerçek eğimi sanal cihaza gönder</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Varsayılan olarak QZ, sanal Bluetooth/DIRCON cihazına koşu bandının mevcut eğimini gönderir. Bu açıldığında eğim çarpanı ve ofseti hesaba katılmadan eğim gönderilir. Varsayılan: kapalı.</translation>
     </message>
     <message>
@@ -8662,7 +8666,7 @@ IMPORTANT NOTES:
         <translation>Eğim gecikmesi:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Her değişiklik arasına gecikme ekleyerek eğim değişikliklerini yavaşlatır. Tüm koşu bandı/bisiklet modellerinde uygulanmaz. Varsayılan: 0.</translation>
     </message>
     <message>
@@ -9274,7 +9278,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Simüle cihaz (bisiklet)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ&apos;nin bir bisiklete bağlıymış gibi davranmasını sağlar. Açık olduğunda QZ kaloriyi nabzınıza göre hesaplar. Bu ayarın kullanım örnekleri: ○ Ekipman gerektirmeyen Peloton derslerinin (ör. kuvvet veya yoga antrenmanı) verilerini kaydetmek için. ○ Cihazınıza bağlanmadan QZ panelindeki kutucukları düzenlemek için. ○ Cihazınıza bağlanmadan QZ Apple Watch uygulamasını kullanmak için.</translation>
     </message>
     <message>
@@ -9346,7 +9350,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Android bildirimi</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Yalnızca Android: QZ arka planda çalışırken Android&apos;in onu kapatmaması için bunu açın</translation>
     </message>
     <message>
@@ -10633,7 +10637,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Koşu bandının dahili fan hızı (yalnızca koşu bandı)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Enerji (kJ)</translation>
     </message>
     <message>
@@ -11541,7 +11545,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Maks. nabız</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Enerji</translation>
     </message>
     <message>

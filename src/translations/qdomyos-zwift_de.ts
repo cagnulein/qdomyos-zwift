@@ -4226,7 +4226,7 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Lüftergeschwindigkeit</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4622,7 +4622,7 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>, maximale Herzfrequenz </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, Joule </translation>
     </message>
     <message>
@@ -7795,8 +7795,12 @@ Darf QZ diesen Wert ändern?
         <translation>Nur für Android und iOS: QZ liest die Neigung in Echtzeit von der Zwift App und passt die Neigung auf Ihrem Laufband an. Es funktioniert nicht bei Workouts</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Nur für PCs, auf denen QZ auf demselben Zwift-Gerät läuft. Diese Einstellung aktiviert die KI (Künstliche Intelligenz) in QZ, die die Zwift-Neigung aus der Zwift-App liest und die Neigung auf Ihrem Laufband anpasst. Ein Popup zu Screen-Recordings wird angezeigt, um Sie darüber zu informieren.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift Laufband automatische Neigung (KI-Bildschirmerkennung)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Nur für Android und PCs, auf denen QZ auf demselben Gerät wie Zwift läuft. Diese Einstellung aktiviert die KI (Künstliche Intelligenz) in QZ, die die Zwift-Neigung aus der Zwift-App liest und die Neigung auf Ihrem Laufband anpasst. Ein Popup zu Screen-Recordings wird angezeigt, um Sie darüber zu informieren.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8249,8 +8253,8 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>Max. Neigung:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Dies überschreibt den maximalen Neigungswert Ihres Laufbands (um die Neigungsbewegung zu reduzieren). Standard ist -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Dies überschreibt den maximalen Neigungswert Ihres Laufbands (um die Neigungsbewegung zu reduzieren). Standard ist 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8298,8 +8302,8 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>Laufband FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Wenn Sie ein generisches FTMS-Fahrrad verwenden und die Kachel nicht auf dem QZ-Hauptbildschirm erscheint, wählen Sie hier den Bluetooth-Namen Ihres Fahrrads aus.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Wenn Sie ein generisches FTMS-Laufband verwenden und die Kacheln nicht auf dem QZ-Hauptbildschirm erscheinen, wählen Sie hier den Bluetooth-Namen Ihres Laufbands aus.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
@@ -8983,7 +8987,7 @@ WICHTIGE HINWEISE:
         <translation>Sende reale Neigung an die virtuelle Brücke</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Standardmäßig sendet QZ die aktuelle Neigung des Laufbands an die virtuelle Bluetooth/DIRCON-Bridge. Wenn dies aktiviert ist, wird stattdessen der Wert ohne Neigungsgewinn und Offset gesendet. Standard: False.</translation>
     </message>
     <message>
@@ -9031,7 +9035,7 @@ WICHTIGE HINWEISE:
         <translation>Neigungswinkelverzögerung:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Dies verlangsamt die Neigungsänderungen und fügt eine Verzögerung zwischen jeder Änderung hinzu. Dies wird nicht auf alle Modelle von Laufband/Fahrrad angewendet. Standard ist 0.</translation>
     </message>
     <message>
@@ -9371,7 +9375,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joule</translation>
     </message>
     <message>
@@ -9851,7 +9855,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Fake-Gerät (Fahrrad)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuliert, dass QZ mit einem Fahrrad verbunden ist. Wenn dies aktiviert ist, berechnet QZ die KCal basierend auf Ihrer Herzfrequenz. Beispiele, wann Sie diese Einstellung verwenden können: ○ Um Peloton-Klassendaten für Kurse ohne angeschlossene Ausrüstung zu erfassen (z. B. ein Kraft- oder Yoga-Workout). ○ Um Kacheln auf dem QZ-Dashboard anzuordnen, ohne mit Ihrer Ausrüstung verbunden zu sein. ○ Um die QZ Apple Watch App zu verwenden, ohne mit Ihrer Ausrüstung verbunden zu sein.</translation>
     </message>
     <message>
@@ -9923,7 +9927,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Benachrichtigung von Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Nur Android: Dies aktivieren, damit Android QZ nicht beendet, wenn es im Hintergrund läuft</translation>
     </message>
     <message>
@@ -10669,7 +10673,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Geschwindigkeit des eingebauten Laufbandlüfters (nur Laufband)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joule</translation>
     </message>
     <message>
@@ -11573,7 +11577,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Max Herzfrequenz</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Tatsächliche Joule</translation>
     </message>
     <message>

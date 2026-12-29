@@ -4226,7 +4226,7 @@ This may take a few moments on first startup.</source>
         <translation>ファンの速度</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>仕事量(kJ)</translation>
     </message>
     <message>
@@ -4622,7 +4622,7 @@ This may take a few moments on first startup.</source>
         <translation>, 最大心拍数 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, ジュール </translation>
     </message>
     <message>
@@ -7635,7 +7635,7 @@ QZ がこの値を変更することを許可しますか？
         <translation>ファン</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -7867,8 +7867,12 @@ QZ がこの値を変更することを許可しますか？
         <translation>AndroidおよびiOSのみ: QZはZwiftアプリから傾斜をリアルタイムで読み取り、トレッドミル上の傾斜を調整します。Zwiftのワークアウト中は機能しません</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZがZwiftと同じPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwiftトレッドミル自動傾斜調整（AI画面読み取り）</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZがZwiftと同じAndroid端末またはPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8329,8 +8333,8 @@ Please enter it below:</source>
         <translation>最大傾斜：</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は -100 です。</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は 100 です。</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8378,7 +8382,7 @@ Please enter it below:</source>
         <translation>FTMSトレッドミル：</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>一般的なFTMS対応トレッドミルをお持ちで、QZのメイン画面にタイルが表示されない場合は、ここで機器のBluetooth名を選択してください。</translation>
     </message>
     <message>
@@ -9147,7 +9151,7 @@ IMPORTANT NOTES:
         <translation>仮想デバイスへ実際の傾斜を送信</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>通常、QZは仮想Bluetooth/DIRCONデバイスにトレッドミルの現在の傾斜を送信します。これを有効にすると、傾斜ゲインやオフセットを考慮しない値が代わりに送信されます。デフォルト: オフ。</translation>
     </message>
     <message>
@@ -9195,7 +9199,7 @@ IMPORTANT NOTES:
         <translation>傾斜変更の遅延秒数：</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>各傾斜変化の間に遅延を挟むことで&#x3000;傾斜の自動変化スピードを緩やかにします（一部対応していないトレッドミルやバイクのモデルもあります）&#x3000;デフォルトは 0 です</translation>
     </message>
     <message>
@@ -9891,7 +9895,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
     </message>
     <message>
@@ -9963,7 +9967,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>Androidバックグラウンド通知保持</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Androidのみ：有効にするとQZがバックグラウンドで動作している際に&#x3000;Androidシステムによってアプリが強制終了されるのを防ぎます</translation>
     </message>
     <message>
@@ -10709,7 +10713,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>トレッドミル内蔵ファンの速度（トレッドミルのみ）</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -11613,7 +11617,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>最高心拍数</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>現在のエネルギー消費量（キロジュール）</translation>
     </message>
     <message>

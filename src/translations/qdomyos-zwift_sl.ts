@@ -4180,7 +4180,7 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -4630,7 +4630,7 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>, največji srčni utrip </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, džuli </translation>
     </message>
     <message>
@@ -6378,7 +6378,7 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -7719,8 +7719,12 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Samo za Android in iOS: QZ bo v realnem času bral naklon iz aplikacije Zwift in prilagajal naklon vaše tekalne steze. Pri vadbah ne deluje</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Samo za osebni računalnik, kadar QZ teče na isti napravi kot Zwift. Ta nastavitev v QZ vklopi UI (umetno inteligenco), ki bere naklon iz aplikacije Zwift in prilagaja naklon vaše tekalne steze. O tem vas bo obvestilo pojavno okno o snemanju zaslona.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Samodejni naklon steze za Zwift (UI bere zaslon)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Samo za Android in osebni računalnik, kadar QZ teče na isti napravi kot Zwift. Ta nastavitev v QZ vklopi UI (umetno inteligenco), ki bere naklon iz aplikacije Zwift in prilagaja naklon vaše tekalne steze. O tem vas bo obvestilo pojavno okno o snemanju zaslona.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8169,8 +8173,8 @@ Vnesite jo spodaj:</translation>
         <translation>Najv. naklon:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Nadomesti največji naklon vaše tekalne steze (da omejite gibanje naklona). Privzeto: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Nadomesti največji naklon vaše tekalne steze (da omejite gibanje naklona). Privzeto: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8218,7 +8222,7 @@ Vnesite jo spodaj:</translation>
         <translation>Tekalna steza FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Če imate splošno tekalno stezo FTMS in se ploščice ne prikažejo na glavnem zaslonu QZ, tukaj izberite ime Bluetooth svoje steze.</translation>
     </message>
     <message>
@@ -9011,7 +9015,7 @@ POMEMBNE OPOMBE:
         <translation>Pošlji dejanski naklon v navidezni most</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ privzeto v navidezni most Bluetooth/DIRCON pošilja trenutni naklon tekalne steze. Če to vklopite, bo namesto tega pošiljal naklon brez upoštevanja faktorja in odmika naklona. Privzeto: izklopljeno.</translation>
     </message>
     <message>
@@ -9059,7 +9063,7 @@ POMEMBNE OPOMBE:
         <translation>Zakasnitev naklona:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Upočasni spreminjanje naklona, tako da doda zakasnitev med posameznimi spremembami. Ne velja za vse modele tekalnih stez in sobnih koles. Privzeto: 0.</translation>
     </message>
     <message>
@@ -9759,7 +9763,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Simulirana naprava (sobno kolo)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulira povezavo QZ s sobnim kolesom. Ko je to vklopljeno, QZ izračunava kcal na podlagi vašega srčnega utripa. Primeri uporabe te nastavitve: ○ Za zajem podatkov vadb Peloton, pri katerih ni povezane opreme (npr. vadba za moč ali joga).. ○ Za razporejanje ploščic na nadzorni plošči QZ brez povezave z opremo. ○ Za uporabo aplikacije QZ za Apple Watch brez povezave z opremo.</translation>
     </message>
     <message>
@@ -9831,7 +9835,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Obvestilo Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Samo za Android: vklopite, da Android ne zapre QZ, ko teče v ozadju</translation>
     </message>
     <message>
@@ -10541,7 +10545,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Hitrost vgrajenega ventilatorja tekalne steze (samo tekalna steza)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -11441,7 +11445,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Največji utrip</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Trenutno delo</translation>
     </message>
     <message>

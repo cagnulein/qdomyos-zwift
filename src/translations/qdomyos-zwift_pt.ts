@@ -4226,7 +4226,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Velocidade do ventilador</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Trabalho (kJ)</translation>
     </message>
     <message>
@@ -4622,7 +4622,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>, frequência cardíaca máxima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joules </translation>
     </message>
     <message>
@@ -7872,8 +7872,12 @@ Permitir que o QZ altere esse valor?
         <translation>Apenas para Android e iOS: QZ lerá a inclinação em tempo real do aplicativo Zwift e ajustará a inclinação no seu esteira. Não funciona em treino</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Apenas para PC onde o QZ está rodando no mesmo dispositivo Zwift. Este ajuste ativa a IA (Inteligência Artificial) no QZ, que lerá a inclinação do Zwift do aplicativo Zwift e ajustará a inclinação na sua esteira. Um pop-up sobre gravação de tela aparecerá para notificar isso.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift Esteira Inclinação Automática (leitura de tela por IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Apenas para Android e PC onde o QZ está rodando no mesmo dispositivo que o Zwift. Este ajuste ativa a IA (Inteligência Artificial) no QZ, que lerá a inclinação do Zwift do aplicativo Zwift e ajustará a inclinação na sua esteira. Um pop-up sobre gravação de tela aparecerá para notificar isso.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8326,8 +8330,8 @@ Insira-o abaixo:</translation>
         <translation>Inclinação Máx.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Define o valor máximo de inclinação da sua esteira (para reduzir o movimento de inclinação). Padrão é -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Define o valor máximo de inclinação da sua esteira (para reduzir o movimento de inclinação). Padrão é 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8375,8 +8379,8 @@ Insira-o abaixo:</translation>
         <translation>Esteira FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Se você tiver uma bicicleta FTMS genérica e os blocos não aparecerem na tela principal do QZ, selecione aqui o nome Bluetooth da sua bicicleta.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Se você tiver uma esteira FTMS genérica e os blocos não aparecerem na tela principal do QZ, selecione aqui o nome Bluetooth da sua esteira.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
@@ -8987,7 +8991,7 @@ OBSERVAÇÕES IMPORTANTES:
         <translation>Enviar inclinação real para a conexão virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Por padrão, o QZ envia à conexão virtual Bluetooth/DIRCON a inclinação atual da esteira. Ao ativar esta opção, envia o valor sem aplicar os ajustes de inclinação. Padrão: falso.</translation>
     </message>
     <message>
@@ -9035,7 +9039,7 @@ OBSERVAÇÕES IMPORTANTES:
         <translation>Atraso de Inclinação:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Isso desacelera as mudanças de inclinação, acrescentando um intervalo entre elas. Esse ajuste não se aplica a todos os modelos de esteira e bicicleta. O padrão é 0.</translation>
     </message>
     <message>
@@ -9375,7 +9379,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Ventilador</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joules</translation>
     </message>
     <message>
@@ -9855,7 +9859,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo simulado (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula a conexão do QZ a uma bicicleta. Quando ativado, o QZ calcula kcal com base na frequência cardíaca. Use, por exemplo, para: ○ Registrar dados de aulas Peloton sem equipamento conectado, como aulas de força ou ioga. ○ Organizar os blocos no painel do QZ sem conectar o equipamento. ○ Usar o aplicativo QZ para Apple Watch sem conectar o equipamento.</translation>
     </message>
     <message>
@@ -9927,7 +9931,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Notificação do Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Apenas Android: ative isso para forçar o Android a não encerrar o QZ quando ele estiver em segundo plano</translation>
     </message>
     <message>
@@ -10677,7 +10681,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Velocidade do ventilador embutido na esteira (apenas esteira)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joules</translation>
     </message>
     <message>
@@ -11581,7 +11585,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>FC Máx</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Joules atuais</translation>
     </message>
     <message>

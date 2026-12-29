@@ -4180,7 +4180,7 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Tuuletin</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -4508,7 +4508,7 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>, maksimisyke </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joulet </translation>
     </message>
     <message>
@@ -6190,7 +6190,7 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Tuuletin</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -7419,8 +7419,12 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Vain Android ja iOS: QZ lukee kaltevuuden reaaliajassa Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Ei toimi Zwiftin strukturoiduissa harjoituksissa</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Vain PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee kaltevuuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: juoksumaton automaattinen kaltevuus (tekoäly lukee näyttöä)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Vain Androidilla ja PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee kaltevuuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7773,8 +7777,8 @@ Syötä se alle:</translation>
         <translation>Maksimikaltevuus:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Käyttää tätä arvoa juoksumaton suurimman kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Käyttää tätä arvoa juoksumaton suurimman kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7822,7 +7826,7 @@ Syötä se alle:</translation>
         <translation>FTMS-juoksumatto:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jos sinulla on tavallinen FTMS-juoksumatto eivätkä ruudut näy QZ:n päänäytöllä, valitse tästä juoksumaton Bluetooth-nimi.</translation>
     </message>
     <message>
@@ -8402,7 +8406,7 @@ TÄRKEÄÄ:
         <translation>Todellinen kaltevuus virtuaalilaitteelle</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Oletuksena QZ lähettää virtuaaliseen Bluetooth/DIRCON-laitteeseen juoksumaton nykyisen kaltevuuden. Kun tämä on päällä, lähetetään sen sijaan kaltevuus ilman kaltevuuden kerrointa ja korjausta. Oletus: pois.</translation>
     </message>
     <message>
@@ -8438,7 +8442,7 @@ TÄRKEÄÄ:
         <translation>Kaltevuuden viive:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Hidastaa kaltevuuden muutoksia lisäämällä viiveen muutosten väliin. Ei koske kaikkia juoksumatto- ja pyörämalleja. Oletus: 0.</translation>
     </message>
     <message>
@@ -9050,7 +9054,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Simuloitu laite (kuntopyörä)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuloi, että QZ on yhdistetty pyörään. Kun asetus on käytössä, QZ laskee kalorit sykkeen perusteella. Esimerkkejä käytöstä: ○ Peloton-tunnin tietojen tallennus tunneilta, joihin ei liity laitetta (esim. voimaharjoitus tai jooga). ○ QZ:n päänäkymän ruutujen järjestely ilman laitteen yhdistämistä. ○ QZ:n Apple Watch -sovelluksen käyttö ilman laitteen yhdistämistä.</translation>
     </message>
     <message>
@@ -9122,7 +9126,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Android-ilmoitus</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Vain Android: ota käyttöön, jotta Android ei sulje QZ:aa, kun QZ toimii taustalla</translation>
     </message>
     <message>
@@ -10541,7 +10545,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Juoksumaton sisäänrakennetun tuulettimen nopeus (vain juoksumatto)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -11449,7 +11453,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Maksimisyke</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Työ</translation>
     </message>
     <message>
