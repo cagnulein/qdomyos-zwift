@@ -4199,7 +4199,7 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Vent. greitis</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -4649,7 +4649,7 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>, didžiausias pulsas </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, darbas džauliais </translation>
     </message>
     <message>
@@ -6441,7 +6441,7 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
         <translation>Ventiliatorius</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -7782,8 +7782,12 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
         <translation>Tik Android ir iOS: QZ realiuoju laiku skaitys nuolydį iš programėlės Zwift ir koreguos jūsų bėgimo takelio nuolydį. Per treniruotę (workout) neveikia</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Tik kompiuteryje, kai QZ veikia tame pačiame įrenginyje kaip Zwift. Šis nustatymas įjungia QZ dirbtinį intelektą (AI), kuris skaito nuolydį iš programėlės Zwift ir koreguoja jūsų bėgimo takelio nuolydį. Apie tai praneš iššokantis langas dėl ekrano įrašymo.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift automatinis bėgimo takelio nuolydis (AI skaito ekraną)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Tik sistemoje Android ir kompiuteryje, kai QZ veikia tame pačiame įrenginyje kaip Zwift. Šis nustatymas įjungia QZ dirbtinį intelektą (AI), kuris skaito nuolydį iš programėlės Zwift ir koreguoja jūsų bėgimo takelio nuolydį. Apie tai praneš iššokantis langas dėl ekrano įrašymo.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8232,8 +8236,8 @@ Please enter it below:</source>
         <translation>Maks. nuolydis:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Pakeičia didžiausią bėgimo takelio nuolydžio reikšmę (kad nuolydžio mechanizmas judėtų mažiau). Numatyta: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Pakeičia didžiausią bėgimo takelio nuolydžio reikšmę (kad nuolydžio mechanizmas judėtų mažiau). Numatyta: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8281,7 +8285,7 @@ Please enter it below:</source>
         <translation>FTMS bėgimo takelis:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jei turite bendrojo tipo FTMS bėgimo takelį ir pagrindiniame QZ ekrane nerodomos plytelės, čia pasirinkite savo takelio Bluetooth pavadinimą.</translation>
     </message>
     <message>
@@ -9074,7 +9078,7 @@ SVARBIOS PASTABOS:
         <translation>Siųsti tikrąjį nuolydį į virtualų tiltą</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Pagal numatytąją nuostatą QZ į virtualų Bluetooth/DIRCON tiltą siunčia dabartinį bėgimo takelio nuolydį. Įjungus šį nustatymą, bus siunčiamas nuolydis, neįvertinant nuolydžio koeficiento ir poslinkio. Numatyta: išjungta.</translation>
     </message>
     <message>
@@ -9122,7 +9126,7 @@ SVARBIOS PASTABOS:
         <translation>Nuolydžio delsa:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Sulėtina nuolydžio keitimą, įterpdama delsą tarp pakeitimų. Taikoma ne visiems bėgimo takelių ir dviračio treniruoklių modeliams. Numatyta: 0.</translation>
     </message>
     <message>
@@ -9822,8 +9826,8 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Imituojamas įrenginys (dviratis)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Imituoja, kad QZ prijungta prie dviračio treniruoklio. Kai tai įjungta, QZ skaičiuoja kcal pagal jūsų pulsą. Šio nustatymo naudojimo pavyzdžiai: ○ Įrašyti Peloton treniruočių be prijungtos įrangos (pvz., jėgos ar jogos) duomenis.. ○ Išdėstyti plyteles QZ pagrindiniame ekrane neprisijungus prie įrangos. ○ Naudoti QZ programėlę Apple Watch laikrodyje neprisijungus prie įrangos.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Imituoja, kad QZ prijungta prie dviračio treniruoklio. Kai tai įjungta, QZ skaičiuoja kcal pagal jūsų pulsą. Šio nustatymo naudojimo pavyzdžiai: ○ Įrašyti Peloton treniruočių be prijungtos įrangos (pvz., jėgos ar jogos) duomenis. ○ Išdėstyti plyteles QZ pagrindiniame ekrane neprisijungus prie įrangos. ○ Naudoti QZ programėlę Apple Watch laikrodyje neprisijungus prie įrangos.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9894,7 +9898,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Android pranešimas</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Tik Android: įjunkite, kad Android neuždarytų QZ, kai ji veikia fone</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Įmontuoto bėgimo takelio ventiliatoriaus greitis (tik bėgimo takeliui)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -11504,7 +11508,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Didžiausias pulsas</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Dabartinis darbas</translation>
     </message>
     <message>

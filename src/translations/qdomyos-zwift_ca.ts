@@ -4199,7 +4199,7 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Velocitat del ventilador</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4527,7 +4527,7 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>, freqüència cardíaca màxima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, treball </translation>
     </message>
     <message>
@@ -6253,7 +6253,7 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Ventilador</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Treball (kJ)</translation>
     </message>
     <message>
@@ -7482,8 +7482,12 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Només per a Android i iOS: QZ llegirà la inclinació en temps real de l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. No funciona en els entrenaments</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Només per a PC quan QZ s’executa al mateix dispositiu que Zwift. Aquesta opció activa la IA (intel·ligència artificial) de QZ, que llegirà la inclinació de Zwift a l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. Apareixerà un avís sobre la gravació de pantalla per notificar-ho.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Inclinació automàtica de Zwift a la cinta (lectura de pantalla amb IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Només per a Android i PC quan QZ s’executa al mateix dispositiu que Zwift. Aquesta opció activa la IA (intel·ligència artificial) de QZ, que llegirà la inclinació de Zwift a l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. Apareixerà un avís sobre la gravació de pantalla per notificar-ho.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7836,8 +7840,8 @@ Introdueix-lo a continuació:</translation>
         <translation>Inclinació màxima:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Substitueix el valor màxim d’inclinació de la cinta de córrer (per reduir el moviment d’inclinació). Per defecte: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Substitueix el valor màxim d’inclinació de la cinta de córrer (per reduir el moviment d’inclinació). Per defecte: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7885,7 +7889,7 @@ Introdueix-lo a continuació:</translation>
         <translation>Cinta de córrer FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Si tens una cinta de córrer FTMS genèrica i les rajoles no apareixen a la pantalla principal de QZ, selecciona aquí el nom Bluetooth de la cinta.</translation>
     </message>
     <message>
@@ -8465,7 +8469,7 @@ NOTES IMPORTANTS:
         <translation>Envia la inclinació real al pont virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Per defecte, QZ envia al pont virtual Bluetooth/DIRCON la inclinació actual de la cinta de córrer. Si ho actives, enviarà en canvi la inclinació sense tenir en compte el factor ni el desplaçament d’inclinació. Per defecte: desactivat.</translation>
     </message>
     <message>
@@ -8501,7 +8505,7 @@ NOTES IMPORTANTS:
         <translation>Retard d’inclinació:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Alenteix els canvis d’inclinació afegint un retard entre cada canvi. No s’aplica a tots els models de cinta de córrer o bicicleta. Per defecte: 0.</translation>
     </message>
     <message>
@@ -9113,7 +9117,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Dispositiu simulat (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula que QZ està connectat a una bicicleta. Quan està activat, QZ calcula les kcal a partir de la freqüència cardíaca. Exemples de quan fer servir aquesta opció: ○ Per registrar les dades d’una classe de Peloton sense cap aparell connectat (per exemple, un entrenament de força o de ioga). ○ Per ordenar les rajoles del tauler de QZ sense connectar l’aparell. ○ Per fer servir l’aplicació QZ per a Apple Watch sense connectar l’aparell.</translation>
     </message>
     <message>
@@ -9185,7 +9189,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Notificació d’Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Només Android: activa-ho perquè Android no tanqui QZ quan s’executa en segon pla</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Velocitat del ventilador integrat de la cinta (només cinta de córrer)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Treball (kJ)</translation>
     </message>
     <message>
@@ -11512,7 +11516,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Freqüència cardíaca màxima</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Treball actual (kJ)</translation>
     </message>
     <message>

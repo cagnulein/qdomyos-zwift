@@ -4237,7 +4237,7 @@ This may take a few moments on first startup.</source>
         <translation>선풍기 속도</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -4569,7 +4569,7 @@ This may take a few moments on first startup.</source>
         <translation>, 최대 심박수 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, 줄 </translation>
     </message>
     <message>
@@ -6401,7 +6401,7 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>선풍기</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -7698,8 +7698,12 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>Android 및 iOS 전용: QZ가 Zwift 앱에서 경사도를 실시간으로 읽어 트레드밀의 경사도를 조정합니다. Zwift의 구조화된 운동 중에는 작동하지 않습니다</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZ가 Zwift와 같은 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift 트레드밀 자동 경사도 (AI 화면 인식)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZ가 Zwift와 같은 Android 기기 또는 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8060,8 +8064,8 @@ Please enter it below:</source>
         <translation>최대 경사도:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8109,7 +8113,7 @@ Please enter it below:</source>
         <translation>FTMS 트레드밀:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>일반 FTMS 트레드밀을 사용하는데 QZ 메인 화면에 타일이 나타나지 않으면, 여기에서 트레드밀의 Bluetooth 이름을 선택하세요.</translation>
     </message>
     <message>
@@ -8689,7 +8693,7 @@ IMPORTANT NOTES:
         <translation>실제 경사도를 가상 기기로 전송</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>기본적으로 QZ는 트레드밀의 현재 경사도를 가상 Bluetooth/DIRCON 기기로 보냅니다. 이 옵션을 켜면 경사도 배율과 보정값을 적용하지 않은 경사도를 대신 보냅니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
@@ -8725,7 +8729,7 @@ IMPORTANT NOTES:
         <translation>경사도 지연:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>경사도 변경 사이에 지연을 두어 경사도 변화를 늦춥니다. 일부 트레드밀/자전거 모델에는 적용되지 않습니다. 기본값: 0.</translation>
     </message>
     <message>
@@ -9337,7 +9341,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>시뮬레이션 기기(자전거)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
     </message>
     <message>
@@ -9409,7 +9413,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>Android 알림</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Android 전용: 켜면 QZ가 백그라운드에서 실행 중일 때 Android가 QZ를 종료하지 않습니다</translation>
     </message>
     <message>
@@ -10696,7 +10700,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>트레드밀 내장 선풍기 속도(트레드밀 전용)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -11604,7 +11608,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>최대 심박수</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>현재 에너지(줄)</translation>
     </message>
     <message>

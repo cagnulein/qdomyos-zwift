@@ -4221,7 +4221,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Munka (kJ)</translation>
     </message>
     <message>
@@ -4553,7 +4553,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>, maximális pulzus </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -6377,7 +6377,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Összes munka (kJ)</translation>
     </message>
     <message>
@@ -7658,8 +7658,12 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Csak Android és iOS: a QZ valós időben kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. A Zwift strukturált edzéseiben nem működik.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Csak PC-n, ha a QZ ugyanazon az eszközön fut, mint a Zwift. Ez a beállítás bekapcsolja a QZ mesterséges intelligenciáját (AI), amely kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. Erről egy képernyőrögzítési felugró ablak értesíti.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: automatikus emelkedés futópadon (képernyő-olvasás AI-val)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Csak Androidon és PC-n, ha a QZ ugyanazon az eszközön fut, mint a Zwift. Ez a beállítás bekapcsolja a QZ mesterséges intelligenciáját (AI), amely kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. Erről egy képernyőrögzítési felugró ablak értesíti.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8012,7 +8016,7 @@ Please enter it below:</source>
         <translation>Max. emelkedés:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
         <translation>Felülbírálja a futópad maximális emelkedését (így szűkíthető az emelkedés tartománya). Alapértelmezett: 100.</translation>
     </message>
     <message>
@@ -8061,7 +8065,7 @@ Please enter it below:</source>
         <translation>FTMS-futópad:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ha általános FTMS-futópadja van, és a csempék nem jelennek meg a QZ főképernyőjén, itt válassza ki a futópad Bluetooth-nevét.</translation>
     </message>
     <message>
@@ -8641,7 +8645,7 @@ FONTOS MEGJEGYZÉSEK:
         <translation>Valós emelkedés küldése a virtuális eszköznek</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Alapértelmezés szerint a QZ a futópad aktuális emelkedését küldi a virtuális Bluetooth/DIRCON eszköznek. Ha bekapcsolja, ehelyett az emelkedés szorzója és eltolása nélküli értéket küldi. Alapértelmezett: ki.</translation>
     </message>
     <message>
@@ -8677,7 +8681,7 @@ FONTOS MEGJEGYZÉSEK:
         <translation>Emelkedés késleltetése:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Lelassítja az emelkedés változását azzal, hogy késleltetést iktat be a változások közé. Nem minden futópad- és kerékpármodellnél érvényes. Alapértelmezett: 0.</translation>
     </message>
     <message>
@@ -9289,7 +9293,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Szimulált eszköz (kerékpár)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Azt szimulálja, hogy a QZ egy kerékpárhoz csatlakozik. Ha be van kapcsolva, a QZ a pulzus alapján számítja a kalóriát. Mikor hasznos ez a beállítás: ○ Ha Peloton-órák adatait szeretné rögzíteni edzőgép nélküli óráknál (pl. erősítő edzésnél vagy jógánál). ○ Ha a csempéket szeretné elrendezni a QZ irányítópultján anélkül, hogy csatlakozna az edzőgéphez. ○ Ha a QZ Apple Watch alkalmazást szeretné használni anélkül, hogy csatlakozna az edzőgéphez.</translation>
     </message>
     <message>
@@ -9361,7 +9365,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Android-értesítés</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Csak Android: kapcsolja be, hogy az Android ne állítsa le a QZ-t, amikor a háttérben fut.</translation>
     </message>
     <message>
@@ -10672,7 +10676,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>A futópad beépített ventilátorának sebessége (csak futópad)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Összes munka (kJ)</translation>
     </message>
     <message>
@@ -11580,7 +11584,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Max. pulzus</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Aktuális munka</translation>
     </message>
     <message>

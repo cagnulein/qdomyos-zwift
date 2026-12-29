@@ -4199,7 +4199,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Скорост на вентилатора</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -4591,7 +4591,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, максимален пулс </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, джаули </translation>
     </message>
     <message>
@@ -6722,8 +6722,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Само за Android и iOS: QZ получава наклона в реално време от Zwift и регулира наклона на бягащата пътека. Не работи по време на тренировка.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Само за компютър, на който QZ работи на същото устройство като Zwift. Настройката включва изкуствен интелект в QZ, който прочита наклона от Zwift и регулира бягащата пътека. Ще се появи съобщение за запис на екрана.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Автоматичен наклон на пътеката в Zwift (ИИ чете екрана)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Само за Android и компютър, на който QZ работи на същото устройство като Zwift. Настройката включва изкуствен интелект в QZ, който прочита наклона от Zwift и регулира бягащата пътека. Ще се появи съобщение за запис на екрана.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -6982,8 +6986,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Макс. наклон:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Заменя максималния наклон на бягащата пътека, за да ограничи движението ѝ. По подразбиране е -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Заменя максималния наклон на бягащата пътека, за да ограничи движението ѝ. По подразбиране е 100.</translation>
     </message>
     <message>
         <source>Inclination Overrides</source>
@@ -7941,8 +7945,8 @@ Please enter it below:</source>
         <translation>Симулирай наклон чрез скоростта</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Ако имате стандартен FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Ако имате стандартна FTMS бягаща пътека и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името ѝ.</translation>
     </message>
     <message>
         <source>KingSmith Options</source>
@@ -8065,7 +8069,7 @@ IMPORTANT NOTES:
         <translation>Изпращай действителния наклон към виртуалния мост</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>По подразбиране QZ изпраща текущия наклон на пътеката към виртуалния Bluetooth/DIRCON мост. При включване изпраща наклона без коефициента или отместването. По подразбиране е изключено.</translation>
     </message>
     <message>
@@ -9170,7 +9174,7 @@ IMPORTANT NOTES:
         <translation>Вентилатор</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -9246,7 +9250,7 @@ IMPORTANT NOTES:
         <translation>Закъснение на наклона:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Забавя промените на наклона, като добавя пауза между тях. Не се прилага за всички модели пътеки и велосипеди. По подразбиране е 0.</translation>
     </message>
     <message>
@@ -9802,7 +9806,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Симулирано устройство (велосипед)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Симулира свързване на QZ с велосипед. При включване QZ изчислява калориите според пулса. Примери: записване на данни от часове в Peloton без свързан уред, като йога или силови упражнения; подреждане на плочките без свързване на уред; използване на приложението QZ за Apple Watch без свързан уред.</translation>
     </message>
     <message>
@@ -9874,7 +9878,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Известие за Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Само за Android: включете, за да не позволява Android да прекратява QZ, когато работи във фонов режим.</translation>
     </message>
     <message>
@@ -10608,7 +10612,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Скорост на вградения вентилатор на пътеката (само за пътека)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -11504,7 +11508,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Максимален пулс</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Текуща работа</translation>
     </message>
     <message>

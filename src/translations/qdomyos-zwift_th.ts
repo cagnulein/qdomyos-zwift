@@ -4199,7 +4199,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>พลังงาน (kJ)</translation>
     </message>
     <message>
@@ -4527,7 +4527,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, อัตราการเต้นของ​หัวใจสูงสุด </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, พลังงาน </translation>
     </message>
     <message>
@@ -6253,7 +6253,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -7482,8 +7482,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>เฉพาะ Android และ iOS: QZ จะอ่านความชัน​แบบเรียลไทม์จาก​แอป Zwift และปรับความชัน​ของลู่วิ่ง ใช้ไม่ได้ใน​การออกกำลังกาย​แบบมีโครงสร้าง (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>เฉพาะ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>ความชันอัตโนมัติ​ของลู่วิ่งจาก Zwift (AI อ่านหน้าจอ)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>เฉพาะ Android และ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7836,8 +7840,8 @@ Please enter it below:</source>
         <translation>ความชันสูงสุด:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7885,7 +7889,7 @@ Please enter it below:</source>
         <translation>ลู่วิ่ง FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>หากมีลู่วิ่ง FTMS ทั่วไปและไทล์ไม่​ปรากฏบนหน้าจอ​หลักของ QZ ให้เลือกชื่อ Bluetooth ของลู่วิ่งที่นี่</translation>
     </message>
     <message>
@@ -8465,7 +8469,7 @@ IMPORTANT NOTES:
         <translation>ส่งความชันจริงไป​ยังบริดจ์เสมือน</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>โดยค่าเริ่มต้น QZ จะส่งความชัน​ปัจจุบันของลู่วิ่งไป​ยังบริดจ์เสมือน Bluetooth/DIRCON หากเปิด จะส่งค่าที่ไม่​รวมตัวคูณหรือ​ค่าชดเชยความชัน​แทน ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
@@ -8501,7 +8505,7 @@ IMPORTANT NOTES:
         <translation>หน่วงความชัน:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>ชะลอการเปลี่ยน​ความชันโดยเพิ่ม​เวลาหน่วงระหว่าง​การเปลี่ยน​แต่ละครั้ง ใช้ไม่ได้กับลู่วิ่ง/จักรยานทุกรุ่น ค่าเริ่มต้น: 0</translation>
     </message>
     <message>
@@ -9113,7 +9117,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>อุปกรณ์จำลอง (จักรยาน)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>จำลองว่า QZ เชื่อมต่อกับจักรยาน​อยู่ เมื่อเปิดใช้ QZ จะคำนวณ kcal จากอัตราการเต้น​ของหัวใจ ตัวอย่างกรณีที่ควร​ใช้: ○ เพื่อบันทึกข้อมูล​คลาส Peloton ที่ไม่ต้องใช้อุปกรณ์ (เช่น การฝึก​ความแข็งแรงหรือ​โยคะ) ○ เพื่อจัดเรียงไทล์บน​แดชบอร์ด QZ โดยไม่ต้องเชื่อมต่อ​อุปกรณ์ ○ เพื่อใช้แอป QZ บน Apple Watch โดยไม่ต้องเชื่อมต่อ​อุปกรณ์</translation>
     </message>
     <message>
@@ -9185,7 +9189,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>การแจ้งเตือน Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>เฉพาะ Android: เปิดเพื่อไม่ให้ Android ปิด QZ ขณะทำงานใน​เบื้องหลัง</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็วพัดลมใน​ตัวลู่วิ่ง (เฉพาะลู่วิ่ง)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -11512,7 +11516,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ชีพจรสูงสุด</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>งาน</translation>
     </message>
     <message>

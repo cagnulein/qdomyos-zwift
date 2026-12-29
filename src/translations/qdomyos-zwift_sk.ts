@@ -4199,7 +4199,7 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Práca (kJ)</translation>
     </message>
     <message>
@@ -4649,7 +4649,7 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>, maximálny srdcový tep </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, jouly </translation>
     </message>
     <message>
@@ -6441,7 +6441,7 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Práca (kJ)</translation>
     </message>
     <message>
@@ -7782,8 +7782,12 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
         <translation>Iba pre Android a iOS: QZ bude v reálnom čase čítať sklon z aplikácie Zwift a upravovať sklon vášho bežeckého pásu. Pri štruktúrovaných tréningoch to nefunguje</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Iba pre PC, keď QZ beží na tom istom zariadení ako Zwift. Toto nastavenie zapne v QZ AI (umelú inteligenciu), ktorá číta sklon z aplikácie Zwift a upravuje sklon vášho bežeckého pásu. Upozorní vás na to vyskakovacie okno o nahrávaní obrazovky.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatický sklon pásu podľa Zwift (AI číta obrazovku)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Iba pre Android a PC, keď QZ beží na tom istom zariadení ako Zwift. Toto nastavenie zapne v QZ AI (umelú inteligenciu), ktorá číta sklon z aplikácie Zwift a upravuje sklon vášho bežeckého pásu. Upozorní vás na to vyskakovacie okno o nahrávaní obrazovky.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8232,8 +8236,8 @@ Zadajte ho nižšie:</translation>
         <translation>Max. sklon:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Nahradí maximálnu hodnotu sklonu vášho bežeckého pásu (aby sa obmedzil pohyb sklonu). Predvolené: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Nahradí maximálnu hodnotu sklonu vášho bežeckého pásu (aby sa obmedzil pohyb sklonu). Predvolené: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8281,7 +8285,7 @@ Zadajte ho nižšie:</translation>
         <translation>Bežecký pás FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ak máte univerzálny bežecký pás FTMS a na hlavnej obrazovke QZ sa nezobrazujú dlaždice, vyberte tu názov Bluetooth svojho pásu.</translation>
     </message>
     <message>
@@ -9074,7 +9078,7 @@ DÔLEŽITÉ POZNÁMKY:
         <translation>Posielať skutočný sklon do virtuálneho mosta</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ predvolene posiela do virtuálneho mosta Bluetooth/DIRCON aktuálny sklon bežeckého pásu. Po zapnutí bude namiesto neho posielať sklon bez zohľadnenia koeficientu a posunu sklonu. Predvolené: vypnuté.</translation>
     </message>
     <message>
@@ -9122,7 +9126,7 @@ DÔLEŽITÉ POZNÁMKY:
         <translation>Oneskorenie sklonu:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Spomaľuje zmeny sklonu pridaním oneskorenia medzi jednotlivé zmeny. Neuplatňuje sa na všetky modely bežeckých pásov a bicyklov. Predvolené: 0.</translation>
     </message>
     <message>
@@ -9822,7 +9826,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
         <translation>Simulované zariadenie (bicykel)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuluje pripojenie QZ k bicyklu. Po zapnutí bude QZ počítať kcal podľa vášho srdcového tepu. Kedy sa toto nastavenie hodí: ○ Na zaznamenanie údajov z lekcie Peloton bez pripojeného zariadenia (napr. silový tréning alebo joga). ○ Na usporiadanie dlaždíc na paneli QZ bez pripojenia k zariadeniu. ○ Na používanie aplikácie QZ pre Apple Watch bez pripojenia k zariadeniu.</translation>
     </message>
     <message>
@@ -9894,7 +9898,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
         <translation>Upozornenie Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Iba Android: zapnite, aby Android neukončoval QZ, keď beží na pozadí</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
         <translation>Rýchlosť vstavaného ventilátora bežeckého pásu (iba bežecký pás)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Práca (kJ)</translation>
     </message>
     <message>
@@ -11504,7 +11508,7 @@ Predvolené: A = -0.96, B = 1.33</translation>
         <translation>Max. tep</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Práca (kJ)</translation>
     </message>
     <message>

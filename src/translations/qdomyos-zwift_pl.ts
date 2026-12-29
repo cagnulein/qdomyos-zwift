@@ -4237,7 +4237,7 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Prędkość wentylatora</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Energia (kJ)</translation>
     </message>
     <message>
@@ -4569,7 +4569,7 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>, maksymalne tętno </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, dżule </translation>
     </message>
     <message>
@@ -6401,7 +6401,7 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Wentylator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Energia (J)</translation>
     </message>
     <message>
@@ -7698,8 +7698,12 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Tylko w systemach Android i iOS: QZ odczytuje nachylenie w czasie rzeczywistym z aplikacji Zwift i odpowiednio steruje nachyleniem bieżni. Nie działa podczas treningów.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Tylko na komputerze, na którym QZ i Zwift działają jednocześnie. To ustawienie włącza w QZ funkcję sztucznej inteligencji (AI), która odczytuje nachylenie Zwift z aplikacji Zwift i odpowiednio steruje nachyleniem bieżni. Zostanie wyświetlony komunikat dotyczący nagrywania ekranu.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatyczne nachylenie bieżni ze Zwift (odczyt ekranu przez AI)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Tylko na Androidzie i komputerze, na którym QZ i Zwift działają jednocześnie. To ustawienie włącza w QZ funkcję sztucznej inteligencji (AI), która odczytuje nachylenie Zwift z aplikacji Zwift i odpowiednio steruje nachyleniem bieżni. Zostanie wyświetlony komunikat dotyczący nagrywania ekranu.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8060,8 +8064,8 @@ Wprowadź go poniżej:</translation>
         <translation>Maksymalne nachylenie:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Zastępuje maksymalną wartość nachylenia bieżni, aby ograniczyć zakres jej ruchu. Domyślnie: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Zastępuje maksymalną wartość nachylenia bieżni, aby ograniczyć zakres jej ruchu. Domyślnie: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8109,7 +8113,7 @@ Wprowadź go poniżej:</translation>
         <translation>Bieżnia FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jeśli masz standardową bieżnię FTMS, a kafelki nie pojawiają się na głównym ekranie QZ, wybierz tutaj nazwę Bluetooth swojej bieżni.</translation>
     </message>
     <message>
@@ -8689,7 +8693,7 @@ WAŻNE UWAGI:
         <translation>Wysyłaj rzeczywiste nachylenie do urządzenia wirtualnego</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Domyślnie QZ wysyła do urządzenia wirtualnego Bluetooth/DIRCON bieżące nachylenie bieżni. Po włączeniu tej opcji wysyła wartość bez uwzględniania mnożnika ani przesunięcia nachylenia. Domyślnie: wyłączone.</translation>
     </message>
     <message>
@@ -8725,7 +8729,7 @@ WAŻNE UWAGI:
         <translation>Opóźnienie nachylenia:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Spowalnia zmiany nachylenia, dodając opóźnienie między nimi. Ustawienie nie dotyczy wszystkich modeli bieżni i rowerów. Domyślnie: 0.</translation>
     </message>
     <message>
@@ -9337,7 +9341,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Symulowane urządzenie (rower)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Symuluje połączenie QZ z rowerem. Po włączeniu QZ oblicza KCal na podstawie tętna. Przykłady użycia: ○ rejestrowanie danych z zajęć Peloton bez podłączonego sprzętu (np. treningu siłowego lub jogi); ○ rozmieszczanie kafelków na pulpicie QZ bez łączenia ze sprzętem; ○ korzystanie z aplikacji QZ na Apple Watch bez łączenia ze sprzętem.</translation>
     </message>
     <message>
@@ -9409,7 +9413,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Powiadomienie systemu Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Tylko Android: włącz tę opcję, aby system Android nie zamykał aplikacji QZ działającej w tle.</translation>
     </message>
     <message>
@@ -10696,7 +10700,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Prędkość wbudowanego wentylatora bieżni (tylko bieżnia)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Energia (J)</translation>
     </message>
     <message>
@@ -11604,7 +11608,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Maksymalne tętno</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Bieżąca energia (J)</translation>
     </message>
     <message>

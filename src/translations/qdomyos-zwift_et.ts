@@ -4199,8 +4199,8 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Ventil. kiirus</translation>
     </message>
     <message>
-        <source>KJouls</source>
-        <translation>KJouls</translation>
+        <source>KJoules</source>
+        <translation>Töö (kJ)</translation>
     </message>
     <message>
         <source>Elapsed</source>
@@ -4649,7 +4649,7 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>, suurim pulss </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, töö </translation>
     </message>
     <message>
@@ -6441,7 +6441,7 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Ventilaator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>
@@ -7782,8 +7782,12 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Ainult Androidile ja iOS-ile: QZ loeb Zwifti rakendusest reaalajas kallet ja muudab teie jooksulindi kallet. Zwifti treeningute ajal see ei tööta</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Ainult arvutile, kui QZ töötab samas seadmes kui Zwift. See säte lülitab sisse QZ tehisintellekti (AI), mis loeb Zwifti rakendusest Zwifti kallet ja muudab teie jooksulindi kallet. Sellest teavitab ekraani salvestamise hüpikaken.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwifti jooksulindi automaatne kalle (AI loeb ekraani)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Ainult Androidile ja arvutile, kui QZ töötab samas seadmes kui Zwift. See säte lülitab sisse QZ tehisintellekti (AI), mis loeb Zwifti rakendusest Zwifti kallet ja muudab teie jooksulindi kallet. Sellest teavitab ekraani salvestamise hüpikaken.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8232,8 +8236,8 @@ Sisestage see allpool:</translation>
         <translation>Maks. kalle:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Alistab teie jooksulindi suurima kaldeväärtuse (kalde liikumise vähendamiseks). Vaikimisi: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Alistab teie jooksulindi suurima kaldeväärtuse (kalde liikumise vähendamiseks). Vaikimisi: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8281,7 +8285,7 @@ Sisestage see allpool:</translation>
         <translation>FTMS-jooksulint:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Kui teil on üldine FTMS-jooksulint ja paane QZ põhiekraanil ei kuvata, valige siin oma jooksulindi Bluetoothi nimi.</translation>
     </message>
     <message>
@@ -9074,7 +9078,7 @@ TÄHTIS:
         <translation>Saada virtuaalsillale tegelik kalle</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Vaikimisi saadab QZ virtuaalsele Bluetooth/DIRCON-sillale jooksulindi praeguse kalde. Selle sisselülitamisel saadetakse hoopis kalle ilma kalde tegurit ja nihet arvestamata. Vaikimisi: väljas.</translation>
     </message>
     <message>
@@ -9122,7 +9126,7 @@ TÄHTIS:
         <translation>Kalde viivitus:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Aeglustab kalde muutmist, lisades muudatuste vahele viivituse. See ei kehti kõigile jooksulindi- ja velotrenažöörimudelitele. Vaikimisi: 0.</translation>
     </message>
     <message>
@@ -9822,7 +9826,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Simuleeritud seade (velotrenažöör)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuleerib, et QZ on ühendatud velotrenažööriga. Kui see on sisse lülitatud, arvutab QZ pulsi järgi kalorid. Näited, millal seda sätet kasutada: ○ Pelotoni treeningu andmete salvestamiseks treeningutel, millega ei ole seadet ühendatud (nt jõu- või joogatreening). ○ Paanide paigutamiseks QZ põhikuval ilma seadet ühendamata. ○ QZ Apple Watchi rakenduse kasutamiseks ilma seadet ühendamata.</translation>
     </message>
     <message>
@@ -9894,7 +9898,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Androidi teavitus</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Ainult Android: lülitage sisse, et Android ei sulgeks QZ-d, kui see taustal töötab</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Jooksulindi sisseehitatud ventilaatori kiirus (ainult jooksulint)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>
@@ -11504,7 +11508,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Maks. pulss</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>

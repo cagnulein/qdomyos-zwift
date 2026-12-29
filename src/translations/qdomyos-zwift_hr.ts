@@ -4199,7 +4199,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -4649,7 +4649,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>, najveći puls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, rad u džulima </translation>
     </message>
     <message>
@@ -6441,7 +6441,7 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -7782,8 +7782,12 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Samo za Android i iOS: QZ u stvarnom vremenu čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. Ne radi tijekom treninga (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Samo za PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift automatski nagib trake (AI čita zaslon)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Samo za Android i PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8232,8 +8236,8 @@ Unesite ga u nastavku:</translation>
         <translation>Najveći nagib:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8281,7 +8285,7 @@ Unesite ga u nastavku:</translation>
         <translation>FTMS traka za trčanje:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ako imate generičku FTMS traku za trčanje, a pločice se ne pojavljuju na glavnom zaslonu QZ, ovdje odaberite Bluetooth naziv svoje trake.</translation>
     </message>
     <message>
@@ -9074,7 +9078,7 @@ VAŽNE NAPOMENE:
         <translation>Šalji stvarni nagib virtualnom mostu</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ prema zadanim postavkama virtualnom Bluetooth/DIRCON mostu šalje trenutačni nagib trake za trčanje. Ako ovo uključite, slat će nagib bez faktora i pomaka nagiba. Zadano: isključeno.</translation>
     </message>
     <message>
@@ -9122,7 +9126,7 @@ VAŽNE NAPOMENE:
         <translation>Odgoda nagiba:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Usporava promjene nagiba dodavanjem odgode između njih. Ne primjenjuje se na sve modele traka za trčanje i sobnih bicikala. Zadano: 0.</translation>
     </message>
     <message>
@@ -9822,8 +9826,8 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Simulirani uređaj (sobni bicikl)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga).. ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga). ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9894,7 +9898,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Android obavijest</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Samo Android: uključite kako Android ne bi gasio QZ dok radi u pozadini</translation>
     </message>
     <message>
@@ -10604,7 +10608,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Brzina ugrađenog ventilatora trake za trčanje (samo traka za trčanje)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -11504,7 +11508,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Maks. puls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Trenutačni rad</translation>
     </message>
     <message>
