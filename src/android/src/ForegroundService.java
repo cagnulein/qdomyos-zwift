@@ -103,8 +103,21 @@ public class ForegroundService extends Service {
                                              }
                                          } catch (Exception e) {
                                              QLog.e("ForegroundService", "Failed to start foreground service", e);
+                                             if (!NotificationClient.isRequested())
+                                                 stopSelf(startId);
                                              return START_NOT_STICKY;
                                          }
+                  if (!NotificationClient.isRequested()) {
+                      // The system restarted the service after the process was killed (low memory, a crash; a
+                      // swipe from Recents is covered by stopWithTask in the manifest) and delivered a start still
+                      // pending from then. QZ does not run in this process, so the notification would stay with
+                      // nothing behind it. Stop here; startForeground() above is still needed, because a start
+                      // from startForegroundService() that never reaches it crashes the app.
+                      QLog.d("ForegroundService", "restarted without QZ: stopping");
+                      stopForeground(true);
+                      stopSelf(startId);
+                      return START_NOT_STICKY;
+                  }
 		  //do heavy work on a background thread
 		  //stopSelf();
 		  return START_NOT_STICKY;

@@ -42,6 +42,7 @@ class sportsplusbike : public bike {
     static double careSportsPlusBike13Speed(const QByteArray &packet);
 
   private:
+    friend class ConnectionLostTestAccess;
     double GetSpeedFromPacket(const QByteArray &packet);
     double GetKcalFromPacket(const QByteArray &packet);
     double GetDistanceFromPacket(QByteArray packet);

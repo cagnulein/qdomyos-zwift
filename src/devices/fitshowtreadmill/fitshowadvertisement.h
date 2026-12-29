@@ -30,4 +30,6 @@ inline bool fitshowAdvertisedTypeIsBike(int type) {
     return type == FITSHOW_TYPE_INDOOR_BIKE || type == FITSHOW_TYPE_BIKE;
 }
 
+inline bool fitshowAdvertisedTypeIsRower(int type) { return type == FITSHOW_TYPE_ROWER; }
+
 #endif // FITSHOWADVERTISEMENT_H

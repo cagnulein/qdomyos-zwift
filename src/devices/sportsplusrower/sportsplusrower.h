@@ -34,6 +34,7 @@ class sportsplusrower : public rower {
   public:
     sportsplusrower(bool noWriteResistance, bool noHeartService, bool cardiofitRower = false);
     bool connected() override;
+    void clearStats() override;
 
   private:
     double GetKcalFromPacket(const QByteArray &packet);

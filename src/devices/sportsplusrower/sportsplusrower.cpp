@@ -49,6 +49,12 @@ sportsplusrower::sportsplusrower(bool noWriteResistance, bool noHeartService, bo
     refresh->start(200ms);
 }
 
+void sportsplusrower::clearStats() {
+    rower::clearStats();
+    if (cardiofitRower)
+        StrokesCount.clear(true);
+}
+
 void sportsplusrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                                          bool wait_for_response) {
     QEventLoop loop;
@@ -160,9 +166,15 @@ bool sportsplusrower::updateCardiofitMetrics(const QByteArray &packet) {
         if (strokes < 0 || distance < 0 || calories < 0) {
             return false;
         }
-        StrokesCount += cardiofitCounterDelta(strokes, cardiofitStrokeCount);
-        Distance += cardiofitCounterDelta(distance, cardiofitDistance) / 100.0;
-        KCal += cardiofitCounterDelta(calories, cardiofitCalories);
+        // The console supplies cumulative counters, not an integration over the
+        // time since the last packet. Reconnection clears their baselines.
+        const int strokeDelta = cardiofitCounterDelta(strokes, cardiofitStrokeCount);
+        StrokesCount.setConsoleCounter(strokes);
+        Distance.setConsoleCounter(distance / 100.0);
+        KCal.setConsoleCounter(calories);
+        StrokesCount.addMeasured(strokeDelta);
+        Distance.addMeasured(cardiofitCounterDelta(distance, cardiofitDistance) / 100.0);
+        KCal.addMeasured(cardiofitCounterDelta(calories, cardiofitCalories));
     } else {
         const int strokesPerMinute = decodeCardiofitBcd(packet, 2);
         if (strokesPerMinute < 0) {
