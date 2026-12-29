@@ -393,7 +393,7 @@ object FitProDeviceService {
             return null
         }
 
-        val transport = UsbHidTransport(connection, usbInterface, inEndpoint, outEndpoint, logger)
+        val transport = UsbHidTransport(connection, usbInterface, inEndpoint, outEndpoint, logger, device.productId == PRODUCT_ID_V1)
         transport.open()
         return Pair(transport, device.productId)
     }

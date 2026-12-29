@@ -19,6 +19,7 @@ class UsbHidTransport(
     private val inEndpoint: UsbEndpoint,
     private val outEndpoint: UsbEndpoint,
     private val logger: AppLogger,
+    private val v1Recovery: Boolean = false,
 ) : HidTransport {
 
     @Volatile
@@ -27,7 +28,11 @@ class UsbHidTransport(
 
     override suspend fun open() {
         if (_isOpen) return
-        connection.claimInterface(usbInterface, true)
+        if (v1Recovery && !connection.claimInterface(usbInterface, true)) {
+            connection.close()
+            throw IllegalStateException("Failed to claim FitPro V1 USB interface")
+        }
+        if (!v1Recovery) connection.claimInterface(usbInterface, true)
         _isOpen = true
         logger.d(TAG, "Transport opened")
     }
@@ -64,24 +69,28 @@ class UsbHidTransport(
         if (!_isOpen) return
         val clearCmd = ByteArray(MAX_PACKET_SIZE).also { it[0] = 0xFF.toByte() }
         val readBuf = ByteArray(MAX_PACKET_SIZE)
-        var consecutiveFf = 0
-        var attempts = 0
-
-        withContext(Dispatchers.IO) {
-            while (consecutiveFf < 2 && attempts < MAX_CLEAR_ATTEMPTS) {
-                connection.bulkTransfer(outEndpoint, clearCmd, clearCmd.size, 500)
-                delay(50)
-                val n = connection.bulkTransfer(inEndpoint, readBuf, readBuf.size, 500)
-                if (n > 0 && readBuf[0] == 0xFF.toByte()) {
-                    consecutiveFf++
-                } else {
-                    consecutiveFf = 0
-                }
-                attempts++
-            }
+        val result = withContext(Dispatchers.IO) {
+            clearFitProBuffer(
+                recoveryEnabled = v1Recovery,
+                write = { connection.bulkTransfer(outEndpoint, clearCmd, clearCmd.size, 500) },
+                read = {
+                    val count = connection.bulkTransfer(inEndpoint, readBuf, readBuf.size, 500)
+                    count > 0 && readBuf[0] == 0xFF.toByte()
+                },
+                clearHalt = {
+                    val result = connection.controlTransfer(
+                        0x02, 0x01, 0, outEndpoint.address, null, 0, 200
+                    )
+                    logger.w(TAG, "V1 clear-buffer write failed; clear endpoint halt result=$result")
+                },
+                pause = { delay(50) },
+            )
         }
-
-        logger.i(TAG, "Buffer cleared after $attempts attempts (ff=$consecutiveFf)")
+        if (result.ff >= 2) {
+            logger.i(TAG, "Buffer cleared after ${result.attempts} attempts (ff=${result.ff})")
+        } else {
+            logger.w(TAG, "Buffer clear unconfirmed after ${result.attempts} attempts (ff=${result.ff})")
+        }
     }
 
     override fun incoming(): Flow<ByteArray> = flow {
@@ -101,6 +110,31 @@ class UsbHidTransport(
         const val MAX_PACKET_SIZE = 64
         const val READ_TIMEOUT_MS = 1000
         const val WRITE_TIMEOUT_MS = 1000
-        const val MAX_CLEAR_ATTEMPTS = 10
     }
+}
+
+internal data class BufferClearResult(val attempts: Int, val ff: Int)
+
+/** Only the existing FF buffer-clear packet is retried; workout writes are never replayed. */
+internal suspend fun clearFitProBuffer(
+    recoveryEnabled: Boolean,
+    write: suspend () -> Int,
+    read: suspend () -> Boolean,
+    clearHalt: suspend () -> Unit,
+    pause: suspend () -> Unit,
+): BufferClearResult {
+    var ff = 0
+    var attempts = 0
+    var haltAttempted = false
+    while (ff < 2 && attempts < 10) {
+        val written = write()
+        if (recoveryEnabled && written < 0 && !haltAttempted) {
+            haltAttempted = true
+            clearHalt()
+        }
+        pause()
+        ff = if (read()) ff + 1 else 0
+        attempts++
+    }
+    return BufferClearResult(attempts, ff)
 }
