@@ -293,6 +293,14 @@ public:
         parseFtmsData(packet, base.addMSecs(t));
     }
 
+    void captured(int t, const char *hex) {
+        parseFtmsData(QByteArray::fromHex(hex), base.addMSecs(t));
+    }
+
+    void capturedConcept2(const char *characteristic, const char *hex) {
+        parseConcept2Data(QBluetoothUuid(QString::fromLatin1(characteristic)), QByteArray::fromHex(hex));
+    }
+
     void idlePm5() { pm5RowStateReceived = true; pm5RowState = 0; }
     double measuredPower() { return m_watt.value(); }
 private:
@@ -419,6 +427,141 @@ TEST_F(RowerFtmsPowerOptions, InvalidNativePowerDoesNotGenerateDerivedSpeed) {
     RowerFtmsPowerReplay r;
     r.frame(1000, 1, 24, 100, 180, 90, 125);
     r.frame(2000, 2, 24, 200, 180, 0xffff, 125);
+    EXPECT_DOUBLE_EQ(0, r.measuredPower()); // reject raw invalid power before metric cap
     EXPECT_DOUBLE_EQ(0, r.currentSpeed().value());
     EXPECT_DOUBLE_EQ(0, r.odometer());
+}
+
+
+// Real capture windows, verified against the existing master decoder and log
+// metrics. Only the Rower Data payload and relative millisecond timing are
+// retained. HR bytes have been zeroed; no advertising IDs or full logs.
+TEST_F(RowerFtmsPowerOptions, CapturedJorotoMr280ProNativeStartAndStop) {
+    options(false, false);
+    RowerFtmsPowerReplay r(QStringLiteral("JOROTO MR280PRO"));
+    // Public log in #4986, attachment 31480103. Consecutive start notifications.
+    // 0/invalid pace -> 112s per 500m, 197W; native distance advances 11-20m.
+    struct Packet { int time; const char *hex; double spm; int strokes; double km; int pace; int watts; };
+    const Packet start[] = {
+        {0,    "2c0b0001000b0000ffff00000000000000000300", 0, 1, .011, 65535, 0},
+        {479,  "2c0b0002000e0000ffff00000000000000000400", 0, 2, .014, 65535, 0},
+        {959,  "2c0b5c02000e00007000c5000000000000000400",46, 2, .014, 112, 197},
+        {1439, "2c0b5c02001000007000c5000000000000000500",46, 2, .016, 112, 197},
+        {2039, "2c0b5c02001000007000c5000000000000000500",46, 2, .016, 112, 197},
+        {2519, "2c0b5c02001400007000c5000000000000000600",46, 2, .020, 112, 197},
+        {3000, "2c0b5c02001400007000c5000000000000000600",46, 2, .020, 112, 197},
+    };
+    const auto replay = [](RowerFtmsPowerReplay &device, const Packet &p) {
+        SCOPED_TRACE(p.time);
+        device.captured(p.time, p.hex);
+        EXPECT_DOUBLE_EQ(p.spm, device.currentCadence().value());
+        EXPECT_DOUBLE_EQ(p.strokes, device.currentStrokesCount().value());
+        EXPECT_NEAR(p.km, device.odometer(), 1e-8);
+        EXPECT_NEAR(p.pace == 65535 ? 0.0 : 1800.0 / p.pace, device.currentSpeed().value(), 1e-8);
+        EXPECT_DOUBLE_EQ(p.watts, device.measuredPower());
+    };
+    for (const auto &p : start)
+        replay(r, p);
+    // A separate consecutive window around the physical stop, not a synthesized
+    // stop command. Native distance and strokes do not fall when pace goes idle.
+    RowerFtmsPowerReplay stopping(QStringLiteral("JOROTO MR280PRO"));
+    const Packet stop[] = {
+        {0,    "2c0b225a00ee03002c0149001b00000000001f01",17,90,1.006,300,73},
+        {479,  "2c0b225a00ee03002c0149001b00000000001f01",17,90,1.006,300,73},
+        {1078, "2c0b225a00ee03002c0149001b00000000002001",17,90,1.006,300,73},
+        {1679, "2c0b005a00ee0300ffff00001b00000000002001",0,90,1.006,65535,0},
+        {2039, "2c0b005a00ee0300ffff00001b00000000002001",0,90,1.006,65535,0},
+        {2519, "2c0b005a00ee0300ffff00001b00000000002001",0,90,1.006,65535,0},
+        {3000, "2c0b005a00ee0300ffff00001b00000000002001",0,90,1.006,65535,0},
+        {3478, "2c0b005a00ee0300ffff00001b00000000002001",0,90,1.006,65535,0},
+    };
+    for (const auto &p : stop)
+        replay(stopping, p);
+}
+
+TEST_F(RowerFtmsPowerOptions, CapturedPfR500SplitPacketsPreserveNativeMetrics) {
+    options(false, false);
+    RowerFtmsPowerReplay r(QStringLiteral("PF R500"));
+    // Anonymized PF R500 captured FTMS packets. Native core and companion
+    // notifications in capture order (unused reserved notifications and companion
+    // trailing bytes not read by the master parser omitted).
+    // Preserve the legacy master behavior: companion adds a small speed/time
+    // distance increment; the next core frame sets the console total again.
+    struct Packet { int time; const char *hex; double cadence; double km; double speed; int power; };
+    const double s1 = 1800.0 / 248.0;
+    const double s2 = 1800.0 / 210.0;
+    const Packet frames[] = {
+        {0, "fe0000240000390100f800eb05220004007100",0,.313,s1,34},
+        {6, "01290900240000",0,.313+s1*6/3600000.0,s1,34},
+        {90, "fe00682500353a0100d200df053a0004007100",52,.314,s2,58},
+        {92, "01290900240000",52,.314+s2*2/3600000.0,s2,58},
+        {272, "fe00682500353a0100d200df053a0004007100",52,.314,s2,58},
+        {282, "01290900240000",52,.314+s2*10/3600000.0,s2,58},
+        {513, "fe00682500353a0100d200df053a0004007100",52,.314,s2,58},
+        {523, "01290900240000",52,.314+s2*10/3600000.0,s2,58},
+        {751, "fe00682500353b0100d200df053a0004007100",52,.315,s2,58},
+        {760, "01290900240000",52,.315+s2*9/3600000.0,s2,58},
+    };
+    for (const auto &p : frames) {
+        SCOPED_TRACE(p.time);
+        r.captured(p.time, p.hex);
+        EXPECT_DOUBLE_EQ(p.cadence,r.currentCadence().value());
+        EXPECT_NEAR(p.km,r.odometer(),1e-8);
+        EXPECT_NEAR(p.speed,r.currentSpeed().value(),1e-8);
+        EXPECT_DOUBLE_EQ(p.power,r.measuredPower());
+    }
+    EXPECT_DOUBLE_EQ(37,r.currentStrokesCount().value());
+}
+
+TEST_F(RowerFtmsPowerOptions, CapturedPm5ProprietaryMetricsAreUnaffectedByOptions) {
+    // Public Concept2 PM5 log #4609 / attachment 27382386. These are exact
+    // leading bytes read by the native parser, omitting unused trailing data.
+    // A separate captured idle-state packet plus its following speed packet
+    // verifies PM5 continues to ignore FTMS power options, including at stop.
+    for (bool enabled : {false,true}) {
+        options(enabled,enabled);
+        RowerFtmsPowerReplay pm5(QStringLiteral("PM5"),true);
+        pm5.capturedConcept2("ce060031-43e5-11e4-916c-0800200c9a66","6004003f010001010101");
+        pm5.capturedConcept2("ce060032-43e5-11e4-916c-0800200c9a66","600400320916ff");
+        pm5.capturedConcept2("ce060036-43e5-11e4-916c-0800200c9a66","8704002400a7010500");
+        EXPECT_DOUBLE_EQ(22,pm5.currentCadence().value());
+        EXPECT_NEAR(2354*.0036,pm5.currentSpeed().value(),1e-8);
+        EXPECT_DOUBLE_EQ(36,pm5.measuredPower());
+        EXPECT_DOUBLE_EQ(5,pm5.currentStrokesCount().value());
+        pm5.capturedConcept2("ce060031-43e5-11e4-916c-0800200c9a66","0b2d002d0c0001010100");
+        pm5.capturedConcept2("ce060032-43e5-11e4-916c-0800200c9a66","0b2d007e0a17ff");
+        EXPECT_DOUBLE_EQ(0,pm5.currentCadence().value());
+        EXPECT_DOUBLE_EQ(0,pm5.currentSpeed().value());
+        EXPECT_DOUBLE_EQ(0,pm5.measuredPower());
+        EXPECT_DOUBLE_EQ(5,pm5.currentStrokesCount().value());
+    }
+}
+
+
+TEST_F(RowerFtmsPowerOptions, CapturedFit3844RetainsNativePaceAndDistance) {
+    options(false, false);
+    RowerFtmsPowerReplay r(QStringLiteral("FIT-3844"));
+    // Anonymized FIT-3844 FTMS Rower Data. HR byte redacted, actual
+    // notification intervals and all non-HR fields retained. This deliberately
+    // asserts the current master's native pace, NOT the unrelated #5745 fix.
+    struct Packet { int time; const char *hex; double spm; int strokes; double km; int pace; int watts; };
+    const Packet frames[] = {
+        {0,    "2c0b301100640000e80332000700ee0108003300",24,17,.100,1000,50},
+        {506,  "2c0b301100640000e80332000700ee0108003300",24,17,.100,1000,50},
+        {1009, "2c0b3011006e0000e80332000700e40108003400",24,17,.110,1000,50},
+        {1492, "2c0b3212006e0000cc032e000700e40108003400",25,18,.110,972,46},
+        {2013, "2c0b3212006e0000cc032e000700db0107003500",25,18,.110,972,46},
+        {2505, "2c0b3212006e0000cc032e000700db0107003500",25,18,.110,972,46},
+        {2996, "2c0b3212006e0000cc032e000700d20107003600",25,18,.110,972,46},
+        {3504, "2c0b3212006e0000cc032e000700d20107003600",25,18,.110,972,46},
+    };
+    for (const auto &p : frames) {
+        SCOPED_TRACE(p.time);
+        r.captured(p.time, p.hex);
+        EXPECT_DOUBLE_EQ(p.spm,r.currentCadence().value());
+        EXPECT_DOUBLE_EQ(p.strokes,r.currentStrokesCount().value());
+        EXPECT_NEAR(p.km,r.odometer(),1e-8);
+        EXPECT_NEAR(1800.0/p.pace,r.currentSpeed().value(),1e-8);
+        EXPECT_DOUBLE_EQ(p.watts,r.measuredPower());
+    }
 }

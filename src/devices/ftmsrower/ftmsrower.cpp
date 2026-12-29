@@ -545,6 +545,9 @@ void ftmsrower::parseFtmsData(const QByteArray &newValue, const QDateTime &now) 
         if (!estimatePowerFromHeartRate && !useExternalPower && !mrkR26) {
             if (WDK_PACE_POWER && instantPace > 0 && instantPace != 65535 && Cadence.value() > 0) {
                 m_watt = rower::calculateWattsFromPace(instantPace);
+            } else if (calculateSpeedFromPower && watt >= 32768.0) {
+                // Check the signed native FTMS power before metric calibration/capping.
+                m_watt = 0;
             } else if (!filterWattNull || watt != 0) {
                 if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
                     m_watt = watt;
