@@ -227,10 +227,19 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     }
     Speed = speed;
 
-    if (Inclination.value() != incline) {
-        emit inclinationChanged(0.0, incline);
+    if (bowflex_T128 || bowflex_t6) {
+        // keeps the incline of the power sensor when stryd_inclination_instead_treadmill is on
+        const double last = Inclination.value();
+        parseInclination(incline);
+        if (Inclination.value() != last) {
+            emit inclinationChanged(0.0, Inclination.value());
+        }
+    } else {
+        if (Inclination.value() != incline) {
+            emit inclinationChanged(0.0, incline);
+        }
+        Inclination = incline;
     }
-    Inclination = incline;
 
     // KCal = kcal;
     // Distance = distance;
