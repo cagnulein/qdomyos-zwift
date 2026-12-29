@@ -767,6 +767,11 @@ void nordictrackifitadbbike::update() {
         bool nordictrackadbbike_resistance = settings.value(QZSettings::nordictrackadbbike_resistance, QZSettings::default_nordictrackadbbike_resistance).toBool();
         auto virtualBike = this->VirtualBike();
 
+        // Observe entry before processing pending grade and gear updates.
+        // On this opt-in path ERG owns the level request; no previous grade
+        // or gear offset may be replayed over it.
+        observeErgInclineEntry();
+
         if (requestInclination != -100 && !nordictrackadbbike_resistance && !settings.value(QZSettings::force_resistance_instead_inclination, QZSettings::default_force_resistance_instead_inclination).toBool()) {
             QDateTime now = QDateTime::currentDateTime();
             double inclination_delay_seconds = settings.value(QZSettings::inclination_delay_seconds, QZSettings::default_inclination_delay_seconds).toDouble();
@@ -783,7 +788,7 @@ void nordictrackifitadbbike::update() {
             }
             requestInclination = -100;
             requestResistance = -1;
-        } else if((virtualBike && virtualBike->ftmsDeviceConnected()) && lastGearValue != gears() && lastRawRequestedInclinationValue != -100 && !nordictrackadbbike_resistance) {
+        } else if(!ergInclineEntry.ownsIncline() && (virtualBike && virtualBike->ftmsDeviceConnected()) && lastGearValue != gears() && lastRawRequestedInclinationValue != -100 && !nordictrackadbbike_resistance) {
             // in order to send the new gear value ASAP (similar to tacxneo2)
             setGrpcIncline(lastRawRequestedInclinationValue + (nordictrackadbbike_gear_resistance_mode ? 0 : gears()));
             requestResistance = -1;
@@ -1229,7 +1234,88 @@ void nordictrackifitadbbike::disableGrpcWatts() {
 #endif
 }
 
+namespace {
+long long ergLevelClockMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+}
+
+bool nordictrackifitadbbike::ergInclineLevelEnabled() const {
+    QSettings settings;
+    return settings.value(QZSettings::erg_level_incline_on_entry,
+                          QZSettings::default_erg_level_incline_on_entry).toBool()
+           && getX24ErgResistanceLimit() > 0;
+}
+
+void nordictrackifitadbbike::cancelErgInclineLevel() {
+    if (ergInclineEntry.ownsIncline()) {
+        ergInclineEntry.cancel();
+#ifdef Q_OS_ANDROID
+        // Invalidate queued (not yet dispatched) zero targets immediately.
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "cancelErgInclineLevel", "()V");
+#endif
+        emit debug("ERG leveling cancelled; calibrated transition disabled for this entry");
+    }
+}
+
+void nordictrackifitadbbike::resetErgInclineLevel() {
+    cancelErgInclineLevel();
+    ergInclineEntry.reset();
+    ergInclineEntrySeen = false;
+}
+
+void nordictrackifitadbbike::observeErgInclineEntry() {
+    if (lastRequestedPower().value() <= 0) {
+        resetErgInclineLevel();
+        return;
+    }
+    if (!grpcInitialized || !autoResistance() || isPaused() || !ergInclineLevelEnabled()) {
+        cancelErgInclineLevel();
+        // Keep a positive target from rearming leveling on pause/resume,
+        // disabling/re-enabling auto resistance, or changing the option.
+        if (getX24ErgResistanceLimit() > 0) ergInclineEntrySeen = true;
+        return;
+    }
+    if (ergInclineEntrySeen) return;
+    ergInclineEntrySeen = true;
+    ergInclineEntry.begin(ergLevelClockMs());
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "beginErgInclineLevel", "()V");
+#endif
+    requestInclination = -100;
+    lastRawRequestedInclinationValue = -100;
+    emit debug("ERG leveling: waiting for fresh physical incline");
+}
+
+void nordictrackifitadbbike::changeInclination(double grade, double percentage) {
+    // An explicit new inclination command overrides the level request.
+    // The usual simulation route also clears the app target first.
+    if (ergInclineEntry.ownsIncline()) cancelErgInclineLevel();
+    bike::changeInclination(grade, percentage);
+}
+
+void nordictrackifitadbbike::setPaused(bool p) {
+    if (p) {
+        cancelErgInclineLevel();
+        if (lastRequestedPower().value() > 0) ergInclineEntrySeen = true;
+    }
+    bike::setPaused(p);
+}
+
+void nordictrackifitadbbike::stop(bool pause) {
+    cancelErgInclineLevel();
+    if (lastRequestedPower().value() > 0) ergInclineEntrySeen = true;
+    // Keep the existing default behavior; only an opted-in X24 relinquishes
+    // this controller's target immediately on an explicit local Stop/Pause.
+    if (ergInclineLevelEnabled()) clearAppTargetPower();
+    bike::stop(pause);
+}
+
 void nordictrackifitadbbike::clearAppTargetPower() {
+    resetErgInclineLevel();
     if (getX24ErgResistanceLimit() <= 0) {
         return;
     }
@@ -1260,6 +1346,7 @@ void nordictrackifitadbbike::changePower(int32_t power) {
             QScopedValueRollback<bool> hardwareErg(ergModeSupported, true);
             bike::changePower(power);
         }
+        observeErgInclineEntry();
         if (hasActiveWattsTarget) {
             disableGrpcWatts();
         }
@@ -1305,6 +1392,8 @@ int nordictrackifitadbbike::getX24ErgResistanceLimit() const {
 void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
 #ifdef Q_OS_ANDROID
     if (!grpcInitialized || !autoResistance() || lastRequestedPower().value() <= 0) {
+        if (lastRequestedPower().value() <= 0) resetErgInclineLevel();
+        else cancelErgInclineLevel();
         lastErgTargetPower = 0;
         ergTargetTransitionPending = false;
         lastErgMeasuredResistance = -1;
@@ -1325,7 +1414,35 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     }
 
     const double cadence = Cadence.value();
-    const bool levelIncline = std::abs(Inclination.value()) < 0.1;
+    bool levelIncline = std::abs(Inclination.value()) < 0.1;
+    if (ergInclineLevelEnabled()) {
+        if (isPaused()) {
+            cancelErgInclineLevel();
+            return;
+        }
+        const double freshIncline = QAndroidJniObject::callStaticMethod<jdouble>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "getFreshErgIncline", "()D");
+        const auto previousPhase = ergInclineEntry.phase;
+        using Action = erginclinelevel::Action;
+        const Action action = ergInclineEntry.tick(freshIncline, ergLevelClockMs());
+        if (action == Action::RequestZero) {
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "requestErgInclineLevel", "()V");
+            emit debug("ERG leveling: requested absolute zero incline");
+            return;
+        }
+        if (action == Action::Hold) return;
+        if (action == Action::CancelAndFallback) {
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "cancelErgInclineLevel", "()V");
+            emit debug("ERG leveling not confirmed; retaining single-step feedback");
+        }
+        if (previousPhase != erginclinelevel::Phase::Ready &&
+                ergInclineEntry.phase == erginclinelevel::Phase::Ready) {
+            emit debug("ERG leveling: physical zero confirmed");
+        }
+        levelIncline = ergInclineEntry.calibratedLevel(freshIncline);
+    }
     if (!levelIncline || cadence < 50) {
         lastErgStep = {};
     }

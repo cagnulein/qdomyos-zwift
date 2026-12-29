@@ -78,6 +78,9 @@ class nordictrackifitadbbike : public bike {
     bool ifitCompatible() override;
     void changePower(int32_t power) override;
     void clearAppTargetPower() override;
+    void changeInclination(double grade, double percentage) override;
+    void setPaused(bool p) override;
+    void stop(bool pause) override;
     bool changeFanSpeed(uint8_t speed) override;
 
   private:
@@ -106,6 +109,10 @@ class nordictrackifitadbbike : public bike {
     void setGrpcFanSpeed(int fanSpeed);
     int getGrpcFanSpeed();
     void updateContinuousErg(const QDateTime &now);
+    bool ergInclineLevelEnabled() const;
+    void observeErgInclineEntry();
+    void cancelErgInclineLevel();
+    void resetErgInclineLevel();
     
     // Gear change debouncing
     void processPendingGearChange();
@@ -134,6 +141,8 @@ class nordictrackifitadbbike : public bike {
     int ergResistanceAttempts = 0;
     int lastErgTargetPower = 0;
     bool ergTargetTransitionPending = false;
+    bool ergInclineEntrySeen = false;
+    erginclinelevel::Entry ergInclineEntry;
 
     bool gearsAvailable = false;
     double lastGearValue = 0;

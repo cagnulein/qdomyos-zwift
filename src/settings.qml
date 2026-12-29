@@ -2998,6 +2998,7 @@ import AndroidStatusBar 1.0
             property bool virtual_device_treadmill_data: true
             property bool nordictrackadbbike_gear_resistance_mode: false
             property int nordictrackadbbike_gear_debounce_ms: 100
+            property bool erg_level_incline_on_entry: false
 
         }
 
@@ -7738,6 +7739,32 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: { settings.nordictrackadbbike_resistance = checked; }
+                            }
+                            IndicatorOnlySwitch {
+                                text: qsTr("Level incline on ERG entry")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.erg_level_incline_on_entry
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.erg_level_incline_on_entry = checked; }
+                            }
+                            Label {
+                                text: qsTr("Supported gRPC bikes only: return the physical incline to 0% when ERG starts. Free rides are unchanged. Default: disabled.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
                             IndicatorOnlySwitch {
                                 text: qsTr("Gears Control Resistance (Separate Inc/Gear)")

@@ -92,3 +92,83 @@ TEST(X24ErgCurve, Trial6PreservesFeedbackDirectionCalibrationAndLimits) {
     EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 13, 24, 14), 14);
     EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 0, 4, 24, 5), 5);
 }
+
+
+TEST(ErgInclineLeveling, MissingOrStaleSamplesDoNotConfirmInitialZero) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(100);
+    const double unknown = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(entry.tick(unknown, 200), Action::Hold);
+    EXPECT_FALSE(entry.calibratedLevel(unknown));
+    EXPECT_EQ(entry.tick(unknown, 100 + timeoutMs), Action::CancelAndFallback);
+    EXPECT_FALSE(entry.calibratedLevel(0));
+    EXPECT_EQ(entry.tick(0, 100 + timeoutMs + 1), Action::Proceed);
+}
+
+TEST(ErgInclineLeveling, AlreadyLevelDoesNotDispatch) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(100);
+    EXPECT_EQ(entry.tick(0, 110), Action::Proceed);
+    EXPECT_TRUE(entry.calibratedLevel(0));
+    EXPECT_FALSE(entry.calibratedLevel(std::numeric_limits<double>::quiet_NaN()));
+}
+
+TEST(ErgInclineLeveling, AbsoluteRequestOnceThenWaitForConfirmedLevelAndSettling) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(100);
+    EXPECT_EQ(entry.tick(1, 200), Action::RequestZero);
+    EXPECT_EQ(entry.tick(1, 300), Action::Hold);
+    EXPECT_EQ(entry.tick(std::numeric_limits<double>::quiet_NaN(), 400), Action::Hold);
+    EXPECT_EQ(entry.tick(0, 500), Action::Hold);
+    EXPECT_FALSE(entry.calibratedLevel(0));
+    EXPECT_EQ(entry.tick(0, 500 + x24ergcurve::settlingMs - 1), Action::Hold);
+    EXPECT_EQ(entry.tick(0, 500 + x24ergcurve::settlingMs), Action::Proceed);
+    EXPECT_TRUE(entry.calibratedLevel(0));
+    EXPECT_EQ(entry.tick(0, 7000), Action::Proceed);
+    EXPECT_EQ(entry.tick(1, 8000), Action::CancelAndFallback);
+    EXPECT_FALSE(entry.calibratedLevel(0));
+}
+
+TEST(ErgInclineLeveling, NegativeInclineAlsoRequestsZeroAndTimeoutDoesNotRetry) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(100);
+    EXPECT_EQ(entry.tick(-2, 200), Action::RequestZero);
+    EXPECT_EQ(entry.tick(-2, 1000), Action::Hold);
+    EXPECT_EQ(entry.tick(-2, 100 + timeoutMs), Action::CancelAndFallback);
+    EXPECT_FALSE(entry.ownsIncline());
+    EXPECT_FALSE(entry.calibratedLevel(0));
+    EXPECT_EQ(entry.tick(0, 100 + timeoutMs + 1), Action::Proceed);
+}
+
+TEST(ErgInclineLeveling, ManualOverridePauseStopOrErgExitCancelsPendingEntry) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(10);
+    EXPECT_EQ(entry.tick(1, 11), Action::RequestZero);
+    entry.cancel();
+    EXPECT_FALSE(entry.ownsIncline());
+    EXPECT_EQ(entry.tick(0, 12), Action::Proceed);
+    EXPECT_FALSE(entry.calibratedLevel(0));
+    entry.reset();
+    EXPECT_EQ(entry.tick(1, 20), Action::Proceed);
+    EXPECT_FALSE(entry.ownsIncline());
+    entry.begin(30); // next genuine ERG entry
+    EXPECT_EQ(entry.tick(1, 31), Action::RequestZero);
+}
+
+TEST(ErgInclineLeveling, LostReadbackDuringSettlingCannotUnlockCalibration) {
+    using namespace erginclinelevel;
+    Entry entry;
+    entry.begin(0);
+    EXPECT_EQ(entry.tick(1, 1), Action::RequestZero);
+    EXPECT_EQ(entry.tick(0, 2), Action::Hold);
+    const double unknown = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(entry.tick(unknown, x24ergcurve::settlingMs + 2), Action::Hold);
+    EXPECT_FALSE(entry.calibratedLevel(unknown));
+    EXPECT_EQ(entry.tick(unknown, timeoutMs), Action::CancelAndFallback);
+    EXPECT_FALSE(entry.calibratedLevel(0));
+}

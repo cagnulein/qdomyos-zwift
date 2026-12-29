@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.AssetManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.InputStream;
@@ -21,6 +22,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -132,6 +134,121 @@ public class GrpcTreadmillService {
     private ConcurrentLinkedQueue<StateTransition> stateChangeQueue = new ConcurrentLinkedQueue<>();
     private volatile double currentSpeed = 0.0;
     private volatile double currentIncline = 0.0;
+    // Keep an actual incline read separate from the legacy cached default 0.
+    // The sample's channel and monotonic age must match the current session.
+    private static final long INCLINE_MAX_AGE_MS = 2500;
+    private static final long LEVEL_COMMAND_MAX_QUEUE_MS = 2500;
+    private static final class InclineReading {
+        final double value;
+        final long received;
+        final ManagedChannel channel;
+        final String workoutId;
+        final int timeSeconds;
+        InclineReading(double value, long received, ManagedChannel channel,
+                       String workoutId, int timeSeconds) {
+            this.value = value;
+            this.received = received;
+            this.channel = channel;
+            this.workoutId = workoutId;
+            this.timeSeconds = timeSeconds;
+        }
+    }
+    private volatile InclineReading inclineReading;
+    private volatile InclineReading inclineLevelReadbackBaseline;
+    private volatile long inclineLevelStarted = -1;
+    private final AtomicLong inclineLevelGeneration = new AtomicLong();
+    private final AtomicLong pendingInclineLevel = new AtomicLong();
+
+    private double freshIncline() {
+        InclineReading reading = inclineReading;
+        long age = reading == null ? Long.MAX_VALUE : SystemClock.elapsedRealtime() - reading.received;
+        return isUpdating && reading != null && reading.channel == channel && age >= 0
+                && age <= INCLINE_MAX_AGE_MS && !reading.workoutId.isEmpty() && reading.timeSeconds >= 0
+                && !Double.isNaN(reading.value) && !Double.isInfinite(reading.value)
+                ? reading.value : Double.NaN;
+    }
+
+    private boolean levelCommandCurrent(long generation, ManagedChannel expectedChannel, long enqueued) {
+        long age = SystemClock.elapsedRealtime() - enqueued;
+        return inclineLevelGeneration.get() == generation && pendingInclineLevel.get() == generation
+                && isUpdating && bikeMode && channel != null && channel == expectedChannel
+                && x24ConsoleChannel == expectedChannel && age >= 0 && age <= LEVEL_COMMAND_MAX_QUEUE_MS;
+    }
+
+    private void cancelErgInclineLevelInstance() {
+        inclineLevelGeneration.incrementAndGet();
+        pendingInclineLevel.set(0);
+        inclineLevelReadbackBaseline = null;
+        inclineLevelStarted = -1;
+    }
+
+    private void beginErgInclineLevelInstance() {
+        cancelErgInclineLevelInstance();
+        inclineLevelStarted = SystemClock.elapsedRealtime();
+    }
+
+    private void requestErgInclineLevelInstance() {
+        final long generation = inclineLevelGeneration.incrementAndGet();
+        final long enqueued = SystemClock.elapsedRealtime();
+        final ManagedChannel expectedChannel = channel;
+        pendingInclineLevel.set(generation);
+        try {
+            executorService.execute(() -> {
+            try {
+                // A queued request must not execute after ERG exit, Stop/Pause,
+                // a session/owner change, or a stale metric.
+                final InclineReading observedReading = inclineReading;
+                double observed = freshIncline();
+                if (!levelCommandCurrent(generation, expectedChannel, enqueued)
+                        || observedReading == null || Double.isNaN(observed)) {
+                    QLog.w(TAG, "ERG leveling skipped: stale request or incline readback");
+                    return;
+                }
+                if (Math.abs(observed) < 0.1) {
+                    QLog.d(TAG, "ERG leveling: already level on fresh hardware reading");
+                    return;
+                }
+                Metadata headers = createHeaders();
+                InclineServiceGrpc.InclineServiceBlockingStub stub = inclineStub.withInterceptors(
+                        MetadataUtils.newAttachHeadersInterceptor(headers));
+                try {
+                    if (!stub.withDeadlineAfter(1, TimeUnit.SECONDS).canWrite(Empty.getDefaultInstance()).getIsAvailable()) {
+                        QLog.w(TAG, "ERG leveling skipped: console reports incline is not writable");
+                        return;
+                    }
+                } catch (Exception availabilityError) {
+                    if (Status.fromThrowable(availabilityError).getCode() != Status.Code.UNIMPLEMENTED) throw availabilityError;
+                    // Older consoles may implement the existing SetIncline RPC
+                    // without the optional availability RPC.
+                    QLog.d(TAG, "ERG leveling: CanWrite unavailable, using existing SetIncline RPC");
+                }
+                // No gear offset or delta. Require a later workout-time sample
+                // rather than mistaking a repeated cached zero for movement.
+                if (!levelCommandCurrent(generation, expectedChannel, enqueued)
+                        || Double.isNaN(freshIncline())) return;
+                inclineLevelReadbackBaseline = observedReading;
+                WorkoutResult result = stub.withDeadlineAfter(2, TimeUnit.SECONDS).setIncline(
+                        InclineRequest.newBuilder().setPercent(0.0).build());
+                if (result.getSuccess()) {
+                    QLog.i(TAG, "ERG leveling: requested absolute 0%, waiting for hardware readback");
+                } else {
+                    QLog.w(TAG, "ERG leveling: console rejected incline request: " + result);
+                }
+            } catch (Exception e) {
+                QLog.w(TAG, "ERG leveling RPC failed", e);
+            } finally {
+                // Clear only the pending marker. A dispatched request's baseline
+                // rejects older/unchanged workout-time samples until a new reading.
+                if (inclineLevelGeneration.get() != generation)
+                    inclineLevelReadbackBaseline = null;
+                pendingInclineLevel.compareAndSet(generation, 0);
+            }
+            });
+        } catch (RuntimeException e) {
+            pendingInclineLevel.compareAndSet(generation, 0);
+            QLog.w(TAG, "ERG leveling could not queue request", e);
+        }
+    }
     private volatile double currentResistance = 0.0;
     private int x24ErgResistanceLimit;
     private volatile ManagedChannel x24ConsoleChannel;
@@ -206,6 +323,8 @@ public class GrpcTreadmillService {
     }
 
     private void stopMetricsUpdatesInstance() {
+        cancelErgInclineLevelInstance();
+        inclineReading = null;
         isUpdating = false;
 
         if (metricsUpdateRunnable != null) {
@@ -479,6 +598,8 @@ public class GrpcTreadmillService {
         bikeMode = false;
         bikeConsoleProbeScheduled = false;
         x24ConsoleChannel = null;
+        cancelErgInclineLevelInstance();
+        inclineReading = null;
         rowerSpmUnsupported = false;
         rowerSplitUnsupported = false;
         paceServiceUnsupported = false;
@@ -652,11 +773,27 @@ public class GrpcTreadmillService {
                 long inclineInterceptorTime = System.currentTimeMillis();
                 QLog.d(TAG, "Incline interceptor setup took: " + (inclineInterceptorTime - inclineStartTime) + "ms");
                 
+                ManagedChannel sampleChannel = channel;
                 InclineMetric inclineResponse = inclineStubWithHeaders.getIncline(request);
                 long inclineCallTime = System.currentTimeMillis();
                 QLog.d(TAG, "Incline gRPC call took: " + (inclineCallTime - inclineInterceptorTime) + "ms");
                 
                 currentIncline = inclineResponse.getLastInclinePercent();
+                InclineReading previous = inclineReading;
+                String workoutId = inclineResponse.getWorkoutID();
+                int timeSeconds = inclineResponse.getTimeSeconds();
+                long received = SystemClock.elapsedRealtime();
+                if (previous != null && previous.channel == sampleChannel
+                        && previous.workoutId.equals(workoutId) && timeSeconds < previous.timeSeconds) {
+                    // A backward timestamp is not a new reading. Hold the
+                    // previous sample (which expires normally).
+                    inclineReading = previous;
+                } else {
+                    if (previous != null && previous.channel == sampleChannel
+                            && previous.workoutId.equals(workoutId) && timeSeconds == previous.timeSeconds)
+                        received = previous.received;
+                    inclineReading = new InclineReading(currentIncline, received, sampleChannel, workoutId, timeSeconds);
+                }
                 
                 if (metricsListener != null) {
                     mainHandler.post(() -> metricsListener.onInclineUpdated(currentIncline));
@@ -664,6 +801,7 @@ public class GrpcTreadmillService {
                 long inclineEndTime = System.currentTimeMillis();
                 QLog.d(TAG, "Incline total processing took: " + (inclineEndTime - inclineStartTime) + "ms");
             } catch (Exception e) {
+                inclineReading = null;
                 QLog.w(TAG, "Failed to fetch inclination", e);
                 if (metricsListener != null) {
                     mainHandler.post(() -> metricsListener.onError("inclination", "Error"));
@@ -1110,6 +1248,35 @@ public class GrpcTreadmillService {
         return 0.0;
     }
     
+    // NaN on missing/stale/cancelled or queued pre-command telemetry.
+    public static double getFreshErgIncline() {
+        GrpcTreadmillService service = instance;
+        if (service == null || service.pendingInclineLevel.get() != 0) return Double.NaN;
+        InclineReading baseline = service.inclineLevelReadbackBaseline;
+        InclineReading reading = service.inclineReading;
+        if (reading == null || service.inclineLevelStarted < 0
+                || reading.received < service.inclineLevelStarted) return Double.NaN;
+        if (baseline != null && (reading == null || reading.channel != baseline.channel
+                || !reading.workoutId.equals(baseline.workoutId)
+                || reading.timeSeconds <= baseline.timeSeconds)) return Double.NaN;
+        return service.freshIncline();
+    }
+
+    public static void beginErgInclineLevel() {
+        GrpcTreadmillService service = instance;
+        if (service != null && getX24ErgResistanceLimit() > 0) service.beginErgInclineLevelInstance();
+    }
+
+    public static void requestErgInclineLevel() {
+        GrpcTreadmillService service = instance;
+        if (service != null && getX24ErgResistanceLimit() > 0) service.requestErgInclineLevelInstance();
+    }
+
+    public static void cancelErgInclineLevel() {
+        GrpcTreadmillService service = instance;
+        if (service != null) service.cancelErgInclineLevelInstance();
+    }
+
     public static double getCurrentWatts() {
         if (instance != null) {
             return instance.currentWatts;

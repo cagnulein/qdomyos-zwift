@@ -2463,6 +2463,9 @@ class QZSettings {
     static const QString nordictrackadbbike_gear_debounce_ms;
     static constexpr int default_nordictrackadbbike_gear_debounce_ms = 100;
 
+    static const QString erg_level_incline_on_entry;
+    static constexpr bool default_erg_level_incline_on_entry = false;
+
     static const QString proform_treadmill_carbon_t7;
     static constexpr bool default_proform_treadmill_carbon_t7 = false;
 

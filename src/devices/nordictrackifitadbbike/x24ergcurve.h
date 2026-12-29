@@ -141,4 +141,95 @@ inline int transitionResistance(double cadence, bool levelIncline, int target,
 
 } // namespace x24ergcurve
 
+// The entry-level policy is independent of the resistance calibration. Only the
+// driver of an explicitly supported console should start it, with user opt-in.
+namespace erginclinelevel {
+constexpr long long timeoutMs = 15000;
+constexpr double levelTolerance = 0.1;
+enum class Phase { Idle, Initial, Readback, Settling, Ready, Fallback };
+enum class Action { Hold, RequestZero, Proceed, CancelAndFallback };
+
+struct Entry {
+    Phase phase = Phase::Idle;
+    long long entered = 0;
+    long long confirmed = 0;
+
+    static bool isLevel(double incline) {
+        return std::isfinite(incline) && std::abs(incline) < levelTolerance;
+    }
+
+    void begin(long long now) {
+        phase = Phase::Initial;
+        entered = now;
+        confirmed = 0;
+    }
+
+    void reset() { phase = Phase::Idle; }
+    void cancel() {
+        if (phase != Phase::Idle) phase = Phase::Fallback;
+    }
+
+    bool ownsIncline() const {
+        return phase != Phase::Idle && phase != Phase::Fallback;
+    }
+
+    // Only fresh hardware samples enter this method (NaN means unknown).
+    // For a dispatched command the caller hides pre-command snapshots until
+    // a new hardware read; the power average must settle after confirmation.
+    Action tick(double incline, long long now) {
+        switch (phase) {
+        case Phase::Idle:
+        case Phase::Fallback:
+            return Action::Proceed;
+        case Phase::Ready:
+            // A physical/manual grade change invalidates the calibration for
+            // this ERG entry rather than repeatedly driving the incline.
+            if (!isLevel(incline)) {
+                cancel();
+                return Action::CancelAndFallback;
+            }
+            return Action::Proceed;
+        default:
+            break;
+        }
+        if (now - entered >= timeoutMs) {
+            cancel();
+            return Action::CancelAndFallback;
+        }
+        if (!std::isfinite(incline)) {
+            if (phase == Phase::Settling) phase = Phase::Readback;
+            return Action::Hold;
+        }
+        if (phase == Phase::Initial) {
+            if (isLevel(incline)) {
+                phase = Phase::Ready;
+                return Action::Proceed;
+            }
+            phase = Phase::Readback;
+            return Action::RequestZero;
+        }
+        if (phase == Phase::Readback) {
+            if (isLevel(incline)) {
+                confirmed = now;
+                phase = Phase::Settling;
+            }
+            return Action::Hold;
+        }
+        if (!isLevel(incline)) {
+            cancel();
+            return Action::CancelAndFallback;
+        }
+        if (now - confirmed < x24ergcurve::settlingMs) return Action::Hold;
+        phase = Phase::Ready;
+        return Action::Proceed;
+    }
+
+    bool calibratedLevel(double incline) const {
+        // Never allow an initial stale zero, or a zero after timeout/manual
+        // override, to activate the faster calibrated transition.
+        return phase == Phase::Ready && isLevel(incline);
+    }
+};
+} // namespace erginclinelevel
+
 #endif // X24ERGCURVE_H
