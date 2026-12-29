@@ -1454,6 +1454,8 @@ const QString QZSettings::default_ui_theme_mode = QStringLiteral("auto");
 const QString QZSettings::wahoo_wheel_question_answered = QStringLiteral("wahoo_wheel_question_answered");
 
 const QString QZSettings::resistance_compatibility = QStringLiteral("resistance_compatibility");
+const QString QZSettings::fit_prefix_rower = QStringLiteral("fit_prefix_rower");
+const QString QZSettings::fit_prefix_rower_detection_done = QStringLiteral("fit_prefix_rower_detection_done");
 
 const QString QZSettings::strava_synthetic_gps_track = QStringLiteral("strava_synthetic_gps_track");
 const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_calories_model");
@@ -2701,6 +2703,8 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
+    {QZSettings::fit_prefix_rower, QZSettings::default_fit_prefix_rower},
+    {QZSettings::fit_prefix_rower_detection_done, QZSettings::default_fit_prefix_rower_detection_done},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

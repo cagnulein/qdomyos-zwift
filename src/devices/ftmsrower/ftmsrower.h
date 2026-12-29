@@ -27,6 +27,8 @@
 #include <QString>
 
 #include "rower.h"
+#include "devices/distancespeedestimator.h"
+#include <QElapsedTimer>
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualrower.h"
 
@@ -39,6 +41,15 @@ class ftmsrower : public rower {
   public:
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    // BLE and regression tests share this notification entry point. nowMs is monotonic.
+    void processRowerData(const QByteArray &data, qint64 nowMs);
+    static bool usesDistanceForSpeed(const QString &name) {
+        return name.startsWith(QStringLiteral("FIT-"), Qt::CaseInsensitive) &&
+               !name.startsWith(QStringLiteral("FIT-BK-"), Qt::CaseInsensitive) &&
+               !name.startsWith(QStringLiteral("FIT-TM-"), Qt::CaseInsensitive) &&
+               !name.startsWith(QStringLiteral("FIT-RW-"), Qt::CaseInsensitive);
+    }
+
     void clearStats() override;
 
   protected:
@@ -53,6 +64,9 @@ class ftmsrower : public rower {
     uint16_t watts() override;
     void forceResistance(resistance_t requestResistance);
 
+    bool speedFromDistance = false;
+    DistanceSpeedEstimator distanceSpeed;
+    QElapsedTimer notificationClock;
     QTimer *refresh;
 
     QList<QLowEnergyService *> gattCommunicationChannelService;

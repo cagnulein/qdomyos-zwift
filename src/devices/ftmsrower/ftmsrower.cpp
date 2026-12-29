@@ -23,6 +23,7 @@ using namespace std::chrono_literals;
 ftmsrower::ftmsrower(bool noWriteResistance, bool noHeartService) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
+    notificationClock.start();
     refresh = new QTimer(this);
     this->noWriteResistance = noWriteResistance;
     this->noHeartService = noHeartService;
@@ -63,6 +64,7 @@ void ftmsrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
 }
 
 void ftmsrower::clearStats() {
+    distanceSpeed.reset();
     rower::clearStats();
     if (PM5 || pm5StrokeSource != PM5StrokeSource::None)
         StrokesCount.clear(true);
@@ -95,6 +97,10 @@ void ftmsrower::forceResistance(resistance_t requestResistance) {
 }
 
 void ftmsrower::update() {
+    if (speedFromDistance)
+        Speed = distanceSpeed.current(notificationClock.elapsed());
+    if (!m_control)
+        return;
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
@@ -316,16 +322,6 @@ void ftmsrower::parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &
 }
 
 void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    QDateTime now = QDateTime::currentDateTime();
-
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
-    QSettings settings;
-    bool disable_hr_frommachinery =
-        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
-
     qDebug() << QStringLiteral(" << ") << characteristic.uuid() << " " << newValue.toHex(' ');
 
     // Handle Concept2 PM5 characteristics as fallback when FTMS is not available
@@ -343,6 +339,27 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         return;
     }
 
+    processRowerData(newValue, notificationClock.elapsed());
+}
+
+void ftmsrower::processRowerData(const QByteArray &newValue, qint64 nowMs) {
+    const QDateTime now = QDateTime::currentDateTime();
+    QSettings settings;
+    const bool disable_hr_frommachinery =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    const QString heartRateBeltName =
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
+    // Reject truncated notifications before reading optional fields.
+    if (newValue.size() < 2)
+        return;
+    const quint16 packetFlags = quint8(newValue[0]) | (quint16(quint8(newValue[1])) << 8);
+    int required = 2 + ((packetFlags & 1) ? 0 : 3);
+    const int sizes[] = {1, 3, 2, 2, 2, 2, 2, 5, 1, 1, 2, 2};
+    for (int bit = 1; bit <= 12; ++bit)
+        if (packetFlags & (1 << bit))
+            required += sizes[bit - 1];
+    if (newValue.size() < required)
+        return;
     if(PM5 && pm5RowStateReceived && pm5RowState == 0) {
         // If using PM5 and RowState indicates not rowing, ignore data to avoid bogus values
         qDebug() << "PM5 RowState indicates not rowing, ignoring FTMS data.";
@@ -382,7 +399,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
     double cadence_divider = 2.0;
     if (WHIPR || KINGSMITH)
         cadence_divider = 1.0;
-    Flags.word_flags = (newValue.at(1) << 8) | newValue.at(0);
+    Flags.word_flags = packetFlags;
     index += 2;
 
     if (!Flags.moreData) {
@@ -429,7 +446,10 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Current Average Stroke: ") + QString::number(avgStroke));
     }
 
+    quint32 reportedDistance = 0;
     if (Flags.totDistance) {
+        reportedDistance = quint8(newValue[index]) | (quint32(quint8(newValue[index + 1])) << 8) |
+                           (quint32(quint8(newValue[index + 2])) << 16);
         if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
             // For ICONSOLE+/FITSHOW/MRK_R11S, always calculate distance from speed instead of using characteristic data
             Distance += ((Speed.value() / 3600000.0) *
@@ -442,7 +462,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                        1000.0;
         }
         index += 3;
-    } else {
+    } else if (!speedFromDistance) {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
@@ -470,18 +490,29 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         index += 2;
         emit debug(QStringLiteral("Current Pace: ") + QString::number(instantPace));
 
-        // Always handle invalid pace values to prevent division by zero
-        if(instantPace == 0 || instantPace == 65535) {
-            // Yesoul R1 Plus reports zero pace with real power in the same packet.
-            // Defer the speed update until instantaneous power has been parsed below.
-            if (!yesoulR1Plus || !Flags.instantPower)
+        // Distance-based devices must not feed the broken pace into metric averages.
+        if (!speedFromDistance) {
+            // Always handle invalid pace values to prevent division by zero.
+            if (instantPace == 0 || instantPace == 65535) {
                 Speed = 0;
-        } else {
-            if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
-                Speed = (60.0 / instantPace) * 30.0; // translating pace (min/500m) to km/h in order to match the pace function in the rower.cpp
+            } else if ((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R) {
+                Speed = 1800.0 / instantPace; // FTMS pace is seconds per 500 m.
+            }
         }
-
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
+    }
+
+    if (speedFromDistance) {
+        if (Flags.totDistance && !Flags.moreData) {
+            Speed = distanceSpeed.update(nowMs, reportedDistance, quint16(quint8(newValue[3])) | (quint16(quint8(newValue[4])) << 8),
+                                        quint8(newValue[2]) > 0);
+        } else {
+            distanceSpeed.reset();
+            Speed = 0;
+        }
+        // All downstream consumers (pace tiles, FIT, virtual devices) derive pace from Speed.
+        instantPace = Speed.value() > 0 ? 1800.0 / Speed.value() : 0;
+        emit debug(QStringLiteral("Speed from distance: ") + QString::number(Speed.value()));
     }
 
     if (Flags.avgPace) {
@@ -902,6 +933,9 @@ void ftmsrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        speedFromDistance = usesDistanceForSpeed(device.name());
+        distanceSpeed.reset();
+        notificationClock.restart();
         const QString deviceName = device.name().trimmed().toUpper();
 
         if (device.name().trimmed().toUpper().startsWith("WHIPR")) {
@@ -1020,6 +1054,9 @@ uint16_t ftmsrower::watts() {
 void ftmsrower::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        distanceSpeed.reset();
+        if (speedFromDistance)
+            Speed = 0;
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;

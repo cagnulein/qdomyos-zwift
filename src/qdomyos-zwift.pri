@@ -432,7 +432,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 INCLUDEPATH += fit-sdk/ devices/
 
-HEADERS += \
+HEADERS += devices/distancespeedestimator.h \
     $$PWD/requiredspeedgoal.h \
     $$PWD/EventHandler.h \
     $$PWD/characteristics/characteristicnotifier0002.h \
