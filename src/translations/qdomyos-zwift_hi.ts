@@ -4638,6 +4638,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 का वर्कआउट बीच में रुक गया: %2।</translation>
     </message>
     <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>रूट: %2 %3 में से %1।</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>ट्रेनिंग प्रोग्राम: %2 में से चरण %1।</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>ट्रेनिंग प्रोग्राम: %2 में से चरण %1, %3।</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>जारी रखने के लिए Start दबाएँ।</translation>
+    </message>
+    <message>
         <source>The workout continues once the equipment is connected.</source>
         <translation>उपकरण कनेक्ट होते ही वर्कआउट जारी रहेगा।</translation>
     </message>

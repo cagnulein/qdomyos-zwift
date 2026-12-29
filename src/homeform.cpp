@@ -2356,6 +2356,12 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     }
     s.metrics = dev->workoutState();
     s.session = Session;
+    if (trainProgram) {
+        s.program = trainProgram->state();
+        if (s.program.isRoute()) {
+            s.routeFile = gpxRouteFile;
+        }
+    }
     QMetaObject::invokeMethod(fitBackupWriter, "writeWorkoutSnapshot", connection,
                               Q_ARG(QString, currentWorkoutFile()), Q_ARG(WorkoutSnapshot, s),
                               Q_ARG(QString, replaces));
@@ -2432,9 +2438,81 @@ QString homeform::unfinishedWorkoutText() const {
                        QCoreApplication::translate("WorkoutsHistory", "kcal"));
     }
     //: %1: date and time the workout started, %2: its time, distance and calories so far
-    return tr("The workout of %1 was interrupted: %2.")
-        .arg(QLocale().toString(m_unfinishedWorkout.session.constFirst().time, QLocale::ShortFormat),
-             numbers.join(QStringLiteral(", ")));
+    const QString workout = tr("The workout of %1 was interrupted: %2.")
+                                .arg(QLocale().toString(m_unfinishedWorkout.session.constFirst().time,
+                                                        QLocale::ShortFormat),
+                                     numbers.join(QStringLiteral(", ")));
+    const QString program = unfinishedProgramText();
+    return program.isEmpty() ? workout : workout + QLatin1Char('\n') + program;
+}
+
+bool homeform::unfinishedProgramGoesOn() const {
+    return !m_unfinishedWorkout.program.isEmpty() && (!trainProgram || trainProgram->rows.isEmpty()) &&
+           !(pelotonHandler && pelotonHandler->isWorkoutInProgress());
+}
+
+QString homeform::unfinishedProgramText() const {
+    if (!unfinishedProgramGoesOn()) {
+        return QString();
+    }
+    QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double unit = miles ? 0.621371 : 1.0;
+    const trainprogram::State &program = m_unfinishedWorkout.program;
+    if (program.isRoute()) {
+        double done = program.currentStepDistance, total = 0;
+        for (int i = 0; i < program.rows.size(); i++) {
+            const double km = qMax(0.0, program.rows.at(i).distance);
+            total += km;
+            if (i < program.currentStep) {
+                done += km;
+            }
+        }
+        //: a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi
+        return tr("Route: %1 of %2 %3.")
+            .arg(QString::number(qMin(done, total) * unit, 'f', 2), QString::number(total * unit, 'f', 2),
+                 miles ? tr("mi") : tr("km"));
+    }
+    const trainrow &row = program.currentRow();
+    QStringList targets;
+    if (row.forcespeed && row.speed > 0) {
+        targets.append(QString::number(row.speed * unit, 'f', 1) + QLatin1Char(' ') +
+                       (miles ? QCoreApplication::translate("WebTranslations", "mph")
+                              : QCoreApplication::translate("WebTranslations", "km/h")));
+    }
+    if (m_unfinishedWorkout.deviceType == TREADMILL && row.inclination > -200) {
+        targets.append(QString::number(row.inclination, 'f', 1) + QLatin1Char('%'));
+    }
+    if (row.power > 0) {
+        targets.append(QString::number(row.power) + QLatin1Char(' ') +
+                       QCoreApplication::translate("WebTranslations", "W"));
+    }
+    const int step = trainprogram::logicalSteps(program.rows, program.currentStep + 1);
+    const int steps = trainprogram::logicalSteps(program.rows, program.rows.size());
+    if (targets.isEmpty()) {
+        return tr("Training program: step %1 of %2.").arg(step).arg(steps);
+    }
+    //: %3: the targets of the step, e.g. 12.0 km/h, 2.0%
+    return tr("Training program: step %1 of %2, %3.").arg(step).arg(steps).arg(targets.join(QStringLiteral(", ")));
+}
+
+void homeform::resumeTrainingProgram() {
+    const trainprogram::State &program = m_unfinishedWorkout.program;
+    delete trainProgram;
+    trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
+    trainProgram->resume(program);
+    if (program.isRoute()) {
+        QString route = m_unfinishedWorkout.routeFile;
+        if (!route.isEmpty() && !QFile::exists(route)) {
+            // the folder of QZ may have moved, e.g. with an update on iOS
+            route = getWritableAppDir() + "gpx/" + QFileInfo(route).fileName();
+        }
+        if (QFile::exists(route)) {
+            gpxRouteFile = route;
+        }
+        setMapsVisible(true);
+    }
+    trainProgramSignals();
 }
 
 void homeform::requestUnfinishedWorkout() {
@@ -2556,6 +2634,11 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
+    }
+    if (unfinishedProgramGoesOn()) {
+        const QString program = unfinishedProgramText();
+        resumeTrainingProgram();
+        setToastRequested(underWay ? program : program + QLatin1Char('\n') + tr("Press Start to go on."));
     }
     emit workoutHistoryChanged();
     emit workoutStartDateChanged(workoutStartDate());
@@ -7777,6 +7860,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 m_resumedDevice = dev;
             } else {
                 m_resumeHeld = false;
+                // its targets are for another type of equipment
+                if (trainProgram && trainProgram->isHeld()) {
+                    trainProgram->clearRows();
+                }
                 if (saveUnfinishedWorkout()) {
                     discardWorkoutSnapshot(Qt::QueuedConnection);
                 }
