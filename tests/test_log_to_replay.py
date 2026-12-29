@@ -16,7 +16,7 @@ class LogToReplayTest(unittest.TestCase):
     def test_packet_with_its_numbers(self):
         rows = r.rows_of(log('" << 5 02 51 00 51 03"', '" << 17 02 51 03 0a fb 07 00 00 00 01 00 00 00 00 00 a5 03"',
                              '"Current speed: 1"', '"Current incline: -5"'), "fitshowtreadmill")
-        self.assertEqual(rows[0], {"packet": "02 51 00 51 03"})
+        self.assertEqual(rows[0], {"ms": 1767225600000, "characteristic": None, "packet": "02 51 00 51 03"})
         self.assertEqual(rows[1]["speed"], 1)
         self.assertEqual(rows[1]["inclination"], -5)
 
@@ -24,8 +24,15 @@ class LogToReplayTest(unittest.TestCase):
         rows = r.rows_of(log('" << 26 f0 bc 00 00 00 b8 01 21 00 43 00 01 00 00 08 00 01 00 00 00 e4 00 00 00 01 b8"',
                              '"packetReceived!"', '"Current speed: 28.9"', '"Current cadence: 67"',
                              '"Current resistance: 8"', '"Current heart: 0"', '"Current Watt: 134"'), "domyosbike")
-        self.assertEqual({k: v for k, v in rows[0].items() if k != "packet"},
+        self.assertEqual({k: v for k, v in rows[0].items() if k not in ("ms", "characteristic", "packet")},
                          {"speed": 28.9, "cadence": 67, "resistance": 8, "watts": 134})
+        self.assertEqual(rows[0]["characteristic"], "49535343-1e4d-4bd9-ba61-23c647249616")
+
+    def test_characteristic_of_the_log(self):
+        write, notify = "0000fff2-0000-1000-8000-00805f9b34fb", "0000fff1-0000-1000-8000-00805f9b34fb"
+        rows = r.rows_of(log('"c -> " "{%s}" QFlags(0x10)' % notify, '"c -> " "{%s}" QFlags(0x4)' % write,
+                             '" << 5 02 51 00 51 03"'), "fitshowtreadmill")
+        self.assertEqual(rows[0]["characteristic"], notify)
 
     def test_only_the_listed_packets(self):
         # the id of the user, a heart rate belt, the settings and the name of the device
@@ -36,7 +43,8 @@ class LogToReplayTest(unittest.TestCase):
 
     def test_numbers_of_another_packet_are_not_taken(self):
         rows = r.rows_of(log('" << 5 02 51 00 51 03"', '" << 2 00 48"', '"Current speed: 7"'), "fitshowtreadmill")
-        self.assertEqual(rows, [{"packet": "02 51 00 51 03"}])
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("speed", rows[0])
 
     def test_wrong_length_is_not_a_packet(self):
         self.assertIsNone(r.packet_of('" << 6 02 51 00 51 03"'))
@@ -67,10 +75,6 @@ class LogToReplayTest(unittest.TestCase):
         r.fitshow_numbers(rows)
         self.assertEqual((rows[1]["speed"], rows[1]["inclination"]), (1, -5))
         self.assertEqual((rows[2]["speed"], rows[2]["inclination"]), (0, 0))
-
-    def test_thin_keeps_the_changes(self):
-        a, b = {"packet": "a", "speed": 1}, {"packet": "b", "speed": 1}
-        self.assertEqual(r.thin([a, dict(a), b, dict(a)]), [a, b, a])
 
 
 if __name__ == "__main__":

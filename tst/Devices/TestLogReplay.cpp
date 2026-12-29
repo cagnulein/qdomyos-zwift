@@ -12,11 +12,14 @@
 // real drivers. The expected numbers are the ones QZ printed for the same packets when the log was recorded (for FitShow
 // see fitshow_numbers() in the script): a change of a driver that gives a console other numbers fails here.
 //
-// The CSV has the packets and the numbers only, no names, addresses, dates or user ids.
+// The CSV has the milliseconds from the first packet, the characteristic, the packet and the numbers, no names,
+// addresses, dates or user ids. The drivers use the real clock and get the packets one after the other here, so the
+// time and the characteristic are kept for later tests and not used yet.
 
 namespace {
 struct Row {
     int line;
+    QByteArray ms;
     QByteArray packet;
     QMap<QString, double> expected;
 };
@@ -39,8 +42,9 @@ QList<Row> readRows(const QString &name) {
         }
         Row row;
         row.line = line;
-        row.packet = QByteArray::fromHex(fields.at(0));
-        for (int i = 1; i < fields.size(); ++i) {
+        row.ms = fields.at(0);
+        row.packet = QByteArray::fromHex(fields.at(2));
+        for (int i = 3; i < fields.size(); ++i) {
             if (!fields.at(i).isEmpty())
                 row.expected.insert(QString::fromLatin1(columns.at(i)), fields.at(i).toDouble());
         }
@@ -87,7 +91,7 @@ class LogReplayTest : public ::testing::Test {
                 ASSERT_TRUE(actual.contains(it.key())) << qPrintable(it.key());
                 EXPECT_NEAR(actual.value(it.key()), it.value(), 0.0001)
                     << qPrintable(it.key()) << ", " << qPrintable(name) << " line " << row.line << ", "
-                    << row.packet.toHex(' ').constData();
+                    << row.ms.constData() << " ms, " << row.packet.toHex(' ').constData();
             }
         }
     }
@@ -118,13 +122,13 @@ class LogReplayTest : public ::testing::Test {
 } // namespace
 
 // #4717
-TEST_F(LogReplayTest, DomyosBikeEB900B) { replayDomyosBike(QStringLiteral("domyos-eb900b.csv"), 272); }
+TEST_F(LogReplayTest, DomyosBikeEB900B) { replayDomyosBike(QStringLiteral("domyos-eb900b.csv"), 684); }
 
 // #4524
-TEST_F(LogReplayTest, FitShowTunturiT80) { replayFitShowTreadmill(QStringLiteral("fitshow-tunturi-t80.csv"), 398); }
+TEST_F(LogReplayTest, FitShowTunturiT80) { replayFitShowTreadmill(QStringLiteral("fitshow-tunturi-t80.csv"), 1177); }
 
 // #4808: a decline, -5 %. The first packets of this console have 82 % and are not in the file
-TEST_F(LogReplayTest, FitShowTrinfitT15) { replayFitShowTreadmill(QStringLiteral("fitshow-trinfit-t15.csv"), 76); }
+TEST_F(LogReplayTest, FitShowTrinfitT15) { replayFitShowTreadmill(QStringLiteral("fitshow-trinfit-t15.csv"), 285); }
 
 // #1214
-TEST_F(LogReplayTest, FitShowWinfita) { replayFitShowTreadmill(QStringLiteral("fitshow-winfita.csv"), 64); }
+TEST_F(LogReplayTest, FitShowWinfita) { replayFitShowTreadmill(QStringLiteral("fitshow-winfita.csv"), 267); }

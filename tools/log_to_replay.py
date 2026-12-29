@@ -3,8 +3,9 @@
 
     python3 tools/log_to_replay.py domyosbike debug-....log tst/Devices/data/replay-domyos-eb900b.csv
 
-Only the packets listed in DRIVERS and the numbers QZ printed for them are written: no names, addresses, dates,
-user ids or anything else of the log. A log with a heart rate in these packets is refused.
+Only the packets listed in DRIVERS and the numbers QZ printed for them are written, with the characteristic and the
+milliseconds from the first packet: no names, addresses, dates, user ids or anything else of the log. A log with a
+heart rate in these packets is refused.
 
 A new driver needs its entry here and a test in TestLogReplay.cpp. Status packets that come in two parts, as on some
 Domyos consoles, are not supported.
@@ -13,7 +14,8 @@ Domyos consoles, are not supported.
 import argparse
 import sys
 
-# driver: (start of the packets to keep, byte of the packet with the heart rate, {column: text before the number})
+# driver: (start of the packets to keep, byte of the packet with the heart rate, {column: text before the number},
+#          the characteristics the driver can listen to: with more than one, the log says which one the machine has)
 DRIVERS = {
     "domyosbike": (
         "f0 bc",
@@ -24,6 +26,7 @@ DRIVERS = {
             "resistance": "Current resistance: ",
             "watts": "Current Watt: ",
         },
+        ("49535343-1e4d-4bd9-ba61-23c647249616",),
     ),
     # 02 51 is the status. 02 52 01 is left out on purpose: it carries the id of the user
     "fitshowtreadmill": (
@@ -34,6 +37,8 @@ DRIVERS = {
             "inclination": "Current incline: ",
             "steps": "Current step countl: ",
         },
+        ("0000fff1-0000-1000-8000-00805f9b34fb", "0000ffe4-0000-1000-8000-00805f9b34fb",
+         "0000ae02-0000-1000-8000-00805f9b34fb"),
     ),
 }
 
@@ -52,16 +57,26 @@ def packet_of(line):
     return " ".join(words[1:])
 
 
+def time_of(line):
+    """The milliseconds QZ writes before the level of the message."""
+    return int(line.split(" Debug:")[0].split()[-1])
+
+
 def rows_of(lines, driver):
-    start, _, columns = DRIVERS[driver]
+    start, _, columns, characteristics = DRIVERS[driver]
+    characteristic = characteristics[0] if len(characteristics) == 1 else None
     rows = []
     current = None
     for line in lines:
+        if characteristic is None and '"c -> "' in line:
+            for uuid in characteristics:
+                if uuid in line:
+                    characteristic = uuid
         packet = packet_of(line)
         if packet is not None:
             current = None
             if packet.startswith(start):
-                current = {"packet": packet}
+                current = {"ms": time_of(line), "characteristic": characteristic, "packet": packet}
                 rows.append(current)
             continue
         if current is None:
@@ -103,15 +118,6 @@ def fitshow_numbers(rows):
             del row["steps"]
 
 
-def thin(rows):
-    """Drop a packet equal to the one before it with the same numbers."""
-    kept = []
-    for row in rows:
-        if not kept or kept[-1] != row:
-            kept.append(row)
-    return kept
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("driver", choices=sorted(DRIVERS))
@@ -122,22 +128,23 @@ def main():
 
     with open(args.log, encoding="utf-8", errors="replace") as log:
         rows = rows_of(log, args.driver)[args.skip:]
-    if not any(len(row) > 1 for row in rows):
+    columns = list(DRIVERS[args.driver][2])
+    if not any(c in row for row in rows for c in columns):
         sys.exit("no packets of %s with numbers in this log" % args.driver)
+    if rows[0]["characteristic"] is None:
+        sys.exit("the log does not name the characteristic: it has to begin before the connection")
     if has_heart_rate(rows, args.driver):
         sys.exit("the packets have a heart rate: use another log")
-    total = len(rows)
     if args.driver == "fitshowtreadmill":
         fitshow_numbers(rows)
-    rows = thin(rows)
 
-    columns = list(DRIVERS[args.driver][2])
     with open(args.csv, "w", encoding="ascii", newline="\n") as out:
-        out.write(",".join(["packet"] + columns) + "\n")
+        out.write(",".join(["ms", "characteristic", "packet"] + columns) + "\n")
         for row in rows:
-            out.write(",".join([row["packet"].replace(" ", "")] +
+            out.write(",".join([str(row["ms"] - rows[0]["ms"]), row["characteristic"],
+                                row["packet"].replace(" ", "")] +
                                ["%g" % row[c] if c in row else "" for c in columns]) + "\n")
-    print("%d packets, %d written" % (total, len(rows)))
+    print("%d packets" % len(rows))
 
 
 if __name__ == "__main__":
