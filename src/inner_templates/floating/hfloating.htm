@@ -127,7 +127,7 @@
     }
 
     /* The next step of the workout is a text, longer than the numbers of the other metrics: its cell is as wide as
-       the text, and with no room for that the text goes on in a second line */
+       the text. fitMetricsBar() puts it on two lines when they fit, else it wraps with no room for one */
     .horizontal-bar .metric.nextrow {
       flex: 0 1 auto;
     }
@@ -897,12 +897,55 @@
                         visibleMetrics.forEach(function(metric) {
                           metricsBar.innerHTML += createMetricHTML(metric);
                         });
-                        fitMetricIcons();
+                        fitMetricsBar();
+                      }
+
+                      // The lines of the next step: the speed and the incline, a word and its number (Inclination, 2.0%), or a range and
+                      // its unit (120–139, bpm). One value with its unit (9.0 km/h) and a longer name (Zone FC 3) are not split
+                      function nextStepLines(text) {
+                        var parts = text.split(' · ');
+                        var words = text.split(' ');
+                        if (parts.length > 1 || words.length !== 2) return parts;
+                        return !isNaN(parseFloat(words[1])) || words[0].indexOf('–') > 0 ? words : parts;
+                      }
+
+                      // The next step on two lines when the whole bar fits with them: its cell is narrower, and the other metrics
+                      // get the room. Else (a large font of the system, many metrics) in one, which the cell wraps where it has to.
+                      // The digits of the times are sized with the one line, so that their size does not change with the steps
+                      function fitMetricsBar() {
+                        var bar = document.getElementById('metrics-bar');
+                        var next = bar.querySelector('.nextrow-value');
+                        var text = next && next.getAttribute('data-step');
+                        if (text !== null) {
+                          next.style.whiteSpace = '';
+                          next.innerHTML = text;
+                        }
+                        // A scroll bar of the step before makes the bar narrower: the new text could wrap there and keep it
+                        bar.style.overflowY = 'hidden';
+                        bar.getBoundingClientRect();
+                        fitMetricIcons(['', '22px', '20px', '18px']);
+                        var lines = text ? nextStepLines(text) : [];
+                        if (lines.length < 2) return;
+
+                        var time = bar.querySelector('.elapsed-value, .rowremainingtime-value');
+                        var size = time ? time.style.fontSize : '';
+                        next.style.whiteSpace = 'nowrap';
+                        next.innerHTML = lines.join('<br>');
+                        fitMetricIcons([size]);
+                        // its own width too: a line wider than the cell would wrap to a third one, and the bar may have the height
+                        if (next.scrollWidth <= next.clientWidth && bar.scrollWidth <= bar.clientWidth &&
+                            bar.scrollHeight <= bar.clientHeight) return;
+                        // The scroll bar of the two lines goes first: in the narrower bar one line could wrap and keep it
+                        bar.style.overflowY = 'hidden';
+                        next.style.whiteSpace = '';
+                        next.innerHTML = text;
+                        bar.getBoundingClientRect();
+                        fitMetricIcons([size]);
                       }
 
                       // The icon before the name of a metric only when both fit its width in one line: else the
                       // icon would take a line of its own (RESISTANCE in a narrow metric), and the bar is 70 high
-                      function fitMetricIcons() {
+                      function fitMetricIcons(timeSizes) {
                         var names = Array.prototype.filter.call(document.querySelectorAll('.metric-name'), function(name) {
                           return name.querySelector('.tile-icon');
                         });
@@ -918,7 +961,7 @@
                         // a large font brings one, and the size would change with the steps
                         var bar = document.getElementById('metrics-bar');
                         var times = bar.querySelectorAll('.elapsed-value, .rowremainingtime-value');
-                        ['', '22px', '20px', '18px'].some(function(size) {
+                        timeSizes.some(function(size) {
                           bar.style.overflowY = size ? 'scroll' : '';
                           Array.prototype.forEach.call(times, function(time) {
                             time.style.fontSize = size;
@@ -944,10 +987,10 @@
                           name.style.whiteSpace = '';
                         });
                       }
-                      window.addEventListener('resize', fitMetricIcons);
+                      window.addEventListener('resize', fitMetricsBar);
                       // Radikal loads after the first bar is drawn, and its names are not as wide as the ones measured
                       if (document.fonts && document.fonts.addEventListener) {
-                        document.fonts.addEventListener('loadingdone', fitMetricIcons);
+                        document.fonts.addEventListener('loadingdone', fitMetricsBar);
                       }
 
                       // Rebuild the bar when the translations arrive: its labels are generated in JavaScript.
@@ -1763,7 +1806,7 @@
                                                                                                                          data.row_remaining_time_s.toString().padStart(2, "0") + "</b>");
 
                                                                                         // Next row
-                                                                                        $('.nextrow-value').html("<b>" + data.nextrow + "</b>");
+                                                                                        $('td.nextrow-value').html("<b>" + data.nextrow + "</b>");
 
                                                                                         // Elapsed time
                                                                                         $('.elapsed-value').html("<b>" + data.elapsed_h.toString().padStart(2, "0") + ":" +
@@ -1966,12 +2009,11 @@
                                                                                                     // Update next row
                                                                                                     if ($('.horizontal-bar .nextrow').length > 0) {
                                                                                                       var next = $('.horizontal-bar .nextrow-value');
-                                                                                                      next.html(data.nextrow);
-                                                                                                      // Its cell is as wide as the text, and the others share the rest. Kept on the element, which
-                                                                                                      // is a new one after each rebuild of the bar: its text is written again every second
-                                                                                                      if (next.attr('data-fitted') !== data.nextrow) {
-                                                                                                        next.attr('data-fitted', data.nextrow);
-                                                                                                        fitMetricIcons();
+                                                                                                      // Its cell is as wide as the text, and the others share the rest: only a new text is fitted. Kept
+                                                                                                      // on the element, which is a new one after each rebuild of the bar
+                                                                                                      if (next.attr('data-step') !== data.nextrow) {
+                                                                                                        next.attr('data-step', data.nextrow);
+                                                                                                        fitMetricsBar();
                                                                                                       }
                                                                                                     }
                                                                                                   }
