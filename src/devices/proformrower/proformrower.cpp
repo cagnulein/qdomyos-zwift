@@ -102,6 +102,10 @@ bool ProformRowerTelemetryParser::consumeFragment(const QByteArray &fragment, Pr
 }
 
 proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
+    QSettings settings;
+    sportRlPfrw48120 =
+        settings.value(QZSettings::proform_rower_sport_rl_pfrw48120,
+                       QZSettings::default_proform_rower_sport_rl_pfrw48120).toBool();
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
@@ -139,13 +143,18 @@ void proformrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QS
 }
 
 void proformrower::forceResistance(resistance_t requestResistance) {
+    if (sportRlPfrw48120 && !sportRlSecurityAccepted) {
+        emit debug(QStringLiteral("Sport RL PFRW48120 resistance unavailable: security verification not accepted"));
+        return;
+    }
+
     QSettings settings;
     bool proform_rower_750r =
         settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool();
     bool proform_rower_sport_rl =
         settings.value(QZSettings::proform_rower_sport_rl, QZSettings::default_proform_rower_sport_rl).toBool();
 
-    if (proform_rower_750r) {
+    if (proform_rower_750r || sportRlPfrw48120) {
         const uint8_t unlock_res[] = {0xfe, 0x02, 0x0d, 0x02};
         static const uint8_t res_table[][20] = {
             {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x14, 0x09, 0x02, 0x01, 0x04, 0x9f, 0x01, 0x00, 0xc4, 0x00, 0x00, 0x00, 0x00, 0x00},
@@ -177,8 +186,10 @@ void proformrower::forceResistance(resistance_t requestResistance) {
         if (requestResistance >= 1 && static_cast<size_t>(requestResistance) <= table_len) {
             writeCharacteristic(const_cast<uint8_t *>(unlock_res), sizeof(unlock_res),
                                 QStringLiteral("unlock_resistance"), false, false);
+            const QString label = sportRlPfrw48120 ? QStringLiteral("resistanceSportRL")
+                                                  : QStringLiteral("resistance750r");
             writeCharacteristic(const_cast<uint8_t *>(res_table[requestResistance - 1]), sizeof(res_table[0]),
-                                QStringLiteral("resistance750r"), false, true);
+                                label, false, true);
         }
         return;
     }
@@ -459,7 +470,7 @@ void proformrower::update() {
             bool proform_rower_sport_rl =
                 settings.value(QZSettings::proform_rower_sport_rl, QZSettings::default_proform_rower_sport_rl).toBool();
 
-            if (proform_rower_750r) {
+            if (proform_rower_750r || sportRlPfrw48120) {
                 const uint8_t poll1[] = {0xfe, 0x02, 0x18, 0x03};
                 const uint8_t poll2[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x14, 0x14, 0x14, 0x02, 0x00,
                                          0x0e, 0x1c, 0x96, 0x31, 0x00, 0x10, 0x40, 0x40, 0x00, 0x80};
@@ -664,7 +675,14 @@ void proformrower::characteristicChanged(const QLowEnergyCharacteristic &charact
 
     lastPacket = newValue;
 
-    if (settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool()) {
+    // Match the VerifySecurity reply without the console's stale padding bytes.
+    static const QByteArray sportRlAcceptedReply = QByteArray::fromHex("ff0a010402061406900208b4");
+    if (sportRlPfrw48120 && newValue.startsWith(sportRlAcceptedReply)) {
+        sportRlSecurityAccepted = true;
+    }
+
+    if (sportRlPfrw48120 ||
+        settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool()) {
         ProformRowerTelemetry telemetry;
         if (telemetry750rParser.consumeFragment(newValue, telemetry)) {
             if (telemetry.hasCadence)
@@ -758,10 +776,17 @@ void proformrower::btinit() {
     bool proform_rower_sport_rl =
         settings.value(QZSettings::proform_rower_sport_rl, QZSettings::default_proform_rower_sport_rl).toBool();
 
-    if (proform_rower_750r) {
-        auto sendInit = [&](const uint8_t *data, size_t len, bool wait = false) {
-            writeCharacteristic(const_cast<uint8_t *>(data), len, QStringLiteral("init"), false, wait);
-            QThread::msleep(400);
+    if (proform_rower_750r || sportRlPfrw48120) {
+        if (sportRlPfrw48120) {
+            sportRlSecurityAccepted = false;
+            telemetry750rParser.reset();
+            counterPoll = 0;
+        }
+        auto sendInit = [&](const uint8_t *data, size_t len) {
+            if (sportRlPfrw48120 && !connected())
+                return;
+            writeCharacteristic(const_cast<uint8_t *>(data), len, QStringLiteral("init"));
+            QThread::msleep(sportRlPfrw48120 ? 100 : 400);
         };
 
         const uint8_t init1[] = {0xfe, 0x02, 0x08, 0x02};
@@ -829,6 +854,18 @@ void proformrower::btinit() {
         const uint8_t init40[] = {0xff, 0x10, 0x02, 0x04, 0x02, 0x0c, 0x14, 0x0c, 0x02, 0x05,
                                   0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x37, 0x00, 0x00};
 
+        // The security payload also appeared in the earlier PFRW48120 capture in #1792.
+        const uint8_t sportRlInit8[] = {0xff, 0x0b, 0x02, 0x04, 0x02, 0x07, 0x02, 0x07, 0x82, 0x00,
+                                        0x00, 0x00, 0x8b, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        const uint8_t sportRlInit14[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x28, 0x14, 0x28, 0x90, 0x07,
+                                         0x01, 0xed, 0xe8, 0xe9, 0xe8, 0xf5, 0xf0, 0x09, 0x00, 0x1d};
+        const uint8_t sportRlInit15[] = {0x01, 0x12, 0x28, 0x39, 0x48, 0x55, 0x60, 0x99, 0xb0, 0xad,
+                                         0xc8, 0xe9, 0x08, 0x55, 0x70, 0x89, 0xa0, 0xfd, 0x08, 0x59};
+        const uint8_t sportRlInit16[] = {0xff, 0x08, 0x68, 0xb5, 0xc0, 0x98, 0x02, 0x00, 0x00, 0x55,
+                                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        const uint8_t sportRlInit35[] = {0xff, 0x10, 0x02, 0x04, 0x02, 0x0c, 0x14, 0x0c, 0x02, 0x04,
+                                         0x00, 0x00, 0x00, 0x02, 0xd0, 0x20, 0x00, 0x18, 0x00, 0x00};
+
         sendInit(init1, sizeof(init1));
         sendInit(init2, sizeof(init2));
         sendInit(init3, sizeof(init3));
@@ -836,15 +873,15 @@ void proformrower::btinit() {
         sendInit(init5, sizeof(init5));
         sendInit(init6, sizeof(init6));
         sendInit(init7, sizeof(init7));
-        sendInit(init8, sizeof(init8));
+        sendInit(sportRlPfrw48120 ? sportRlInit8 : init8, sizeof(init8));
         sendInit(init9, sizeof(init9));
         sendInit(init10, sizeof(init10));
         sendInit(init11, sizeof(init11));
         sendInit(init12, sizeof(init12));
         sendInit(init13, sizeof(init13));
-        sendInit(init14, sizeof(init14));
-        sendInit(init15, sizeof(init15));
-        sendInit(init16, sizeof(init16));
+        sendInit(sportRlPfrw48120 ? sportRlInit14 : init14, sizeof(init14));
+        sendInit(sportRlPfrw48120 ? sportRlInit15 : init15, sizeof(init15));
+        sendInit(sportRlPfrw48120 ? sportRlInit16 : init16, sizeof(init16));
         sendInit(init17, sizeof(init17));
         sendInit(init18, sizeof(init18));
         sendInit(init19, sizeof(init19));
@@ -863,13 +900,15 @@ void proformrower::btinit() {
         sendInit(init32, sizeof(init32));
         sendInit(init33, sizeof(init33));
         sendInit(init34, sizeof(init34));
-        sendInit(init35, sizeof(init35));
+        sendInit(sportRlPfrw48120 ? sportRlInit35 : init35, sizeof(init35));
         sendInit(init36, sizeof(init36));
         sendInit(init37, sizeof(init37));
         sendInit(init38, sizeof(init38));
-        sendInit(init39, sizeof(init39));
-        sendInit(init40, sizeof(init40));
-        initDone = true;
+        if (!sportRlPfrw48120) {
+            sendInit(init39, sizeof(init39));
+            sendInit(init40, sizeof(init40));
+        }
+        initDone = !sportRlPfrw48120 || connected();
         return;
     }
 
@@ -1158,6 +1197,10 @@ void proformrower::controllerStateChanged(QLowEnergyController::ControllerState 
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        if (sportRlPfrw48120) {
+            sportRlSecurityAccepted = false;
+            requestResistance = -1;
+        }
         connectBackLater();
     }
 }

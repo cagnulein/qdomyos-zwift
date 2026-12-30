@@ -95,6 +95,7 @@ class fitshowrower : public rower {
     void serviceError(QLowEnergyService::ServiceError error);
 
   private:
+    friend class ConnectionLostTestAccess;
     void writeFrame(const QByteArray &frame, const QString &description);
     void applyPacket(const Packet &packet);
     void createVirtualDevice();

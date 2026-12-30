@@ -27,10 +27,13 @@
             var dark = theme.dark === true || theme.dark === '1';
             root.classList.add('modern');
             root.classList.toggle('light', !dark);
+            // for the scroll bar (qz-modern.css)
+            root.classList.toggle('windows', navigator.platform.indexOf('Win') === 0);
             root.style.colorScheme = dark ? 'dark' : 'light';
         } else {
             root.classList.remove('modern');
             root.classList.remove('light');
+            root.classList.remove('windows');
             root.style.colorScheme = '';
         }
         // the charts restyle themselves (qzcharttheme.js); the first call comes before they exist

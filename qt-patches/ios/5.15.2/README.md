@@ -27,3 +27,19 @@ The QtBluetooth backend also contains a small Xcode 27 compatibility guard in
 deliver a duplicate connection request while the manager is busy, which was a
 fatal assertion in a Debug build on “My Mac (Designed for iPad)”. The matching
 release and Debug archives are versioned under `binary/`.
+
+## HarfBuzz: spaces after a comma or a full stop
+
+`harfbuzz-aat-trak.patch` is Qt commit
+[6d306a0e3755](https://github.com/qt/qtbase/commit/6d306a0e3755258beb11d7f488c2bb1bf66bec19)
+(QTBUG-88495, released in Qt 5.15.3). The system font of iOS 14 and newer has no
+`mort`, `morx` or `kerx` table, so HarfBuzz of Qt 5.15.2 shaped it as a plain
+OpenType font and gave a comma or a full stop before a space almost no width:
+"on the bike.Five climbs at 70 rpm,each". Qt 6 is not affected.
+
+`binary/libqtharfbuzz.a` (arm64 for the device, x86_64 for the simulator) is the
+library of the Qt package with one object, `hb-coretext.o`, rebuilt by
+`tools/build_qtharfbuzz_ios.sh`. `ci_post_clone.sh` copies it over the one from the
+package. For a local Release build for a device, copy it into `lib/` of the Qt for
+iOS installation; a Debug build links `libqtharfbuzz_debug.a`, which is not patched,
+and there is no arm64 simulator object in this archive.

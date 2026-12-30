@@ -9,6 +9,16 @@
   <script src="globals.js"></script>
   <script src="main_ws_manager.js"></script>
   <script src="../i18n/i18n.js"></script>
+  <!-- modern look: the palette from the URL fragment (homeform::floatingOpen), html.modern rules below -->
+  <script src="../chartjs/qz-theme-bridge.js"></script>
+  <script>
+    (function () {
+      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal)
+      var tonal = window.qzAccentTonal && window.qzAccentTonal(0.24);
+      if (tonal) document.documentElement.style.setProperty('--qz-tonal', tonal);
+    })();
+  </script>
+  <link rel="stylesheet" href="floating-modern.css">
   <style>
     body {
       background-color: #000000;
@@ -123,16 +133,25 @@
       bottom: 0;
       left: 0;
       background: rgba(0, 0, 0, 1);
-      z-index: 2;
+      /* over the open panels and the quick actions; scrolls if the screen is lower than the question */
+      z-index: 11;
+      overflow-y: auto;
     }
 
+    /* as high as the question: fitWindowToQuestion() gives this height to the window */
     .confirm-box {
       position: absolute;
       width: 100%;
-      height: 100%;
       top: 0%;
       left: 0%;
+      padding-bottom: 8px;
       text-align: center;
+    }
+
+    .confirm-box button {
+      min-width: 64px;
+      min-height: 40px;
+      margin: 4px;
     }
 
     /* Controls panel that appears when clicked */
@@ -145,21 +164,24 @@
       /* the padding inside the width: the panel was 20px wider than the window, its right labels cut */
       box-sizing: border-box;
       background-color: rgba(0, 0, 0, 0.9);
-      padding: 10px;
+      /* small gaps: the window can be 250dp wide, the buttons keep their height */
+      padding: 6px;
       z-index: 1;
     }
 
+    /* a button that does not fit with its longest word goes to the next line: in a narrow window or a
+       long translation the labels were cut */
     .control-row {
       display: flex;
-      margin-bottom: 5px;
+      flex-wrap: wrap;
     }
 
     .control-btn {
       background-color: #4C70BF;
       color: white;
       border: none;
-      padding: 8px 15px;
-      margin: 5px;
+      padding: 8px 6px;
+      margin: 3px;
       cursor: pointer;
       flex: 1;
     }
@@ -193,6 +215,28 @@
 
     .metrics-table .icon {
       font-size: 24px;
+    }
+
+    /* the icons of the tiles of the main screen (Home.qml): icons/ are the PNG files of the app (src/icons)
+       under this folder (aliases in qml.qrc). The plain ones (monoIcons of Home.qml) are black or white:
+       white on the dark page */
+    .tile-icon {
+      width: 24px;
+      height: 24px;
+      vertical-align: middle;
+    }
+    .tile-icon.mono {
+      -webkit-filter: brightness(0) invert(1);
+      filter: brightness(0) invert(1);
+    }
+    /* in the bar: before the name, its height (the bar is 70 high: no room for a line of its own) */
+    .metric-name .tile-icon {
+      width: 14px;
+      height: 14px;
+      margin: -2px 4px 0 0;
+    }
+    html.no-tile-icons .tile-icon {
+      display: none;
     }
 
     .metrics-table .values {
@@ -257,7 +301,7 @@
     <div id="complete-panel" class="complete-panel">
       <table id="maintable" class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
         <tr class="speed" sort-order="0">
-          <td class="icon">🏃</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
           <td class="speed-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="SpeedMinus()">-</button></td>
@@ -268,7 +312,7 @@
           <td class="speed-max"><span class="speed-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="inclination" sort-order="1">
-          <td class="icon">📐</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/inclination.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.incline">INCLINE</td>
           <td class="inclination-avg-title"><small class="non-treadmill" data-i18n="floating.avg">AVG</small><button class="treadmill-only" style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="InclinationMinus()">-</button></td>
@@ -279,21 +323,21 @@
           <td class="inclination-max"><span class="inclination-max-value">0.0</span><span class="treadmill-only"><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="pace" sort-order="2">
-          <td class="icon">🏃</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/pace.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.pace">PACE</td>
           <td class="pace-avg-title"><small data-i18n="floating.avg">AVG</small></td>
-          <td class="pace-avg">00:00</td>
-          <td class="pace-value values"><b>00:00</b></td>
+          <td class="pace-avg">&ndash;</td>
+          <td class="pace-value values"><b>&ndash;</b></td>
           <td class="pace-max-title"><small data-i18n="floating.max">MAX</small></td>
-          <td class="pace-max">00:00</td>
+          <td class="pace-max">&ndash;</td>
         </tr>
         <tr class="elevation" sort-order="3">
-          <td class="icon">🚵</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.elevationShort">ELEV.</td>
           <td class="elevation-value values" colspan="5"><b>0.0</b></td>
         </tr>
         <tr class="cadence" sort-order="4">
-          <td class="icon">🚴</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/cadence.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.cadence">CADENCE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="cadence-avg">0</td>
@@ -302,7 +346,7 @@
           <td class="cadence-max">0</td>
         </tr>
         <tr class="heart" sort-order="5">
-          <td class="icon">💓</td>
+          <td class="icon"><img class="tile-icon" src="icons/heart_red.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.pulse">PULSE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="heart-avg">0</td>
@@ -311,7 +355,7 @@
           <td class="heart-max">0</td>
         </tr>
         <tr class="watt" sort-order="6">
-          <td class="icon">⚡</td>
+          <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.power">POWER</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="watt-avg">0</td>
@@ -320,7 +364,7 @@
           <td class="watt-max">0</td>
         </tr>
         <tr class="powerzone" sort-order="7">
-          <td class="icon">🚥</td>
+          <td class="icon"><img class="tile-icon" src="icons/watt.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.powerZone">P.ZONE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="powerzone-avg">0.0</td>
@@ -329,7 +373,7 @@
           <td class="powerzone-max">0.0</td>
         </tr>
         <tr class="resistance" sort-order="8">
-          <td class="icon">🆁</td>
+          <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.resistance">RESISTANCE</td>
           <td class="resistance-avg-title"><button style="width: 30px; font-size: 18px; color: white; background-color:#4C70BF; border: none; cursor: pointer;"
               onclick="ResistanceMinus()">-</button></td>
@@ -340,7 +384,7 @@
           <td class="resistance-max"><span class="resistance-max-value">1</span><span><br><small style="font-size: 10px; color: #888;" data-i18n="floating.max">MAX</small></span></td>
         </tr>
         <tr class="pelotonresistance" sort-order="9">
-          <td class="icon">🅿</td>
+          <td class="icon"><img class="tile-icon" src="icons/resistance.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.pelotonResistance">P.RESISTANCE</td>
           <td><small data-i18n="floating.avg">AVG</small></td>
           <td class="pelotonresistance-avg">1</td>
@@ -349,32 +393,32 @@
           <td class="pelotonresistance-max">1</td>
         </tr>
         <tr class="calories" sort-order="10">
-          <td class="icon">🔥</td>
+          <td class="icon"><img class="tile-icon" src="icons/kcal.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.calories">CALORIES</td>
           <td class="calories-value values" colspan="5"><b>0</b></td>
         </tr>
         <tr class="jouls" sort-order="11">
-          <td class="icon">🔥</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/joul.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.totalOutput">TOT.OUTPUT</td>
           <td class="jouls-value values" colspan="5"><b>0</b></td>
         </tr>
         <tr class="distance" sort-order="12">
-          <td class="icon">📏</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/odometer.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.distance">DISTANCE</td>
           <td class="distance-value values" colspan="5"><b>0.00</b></td>
         </tr>
         <tr class="elapsed" sort-order="13">
-          <td class="icon">⏲️</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.elapsed">ELAPSED</td>
           <td class="elapsed-value values" colspan="5"><b>0:00:00</b></td>
         </tr>
         <tr class="rowremainingtime" sort-order="14">
-          <td class="icon">⏲️</td>
+          <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
           <td style="text-align: left" data-i18n="floating.remainingTime">REM.TIME</td>
-          <td class="rowremainingtime-value values" colspan="5"><b>0:00:00</b></td>
+          <td class="rowremainingtime-value values" colspan="5"><b>&ndash;</b></td>
         </tr>
         <tr class="pelotonoffset" sort-order="15">
-                <td class="icon">⏰</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.pelotonOffset">P.OFFSET</td>
                 <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
                     onclick="PelotonOffsetMinus()">-</button></td>
@@ -383,7 +427,7 @@
                     onclick="PelotonOffsetPlus()">+</button></td>
               </tr>
               <tr class="gears" sort-order="16">
-                <td class="icon">⚙</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/elevationgain.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.gears">GEARS</td>
                 <td colspan="2"><button style="width: 40px; font-size: 24px; color: white; background-color:#4C70BF"
                     onclick="GearsMinus()">-</button></td>
@@ -392,7 +436,7 @@
                     onclick="GearsPlus()">+</button></td>
               </tr>
               <tr class="nextrow" sort-order="17">
-                <td class="icon">🕶</td>
+                <td class="icon"><img class="tile-icon mono" src="icons/clock.png" alt=""></td>
                 <td style="text-align: left" data-i18n="floating.next">NEXT</td>
                 <td class="nextrow-value values" colspan="5"><b></b></td>
               </tr>
@@ -406,10 +450,27 @@
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
                     onclick="AutoResistance()">🧲</button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
-                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">🗙</button>
+                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">✕</button>
                 </td>
               </tr>
             </table>
+            <script>
+              // Modern look: the last row of the table as a bar of its own under it (floating-modern.css,
+              // .floating-actions); in the table its cells follow the columns of the metrics and the buttons on
+              // the right go past the edge. The classic look keeps the row.
+              (function moveActionsRow() {
+                if (!document.documentElement.classList.contains('modern')) return;
+                var table = document.getElementById('maintable');
+                var row = table.querySelector('tr[sort-order="255"]');
+                if (!row) return;
+                var bar = document.createElement('div');
+                bar.className = 'floating-actions';
+                var buttons = row.querySelectorAll('button');
+                for (var i = 0; i < buttons.length; i++) bar.appendChild(buttons[i]);
+                row.parentNode.removeChild(row);
+                table.parentNode.insertBefore(bar, table.nextSibling);
+              })();
+            </script>
           </div>
 
           <!-- Metric selector panel -->
@@ -452,7 +513,7 @@
               <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
-              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">🗙</button>
+              <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">✕</button>
             </div>
             <!-- The metrics will be populated dynamically by JavaScript -->
           </div>
@@ -492,7 +553,21 @@
                   document.getElementById("overlay").hidden = true;
                   document.getElementById("metrics-bar").hidden = false;
                   peloton_ask_already_running = false;
+                  fitWindowToQuestion();
                 }
+
+                // The Peloton question needs more room than the window may have: tell its height to the window
+                // (FloatingWindowGFG.java), which is at least that high until the answer (0). Again when the text wraps
+                // differently: another width, the translations
+                function fitWindowToQuestion() {
+                  if (typeof Android !== 'undefined' && Android.setQuestionHeight) {
+                    var asking = !document.getElementById("overlay").hidden;
+                    var box = document.querySelector(".confirm-box");
+                    Android.setQuestionHeight(asking ? Math.ceil(box.getBoundingClientRect().height) : 0);
+                  }
+                }
+                window.addEventListener("resize", fitWindowToQuestion);
+                document.addEventListener("qz-translations-updated", fitWindowToQuestion);
 
                 // Function to handle confirmation
                 function isConfirm(answer) {
@@ -508,11 +583,6 @@
 
                 // Toggle the controls panel when clicking on the metrics bar
                 document.getElementById("metrics-bar").addEventListener("click", function(event) {
-                  // Enable dragging margins on any click
-                  if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                    Android.enableDraggingMargins();
-                  }
-                  
                   // Only toggle if the click was directly on the metrics bar, not on a button or another panel
                   if (event.target.closest("#controls-panel") === null &&
                       event.target.closest("#metric-selector") === null &&
@@ -526,11 +596,6 @@
 
                 // Add touch events for better mobile experience with quick actions
                 document.getElementById("metrics-bar").addEventListener("touchstart", function(event) {
-                  // Enable dragging margins on any touch
-                  if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                    Android.enableDraggingMargins();
-                  }
-                  
                   // Show quick actions on touch start for mobile devices
                   var quickActions = document.querySelector(".quick-actions");
                   if (quickActions) {
@@ -544,9 +609,9 @@
                   }
                 });
 
-                // The drag margins change the width of the page and the labels of the controls panel wrap
+                // The resize handle and a rotation change the width of the page and the labels of the controls panel wrap
                 // differently: ask for the window height of the panel as it is now
-                window.addEventListener("resize", function() {
+                function fitWindowToControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
                   if (controlsPanel.style.display === "block" && typeof Android !== 'undefined' && Android.resizeExpandedFloatingWindow) {
                     var height = Math.ceil(controlsPanel.getBoundingClientRect().height);
@@ -554,7 +619,8 @@
                       Android.resizeExpandedFloatingWindow(height);
                     }
                   }
-                });
+                }
+                window.addEventListener("resize", fitWindowToControlsPanel);
 
                 // Function to toggle controls panel
                 function toggleControlsPanel() {
@@ -730,7 +796,14 @@
                   var id = metric.id;
                   var name = qzTranslate(metric.i18n, metric.name);
                   var html = '<div class="metric ' + id + '" sort-order="' + metric.order + '">';
-                  html += '<div class="metric-name">' + name + '</div>';
+                  // the icon of the tile of the main screen before the name: the one of the row of the table
+                  var icon = document.querySelector('#maintable tr.' + id + ' .tile-icon');
+                  html += '<div class="metric-name">' +
+                    (icon ? '<img class="' + icon.className + '" src="' + icon.getAttribute('src') + '" alt="">' : '') +
+                    name + '</div>';
+
+                  // until QZ sends the values: an empty pace or remaining time is a dash, as in the updates below
+                  var empty = id === "pace" || id === "rowremainingtime" ? '&ndash;' : '0';
 
                   // Different structure based on metric type
                   if (id === "watt") {
@@ -751,11 +824,11 @@
                   }
                   else {
                     // Standard metric with a single value
-                    html += '<div class="metric-value ' + id + '-value">0</div>';
+                    html += '<div class="metric-value ' + id + '-value">' + empty + '</div>';
                   }
                   // Add average/max info for metrics that have it
                         if (["speed", "inclination", "pace", "cadence", "heart", "watt", "powerzone", "resistance", "pelotonresistance"].includes(id)) {
-                          html += '<div class="metric-avg">' + qzTranslate('floating.avg', 'AVG') + ' <span class="' + id + '-avg">0</span></div>';
+                          html += '<div class="metric-avg">' + qzTranslate('floating.avg', 'AVG') + ' <span class="' + id + '-avg">' + empty + '</span></div>';
                         } else if (["calories", "jouls", "distance", "elevation"].includes(id)) {
                           // These metrics don't have averages
                           html += '<div class="metric-avg">' + qzTranslate('floating.total', 'TOTAL') + '</div>';
@@ -791,11 +864,38 @@
                         visibleMetrics.forEach(function(metric) {
                           metricsBar.innerHTML += createMetricHTML(metric);
                         });
+                        fitMetricIcons();
                       }
 
-                      // Rebuild the bar when the translations arrive: its labels are generated in JavaScript
+                      // The icon before the name of a metric only when both fit its width in one line: else the
+                      // icon would take a line of its own (RESISTANCE in a narrow metric), and the bar is 70 high
+                      function fitMetricIcons() {
+                        Array.prototype.forEach.call(document.querySelectorAll('.metric-name'), function(name) {
+                          var icon = name.querySelector('.tile-icon');
+                          if (!icon) return;
+                          icon.style.display = '';
+                          name.style.whiteSpace = 'nowrap';
+                          // the name is as wide as its text (align-items: center of .metric): against the metric. In
+                          // fractions: scrollWidth and clientWidth are rounded, and half a pixel too much wraps the name
+                          var box = name.parentNode, cs = getComputedStyle(box);
+                          var room = box.getBoundingClientRect().width - parseFloat(cs.paddingLeft) -
+                            parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+                          if (name.getBoundingClientRect().width > room) icon.style.display = 'none';
+                          name.style.whiteSpace = '';
+                        });
+                      }
+                      window.addEventListener('resize', fitMetricIcons);
+                      // Radikal loads after the first bar is drawn, and its names are not as wide as the ones measured
+                      if (document.fonts && document.fonts.addEventListener) {
+                        document.fonts.addEventListener('loadingdone', fitMetricIcons);
+                      }
+
+                      // Rebuild the bar when the translations arrive: its labels are generated in JavaScript.
+                      // An open controls panel gets its translated labels (i18n.js, its listener runs first)
+                      // and can wrap to more rows: the window takes its new height
                       document.addEventListener('qz-translations-updated', function() {
                         updateHorizontalMetrics();
+                        fitWindowToControlsPanel();
                       });
 
                       // Function to handle auto resistance
@@ -1181,6 +1281,11 @@
                                                   else if (key === 'tile_target_power_enabled') {
                                                     tile_target_power_enabled = (msg.content[key] === true || msg.content[key] === 'true');
                                                   }
+                                                  // the tile icons switched off in the app: none in the bar and the table either
+                                                  else if (key === 'theme_tile_icon_enabled') {
+                                                    document.documentElement.classList.toggle('no-tile-icons',
+                                                      msg.content[key] === false || msg.content[key] === 'false');
+                                                  }
                                                 }
 
                                                 // Update which metrics are displayed based on preferences
@@ -1207,7 +1312,7 @@
                                               'inclination', 'inclination_lapavg',
                                               'inclination_lapmax', 'target_inclination', 'power_zone', 'power_zone_lapavg', 'power_zone_lapmax', 'target_power_zone', 'jouls',
                                               'row_remaining_time_s', 'row_remaining_time_m', 'row_remaining_time_h' , 'autoresistance', 'gears', 'elevation', 'pace_s' , 'pace_m',
-                                              'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow']
+                                              'avgpace_s', 'avgpace_m', 'maxpace_s' , 'maxpace_m', 'remaining_time_s', 'remaining_time_m', 'remaining_time_h', 'nextrow', 'training_row_index']
 
                                             // Set up workout data listener
                                             let ell = new MainWSQueueElement(null, function (msg) {
@@ -1269,6 +1374,7 @@
                                                           var peloton_offset = 0;
                                                           var gears = 0;
                                                           var nextrow = "";
+                                                          var training_row_index = -1; // -1: no workout loaded
                                                           var deviceType = -1;
                                                           var TREADMILL_TYPE = -1;
 
@@ -1353,6 +1459,8 @@
                                                               remaining_time_s = msg.content[key];
                                                             } else if (key === 'nextrow') {
                                                               nextrow = msg.content[key];
+                                                            } else if (key === 'training_row_index') {
+                                                              training_row_index = msg.content[key];
                                                             } else if (key === 'target_pace_h') {
                                                               target_pace_h = msg.content[key];
                                                             } else if (key === 'target_pace_m') {
@@ -1413,6 +1521,7 @@
                                                                             peloton_ask_already_running = true;
                                                                             document.getElementById("overlay").hidden = false;
                                                                             document.getElementById("metrics-bar").hidden = true;
+                                                                            fitWindowToQuestion();
                                                                           } else if (key === 'peloton_ask_start' && peloton_ask_already_running && (msg.content[key] === false || msg.content[key] === 'false')) {
                                                                             closeConfirmBox();
                                                                           } else if (key === 'autoresistance') {
@@ -1478,6 +1587,7 @@
                                                                                       peloton_offset: peloton_offset,
                                                                                       gears: gears,
                                                                                       nextrow: nextrow,
+                                                                                      training_row_index: training_row_index,
                                                                                       deviceType: deviceType,
                                                                                       TREADMILL_TYPE: TREADMILL_TYPE
                                                                                     });
@@ -1585,7 +1695,10 @@
                                                                                         $('.distance-value').html("<b>" + data.odometer.toFixed(2) + "</b>");
 
                                                                                         // Remaining time
-                                                                                        $('.rowremainingtime-value').html("<b>" + data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
+                                                                                        if (data.training_row_index < 0)
+                                                                                          $('.rowremainingtime-value').html("<b>&ndash;</b>");
+                                                                                        else
+                                                                                          $('.rowremainingtime-value').html("<b>" + data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
                                                                                                                          data.row_remaining_time_m.toString().padStart(2, "0") + ":" +
                                                                                                                          data.row_remaining_time_s.toString().padStart(2, "0") + "</b>");
 
@@ -1605,7 +1718,7 @@
                                                                                         $('.gears-value').html("<b>" + data.gears.toFixed(0) + "</b>");
                                                                                         // Pace
                                                                                               if(data.pace_s.toString() === "-1" || (data.pace_s.toString() === "0" && data.pace_m.toString() === "0")) {
-                                                                                                $('.pace-value').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-value').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 if(tile_target_pace_enabled && (data.target_pace_s.toString() !== "-1" && !(data.target_pace_s.toString() === "0" && data.target_pace_m.toString() === "0"))) {
                                                                                                   $('.pace-value').html("<b>" + data.pace_m.toString().padStart(1, "0") + ":" + data.pace_s.toString().padStart(2, "0") +
@@ -1617,13 +1730,13 @@
                                                                                               }
 
                                                                                               if(data.avgpace_s.toString() === "-1" || (data.avgpace_s.toString() === "0" && data.avgpace_m.toString() === "0")) {
-                                                                                                $('.pace-avg').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-avg').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 $('.pace-avg').html("<b>" + data.avgpace_m.toString().padStart(2, "0") + ":" + data.avgpace_s.toString().padStart(2, "0") + "</b>");
                                                                                               }
 
                                                                                               if(data.maxpace_s.toString() === "-1" || (data.maxpace_s.toString() === "0" && data.maxpace_m.toString() === "0")) {
-                                                                                                $('.pace-max').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
+                                                                                                $('.pace-max').html("<b>&ndash;</b>");
                                                                                               } else {
                                                                                                 $('.pace-max').html("<b>" + data.maxpace_m.toString().padStart(2, "0") + ":" + data.maxpace_s.toString().padStart(2, "0") + "</b>");
                                                                                               }
@@ -1738,7 +1851,10 @@
 
                                                                                                     // Update remaining time
                                                                                                     if ($('.horizontal-bar .rowremainingtime').length > 0) {
-                                                                                                      $('.horizontal-bar .rowremainingtime-value').html(data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
+                                                                                                      if (data.training_row_index < 0)
+                                                                                                        $('.horizontal-bar .rowremainingtime-value').html("&ndash;");
+                                                                                                      else
+                                                                                                        $('.horizontal-bar .rowremainingtime-value').html(data.row_remaining_time_h.toString().padStart(2, "0") + ":" +
                                                                                                                                       data.row_remaining_time_m.toString().padStart(2, "0") + ":" +
                                                                                                                                       data.row_remaining_time_s.toString().padStart(2, "0"));
                                                                                                     }
@@ -1756,7 +1872,7 @@
                                                                                                     // Update pace
                                                                                                     if ($('.horizontal-bar .pace').length > 0) {
                                                                                                       if(data.pace_s.toString() === "-1" || (data.pace_s.toString() === "0" && data.pace_m.toString() === "0")) {
-                                                                                                        $('.horizontal-bar .pace-value').html(qzTranslate('floating.notAvailable', 'N/A'));
+                                                                                                        $('.horizontal-bar .pace-value').html("&ndash;");
                                                                                                       } else {
                                                                                                         if(tile_target_pace_enabled && data.target_pace_s.toString() !== "-1" &&
                                                                                                            !(data.target_pace_s.toString() === "0" && data.target_pace_m.toString() === "0")) {
@@ -1769,8 +1885,12 @@
                                                                                                                                  data.pace_s.toString().padStart(2, "0"));
                                                                                                         }
                                                                                                       }
-                                                                                                      $('.horizontal-bar .pace .metric-avg span').html(data.avgpace_m.toString().padStart(1, "0") + ":" +
-                                                                                                                                      data.avgpace_s.toString().padStart(2, "0"));
+                                                                                                      if(data.avgpace_s.toString() === "-1" || (data.avgpace_s.toString() === "0" && data.avgpace_m.toString() === "0")) {
+                                                                                                        $('.horizontal-bar .pace .metric-avg span').html("&ndash;");
+                                                                                                      } else {
+                                                                                                        $('.horizontal-bar .pace .metric-avg span').html(data.avgpace_m.toString().padStart(1, "0") + ":" +
+                                                                                                                                        data.avgpace_s.toString().padStart(2, "0"));
+                                                                                                      }
                                                                                                     }
 
                                                                                                     // Update calories
@@ -1792,17 +1912,22 @@
                                                                                                   // Initialize the template when the page loads
                                                                                                   setTimeout(initializeTemplate, 0);
                                                                                                   
-                                                                                                  // Add global event listeners for any touch/click to enable dragging margins
+                                                                                                  // A touch asks for the dragging margins, but not on a button: it only does its own action. A click without
+                                                                                                  // a touch (TalkBack, a keyboard) still asks for them anywhere, on a button too
+                                                                                                  var buttonTouched = false;
+                                                                                                  function askDraggingMargins() {
+                                                                                                    if (!buttonTouched && typeof Android !== 'undefined' && Android.enableDraggingMargins) {
+                                                                                                      Android.enableDraggingMargins();
+                                                                                                    }
+                                                                                                  }
                                                                                                   document.addEventListener('click', function(event) {
-                                                                                                    if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                                                                                                      Android.enableDraggingMargins();
-                                                                                                    }
+                                                                                                    askDraggingMargins();
+                                                                                                    buttonTouched = false;
                                                                                                   });
-                                                                                                  
+
                                                                                                   document.addEventListener('touchstart', function(event) {
-                                                                                                    if (typeof Android !== 'undefined' && Android.enableDraggingMargins) {
-                                                                                                      Android.enableDraggingMargins();
-                                                                                                    }
+                                                                                                    buttonTouched = event.target.closest('button, .metric-selector-item') !== null;
+                                                                                                    askDraggingMargins();
                                                                                                   });
                                                                                                 </script>
                                                                                               </body>

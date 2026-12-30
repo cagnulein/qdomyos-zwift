@@ -107,13 +107,14 @@ void ftmsrower::updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source) {
     if (pm5StrokeSource != PM5StrokeSource::None && pm5StrokeSource != source)
         return;
 
-    const uint32_t delta = pm5StrokeSource == PM5StrokeSource::None || raw < pm5LastRawStrokeCount
-                               ? raw : raw - pm5LastRawStrokeCount;
+    const uint32_t delta = raw < pm5LastRawStrokeCount ? raw : raw - pm5LastRawStrokeCount;
     pm5LastRawStrokeCount = raw;
     pm5StrokeSource = source;
+    StrokesCount.setConsoleCounter(raw);
     // Stroke count and RowState arrive in separate notifications.
     if (delta > 0) {
-        StrokesCount += delta;
+        // set as a whole, not +=: the first one is a total of the console (metric::firstTotal())
+        StrokesCount = StrokesCount.counter() + delta;
         lastStroke = QDateTime::currentDateTime();
     }
 }
@@ -464,6 +465,8 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
     const bool calibratedDistance = usesCalibratedDistance();
     if (Flags.totDistance) {
+        const quint32 reportedDistance = quint8(newValue[index]) | (quint32(quint8(newValue[index + 1])) << 8) |
+                                         (quint32(quint8(newValue[index + 2])) << 16);
         if (calibratedDistance) {
             // Consume the field without overwriting the integrated odometer.
         } else if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
@@ -472,10 +475,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
         } else {
             // For other devices, use the distance from characteristic data
-            Distance = ((double)((((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) |
-                                  (uint32_t)((uint8_t)newValue.at(index + 1)) << 8) |
-                                 (uint32_t)((uint8_t)newValue.at(index)))) /
-                       1000.0;
+            Distance = reportedDistance / 1000.0;
         }
         index += 3;
     } else if (!calibratedDistance) {

@@ -64,8 +64,16 @@ ColumnLayout {
         color: "red"
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true;
-        height: window.textScale !== 1 ? Math.max(48, accordionText.y + accordionText.height + 13) : 48
+        height: Math.max(48, accordionText.y + accordionText.height + 13)
         Layout.preferredHeight: height
+
+        // As the header of AccordionElement: a button with its state in the name (on Android Qt reads
+        // the description only when the name is empty, QTBUG-128494); the press action of a screen
+        // reader opens or closes the section like a tap
+        Accessible.role: Accessible.Button
+        Accessible.name: rootElement.title + ", " + (rootElement.isOpen ? qsTranslate("UiSectionHeader", "Expanded")
+                                                                        : qsTranslate("UiSectionHeader", "Collapsed"))
+        Accessible.onPressAction: rootElement.isOpen = !rootElement.isOpen
 
         Rectangle{
            id:indicatRect
@@ -82,9 +90,11 @@ ColumnLayout {
             color: "#FFFFFF"
             font: window.headerFont
             text: rootElement.title
-            // A bigger text can run under the arrow: a long title wraps, and the header grows
-            width: window.textScale !== 1 ? indicatImg.x - x - 8 : implicitWidth
-            wrapMode: window.labelWrap
+            // A long title wraps before the arrow at any text size, and the header grows
+            width: indicatImg.x - x - 8
+            wrapMode: Text.Wrap
+            // Beside the dot in every language: Arabic and Hebrew would go to the arrow
+            horizontalAlignment: Text.AlignLeft
         }
         Image {
             // Centred on the first line of the title, like the dot

@@ -90,6 +90,11 @@
     function  process_latlon(msg) {
     let lat = parseFloat(msg.split(",")[0]);
     let lon = parseFloat(msg.split(",")[1]);
+    // no position now (a workout without coordinates loaded after the GPX): keep the last one and ask again
+    if (isNaN(lat) || isNaN(lon)) {
+        setTimeout(a,2000);
+        return;
+    }
     map.getView().animate({center: ol.proj.fromLonLat([lon, lat])});
 	markers.getSource().getFeatures()[0].getGeometry().setCoordinates(ol.proj.fromLonLat([lon, lat]));
     trackProgress(ol.proj.fromLonLat([lon, lat]));
