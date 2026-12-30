@@ -5,6 +5,7 @@
 #include "devices/bluetooth.h"
 #include "qzsettings.h"
 #include "trainprogram.h"
+#include "zwiftworkout.h"
 
 // A training program goes on after a restart of QZ: trainprogram::state() before it, trainprogram::resume() after it
 class TrainProgramResumeTest : public testing::Test {
@@ -57,6 +58,30 @@ class TrainProgramResumeTest : public testing::Test {
         row.speed = speed;
         row.forcespeed = true;
         return row;
+    }
+
+    // Exercise the real scheduler and its lap signal at a boundary, using the
+    // same state/clock seam as the existing resume tests. No wall-clock wait
+    // for a long warm-up or a treadmill odometer simulation is necessary.
+    void expectAutoLapAtBoundary(const QList<trainrow> &rows, int completed, bool expected) {
+        SCOPED_TRACE(completed);
+        ASSERT_LT(completed + 1, rows.size());
+        trainprogram::State place;
+        place.rows = place.loadedRows = rows;
+        place.currentStep = completed;
+        for (int i = 0; i <= completed; ++i)
+            place.ticks += QTime(0, 0, 0).secsTo(rows.at(i).duration);
+        place.stepElapsed = QTime(0, 0, 0).secsTo(rows.at(completed).duration);
+        if (rows.at(completed).distance > 0)
+            place.currentStepDistance = rows.at(completed).distance;
+
+        trainprogram program(QList<trainrow>(), manager);
+        QList<int> laps;
+        QObject::connect(&program, &trainprogram::lap, [&] { laps.append(program.currentRowIndex()); });
+        program.resume(place);
+        program.scheduler();
+        ASSERT_EQ(completed + 1, program.currentRowIndex());
+        EXPECT_EQ(expected ? QList<int>{completed} : QList<int>{}, laps);
     }
 
     static QList<trainrow> threeSteps() { return {step(60, 8), step(60, 12), step(60, 10)}; }
@@ -282,4 +307,69 @@ TEST(TrainProgramStepsTest, ARampIsOneStep) {
     EXPECT_EQ(3, trainprogram::logicalSteps(rows, rows.size()));
     EXPECT_EQ(2, trainprogram::logicalSteps(rows, 4));
     EXPECT_EQ(0, trainprogram::logicalSteps(rows, 0));
+}
+
+
+TEST_F(TrainProgramResumeTest, AutoLapAtRunningWarmupBoundaryAndMixedIntervals) {
+    settings.qsettings.setValue(QZSettings::trainprogram_auto_lap_on_segment, true);
+    // Reconstruct the reported workout structure: a three-mile progression
+    // represented by a time-exported warmup, followed by eight sets of
+    // 30 s uphill, 1/16 mi jog, 75 s uphill, 0.14 mi walk, and a 2 mi cooldown.
+    // The user's actual ZWO was not available.
+    QList<trainrow> rows = zwiftworkout::load(QByteArray(R"xml(
+        <workout_file><sportType>run</sportType><durationType>time</durationType>
+        <workout><Warmup Duration="1625" PowerLow="0.85" PowerHigh="0.99"
+                         Pace="2" Incline="0.005"/></workout></workout_file>)xml"));
+    ASSERT_GT(rows.size(), 1);
+    const int warmupRows = rows.size();
+    ASSERT_GT(QTime(0, 0, 0).secsTo(rows.last().rampDuration), 0);
+    ASSERT_GT(QTime(0, 0, 0).secsTo(rows.last().rampElapsed), 0);
+
+    auto distanceStep = [](double miles, double speed, double incline) {
+        trainrow row = step(0, speed);
+        row.distance = miles * 1.609344;
+        row.inclination = incline;
+        return row;
+    };
+    for (int repeat = 0; repeat < 8; ++repeat) {
+        trainrow uphill = step(30, 60 * 1.609344 / 8.0);
+        uphill.inclination = 5;
+        rows.append(uphill);
+        rows.append(distanceStep(0.0625, 60 * 1.609344 / (9 + 31.0 / 60), 1));
+        uphill = step(75, 60 * 1.609344 / (8 + 57.0 / 60));
+        uphill.inclination = 5;
+        rows.append(uphill);
+        rows.append(distanceStep(0.14, 60 * 1.609344 / 20, 1));
+    }
+    rows.append(distanceStep(2, 60 * 1.609344 / (9 + 14.0 / 60), 0.5));
+
+    // No false laps inside the ramp, one at the end, and one at each
+    // succeeding time/distance interval, including the last recovery.
+    for (int i = 0; i < warmupRows - 1; ++i)
+        expectAutoLapAtBoundary(rows, i, false);
+    for (int i = warmupRows - 1; i < rows.size() - 1; ++i)
+        expectAutoLapAtBoundary(rows, i, true);
+
+    settings.qsettings.setValue(QZSettings::trainprogram_auto_lap_on_segment, false);
+    expectAutoLapAtBoundary(rows, warmupRows - 1, false);
+    expectAutoLapAtBoundary(rows, warmupRows, false);
+    expectAutoLapAtBoundary(rows, warmupRows + 1, false);
+}
+
+TEST_F(TrainProgramResumeTest, AutoLapAtConsecutivePowerRampsAndPlainSteps) {
+    settings.qsettings.setValue(QZSettings::trainprogram_auto_lap_on_segment, true);
+    const auto rows = zwiftworkout::load(QByteArray(R"xml(
+        <workout_file><sportType>bike</sportType><workout>
+        <Warmup Duration="3" PowerLow="0.5" PowerHigh="0.75"/>
+        <Ramp Duration="3" PowerLow="0.75" PowerHigh="1.0"/>
+        <SteadyState Duration="30" Power="1.0"/>
+        <Cooldown Duration="3" PowerLow="0.7" PowerHigh="0.4"/>
+        </workout></workout_file>)xml"));
+    ASSERT_EQ(rows.size(), 10);
+    for (int i = 0; i < rows.size() - 1; ++i)
+        expectAutoLapAtBoundary(rows, i, i == 2 || i == 5 || i == 6);
+
+    // Non-ramp steps retain their existing lap behavior.
+    expectAutoLapAtBoundary(threeSteps(), 0, true);
+    expectAutoLapAtBoundary(threeSteps(), 1, true);
 }
