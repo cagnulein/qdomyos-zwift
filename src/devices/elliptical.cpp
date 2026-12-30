@@ -96,7 +96,7 @@ uint16_t elliptical::watts() {
         double VO2A = (VO2R * weight) / 1000.0;
         double hwatts = 75 * VO2A;
         double vwatts = ((9.8 * weight) * (currentInclination().value() / 100.0));
-        watts = hwatts + vwatts;
+        watts = qMax(0.0, hwatts + vwatts);
     }
     m_watt.setValue(watts);
     return m_watt.value();
