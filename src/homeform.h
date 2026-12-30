@@ -397,7 +397,7 @@ class homeform : public QObject {
     }
     // These two tiles are buttons only with such a sensor chosen
     Q_INVOKABLE bool cadenceOrPowerSensorChosen() const {
-        return !bluetooth::chosenCadenceSensor().isEmpty() || !bluetooth::chosenPowerSensor().isEmpty();
+        return bluetoothManager && bluetoothManager->searchesChosenSensors();
     }
     // The first data of a cadence or power sensor: a toast and a sound, the user may be walking already
     void sensorConnected(const QString &text) {

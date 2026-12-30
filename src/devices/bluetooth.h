@@ -309,6 +309,9 @@ class bluetooth : public QObject, public SignalHandler {
     // The cadence and the power sensor (a footpod too) chosen beside the machine; empty: none, or used as the machine
     static QString chosenCadenceSensor();
     static QString chosenPowerSensor();
+    static bool usesPowerSensor(BLUETOOTH_TYPE machine);
+    // Whether a tap on the cadence or step count tile has a sensor to look for beside this machine
+    bool searchesChosenSensors();
 
   private:
     bool useDiscovery = false;
@@ -554,7 +557,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool sensorSearchWaiting = false;
     // the heart rate came: heartRateSensorScan() goes on for the other sensors only
     bool heartRateSensorScanDone = false;
-    // heartRateSensorScan() runs during the first 5 minutes after the fitness machine first connects, with
+    // heartRateSensorScan() runs during the first 5 minutes after the fitness machine connects, with
     // heart_rate_belt_suggest on
     QTimer heartRateSensorScanTimer;
     qint64 heartRateSensorScanStartedMs = 0;

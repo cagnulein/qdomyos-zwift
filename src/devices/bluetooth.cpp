@@ -5159,6 +5159,9 @@ void bluetooth::reconnectHeartRateBelt(const QString &name, const QString &addre
         heartRateBelt && !heartRateBeltName.startsWith(QStringLiteral("Disabled")) &&
         isChosen(heartRateBelt->bluetoothDevice);
 
+    // this search replaces the one of a tap on the cadence or step count tile: that one goes on after it
+    if (sensorSearchOnTap)
+        sensorSearchWaiting = true;
     stopHeartRateBeltDiscovery();
     if (heartRateBelt) {
         heartRateBelt->disconnect();
@@ -5308,7 +5311,14 @@ bool bluetooth::cadenceSensorMissing() {
 // QZ reads a power sensor beside a bike or a treadmill only
 bool bluetooth::powerSensorMissing() {
     return this->device() && !powerSensor && !powerSensorRun && !chosenPowerSensor().isEmpty() &&
-           (this->device()->deviceType() == BIKE || this->device()->deviceType() == TREADMILL);
+           usesPowerSensor(this->device()->deviceType());
+}
+
+bool bluetooth::usesPowerSensor(BLUETOOTH_TYPE machine) { return machine == BIKE || machine == TREADMILL; }
+
+bool bluetooth::searchesChosenSensors() {
+    return !chosenCadenceSensor().isEmpty() ||
+           (!chosenPowerSensor().isEmpty() && (!this->device() || usesPowerSensor(this->device()->deviceType())));
 }
 
 bool bluetooth::isChosenCadenceSensor(const QBluetoothDeviceInfo &b) {
@@ -5401,11 +5411,12 @@ void bluetooth::searchChosenSensors() {
     if (!this->device())
         return;
     if (!cadenceSensorMissing() && !powerSensorMissing()) {
-        bluetoothdevice *sensor = powerSensorRun;
-        if (!sensor)
-            sensor = powerSensor;
-        if (!sensor)
-            sensor = cadenceSensor;
+        // of two sensors the one still connecting
+        bluetoothdevice *sensor = nullptr;
+        for (bluetoothdevice *s : QList<bluetoothdevice *>{powerSensorRun, powerSensor, cadenceSensor}) {
+            if (s && (!sensor || !s->connected()))
+                sensor = s;
+        }
         if (sensor && homeform::singleton())
             homeform::singleton()->setToastRequested(
                 (sensor->connected() ? QObject::tr("%1 connected!") : QObject::tr("Connecting to %1..."))
@@ -5544,8 +5555,7 @@ void bluetooth::startSensorScan(const QString &heartRateBeltName, bool onTap, bo
                         connectPowerSensor(b);
                     if (beltFound)
                         connectHeartRateBelt(b);
-                    // the scan stops for the connection: another one for what is still missing. Not without end: each
-                    // sensor is found once
+                    // a new scan for what is still missing. Not without end: each sensor is found once
                     if (cadenceSensorMissing() || powerSensorMissing() || (lookForHeartRate && !beltFound))
                         startSensorScan(beltFound ? QString() : heartRateBeltName, onTap, sensorsOnTap);
                     return;
@@ -5627,6 +5637,9 @@ void bluetooth::restart() {
     }
 
     sensorSearchWaiting = false;
+    // the sensors go with the machine: the 5 minutes of heartRateSensorScan() start again when it is back
+    heartRateSensorScanTimer.stop();
+    heartRateSensorScanStartedMs = 0;
     stopHeartRateBeltDiscovery();
     devices.clear();
     strongestRssi.clear();

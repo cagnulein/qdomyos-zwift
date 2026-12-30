@@ -3578,7 +3578,7 @@
     {
       "key": "cadence_sensor_name",
       "name": "Cadence Sensor",
-      "description": "Use this setting to connect QZ to your cadence sensor. Default is Disabled. If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.",
+      "description": "Use this setting to connect QZ to your cadence sensor. Default is Disabled.",
       "parent": "Cadence Sensor Options",
       "type": "string",
       "qmlType": "string",
@@ -3679,7 +3679,7 @@
     {
       "key": "power_sensor_name",
       "name": "Power Sensor",
-      "description": "Leave on Disabled or select from list of found Bluetooth devices. If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.",
+      "description": "Leave on Disabled or select from list of found Bluetooth devices.",
       "parent": "Power Sensor Options",
       "type": "string",
       "qmlType": "string",
@@ -17018,7 +17018,7 @@
     {
       "key": "heart_rate_belt_suggest",
       "name": "Search for a Heart Rate Sensor at Start",
-      "description": "During the first 5 minutes after the fitness machine connects, while no heart rate comes, QZ searches for a heart rate sensor once a minute: it connects the chosen heart belt as soon as it is found or, with none chosen, offers one found nearby. It also looks for the chosen cadence and power sensors (a footpod too) that are not connected yet. A tap on the heart rate tile or the Bluetooth icon on the home page searches at any time.",
+      "description": "During the first 5 minutes after the fitness machine connects, while no heart rate comes, QZ searches for a heart rate sensor once a minute: it connects the chosen heart belt as soon as it is found or, with none chosen, offers one found nearby. A tap on the heart rate tile or the Bluetooth icon on the home page searches at any time.",
       "parent": "Heart Rate Options",
       "type": "boolean",
       "qmlType": "bool",

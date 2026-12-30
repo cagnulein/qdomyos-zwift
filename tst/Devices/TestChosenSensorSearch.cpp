@@ -83,3 +83,11 @@ TEST_F(ChosenSensorSearch, SpeedSensorUsedAsTheBikeIsNotTheCadenceSensorToo) {
     EXPECT_FALSE(bluetooth::isChosenSensor(cadence, QStringLiteral("XOSS_VOR_S1"), QStringLiteral("XOSS_VOR_S1")));
     EXPECT_TRUE(bluetooth::isChosenSensor(cadence, QStringLiteral("XOSS_VOR_C2"), QStringLiteral("XOSS_VOR_S1")));
 }
+
+// QZ makes no power sensor beside the other machines: the tiles are not buttons for it there
+TEST_F(ChosenSensorSearch, PowerSensorOnlyBesideABikeOrATreadmill) {
+    EXPECT_TRUE(bluetooth::usesPowerSensor(BIKE));
+    EXPECT_TRUE(bluetooth::usesPowerSensor(TREADMILL));
+    EXPECT_FALSE(bluetooth::usesPowerSensor(ROWING));
+    EXPECT_FALSE(bluetooth::usesPowerSensor(ELLIPTICAL));
+}
