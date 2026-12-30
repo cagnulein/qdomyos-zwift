@@ -79,11 +79,15 @@ public class BikeChannelController {
                                                  EquipmentState state) {
                 equipmentType = type;
                 equipmentState = state;
-                QLog.d(TAG, "Equipment type: " + type + ", State: " + state);
+                QLog.d(TAG, "Equipment type: " + type + ", State: " + state +
+                       ", ANT diagnostic timestamp: " + estTimestamp + ", flags: " + eventFlags +
+                       ", FE bike data subscribed: " + isSubscribedToBikeData);
 
                 // Many smart trainers (e.g. Tacx Flow) report as TRAINER while still exposing bike metrics.
                 // Subscribe to bike-specific data for BIKE and TRAINER.
                 if ((type == EquipmentType.BIKE || type == EquipmentType.TRAINER) && !isSubscribedToBikeData) {
+                    QLog.d(TAG, "ANT diagnostic: subscribing to FE bike data, type=" + type +
+                               ", FE connection available=" + (fePcc != null));
                     subscribeToBikeSpecificData();
                     isSubscribedToBikeData = true;
                 }
@@ -119,7 +123,8 @@ public class BikeChannelController {
                         case SUCCESS:
                             fePcc = result;
                             isConnected = true;
-                            QLog.d(TAG, "Connected to fitness equipment: " + result.getDeviceName());
+                            QLog.d(TAG, "Connected to fitness equipment: " + result.getDeviceName() +
+                                 " (ANT device #" + result.getAntDeviceNumber() + ", state: " + initialDeviceState + ")");
                             subscribeToBikeEvents();
                             break;
                         case CHANNEL_NOT_AVAILABLE:
@@ -171,7 +176,9 @@ public class BikeChannelController {
                         case SUCCESS:
                             powerPcc = result;
                             isPowerConnected = true;
-                            QLog.d(TAG, "Connected to power sensor: " + result.getDeviceName() + " (Device #" + deviceNumber + ")");
+                            QLog.d(TAG, "Connected to power sensor: " + result.getDeviceName() +
+                                 " (ANT device #" + result.getAntDeviceNumber() + ", requested #" + deviceNumber +
+                                 ", state: " + initialDeviceState + ")");
                             subscribeToPowerSensorEvents();
                             break;
                         case CHANNEL_NOT_AVAILABLE:
@@ -271,6 +278,10 @@ public class BikeChannelController {
                                                            BigDecimal instantaneousSpeed, boolean virtualInstantaneousSpeed,
                                                            int instantaneousHeartRate, HeartRateDataSource source) {
 
+                    QLog.d(TAG, "ANT diagnostic FE general: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", speed=" + instantaneousSpeed +
+                               "m/s, virtualSpeed=" + virtualInstantaneousSpeed + ", distance=" + cumulativeDistance);
+
                     if (elapsedTime != null && elapsedTime.intValue() != -1) {
                         BikeChannelController.this.elapsedTime = elapsedTime;
                     }
@@ -305,6 +316,10 @@ public class BikeChannelController {
                 public void onNewBikeData(long estTimestamp, EnumSet<EventFlag> eventFlags,
                                         int instantaneousCadence, int instantaneousPower) {
 
+                    QLog.d(TAG, "ANT diagnostic FE bike: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", sdkCadence=" + instantaneousCadence +
+                               "rpm, sdkPower=" + instantaneousPower + "W");
+
                     if (instantaneousCadence != -1) {
                         cadence = instantaneousCadence;
                     }
@@ -327,6 +342,9 @@ public class BikeChannelController {
                 public void onNewRawPowerOnlyData(long estTimestamp, EnumSet<EventFlag> eventFlags,
                                                 long powerOnlyUpdateEventCount, int instantaneousPower,
                                                 long accumulatedPower) {
+                    QLog.d(TAG, "ANT diagnostic Bike Power instantaneous: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", count=" + powerOnlyUpdateEventCount +
+                               ", power=" + instantaneousPower + "W, accumulatedPower=" + accumulatedPower);
                     if (instantaneousPower != -1) {
                         powerSensorPower = instantaneousPower;
                         QLog.d(TAG, "Power Sensor Data - Power: " + powerSensorPower + "W");
@@ -340,6 +358,9 @@ public class BikeChannelController {
                 public void onNewInstantaneousCadence(long estTimestamp, EnumSet<EventFlag> eventFlags,
                                                       AntPlusBikePowerPcc.DataSource dataSource,
                                                       int instantaneousCadence) {
+                    QLog.d(TAG, "ANT diagnostic Bike Power instantaneous cadence: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", source=" + dataSource +
+                               ", cadence=" + instantaneousCadence + "rpm");
                     if (instantaneousCadence > 0 && instantaneousCadence != 0xFF) {
                         powerSensorCadence = instantaneousCadence;
                         QLog.d(TAG, "Power Sensor Instant Cadence - Cadence: " + powerSensorCadence + "rpm");
@@ -352,6 +373,9 @@ public class BikeChannelController {
                 public void onNewCalculatedCrankCadence(long estTimestamp, EnumSet<EventFlag> eventFlags,
                                                         AntPlusBikePowerPcc.DataSource dataSource,
                                                         BigDecimal calculatedCrankCadence) {
+                    QLog.d(TAG, "ANT diagnostic Bike Power calculated cadence: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", source=" + dataSource +
+                               ", cadence=" + calculatedCrankCadence + "rpm");
                     if (calculatedCrankCadence != null) {
                         int cadenceValue = calculatedCrankCadence.intValue();
                         if (cadenceValue > 0) {
@@ -368,6 +392,9 @@ public class BikeChannelController {
                 public void onNewCalculatedPower(long estTimestamp, EnumSet<EventFlag> eventFlags,
                                                 AntPlusBikePowerPcc.DataSource dataSource,
                                                 BigDecimal calculatedPower) {
+                    QLog.d(TAG, "ANT diagnostic Bike Power calculated: timestamp=" + estTimestamp +
+                               ", flags=" + eventFlags + ", source=" + dataSource +
+                               ", power=" + calculatedPower + "W");
                     if (calculatedPower != null && calculatedPower.intValue() != -1) {
                         powerSensorPower = calculatedPower.intValue();
                         QLog.d(TAG, "Power Sensor Calculated Data - Power: " + powerSensorPower + "W");
