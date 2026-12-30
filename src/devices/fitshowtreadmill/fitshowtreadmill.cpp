@@ -931,6 +931,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit inclinationChanged(0.0, 0.0);
             }
         }
+        // The belt stands: the idle and countdown packets have no speed, the paused ones keep the last speed. Without a
+        // time the next packet adds no distance and no calories, it only starts to count again. In STOP the belt slows
+        // down and still counts.
+        const bool beltMoves = full_len >= 16 && (par == FITSHOW_STATUS_RUNNING || par == FITSHOW_STATUS_STOP ||
+                                                  par == FITSHOW_STATUS_END);
+        if (!beltMoves)
+            lastTimeCharacteristicChanged = QDateTime();
     } else if (cmd == FITSHOW_SYS_DATA) {
         if (par == FITSHOW_DATA_INFO) {
             if (len > 13) {

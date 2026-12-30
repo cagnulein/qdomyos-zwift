@@ -213,11 +213,15 @@ TEST_F(LogReplayTest, FitShowWinfita) {
     replayFitShowTreadmill(QStringLiteral("fitshow-winfita.csv"), 267, IMMEDIATE);
 }
 
+// #1303
+TEST_F(LogReplayTest, FitShowNoblePro) {
+    replayFitShowTreadmill(QStringLiteral("fitshow-noblepro.csv"), 737, IMMEDIATE);
+}
+
 // The distance and the calories are the last ones QZ printed in the log, when it counted them with the real clock. The
 // time in the log is the one of the packet, QZ read the clock a few milliseconds later
 TEST_F(LogReplayTest, FitShowTunturiT80WithTime) {
-    // Up to the last packet of the moving belt. The console then stands for 47 seconds and sends a last packet with the
-    // old speed: the driver counts all that time as distance, the test build of the log did not
+    // Up to the last packet of the moving belt
     const Timing untilTheStop{true, 1, 200795};
     const double weight = 65; // from the log
     const Totals totals =
@@ -226,6 +230,32 @@ TEST_F(LogReplayTest, FitShowTunturiT80WithTime) {
     EXPECT_NEAR(totals.distance, 0.141117, 0.00003);
     EXPECT_NEAR(totals.calories, 16.808, 0.01);
     EXPECT_NEAR(totals.elapsed, 200.795, FITSHOW_REFRESH_MS / 1000.0);
+
+    // For 47 seconds the console then sends only packets without a speed, and after them one more with the old speed.
+    // The belt did not move
+    const Totals all = replayFitShowTreadmill(QStringLiteral("fitshow-tunturi-t80.csv"), 1177, RECORDED, weight);
+    EXPECT_NEAR(all.distance, totals.distance, 1e-9);
+    EXPECT_NEAR(all.calories, totals.calories, 1e-6);
+    EXPECT_NEAR(all.elapsed, 258.481, FITSHOW_REFRESH_MS / 1000.0);
+}
+
+// Four starts. Between them the belt stands for 10, 36 and 54 seconds: idle, or paused with the last speed still in the
+// packets. It ends with a pause of 37 seconds
+TEST_F(LogReplayTest, FitShowNobleProResumeWithTime) {
+    const Totals totals = replayFitShowTreadmill(QStringLiteral("fitshow-noblepro.csv"), 737, RECORDED);
+    // the console counts 2 + 101 + 10 + 19 whole meters, from 0 at each start
+    EXPECT_GE(totals.distance, 0.132);
+    EXPECT_LE(totals.distance, 0.136);
+    // speed x interval while the belt moves, without the first interval, which the driver never counts
+    EXPECT_NEAR(totals.distance, 0.134445, 0.00001);
+}
+
+// Two packets of this moving belt are 4.7 seconds apart: that time counts. The expected distance is the sum of speed x
+// interval, without the first one, which the driver never counts. The calories of this log are wrong: they come from a
+// power below zero
+TEST_F(LogReplayTest, FitShowTrinfitT15WithTime) {
+    const Totals totals = replayFitShowTreadmill(QStringLiteral("fitshow-trinfit-t15.csv"), 285, RECORDED);
+    EXPECT_NEAR(totals.distance, 0.022591, 0.00001);
 }
 
 TEST_F(LogReplayTest, FitShowWinfitaWithTime) {
