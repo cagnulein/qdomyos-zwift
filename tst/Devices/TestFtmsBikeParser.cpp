@@ -612,6 +612,11 @@ class FtmsBikeSimulationReplayTestAccess {
 
     static void tick(ftmsbike &bike) { bike.update(); }
     static void stopTimer(ftmsbike &bike) { bike.refresh->stop(); }
+    static void resistanceLevelOnlyReady(ftmsbike &bike) {
+        bike.resistance_lvl_mode = true;
+        bike.initDone = true;
+    }
+    static void requestStop(ftmsbike &bike) { bike.requestStop = 1; }
     static virtualbike *attachVirtualBike(ftmsbike &bike, bool dircon) {
         auto *manager = dircon ? new DirconManager(&bike, 0, 1.0) : nullptr;
         auto *v = new virtualbike(&bike, false, false, 0, 1.0, false, manager);
@@ -636,6 +641,10 @@ class FtmsBikeSimulationReplayTestAccess {
             return -1;
         QByteArray reply;
         // Exact FTMS callback shared by the BLE 2AD9 and 0003 handlers.
+        return v.receiveBleFtmsFrame(QLowEnergyCharacteristic(), raw, reply, true);
+    }
+    static int receiveBleFrame(virtualbike &v, const QByteArray &raw) {
+        QByteArray reply;
         return v.receiveBleFtmsFrame(QLowEnergyCharacteristic(), raw, reply, true);
     }
     static void receiveBleGear(virtualbike &v, const QByteArray &protobuf) {
@@ -671,8 +680,9 @@ class SimulationReplayTestBike : public ftmsbike {
     SimulationReplayTestBike() : ftmsbike(false, false, 0, 1.0) {}
     QList<QByteArray> writes;
     bool hardwareReady = false;
+    QLowEnergyController::ControllerState controllerState = QLowEnergyController::DiscoveredState;
     QLowEnergyController::ControllerState trainerControllerState() const override {
-        return QLowEnergyController::DiscoveredState;
+        return controllerState;
     }
     bool trainerControlPointAvailable() const override { return hardwareReady; }
     bool writeCharacteristic(uint8_t *data, uint8_t size, const QString &, bool, bool) override {
@@ -1141,4 +1151,78 @@ TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
     EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C")));
     EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
     EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
+}
+
+// Anonymized control events from the recorded session. Exercise the same
+// update entry point as GPX and the on-screen gear button.
+TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyRecordedGpxStopAndGearReplay) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S29C-TEST"), 0);
+    device.hardwareReady = true;
+    Access::resistanceLevelOnlyReady(device);
+    for (int target = 1; target <= 5; ++target) {
+        device.changeResistance(target);
+        Access::tick(device);
+        ASSERT_EQ(1, device.writes.size());
+        EXPECT_EQ(ftmsbike::ftmsResistanceTargetPacket(target, 1, 32), device.writes.takeFirst());
+    }
+    // 15:36:51: GPX's existing translation supplies 12, followed by grade.
+    device.changeResistance(12);
+    device.changeInclination(6.86673, 6.86673);
+    Access::tick(device);
+    expectWrite("047800");
+    Access::requestStop(device);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    // Exercise update across a simulated trainer link loss and restoration.
+    device.controllerState = QLowEnergyController::UnconnectedState;
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    device.controllerState = QLowEnergyController::DiscoveredState;
+    device.changeResistance(5);
+    Access::tick(device);
+    expectWrite("043200");
+    device.setGears(1);
+    Access::tick(device);
+    expectWrite("043c00");
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST(FtmsBikeParserTest, ResistanceLevelOnlyFeatureIsExplicitlyScoped) {
+    EXPECT_TRUE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("mrk-s29c-1234")));
+    EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("MRK-S28-1234")));
+    EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("SUITO")));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyZwiftGradeUsesResistance) {
+    auto *v = setupTransport();
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S29C-TEST"), 0);
+    Access::resistanceLevelOnlyReady(device);
+    settings.qsettings.setValue(QZSettings::virtualbike_forceresistance, true);
+    // Zwift's 2AD9 simulation command is filtered at the physical bike; the
+    // shared virtual-bike processor translates its slope into resistance.
+    const QByteArray raw = QByteArray::fromHex("110000ae022828");
+    // A previously cached simulation must not survive the incoming command.
+    Access::acceptedSimulation(device, raw);
+    ASSERT_EQ(CP_OK, Access::receiveBleFrame(*v, raw));
+    Access::tick(device);
+    expectWrite("046e00");
+    device.setGears(1);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    Access::tick(device);
+    expectWrite("047800");
+    Access::disconnectBleOrIos(*v);
+    EXPECT_FALSE(v->ftmsDeviceConnected());
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    // Reconnect the app with a new level 5 request, then shift once.
+    ASSERT_EQ(CP_OK, Access::receiveBleFrame(*v, QByteArray::fromHex("043200")));
+    EXPECT_TRUE(v->ftmsDeviceConnected());
+    Access::tick(device);
+    expectWrite("043c00");
+    device.setGears(2);
+    Access::tick(device);
+    expectWrite("044600");
 }

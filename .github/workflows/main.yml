@@ -552,6 +552,19 @@ jobs:
       - name: Test
         run: cd tst; GTEST_OUTPUT=xml:test-results/ GTEST_COLOR=1 ./qdomyos-zwift-tests; cd ..
 
+      - name: Verify resistance-only FTMS replay
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/ftms-resistance-only.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsSimulationGearReplayTest.ResistanceLevelOnly*:FtmsBikeParserTest.ResistanceLevelOnlyFeatureIsExplicitlyScoped:FtmsSimulationGearReplayTest.StandaloneGpxUsesNewAndLastRawInclinationWithoutExternalReplay:FtmsSimulationGearReplayTest.OtherModeCommandsAndDisconnectDiscardCachedSimulation'
+          python3 - <<'PYTEST'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/ftms-resistance-only.xml").getroot()
+          cases = [case for suite in root.findall("testsuite") for case in suite.findall("testcase")]
+          assert len(cases) == 5, len(cases)
+          assert all(case.get("status") == "run" and case.get("result") == "completed"
+                     and case.find("failure") is None for case in cases)
+          PYTEST
+
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
