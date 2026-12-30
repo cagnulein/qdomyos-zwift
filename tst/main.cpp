@@ -149,6 +149,9 @@ int main(int argc, char *argv[])
     }
 
     QCoreApplication app{argc, argv};
+    // Without an organization QSettings has no registry key on Windows: what a test writes is lost
+    QCoreApplication::setOrganizationName(QStringLiteral("QDomyosZwiftTests"));
+    QCoreApplication::setApplicationName(QStringLiteral("qdomyos-zwift-tests"));
 
     DeviceTestDataIndex::Initialize();
 

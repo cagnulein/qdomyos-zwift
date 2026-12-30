@@ -388,6 +388,9 @@ void BluetoothDeviceTestSuite::test_deviceDetection_exclusions() {
 class MerachT12PriorityTestSuite : public BluetoothDeviceTestSuite {};
 
 TEST_P(MerachT12PriorityTestSuite, FitShowTakesPriorityOverFitPlus) {
+#ifdef Q_OS_WIN
+    GTEST_SKIP() << "On Windows bluetooth::deviceDiscovered() makes no second device next to a connected one";
+#endif
     const auto *fitPlusData = DeviceTestDataIndex::GetTestData(DeviceIndex::FitPlusVirtufitEtappeX100);
     ASSERT_NE(nullptr, fitPlusData);
 
