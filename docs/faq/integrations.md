@@ -295,6 +295,8 @@ The RENPHO physical knob can also be used first to tune and test the virtual gea
 
 If using a Bluetooth media/volume remote instead, QZ handles volume-up and volume-down key events as gear controls when the corresponding option is enabled. On Android, the system volume overlay may still briefly appear when those keys are pressed; that does not prevent QZ from using the key presses as gear changes.
 
+**Tacx Flux 2 + Zwift Click V2:** A rider using QZ and ROUVY on separate Android phones reported that ROUVY connected to QZ's **ELITE AVANTI** virtual trainer and that QZ detected the Click V2 after it was first woken using the Zwift app. For QZ-owned shifting, close Zwift after waking the controller so QZ can connect to it. The rider had been advised to update from QZ 2.20.29 to the current Android beta; the exact installed build was not reported. The report confirms the connection and controller setup, not the calibration of the lowest gear or equivalence to outdoor gear ratios.
+
 ## Can I keep my ProForm TDF bike's physical gears under manual control while ROUVY changes its incline?
 
 On a supported ProForm TDF bike with independently adjustable physical incline and electronic resistance, try disabling **Zwift Force Resistance** in QZ's **Experimental Settings**. Despite the setting name, this can affect the ROUVY bridge as well.
