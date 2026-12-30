@@ -45,6 +45,58 @@ class WorkoutTracking: NSObject {
     var workoutSession: HKWorkoutSession!
     var workoutBuilder: HKLiveWorkoutBuilder!
 
+    private let segmentLock = NSLock()
+    private var segmentBoundaries: Set<WorkoutBoundary> = []
+    private var segmentSessionStart: Date?
+
+    func recordWorkoutBoundaries(_ boundaries: [WorkoutBoundary]) {
+        segmentLock.lock()
+        guard let start = segmentSessionStart else {
+            segmentLock.unlock()
+            return
+        }
+        let previousCount = segmentBoundaries.count
+        for boundary in boundaries where boundary.timestamp.isFinite && boundary.timestamp > start.timeIntervalSince1970 {
+            segmentBoundaries.insert(boundary)
+        }
+        let count = segmentBoundaries.count
+        segmentLock.unlock()
+        if count != previousCount {
+            WatchKitConnection.shared.sendDebug("HealthKit boundaries received=\(count)")
+        }
+    }
+
+    private func endCollectionWithSegments(_ builder: HKWorkoutBuilder, end: Date,
+                                           completion: @escaping (Bool, Error?) -> Void) {
+        segmentLock.lock()
+        let start = segmentSessionStart
+        let boundaries = Array(segmentBoundaries)
+        segmentSessionStart = nil
+        segmentBoundaries.removeAll()
+        segmentLock.unlock()
+        guard let sessionStart = start, (sport == 1 || sport == 2) else {
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let collectionStart = builder.startDate ?? sessionStart
+        let segments = workoutTrainingSegments(start: collectionStart, end: end, boundaries: boundaries)
+        let laps = workoutDistanceLaps(start: collectionStart, end: end, boundaries: boundaries)
+        guard !segments.isEmpty || !laps.isEmpty else {
+            WatchKitConnection.shared.sendDebug("HealthKit no eligible laps or segments")
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let events = segments.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) } +
+            laps.map { HKWorkoutEvent(type: .lap, dateInterval: $0.interval,
+                                      metadata: [HKMetadataKeyLapLength: HKQuantity(unit: .meter(), doubleValue: $0.meters)]) }
+        WatchKitConnection.shared.sendDebug("HealthKit laps=\(laps.count) segments=\(segments.count)")
+        builder.addWorkoutEvents(events) { success, error in
+            WatchKitConnection.shared.sendDebug("HealthKit events added=\(success) error=\(String(describing: error))")
+            if let error = error { print("Watch workout events: \(error)") }
+            builder.endCollection(withEnd: end, completion: completion)
+        }
+    }
+
     weak var delegate: WorkoutTrackingDelegate?
 
     override init() {
@@ -231,6 +283,10 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
     }
     
     func startWorkOut() {
+        segmentLock.lock()
+        segmentBoundaries.removeAll()
+        segmentSessionStart = Date()
+        segmentLock.unlock()
         WorkoutTracking.lastDateMetric = Date()
         // Reset flights climbed and elevation gain for new workout
         WorkoutTracking.flightsClimbed = 0
@@ -269,6 +325,10 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         workoutSession.stopActivity(with: Date())
         if !saveToHealth {
             // Do not finish the builder: that would persist the workout and its samples.
+            segmentLock.lock()
+            segmentSessionStart = nil
+            segmentBoundaries.removeAll()
+            segmentLock.unlock()
             workoutBuilder.discardWorkout()
             workoutSession.end()
             WorkoutTracking.flightsClimbed = 0
@@ -488,8 +548,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     }
                 }
 
-                // End the data collection
-                self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
+                // Persist interval events before ending the builder.
+                self.endCollectionWithSegments(self.workoutBuilder, end: Date()) { (success, error) in
                     if let error = error {
                         print(error)
                     }
@@ -499,6 +559,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                         if let error = error {
                             print(error)
                         }
+                        let savedEvents = workout?.workoutEvents ?? []
+                        WatchKitConnection.shared.sendDebug("HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count) error=\(String(describing: error))")
                         workout?.setValue(stepsQuantity, forKey: "totalSteps")
                         workout?.setValue(quantityMiles, forKey: "totalDistance")
                         // Set total energy burned on the workout

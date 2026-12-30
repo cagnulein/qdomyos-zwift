@@ -1904,6 +1904,10 @@ public:
     void StartRequested();
     void StopRequested();
     void Lap();
+    void lapWithDistance(double autoLapMeters);
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    void recordHealthSegment();
+#endif
     void LargeButton(const QString &);
     void volumeDown();
     void volumeUp();

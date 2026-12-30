@@ -87,6 +87,11 @@ jobs:
             exit 1
           fi
 
+      - name: Test HealthKit segment intervals
+        run: |
+          xcrun swiftc src/ios/WorkoutSegmentIntervals.swift tst/HealthKitSegments/main.swift -o "$RUNNER_TEMP/healthkit-segment-tests"
+          "$RUNNER_TEMP/healthkit-segment-tests"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:

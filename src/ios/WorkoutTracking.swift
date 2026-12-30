@@ -59,6 +59,39 @@ protocol WorkoutTrackingProtocol {
 
     weak var delegate: WorkoutTrackingDelegate?
 
+    @objc func recordHealthSegment() {
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .segment))
+    }
+
+    @objc func recordHealthDistanceLap(_ meters: Double) {
+        guard meters.isFinite, meters > 0 else { return }
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .distanceLap, meters: meters))
+    }
+
+    @objc func recordHealthLapReset() {
+        WatchKitConnection.recordWorkoutBoundary(WorkoutBoundary(timestamp: Date().timeIntervalSince1970, kind: .segmentAndLapReset))
+    }
+
+    private func endCollectionWithSegments(_ builder: HKWorkoutBuilder, end: Date,
+                                           completion: @escaping (Bool, Error?) -> Void) {
+        let start = builder.startDate ?? WorkoutTracking.sessionStartDate
+        let boundaries = WatchKitConnection.recordedWorkoutBoundaries()
+        let segments = workoutTrainingSegments(start: start, end: end, boundaries: boundaries)
+        let laps = workoutDistanceLaps(start: start, end: end, boundaries: boundaries)
+        guard (!segments.isEmpty || !laps.isEmpty), WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1 else {
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let events = segments.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) } +
+            laps.map { HKWorkoutEvent(type: .lap, dateInterval: $0.interval,
+                                      metadata: [HKMetadataKeyLapLength: HKQuantity(unit: .meter(), doubleValue: $0.meters)]) }
+        SwiftDebug.qtDebug("WorkoutTracking HealthKit laps=\(laps.count) segments=\(segments.count)")
+        builder.addWorkoutEvents(events) { success, error in
+            SwiftDebug.qtDebug("WorkoutTracking HealthKit events added=\(success) error=\(String(describing: error))")
+            builder.endCollection(withEnd: end, completion: completion)
+        }
+    }
+
     override init() {
         super.init()
     }
@@ -514,7 +547,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                 }
 
                 // End the data collection - only do this once
-                WorkoutTracking.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
+                self.endCollectionWithSegments(WorkoutTracking.workoutBuilder, end: Date()) { (success, error) in
                     if let error = error {
                         print(error)
                         SwiftDebug.qtDebug("WorkoutTracking: " + error.localizedDescription)
@@ -529,6 +562,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                             return
                         }
 
+                        let savedEvents = workout?.workoutEvents ?? []
+                        SwiftDebug.qtDebug("WorkoutTracking HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count)")
                         // Set total energy burned on the workout
                         let totalEnergy = WorkoutTracking.totalKcal > 0 ? WorkoutTracking.totalKcal : activeEnergyBurned
                         let totalEnergyQuantity = HKQuantity(unit: unit, doubleValue: totalEnergy)
@@ -960,7 +995,8 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
 
         // Wait for pending summary writes before ending collection, then finish exactly once.
         let finishCollection: () -> Void = { [weak self] in
-            builder.endCollection(withEnd: date) { success, error in
+            guard let owner = self else { return }
+            owner.endCollectionWithSegments(builder, end: date) { success, error in
                 guard success else {
                     SwiftDebug.qtDebug("WorkoutTracking: Native end collection failed: \(String(describing: error))")
                     DispatchQueue.main.async { self?.abortNativeWorkout(session, builder: builder) }
@@ -968,6 +1004,8 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
                 }
                 builder.finishWorkout { workout, error in
                     SwiftDebug.qtDebug("WorkoutTracking: Native workout finished: \(workout != nil), error: \(String(describing: error))")
+                    let savedEvents = workout?.workoutEvents ?? []
+                    SwiftDebug.qtDebug("WorkoutTracking HealthKit saved laps=\(savedEvents.filter { $0.type == .lap }.count) segments=\(savedEvents.filter { $0.type == .segment }.count)")
                     DispatchQueue.main.async {
                         guard let self = self, self.nativeWorkoutSession === session else { return }
                         self.nativeWorkoutSession = nil
