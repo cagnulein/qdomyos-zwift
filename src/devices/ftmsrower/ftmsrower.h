@@ -40,8 +40,11 @@ class ftmsrower : public rower {
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void clearStats() override;
+    void setPaused(bool p) override;
+    bool usesCalibratedDistance() const;
 
   protected:
+    void updateCalibratedDistance(const QDateTime &now);
     void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
     enum class PM5StrokeSource { None, Concept2, Ftms };
     void updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source);
@@ -62,6 +65,9 @@ class ftmsrower : public rower {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QDateTime calibratedDistanceTimestamp;
+    double calibratedDistancePreviousSpeed = 0.0;
+    void resetCalibratedDistanceClock();
     uint8_t firstStateChanged = 0;
     volatile int notificationSubscribed = 0;
 

@@ -7,6 +7,8 @@ If QZ discovers an iConsole-compatible bike (for example, a Stream UB VIII adver
 
 In a confirmed Stream UB VIII support case, enabling **iConsole bike** restored cadence and other metrics. If the heart-rate tile remains at zero, try setting QZ's **Heart Rate Belt Name** selection to **Disabled** when you want to use heart rate provided through the bike. The same rider confirmed that this restored both the handlebar heart-rate readings and readings from a compatible chest belt connected through the bike; resistance control also worked. If you instead want QZ to connect directly to a separate Bluetooth chest strap, select that strap explicitly.
 
+A **FlowFitness UB5i** owner whose iPhone showed treadmill tiles and zero bike metrics for an `iConsole+` device reported working MyWhoosh power and cadence after trying the bicycle profiles. Search QZ settings for **Toorx/iConsole Bike**, enable it with **Toorx FTMS Bike** off, and restart. If live bike metrics are still absent, try **Toorx FTMS Bike** instead (disable the first option before restarting). Current QZ discovery distinguishes these two protocol paths. The owner did not identify which of the two profiles succeeded, so do not treat either as a guaranteed UB5i profile. Physical resistance control was not verified.
+
 ## QZ detects my bike, but the bike metrics stay at zero. What should I try?
 
 If QZ recognizes the bike but cadence, power, speed, or other bike data are not updating while other sources such as heart rate still work:
@@ -117,7 +119,7 @@ Yes, on a QZ build that includes **direct Echelon unlock**. If you previously ne
 3. Connect QZ to the Echelon bike and check that cadence and resistance update and that the bike responds to resistance changes.
 4. Start Peloton (or your other training app) on the separate device and use the QZ connection as usual.
 
-**Confirmed on multiple models:** An EX-7S owner reported that this setup worked after updating QZ without reopening the Echelon app. Separately, an **EX-3** owner affected by the firmware lock installed the **iOS TestFlight beta**, kept **Virtual Echelon disabled**, and confirmed that Zwift riding worked again without the second-device unlock. An Android beta user with an Echelon Connect Sport also confirmed that disabling Virtual Echelon restored the previously missing cadence and speed after a firmware update. Close the official Echelon app on other devices so it does not hold the Bluetooth connection. QZ's Echelon bike driver contains a direct unlock handshake. This does not guarantee the same behavior on older QZ builds or every Echelon model/firmware. If direct unlock is unavailable or fails, use the two-device unlock procedure above rather than assuming the bike is unsupported.
+**Confirmed on multiple models:** An EX-7S owner reported that this setup worked after updating QZ without reopening the Echelon app. Separately, an **EX-3** owner affected by the firmware lock installed the **iOS TestFlight beta**, kept **Virtual Echelon disabled**, and confirmed that Zwift riding worked again without the second-device unlock. An EX-3 owner affected by a firmware update also confirmed that joining the Google Play beta and updating QZ worked on Android; the exact build and individual control modes were not reported. An Android beta user with an Echelon Connect Sport also confirmed that disabling Virtual Echelon restored the previously missing cadence and speed after a firmware update. Close the official Echelon app on other devices so it does not hold the Bluetooth connection. An owner who identified the bike as an Echelon 5 whose bike beeped on connection but did not supply workout metrics also reported success after installing iOS TestFlight **2.22 (1839)** and disabling **Virtual Echelon**. This confirms the direct-unlock workaround on that beta; ROUVY pairing and resistance-control modes were not separately confirmed. QZ's Echelon bike driver contains a direct unlock handshake. This does not guarantee the same behavior on older QZ builds or every Echelon model/firmware. If direct unlock is unavailable or fails, use the two-device unlock procedure above rather than assuming the bike is unsupported.
 
 
 ## How do I connect a ProForm TDF 5.0 to QZ and MyWhoosh?
@@ -157,6 +159,12 @@ You do not need Zwift open during this learning phase; QZ is the component colle
 The more representative data QZ has around your normal cadence and power range, the better it can estimate which resistance level should produce a requested wattage. On bikes with discrete resistance levels, some jumps can still be unavoidable because an exact target power may fall between two available levels.
 
 In a confirmed support case, QZ's ERG emulation was working on a bike without native ERG; the recommended learning procedure was then used to improve the resistance selection for ramp workouts.
+
+### Can I keep a manually refined ERG calibration table unchanged while using automatic resistance control?
+
+Yes, in a build containing the experimental **Lock ERG Calibration Table** option in [PR #6399](https://github.com/cagnulein/qdomyos-zwift/pull/6399). Under **Settings > Bike Options**, enable this option after saving a backup of your calibration table. It is off by default. When enabled, QZ stops automatic collection of calibration points while continuing to use the saved table to calculate resistance for ERG. Turning it off resumes automatic learning.
+
+An Echelon rider using an external power meter confirmed this behavior during a roughly 30-minute Zwift ERG workout on iOS TestFlight **2.22 (1824)**: automatic resistance control continued using the imported table, and the post-workout settings export contained a table identical to the original imported table. This confirms the feature in that beta; the PR is not yet merged into master. The lock does not add smoothing, prevent explicit calibration resets, limit resistance changes or guarantee improved ERG tracking. Keep a backup before unlocking or resetting a tuned table.
 
 ## MyWhoosh cannot discover QZ's virtual trainer on an Echelon console. Which virtual-device options should I check?
 
@@ -212,6 +220,8 @@ Yes. **Automatic Virtual Shifting** can change QZ's virtual gear when cadence cr
 4. Test third-party ERG or terrain control separately; fixing local automatic shifts does not prove that MyWhoosh or another app is sending power/resistance commands.
 
 **Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code. In a separate SUPERUN S1 + MyWhoosh case, a rider reported a more realistic relationship between cadence and power after disabling Automatic Virtual Shifting, without installing the separate ERG test patch. This confirms the improvement from the setting change, not the accuracy of the bike's ERG calibration at every cadence.
+
+An Android **Domyos EB 520 B** owner troubleshooting unresponsive resistance reported that physical resistance changed smoothly again after disabling **Enable Automatic Virtual Shifting** under **Bike Options > Automatic Virtual Shifting**. The report confirms the setting change and physical response, but not remote terrain control in MyWhoosh: pairing QZ to MyWhoosh on the same Android phone was not successful in the subsequent test. Do not treat this as proof of a firmware lock or a same-phone bridge fix.
 
 ## QZ reads my Domyos X12 bike's data, but changing Target Resistance does not move the bike. What can I try?
 
@@ -281,3 +291,73 @@ An iPhone user with a Schwinn IC3.5 confirmed that explicitly selecting the FTMS
 If the power reading works normally after starting the QZ session, check **Settings > Advanced Settings > Instant Power on Pause**. Enable it if you want watts to be calculated while the session is paused as well. The setting is off by default, as documented in the current settings UI.
 
 This does not start workout recording or fix missing power packets from a trainer. If watts also remain zero during an active session, troubleshoot the physical device connection separately.
+
+## My Echelon bike connects, but live metrics and resistance control no longer work. What should I check?
+
+If you manually selected the Echelon under **Settings > Bike Options > FTMS Bike**, set that selector to **Disabled**, press **OK**, and fully restart QZ. Let QZ discover the bike automatically, then verify that the metrics update and the **Resistance** tile changes the physical resistance before reconnecting another training app.
+
+An Echelon rider confirmed that clearing this selection restored both resistance control and live metrics. QZ has a dedicated Echelon driver; forcing the generic FTMS selection is not necessary for this proprietary Bluetooth connection. Do not clear a required FTMS selection on an unrelated trainer.
+
+For an Echelon Connect EX-3 using the proprietary Echelon protocol, QZ can display cadence, resistance, estimated watts, speed and distance. Its Echelon driver calculates speed and distance and estimates power from cadence and resistance; these are not necessarily measurements sent directly by the console. Completed activities can be uploaded to Garmin Connect or Strava. If the bike's firmware requires unlocking before telemetry is available, see the [Echelon direct-unlock guidance above](#can-a-newer-qz-build-unlock-an-echelon-ex-3-or-ex-7s-without-opening-the-echelon-app-on-a-second-device).
+
+## QZ changes virtual gear numbers with Zwift Click, but my Wahoo KICKR does not change effort. What should I check?
+
+If both the on-screen gear buttons and Click change the gear number in QZ but physical effort stays the same, try the alternative Wahoo gear-control mode.
+
+1. Close the other training app and connect the KICKR and Click to QZ.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Pedal steadily with QZ alone, shifting up and down to check whether the physical resistance changes before reconnecting the training app.
+
+A KICKR v5 owner using QZ 2.22.0 and two-piece Zwift Click V2 confirmed that this restored the effort response. In the previous mode, the trainer acknowledged wheel-circumference commands but effort did not change. The alternative uses grade-based control rather than wheel-circumference writes. This is a confirmed workaround for that symptom, not a requirement on all KICKR trainers. See [Wahoo physical gearing configuration](zwift.md).
+
+## My Merach S29 Aura reports cadence and power, but QZ cannot change resistance. What should I try?
+
+In **Settings > Advanced Settings**, enable both **Use Resistance instead of Inclination** and **Resistance Compatibility**. Restart QZ, reconnect the bike and test a few small resistance changes directly from QZ before opening a training app.
+
+The current FTMS bike driver uses the two settings together to encode resistance in tenths of a level instead of the legacy single-byte value. A Merach S29 Aura owner confirmed actual resistance changes using a QZ test build with this configuration. The same rider subsequently confirmed automatic resistance changes during a flat Zwift ride followed by a short climb, observing resistance level increases as the gradient crossed whole percentage points. The exact test-build number and behavior on a longer ride were not established; the observed increments are not a universal gradient-to-resistance mapping. Use these options for the applicable resistance-command problem, not as defaults for every trainer. See [issue #6404](https://github.com/cagnulein/qdomyos-zwift/issues/6404).
+
+## Can QZ estimate power from my manually adjusted Merach S15 resistance knob?
+
+The Merach S15 (Bluetooth name prefix `MRK-S15-`) has a manual resistance knob. The bike can report cadence-derived power while failing to report the selected resistance level. On a build including the experimental change in [PR #6437](https://github.com/cagnulein/qdomyos-zwift/pull/6437), QZ can estimate watts using cadence and a manually selected resistance level instead.
+
+1. Enable **Custom CSC Resistance/Watt Table** under **Cadence Sensor Options**.
+2. Select the resistance level in QZ (1–16) and manually match the bike's physical knob to that level each time you change it.
+3. Leave **Watt Gain** at 1 and **Watt Offset** at 0 if you want the unscaled table estimate.
+
+An owner confirmed on iOS TestFlight **2.22 (1833)** that changing the selected level with Auto Resistance enabled changed the displayed watts and that the table could be adjusted. This is a confirmed test-build feature, not a released feature at the time of writing. The watts are estimates, not measured power; QZ cannot turn the physical knob automatically, and the test does not establish power accuracy.
+
+## Can I use QZ with a Yesoul G1M bike while screen casting to its display?
+
+Yes, in a confirmed setup with two iPhones and a wired connection to the Yesoul display. The Yesoul app and QZ may compete for the bike's Bluetooth connection, so separate the screen-casting connection from the bike's data connection.
+
+1. If the Yesoul display requires activation, follow the prompts in the official Yesoul Fitness app on the first iPhone.
+2. Connect the phone you want to mirror to the display using the appropriate Yesoul screen-casting cable. Verify that mirroring works.
+3. Leave the cable connected, disconnect the bike from the Yesoul app and close that app. Open QZ on the second iPhone and connect it to the bike.
+4. While pedalling, verify that the display continues mirroring and that QZ receives changing metrics.
+
+The owner confirmed that disconnecting the Yesoul app while leaving the cable connected restored simultaneous screen casting and QZ connectivity, with live speed and cadence in QZ. This does not bypass Yesoul's screen activation or membership requirements, establish support for wireless casting, or confirm that every metric matches the Yesoul app.
+
+## QZ shows cadence and resistance, but watts, speed and distance are all zero. Could a power calibration setting be responsible?
+
+Check **Settings > Advanced Settings > Watt Gain**. If it is set to **0**, QZ's power multiplier suppresses the reported watts. When **Speed calculates on Power** is enabled, speed and distance may remain at zero too because the speed calculation has no usable power input.
+
+Unless you have a measured calibration that requires different values, restore **Watt Gain = 1.00** and **Watt Offset = 0**, save and restart QZ. Reconnect the bike and check the metrics while pedalling before pairing a training app.
+
+A **Merach S26S** owner confirmed this restored the missing metrics. This verifies recovery of the readings, not their absolute accuracy. Do not reset a valid power calibration on other equipment merely because its speed differs from the training app's virtual speed.
+
+## Why does the current Watts tile show zero with NPE CABLE and Speed Calculates on Power enabled?
+
+In older builds the NPE CABLE driver could clear valid power while the virtual speed was still zero, before a separate cadence notification arrived. If **Speed calculates on Power** is enabled and current watts stay at zero despite nonzero average or maximum watts, update to a QZ build containing [PR #6137](https://github.com/cagnulein/qdomyos-zwift/pull/6137), which is merged into master.
+
+An NPE CABLE user confirmed the updated build worked after testing this configuration. The fix is specific to the CABLE driver in power-based speed mode; it is not a general zero-watts fix for unrelated Bluetooth power meters.
+
+## My MYX bike transmits cadence but very low power. Can I recalibrate its Bluetooth power sensor without the original subscription app?
+
+For the MYX bike with a compatible Bluetooth Cycling Power sensor advertising with the `BKSNSR` prefix, standard offset compensation may restore usable power when the sensor sends very low watts even during pedalling.
+
+1. Close QZ, MyWhoosh and other apps using the sensor. Wake the sensor, then get off the bike and leave the left crank pointing straight up, without any load or movement.
+2. Connect to the sensor using **nRF Connect for Mobile**. In the Cycling Power service, enable indications for the **Cycling Power Control Point** characteristic (`0x2A66`).
+3. Write only **`0C`** in hexadecimal using Write with Response (standard offset compensation). Keep the crank still for about 30 seconds. A response beginning with `20 0C 01` or `10 0C 01` indicates success. If the enhanced compensation command `10` has returned `10 10 02`, that indicates the enhanced operation is unsupported, not that standard compensation necessarily fails.
+4. After a successful response, disconnect and close nRF Connect (leave Bluetooth enabled), reopen QZ and check power and cadence while pedalling. Only then connect MyWhoosh to QZ's virtual bike.
+
+A MYX owner confirmed that the standard calibration restored variable power in QZ on iOS and that the bike then worked with MyWhoosh. Resistance on that bike remained manually controlled by the knob. This is a sensor-specific confirmed procedure, consistent with the [MYX bridge's calibration implementation](https://github.com/bnevets27/MYX-Power-Cadence-Bridge/blob/main/src/main.cpp); do not write arbitrary commands to other sensors or repeat a successful calibration. Restoring usable readings does not establish accurate absolute power.

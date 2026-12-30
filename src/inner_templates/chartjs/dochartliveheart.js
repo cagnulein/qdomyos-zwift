@@ -409,11 +409,13 @@ function process_arr_heart(arr) {
                         display: false,
                         text: 'Time'
                     },
+                    afterBuildTicks: timeAxisTicks, // globals.js
                     ticks: {
-                        // Include a dollar sign in the ticks
                         callback: function(value, index, values) {
-                            return value !== 0 ? Math.floor(value / 3600).toString().padStart(2, "0") + ":" + Math.floor((value / 60) - (Math.floor(value / 3600) * 60)).toString().padStart(2, "0")  : "";
+                            return timeAxisLabel(value, this);
                         },
+                        // a long label (hh:mm:ss of the zoom) is skipped, not turned and cut at the bottom
+                        maxRotation: 0,
                         padding: -20,
                         //stepSize: 300,
                         align: "end",

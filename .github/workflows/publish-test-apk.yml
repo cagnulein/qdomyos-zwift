@@ -105,11 +105,13 @@ jobs:
             exit 1
           fi
           grep -F 'certificate SHA-256 digest' signer.txt
-          # Certificate of the CI signing key: main.yml re-signs android-debug.apk
-          # (the nightly releases) and, since PR 6179, the NordicTrack APKs with
-          # it. The FitPro, Peloton and Sportstech F75 APKs, and NordicTrack APKs
-          # built before PR 6179, keep the debug key of the runner, new in every
-          # build.
+          # Certificate of the CI signing key. main.yml re-signs android-debug.apk
+          # with it (also in the nightly releases), the NordicTrack APKs since PR 6179
+          # and the FitPro and Peloton APKs since PR 6222;
+          # build-sportstech-f75-apk.yml re-signs the Sportstech F75 APK since
+          # PR 6222. APKs built before those PRs keep the debug key of the
+          # runner, new in every build, and so does android-debug.apk of a run
+          # without the signing secrets (e.g. a pull request from a fork).
           if grep -qF 'certificate SHA-256 digest: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262' signer.txt; then
             echo "other_key=false" >> "$GITHUB_OUTPUT"
           else

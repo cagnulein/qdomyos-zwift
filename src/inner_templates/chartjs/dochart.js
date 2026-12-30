@@ -66,11 +66,19 @@ function isPointRow(row) {
     return Array.isArray(row) && row.length > 0 && typeof row[0] === 'object' && row[0] !== null;
 }
 
-// the lines keep the lowest and the highest point of each slice of the time axis, one slice for
-// every 2 px of the screen: a long workout draws as fast as a short one, and the peaks stay.
+// the lines keep the lowest and the highest point of each slice of the time axis, one or two
+// slices for every 2 px of the screen: a long workout draws as fast as a short one, and the peaks stay.
 // The lines of a chart keep the same points (the union of their lowest and highest ones), so
 // the tooltip, which takes the point of one index from every line, shows them at one time.
-// Averages, maximums and zones are counted on the whole session before this
+// Averages, maximums and zones are counted on the whole session before this.
+// The slices stand still while the workout goes on and the page is redrawn every second: a
+// slice is a power of two points long and starts at a multiple of its length, so a new point
+// changes only the last slice. With length / slices the bounds of every slice moved with each
+// point, and other peaks were picked along the whole line. The slices are as short as they can
+// be with at most twice as many of them as asked: there are never fewer than asked, so the
+// lines, and the pictures of the workout email, keep at least as much as before. When the
+// slices get twice as long, each one is two former ones, so its lowest and highest points were
+// already drawn: the line only loses points
 function thinLines(datasets, slices) {
     let rows = [], length = 0;
     datasets.forEach(function (d) {
@@ -83,9 +91,11 @@ function thinLines(datasets, slices) {
     });
     if (length <= slices * 2)
         return;
-    let keep = [], size = length / slices;
-    for (let b = 0; b < slices; b++) {
-        let from = Math.floor(b * size), to = Math.min(length, Math.floor((b + 1) * size));
+    let keep = [], size = 1;
+    while (size * slices * 2 < length)
+        size *= 2;
+    for (let from = 0; from < length; from += size) {
+        let to = Math.min(length, from + size);
         let picked = [];
         rows.forEach(function (row) {
             let low = -1, high = -1, gap = -1;
@@ -159,8 +169,8 @@ function lastTimeRepeats(config) {
 // charts are on screen
 function makeChart(ctx, config) {
     // by the longer side of the screen, not by the chart: the page turned to landscape keeps
-    // the same points
-    thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight) / 2)));
+    // the same points. The width of the page counts too: a minimized window has no size
+    thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight, document.documentElement.offsetWidth) / 2)));
     var old = Chart.getChart(ctx.canvas);
     delete pendingLive[ctx.canvas.id];
     if (old && liveRefresh && old.data.datasets.length === config.data.datasets.length) {
@@ -174,7 +184,20 @@ function makeChart(ctx, config) {
         old.destroy();
     if (liveRefresh)
         config.options.animation = false;
-    return qzChartTheme.create(ctx, config);
+    // Chart.js calls onComplete inside the constructor too when the chart is resized there: in the window
+    // of a PC the first chart brings the scroll bar, and the page gets narrower. The callbacks save the
+    // picture of the chart, which is not made yet then: the error stopped the page after one chart. That
+    // call is skipped, the one at the end of the animation comes anyway
+    var animation = config.options.animation;
+    var onComplete = animation && animation.onComplete;
+    var chart = null;
+    if (onComplete)
+        animation.onComplete = function (context) {
+            if (chart)
+                onComplete.call(this, context);
+        };
+    chart = qzChartTheme.create(ctx, config);
+    return chart;
 }
 
 // draws the skipped charts that came on screen, or all of them when the polling stops
@@ -502,7 +525,7 @@ function process_arr(arr) {
     $('.summary_resistance_avg, .summary_resistance_label').css('display', isTreadmill ? 'none' : '');
     $('.summary_elevation, .summary_elevation_label').css('display', isTreadmill ? '' : 'none');
     if (isTreadmill) {
-        $('.summary_elevation').text(totalAscent === null ? '—' :
+        $('.summary_elevation').text(totalAscent === null ? '–' :
             Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
     } else {
         // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
@@ -1993,6 +2016,17 @@ function dochart_init() {
 
 
 $(window).on('load', function () {
+    // Without a size (the window of a PC is minimized) the pictures for the mail would be empty: the
+    // page takes a width of its own until the window is back
+    if (!window.innerWidth) {
+        document.documentElement.style.width = '900px';
+        window.addEventListener('resize', function sized() {
+            if (!window.innerWidth)
+                return;
+            window.removeEventListener('resize', sized);
+            document.documentElement.style.width = '';
+        });
+    }
     dochart_init(); return;
 
     // DEBUG

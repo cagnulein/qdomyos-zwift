@@ -96,7 +96,7 @@ void treadmill::changeSpeed(double speed) {
         requestSpeed = (speed * m_difficult) + m_difficult_offset;
     if (closedLoopEnabled && autoResistanceEnable && requestSpeed >= 5.0 &&
         m_lastRawSpeedRequested >= 5.0) {
-        m_runnController.start(RequestedSpeed.value(), requestSpeed, QDateTime::currentMSecsSinceEpoch());
+        m_runnController.start(RequestedSpeed.value(), requestSpeed, QZClock::currentMSecsSinceEpoch());
         qDebug() << "Runn closed-loop: requested" << m_lastRawSpeedRequested
                  << "motor target" << m_runnController.target()
                  << "initial motor command" << requestSpeed;
@@ -151,6 +151,17 @@ void treadmill::changeSpeedAndInclination(double speed, double inclination) {
     changeInclination(inclination, inclination);
 }
 
+bool treadmill::requestFtmsStop(bool pause) {
+    if (!canStartStop() || !virtualTreadmillControl().enabled)
+        return false;
+
+    // Cancel a queued Start, and let a later Finish supersede a pending Pause.
+    requestStart = -1;
+    requestPause = -1;
+    stop(pause);
+    return true;
+}
+
 void treadmill::stop(bool pause) {
     m_runnController.reset();
     bluetoothdevice::stop(pause);
@@ -170,7 +181,7 @@ void treadmill::updateRunnClosedLoop() {
         m_runnController.reset();
         return;
     }
-    const std::int64_t now = QDateTime::currentMSecsSinceEpoch();
+    const std::int64_t now = QZClock::currentMSecsSinceEpoch();
     const std::int64_t age = now - rawSpeed.lastChanged().toMSecsSinceEpoch();
     // Only devices updating rawSpeed through parseSpeed() expose independent
     // machine feedback. Without that, never issue a blind motor correction.
@@ -205,7 +216,7 @@ void treadmill::updateRunnClosedLoop() {
 void treadmill::onTrainingProgramTransition() {
     targetWatts = -1;
     m_followPowerLastSpeedWhenTargetSet = -1;
-    m_followPowerSuppressedUntil = QDateTime::currentDateTime().addMSecs(5000);
+    m_followPowerSuppressedUntil = QZClock::currentDateTime().addMSecs(5000);
     qDebug() << "Training program transition detected - temporarily suspending power-follow speed adjustments";
 }
 metric treadmill::currentInclination() { return Inclination; }
@@ -217,7 +228,7 @@ double treadmill::minStepSpeed() { return 0.5; }
 
 void treadmill::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
 
-    QDateTime current = QDateTime::currentDateTime();
+    QDateTime current = QZClock::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
     bool power_as_treadmill =
@@ -235,20 +246,24 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
         !power_as_treadmill)
         watt_calc = false;
 
+    const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         const bool clockRunning =
             currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool();
         if (clockRunning) {
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
-        accumulateCalories(deltaTime, clockRunning);
+        if (motion)
+            accumulateCalories(deltaTime, clockRunning);
         if (currentSpeed().value() > 0.0) {
 
-            moving += deltaTime;
+            if (motion)
+                moving += deltaTime;
             if (watt_calc) {
                 m_watt = watts;
             }
-            m_jouls += (m_watt.value() * deltaTime);
+            if (motion)
+                m_jouls += (m_watt.value() * deltaTime);
             // from the calories shown, so it agrees with them
             WeightLoss = metric::calculateWeightLoss(m_calories.shown(KCal.value()));
             WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
@@ -256,7 +271,7 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
             if (Cadence.value() > 0 && instantaneousStrideLengthCMAvailableFromDevice == false) {
                 InstantaneousStrideLengthCM = ((Speed.value() / 60.0) * 100000) / Cadence.value();
             }
-        } else if (m_watt.value() > 0) {
+        } else if (m_watt.value() > 0 || WattKg.value() != 0) {
             m_watt = 0;
             WattKg = 0;
         }
@@ -266,15 +281,15 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
             m_watt = watts;
         }
         WattKg = m_watt.value() / settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-    } else if (m_watt.value() > 0) {
+    } else if (m_watt.value() > 0 || WattKg.value() != 0) {
         m_watt = 0;
         WattKg = 0;
     }
 
     METS = calculateMETS();
-    if (currentInclination().value() > 0)
+    if (motion && currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
-    else if (currentInclination().value() < 0)
+    else if (motion && currentInclination().value() < 0)
         negativeElevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * fabs(currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;
@@ -371,7 +386,7 @@ metric treadmill::calories() {
         Heart.value() > 0)
         return bluetoothdevice::calories();
     if (settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool()) {
-        activeKCal.setValue(metric::calculateActiveKCal(modelKCal.value(), elapsed.value()));
+        setActiveCalories(modelKCal, countedSeconds());
         return activeKCal;
     }
     return modelKCal;
@@ -393,6 +408,26 @@ uint16_t treadmill::watts(double weight) {
         m_watt.setValue(watts);
     }
     return m_watt.value();
+}
+
+QMap<QString, bluetoothdevice::WorkoutMetric> treadmill::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    r.insert(QStringLiteral("modelkcal"), {&modelKCal, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("rawspeed"), {&rawSpeed, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("rawinclination"), {&rawInclination, metric::RESUME_AVERAGE});
+    return r;
+}
+
+QMap<QString, metric::State> treadmill::workoutState() {
+    QMap<QString, metric::State> r = bluetoothdevice::workoutState();
+    // only says that the calories shown are those of the energy model
+    if (m_calories.modelUsed())
+        r.insert(QStringLiteral("caloriesmodel"), metric::State());
+    return r;
+}
+
+void treadmill::workoutResumed(const QMap<QString, metric::State> &state) {
+    m_calories.resume(state.contains(QStringLiteral("caloriesmodel")), KCal.value(), modelKCal.value());
 }
 
 void treadmill::clearStats() {
@@ -489,7 +524,7 @@ void treadmill::cadenceSensor(uint8_t cadence) {
     if (Cadence.value() > 0 || cadence > 0) {
         evaluateStepCount();
     }
-    lastCadenceSensorMs = QDateTime::currentMSecsSinceEpoch();
+    lastCadenceSensorMs = QZClock::currentMSecsSinceEpoch();
     Cadence.setValue(cadence);
 }
 void treadmill::powerSensor(uint16_t power) {
@@ -775,24 +810,22 @@ double treadmill::treadmillInclinationOverride(double Inclination) {
     return Inclination;
 }
 
-void treadmill::evaluateStepCount() {
-    // Auto-detect cadence format: if per-leg, needs doubling for step count
-    // Running (>6 km/h): double if cadence < 120
-    // Walking (<6 km/h): double if cadence < 60
-    double effectiveCadence = Cadence.value();
-
-    if (Speed.value() > 6.0 && Cadence.value() < 120 && Cadence.value() > 0) {
-        // Running: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
-    } else if (Speed.value() > 0 && Speed.value() <= 6.0 && Cadence.value() < 60 && Cadence.value() > 0) {
-        // Walking: likely per-leg cadence, double it
-        effectiveCadence = Cadence.value() * 2;
+double treadmill::stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute) {
+    double effectiveCadence = cadence;
+    if (!cadenceAlreadyInStepsPerMinute && cadence > 0 &&
+        ((speed > 6.0 && cadence < 120) || (speed > 0 && speed <= 6.0 && cadence < 60))) {
+        effectiveCadence *= 2;
     }
+    return elapsedMs * (effectiveCadence / 60000.0) * stepGain;
+}
 
+void treadmill::evaluateStepCount(bool cadenceAlreadyInStepsPerMinute) {
     QSettings settings;
-    double step_gain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
-
-    StepCount += (Cadence.lastChanged().msecsTo(QDateTime::currentDateTime())) * (effectiveCadence / 60000) * step_gain;
+    const double stepGain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
+    StepCount += stepCountIncrement(Speed.value(), Cadence.value(),
+                                   Cadence.lastChanged().msecsTo(QZClock::currentDateTime()),
+                                   stepGain, cadenceAlreadyInStepsPerMinute);
 }
 
 bool treadmill::cadenceFromAppleWatch() {
@@ -952,7 +985,7 @@ bool treadmill::followPowerBySpeed() {
             .toBool();
     double w = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (treadmill_follow_wattage) {
-        if (m_followPowerSuppressedUntil.isValid() && QDateTime::currentDateTime() < m_followPowerSuppressedUntil) {
+        if (m_followPowerSuppressedUntil.isValid() && QZClock::currentDateTime() < m_followPowerSuppressedUntil) {
             m_followPowerLastInclination = currentInclination().value();
             return false;
         }

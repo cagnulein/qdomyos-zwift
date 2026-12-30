@@ -24,8 +24,10 @@ ColumnLayout {
              (rootItem.chartTreadmillMode ? "treadmillchartlive.htm" : "chartlive.htm")
         // Hidden while the drawer is open or being dragged: the native WebView of Android and iOS
         // is drawn over everything in the QML scene, the drawer included (QTBUG-58365, QTBUG-98574).
-        // So is a modal QML popup open on the home page (main.qml, popupsOverNativeViews)
+        // So is a modal QML popup open on the home page (main.qml, popupsOverNativeViews), and the
+        // black layer on every platform (main.qml, blackScreenShown): on iOS too it would show through
         visible: rootItem.chartFooterVisible && drawer.position === 0 && window.nativeViewOffset === 0
+                 && !window.blackScreenShown
         onLoadingChanged: {
             if (loadRequest.errorString) {
                 console.error(loadRequest.errorString);
