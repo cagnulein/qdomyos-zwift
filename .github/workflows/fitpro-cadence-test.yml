@@ -36,7 +36,8 @@ jobs:
       - name: Run FitPro workout regression tests
         run: |
           g++ -std=c++17 -pthread -I src -I tst/googletest/googletest/include -I tst/googletest/googletest \
-            tst/Devices/TestFitProWorkoutState.cpp tst/googletest/googletest/src/gtest-all.cc \
+            tst/Devices/TestFitProWorkoutState.cpp tst/TrainingProgram/TestTrainProgramLapBoundary.cpp \
+            tst/googletest/googletest/src/gtest-all.cc \
             tst/googletest/googletest/src/gtest_main.cc -o /tmp/fitpro-workout-tests
           /tmp/fitpro-workout-tests
 
