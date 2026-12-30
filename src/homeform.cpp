@@ -10480,10 +10480,11 @@ void homeform::update() {
             } else {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
-            const auto estimatedInclination =
-                ((treadmill *)bluetoothManager->device())->estimatedInclinationForDisplay();
-            this->inclination->setValue(estimatedInclination
-                ? QStringLiteral("~") + QString::number(*estimatedInclination, 'f', 1)
+            double estimatedInclination = 0;
+            const bool hasEstimatedInclination =
+                ((treadmill *)bluetoothManager->device())->estimatedInclinationForDisplay(estimatedInclination);
+            this->inclination->setValue(hasEstimatedInclination
+                ? QStringLiteral("~") + QString::number(estimatedInclination, 'f', 1)
                 : QString::number(inclination, 'f', 1));
             this->inclination->setAverages(
                 QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1),

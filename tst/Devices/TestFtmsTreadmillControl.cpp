@@ -329,7 +329,14 @@ class AcknowledgedInclinationTest : public ::testing::Test {
         packet[8] = static_cast<char>((static_cast<quint16>(rawTenths) >> 8) & 0xFF);
         AcknowledgedInclinationTestAccess::feed(device, 0x2ACD, packet);
     }
-    double shown() { return device.estimatedInclinationForDisplay().value_or(device.currentInclination().value()); }
+    double shown() {
+        double estimate = 0;
+        return device.estimatedInclinationForDisplay(estimate) ? estimate : device.currentInclination().value();
+    }
+    bool hasEstimate() {
+        double estimate = 0;
+        return device.estimatedInclinationForDisplay(estimate);
+    }
     double measured() { return AcknowledgedInclinationTestAccess::measured(device); }
     double actual() { return device.currentInclination().value(); }
 };
@@ -465,7 +472,7 @@ TEST_F(AcknowledgedInclinationTest, CalibrationIsAppliedOnceAndExternalInclineHa
     EXPECT_DOUBLE_EQ(shown(), 4);
     EXPECT_DOUBLE_EQ(actual(), 4);
     EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), 4);
-    EXPECT_FALSE(device.estimatedInclinationForDisplay().has_value());
+    EXPECT_FALSE(hasEstimate());
     EXPECT_DOUBLE_EQ(measured(), 0);
 }
 
@@ -489,7 +496,7 @@ TEST_F(AcknowledgedInclinationTest, PresentationAndManualBaselineDoNotChangeMeas
     advance(198);
     reply("800301");
     telemetry();
-    ASSERT_TRUE(device.estimatedInclinationForDisplay().has_value());
+    ASSERT_TRUE(hasEstimate());
     EXPECT_DOUBLE_EQ(shown(), 3);
     EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), 3);
     EXPECT_DOUBLE_EQ(actual(), 0);

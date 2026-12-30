@@ -1732,28 +1732,28 @@ bool horizontreadmill::usesAcknowledgedInclinationFallback() const {
 }
 
 bool horizontreadmill::inclinationTargetDiffers(double rawTarget) {
-    if (usesAcknowledgedInclinationFallback() && acknowledgedInclinationTarget) {
+    if (usesAcknowledgedInclinationFallback() && acknowledgedInclinationTargetValid) {
         QSettings settings;
         if (!settings.value(QZSettings::stryd_inclination_instead_treadmill,
                             QZSettings::default_stryd_inclination_instead_treadmill).toBool()) {
             // Both values are in the physical target domain, before the UI calibration.
-            return qBound(0.0, rawTarget, 10.0) != *acknowledgedInclinationTarget;
+            return qBound(0.0, rawTarget, 10.0) != acknowledgedInclinationTarget;
         }
     }
     return rawTarget != currentInclination().value();
 }
 
 void horizontreadmill::invalidateInclinationAcknowledgements() {
-    pendingInclinationTarget.reset();
+    pendingInclinationTargetValid = false;
     inclinationAcknowledgementsUncertain = true;
-    acknowledgedInclinationTarget.reset();
+    acknowledgedInclinationTargetValid = false;
     emit debug(QStringLiteral("Inclination target estimate disabled until reconnect: ambiguous FTMS response"));
 }
 
 void horizontreadmill::expireInclinationTarget() {
     // The opcode-only FTMS indication cannot identify a late response to an earlier write.
     // Do not attribute any further response to a newer target if the sequence is ambiguous.
-    if (pendingInclinationTarget && inclinationTargetTimer.elapsed() >= 1000)
+    if (pendingInclinationTargetValid && inclinationTargetTimer.elapsed() >= 1000)
         invalidateInclinationAcknowledgements();
 }
 
@@ -1763,40 +1763,44 @@ void horizontreadmill::trackInclinationTarget(double rawTarget) {
     expireInclinationTarget();
     if (inclinationAcknowledgementsUncertain)
         return;
-    if (pendingInclinationTarget) {
+    if (pendingInclinationTargetValid) {
         invalidateInclinationAcknowledgements();
         return;
     }
     pendingInclinationTarget = rawTarget;
+    pendingInclinationTargetValid = true;
     inclinationTargetTimer.start();
 }
 
-std::optional<double> horizontreadmill::estimatedInclinationForDisplay() const {
-    if (!usesAcknowledgedInclinationFallback() || !acknowledgedInclinationTarget)
-        return std::nullopt;
+bool horizontreadmill::estimatedInclinationForDisplay(double &estimate) const {
+    if (!usesAcknowledgedInclinationFallback() || !acknowledgedInclinationTargetValid)
+        return false;
     QSettings settings;
     if (settings.value(QZSettings::stryd_inclination_instead_treadmill,
                        QZSettings::default_stryd_inclination_instead_treadmill).toBool())
-        return std::nullopt;
+        return false;
     // Presentation only; both Inclination and rawInclination remain measured values.
-    return treadmillInclinationOverride(*acknowledgedInclinationTarget);
+    estimate = treadmillInclinationOverride(acknowledgedInclinationTarget);
+    return true;
 }
 
 void horizontreadmill::receiveInclinationTargetResponse(bool accepted) {
     expireInclinationTarget();
-    if (!pendingInclinationTarget)
+    if (!pendingInclinationTargetValid)
         return;
     if (accepted) {
         acknowledgedInclinationTarget = pendingInclinationTarget;
-        if (const auto estimated = estimatedInclinationForDisplay())
-            emit debug(QStringLiteral("Estimated Inclination (acknowledged target): ") + QString::number(*estimated));
+        acknowledgedInclinationTargetValid = true;
+        double estimated = 0;
+        if (estimatedInclinationForDisplay(estimated))
+            emit debug(QStringLiteral("Estimated Inclination (acknowledged target): ") + QString::number(estimated));
     }
-    pendingInclinationTarget.reset();
+    pendingInclinationTargetValid = false;
 }
 
 void horizontreadmill::resetInclinationAcknowledgements() {
-    pendingInclinationTarget.reset();
-    acknowledgedInclinationTarget.reset();
+    pendingInclinationTargetValid = false;
+    acknowledgedInclinationTargetValid = false;
     nonzeroInclinationFeedbackSeen = false;
     inclinationAcknowledgementsUncertain = false;
 }
@@ -2337,8 +2341,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                     // Real nonzero telemetry proves this console has meaningful incline feedback.
                     // Subsequent real zeros must be trusted too, even after another command.
                     nonzeroInclinationFeedbackSeen = true;
-                    pendingInclinationTarget.reset();
-                    acknowledgedInclinationTarget.reset();
+                    pendingInclinationTargetValid = false;
+                    acknowledgedInclinationTargetValid = false;
                 }
                 // Do not feed accepted targets into the measured metrics or automatic controls.
                 parseInclination(treadmillInclinationOverride(incline));

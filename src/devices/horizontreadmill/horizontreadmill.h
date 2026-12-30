@@ -31,7 +31,6 @@
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
 #include "qzclock.h"
-#include <optional>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -46,7 +45,7 @@ class horizontreadmill : public treadmill {
     void forceIncline(double requestIncline);
     double minStepInclination() override;
     double minStepSpeed() override;
-    std::optional<double> estimatedInclinationForDisplay() const override;
+    bool estimatedInclinationForDisplay(double &estimate) const override;
 
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
@@ -86,8 +85,10 @@ class horizontreadmill : public treadmill {
     void expireInclinationTarget();
     void invalidateInclinationAcknowledgements();
     void resetInclinationAcknowledgements();
-    std::optional<double> pendingInclinationTarget;
-    std::optional<double> acknowledgedInclinationTarget;
+    double pendingInclinationTarget = 0;
+    double acknowledgedInclinationTarget = 0;
+    bool pendingInclinationTargetValid = false;
+    bool acknowledgedInclinationTargetValid = false;
     QZElapsedTimer inclinationTargetTimer;
     bool nonzeroInclinationFeedbackSeen = false;
     bool inclinationAcknowledgementsUncertain = false;
