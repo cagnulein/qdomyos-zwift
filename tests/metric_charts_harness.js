@@ -1,5 +1,6 @@
-// Runs chartjs/qzmetriccharts.js in Node with a stub of the page and gives the config it makes for Chart.js.
-// Stdin: {payload, colors, axes: [{min, max, width}]}; stdout: {charts: [...], marks: [[...], ...]}.
+// Runs chartjs/qzmetriccharts.js in Node with a stub of the page and of the canvas and gives what it passes to
+// Chart.js and what it draws itself. On the canvas x is the second and y the value, the bottom is 0.
+// Stdin: {payload, colors, together, axes: [{min, max, width}]}; stdout: {charts: [...], marks: [[...], ...]}.
 // For test_metric_chart_zones.py
 'use strict';
 const fs = require('fs');
@@ -30,7 +31,7 @@ function element(tag) {
     };
 }
 
-const window = { localStorage: { getItem: () => null, setItem() {} }, addEventListener() {} };
+const window = { localStorage: { getItem: () => (input.together ? JSON.stringify(input.together) : null), setItem() {} }, addEventListener() {} };
 const page = { createElement: element, getElementById: () => null, head: element('head') };
 const context = vm.createContext({ window, document: page, setTimeout, console });
 const script = path.join(__dirname, '../src/inner_templates/chartjs/qzmetriccharts.js');
@@ -38,6 +39,7 @@ vm.runInContext(fs.readFileSync(script, 'utf8'), context, { filename: script });
 
 const configs = [];
 const charts = window.QzMetricCharts.create(element('div'), {
+    storageKey: 'test',
     colors: () => input.colors || {},
     make: (ctx, config) => {
         configs.push(config);
@@ -46,20 +48,33 @@ const charts = window.QzMetricCharts.create(element('div'), {
 });
 charts.update(input.payload);
 
+// The fills and the strokes of the plugins: {style, dash, lines: [[[x, y], ...], ...]}, the empty ones left out
+function drawn(config) {
+    const done = { fills: [], strokes: [], calls: 0 };
+    let lines = [], dash = [];
+    const record = (list, style) => {
+        done.calls++;
+        if (lines.length)
+            list.push({ style, dash, lines });
+    };
+    const ctx = {
+        save() {}, restore() {}, clip() {}, rect() {}, closePath() {},
+        beginPath() { lines = []; },
+        moveTo(x, y) { lines.push([[x, y]]); },
+        lineTo(x, y) { lines[lines.length - 1].push([x, y]); },
+        setLineDash(value) { dash = value; },
+        fill() { record(done.fills, this.fillStyle); },
+        stroke() { record(done.strokes, this.strokeStyle); }
+    };
+    const scale = { getPixelForValue: (value) => value };
+    const chart = { ctx, data: config.data, scales: { x: scale, y: scale }, chartArea: { left: 0, right: 1000, top: 1000, bottom: 0 } };
+    (config.plugins || []).forEach((plugin) => plugin.beforeDatasetsDraw(chart));
+    return done;
+}
+
 const result = configs.map((config) => ({
-    datasets: config.data.datasets.map((dataset) => {
-        const points = dataset.data.map((p) => ({ parsed: { x: p.x, y: p.y }, raw: p }));
-        const styles = [];
-        for (let i = 1; i < points.length; i++) {
-            const of = { p0: points[i - 1], p1: points[i] };
-            styles.push({
-                fill: dataset.segment.backgroundColor ? dataset.segment.backgroundColor(of) : null,
-                edge: dataset.segment.borderColor ? dataset.segment.borderColor(of) : null,
-                dash: dataset.segment.borderDash(of) || null
-            });
-        }
-        return { label: dataset.label, line: dataset.borderColor, width: dataset.borderWidth, styles };
-    })
+    datasets: config.data.datasets.map((d) => ({ label: d.label, line: d.borderColor, width: d.borderWidth, fill: d.fill })),
+    drawn: drawn(config)
 }));
 const marks = (input.axes || []).map((axis) => {
     axis.ticks = 'own';

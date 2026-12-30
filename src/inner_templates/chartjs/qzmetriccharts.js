@@ -126,37 +126,108 @@
         return c;
     }
 
-    // The styles of a line by its zones, for dataset.segment
-    function zoneStyles(series, c) {
+    // The colours of the zones on the card
+    function zoneColors(zones, c) {
         var card = rgb(c.surface);
-        var zones = series.zones.map(function (zone) {
+        return zones.map(function (zone) {
             // "white" is the zone below all the others: grey, seen on a card of any theme
             var color = rgb(zone.color === 'white' ? c.muted : zone.color);
             return { from: zone.from, fill: 'rgba(' + color.join(',') + ',0.6)', edge: 'rgb(' + edgeColor(color, card).join(',') + ')' };
         });
-        var top = series.points.reduce(function (most, p) { return Math.max(most, p.y || 0); }, 0);
-
-        function zoneOf(value) {
-            var i = 0;
-            while (i + 1 < zones.length && value >= zones[i + 1].from) {
-                i++;
-            }
-            return zones[i];
-        }
-
-        return {
-            backgroundColor: function (ctx) { return zoneOf(ctx.p0.parsed.y).fill; },
-            // The top of a step, not its sides: the sides of short intervals ran together into one block. A
-            // ramp changes a little every second and keeps its edge
-            borderColor: function (ctx) {
-                var side = Math.abs(ctx.p1.parsed.y - ctx.p0.parsed.y) > top * 0.05;
-                return side ? 'transparent' : zoneOf(ctx.p0.parsed.y).edge;
-            }
-        };
     }
 
+    // Draws a dataset with zones: the area in their colours and the edge on top of it. One path for all the parts
+    // of a zone: with a segment style of Chart.js for each part, a program that changes every second (a workout
+    // saved as a program) took the time of its changes squared
+    var zonePainter = {
+        id: 'qzZones',
+        beforeDatasetsDraw: function (chart) {
+            var dataset = chart.data.datasets[0];
+            if (!dataset || !dataset.zones) {
+                return;
+            }
+            var zones = dataset.zones, points = dataset.data, area = chart.chartArea, ctx = chart.ctx;
+            var xs = chart.scales.x, ys = chart.scales.y;
+            var top = points.reduce(function (most, p) { return Math.max(most, p.y || 0); }, 0);
+
+            function has(i) {
+                return i < points.length && points[i].y !== null;
+            }
+            function zoneOf(i) {
+                var n = 0;
+                while (n + 1 < zones.length && points[i].y >= zones[n + 1].from) {
+                    n++;
+                }
+                return n;
+            }
+            function to(command, i) {
+                ctx[command](xs.getPixelForValue(points[i].x), ys.getPixelForValue(points[i].y));
+            }
+
+            // the parts of each zone: from the point first to the point last
+            var parts = zones.map(function () { return []; });
+            for (var first = 0; first < points.length; first = last) {
+                var last = first + 1;
+                if (!has(first) || !has(last)) {
+                    continue;
+                }
+                var zone = zoneOf(first);
+                while (has(last + 1) && zoneOf(last) === zone) {
+                    last++;
+                }
+                parts[zone].push([first, last]);
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(area.left, area.top - 1, area.right - area.left, area.bottom - area.top + 1);
+            ctx.clip();
+            ctx.lineWidth = 1.5;
+            parts.forEach(function (list, n) {
+                ctx.fillStyle = zones[n].fill;
+                ctx.beginPath();
+                list.forEach(function (part) {
+                    ctx.moveTo(xs.getPixelForValue(points[part[0]].x), area.bottom);
+                    for (var i = part[0]; i <= part[1]; i++) {
+                        to('lineTo', i);
+                    }
+                    ctx.lineTo(xs.getPixelForValue(points[part[1]].x), area.bottom);
+                    ctx.closePath();
+                });
+                ctx.fill();
+                // The top of a step, not its sides: the sides of short intervals ran together into one block. A
+                // ramp changes a little every second and keeps its edge. Dashed on an open ended step
+                [false, true].forEach(function (dashed) {
+                    ctx.strokeStyle = zones[n].edge;
+                    ctx.setLineDash(dashed ? OPEN_ENDED_DASH : []);
+                    ctx.beginPath();
+                    list.forEach(function (part) {
+                        var drawing = false;
+                        for (var i = part[0]; i < part[1]; i++) {
+                            var side = Math.abs(points[i + 1].y - points[i].y) > top * 0.05;
+                            var open = !!(points[i].openEnded || points[i + 1].openEnded);
+                            if (side || open !== dashed) {
+                                drawing = false;
+                                continue;
+                            }
+                            if (!drawing) {
+                                to('moveTo', i);
+                                drawing = true;
+                            }
+                            to('lineTo', i + 1);
+                        }
+                    });
+                    ctx.stroke();
+                });
+            });
+            ctx.restore();
+        }
+    };
+
+    var OPEN_ENDED_DASH = [6, 5];
+
     function openEndedDash(ctx) {
-        return (ctx.p0.raw && ctx.p0.raw.openEnded) || (ctx.p1.raw && ctx.p1.raw.openEnded) ? [6, 5] : undefined;
+        return (ctx.p0.raw && ctx.p0.raw.openEnded) || (ctx.p1.raw && ctx.p1.raw.openEnded) ? OPEN_ENDED_DASH : undefined;
     }
 
     function axisTitle(series) {
@@ -264,8 +335,7 @@
                         title: { display: last, text: timeTitle(), color: c.title }
                     }
                 };
-                // The axis ends with the workout; its end gets no tick of its own (includeBounds),
-                // which ran into the last round one
+                // The axis ends with the workout; a mark there only when that is a round time (timeTicks)
                 if (payload && typeof payload.totalSeconds === 'number' && payload.totalSeconds > 0) {
                     result.x.max = payload.totalSeconds;
                 }
@@ -303,8 +373,12 @@
                         segment: { borderDash: openEndedDash }
                     };
                     if (!shared && series.zones && series.zones.length) {
-                        dataset.borderWidth = 1.5;
-                        Object.assign(dataset.segment, zoneStyles(series, colors()));
+                        // drawn by zonePainter; the point under the finger keeps the colour of the metric
+                        dataset.zones = zoneColors(series.zones, colors());
+                        dataset.fill = false;
+                        dataset.borderWidth = 0;
+                        dataset.pointBackgroundColor = color;
+                        dataset.pointBorderColor = color;
                     }
                     return dataset;
                 });
@@ -313,6 +387,7 @@
             function config(group, last) {
                 return {
                     type: 'line',
+                    plugins: [zonePainter],
                     data: { datasets: datasets(group) },
                     options: {
                         responsive: true,
