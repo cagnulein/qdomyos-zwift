@@ -680,8 +680,9 @@ class SimulationReplayTestBike : public ftmsbike {
     SimulationReplayTestBike() : ftmsbike(false, false, 0, 1.0) {}
     QList<QByteArray> writes;
     bool hardwareReady = false;
+    QLowEnergyController::ControllerState controllerState = QLowEnergyController::DiscoveredState;
     QLowEnergyController::ControllerState trainerControllerState() const override {
-        return QLowEnergyController::DiscoveredState;
+        return controllerState;
     }
     bool trainerControlPointAvailable() const override { return hardwareReady; }
     bool writeCharacteristic(uint8_t *data, uint8_t size, const QString &, bool, bool) override {
@@ -1173,7 +1174,11 @@ TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyRecordedGpxStopAndGearRe
     Access::requestStop(device);
     Access::tick(device);
     EXPECT_TRUE(device.writes.isEmpty());
-    // After reconnection the recorded free-ride request is level 5.
+    // Exercise update across a simulated trainer link loss and restoration.
+    device.controllerState = QLowEnergyController::UnconnectedState;
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    device.controllerState = QLowEnergyController::DiscoveredState;
     device.changeResistance(5);
     Access::tick(device);
     expectWrite("043200");
@@ -1199,10 +1204,25 @@ TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyZwiftGradeUsesResistance
     // Zwift's 2AD9 simulation command is filtered at the physical bike; the
     // shared virtual-bike processor translates its slope into resistance.
     const QByteArray raw = QByteArray::fromHex("110000ae022828");
+    // A previously cached simulation must not survive the incoming command.
+    Access::acceptedSimulation(device, raw);
     ASSERT_EQ(CP_OK, Access::receiveBleFrame(*v, raw));
     Access::tick(device);
     expectWrite("046e00");
     device.setGears(1);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
     Access::tick(device);
     expectWrite("047800");
+    Access::disconnectBleOrIos(*v);
+    EXPECT_FALSE(v->ftmsDeviceConnected());
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    // Reconnect the app with a new level 5 request, then shift once.
+    ASSERT_EQ(CP_OK, Access::receiveBleFrame(*v, QByteArray::fromHex("043200")));
+    EXPECT_TRUE(v->ftmsDeviceConnected());
+    Access::tick(device);
+    expectWrite("043c00");
+    device.setGears(2);
+    Access::tick(device);
+    expectWrite("044600");
 }
