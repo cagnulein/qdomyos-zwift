@@ -966,9 +966,10 @@ bool treadmill::simulateInclinationWithSpeed() {
             const double speed = requestSpeed != -1 ? requestSpeed : m_lastRawSpeedRequested;
             const uint16_t flatWatts = wattsCalc(w, speed, 0);
             const uint16_t slopeWatts = wattsCalc(w, speed, requestInclination);
-            // no power on a steep decline: there is no speed to calculate, and 0 would stop the belt
-            if (flatWatts > 0 && slopeWatts > 0)
-                requestSpeed = slopeWatts * speed / flatWatts;
+            // The formula goes down to 0 on a decline, and that almost stopped the belt. The measured cost of walking and
+            // running does not fall below about half of the flat (Minetti 2002, doi 10.1152/japplphysiol.01177.2001)
+            if (flatWatts > 0)
+                requestSpeed = qMax(slopeWatts * speed / flatWatts, speed / 2);
         }
         requestInclination = -100;
         return true;
