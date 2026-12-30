@@ -101,6 +101,9 @@ class DeviceRegistry {
 
     // Rules the chain and the entries share.
 
+    /** @brief Bikes that need FTMS-only subscriptions followed by Request Control and Start. */
+    static bool requiresRestrictedFtmsBikeStartup(const QString &advertisedName, bool manuallyEnabled = false);
+
     /** @brief A KingSmith FTMS treadmill or walking pad, by its advertised name (from the KS Fit app model list). */
     static bool isKingsmithFtmsTreadmill(const QString &advertisedName);
 
