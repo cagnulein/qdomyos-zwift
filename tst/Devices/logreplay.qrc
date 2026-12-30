@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/log-replay">
+        <file alias="domyos-eb900b.csv">data/replay-domyos-eb900b.csv</file>
+        <file alias="fitshow-noblepro.csv">data/replay-fitshow-noblepro.csv</file>
+        <file alias="fitshow-trinfit-t15.csv">data/replay-fitshow-trinfit-t15.csv</file>
+        <file alias="fitshow-tunturi-t80.csv">data/replay-fitshow-tunturi-t80.csv</file>
+        <file alias="fitshow-winfita.csv">data/replay-fitshow-winfita.csv</file>
+    </qresource>
+</RCC>

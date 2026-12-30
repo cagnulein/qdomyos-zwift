@@ -70,8 +70,15 @@ uint16_t rower::watts() { return 0; }
 metric rower::pelotonResistance() { return m_pelotonResistance; }
 resistance_t rower::pelotonToBikeResistance(int pelotonResistance) { return pelotonResistance; }
 resistance_t rower::resistanceFromPowerRequest(uint16_t power) { return power / 10; } // in order to have something
-void rower::cadenceSensor(uint8_t cadence) { Cadence.setValue(cadence); }
-void rower::powerSensor(uint16_t power) { m_watt.setValue(power, false); }
+// a replayed workout is not overwritten by the sensors
+void rower::cadenceSensor(uint8_t cadence) {
+    if (!WorkoutReplay::instance()->running())
+        Cadence.setValue(cadence);
+}
+void rower::powerSensor(uint16_t power) {
+    if (!WorkoutReplay::instance()->running())
+        m_watt.setValue(power, false);
+}
 double rower::requestedSpeed() { return requestSpeed; }
 
 double rower::calculateWattsFromPace(double paceSeconds) {

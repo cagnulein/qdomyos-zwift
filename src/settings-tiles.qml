@@ -957,7 +957,7 @@ ScrollView {
 
         AccordionCheckElement {
             id: joulsEnabledAccordion
-            title: qsTr("Jouls")
+            title: qsTr("Joules")
             linkedBoolSetting: "tile_jouls_enabled"
             settings: settingsTilesPane.settings
             card: true

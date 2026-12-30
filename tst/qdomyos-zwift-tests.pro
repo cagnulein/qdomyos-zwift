@@ -5,12 +5,17 @@ include(gtest_dependency.pri)
 
 TEMPLATE = app
 
-RESOURCES += Devices/ypoom5distance.qrc
+RESOURCES += Devices/ypoom5distance.qrc Devices/logreplay.qrc
 
 CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
+# As in src/qdomyos-zwift.pri: the library is built in debug there and uses QtHttpServer, the tests link with it
+mingw {
+    CONFIG += debug
+    qtHaveModule(httpserver): QT += httpserver
+}
 
 SOURCES += \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
@@ -49,6 +54,7 @@ SOURCES += \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
         ToolTests/windowonscreentests.cpp \
+        ToolTests/workoutreplaytests.cpp \
         ToolTests/workoutsnapshottests.cpp \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
@@ -74,9 +80,11 @@ SOURCES += \
         Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestBowflexT216TreadmillParser.cpp \
+        Devices/TestChronoBikeParser.cpp \
         Devices/TestFtmsBikeResistance.cpp \
         Devices/TestBkoolBikeCadence.cpp \
         Devices/TestMyxBikeSensor.cpp \
+        Devices/TestEliteSimulation.cpp \
         Devices/TestYpooM5Control.cpp \
         Devices/TestYpooTreadmill.cpp \
         Devices/TestYpooM5Distance.cpp \
@@ -99,6 +107,7 @@ SOURCES += \
         Devices/TestRenphoBikeKnobGears.cpp \
         Devices/TestNordictrackEllipticalS700Parser.cpp \
         Devices/TestXcxBikeParser.cpp \
+        Devices/TestUltrasportBikeParser.cpp \
         Devices/TestFtmsBikeParser.cpp \
         Devices/TestRowerTargetResistance.cpp \
         Devices/TestBkoolStandaloneResistance.cpp \
@@ -118,6 +127,7 @@ SOURCES += \
         Devices/TestComputrainerInclination.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
+        Devices/TestLogReplay.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
@@ -163,6 +173,7 @@ HEADERS += \
     Devices/TestEchelonUnlock.h \
     Devices/TestNautilusTreadmillParser.h \
     Devices/TestBowflexT216TreadmillParser.h \
+    Devices/TestChronoBikeParser.h \
     Devices/TestFtmsBikeResistance.h \
     Devices/TestTrxAppGateUsBellipticalParser.h \
     Devices/TestTrxAppGateUsTreadmillParser.h \
@@ -175,6 +186,7 @@ HEADERS += \
     Devices/TestRenphoBikeKnobGears.h \
     Devices/TestNordictrackEllipticalS700Parser.h \
     Devices/TestXcxBikeParser.h \
+    Devices/TestUltrasportBikeParser.h \
     Devices/TestFtmsBikeParser.h \
     Devices/TestOctaneTreadmillZR8.h \
     Devices/TestSunnyfitStepper.h \

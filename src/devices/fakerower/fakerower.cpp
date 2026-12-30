@@ -47,7 +47,17 @@ void fakerower::update() {
 
     update_metrics(false, watts());
 
-    if (paused && RequestedPower.value() != -1) {
+    const qint64 sinceLastUpdate = lastRefreshCharacteristicChanged.msecsTo(now);
+    WorkoutReplay::Sample sample;
+    const WorkoutReplay::State replay = replayWorkout(sinceLastUpdate, &sample);
+    if (replay != WorkoutReplay::INACTIVE) {
+        // the replayed workout drives the rower, the requests of the app on the virtual device do not
+        if (sample.speed < 0)
+            Speed = 0;
+        StrokesCount += Cadence.value() * (double)sinceLastUpdate / 60000;
+        if (replay == WorkoutReplay::FINISHED_NOW && homeform::singleton())
+            homeform::singleton()->replayFinished();
+    } else if (paused && RequestedPower.value() != -1) {
         // the rower stops rowing while the workout is paused or stopped; on resume the requested
         // power drives the rower again. Without a request the values come from the sensors: kept
         m_watt = 0;
@@ -124,14 +134,16 @@ void fakerower::update() {
     // ********************************************************************************************************
 
     if (!noVirtualDevice) {
+        // the heart rate of a replayed workout is not overwritten by the one of a sensor
+        const bool heartFromFile = WorkoutReplay::instance()->heartFromFile();
 #ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+        if (!heartFromFile && settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
             Heart = (uint8_t)KeepAwakeHelper::heart();
             debug("Current Heart: " + QString::number(Heart.value()));
         }
 #endif
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-            update_hr_from_external();
+            update_hr_from_external(!heartFromFile);
         }
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT

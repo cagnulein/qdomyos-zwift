@@ -3758,6 +3758,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Last opp til Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Spill av treningsøkt</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Slett treningsøkt</translation>
     </message>
@@ -4217,7 +4221,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Viftehastighet</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -4549,7 +4553,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>, makspuls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -4930,6 +4934,32 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT-filen for denne økten kunne ikke deles</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Avslutt først den gjenopptatte treningsøkten</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Filen med treningsøkten kunne ikke leses</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>For å spille av denne treningsøkten må du slå på bare «%1» av de simulerte enhetene og starte QZ på nytt</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Avspilling klar: %1. Trykk på Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Avspilling startet: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Avspillingen er ferdig, treningsøkten er satt på pause</translation>
     </message>
     <message>
         <source>meters</source>
@@ -6347,7 +6377,7 @@ Skal QZ få endre denne verdien?
         <translation>Vifte</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -7628,8 +7658,12 @@ Skal QZ få endre denne verdien?
         <translation>Bare for Android og iOS: QZ leser stigningen i sanntid fra Zwift-appen og justerer stigningen på tredemøllen. Fungerer ikke i strukturerte økter i Zwift.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Bare for PC der QZ kjører på samme enhet som Zwift. Denne innstillingen slår på KI (kunstig intelligens) i QZ, som leser stigningen fra Zwift-appen og justerer stigningen på tredemøllen. Et popup-vindu om skjermopptak vises for å varsle om dette.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatisk stigning fra Zwift (tredemølle, KI-skjermlesing)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Bare for Android og PC der QZ kjører på samme enhet som Zwift. Denne innstillingen slår på KI (kunstig intelligens) i QZ, som leser stigningen fra Zwift-appen og justerer stigningen på tredemøllen. Et popup-vindu om skjermopptak vises for å varsle om dette.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7982,8 +8016,8 @@ Skriv den inn nedenfor:</translation>
         <translation>Maks. stigning:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Overstyrer høyeste stigningsverdi for tredemøllen (for å begrense stigningsbevegelsen). Standard: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Overstyrer høyeste stigningsverdi for tredemøllen (for å begrense stigningsbevegelsen). Standard: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8031,7 +8065,7 @@ Skriv den inn nedenfor:</translation>
         <translation>FTMS-tredemølle:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Hvis du har en vanlig FTMS-tredemølle og flisene ikke vises på hovedskjermen i QZ, velger du her Bluetooth-navnet på tredemøllen.</translation>
     </message>
     <message>
@@ -8611,7 +8645,7 @@ VIKTIG:
         <translation>Send faktisk stigning til virtuell enhet</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Som standard sender QZ gjeldende stigning på tredemøllen til den virtuelle Bluetooth/DIRCON-enheten. Når dette er på, sendes i stedet stigningen uten stigningsfaktor og justering. Standard: av.</translation>
     </message>
     <message>
@@ -8647,7 +8681,7 @@ VIKTIG:
         <translation>Stigningsforsinkelse:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Gjør stigningsendringene tregere ved å legge inn en forsinkelse mellom hver endring. Gjelder ikke alle modeller av tredemøller og sykler. Standard: 0.</translation>
     </message>
     <message>
@@ -9259,7 +9293,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulert enhet (sykkel)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer at QZ er koblet til en sykkel. Når dette er på, beregner QZ kcal ut fra pulsen. Eksempler på når du kan bruke innstillingen: ○ For å registrere data fra Peloton-timer uten tilkoblet utstyr (f.eks. en styrke- eller yogaøkt). ○ For å ordne flisene på QZ-dashbordet uten å koble til utstyret. ○ For å bruke QZ-appen for Apple Watch uten å koble til utstyret.</translation>
     </message>
     <message>
@@ -9331,7 +9365,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android-varsel</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Bare Android: Slå på dette for å hindre at Android avslutter QZ når appen kjører i bakgrunnen.</translation>
     </message>
     <message>
@@ -10642,7 +10676,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastigheten på den innebygde viften på tredemøllen (bare for tredemølle)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -11550,7 +11584,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Makspuls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>

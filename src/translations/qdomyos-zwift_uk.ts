@@ -3762,6 +3762,10 @@ This may take a few moments on first startup.</source>
         <translation>Вивантажити в Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Відтворити тренування</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Видалити тренування</translation>
     </message>
@@ -4233,7 +4237,7 @@ This may take a few moments on first startup.</source>
         <translation>Вентилятор</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -4671,7 +4675,7 @@ This may take a few moments on first startup.</source>
         <translation>, максимальний пульс </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, джоулі </translation>
     </message>
     <message>
@@ -4778,6 +4782,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Не вдалося поділитися файлом FIT цього тренування</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Спочатку завершіть продовжене тренування</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Не вдалося прочитати файл тренування</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Щоб відтворити це тренування, увімкніть з фіктивних пристроїв лише «%1» і перезапустіть QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Повтор готовий: %1. Натисніть «Старт»</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Повтор триває: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Повтор закінчено, тренування на паузі</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -6495,7 +6525,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Вентилятор</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -7828,8 +7858,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Лише для Android та iOS: QZ у реальному часі зчитуватиме нахил із застосунку Zwift і змінюватиме нахил вашої бігової доріжки. У структурованих тренуваннях Zwift не працює</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Лише для ПК, коли QZ запущено на тому самому пристрої, що й Zwift. Вмикає ШІ (штучний інтелект) у QZ, який зчитує нахил із застосунку Zwift і змінює нахил вашої бігової доріжки. Про це повідомить спливне вікно щодо запису екрана.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Автонахил доріжки за Zwift (розпізнавання екрана ШІ)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Лише для Android і ПК, коли QZ запущено на тому самому пристрої, що й Zwift. Вмикає ШІ (штучний інтелект) у QZ, який зчитує нахил із застосунку Zwift і змінює нахил вашої бігової доріжки. Про це повідомить спливне вікно щодо запису екрана.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8282,8 +8316,8 @@ Please enter it below:</source>
         <translation>Макс. нахил:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Задає максимальний нахил бігової доріжки (щоб обмежити діапазон нахилу). Типово -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Задає максимальний нахил бігової доріжки (щоб обмежити діапазон нахилу). Типово 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8331,7 +8365,7 @@ Please enter it below:</source>
         <translation>Бігова доріжка FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Якщо у вас звичайна бігова доріжка FTMS і плитки не з’являються на головному екрані QZ, виберіть тут Bluetooth-ім’я своєї доріжки.</translation>
     </message>
     <message>
@@ -9116,7 +9150,7 @@ IMPORTANT NOTES:
         <translation>Передавати реальний нахил на віртуальний пристрій</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Типово QZ передає на віртуальний пристрій Bluetooth/DIRCON поточний нахил бігової доріжки. Якщо ввімкнути, передаватиметься нахил без урахування коефіцієнта й зміщення нахилу. Типово: вимкнено.</translation>
     </message>
     <message>
@@ -9164,7 +9198,7 @@ IMPORTANT NOTES:
         <translation>Затримка нахилу:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Сповільнює зміну нахилу, додаючи затримку між змінами. Працює не на всіх моделях доріжок і велотренажерів. Типово 0.</translation>
     </message>
     <message>
@@ -9868,7 +9902,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Фіктивний пристрій (велотренажер)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Імітує під’єднання QZ до велотренажера. Коли ввімкнено, QZ рахує калорії за пульсом. Коли це потрібно: ○ Щоб записати дані заняття Peloton, для якого не потрібне обладнання (наприклад, силового тренування чи йоги). ○ Щоб розставити плитки на панелі QZ, не під’єднуючи тренажер. ○ Щоб користуватися застосунком QZ для Apple Watch, не під’єднуючи тренажер.</translation>
     </message>
     <message>
@@ -9940,7 +9974,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Сповіщення Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Лише Android: увімкніть, щоб Android не закривав QZ, коли той працює у фоні</translation>
     </message>
     <message>
@@ -10678,7 +10712,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Швидкість вбудованого вентилятора бігової доріжки (лише для бігових доріжок)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -11578,7 +11612,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Макс. пульс</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Робота</translation>
     </message>
     <message>

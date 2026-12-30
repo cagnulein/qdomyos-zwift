@@ -3782,6 +3782,10 @@ This may take a few moments on first startup.</source>
         <translation>上传到 Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>回放训练</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>删除训练</translation>
     </message>
@@ -4241,7 +4245,7 @@ This may take a few moments on first startup.</source>
         <translation>风扇速度</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>千焦</translation>
     </message>
     <message>
@@ -4641,6 +4645,32 @@ This may take a few moments on first startup.</source>
         <translation>无法分享此训练的 FIT 文件</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>请先结束已恢复的训练</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>无法读取训练文件</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>要回放此训练，请在模拟设备中只开启“%1”，然后重新启动 QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>回放已就绪：%1。请按“开始”</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>回放已开始：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>回放已结束，训练已暂停</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>许可证已批准！</translation>
     </message>
@@ -4665,7 +4695,7 @@ This may take a few moments on first startup.</source>
         <translation>, 最大心率 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, 焦耳 </translation>
     </message>
     <message>
@@ -7889,8 +7919,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>仅限 Android 和 iOS：QZ 将从 Zwift 应用实时读取坡度，并调整您跑步机上的坡度。它不适用于训练</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>仅适用于在同一 Zwift 设备上运行 QZ 的 PC。此设置在 QZ 中启用 AI（人工智能），该功能将从 Zwift 应用读取 Zwift 的坡度，并调整您跑步机上的坡度。为了通知您，将出现关于屏幕录制的弹窗。</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift 跑步机自动坡度（AI 屏幕识别）</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>仅适用于与 Zwift 在同一设备上运行 QZ 的 Android 和 PC。此设置在 QZ 中启用 AI（人工智能），该功能将从 Zwift 应用读取 Zwift 的坡度，并调整您跑步机上的坡度。为了通知您，将出现关于屏幕录制的弹窗。</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8351,8 +8385,8 @@ Please enter it below:</source>
         <translation>最大坡度：</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>设置跑步机的最大坡度值（用于减少坡度变化）。默认值是 -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>设置跑步机的最大坡度值（用于减少坡度变化）。默认值是 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8400,8 +8434,8 @@ Please enter it below:</source>
         <translation>FTMS 跑步机：</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>如果您有通用 FTMS 自行车，并且该设备未在主 QZ 屏幕上显示，请在此处选择您自行车的蓝牙名称。</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>如果您有通用 FTMS 跑步机，并且该设备未在主 QZ 屏幕上显示，请在此处选择您跑步机的蓝牙名称。</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
@@ -9020,7 +9054,7 @@ IMPORTANT NOTES:
         <translation>向虚拟设备发送实际坡度</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>默认情况下，QZ 将跑步机的当前倾角发送到虚拟蓝牙/DIRCON 设备。启用此项后，它将发送不考虑倾角增益或偏移的数值。默认值：关闭。</translation>
     </message>
     <message>
@@ -9100,7 +9134,7 @@ IMPORTANT NOTES:
         <translation>风扇</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>总功</translation>
     </message>
     <message>
@@ -9152,7 +9186,7 @@ IMPORTANT NOTES:
         <translation>坡度延迟：</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>这将减缓坡度变化，并在每次变化之间增加延迟。此设置不适用于所有型号的跑步机/自行车。默认值为 0。</translation>
     </message>
     <message>
@@ -9848,7 +9882,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>模拟设备（健身车）</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>模拟 QZ 连接到自行车的状态。开启此功能后，QZ 将根据您的心率计算 KCal。使用此设置的示例包括：○ 用于记录没有连接设备的 Peloton 课程数据（例如，力量或瑜伽锻炼）。○ 用于在不连接设备的情况下布置 QZ 控制面板上的卡片。○ 用于在不连接设备的情况下使用 QZ Apple Watch 应用。</translation>
     </message>
     <message>
@@ -9920,7 +9954,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Android 通知</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>仅限 Android：启用此项可防止 QZ 在后台运行时被 Android 关闭</translation>
     </message>
     <message>
@@ -10738,7 +10772,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>内置跑步机风扇速度（仅限跑步机）</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>总功</translation>
     </message>
     <message>
@@ -11642,7 +11676,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>最大心率</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>实际总功</translation>
     </message>
     <message>

@@ -22,7 +22,7 @@ bluetoothdevice::~bluetoothdevice() {
 }
 
 BLUETOOTH_TYPE bluetoothdevice::deviceType() { return UNKNOWN; }
-void bluetoothdevice::start() { requestStart = 1; lastStart = QDateTime::currentMSecsSinceEpoch(); }
+void bluetoothdevice::start() { requestStart = 1; lastStart = QZClock::currentMSecsSinceEpoch(); }
 void bluetoothdevice::stop(bool pause) {
     requestStop = 1;
     if (pause)
@@ -209,7 +209,7 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
     // many drivers don't call update_metrics() without a connection: count the time up to Pause or Stop now, the time
     // from there to Resume or Start is not a part of what follows. A console that counts the time brings its own
     if (!workoutRunning) {
-        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime now = QZClock::currentDateTime();
         if (justPaused && !_firstUpdate && !elapsed.isConsoleTotal() &&
             (currentSpeed().value() > 0.0 || QSettings().value(QZSettings::continuous_moving, true).toBool()))
             addElapsed(_lastTimeUpdate.msecsTo(now) / 1000.0, !m_connectionLost);
@@ -269,7 +269,35 @@ bool bluetoothdevice::motionCounts() {
 }
 metric bluetoothdevice::elevationGain() { return elevationAcc; }
 metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
+
+WorkoutReplay::State bluetoothdevice::replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample) {
+    const WorkoutReplay::State state = WorkoutReplay::instance()->next(elapsedMs, paused, sample);
+    // the heart rate of the file went off the screen: zero once, then the sensors give it
+    if (sample->clearHeart)
+        Heart = 0;
+    if (state == WorkoutReplay::INACTIVE)
+        return state;
+    if (state != WorkoutReplay::RUNNING || paused) {
+        // the values of the file do not stay into the pause or the next workout
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+        return state;
+    }
+    // the gain and the offset of the settings are in the file already
+    m_watt.setValue(qMax(0.0, sample->watt), false);
+    Cadence = qMax(0.0, sample->cadence);
+    if (sample->speed >= 0)
+        Speed.setValue(sample->speed, false);
+    if (sample->heart > 0)
+        Heart = sample->heart;
+    return state;
+}
+
 void bluetoothdevice::heartRate(uint8_t heart) {
+    // the heart rate of a replayed workout is not overwritten by the one of a sensor
+    if (WorkoutReplay::instance()->heartFromFile())
+        return;
     Heart.setValue(heart);
     heartRateFromHealthKit = false;
 #ifdef Q_OS_IOS
@@ -365,7 +393,7 @@ void bluetoothdevice::setVirtualDevice(virtualdevice *virtualDevice, VIRTUAL_DEV
 // keiser m3i has a separate management of this, so please check it
 void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
 
-    QDateTime current = QDateTime::currentDateTime();
+    QDateTime current = QZClock::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
     QString heartRateBeltName =
@@ -505,7 +533,7 @@ void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
     }
     bool ignoreBuiltin =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    qint64 nowMs = QZClock::currentMSecsSinceEpoch();
     if (deviceHeart > 0 && !ignoreBuiltin) {
         Heart = deviceHeart;
         lastDeviceHeartRateMs = nowMs;
@@ -520,12 +548,12 @@ void bluetoothdevice::rememberUnusedDeviceHeart(double deviceHeart) {
     if (deviceHeart <= 0 || deviceHeart >= 255)
         return;
     lastUnusedDeviceHeart = deviceHeart;
-    lastUnusedDeviceHeartMs = QDateTime::currentMSecsSinceEpoch();
+    lastUnusedDeviceHeartMs = QZClock::currentMSecsSinceEpoch();
 }
 
 int bluetoothdevice::unusedDeviceHeart(qint64 withinMs) const {
     QSettings settings;
-    if (lastUnusedDeviceHeartMs == 0 || QDateTime::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
+    if (lastUnusedDeviceHeartMs == 0 || QZClock::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool())
         return 0;
     return qRound(lastUnusedDeviceHeart);

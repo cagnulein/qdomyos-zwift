@@ -50,6 +50,8 @@ jobs:
   window-build:
     runs-on: windows-2022
     strategy:
+      # a failure of one build must not cancel the other
+      fail-fast: false
       matrix:
         config:
           - {python: true}
@@ -186,8 +188,10 @@ jobs:
       - name: Build
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            # the tests are built and run in the build without python
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             make -j8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
@@ -216,6 +220,7 @@ jobs:
             lrelease src/qdomyos-zwift.pri
             qmake
             make -j8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
@@ -303,6 +308,20 @@ jobs:
           name: windows-binary-no-python
           path: windows-binary-no-python.zip
         if:  ${{ ! matrix.config.python }}
+
+      # After the archive: a failed test does not take the binary away
+      - name: Test
+        shell: pwsh
+        timeout-minutes: 15
+        # upload_to_release needs this job: a failed test must not stop the nightly, as those of Linux do not
+        continue-on-error: ${{ github.event_name == 'schedule' || inputs.publish_nightly == true }}
+        run: |
+          $env:PATH = "$PWD\src\debug\output;$env:PATH"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          cd tst
+          ./debug/qdomyos-zwift-tests.exe
+          exit $LASTEXITCODE
+        if: ${{ ! matrix.config.python }}
 
       # - name: Exit if not on master branch
       #   if: github.ref == 'refs/heads/master'
@@ -3677,7 +3696,10 @@ jobs:
         
       - name: Download artifacts
         uses: actions/download-artifact@v4
-                  
+
+      - name: Verify Raspberry Pi 64-bit release asset
+        run: test -s raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
+
       - name: Update nightly release
         uses: andelf/nightly-release@main
         env:
@@ -3752,7 +3774,7 @@ jobs:
             peloton-bike-plus-android-trial/android-debug-peloton-bike-plus.apk
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
-            raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+            raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
 
   publish-sportstech-f75-apk:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))

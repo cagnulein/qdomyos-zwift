@@ -201,3 +201,13 @@ A Toputure TEB5 rider reported that everything worked after receiving these inst
 In a build containing [PR #5539](https://github.com/cagnulein/qdomyos-zwift/pull/5539), now merged into master, enable one or more of the three **Required Speed (Target Average)** tiles in **Settings > Tiles Options** (the additional tiles have suffixes **2** and **3**). Tap each tile to set its own desired average speed and total workout duration in minutes. QZ calculates the speed required over the remaining time from the distance already covered and session elapsed time, independently for each goal.
 
 An Android test-build user initially confirmed the single tile and editing its goal during a run, and later explicitly confirmed that all three tiles appeared and worked. These tiles are advisory only: they do not command the treadmill. A displayed required speed may exceed your machine's limits or your safe running speed. The test confirms the feature in an Android build, not its availability in the stable store release.
+
+## Can I run a fixed-resistance interval workout on a Hammer E3500 elliptical, including a Garmin workout adapted for an elliptical?
+
+A **Hammer E3500** owner using QZ on iOS 2.21 confirmed automatic resistance changes with a simple workout created in QZ's **Workout Editor**.
+
+1. In the QZ side menu, open **Workout Editor** and select **Elliptical**.
+2. Create two short intervals, for example one minute at resistance level 3 followed by one minute at level 5. Use levels suitable for your own machine.
+3. Select **Save & Start**, start the QZ session and enable automatic resistance control. Check that the actual resistance changes at the interval boundary.
+
+The owner also confirmed today's Garmin workout appeared after enabling **Enable Garmin Upload** alongside **Fetch Garmin Workouts on Startup** (see [Garmin setup](integrations.md#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch)). A heart-rate-based running workout can import with a flat resistance graph because it contains heart-rate targets rather than explicit resistance levels. For a fixed-resistance elliptical session, create or load a workout in the editor, select Elliptical, preserve the interval durations and assign explicit resistance values. Remove HR targets if fixed resistance, rather than HR-based control, is intended. Save the result under a different name. The editor supports elliptical device profiles and resistance targets; editing that specific Garmin workout was not tested. See the [Workout Editor guide](../workout-editor.md).

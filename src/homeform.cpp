@@ -6,7 +6,9 @@
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/fakerower/fakerower.h"
 #include "devices/fitshowrower/fitshowrower.h"
+#include "devices/ftmsrower/ftmsrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -2337,6 +2339,10 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     if (!dev || !fitBackupThread->isRunning() || seconds < MIN_UNFINISHED_SECONDS || seconds == m_savedSeconds) {
         return;
     }
+    // A replay continued after a restart would lose the mark that keeps it from the uploads
+    if (WorkoutReplay::instance()->usedInSession()) {
+        return;
+    }
     WorkoutSnapshot s;
     s.savedAt = QDateTime::currentDateTime();
     s.deviceType = dev->deviceType();
@@ -4611,7 +4617,7 @@ void homeform::setTileNames() {
     ftp->setName(tr("FTP Zone"));
     heart->setName(tr("Heart (bpm)"));
     fan->setName(tr("Fan Speed"));
-    jouls->setName(tr("KJouls"));
+    jouls->setName(tr("KJoules"));
     elapsed->setName(tr("Elapsed"));
     moving_time->setName(tr("Moving T."));
     datetime->setName(tr("Clock"));
@@ -9388,7 +9394,10 @@ void homeform::Start_inner(bool send_event_to_device) {
         if (settings.value(QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive)
                 .toBool())
             iosBackgroundKeepAlive::start();
-        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device())
+        // a replay is a copy of a recorded workout: not a second one in Apple Health
+        const bool replay = WorkoutReplay::instance()->active() ||
+                            (!stopped && WorkoutReplay::instance()->usedInSession());
+        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device() && !replay)
             h->startWorkout(bluetoothManager->device()->deviceType());
 #endif
 #endif
@@ -9411,6 +9420,7 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            WorkoutReplay::instance()->newSession();
             m_nextLineAfterInterruption = false;
             m_sessionHasData = false;
             m_savedSeconds = 0;
@@ -9545,6 +9555,8 @@ void homeform::Stop() {
     emit blackScreenDismissRequested();
 
     m_startRequested = false;
+    // also a replay that waits for Start
+    WorkoutReplay::instance()->stop();
     // like Start/Pause, Stop gives the load back to the external app or the bike
     clearTargetPowerOverride();
 
@@ -12350,7 +12362,7 @@ void homeform::update() {
                             s.append((description ? tr(", max heart rate ") : ",") +
                                      QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_jouls, QZSettings::default_tts_act_jouls).toBool())
-                            s.append((description ? tr(", jouls ") : ",") +
+                            s.append((description ? tr(", joules ") : ",") +
                                      QString::number(bluetoothManager->device()->jouls().max(), 'f', 0));
                         if (settings.value(QZSettings::tts_act_elapsed, QZSettings::default_tts_act_elapsed).toBool())
                             s.append((description ? tr(", elapsed ") : ",") +
@@ -12475,7 +12487,9 @@ void homeform::update() {
             if (!bluetoothManager->device()->recordsCadence())
                 cadence = 0;
 
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
+            const auto *ftmsRower = qobject_cast<ftmsrower *>(bluetoothManager->device());
+            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device()) ||
+                (ftmsRower && ftmsRower->usesCalibratedDistance())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(recordedSpeed > 0 && !isinf(recordedSpeed))
@@ -13716,6 +13730,13 @@ void homeform::fit_save_clicked() {
         if (fitProcessor && workoutModel) {
             fitProcessor->processFile(filename);
             workoutModel->refresh();
+        }
+
+        // A replay is a copy of a workout that is already recorded: it stays in the history of QZ and is not sent
+        // to Health Connect, Strava, Garmin or Intervals.icu
+        if (WorkoutReplay::instance()->usedInSession()) {
+            qDebug() << QStringLiteral("fit_save_clicked: a replayed workout, no uploads") << filename;
+            return;
         }
 
 #ifdef Q_OS_ANDROID
@@ -15097,6 +15118,61 @@ void homeform::shareWorkoutFile(const QString &filePath) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(filePath).absolutePath()));
 #endif
 #endif
+}
+
+bool homeform::workoutReplayAvailable() const {
+    QSettings settings;
+    return settings.value(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice).toBool() ||
+           settings.value(QZSettings::fakedevice_rower, QZSettings::default_fakedevice_rower).toBool();
+}
+
+void homeform::startWorkoutReplay(const QString &filePath) {
+    // a continued workout waits for Start: the replay would go into it and keep all of it from the uploads
+    if (m_resumeHeld) {
+        setToastRequested(tr("Finish the continued workout first"));
+        return;
+    }
+    // no snapshots during a replay: the last seconds of the workout before it are stored now
+    if (!stopped)
+        storeWorkoutSnapshot(Qt::QueuedConnection);
+
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    WorkoutReplay::Kind expected = WorkoutReplay::KIND_NONE;
+    if (qobject_cast<fakebike *>(dev))
+        expected = WorkoutReplay::KIND_BIKE;
+    else if (qobject_cast<fakerower *>(dev))
+        expected = WorkoutReplay::KIND_ROWER;
+
+    WorkoutReplay *replay = WorkoutReplay::instance();
+    WorkoutReplay::Kind fileKind = WorkoutReplay::KIND_NONE;
+    switch (replay->load(filePath, expected, &fileKind)) {
+    case WorkoutReplay::UNREADABLE:
+        setToastRequested(tr("The workout file could not be read"));
+        return;
+    case WorkoutReplay::WRONG_KIND:
+        //: %1 is the name of a setting
+        setToastRequested(tr("To replay this workout, turn on only \"%1\" of the fake devices and restart QZ")
+                              .arg(fileKind == WorkoutReplay::KIND_ROWER
+                                       ? QCoreApplication::translate("settings", "Fake Rower")
+                                       : QCoreApplication::translate("settings", "Fake Device (Bike)")));
+        return;
+    case WorkoutReplay::LOADED:
+        break;
+    }
+    //: %1 is the name and the length of a workout
+    setToastRequested((paused || stopped ? tr("Replay ready: %1. Press Start") : tr("Replay started: %1"))
+                          .arg(replay->summary()));
+}
+
+void homeform::replayFinished() {
+    setToastRequested(tr("The replay is over, the workout is paused"));
+    // The time does not run on at 0 W. PauseFromDevice() toggles, so only when the workout runs by then, by the state
+    // of the device too: a recreated one starts with paused = false
+    QTimer::singleShot(0, this, [this]() {
+        bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+        if (!paused && !stopped && dev && !dev->isPaused())
+            PauseFromDevice();
+    });
 }
 
 void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {

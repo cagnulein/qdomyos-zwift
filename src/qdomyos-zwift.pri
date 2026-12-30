@@ -152,6 +152,7 @@ SOURCES += \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
+    $$PWD/workoutreplay.cpp \
     $$PWD/workoutsnapshot.cpp \
     $$PWD/currentsetup.cpp \
     $$PWD/filesearcher.cpp \
@@ -481,6 +482,7 @@ HEADERS += \
     $$PWD/datafolder.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
+    $$PWD/workoutreplay.h \
     $$PWD/workoutsnapshot.h \
     $$PWD/currentsetup.h \
     $$PWD/filesearcher.h \
@@ -908,6 +910,7 @@ macos/lockscreen.h \
 ios/M3iIOS-Interface.h \
 material.h \
 devices/mcfbike/mcfbike.h \
+qzclock.h \
 metric.h \
 devices/nautiluselliptical/nautiluselliptical.h \
 devices/nautilustreadmill/nautilustreadmill.h \
