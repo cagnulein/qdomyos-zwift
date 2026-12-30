@@ -38,16 +38,12 @@ This setup was explicitly confirmed working in a support case where the original
 
 ## MyWhoosh does not see or use QZ's virtual rower correctly. What should I try?
 
-For MyWhoosh, enable both QZ's **Virtual Rower** and **PM5** emulation, then connect MyWhoosh to the virtual rower advertised by QZ.
+Enable **Virtual Rower** in QZ and confirm that the physical rower's live metrics update in QZ before pairing the virtual rower in MyWhoosh. There are two virtual-rower protocol modes:
 
-1. Enable **Virtual Rower** in QZ.
-2. Enable the **PM5** compatibility option for the virtual rower.
-3. Restart the virtual connection if necessary.
-4. In MyWhoosh, select the QZ/PM5 rower as the rowing device.
+- **Virtual Rower as PM5** enabled: QZ emulates Concept2 PM5. A Domyos rower owner confirmed that enabling both options and connecting MyWhoosh from a second Android tablet worked.
+- **Virtual Rower as PM5** disabled: QZ exposes the standard FTMS rowing protocol. A **PF R500** owner using iOS TestFlight build **1839** explicitly confirmed that MyWhoosh received usable rowing data after disabling PM5 emulation while leaving Virtual Rower enabled; with PM5 enabled, MyWhoosh saw the device but received no rowing data.
 
-If discovery is unreliable with QZ and MyWhoosh on the same device, run them on separate devices and let MyWhoosh connect over Bluetooth to the device running QZ.
-
-This differs from apps such as EXR or Kinomap, where standard FTMS rowing may be preferable. In a confirmed support case with a Domyos rower, enabling both Virtual Rower and PM5 emulation and connecting MyWhoosh from a second Android tablet made the setup work correctly.
+If the first mode is unsuccessful, try the other one, fully restart QZ, and re-pair the virtual rower in MyWhoosh. Run MyWhoosh on a separate device if discovery is unreliable on the same device. The right protocol can depend on the receiving app, platform and build; PM5 emulation is not universally required by MyWhoosh. This does not establish compatibility with watches or other apps that specifically require a physical Concept2 PM5.
 
 ## EXR connects to QZ as a PM5 but does not receive usable rowing data or disconnects. What should I try?
 
@@ -118,6 +114,8 @@ The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an
 ## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
 
 For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.
+
+For supported FTMS rowers (excluding Concept2 PM5), a build containing [PR #6142](https://github.com/cagnulein/qdomyos-zwift/pull/6142), now merged into master, offers **Settings > Rower Options > Calculate distance from calibrated speed**. It is off by default. Enable it before a workout and restart QZ; the odometer will integrate displayed speed, including Speed Gain and Speed Offset, instead of using the rower's distance counter. The calculated distance is also used for QZ's recorded session/export. A **JOROTO MR380** owner confirmed that distance and calibrated pace matched consistently in the iOS TestFlight build and that the setup worked with MyWhoosh. The report did not separately verify FIT export or absolute distance accuracy. This changes distance calculation, not the physical measurement of stroke force; it cannot recover effort information that the rower does not transmit.
 
 ## My ProForm Sport RL connects to QZ but the rowing metrics sometimes stay at zero. What can I try?
 
