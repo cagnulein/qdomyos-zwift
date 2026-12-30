@@ -570,6 +570,28 @@ jobs:
                          and case.find("failure") is None for case in cases), name
           PY
 
+      - name: Verify real Horizon FTMS replay regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/horizon-ftms-replay.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='HorizonTreadmillHeartRateTest.Replay*:HorizonTreadmillHeartRateTest.TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers:HorizonTreadmillHeartRateTest.TwoByteMoreDataFrameStillAcceptedAfterShortPacket'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/horizon-ftms-replay.xml").getroot()
+          expected = {
+              "ReplayHorizon74ATFtmsCapture",
+              "ReplayKettlerAlphaRun600FtmsCapture",
+              "ReplayBhIBoxsterPlusFtmsCapture",
+              "TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers",
+              "TwoByteMoreDataFrameStillAcceptedAfterShortPacket",
+          }
+          cases = {case.get("name"): case for suite in root.findall("testsuite")
+                   if suite.get("name") == "HorizonTreadmillHeartRateTest"
+                   for case in suite.findall("testcase")}
+          assert expected <= cases.keys(), expected - cases.keys()
+          assert all(cases[name].get("status") == "run" and cases[name].get("result") == "completed"
+                     and cases[name].find("failure") is None for name in expected)
+          PY
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
