@@ -83,6 +83,7 @@ class bluetoothdevice : public QObject {
      * @brief currentSpeed Gets a metric object for getting and setting the speed. Units: km/h
      */
     virtual metric currentSpeed();
+    virtual double displayAverageSpeedKmh() { return currentSpeed().average(); }
 
     /**
      * @brief currentPace Gets the current pace. Units: time per km
@@ -107,6 +108,7 @@ class bluetoothdevice : public QObject {
      * @brief averagePace Gets the average time per kilometer travelled. Units: time per km
      */
     virtual QTime averagePace();
+    virtual QTime displayAveragePace() { return averagePace(); }
 
     /**
      * @brief maxPace Gets the maximum pace (minimum time per kilometer) for the session. Units: time per km

@@ -75,6 +75,8 @@ class nordictrackifitadbtreadmill : public treadmill {
 
     nordictrackifitadbtreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    double displayAverageSpeedKmh() override;
+    QTime displayAveragePace() override;
     bool canStartStop() override;
     double minStepSpeed() override { return 0.1; }
     bool changeFanSpeed(uint8_t speed) override;

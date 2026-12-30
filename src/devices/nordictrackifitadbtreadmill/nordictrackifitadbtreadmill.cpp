@@ -997,6 +997,23 @@ void nordictrackifitadbtreadmill::changeInclinationRequested(double grade, doubl
     changeInclination(grade, percentage);
 }
 
+double nordictrackifitadbtreadmill::displayAverageSpeedKmh() {
+    // The local FitPro reader assigns Speed only when the console value changes.
+    // A sample average would weight each change equally instead of its duration.
+    // Keep the legacy OCR/remote path unchanged and use the workout totals for
+    // this local reader's display only; FIT/Strava and instantaneous speed stay as before.
+    return grpcInitialized ? workoutAverageSpeedFromTotals(odometer(), elapsed.value())
+                           : treadmill::displayAverageSpeedKmh();
+}
+
+QTime nordictrackifitadbtreadmill::displayAveragePace() {
+    if (!grpcInitialized)
+        return treadmill::displayAveragePace();
+    const QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    return QTime(0, 0).addSecs(workoutAveragePaceSeconds(displayAverageSpeedKmh(), miles));
+}
+
 bool nordictrackifitadbtreadmill::connected() {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {

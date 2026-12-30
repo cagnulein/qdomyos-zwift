@@ -9998,7 +9998,7 @@ void homeform::update() {
         emit currentSpeedChanged(bluetoothManager->device()->currentSpeed().value());
         speed->setValue(QString::number(bluetoothManager->device()->currentSpeed().value() * unit_conversion, 'f', 1));
         speed->setAverages(
-            QString::number((bluetoothManager->device())->currentSpeed().average() * unit_conversion, 'f', 1),
+            QString::number(bluetoothManager->device()->displayAverageSpeedKmh() * unit_conversion, 'f', 1),
             QString::number((bluetoothManager->device())->currentSpeed().max() * unit_conversion, 'f', 1));
         // Heart rate display - show as percentage if enabled
         if (settings.value(QZSettings::tile_heart_show_as_percent, QZSettings::default_tile_heart_show_as_percent).toBool()) {
@@ -10290,9 +10290,10 @@ void homeform::update() {
                     ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
                 this->pace->setValue(QString(QChar(0x2013)));
-            this->pace->setAverages(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()),
+            const QTime displayAveragePace = bluetoothManager->device()->displayAveragePace();
+            this->pace->setAverages(paceOrDash(displayAveragePace),
                                     paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
-            this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setValue(paceOrDash(displayAveragePace));
             this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
                                           paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
             const double adjustedSpeed =
