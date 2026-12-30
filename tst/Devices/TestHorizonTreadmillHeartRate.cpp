@@ -397,3 +397,35 @@ TEST_F(HorizonTreadmillHeartRateTest, FtmsPhysicalStopIsOptInAndPauseNeverFinish
     feed(0x2ADA, packet("0201"));
     EXPECT_EQ(stops, 1);
 }
+
+TEST_F(HorizonTreadmillHeartRateTest, TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers) {
+    device.setPaused(false);
+    settings.qsettings.setValue(QZSettings::treadmill_direct_distance, true);
+    // Instant speed, average speed, direct distance, inclination and ramp angle.
+    const QByteArray valid = QByteArray::fromHex("0e0064006400e8030014000000");
+    feed(TreadmillData, valid);
+    const double speed = device.currentSpeed().value();
+    const double distance = device.odometer();
+    const double incline = device.currentInclination().value();
+    EXPECT_DOUBLE_EQ(speed, 1.0);
+    EXPECT_DOUBLE_EQ(incline, 2.0);
+    const QByteArray different = QByteArray::fromHex("0e00c800c800d0070028000000");
+    // All prefixes that truncate a field the driver actually reads.
+    for (int length = 0; length < 11; ++length) {
+        feed(TreadmillData, different.left(length));
+        EXPECT_DOUBLE_EQ(device.currentSpeed().value(), speed) << length;
+        EXPECT_DOUBLE_EQ(device.odometer(), distance) << length;
+        EXPECT_DOUBLE_EQ(device.currentInclination().value(), incline) << length;
+    }
+    feed(TreadmillData, different);
+    EXPECT_DOUBLE_EQ(device.currentSpeed().value(), 2.0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().value(), 4.0);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, TwoByteMoreDataFrameStillAcceptedAfterShortPacket) {
+    feed(TreadmillData, QByteArray());
+    feed(TreadmillData, QByteArray::fromHex("01"));
+    feed(TreadmillData, noHeartPacket(TreadmillData));
+    feed(TreadmillData, heartPacket(TreadmillData, 141));
+    EXPECT_DOUBLE_EQ(heart(), 141);
+}
