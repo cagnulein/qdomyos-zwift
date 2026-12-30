@@ -50,6 +50,8 @@ On Android, a **2018 Racer S** owner previously confirmed correct cadence, power
 
 The tested Android and iOS results are platform-specific. They do not establish that the current store releases include the changes, that every Racer S generation uses the same protocol, or that automatic resistance has been verified on iOS.
 
+A separate Racer S owner also reported successful ROUVY operation after updating QZ through the Google Play Android beta program; the initial non-beta installation had not allowed the expected watt adjustment or felt incline response. The exact beta version and individual control modes were not reported. If using the Android store release and encountering these symptoms, try a current beta containing the BLE support rather than assuming that the hardware cannot be controlled.
+
 ## Is a Bodytone DS60 advertising as SMB1 compatible with QZ and MyWhoosh?
 
 Yes. QZ recognizes Bluetooth fitness bikes advertising with an **SMB1** name through its FTMS bike support. A confirmed Bodytone DS60/SMB1 setup connected to QZ and supported automatic resistance control from MyWhoosh through QZ.
