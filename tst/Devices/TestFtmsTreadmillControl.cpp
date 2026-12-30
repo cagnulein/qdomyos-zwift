@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 #include <utility>
+#include <QBluetoothAddress>
+#include <QBluetoothDeviceInfo>
+#include "qzclock.h"
 
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
@@ -275,4 +278,182 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         DomyosTcFtmsControlTestAccess::report(device, machine, machine);
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
+}
+
+
+// Replay the driver's real FTMS notification path. The send seam records the logical target at the same
+// boundary used by forceIncline immediately before writing its model-specific control-point packet.
+class AcknowledgedInclinationTestAccess {
+  public:
+    static void select(horizontreadmill &device, const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
+        device.kettler_treadmill = device.usesAcknowledgedInclinationFallback();
+    }
+    static void sent(horizontreadmill &device, double rawTarget) { device.trackInclinationTarget(rawTarget); }
+    static bool differs(horizontreadmill &device, double rawTarget) { return device.inclinationTargetDiffers(rawTarget); }
+    static void feed(horizontreadmill &device, quint16 uuid, const QByteArray &packet) {
+        device.processCharacteristic(QBluetoothUuid(uuid), packet);
+    }
+    static double measured(horizontreadmill &device) { return device.rawInclination.value(); }
+    static void reportExternal(horizontreadmill &device, double measured) { device.Inclination = measured; }
+    static void disconnect(horizontreadmill &device) {
+        device.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+};
+
+namespace {
+class AcknowledgedInclinationTest : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("AcknowledgedInclination")};
+    horizontreadmill device{false, false};
+    qint64 now = 100000;
+
+    void SetUp() override {
+        settings.qsettings.clear();
+        settings.activate();
+        QZClock::simulate(now);
+        AcknowledgedInclinationTestAccess::select(device, QStringLiteral("kettler treadmill"));
+    }
+    void TearDown() override { QZClock::useRealTime(); }
+    void advance(qint64 ms) { QZClock::simulate(now += ms); }
+    void target(double value) { AcknowledgedInclinationTestAccess::sent(device, value); }
+    void reply(const char *hex, quint16 uuid = 0x2AD9) {
+        AcknowledgedInclinationTestAccess::feed(device, uuid, QByteArray::fromHex(hex));
+    }
+    void telemetry(qint16 rawTenths = 0) {
+        // Captured 17-byte 2ACD: flags 0x018C, 1 km/h, distance, inclination, ramp and other fields.
+        QByteArray packet = QByteArray::fromHex("8c01640064000000000000640000000000");
+        packet[7] = static_cast<char>(rawTenths & 0xFF);
+        packet[8] = static_cast<char>((static_cast<quint16>(rawTenths) >> 8) & 0xFF);
+        AcknowledgedInclinationTestAccess::feed(device, 0x2ACD, packet);
+    }
+    double shown() { return device.currentInclination().value(); }
+    double measured() { return AcknowledgedInclinationTestAccess::measured(device); }
+};
+} // namespace
+
+TEST_F(AcknowledgedInclinationTest, CapturedZeroFeedbackKeepsOnlyAcknowledgedLogicalTarget) {
+    EXPECT_DOUBLE_EQ(device.minStepInclination(), 1);
+    telemetry();
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    // Existing Kettler table encodes logical 1% as 03 14 00. An ACK is not measurement of 2%.
+    target(1);
+    telemetry();
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    reply("800202"); // speed unsupported, not an inclination response
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    advance(198);
+    reply("800301");
+    EXPECT_DOUBLE_EQ(shown(), 1);
+    // Simulate subsequent single-step +/- requests instead of repeatedly selecting 1% from a zero tile.
+    for (double requested : {2.0, 3.0, 2.0, 1.0, 0.0}) {
+        for (int i = 0; i < 16; ++i) {
+            advance(1000);
+            telemetry();
+            EXPECT_DOUBLE_EQ(measured(), 0);
+        }
+        target(requested);
+        advance(198);
+        reply("800301");
+        telemetry();
+        EXPECT_DOUBLE_EQ(shown(), requested);
+        EXPECT_DOUBLE_EQ(measured(), 0);
+    }
+}
+
+TEST_F(AcknowledgedInclinationTest, WrongMalformedRejectedAndUnsolicitedResponsesDoNotAdvanceEstimate) {
+    telemetry();
+    reply("800301"); // no target pending
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    target(1);
+    reply("800301", 0x2ADA);
+    reply("8003");
+    reply("80030100");
+    reply("800001"); // request-control response
+    reply("800201");
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    reply("800304"); // rejected
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    target(2);
+    reply("800301");
+    EXPECT_DOUBLE_EQ(shown(), 2);
+    target(3);
+    reply("800302");
+    telemetry();
+    EXPECT_DOUBLE_EQ(shown(), 2);
+}
+
+TEST_F(AcknowledgedInclinationTest, LateResponseOrOverlappingTargetsCannotBeAttributedToNewTarget) {
+    telemetry();
+    target(1);
+    reply("800301");
+    EXPECT_DOUBLE_EQ(shown(), 1);
+    target(2);
+    advance(1001);
+    telemetry(); // expiration clears the now-uncertain estimate
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    target(3);
+    reply("800301"); // could belong to the timed-out request
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    AcknowledgedInclinationTestAccess::disconnect(device);
+    target(1);
+    target(2); // opcode-only response cannot distinguish overlapping requests
+    reply("800301");
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    AcknowledgedInclinationTestAccess::disconnect(device);
+    target(2);
+    reply("800301");
+    EXPECT_DOUBLE_EQ(shown(), 2);
+    AcknowledgedInclinationTestAccess::disconnect(device);
+    EXPECT_DOUBLE_EQ(shown(), 0);
+}
+
+TEST_F(AcknowledgedInclinationTest, GenuineNonzeroThenZeroTelemetryWinsForRemainderOfConnection) {
+    telemetry();
+    target(1);
+    reply("800301");
+    telemetry(15);
+    EXPECT_DOUBLE_EQ(shown(), 1.5);
+    EXPECT_DOUBLE_EQ(measured(), 1.5);
+    telemetry(0); // genuine level grade must not resurrect stale target
+    EXPECT_DOUBLE_EQ(shown(), 0);
+    target(2);
+    reply("800301");
+    telemetry(0);
+    EXPECT_DOUBLE_EQ(shown(), 0);
+}
+
+TEST_F(AcknowledgedInclinationTest, NonMatchingPrefixKeepsNormalFtmsTelemetry) {
+    for (const QString &name : {QStringLiteral("HORIZON TREADMILL"), QStringLiteral("Other KETTLER TREADMILL"),
+                                QStringLiteral("KETTLER BIKE")}) {
+        AcknowledgedInclinationTestAccess::select(device, name);
+        telemetry();
+        target(3);
+        reply("800301");
+        EXPECT_DOUBLE_EQ(shown(), 0);
+        telemetry(25);
+        EXPECT_DOUBLE_EQ(shown(), 2.5);
+        telemetry();
+        EXPECT_DOUBLE_EQ(shown(), 0);
+    }
+}
+
+TEST_F(AcknowledgedInclinationTest, CalibrationIsAppliedOnceAndExternalInclineHasPriority) {
+    AcknowledgedInclinationTestAccess::select(device, QStringLiteral("KETTLER TREADMILL 600"));
+    settings.qsettings.setValue(QZSettings::treadmill_inclination_ovveride_gain, 2.0);
+    telemetry();
+    target(1);
+    reply("800301");
+    telemetry();
+    EXPECT_DOUBLE_EQ(shown(), 2);
+    EXPECT_DOUBLE_EQ(measured(), 0);
+    EXPECT_FALSE(AcknowledgedInclinationTestAccess::differs(device, 1));
+    EXPECT_TRUE(AcknowledgedInclinationTestAccess::differs(device, 2));
+    settings.qsettings.setValue(QZSettings::stryd_inclination_instead_treadmill, true);
+    AcknowledgedInclinationTestAccess::reportExternal(device, 4);
+    target(2);
+    reply("800301");
+    telemetry();
+    EXPECT_DOUBLE_EQ(shown(), 4);
+    EXPECT_DOUBLE_EQ(measured(), 0);
 }

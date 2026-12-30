@@ -30,6 +30,8 @@
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
+#include "qzclock.h"
+#include <optional>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -72,7 +74,23 @@ class horizontreadmill : public treadmill {
     friend class HorizonTreadmillHeartRateTestAccess;
     friend class HorizonT20204TestAccess;
     friend class TreadmillCadenceTestAccess;
+    friend class AcknowledgedInclinationTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
+    // FTMS consoles with zero-only incline telemetry: use the last accepted logical target as an estimate.
+    bool usesAcknowledgedInclinationFallback() const;
+    bool inclinationTargetDiffers(double rawTarget);
+    void trackInclinationTarget(double rawTarget);
+    void receiveInclinationTargetResponse(bool accepted);
+    void expireInclinationTarget();
+    void invalidateInclinationAcknowledgements();
+    void resetInclinationAcknowledgements();
+    bool publishInclinationEstimate();
+    std::optional<double> pendingInclinationTarget;
+    std::optional<double> acknowledgedInclinationTarget;
+    QZElapsedTimer inclinationTargetTimer;
+    bool nonzeroInclinationFeedbackSeen = false;
+    bool inclinationAcknowledgementsUncertain = false;
 
     bool HORIZON_T202_04 = false;
     QList<uint16_t> horizonT20204PendingAcks; // (type << 8) | cmd

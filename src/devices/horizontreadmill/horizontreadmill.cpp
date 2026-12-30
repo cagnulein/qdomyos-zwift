@@ -977,6 +977,9 @@ void horizontreadmill::update() {
         return;
     }
 
+    if (usesAcknowledgedInclinationFallback())
+        expireInclinationTarget();
+
     qDebug() << initRequest << firstStateChanged << bluetoothDevice.isValid();
 
     if (initRequest && firstStateChanged) {
@@ -1122,7 +1125,7 @@ void horizontreadmill::update() {
             if(sole_f85_treadmill && requestInclination == 0.5)
                 requestInclination = 1.0;
 
-            if (requestInclination != currentInclination().value() && requestInclination >= minInclination &&
+            if (inclinationTargetDiffers(requestInclination) && requestInclination >= minInclination &&
                 requestInclination <= maxInclination) {
                
                 emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
@@ -1583,8 +1586,13 @@ void horizontreadmill::forceIncline(double requestIncline) {
             conversion[120] = 0x20;
             conversion1[120] = 0x01;
 
+            // Keep the existing wire conversion (an unsupported table key encodes zero).
+            const double logicalTarget = conversion.contains(r) ? r / 10.0 : 0.0;
             writeS[1] = conversion[r];
             writeS[2] = conversion1[r];
+            // The original logical target, not the Kettler-specific wire value, is the estimate.
+            if (gattWriteCharControlPointId.isValid())
+                trackInclinationTarget(logicalTarget);
         } else if(ICONCEPT_FTMS_treadmill) {
             if(requestInclination > 0 && requestInclination < 1) {
                 writeS[1] = 0x3C;
@@ -1719,6 +1727,88 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     processCharacteristic(characteristic.uuid(), newValue);
 }
 
+bool horizontreadmill::usesAcknowledgedInclinationFallback() const {
+    return bluetoothDevice.name().startsWith(QStringLiteral("KETTLER TREADMILL"), Qt::CaseInsensitive);
+}
+
+bool horizontreadmill::inclinationTargetDiffers(double rawTarget) {
+    if (usesAcknowledgedInclinationFallback() && acknowledgedInclinationTarget) {
+        QSettings settings;
+        if (!settings.value(QZSettings::stryd_inclination_instead_treadmill,
+                            QZSettings::default_stryd_inclination_instead_treadmill).toBool()) {
+            // Both values are in the physical target domain, before the UI calibration.
+            return qBound(0.0, rawTarget, 10.0) != *acknowledgedInclinationTarget;
+        }
+    }
+    return rawTarget != currentInclination().value();
+}
+
+void horizontreadmill::invalidateInclinationAcknowledgements() {
+    pendingInclinationTarget.reset();
+    inclinationAcknowledgementsUncertain = true;
+    if (acknowledgedInclinationTarget) {
+        acknowledgedInclinationTarget.reset();
+        parseInclination(rawInclination.value());
+    }
+    emit debug(QStringLiteral("Inclination target estimate disabled until reconnect: ambiguous FTMS response"));
+}
+
+void horizontreadmill::expireInclinationTarget() {
+    // The opcode-only FTMS indication cannot identify a late response to an earlier write.
+    // Do not attribute any further response to a newer target if the sequence is ambiguous.
+    if (pendingInclinationTarget && inclinationTargetTimer.elapsed() >= 1000)
+        invalidateInclinationAcknowledgements();
+}
+
+void horizontreadmill::trackInclinationTarget(double rawTarget) {
+    if (!usesAcknowledgedInclinationFallback() || nonzeroInclinationFeedbackSeen)
+        return;
+    expireInclinationTarget();
+    if (inclinationAcknowledgementsUncertain)
+        return;
+    if (pendingInclinationTarget) {
+        invalidateInclinationAcknowledgements();
+        return;
+    }
+    pendingInclinationTarget = rawTarget;
+    inclinationTargetTimer.start();
+}
+
+bool horizontreadmill::publishInclinationEstimate() {
+    if (!acknowledgedInclinationTarget)
+        return false;
+    QSettings settings;
+    if (settings.value(QZSettings::stryd_inclination_instead_treadmill,
+                       QZSettings::default_stryd_inclination_instead_treadmill).toBool())
+        return false;
+    // Apply the usual calibration once, but leave rawInclination as the measured value from 2ACD.
+    const double estimated = treadmillInclinationOverride(*acknowledgedInclinationTarget);
+    Inclination.setValue(estimated, true, estimated == 0.0 && currentSpeed().value() > 0.0);
+    emit debug(QStringLiteral("Estimated Inclination (acknowledged target): ") + QString::number(estimated));
+    return true;
+}
+
+void horizontreadmill::receiveInclinationTargetResponse(bool accepted) {
+    expireInclinationTarget();
+    if (!pendingInclinationTarget)
+        return;
+    if (accepted) {
+        acknowledgedInclinationTarget = pendingInclinationTarget;
+        publishInclinationEstimate();
+    }
+    pendingInclinationTarget.reset();
+}
+
+void horizontreadmill::resetInclinationAcknowledgements() {
+    pendingInclinationTarget.reset();
+    if (acknowledgedInclinationTarget) {
+        acknowledgedInclinationTarget.reset();
+        parseInclination(rawInclination.value());
+    }
+    nonzeroInclinationFeedbackSeen = false;
+    inclinationAcknowledgementsUncertain = false;
+}
+
 void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
@@ -1743,6 +1833,15 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
     emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
+
+    if (usesAcknowledgedInclinationFallback()) {
+        expireInclinationTarget();
+        // 0x80 response, opcode 0x03 (Set Target Inclination); only success 0x01 updates the estimate.
+        if (uuid == QBluetoothUuid((quint16)0x2AD9) && newValue.size() == 3 &&
+            (uint8_t)newValue.at(0) == 0x80 && (uint8_t)newValue.at(1) == FTMS_SET_TARGET_INCLINATION) {
+            receiveInclinationTargetResponse((uint8_t)newValue.at(2) == 0x01);
+        }
+    }
 
     // Run BT-* treadmills report physical console actions through the FTMS
     // Fitness Machine Status characteristic. These existing treadmill signals
@@ -2233,6 +2332,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
         if (Flags.inclination) {
+            bool estimatedInclinationPublished = false;
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
@@ -2242,7 +2342,23 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
                 if (vision_treadmill)
                     incline *= 0.15;
-                parseInclination(treadmillInclinationOverride(incline));
+                const double calibrated = treadmillInclinationOverride(incline);
+                if (usesAcknowledgedInclinationFallback()) {
+                    if (incline != 0.0) {
+                        // Real nonzero telemetry proves this console has meaningful incline feedback.
+                        // Subsequent real zeros must be trusted too, even after another command.
+                        nonzeroInclinationFeedbackSeen = true;
+                        pendingInclinationTarget.reset();
+                        acknowledgedInclinationTarget.reset();
+                    }
+                    estimatedInclinationPublished = publishInclinationEstimate();
+                    if (estimatedInclinationPublished)
+                        rawInclination = calibrated;
+                    else
+                        parseInclination(calibrated);
+                } else {
+                    parseInclination(calibrated);
+                }
             } else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
@@ -2281,7 +2397,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 }
             }
             index += 4; // the ramo value is useless
-            emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
+            if (!estimatedInclinationPublished)
+                emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
         } else if(domyos_treadmill_ts100) {
             // Domyos TS100 has a fixed 15° inclination (no inclination flag in 2ACD)
             Inclination = 15;
@@ -3008,6 +3125,7 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         QSettings settings;
+        resetInclinationAcknowledgements();
         bluetoothDevice = device;
         vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
         if (vision_treadmill) {
@@ -3251,8 +3369,10 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
-    if (state == QLowEnergyController::UnconnectedState)
+    if (state == QLowEnergyController::UnconnectedState) {
         domyos_tc_ftms_control_requested = false;
+        resetInclinationAcknowledgements();
+    }
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
