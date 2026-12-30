@@ -295,6 +295,8 @@ class AcknowledgedInclinationTestAccess {
         device.processCharacteristic(QBluetoothUuid(uuid), packet);
     }
     static double measured(horizontreadmill &device) { return device.rawInclination.value(); }
+    static double queuedSpeed(horizontreadmill &device) { return device.requestSpeed; }
+    static double followedWatts(horizontreadmill &device) { return device.targetWatts; }
     static void reportExternal(horizontreadmill &device, double measured) { device.Inclination = measured; }
     static void disconnect(horizontreadmill &device) {
         device.controllerStateChanged(QLowEnergyController::UnconnectedState);
@@ -327,8 +329,9 @@ class AcknowledgedInclinationTest : public ::testing::Test {
         packet[8] = static_cast<char>((static_cast<quint16>(rawTenths) >> 8) & 0xFF);
         AcknowledgedInclinationTestAccess::feed(device, 0x2ACD, packet);
     }
-    double shown() { return device.currentInclination().value(); }
+    double shown() { return device.estimatedInclinationForDisplay().value_or(device.currentInclination().value()); }
     double measured() { return AcknowledgedInclinationTestAccess::measured(device); }
+    double actual() { return device.currentInclination().value(); }
 };
 } // namespace
 
@@ -357,7 +360,10 @@ TEST_F(AcknowledgedInclinationTest, CapturedZeroFeedbackKeepsOnlyAcknowledgedLog
         reply("800301");
         telemetry();
         EXPECT_DOUBLE_EQ(shown(), requested);
+        EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), requested);
         EXPECT_DOUBLE_EQ(measured(), 0);
+        EXPECT_DOUBLE_EQ(actual(), 0);
+        EXPECT_DOUBLE_EQ(device.currentInclination().max(), 0);
     }
 }
 
@@ -446,7 +452,9 @@ TEST_F(AcknowledgedInclinationTest, CalibrationIsAppliedOnceAndExternalInclineHa
     reply("800301");
     telemetry();
     EXPECT_DOUBLE_EQ(shown(), 2);
+    EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), 2);
     EXPECT_DOUBLE_EQ(measured(), 0);
+    EXPECT_DOUBLE_EQ(actual(), 0);
     EXPECT_FALSE(AcknowledgedInclinationTestAccess::differs(device, 1));
     EXPECT_TRUE(AcknowledgedInclinationTestAccess::differs(device, 2));
     settings.qsettings.setValue(QZSettings::stryd_inclination_instead_treadmill, true);
@@ -455,5 +463,49 @@ TEST_F(AcknowledgedInclinationTest, CalibrationIsAppliedOnceAndExternalInclineHa
     reply("800301");
     telemetry();
     EXPECT_DOUBLE_EQ(shown(), 4);
+    EXPECT_DOUBLE_EQ(actual(), 4);
+    EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), 4);
+    EXPECT_FALSE(device.estimatedInclinationForDisplay().has_value());
     EXPECT_DOUBLE_EQ(measured(), 0);
+}
+
+TEST_F(AcknowledgedInclinationTest, PresentationAndManualBaselineDoNotChangeMeasuredWorkoutOrPowerFollowing) {
+    settings.qsettings.setValue(QZSettings::treadmill_follow_wattage, true);
+    settings.qsettings.setValue(QZSettings::treadmill_calories_model, true);
+    settings.qsettings.setValue(QZSettings::treadmill_simulate_inclination_with_speed, false);
+    device.setPaused(false);
+    telemetry();
+    const double weight = 75.0;
+    const auto flatWatts = device.watts(weight);
+    ASSERT_GT(flatWatts, 0);
+    const double flatGap = device.gradeAdjustedSpeed(device.currentSpeed().value(), actual());
+    device.update_metrics(true, flatWatts);
+    advance(1000);
+    device.update_metrics(true, flatWatts);
+    ASSERT_EQ(AcknowledgedInclinationTestAccess::queuedSpeed(device), -1);
+    const double before = device.totalCalories().value();
+    ASSERT_GT(before, 0);
+    target(3);
+    advance(198);
+    reply("800301");
+    telemetry();
+    ASSERT_TRUE(device.estimatedInclinationForDisplay().has_value());
+    EXPECT_DOUBLE_EQ(shown(), 3);
+    EXPECT_DOUBLE_EQ(device.manualInclinationBaseline(), 3);
+    EXPECT_DOUBLE_EQ(actual(), 0);
+    EXPECT_DOUBLE_EQ(measured(), 0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().average(), 0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().max(), 0);
+    EXPECT_EQ(device.watts(weight), flatWatts);
+    EXPECT_DOUBLE_EQ(device.gradeAdjustedSpeed(device.currentSpeed().value(), actual()), flatGap);
+    EXPECT_DOUBLE_EQ(device.elevationGain().value(), 0);
+    // The real power-follow path runs in update_metrics. An estimate must not queue a compensating speed change.
+    advance(1000);
+    device.update_metrics(true, flatWatts);
+    EXPECT_DOUBLE_EQ(AcknowledgedInclinationTestAccess::queuedSpeed(device), -1);
+    EXPECT_DOUBLE_EQ(AcknowledgedInclinationTestAccess::followedWatts(device), -1);
+    EXPECT_DOUBLE_EQ(device.elevationGain().value(), 0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().value(), 0);
+    // The initial one-second flat-model calorie increment is unchanged, scaled by elapsed time.
+    EXPECT_NEAR(device.totalCalories().value() - before, before * 1.198, 1e-5);
 }

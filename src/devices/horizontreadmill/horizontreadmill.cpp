@@ -1746,10 +1746,7 @@ bool horizontreadmill::inclinationTargetDiffers(double rawTarget) {
 void horizontreadmill::invalidateInclinationAcknowledgements() {
     pendingInclinationTarget.reset();
     inclinationAcknowledgementsUncertain = true;
-    if (acknowledgedInclinationTarget) {
-        acknowledgedInclinationTarget.reset();
-        parseInclination(rawInclination.value());
-    }
+    acknowledgedInclinationTarget.reset();
     emit debug(QStringLiteral("Inclination target estimate disabled until reconnect: ambiguous FTMS response"));
 }
 
@@ -1774,18 +1771,15 @@ void horizontreadmill::trackInclinationTarget(double rawTarget) {
     inclinationTargetTimer.start();
 }
 
-bool horizontreadmill::publishInclinationEstimate() {
-    if (!acknowledgedInclinationTarget)
-        return false;
+std::optional<double> horizontreadmill::estimatedInclinationForDisplay() const {
+    if (!usesAcknowledgedInclinationFallback() || !acknowledgedInclinationTarget)
+        return std::nullopt;
     QSettings settings;
     if (settings.value(QZSettings::stryd_inclination_instead_treadmill,
                        QZSettings::default_stryd_inclination_instead_treadmill).toBool())
-        return false;
-    // Apply the usual calibration once, but leave rawInclination as the measured value from 2ACD.
-    const double estimated = treadmillInclinationOverride(*acknowledgedInclinationTarget);
-    Inclination.setValue(estimated, true, estimated == 0.0 && currentSpeed().value() > 0.0);
-    emit debug(QStringLiteral("Estimated Inclination (acknowledged target): ") + QString::number(estimated));
-    return true;
+        return std::nullopt;
+    // Presentation only; both Inclination and rawInclination remain measured values.
+    return treadmillInclinationOverride(*acknowledgedInclinationTarget);
 }
 
 void horizontreadmill::receiveInclinationTargetResponse(bool accepted) {
@@ -1794,17 +1788,15 @@ void horizontreadmill::receiveInclinationTargetResponse(bool accepted) {
         return;
     if (accepted) {
         acknowledgedInclinationTarget = pendingInclinationTarget;
-        publishInclinationEstimate();
+        if (const auto estimated = estimatedInclinationForDisplay())
+            emit debug(QStringLiteral("Estimated Inclination (acknowledged target): ") + QString::number(*estimated));
     }
     pendingInclinationTarget.reset();
 }
 
 void horizontreadmill::resetInclinationAcknowledgements() {
     pendingInclinationTarget.reset();
-    if (acknowledgedInclinationTarget) {
-        acknowledgedInclinationTarget.reset();
-        parseInclination(rawInclination.value());
-    }
+    acknowledgedInclinationTarget.reset();
     nonzeroInclinationFeedbackSeen = false;
     inclinationAcknowledgementsUncertain = false;
 }
@@ -2332,7 +2324,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
         if (Flags.inclination) {
-            bool estimatedInclinationPublished = false;
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
@@ -2342,23 +2333,15 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
                 if (vision_treadmill)
                     incline *= 0.15;
-                const double calibrated = treadmillInclinationOverride(incline);
-                if (usesAcknowledgedInclinationFallback()) {
-                    if (incline != 0.0) {
-                        // Real nonzero telemetry proves this console has meaningful incline feedback.
-                        // Subsequent real zeros must be trusted too, even after another command.
-                        nonzeroInclinationFeedbackSeen = true;
-                        pendingInclinationTarget.reset();
-                        acknowledgedInclinationTarget.reset();
-                    }
-                    estimatedInclinationPublished = publishInclinationEstimate();
-                    if (estimatedInclinationPublished)
-                        rawInclination = calibrated;
-                    else
-                        parseInclination(calibrated);
-                } else {
-                    parseInclination(calibrated);
+                if (usesAcknowledgedInclinationFallback() && incline != 0.0) {
+                    // Real nonzero telemetry proves this console has meaningful incline feedback.
+                    // Subsequent real zeros must be trusted too, even after another command.
+                    nonzeroInclinationFeedbackSeen = true;
+                    pendingInclinationTarget.reset();
+                    acknowledgedInclinationTarget.reset();
                 }
+                // Do not feed accepted targets into the measured metrics or automatic controls.
+                parseInclination(treadmillInclinationOverride(incline));
             } else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
@@ -2397,8 +2380,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 }
             }
             index += 4; // the ramo value is useless
-            if (!estimatedInclinationPublished)
-                emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
+            emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
         } else if(domyos_treadmill_ts100) {
             // Domyos TS100 has a fixed 15° inclination (no inclination flag in 2ACD)
             Inclination = 15;

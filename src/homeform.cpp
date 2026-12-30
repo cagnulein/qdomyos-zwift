@@ -8750,7 +8750,7 @@ void homeform::Plus(const QString &name) {
                         .toDouble();
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
-                double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() + step;
+                double perc = ((treadmill *)bluetoothManager->device())->manualInclinationBaseline() + step;
                 auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
                 if (!proform || !proform->setManual105CstInclination(perc))
                     ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
@@ -9099,7 +9099,7 @@ void homeform::Minus(const QString &name) {
                         .toDouble();
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
-                double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() - step;
+                double perc = ((treadmill *)bluetoothManager->device())->manualInclinationBaseline() - step;
                 auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
                 if (!proform || !proform->setManual105CstInclination(perc))
                     ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
@@ -10480,7 +10480,11 @@ void homeform::update() {
             } else {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
-            this->inclination->setValue(QString::number(inclination, 'f', 1));
+            const auto estimatedInclination =
+                ((treadmill *)bluetoothManager->device())->estimatedInclinationForDisplay();
+            this->inclination->setValue(estimatedInclination
+                ? QStringLiteral("~") + QString::number(*estimatedInclination, 'f', 1)
+                : QString::number(inclination, 'f', 1));
             this->inclination->setAverages(
                 QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1),
                 QString::number(((treadmill *)bluetoothManager->device())->currentInclination().max(), 'f', 1));

@@ -46,6 +46,7 @@ class horizontreadmill : public treadmill {
     void forceIncline(double requestIncline);
     double minStepInclination() override;
     double minStepSpeed() override;
+    std::optional<double> estimatedInclinationForDisplay() const override;
 
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
@@ -85,7 +86,6 @@ class horizontreadmill : public treadmill {
     void expireInclinationTarget();
     void invalidateInclinationAcknowledgements();
     void resetInclinationAcknowledgements();
-    bool publishInclinationEstimate();
     std::optional<double> pendingInclinationTarget;
     std::optional<double> acknowledgedInclinationTarget;
     QZElapsedTimer inclinationTargetTimer;

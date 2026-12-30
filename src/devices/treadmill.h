@@ -6,6 +6,7 @@
 #include <QObject>
 #include "treadmillErgTable.h"
 #include "runnclosedloopcontroller.h"
+#include <optional>
 
 class treadmill : public bluetoothdevice {
     Q_OBJECT
@@ -18,6 +19,12 @@ class treadmill : public bluetoothdevice {
     metric lastRequestedInclination() { return RequestedInclination; }
     bool connected() override;
     metric currentInclination() override;
+    // A command acknowledgement is a presentation hint, not measured inclination.
+    // Keep power, elevation, calories, workout exports and automatic controls on currentInclination().
+    virtual std::optional<double> estimatedInclinationForDisplay() const { return std::nullopt; }
+    double manualInclinationBaseline() {
+        return estimatedInclinationForDisplay().value_or(currentInclination().value());
+    }
     virtual double requestedSpeed();
     virtual double currentTargetSpeed();
     virtual double requestedInclination();
