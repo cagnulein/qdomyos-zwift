@@ -43,7 +43,7 @@ Enable **Virtual Rower** in QZ and confirm that the physical rower's live metric
 - **Virtual Rower as PM5** enabled: QZ emulates Concept2 PM5. A Domyos rower owner confirmed that enabling both options and connecting MyWhoosh from a second Android tablet worked.
 - **Virtual Rower as PM5** disabled: QZ exposes the standard FTMS rowing protocol. A **PF R500** owner using iOS TestFlight build **1839** explicitly confirmed that MyWhoosh received usable rowing data after disabling PM5 emulation while leaving Virtual Rower enabled; with PM5 enabled, MyWhoosh saw the device but received no rowing data.
 
-If the first mode is unsuccessful, try the other one, fully restart QZ, and re-pair the virtual rower in MyWhoosh. Run MyWhoosh on a separate device if discovery is unreliable on the same device. The right protocol can depend on the receiving app, platform and build; PM5 emulation is not universally required by MyWhoosh. This does not establish compatibility with watches or other apps that specifically require a physical Concept2 PM5.
+If the first mode is unsuccessful, try the other one, fully restart QZ, and re-pair the virtual rower in MyWhoosh. Run MyWhoosh on a separate device if discovery is unreliable on the same device. The right protocol can depend on the receiving app, platform and build; PM5 emulation is not universally required by MyWhoosh. Standard FTMS may also be preferable with apps such as EXR or Kinomap. This does not establish compatibility with watches or other apps that specifically require a physical Concept2 PM5.
 
 ## EXR connects to QZ as a PM5 but does not receive usable rowing data or disconnects. What should I try?
 
