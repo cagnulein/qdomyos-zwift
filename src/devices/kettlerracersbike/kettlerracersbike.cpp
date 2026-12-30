@@ -438,12 +438,12 @@ void kettlerracersbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &kettlerracersbike::serviceDiscovered);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &kettlerracersbike::serviceScanDone);
     connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+            &QLowEnergyController::errorOccurred,
             this, &kettlerracersbike::error);
     connect(m_control, &QLowEnergyController::stateChanged, this, &kettlerracersbike::controllerStateChanged);
 
     connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+            &QLowEnergyController::errorOccurred,
             this, [this](QLowEnergyController::Error error) {
                 Q_UNUSED(error);
                 Q_UNUSED(this);
@@ -802,7 +802,7 @@ void kettlerracersbike::stateChanged(QLowEnergyService::ServiceState state) {
                 &kettlerracersbike::descriptorRead);
         connect(gattKettlerService, &QLowEnergyService::characteristicChanged, this,
                 &kettlerracersbike::characteristicChanged);
-        connect(gattKettlerService, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+        connect(gattKettlerService, &QLowEnergyService::errorOccurred,
                 this, &kettlerracersbike::errorService);
 
         gattWriteCharKettlerId = gattKettlerService->characteristic(_gattWriteCharacteristicId);
