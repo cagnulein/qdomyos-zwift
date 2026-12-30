@@ -38,6 +38,7 @@ class DeviceRegistry {
         QSettings settings;
 
         // Flags the chain derives from the name.
+        bool cardiofitRower = false;
         bool isNumericRacerS = false;
         bool isConfiguredFtmsRowerDevice = false;
         bool isIonFitnessBike = false;
@@ -108,6 +109,9 @@ class DeviceRegistry {
 
     /** @brief A Toorx protocol bike chosen in the settings (toorx_bike or one of its models), unless toorx_ftms. */
     static bool toorxBike(const QSettings &settings, bool toorx_ftms);
+
+    /** Distinguish the Cardiofit rowing protocol from the bikes with the same advertised name. */
+    static bool isCardiofitRower(const QString &advertisedName, const QSettings &settings);
 };
 
 #endif // DEVICEREGISTRY_H

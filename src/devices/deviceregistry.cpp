@@ -94,6 +94,11 @@ static QString advertisedName(const QBluetoothDeviceInfo &device) {
     return device.name();
 }
 
+bool DeviceRegistry::isCardiofitRower(const QString &advertisedName, const QSettings &settings) {
+    return advertisedName.compare(QStringLiteral("CARDIOFIT"), Qt::CaseInsensitive) == 0 &&
+           settings.value(QZSettings::sportplus_sp_mr_009_ie, QZSettings::default_sportplus_sp_mr_009_ie).toBool();
+}
+
 DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
     : info(device), name(advertisedName(device)), upperName(name.toUpper()) {
     // Settings, read as bluetooth::deviceDiscovered() reads them.
@@ -162,6 +167,7 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
             .toBool();
 
     // Flags the chain derives from the name, computed as in its loop.
+    cardiofitRower = isCardiofitRower(name, settings);
     isNumericRacerS = name.length() == 12 && upperName.endsWith(QStringLiteral(" RACER S"));
     for (int i = 0; isNumericRacerS && i < 4; ++i) {
         if (!name.at(i).isDigit())
@@ -960,7 +966,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
              return c.upperName.startsWith(QStringLiteral("EW-ST-"));
          }},
         {QStringLiteral("sportsplusbike"), BIKE, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("CARDIOFIT")) ||
+             return ((c.upperName.startsWith(QStringLiteral("CARDIOFIT")) && !c.cardiofitRower) ||
                      ((c.upperName.startsWith(QStringLiteral("HT")) && c.name.length() == 10) &&
                       c.ftms_bike.contains(QZSettings::default_ftms_bike)) ||
                      (c.upperName.contains(QStringLiteral("CARE")) && c.name.length() == 11 &&
@@ -968,7 +974,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      sportsplusbike::isCareSportsPlusBike13Name(c.name));
          }},
         {QStringLiteral("sportsplusrower"), ROWING, [](const Context &c) {
-             return ((c.upperName.contains(QStringLiteral("CARE")) && c.name.length() >= 12 &&
+             return (c.cardiofitRower ||
+                     (c.upperName.contains(QStringLiteral("CARE")) && c.name.length() >= 12 &&
                       !sportsplusbike::isCareSportsPlusBike13Name(c.name) &&
                       !c.upperName.startsWith(QStringLiteral("CARE11216+"))) ||
                      (c.upperName.startsWith(QStringLiteral("VMAX"))));
