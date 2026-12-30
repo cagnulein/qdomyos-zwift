@@ -95,7 +95,7 @@ ScrollView {
     Connections {
         target: gearSettingsWindow
         function onGearConfigurationChanged() {
-            gearTable.updateGearListModel()
+            Qt.callLater(gearTable.updateGearListModel)
         }
     }
 

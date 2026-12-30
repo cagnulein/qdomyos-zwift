@@ -190,12 +190,12 @@ Packet indoorBikeDataNoHeart() { return {IndoorBikeData, QByteArray::fromHex("01
 // Heart Rate Measurement of the heart rate service of the trainer (8-bit value). 140 is above 127: a signed char
 // read of the value would make it negative.
 Packet heartRateMeasurement(uint8_t bpm) {
-    return {QBluetoothUuid(QBluetoothUuid::HeartRateMeasurement), QByteArray(1, char(0)) + QByteArray(1, char(bpm))};
+    return {QBluetoothUuid(QBluetoothUuid::CharacteristicType::HeartRateMeasurement), QByteArray(1, char(0)) + QByteArray(1, char(bpm))};
 }
 
 // Cycling Power Measurement: flags 0, power 100 W, no heart rate.
 Packet cyclingPower() {
-    return {QBluetoothUuid(QBluetoothUuid::CyclingPowerMeasurement), QByteArray::fromHex("00006400")};
+    return {QBluetoothUuid(QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement), QByteArray::fromHex("00006400")};
 }
 
 struct CycleOpsPhantom {

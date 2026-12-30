@@ -66,7 +66,7 @@ TEST(MyxBikeSensor, ReplayRealMeasurementsThroughStagesBike) {
     // Raw BODi MYX II sensor notifications, with reported values, from:
     // https://github.com/bnevets27/MYX-Power-Cadence-Bridge/issues/2
     // Values here are sensor readings, not an independent calibration reference.
-    const QBluetoothUuid measurement(QBluetoothUuid::CyclingPowerMeasurement);
+    const QBluetoothUuid measurement(QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement);
     MyxBikeSensorReplayAccess::receive(bike, measurement, QByteArray::fromHex("8aa2fdaabeaa15cbf5ac"));
     ASSERT_EQ(power.size(), 1u);
     EXPECT_EQ(power.back(), 87);
@@ -89,7 +89,7 @@ TEST(MyxBikeSensor, StandardCyclingPowerDeviceIsNotUnmasked) {
                      [&power](uint16_t watts) { power.push_back(watts); });
 
     // Unmasked cycling power notifications: 100 W, then 200 W at 60 rpm.
-    const QBluetoothUuid measurement(QBluetoothUuid::CyclingPowerMeasurement);
+    const QBluetoothUuid measurement(QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement);
     MyxBikeSensorReplayAccess::receive(bike, measurement, QByteArray::fromHex("2000640001000004"));
     MyxBikeSensorReplayAccess::receive(bike, measurement, QByteArray::fromHex("2000c80002000008"));
     ASSERT_EQ(power.size(), 2u);

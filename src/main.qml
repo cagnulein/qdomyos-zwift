@@ -1,8 +1,8 @@
 import QtQuick 2.12
+import QtQuick.Effects
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
-import QtQuick.Dialogs 1.0
-import QtGraphicalEffects 1.12
+import QtQuick.Dialogs
 import Qt.labs.settings 1.0
 import QtMultimedia 5.15
 import org.cagnulein.qdomyoszwift 1.0
@@ -805,13 +805,13 @@ ApplicationWindow {
         border.width: window.ui.modern ? 0 : 3
         opacity: visible ? 1 : 0
         layer.enabled: window.ui.modern && visible
-        layer.effect: DropShadow {
-            transparentBorder: true
-            horizontalOffset: 0
-            verticalOffset: 2
-            radius: 8
-            samples: 17
-            color: Qt.rgba(0, 0, 0, window.ui.dark ? 0.5 : 0.25)
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: 2
+            blurMax: 8
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, window.ui.dark ? 0.5 : 0.25)
         }
 
         Label {
@@ -1808,6 +1808,7 @@ ApplicationWindow {
                 clip: true
 
                 TextArea {
+                    Accessible.name: text
                     width: androidNotificationPopup.width - 56
                     readOnly: true
                     wrapMode: TextEdit.Wrap
@@ -3294,7 +3295,7 @@ ApplicationWindow {
                             Accessible.ignored: true
                             // The bars are white: on a light page paint them in the text colour
                             layer.enabled: !window.ui.dark
-                            layer.effect: ColorOverlay { color: window.ui.textMuted }
+                            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: window.ui.textMuted }
                         }
                     }
 

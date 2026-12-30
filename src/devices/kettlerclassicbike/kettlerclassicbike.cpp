@@ -49,6 +49,13 @@ kettlerclassicbike::~kettlerclassicbike() {
 }
 
 void kettlerclassicbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+#ifdef Q_OS_WIN
+    // Classic Bluetooth service discovery requires a hardware address on Windows.
+    if (device.address().isNull()) {
+        emit debug(QStringLiteral("Kettler Classic device has no Bluetooth address"));
+        return;
+    }
+#endif
     bluetoothDevice = device;
     emit debug(QStringLiteral("Found Kettler Classic device: ") + device.name() + QStringLiteral(" (") +
                device.address().toString() + ')');
@@ -80,7 +87,7 @@ void kettlerclassicbike::createSocket() {
     connect(socket, &QBluetoothSocket::readyRead, this, &kettlerclassicbike::readSocket);
     connect(socket, &QBluetoothSocket::connected, this, QOverload<>::of(&kettlerclassicbike::rfCommConnected));
     connect(socket, &QBluetoothSocket::disconnected, this, &kettlerclassicbike::socketDisconnected);
-    connect(socket, QOverload<QBluetoothSocket::SocketError>::of(&QBluetoothSocket::error), this,
+    connect(socket, &QBluetoothSocket::errorOccurred, this,
             &kettlerclassicbike::onSocketErrorOccurred);
 #ifdef Q_OS_ANDROID
     socket->setPreferredSecurityFlags(QBluetooth::NoSecurity);
@@ -183,7 +190,7 @@ void kettlerclassicbike::enqueueWorkoutState(bool paused) {
 }
 
 void kettlerclassicbike::sendNextRequest() {
-    if (!socket || socket->state() != QBluetoothSocket::ConnectedState || requestInFlight || requestQueue.isEmpty()) {
+    if (!socket || socket->state() != QBluetoothSocket::SocketState::ConnectedState || requestInFlight || requestQueue.isEmpty()) {
         return;
     }
 
@@ -335,7 +342,7 @@ void kettlerclassicbike::updateMetricsFromCadence() {
 }
 
 void kettlerclassicbike::update() {
-    if (!socket || socket->state() != QBluetoothSocket::ConnectedState) {
+    if (!socket || socket->state() != QBluetoothSocket::SocketState::ConnectedState) {
         return;
     }
 
@@ -370,7 +377,7 @@ void kettlerclassicbike::update() {
 }
 
 bool kettlerclassicbike::connected() {
-    return socket && socket->state() == QBluetoothSocket::ConnectedState && initDone;
+    return socket && socket->state() == QBluetoothSocket::SocketState::ConnectedState && initDone;
 }
 
 resistance_t kettlerclassicbike::maxResistance() {
@@ -383,14 +390,14 @@ uint16_t kettlerclassicbike::watts() {
 
 void kettlerclassicbike::setPaused(bool p) {
     bike::setPaused(p);
-    if (socket && socket->state() == QBluetoothSocket::ConnectedState && initDone) {
+    if (socket && socket->state() == QBluetoothSocket::SocketState::ConnectedState && initDone) {
         enqueueWorkoutState(p);
         sendNextRequest();
     }
 }
 
 void kettlerclassicbike::onSocketErrorOccurred(QBluetoothSocket::SocketError error) {
-    emit debug(QStringLiteral("Kettler Classic RFCOMM error: ") + QString::number(error));
+    emit debug(QStringLiteral("Kettler Classic RFCOMM error: ") + QString::number(static_cast<int>(error)));
     if (setupQueued) {
         abortSetup(QStringLiteral("socket error"));
     } else {

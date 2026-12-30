@@ -65,7 +65,7 @@ kettlercoachrower::~kettlercoachrower() {
 }
 
 bool kettlercoachrower::connected() {
-    return initDone && socket && socket->state() == QBluetoothSocket::ConnectedState;
+    return initDone && socket && socket->state() == QBluetoothSocket::SocketState::ConnectedState;
 }
 
 uint16_t kettlercoachrower::watts() {
@@ -109,6 +109,13 @@ void kettlercoachrower::connectToBondedDevice(const QBluetoothDeviceInfo &device
 #endif
 
 void kettlercoachrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+#ifdef Q_OS_WIN
+    // Classic Bluetooth service discovery requires a hardware address on Windows.
+    if (device.address().isNull()) {
+        emit debug(QStringLiteral("Kettler Coach S device has no Bluetooth address"));
+        return;
+    }
+#endif
     bluetoothDevice = device;
     emit debug(QStringLiteral("Found Kettler Coach S: ") + device.name());
     discoveryAgent = new QBluetoothServiceDiscoveryAgent(this);
@@ -135,7 +142,7 @@ void kettlercoachrower::createSocket() {
     connect(socket, &QBluetoothSocket::readyRead, this, &kettlercoachrower::readSocket);
     connect(socket, &QBluetoothSocket::connected, this, &kettlercoachrower::rfCommConnected);
     connect(socket, &QBluetoothSocket::disconnected, this, &kettlercoachrower::socketDisconnected);
-    connect(socket, QOverload<QBluetoothSocket::SocketError>::of(&QBluetoothSocket::error),
+    connect(socket, &QBluetoothSocket::errorOccurred,
             this, &kettlercoachrower::onSocketErrorOccurred);
 #ifdef Q_OS_ANDROID
     // Kinomap's successful Coach S HCI capture shows encrypted RFCOMM.
@@ -220,7 +227,7 @@ void kettlercoachrower::enqueueResistanceRequest(resistance_t requested) {
 }
 
 void kettlercoachrower::sendNextRequest() {
-    if (!socket || socket->state() != QBluetoothSocket::ConnectedState ||
+    if (!socket || socket->state() != QBluetoothSocket::SocketState::ConnectedState ||
         requestInFlight || requestQueue.isEmpty()) return;
     activeRequest = requestQueue.dequeue();
     requestInFlight = true;
@@ -497,7 +504,7 @@ void kettlercoachrower::recordReportedResistance(quint8 level, const char *sourc
 }
 
 void kettlercoachrower::update() {
-    if (!socket || socket->state() != QBluetoothSocket::ConnectedState || !initDone) return;
+    if (!socket || socket->state() != QBluetoothSocket::SocketState::ConnectedState || !initDone) return;
 
     // Coasting raw watt samples do not keep power, speed or cadence alive.
     if (powerClock.isValid())
@@ -554,7 +561,7 @@ void kettlercoachrower::disconnectAfterError(const QString &reason) {
 }
 
 void kettlercoachrower::onSocketErrorOccurred(QBluetoothSocket::SocketError error) {
-    disconnectAfterError(QStringLiteral("socket error ") + QString::number(error));
+    disconnectAfterError(QStringLiteral("socket error ") + QString::number(static_cast<int>(error)));
 }
 
 void kettlercoachrower::socketDisconnected() {

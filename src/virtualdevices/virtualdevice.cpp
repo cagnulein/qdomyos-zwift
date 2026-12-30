@@ -4,8 +4,8 @@
 #include <QLowEnergyController>
 #include <QLowEnergyService>
 #ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
-#include <QtAndroid>
+#include <QJniObject>
+#include <QCoreApplication>
 #endif
 
 virtualdevice::virtualdevice(QObject *parent)
@@ -24,9 +24,12 @@ virtualdevice::~virtualdevice() {
 // would read as denied.
 bool virtualdevice::bluetoothPermissionDenied() {
 #ifdef Q_OS_ANDROID
-    return QtAndroid::androidSdkVersion() >= 31 &&
-           QtAndroid::checkPermission(QStringLiteral("android.permission.BLUETOOTH_CONNECT")) ==
-               QtAndroid::PermissionResult::Denied;
+    if (QNativeInterface::QAndroidApplication::sdkVersion() < 31)
+        return false;
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject permission = QJniObject::fromString(QStringLiteral("android.permission.BLUETOOTH_CONNECT"));
+    return !context.isValid() || context.callMethod<jint>("checkSelfPermission", "(Ljava/lang/String;)I",
+                                                          permission.object<jstring>()) != 0;
 #else
     return false;
 #endif
@@ -57,15 +60,15 @@ QString virtualdevice::nameOnAir(const QString &name) {
 
 #ifdef Q_OS_ANDROID
 bool virtualdevice::bluetoothOff() {
-    const QAndroidJniObject adapter = QAndroidJniObject::callStaticObjectMethod(
+    const QJniObject adapter = QJniObject::callStaticObjectMethod(
         "android/bluetooth/BluetoothAdapter", "getDefaultAdapter", "()Landroid/bluetooth/BluetoothAdapter;");
     return !adapter.isValid() || adapter.callMethod<jint>("getState") != 12; // BluetoothAdapter.STATE_ON
 }
 
 QStringList virtualdevice::linkedDevices() {
-    const QAndroidJniObject list = QAndroidJniObject::callStaticObjectMethod(
+    const QJniObject list = QJniObject::callStaticObjectMethod(
         "org/cagnulen/qdomyoszwift/BleAdvertiser", "linkedDevices", "(Landroid/content/Context;)Ljava/lang/String;",
-        QtAndroid::androidContext().object());
+        QNativeInterface::QAndroidApplication::context().object());
     return list.toString().split(QLatin1Char(' '), Qt::SkipEmptyParts);
 }
 #endif

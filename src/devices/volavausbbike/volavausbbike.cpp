@@ -7,9 +7,9 @@
 #include <QMetaObject>
 #include <QDebug>
 #ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
-#include <QAndroidJniEnvironment>
-#include <QtAndroid>
+#include <QJniObject>
+#include <QJniEnvironment>
+#include <QCoreApplication>
 #elif defined(Q_OS_WIN)
 #include <windows.h>
 #else
@@ -71,18 +71,18 @@ void volavausbbike::readSerial() {
     while (!interrupted()) {
 #ifdef Q_OS_ANDROID
         qDebug() << "Volava USB: requesting Android serial open" << port;
-        const bool opened = QAndroidJniObject::callStaticMethod<jboolean>(
+        const bool opened = QJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/Usbserial", "openVolava", "(Landroid/content/Context;ILjava/lang/String;)Z",
-            QtAndroid::androidContext().object(), jint(19200), QAndroidJniObject::fromString(port).object<jstring>());
+            QNativeInterface::QAndroidApplication::context().object(), jint(19200), QJniObject::fromString(port).object<jstring>());
         qDebug() << "Volava USB: Android serial open result" << opened;
         if (opened) {
-            QAndroidJniEnvironment env;
+            QJniEnvironment env;
             QElapsedTimer idle;
             idle.start();
             while (!interrupted() && idle.elapsed() < 5000) {
-                QAndroidJniObject array = QAndroidJniObject::callStaticObjectMethod(
+                QJniObject array = QJniObject::callStaticObjectMethod(
                     "org/cagnulen/qdomyoszwift/Usbserial", "read", "()[B");
-                const jint size = QAndroidJniObject::callStaticMethod<jint>(
+                const jint size = QJniObject::callStaticMethod<jint>(
                     "org/cagnulen/qdomyoszwift/Usbserial", "readLen", "()I");
                 auto data = array.object<jbyteArray>();
                 if (data && size > 0 && size <= env->GetArrayLength(data)) {
@@ -95,7 +95,7 @@ void volavausbbike::readSerial() {
                 }
             }
             qDebug() << "Volava USB: closing Android serial port (interrupted or telemetry timeout)";
-            QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z");
+            QJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z");
         }
 #elif defined(Q_OS_WIN)
         QString name = port;

@@ -90,7 +90,7 @@ void shimanodi2controller::stateChanged(QLowEnergyService::ServiceState state) {
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     QLowEnergyDescriptor cccd = dflyChar.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
 #else
-    QLowEnergyDescriptor cccd = dflyChar.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+    QLowEnergyDescriptor cccd = dflyChar.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
 #endif
     if (!cccd.isValid()) {
         emit debug(QStringLiteral("shimanodi2controller: no CCCD on 0x2AC2"));

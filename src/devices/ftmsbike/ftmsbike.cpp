@@ -1,4 +1,8 @@
 #include "ftmsbike.h"
+#ifdef Q_OS_ANDROID
+#include <QJniEnvironment>
+#include <QJniObject>
+#endif
 #include "devices/cscbike/cscbike.h"
 #include "devices/dyacomodels.h"
 #include "horizon5r_defaults.h"
@@ -156,7 +160,7 @@ resistance_t ftmsbike::domyosResistanceIntentTarget(resistance_t desired, resist
     // The local tile and ERG supply an absolute native level. Only subsequent
     // external grade updates are relative to the previous external base.
     if (!fromApp || previousAppBase < 0 || desired < 1)
-        return qBound<resistance_t>(1, requested, 32);
+        return qBound<resistance_t>(resistance_t(1), requested, resistance_t(32));
     return relativeResistanceTarget(desired, previousAppBase, requested);
 }
 
@@ -281,7 +285,7 @@ QByteArray ftmsbike::ftmsResistanceTargetPacket(resistance_t targetLevel, resist
                                                 resistance_t maximumLevel) {
     if (minimumLevel > maximumLevel || minimumLevel < 0)
         return QByteArray();
-    const int target = qBound<int>(minimumLevel, targetLevel, maximumLevel) * 10;
+    const int target = qBound<int>(static_cast<int>(minimumLevel), static_cast<int>(targetLevel), static_cast<int>(maximumLevel)) * 10;
     // FTMS 0x04 target resistance has a signed 16-bit payload, in tenths.
     QByteArray packet;
     packet.append(static_cast<char>(FTMS_SET_TARGET_RESISTANCE_LEVEL));
@@ -413,7 +417,7 @@ void ftmsbike::processWriteQueue() {
     }
 
     WriteRequest request = writeQueue.dequeue();
-    if (!request.service || request.service->state() != QLowEnergyService::ServiceDiscovered) {
+    if (!request.service || request.service->state() != QLowEnergyService::RemoteServiceDiscovered) {
         qDebug() << QStringLiteral("writeCharacteristic error because the connection is closed");
         writeQueue.clear();
         return;
@@ -515,7 +519,7 @@ resistance_t ftmsbike::normalizedResistanceForDevice(const QString &deviceName, 
         return 0;
     }
 
-    return qBound<resistance_t>(0, qRound((rawResistance - 50.0) / 10.0), 15);
+    return static_cast<resistance_t>(qBound<int>(0, qRound((rawResistance - 50.0) / 10.0), 15));
 }
 
 resistance_t ftmsbike::rawResistanceForDevice(const QString &deviceName, resistance_t displayedResistance) {
@@ -523,7 +527,7 @@ resistance_t ftmsbike::rawResistanceForDevice(const QString &deviceName, resista
         return displayedResistance;
     }
 
-    return qBound<resistance_t>(50, displayedResistance * 10 + 50, 200);
+    return static_cast<resistance_t>(qBound<int>(50, displayedResistance * 10 + 50, 200));
 }
 
 void ftmsbike::zwiftPlayInit() {
@@ -800,7 +804,7 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
 void ftmsbike::forceResistance(resistance_t requestResistance) {
     if (DOMYOS) {
         if (domyosRecoveringControl) {
-            domyosRejectedTarget = qBound<resistance_t>(1, requestResistance, 32);
+            domyosRejectedTarget = qBound<resistance_t>(resistance_t(1), requestResistance, resistance_t(32));
             return;
         }
         lastDomyosResistanceCommand = QDateTime::currentDateTime();
@@ -816,7 +820,7 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
         physicalResistanceGearsEnabled(bluetoothDevice.name(),
             physicalGearSettings.value(QZSettings::gears_from_bike,
                                        QZSettings::default_gears_from_bike).toBool())) {
-        const resistance_t targetLevel = qBound<resistance_t>(1, requestResistance, 32);
+        const resistance_t targetLevel = static_cast<resistance_t>(qBound<int>(1, static_cast<int>(requestResistance), 32));
         if (!shouldWriteResistanceTarget(targetLevel, lastPhysicalGearTarget, lastPhysicalGearResistance)) {
             // A physical shift already at the desired target needs no replay.
             // Update the desired level so Zwift's next identical slope won't undo it.
@@ -1012,7 +1016,7 @@ void ftmsbike::sendZwiftPlayInclination(double inclination) {
     QByteArray message;
 #endif
 #elif defined(Q_OS_ANDROID)
-    QAndroidJniObject result = QAndroidJniObject::callStaticObjectMethod(
+    QJniObject result = QJniObject::callStaticObjectMethod(
         "org/cagnulen/qdomyoszwift/ZwiftHubBike",
         "inclinationCommand",
         "(D)[B",
@@ -1024,7 +1028,7 @@ void ftmsbike::sendZwiftPlayInclination(double inclination) {
     }
 
     jbyteArray array = result.object<jbyteArray>();
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     jbyte* bytes = env->GetByteArrayElements(array, nullptr);
     jsize length = env->GetArrayLength(array);
 
@@ -1049,6 +1053,9 @@ bool ftmsbike::trainerControlPointAvailable() const {
 }
 
 void ftmsbike::update() {
+
+    if(!m_control)
+        return;
 
     QSettings settings;
     const auto controllerState = trainerControllerState();
@@ -1113,7 +1120,7 @@ void ftmsbike::update() {
             requestResistance = -1;
             requestInclination = -100;
             if (gattFTMSService && gattWriteCharControlPointId.isValid() &&
-                gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
+                gattFTMSService->state() == QLowEnergyService::RemoteServiceDiscovered &&
                 !isWriting && writeQueue.isEmpty()) {
                 updateSlopeTargetPower();
             }
@@ -1406,7 +1413,7 @@ void ftmsbike::update() {
             QByteArray proto;
 #endif
 #elif defined Q_OS_ANDROID
-            QAndroidJniObject result = QAndroidJniObject::callStaticObjectMethod(
+            QJniObject result = QJniObject::callStaticObjectMethod(
                 "org/cagnulen/qdomyoszwift/ZwiftHubBike",
                 "setGearCommand",
                 "(I)[B",
@@ -1418,7 +1425,7 @@ void ftmsbike::update() {
             }
 
             jbyteArray array = result.object<jbyteArray>();
-            QAndroidJniEnvironment env;
+            QJniEnvironment env;
             jbyte* bytes = env->GetByteArrayElements(array, nullptr);
             jsize length = env->GetArrayLength(array);
 
@@ -1456,7 +1463,7 @@ void ftmsbike::update() {
                                 .startsWith(QStringLiteral("Disabled"));
         if (bodytoneSlope) {
             if (requestPower != -1 && gattFTMSService && gattWriteCharControlPointId.isValid() &&
-                gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
+                gattFTMSService->state() == QLowEnergyService::RemoteServiceDiscovered &&
                 !isWriting && writeQueue.isEmpty()) {
                 init();
                 forcePower(requestPower);
@@ -1695,7 +1702,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                         settings.value(QZSettings::gears_from_bike, QZSettings::default_gears_from_bike).toBool())) {
                     domyosRecoveringControl = true;
                     domyosRecoveryRequestAt = QDateTime();
-                    domyosRejectedTarget = qBound<resistance_t>(1, lastDomyosRequestedResistance, 32);
+                    domyosRejectedTarget = qBound<resistance_t>(resistance_t(1), lastDomyosRequestedResistance, resistance_t(32));
                     // A rejected command is neither an applied target nor a motor echo.
                     lastPhysicalGearTarget = -1;
                     if (!recentPhysicalResistanceCommands.isEmpty())
@@ -2114,7 +2121,7 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
 
         lastRefreshCharacteristicChanged2AD2 = now;
         ftmsFrameReceived = true;
-    } else if (uuid == QBluetoothUuid::CyclingPowerMeasurement && !ftmsFrameReceived) {
+    } else if (uuid == QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement && !ftmsFrameReceived) {
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
         bool cadence_present = false;
         bool wheel_revs = false;
@@ -2687,13 +2694,13 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
             continue;
         }
         qDebug() << QStringLiteral("stateChanged") << s->serviceUuid() << s->state();
-        if (s->state() != QLowEnergyService::ServiceDiscovered && s->state() != QLowEnergyService::InvalidService) {
+        if (s->state() != QLowEnergyService::RemoteServiceDiscovered && s->state() != QLowEnergyService::InvalidService) {
             qDebug() << QStringLiteral("not all services discovered");
             return;
         }
     }
 
-    if (state != QLowEnergyService::ServiceState::ServiceDiscovered) {
+    if (state != QLowEnergyService::ServiceState::RemoteServiceDiscovered) {
         qDebug() << QStringLiteral("ignoring this state");
         return;
     }
@@ -2701,17 +2708,13 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
     qDebug() << QStringLiteral("all services discovered!");
 
     for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
-        if (!s) {
-            qDebug() << QStringLiteral("skipping null service object during subscription setup");
-            continue;
-        }
-        if (s->state() == QLowEnergyService::ServiceDiscovered) {
+        if (s->state() == QLowEnergyService::RemoteServiceDiscovered) {
             // establish hook into notifications
             connect(s, &QLowEnergyService::characteristicChanged, this, &ftmsbike::characteristicChanged);
             connect(s, &QLowEnergyService::characteristicWritten, this, &ftmsbike::characteristicWritten);
             connect(s, &QLowEnergyService::characteristicRead, this, &ftmsbike::characteristicRead);
             connect(
-                s, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+                s, &QLowEnergyService::errorOccurred,
                 this, &ftmsbike::errorService);
             connect(s, &QLowEnergyService::descriptorWritten, this, &ftmsbike::descriptorWritten);
             connect(s, &QLowEnergyService::descriptorRead, this, &ftmsbike::descriptorRead);
@@ -2742,22 +2745,21 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
 
             auto characteristics_list = s->characteristics();
             for (const QLowEnergyCharacteristic &c : qAsConst(characteristics_list)) {
-                qDebug() << QStringLiteral("char uuid") << c.uuid() << QStringLiteral("handle") << c.handle() << c.properties();
+                qDebug() << QStringLiteral("char uuid") << c.uuid() << c.properties();
                 auto descriptors_list = c.descriptors();
                 for (const QLowEnergyDescriptor &d : qAsConst(descriptors_list)) {
-                    qDebug() << QStringLiteral("descriptor uuid") << d.uuid() << QStringLiteral("handle") << d.handle();
+                    qDebug() << QStringLiteral("descriptor uuid") << d.uuid();
                 }
 
                 if ((c.properties() & QLowEnergyCharacteristic::Notify) == QLowEnergyCharacteristic::Notify) {
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    if (c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid()) {
-                        s->writeDescriptor(c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+                    if (c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration).isValid()) {
+                        s->writeDescriptor(c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration), descriptor);
                     } else {
                         qDebug() << QStringLiteral("ClientCharacteristicConfiguration") << c.uuid()
-                                 << c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).uuid()
-                                 << c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).handle()
+                                 << c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration).uuid()
                                  << QStringLiteral(" is not valid");
                     }
 
@@ -2767,12 +2769,11 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
                     QByteArray descriptor;
                     descriptor.append((char)0x02);
                     descriptor.append((char)0x00);
-                    if (c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid()) {
-                        s->writeDescriptor(c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+                    if (c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration).isValid()) {
+                        s->writeDescriptor(c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration), descriptor);
                     } else {
                         qDebug() << QStringLiteral("ClientCharacteristicConfiguration") << c.uuid()
-                                 << c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).uuid()
-                                 << c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).handle()
+                                 << c.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration).uuid()
                                  << QStringLiteral(" is not valid");
                     }
 
@@ -3121,9 +3122,8 @@ void ftmsbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const Q
 
     if (uses16BitResistanceForDevice(bluetoothDevice.name()) &&
         gattWriteCharControlPointId.isValid() &&
-        descriptor.handle() == gattWriteCharControlPointId
-                                   .descriptor(QBluetoothUuid::ClientCharacteristicConfiguration)
-                                   .handle() &&
+        descriptor == gattWriteCharControlPointId
+                          .descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration) &&
         newValue == QByteArray::fromHex("0200")) {
         matrixControlPointIndicationsReady = true;
         qDebug() << "Matrix R30 XR FTMS 2AD9 indications enabled";
@@ -3522,12 +3522,12 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         connect(m_control, &QLowEnergyController::serviceDiscovered, this, &ftmsbike::serviceDiscovered);
         connect(m_control, &QLowEnergyController::discoveryFinished, this, &ftmsbike::serviceScanDone);
         connect(m_control,
-                static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+                &QLowEnergyController::errorOccurred,
                 this, &ftmsbike::error);
         connect(m_control, &QLowEnergyController::stateChanged, this, &ftmsbike::controllerStateChanged);
 
         connect(m_control,
-                static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+                &QLowEnergyController::errorOccurred,
                 this, [this](QLowEnergyController::Error error) {
                     Q_UNUSED(error);
                     Q_UNUSED(this);

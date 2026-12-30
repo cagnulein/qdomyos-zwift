@@ -6,7 +6,7 @@
 #include <cmath>
 
 #ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
+#include <QJniObject>
 #endif
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -469,7 +469,7 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
             return;
         }
 #ifdef Q_OS_ANDROID
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
+        Heart = QJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
         heartRateFromHealthKit = false;
 #endif
 #ifdef Q_OS_IOS
@@ -514,7 +514,7 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
 #endif
 #ifdef Q_OS_ANDROID
     if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
+        Heart = QJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
         heartRateFromHealthKit = false;
         qDebug() << "WearOS Companion Heart:" << Heart.value();
     }

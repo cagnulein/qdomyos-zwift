@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include "virtualdevices/virtualbike.h"
 #include "devices/bike.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
@@ -14,8 +15,7 @@
 #ifdef Q_OS_ANDROID
 #include "androidactivityresultreceiver.h"
 #include "keepawakehelper.h"
-#include <QAndroidJniObject>
-#include <QtAndroid>
+#include <QJniObject>
 #endif
 
 using namespace std::chrono_literals;
@@ -198,7 +198,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor9;
                     descriptor9.append((char)0x03);
                     descriptor9.append((char)0x00);
-                    const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData cpClientConfig(
+                        QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                   descriptor9);
                     charDataFIT3.addDescriptor(cpClientConfig);
 
@@ -208,7 +209,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig4(
+                        QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor);
                     charDataFIT4.addDescriptor(clientConfig4);
 
@@ -218,7 +220,8 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor5;
                     descriptor5.append((char)0x01);
                     descriptor5.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig5(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig5(
+                        QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor5);
                     charDataFIT5.addDescriptor(clientConfig5);
 
@@ -319,20 +322,20 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                 }
             }
             if (!this->noHeartService || heart_only) {
-                services << QBluetoothUuid::HeartRate;
+                services << QBluetoothUuid::ServiceClassUuid::HeartRate;
             }
         } else if (ifit) {
             services << (QBluetoothUuid(QStringLiteral("00001533-1412-efde-1523-785feabcd123")));
 
             this->noHeartService = true;
             if (!this->noHeartService) {
-                services << QBluetoothUuid::HeartRate;
+                services << QBluetoothUuid::ServiceClassUuid::HeartRate;
             }
         } else {
             services << (QBluetoothUuid(QStringLiteral("0bf669f0-45f2-11e7-9598-0800200c9a66")));
 
             if (!this->noHeartService) {
-                services << QBluetoothUuid::HeartRate;
+                services << QBluetoothUuid::ServiceClassUuid::HeartRate;
             }
         }
 
@@ -351,7 +354,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                 characteristic.setProperties(properties);
                 characteristic.setValue(value);
                 if (properties.testFlag(QLowEnergyCharacteristic::Notify) || properties.testFlag(QLowEnergyCharacteristic::Indicate))
-                    characteristic.addDescriptor(QLowEnergyDescriptorData(QBluetoothUuid::ClientCharacteristicConfiguration, QByteArray(2, 0)));
+                    characteristic.addDescriptor(QLowEnergyDescriptorData(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, QByteArray(2, 0)));
                 serviceDataSteering.addCharacteristic(characteristic);
             };
             addSteeringChar(QStringLiteral("0012"), QLowEnergyCharacteristic::Write, QByteArray(2, 0));
@@ -394,7 +397,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         
             // Create Device Information Service        
             serviceDataDIS.setType(QLowEnergyServiceData::ServiceTypePrimary);
-            serviceDataDIS.setUuid(QBluetoothUuid::DeviceInformation);
+            serviceDataDIS.setUuid(QBluetoothUuid::ServiceClassUuid::DeviceInformation);
             serviceDataDIS.addCharacteristic(manufacturerNameChar);
             serviceDataDIS.addCharacteristic(modelNumberChar);
             serviceDataDIS.addCharacteristic(serialNumberChar);
@@ -445,7 +448,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor9;
                     descriptor9.append((char)0x03);
                     descriptor9.append((char)0x00);
-                    const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                   descriptor9);
                     charDataFIT3.addDescriptor(cpClientConfig);
 
@@ -455,7 +458,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor);
                     charDataFIT4.addDescriptor(clientConfig4);
 
@@ -465,7 +468,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor5;
                     descriptor5.append((char)0x01);
                     descriptor5.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig5(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig5(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor5);
                     charDataFIT5.addDescriptor(clientConfig5);
 
@@ -479,7 +482,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor6;
                     descriptor6.append((char)0x01);
                     descriptor6.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig6(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig6(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor6);
                     charDataFIT6.addDescriptor(clientConfig6);
                     charDataFIT6.setProperties(QLowEnergyCharacteristic::Read);
@@ -500,7 +503,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                         QLowEnergyCharacteristicData charData2;
                         charData2.setUuid(QBluetoothUuid(QStringLiteral("00000002-19ca-4651-86e5-fa29dcdd09d1")));
                         charData2.setProperties(QLowEnergyCharacteristic::Notify);
-                        const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration, descriptor);
+                        const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, descriptor);
                         charData2.addDescriptor(clientConfig2);
 
                         QLowEnergyCharacteristicData charData3;
@@ -509,7 +512,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                         QByteArray descriptorIndicate;
                         descriptorIndicate.append((char)0x02);
                         descriptorIndicate.append((char)0x00);
-                        const QLowEnergyDescriptorData clientConfig3(QBluetoothUuid::ClientCharacteristicConfiguration, descriptorIndicate);
+                        const QLowEnergyDescriptorData clientConfig3(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, descriptorIndicate);
                         charData3.addDescriptor(clientConfig3);
 
                         serviceDataZwiftPlayBike.setType(QLowEnergyServiceData::ServiceTypePrimary);
@@ -525,7 +528,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                         QLowEnergyCharacteristicData charData2;
                         charData2.setUuid(QBluetoothUuid(QStringLiteral("b4cc1224-bc02-4cae-adb9-1217ad2860d1")));
                         charData2.setProperties(QLowEnergyCharacteristic::Notify);
-                        const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration, descriptor);
+                        const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, descriptor);
 
                         charData2.addDescriptor(clientConfig2);
 
@@ -553,7 +556,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray valueLocaltion;
                     valueLocaltion.append((char)13); // rear hub
                     charData2.setValue(valueLocaltion);
-                    /*const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    /*const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                         QByteArray(2, 0));
             charData2.addDescriptor(clientConfig2);*/
 
@@ -563,7 +566,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor);
                     charData3.addDescriptor(clientConfig4);
 
@@ -592,7 +595,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray valueLocaltion;
                     valueLocaltion.append((char)13); // rear hub
                     charData2.setValue(valueLocaltion);
-                    /*const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    /*const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                         QByteArray(2, 0));
             charData2.addDescriptor(clientConfig2);*/
 
@@ -602,14 +605,14 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                  descriptor);
                     charData3.addDescriptor(clientConfig4);
 
                     QLowEnergyCharacteristicData charData4;
                     charData4.setUuid(QBluetoothUuid::CharacteristicType::SCControlPoint);
                     charData4.setProperties(QLowEnergyCharacteristic::Write | QLowEnergyCharacteristic::Indicate);
-                    const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::ClientCharacteristicConfiguration,
+                    const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                   QByteArray(2, 0));
                     charData4.addDescriptor(cpClientConfig);
 
@@ -632,7 +635,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             QByteArray descriptor;
             descriptor.append((char)0x01);
             descriptor.append((char)0x00);
-            const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration, descriptor);
+            const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, descriptor);
 
             charData2.addDescriptor(clientConfig2);
 
@@ -655,7 +658,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             QByteArray descriptor;
             descriptor.append((char)0x01);
             descriptor.append((char)0x00);
-            const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::ClientCharacteristicConfiguration, descriptor);
+            const QLowEnergyDescriptorData clientConfig2(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration, descriptor);
 
             charData2.addDescriptor(clientConfig2);
 
@@ -665,7 +668,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             QByteArray descriptor3;
             descriptor3.append((char)0x01);
             descriptor3.append((char)0x00);
-            const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::ClientCharacteristicConfiguration,
+            const QLowEnergyDescriptorData clientConfig4(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                          descriptor3);
             charData3.addDescriptor(clientConfig4);
 
@@ -679,30 +682,30 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         if (battery) {
 
             QLowEnergyCharacteristicData charDataBattery;
-            charDataBattery.setUuid(QBluetoothUuid::BatteryLevel);
+            charDataBattery.setUuid(QBluetoothUuid::CharacteristicType::BatteryLevel);
             charDataBattery.setValue(QByteArray(2, 0));
             charDataBattery.setProperties(QLowEnergyCharacteristic::Notify);
-            const QLowEnergyDescriptorData clientConfigBattery(QBluetoothUuid::ClientCharacteristicConfiguration,
+            const QLowEnergyDescriptorData clientConfigBattery(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                                QByteArray(2, 0));
             charDataBattery.addDescriptor(clientConfigBattery);
 
             serviceDataBattery.setType(QLowEnergyServiceData::ServiceTypePrimary);
-            serviceDataBattery.setUuid(QBluetoothUuid::BatteryService);
+            serviceDataBattery.setUuid(QBluetoothUuid::ServiceClassUuid::BatteryService);
             serviceDataBattery.addCharacteristic(charDataBattery);
         }
 
         if (!this->noHeartService || heart_only) {
 
             QLowEnergyCharacteristicData charDataHR;
-            charDataHR.setUuid(QBluetoothUuid::HeartRateMeasurement);
+            charDataHR.setUuid(QBluetoothUuid::CharacteristicType::HeartRateMeasurement);
             charDataHR.setValue(QByteArray(2, 0));
             charDataHR.setProperties(QLowEnergyCharacteristic::Notify);
-            const QLowEnergyDescriptorData clientConfigHR(QBluetoothUuid::ClientCharacteristicConfiguration,
+            const QLowEnergyDescriptorData clientConfigHR(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                           QByteArray(2, 0));
             charDataHR.addDescriptor(clientConfigHR);
 
             serviceDataHR.setType(QLowEnergyServiceData::ServiceTypePrimary);
-            serviceDataHR.setUuid(QBluetoothUuid::HeartRate);
+            serviceDataHR.setUuid(QBluetoothUuid::ServiceClassUuid::HeartRate);
             serviceDataHR.addCharacteristic(charDataHR);
         }
 
@@ -711,7 +714,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             QLowEnergyCharacteristicData charData;
             charData.setUuid(QBluetoothUuid::CharacteristicType::ServiceChanged);
             charData.setProperties(QLowEnergyCharacteristic::Indicate);
-            const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::ClientCharacteristicConfiguration,
+            const QLowEnergyDescriptorData cpClientConfig(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration,
                                                           QByteArray(2, 0));
             charData.addDescriptor(cpClientConfig);
 
@@ -852,25 +855,25 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
 
 #ifdef Q_OS_ANDROID
         // BleAdvertiser refuses a second advertising, whoever has left the first one
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
                                                   "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
+                                                  QNativeInterface::QAndroidApplication::context().object());
         if (virtual_device_tacx) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                       "startAdvertisingTacxNeo2T",
                                                       "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
+                                                      QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object());
         } else if (echelon) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                       "startAdvertisingEchelon",
                                                       "(Landroid/content/Context;Ljava/lang/String;)V",
-                                                      QtAndroid::androidContext().object(),
-                                                      QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
+                                                      QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object(),
+                                                      QJniObject::fromString(echelonAdvertisingName).object<jstring>());
         } else if (garminPowerMeter()) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                       "startAdvertisingCyclingPower",
                                                       "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
+                                                      QNativeInterface::QAndroidApplication::context().object());
         } else if (!bluetooth_relaxed) {
             startAndroidAdvertising();
         } else {
@@ -897,7 +900,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualbike::appClientDisconnected);
     QObject::connect(
         leController,
-        static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error), this,
+        &QLowEnergyController::errorOccurred, this,
         &virtualbike::error);
 }
 
@@ -905,9 +908,9 @@ virtualbike::~virtualbike() {
     bikeTimer.stop();
 
 #ifdef Q_OS_ANDROID
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+    QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
                                               "(Landroid/content/Context;)V",
-                                              QtAndroid::androidContext().object());
+                                              QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object());
 #endif
 
     if (leController) {
@@ -2104,21 +2107,21 @@ void virtualbike::reconnect() {
     pars.setInterval(100, 100);
 #ifdef Q_OS_ANDROID
     if (virtual_device_tacx) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                   "startAdvertisingTacxNeo2T",
                                                   "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
+                                                  QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object());
     } else if (echelon) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                   "startAdvertisingEchelon",
                                                   "(Landroid/content/Context;Ljava/lang/String;)V",
-                                                  QtAndroid::androidContext().object(),
-                                                  QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
+                                                  QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object(),
+                                                  QJniObject::fromString(echelonAdvertisingName).object<jstring>());
     } else if (garminPowerMeter()) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
                                                   "startAdvertisingCyclingPower",
                                                   "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
+                                                  QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object());
     } else {
         startAndroidAdvertising();
     }
@@ -2155,11 +2158,11 @@ void virtualbike::startAndroidAdvertising() {
         QStringList uuids;
         for (const QBluetoothUuid &uuid : data.services())
             uuids << uuid.toString(QUuid::WithoutBraces);
-        return QAndroidJniObject::fromString(uuids.join(QLatin1Char(' ')));
+        return QJniObject::fromString(uuids.join(QLatin1Char(' ')));
     };
-    QAndroidJniObject::callStaticMethod<void>(
+    QJniObject::callStaticMethod<void>(
         "org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingServices",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V", QtAndroid::androidContext().object(),
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V", QNativeInterface::QAndroidApplication::context().object(),
         serviceUuids(advertisingData).object<jstring>(), serviceUuids(steeringScanResponse).object<jstring>());
 }
 #endif
@@ -2470,7 +2473,7 @@ void virtualbike::bikeProvider() {
 
         QByteArray valueBattery;
         valueBattery.append(100); // Actual value.
-        QLowEnergyCharacteristic characteristicBattery = serviceBattery->characteristic(QBluetoothUuid::BatteryLevel);
+        QLowEnergyCharacteristic characteristicBattery = serviceBattery->characteristic(QBluetoothUuid::CharacteristicType::BatteryLevel);
 
         Q_ASSERT(characteristicBattery.isValid());
         if (leController->state() != QLowEnergyController::ConnectedState) {
@@ -2490,7 +2493,7 @@ void virtualbike::bikeProvider() {
 
         QByteArray valueHR;
         if (notif2A37->notify(valueHR) == CN_OK) {
-            QLowEnergyCharacteristic characteristicHR = serviceHR->characteristic(QBluetoothUuid::HeartRateMeasurement);
+            QLowEnergyCharacteristic characteristicHR = serviceHR->characteristic(QBluetoothUuid::CharacteristicType::HeartRateMeasurement);
 
             Q_ASSERT(characteristicHR.isValid());
             if (leController->state() != QLowEnergyController::ConnectedState) {

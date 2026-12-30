@@ -1,6 +1,8 @@
+#include <QCoreApplication>
 #include "serialport.h"
 
 #ifdef Q_OS_ANDROID
+#include <QJniObject>
 #include <QElapsedTimer>
 #endif
 
@@ -41,7 +43,7 @@ int Serialport::closePort() {
 #elif defined(Q_OS_ANDROID)
     bufRX.clear();
     androidPortOpen = false;
-    return QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z") ? 0 : -1;
+    return QJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z") ? 0 : -1;
 #else
     tcflush(devicePort, TCIOFLUSH); // Clear out the buffer
     return close(devicePort);
@@ -54,10 +56,10 @@ int Serialport::openPort() {
     // /dev/ opens that local serial port, "auto" tries /dev/ttyS4 and /dev/ttyS0..3, any other name opens the first
     // USB serial adapter.
     bufRX.clear();
-    androidPortOpen = QAndroidJniObject::callStaticMethod<jboolean>(
+    androidPortOpen = QJniObject::callStaticMethod<jboolean>(
         "org/cagnulen/qdomyoszwift/Usbserial", "openCsafe", "(Landroid/content/Context;ILjava/lang/String;)Z",
-        QtAndroid::androidContext().object(), static_cast<jint>(baudRate),
-        QAndroidJniObject::fromString(deviceFilename).object<jstring>());
+        QNativeInterface::QAndroidApplication::context().object(), static_cast<jint>(baudRate),
+        QJniObject::fromString(deviceFilename).object<jstring>());
     if (!androidPortOpen)
         return -1;
 #elif !defined(WIN32)
@@ -153,7 +155,7 @@ int Serialport::openPort() {
     // if deviceFilename references a port above COM9
     // then we need to open "\\.\COMX" not "COMX"
     QString portSpec;
-    int portnum = deviceFilename.midRef(3).toString().toInt();
+    int portnum = deviceFilename.mid(3).toInt();
     if (portnum < 10)
         portSpec = deviceFilename;
     else
@@ -266,12 +268,12 @@ int Serialport::rawWrite(uint8_t *bytes, int size) {
 
 #ifdef Q_OS_ANDROID
 
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     jbyteArray d = env->NewByteArray(size);
     if (!d)
         return -1;
     env->SetByteArrayRegion(d, 0, size, reinterpret_cast<const jbyte *>(bytes));
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/Usbserial", "write", "([B)V", d);
+    QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/Usbserial", "write", "([B)V", d);
     env->DeleteLocalRef(d); // the runner thread loops here forever, free the array right away (as KettlerUSB does)
 #elif defined(WIN32)
     DWORD cBytes;
@@ -319,13 +321,13 @@ int Serialport::rawRead(uint8_t bytes[], int size, bool line) {
         }
     }
 
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     QElapsedTimer timer;
     timer.start();
     while (fullLen < size && timer.elapsed() < _timeout) {
-        QAndroidJniObject dd =
-            QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Usbserial", "read", "()[B");
-        jint len = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Usbserial", "readLen", "()I");
+        QJniObject dd =
+            QJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Usbserial", "read", "()[B");
+        jint len = QJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Usbserial", "readLen", "()I");
         jbyteArray d = dd.object<jbyteArray>();
         if (len <= 0 || !d) {
             QThread::msleep(50);

@@ -14,11 +14,13 @@
 #include "ios/lockscreen.h"
 #endif
 
+#ifdef PROTOBUF
 #include "zwift-api/PlayerStateWrapper.h"
 #include "zwift-api/zwift_client_auth.h"
 
 #ifdef Q_CC_MSVC
 #include "zwift-api/zwift_messages.pb.h"
+#endif
 #endif
 
 enum class treadmill_pid_hr_mode : int8_t {
@@ -295,9 +297,12 @@ private slots:
     QUdpSocket* pelotonOCRsocket = nullptr;
     void pelotonOCRcomputeTime(QString t);
     
+#ifdef PROTOBUF
     AuthToken* zwift_auth_token = nullptr;
     World* zwift_world = nullptr;
     int zwift_player_id = -1;
+#endif
+    
 
     // Track which text events have been shown for each row
     QSet<QString> shownTextEvents;  // Format: "row_index:event_index"

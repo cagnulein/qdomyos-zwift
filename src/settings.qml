@@ -7,7 +7,7 @@ import QtQuick.Window 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
 import Qt.labs.settings 1.0
-import QtQuick.Dialogs 1.0
+import QtQuick.Dialogs
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
 import "VirtualDeviceRules.js" as VirtualDeviceRules
@@ -13109,6 +13109,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         ValueComboBox {
                             id: treadmillPidHRControlTextField
+                            Accessible.name: labelTreadmillPidHRControl.text + " " + displayText
                             model: [ "Speed", "Inclination" ]
                             labels: ({ "Speed": qsTr("Speed"), "Inclination": qsTr("Inclination") })
                             savedText: settings.treadmill_pid_heart_control
@@ -15227,6 +15228,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Label { Layout.columnSpan: parent.stackedRow ? parent.columns : 1; text: qsTr("Life Fitness username/email:"); wrapMode: window.labelWrap; Layout.fillWidth: true }
                                 SettingsTextField {
                                     id: lifeFitnessUsernameTextField
+                                    Accessible.name: qsTr("Life Fitness username/email:") + " " + text
                                     savedText: settings.life_fitness_username
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.life_fitness_username = text; window.settings_restart_to_apply = true; }
@@ -15242,6 +15244,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Label { Layout.columnSpan: parent.stackedRow ? parent.columns : 1; text: qsTr("Life Fitness password:"); wrapMode: window.labelWrap; Layout.fillWidth: true }
                                 SettingsTextField {
                                     id: lifeFitnessPasswordTextField
+                                    Accessible.name: qsTr("Life Fitness password:")
                                     savedText: settings.life_fitness_password
                                     echoMode: TextInput.Password
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -17333,6 +17336,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsNumberField {
                             id: wattMaxTextField
+                            Accessible.name: labelwattMax.text + " " + text
                             savedText: settings.watt_max
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false

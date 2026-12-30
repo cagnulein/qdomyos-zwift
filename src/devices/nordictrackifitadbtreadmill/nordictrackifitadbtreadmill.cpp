@@ -1,6 +1,7 @@
 #include "nordictrackifitadbtreadmill.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
+#include <QJniObject>
 #endif
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualtreadmill.h"
@@ -116,7 +117,7 @@ void nordictrackifitadbtreadmillLogcatAdbThread::runAdbTailCommand(QString comma
 }
 
 double nordictrackifitadbtreadmill::getDouble(QString v) {
-    QChar d = QLocale().decimalPoint();
+    QString d = QLocale().decimalPoint();
     if (d == ',') {
         v = v.replace('.', ',');
     }
@@ -165,10 +166,11 @@ nordictrackifitadbtreadmill::nordictrackifitadbtreadmill(bool noWriteResistance,
 
     if (nordictrack_ifit_adb_remote) {
 #ifdef Q_OS_ANDROID
-        QAndroidJniObject IP = QAndroidJniObject::fromString(ip).object<jstring>();
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "createConnection",
+        QJniObject IP = QJniObject::fromString(ip).object<jstring>();
+        QJniObject context = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;");
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "createConnection",
                                                   "(Ljava/lang/String;Landroid/content/Context;)V",
-                                                  IP.object<jstring>(), QtAndroid::androidContext().object());
+                                                  IP.object<jstring>(), context.object());
 #elif defined Q_OS_IOS
 #ifndef IO_UNDER_QT
         h->adb_connect(ip.toStdString().c_str());
@@ -332,8 +334,8 @@ void nordictrackifitadbtreadmill::processPendingDatagrams() {
                               QString::number(x1) + " " + QString::number(y2) + " 200";
                 qDebug() << " >> " + lastCommand;
 #ifdef Q_OS_ANDROID
-                QAndroidJniObject command = QAndroidJniObject::fromString(lastCommand).object<jstring>();
-                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
+                QJniObject command = QJniObject::fromString(lastCommand);
+                QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
                                                           "(Ljava/lang/String;)V", command.object<jstring>());
 #elif defined(Q_OS_WIN)
                         if (logcatAdbThread)
@@ -383,8 +385,8 @@ void nordictrackifitadbtreadmill::processPendingDatagrams() {
                             QString::number(x1) + " " + QString::number(y2) + " 200";
                 qDebug() << " >> " + lastCommand;
 #ifdef Q_OS_ANDROID
-                QAndroidJniObject command = QAndroidJniObject::fromString(lastCommand).object<jstring>();
-                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
+                QJniObject command = QJniObject::fromString(lastCommand);
+                QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
                                                         "(Ljava/lang/String;)V", command.object<jstring>());
 #elif defined(Q_OS_WIN)
                         if (logcatAdbThread)
@@ -554,8 +556,8 @@ void nordictrackifitadbtreadmill::update() {
             lastCommand = "input tap 610 350";
             qDebug() << " >> " + lastCommand;
 #ifdef Q_OS_ANDROID
-            QAndroidJniObject command = QAndroidJniObject::fromString(lastCommand).object<jstring>();
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
+            QJniObject command = QJniObject::fromString(lastCommand);
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
                                                       "(Ljava/lang/String;)V", command.object<jstring>());
 #elif defined(Q_OS_WIN)
             if (logcatAdbThread)
@@ -583,8 +585,8 @@ void nordictrackifitadbtreadmill::update() {
             lastCommand = "input tap 420 350 && sleep 1 && input tap 420 350";
             qDebug() << " >> " + lastCommand;
 #ifdef Q_OS_ANDROID
-            QAndroidJniObject command = QAndroidJniObject::fromString(lastCommand).object<jstring>();
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
+            QJniObject command = QJniObject::fromString(lastCommand);
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
                                                       "(Ljava/lang/String;)V", command.object<jstring>());
 #elif defined(Q_OS_WIN)
             if (logcatAdbThread)
@@ -613,8 +615,8 @@ void nordictrackifitadbtreadmill::update() {
             lastCommand = "input tap 512 350 && sleep 1 && input tap 512 350";
             qDebug() << " >> " + lastCommand;
 #ifdef Q_OS_ANDROID
-            QAndroidJniObject command = QAndroidJniObject::fromString(lastCommand).object<jstring>();
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
+            QJniObject command = QJniObject::fromString(lastCommand);
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/QZAdbRemote", "sendCommand",
                                                       "(Ljava/lang/String;)V", command.object<jstring>());
 #elif defined(Q_OS_WIN)
             if (logcatAdbThread)

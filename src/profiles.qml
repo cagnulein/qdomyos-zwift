@@ -6,7 +6,7 @@ import QtQuick.Controls.Material 2.12
 import Qt.labs.platform 1.1
 import Qt.labs.folderlistmodel 2.15
 import Qt.labs.settings 1.0
-import QtQuick.Dialogs 1.0 as FileDialogClass
+import QtQuick.Dialogs as FileDialogClass
 
 ColumnLayout {
     id: profilesPage
@@ -49,12 +49,13 @@ ColumnLayout {
         active: false
         sourceComponent: Component {
             FileDialogClass.FileDialog {
+                id: fileDialogTrainProgram
                 title: qsTr("Please choose a file")
-                folder: shortcuts.home
+                currentFolder: StandardPaths.standardLocations(StandardPaths.HomeLocation)[0]
                 visible: true
                 onAccepted: {
-                    console.log("You chose: " + fileUrl)
-                    profile_open_clicked(fileUrl)
+                    console.log("You chose: " + fileDialogTrainProgram.selectedFile)
+                    profile_open_clicked(fileDialogTrainProgram.selectedFile)
                     close()
                     // Destroy and recreate the dialog for next use
                     fileDialogLoader.active = false

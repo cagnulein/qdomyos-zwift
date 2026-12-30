@@ -2,12 +2,27 @@ QT += gui bluetooth widgets xml positioning quick networkauth websockets texttos
 QTPLUGIN += qavfmediaplayer
 QT+= charts
 
-windows: QT += serialport
+    QT += httpserver
+    DEFINES += Q_HTTPSERVER
 
+    # android and iOS are using ChartJS
+    unix:android: {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
+    ios: {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
+         win32: {
+             DEFINES += CHARTJS
+                }
+
+unix:android: QT += gui-private
+windows: QT += serialport
 isEmpty(QMAKE_IOS_DEPLOYMENT_TARGET) {
     unix:!android: QT += serialport
 }
-unix:android: QT += androidextras gui-private
 
 android: include(android_openssl/openssl.pri)
 

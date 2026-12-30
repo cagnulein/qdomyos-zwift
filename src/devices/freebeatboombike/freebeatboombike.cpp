@@ -2,6 +2,7 @@
 
 #include "keepawakehelper.h"
 #include "virtualdevices/virtualbike.h"
+#include <algorithm>
 #include <QMetaEnum>
 #include <QSettings>
 #include <QtMath>
@@ -95,7 +96,7 @@ QByteArray freebeatboombike::resistanceCommand(int resistance) {
 
 void freebeatboombike::writeCharacteristic(const QByteArray &data, const QString &info) {
     if (!gattCommunicationChannelService || !gattWriteCharacteristic.isValid() ||
-        gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
+        gattCommunicationChannelService->state() != QLowEnergyService::RemoteServiceDiscovered ||
         !m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         emit debug(QStringLiteral("Freebeat Boom Bike write skipped: connection is not ready"));
         return;
@@ -125,7 +126,7 @@ void freebeatboombike::innerWriteResistance() {
         return;
     }
 
-    requestResistance = qBound<resistance_t>(1, requestResistance, maxResistance);
+    requestResistance = qBound<resistance_t>(static_cast<resistance_t>(1), static_cast<resistance_t>(requestResistance), maxResistance);
     if (requestResistance != currentResistance().value()) {
         forceResistance(requestResistance);
     }
@@ -244,12 +245,12 @@ bool freebeatboombike::connected() { return initDone; }
 uint16_t freebeatboombike::watts() { return static_cast<uint16_t>(m_watt.value()); }
 
 resistance_t freebeatboombike::pelotonToBikeResistance(int pelotonResistance) {
-    return qBound<resistance_t>(1, pelotonResistance, maxResistance);
+    return static_cast<resistance_t>(std::clamp(pelotonResistance, 1, static_cast<int>(maxResistance)));
 }
 
 resistance_t freebeatboombike::resistanceFromPowerRequest(uint16_t power) {
     const double resistance = power / (80.0 * powerMultiplier / 100.0);
-    return qBound<resistance_t>(1, qRound(resistance), maxResistance);
+    return static_cast<resistance_t>(std::clamp(qRound(resistance), 1, static_cast<int>(maxResistance)));
 }
 
 void freebeatboombike::serviceDiscovered(const QBluetoothUuid &gatt) {
@@ -270,7 +271,7 @@ void freebeatboombike::serviceScanDone() {
 }
 
 void freebeatboombike::stateChanged(QLowEnergyService::ServiceState state) {
-    if (state != QLowEnergyService::ServiceDiscovered) {
+    if (state != QLowEnergyService::RemoteServiceDiscovered) {
         return;
     }
 
@@ -289,15 +290,15 @@ void freebeatboombike::stateChanged(QLowEnergyService::ServiceState state) {
             &freebeatboombike::characteristicWritten);
     connect(gattCommunicationChannelService, &QLowEnergyService::descriptorWritten, this,
             &freebeatboombike::descriptorWritten);
-    connect(gattCommunicationChannelService,
-            static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+    connect(gattCommunicationChannelService, &QLowEnergyService::errorOccurred,
             this, &freebeatboombike::errorService);
 
     QByteArray descriptor;
     descriptor.append(static_cast<char>(0x01));
     descriptor.append(static_cast<char>(0x00));
     gattCommunicationChannelService->writeDescriptor(
-        gattNotifyCharacteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+        gattNotifyCharacteristic.descriptor(
+            QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration), descriptor);
 }
 
 void freebeatboombike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
@@ -329,9 +330,7 @@ void freebeatboombike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &freebeatboombike::serviceDiscovered);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &freebeatboombike::serviceScanDone);
     connect(m_control, &QLowEnergyController::stateChanged, this, &freebeatboombike::controllerStateChanged);
-    connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
-            this, &freebeatboombike::error);
+    connect(m_control, &QLowEnergyController::errorOccurred, this, &freebeatboombike::error);
     connect(m_control, &QLowEnergyController::connected, this, [this]() {
         emit debug(QStringLiteral("Freebeat Boom Bike controller connected"));
         m_control->discoverServices();

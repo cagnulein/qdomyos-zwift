@@ -279,6 +279,57 @@ TEST_F(FakeDeviceTests, AMachineByIpIsMadeAtTheEndOfTheSearchWithoutASensor) {
     bt.restart();
 }
 
+// The Qt6 Windows deadline is independent from the virtual/DirCon watchdog.
+TEST_F(FakeDeviceTests, WindowsDeadlineAllowsLateAdvertisementWithMissingAccessory) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+    bt.windowsAccessoryWaitExpired(); // no advertisements yet
+    EXPECT_EQ(nullptr, bt.device());
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+    ASSERT_NE(nullptr, bt.device());
+    auto *chosen = bt.device();
+    bt.windowsAccessoryWaitExpired();
+    EXPECT_EQ(chosen, bt.device());
+    bt.restart();
+}
+
+TEST_F(FakeDeviceTests, WindowsAccessoryDeadlineDoesNotPreemptSelectedDircon) {
+    testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+    discoveryoptions options;
+    options.deviceName = QStringLiteral("KICKR 0001 (DirCon)");
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
+    bt.windowsAccessoryWaitExpired();
+    EXPECT_EQ(nullptr, bt.device());
+    bt.virtualDiscoveryWaitExpired();
+    ASSERT_NE(nullptr, bt.device());
+    EXPECT_STREQ("fakebike", bt.device()->metaObject()->className());
+    bt.restart();
+}
+
+TEST_F(FakeDeviceTests, WatchdogReleasesMissingAccessoryWithoutBleAdvertisements) {
+    testSettings.qsettings.setValue(QZSettings::fakedevice_rower, true);
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    bluetooth bt(options);
+    bt.homeformLoaded = true;
+    bt.virtualDiscoveryWaitExpired();
+    ASSERT_NE(nullptr, bt.device());
+    EXPECT_STREQ("fakerower", bt.device()->metaObject()->className());
+    bt.restart();
+}
+
 // The tests below call the slot of the 200 ms timer by hand: no event loop runs, so the timer does not
 static void tick(bluetoothdevice &device) {
     ASSERT_TRUE(QMetaObject::invokeMethod(&device, "update", Qt::DirectConnection));

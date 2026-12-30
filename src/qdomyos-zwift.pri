@@ -1,32 +1,10 @@
 include(../defaults.pri)
-QT += bluetooth widgets xml positioning quick networkauth websockets texttospeech location multimedia
+QT += bluetooth widgets xml positioning quick networkauth websockets texttospeech location multimedia multimediawidgets network gui webview
 QTPLUGIN += qavfmediaplayer
 QT+= charts core-private sql concurrent
+qtHaveModule(texttospeech): DEFINES += HAVE_TEXTTOSPEECH
 # Android: Qt's accessibility functions for Java run on the Qt thread (main.cpp, androidAccessibility)
 android: QT += gui-private
-
-qtHaveModule(httpserver) {
-    QT += httpserver
-    DEFINES += Q_HTTPSERVER
-    SOURCES += webserverinfosender.cpp
-    HEADERS += webserverinfosender.h
-
-    # android and iOS are using ChartJS
-    unix:android: {
-        QT+= webview
-        DEFINES += CHARTJS
-    }
-    ios: {
-        QT+= webview
-        DEFINES += CHARTJS
-    }
-    # Windows too where Qt has a web view that works: its only plugin there needs Qt WebEngine, which
-    # exists for MSVC and not for MinGW
-    win32:qtHaveModule(webview):qtHaveModule(webengine) {
-        QT+= webview
-        DEFINES += CHARTJS
-    }
-}
 
 # Native iOS mail composer (also compiled with IO_UNDER_QT).
 ios: {
@@ -50,11 +28,13 @@ INCLUDEPATH += $$OUT_PWD
 
 CONFIG += qmltypes
 
+QT_DEBUG_PLUGINS=1
+
 #win32: CONFIG += webengine
 #unix:!android: CONFIG += webengine
 
-win32:DEFINES += _ITERATOR_DEBUG_LEVEL=0
-win32:!mingw:LIBS += -llibprotobuf -llibprotoc -labseil_dll -llibprotobuf-lite -ldbghelp -L$$PWD 
+#win32:!mingw:LIBS += -llibprotobuf -llibprotoc -labseil_dll -llibprotobuf-lite -ldbghelp -L$$PWD
+win32:!mingw:LIBS += -ldbghelp -luser32 -L$$PWD
 
 QML_IMPORT_NAME = org.cagnulein.qdomyoszwift
 QML_IMPORT_MAJOR_VERSION = 1
@@ -107,6 +87,11 @@ DEFINES += QT_DEPRECATED_WARNINGS IO_UNDER_QT SMTP_BUILD NOMINMAX
 
 
 # include(../qtzeroconf/qtzeroconf.pri)
+
+qtHaveModule(httpserver) {
+    SOURCES += webserverinfosender.cpp
+    HEADERS += webserverinfosender.h
+}
 
 SOURCES += \
     $$PWD/characteristics/characteristicnotifier0002.cpp \
@@ -374,6 +359,12 @@ smtpclient/src/mimepart.cpp \
 smtpclient/src/mimetext.cpp \
 smtpclient/src/quotedprintable.cpp \
 smtpclient/src/smtpclient.cpp \
+smtpclient/src/mimebase64encoder.cpp \
+smtpclient/src/mimebase64formatter.cpp \
+smtpclient/src/mimebytearrayattachment.cpp \
+smtpclient/src/mimecontentencoder.cpp \
+smtpclient/src/mimeqpencoder.cpp \
+smtpclient/src/mimeqpformatter.cpp \
 devices/snodebike/snodebike.cpp \
 devices/solebike/solebike.cpp \
 devices/soleelliptical/soleelliptical.cpp \
@@ -953,6 +944,13 @@ smtpclient/src/mimetext.h \
 smtpclient/src/quotedprintable.h \
 smtpclient/src/smtpclient.h \
 smtpclient/src/smtpexports.h \
+smtpclient/src/mimebase64encoder.h \
+smtpclient/src/mimebase64formatter.h \
+smtpclient/src/mimebytearrayattachment.h \
+smtpclient/src/mimecontentencoder.h \
+smtpclient/src/mimeqpencoder.h \
+smtpclient/src/mimeqpformatter.h \
+smtpclient/src/smtpmime_global.h \
 devices/snodebike/snodebike.h \
 devices/solebike/solebike.h \
 devices/soleelliptical/soleelliptical.h \
@@ -1079,7 +1077,12 @@ RESOURCES += \
 # Do not combine with CONFIG += qtquickcompiler: both would define the same compiled units.
 SETTINGS_QMLCACHE_QRC = $$PWD/settings-qmlcache.qrc
 SETTINGS_QMLCACHE_FILES = $$PWD/settings.qml $$PWD/settings-tiles.qml
-qtPrepareTool(SETTINGS_QMLCACHEGEN, qmlcachegen)
+greaterThan(QT_MAJOR_VERSION, 5) {
+    SETTINGS_QMLCACHEGEN = $$[QT_HOST_LIBEXECS]/qmlcachegen
+    win32: SETTINGS_QMLCACHEGEN = $$[QT_HOST_LIBEXECS]/qmlcachegen.exe
+} else {
+    qtPrepareTool(SETTINGS_QMLCACHEGEN, qmlcachegen)
+}
 
 settings_qmlcache.input = SETTINGS_QMLCACHE_FILES
 settings_qmlcache.output = qmlcache_${QMAKE_FILE_BASE}_qml$${first(QMAKE_EXT_CPP)}

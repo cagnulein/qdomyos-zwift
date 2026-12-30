@@ -1,13 +1,13 @@
-import QtQuick 2.7
-import Qt.labs.folderlistmodel 2.15
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.15
-import QtQuick.Controls.Material 2.0
-import QtQuick.Dialogs 1.0
-import QtCharts 2.2
-import Qt.labs.settings 1.0
-import QtPositioning 5.5
-import QtLocation 5.6
+import QtQuick
+import Qt.labs.folderlistmodel
+import QtQuick.Layouts
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Dialogs
+import QtCharts
+import Qt.labs.settings
+import QtPositioning
+import QtLocation
 
 ColumnLayout {
     id: gpxPage
@@ -70,11 +70,11 @@ ColumnLayout {
             FileDialog {
                 id: fileDialog
                 title: qsTr("Please choose a file")
-                folder: shortcuts.home
+                currentFolder: StandardPaths ? StandardPaths.standardLocations(StandardPaths.HomeLocation)[0] : ""
                 nameFilters: [qsTr("GPX files (*.gpx *.GPX)"), qsTr("All files (*)")]
                 visible: true
                 onAccepted: {
-                    var chosenFile = fileDialog.fileUrl || fileDialog.file || (fileDialog.fileUrls && fileDialog.fileUrls.length > 0 ? fileDialog.fileUrls[0] : "")
+                    var chosenFile = fileDialog.selectedFile
                     console.log("You chose: " + chosenFile)
                     selectedFileUrl = chosenFile
                     if(OS_VERSION === "Android") {
@@ -91,9 +91,9 @@ ColumnLayout {
                     close()
                     // Destroy the dialog
                     fileDialogLoader.active = false
-                }
             }
         }
+    }
     }
 
     function openOtherFolders() {
@@ -349,8 +349,9 @@ ColumnLayout {
                     onDisplayTextChanged: updateFilter()
                 }
                 Button {
-                     anchors.left: mainRect.right
-                     anchors.leftMargin: 5
+                     // Rimuovere o aggiornare questo riferimento a mainRect se non esiste
+                     // anchors.left: mainRect.right
+                     // anchors.leftMargin: 5
                      text: "←"
                      onClicked: folderModel.folder = folderModel.parentFolder
                 }
@@ -381,7 +382,7 @@ ColumnLayout {
                     folder: rootItem.localFileUrl(rootItem.getWritableAppDir() + 'gpx')
                     showDotAndDotDot: false
                     showDirs: true
-                    sortField: "Name"
+                    sortField: FolderListModel.Name  // Usa l'enum corretto in Qt6
                     showDirsFirst: true
                 }
                 model: window.ui.modern ? null : folderModel
@@ -410,7 +411,7 @@ ColumnLayout {
                                 NumberAnimation on x {
                                     Component.onCompleted: {
                                         if(fileName.length > 30) {
-                                            running: true;
+                                            running = true;  // Corretto da running: true a running = true
                                         } else {
                                             stop();
                                         }
@@ -431,11 +432,12 @@ ColumnLayout {
                             onClicked: {
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {
-                                    let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
+                                    // In Qt6, l'accesso ai modelli è leggermente diverso
+                                    let fileUrl = folderModel.get(list.currentIndex, "fileUrl") || folderModel.get(list.currentIndex, "fileURL");
                                     if (fileUrl && !folderModel.isFolder(list.currentIndex)) {
                                         trainprogram_open_clicked(fileUrl);
                                     } else {
-                                        folderModel.folder = fileURL
+                                        folderModel.folder = fileUrl
                                     }
                                 }
                                 else {
@@ -551,10 +553,15 @@ ColumnLayout {
                     }
                 }
 
+                // Modifica nella creazione del plugin per seguire lo schema di Qt6
                 Plugin {
                     id: osmMapPlugin
                     name: "osm"
-                    PluginParameter { name: "osm.useragent"; value: "QZ Fitness" }
+                    // In Qt6, è preferibile usare PluginParameter esplicito
+                    PluginParameter {
+                        name: "osm.useragent"
+                        value: "QZ Fitness"
+                    }
                 }
 
                 Map {
@@ -567,6 +574,7 @@ ColumnLayout {
                     center: pathController.center
                     visible: true
 
+                    // In Qt6, MapPolyline ha mantenuto la stessa API ma verifichiamo
                     MapPolyline {
                         id: pl
                         line.width: window.ui.modern ? 4 : 3
@@ -627,13 +635,14 @@ ColumnLayout {
 
                 Connections{
                     target: pathController
-                    onGeopathChanged: {
+                    // Utilizziamo la nuova sintassi on<SignalName>
+                    function onGeopathChanged() {
                         pl.path = row.loadPath();
                         row.fitRoute();
                     }
                     // the new center comes after the new path (homeform::gpxpreview_open_clicked) and moves
                     // the map off the fitted view: fit again
-                    onCenterChanged: {
+                    function onCenterChanged() {
                         map.center = pathController.center;
                         row.fitRoute();
                     }

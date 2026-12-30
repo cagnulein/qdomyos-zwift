@@ -1,11 +1,11 @@
 import QtQuick 2.12
+import QtQuick.Effects
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
-import QtGraphicalEffects 1.12
 import QtQuick.Window 2.12
 import Qt.labs.settings 1.0
 import Qt.labs.platform 1.1
-import QtMultimedia 5.15
+import QtMultimedia
 import AndroidStatusBar 1.0
 import "TileLayout.js" as TileLayout
 
@@ -840,7 +840,7 @@ HomeForm {
             stackView.push("ChartsEndWorkout.qml")
     }
 
-    start.onClicked: { start_clicked(); }
+    start.onClicked: { console.log("start clicked"); start_clicked(); }
     stop.onClicked: {
         if (rootItem.confirmStopEnabled()) {
             stopConfirmationDialog.open();
@@ -1516,7 +1516,7 @@ HomeForm {
                                 Accessible.ignored: true
                                 readonly property bool mono: monoTileIcon(source)
                                 layer.enabled: mono
-                                layer.effect: ColorOverlay { color: hiddenTile.cardInk }
+                                layer.effect: MultiEffect { colorization: 1.0; colorizationColor: hiddenTile.cardInk }
                             }
                             Text {
                                 anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
@@ -2034,11 +2034,6 @@ HomeForm {
                 gridView.forgetMove()
             }
         }
-        Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
-        Screen.onPrimaryOrientationChanged:{
-            // Nothing to recompute: cellWidth and the grid width follow the page width
-        }
-
         Accessible.ignored: true
 
         // The place of each tile of the Repeater while and after one is moved: the tiles are not made again for it.
@@ -2497,7 +2492,7 @@ HomeForm {
                     Accessible.ignored: true
                     readonly property bool mono: monoTileIcon(source)
                     layer.enabled: mono
-                    layer.effect: ColorOverlay { color: window.ui.textMuted }
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: window.ui.textMuted }
                 }
 
                 Text {
@@ -2844,7 +2839,7 @@ HomeForm {
                             // type, not on visible (QTBUG-91272: a layer dropped while a press is delivered
                             // crashes Qt 5)
                             layer.enabled: modernTile.presetName !== "" && monoTileIcon(source)
-                            layer.effect: ColorOverlay { color: modernTile.buttonInk }
+                            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: modernTile.buttonInk }
                         }
                         Text {
                             id: modernPresetName
@@ -3041,7 +3036,7 @@ HomeForm {
                 // Ignore for VoiceOver - decorative background only
                 Accessible.ignored: true
             }
-
+/*
             DropShadow {
                 visible: settings.theme_tile_shadow_enabled
                 anchors.fill: rect
@@ -3052,7 +3047,7 @@ HomeForm {
                 samples: 16
                 color: settings.theme_tile_shadow_color
                 source: rect
-            }
+            }*/
 
             Timer {
                 id: toggleIconTimer
@@ -3294,13 +3289,13 @@ HomeForm {
                 radius: 16
                 color: window.ui.surfaceHigh
                 layer.enabled: visible
-                layer.effect: DropShadow {
-                    transparentBorder: true
-                    horizontalOffset: 0
-                    verticalOffset: -1
-                    radius: 6
-                    samples: 13
-                    color: Qt.rgba(0, 0, 0, window.ui.dark ? 0.45 : 0.10)
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: -1
+                    blurMax: 6
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, window.ui.dark ? 0.45 : 0.10)
                 }
             }
 
@@ -3394,17 +3389,17 @@ HomeForm {
                 autoPlay: false
                 playbackRate: rootItem.videoRate
 
-                onError: {
+                source: videoPlaybackHalf/*
+                errorOccurred: {
                     if (videoPlaybackHalf.NoError !== error) {
                         console.log("[qmlvideo] VideoItem.onError error " + error + " errorString " + errorString)
                     }
-                }
+                }*/
             }
 
             VideoOutput {
                 id: videoPlayer
                 anchors.fill: parent
-                source: videoPlaybackHalf
             }
         }
     }

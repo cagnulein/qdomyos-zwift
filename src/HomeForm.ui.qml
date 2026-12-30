@@ -1,12 +1,11 @@
-import QtQuick 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Controls.Material 2.12
-import QtGraphicalEffects 1.12
-import Qt.labs.settings 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import Qt.labs.settings 1.1
 import QtQml 2.15
+import QtQuick.Effects
 
 Page {
-
     title: qsTr("QZ Fitness")
     id: page
 
@@ -296,14 +295,8 @@ Page {
                             source: "icons/icons/bluetooth-icon.png"
                             enabled: rootItem.device
                             smooth: true
-
-                            // VoiceOver accessibility: the MouseArea below is the button, read once
+                            opacity: rootItem.device ? 1.0 : 0.3
                             Accessible.ignored: true
-                        }
-                        ColorOverlay {
-                            anchors.fill: treadmill_connection
-                            source: treadmill_connection
-                            color: treadmill_connection.enabled ? "#00000000" : "#B0D3d3d3"
                         }
                         // No device yet: a tap searches right away instead of waiting for the next search
                         // (with a device connected bluetoothSearchNow() does nothing). With a device connected the tap
@@ -359,18 +352,13 @@ Page {
                     id: start
                     width: 120
                     height: row.height - 4
-
+                    Material.foreground: rootItem.startColor === "red" ? "red" : Material.foreground
+                    
                     // VoiceOver accessibility
                     Accessible.role: Accessible.Button
                     Accessible.name: rootItem.startText
                     Accessible.description: qsTr("Start workout")
-                    Accessible.focusable: true
-                }
-                ColorOverlay {
-                    anchors.fill: start
-                    source: start
-                    color: rootItem.startColor
-                    enabled: rootItem.startColor === "red" ? true : false
+                    Accessible.focusable: true                    
                 }
             }
 
@@ -390,18 +378,13 @@ Page {
                     id: stop
                     width: 120
                     height: row.height - 4
-
+                    Material.foreground: rootItem.stopColor === "red" ? "red" : Material.foreground
+                    
                     // VoiceOver accessibility
                     Accessible.role: Accessible.Button
                     Accessible.name: rootItem.stopText
                     Accessible.description: qsTr("Stop workout")
-                    Accessible.focusable: true
-                }
-                ColorOverlay {
-                    anchors.fill: stop
-                    source: stop
-                    color: rootItem.stopColor
-                    enabled: rootItem.stopColor === "red" ? true : false
+                    Accessible.focusable: true                    
                 }
             }
 
@@ -422,17 +405,13 @@ Page {
                     icon.height: 48
                     enabled: rootItem.lap
                     smooth: true
-
+                    opacity: rootItem.lap ? 1.0 : 0.3 
+                    
                     // VoiceOver accessibility
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Lap")
                     Accessible.description: qsTr("Record a new lap")
-                    Accessible.focusable: true
-                }
-                ColorOverlay {
-                    anchors.fill: lap
-                    source: lap
-                    color: lap.enabled ? "#00000000" : "#B0D3d3d3"
+                    Accessible.focusable: true                    
                 }
             }
         }
@@ -525,7 +504,7 @@ Page {
                     Accessible.ignored: true
                     // The bars are white: on a light page paint them in the text colour
                     layer.enabled: !window.ui.dark
-                    layer.effect: ColorOverlay { color: window.ui.textMuted }
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: window.ui.textMuted }
                 }
                 Label {
                     id: modernStatus
@@ -762,4 +741,3 @@ Designer {
     D{i:0;autoSize:true;formeditorZoom:0.6600000262260437;height:480;width:640}
 }
 ##^##*/
-

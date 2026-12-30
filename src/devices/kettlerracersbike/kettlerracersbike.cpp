@@ -19,8 +19,8 @@
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <QLowEnergyConnectionParameters>
-#include <QAndroidJniObject>
-#include <QAndroidJniEnvironment>
+#include <QJniObject>
+#include <QJniEnvironment>
 #endif
 #include "homeform.h"
 
@@ -438,12 +438,12 @@ void kettlerracersbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &kettlerracersbike::serviceDiscovered);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &kettlerracersbike::serviceScanDone);
     connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+            &QLowEnergyController::errorOccurred,
             this, &kettlerracersbike::error);
     connect(m_control, &QLowEnergyController::stateChanged, this, &kettlerracersbike::controllerStateChanged);
 
     connect(m_control,
-            static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
+            &QLowEnergyController::errorOccurred,
             this, [this](QLowEnergyController::Error error) {
                 Q_UNUSED(error);
                 Q_UNUSED(this);
@@ -689,20 +689,20 @@ void kettlerracersbike::requestHandshakeSeed()
 
     qDebug() << QStringLiteral("reading Kettler handshake seed - characteristic properties:") << gattKeyReadCharKettlerId.properties();
 
-#ifdef Q_OS_ANDROID
-    // On Android, use direct Java call to bypass Qt's buggy executeReadJob
+#if defined(Q_OS_ANDROID) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    // On Android Qt5, use direct Java call to bypass Qt's buggy executeReadJob
     QString serviceUuid = QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a");
     QString charUuid = QStringLiteral("638a1104-7bde-3e25-ffc5-9de9b2a0197a"); // Handshake seed READ characteristic
 
     qDebug() << QStringLiteral("Kettler :: Calling readCharacteristicDirectlyStatic with service:") << serviceUuid << " char:" << charUuid;
 
-    QAndroidJniEnvironment env;
-    bool result = QAndroidJniObject::callStaticMethod<jboolean>(
+    QJniEnvironment env;
+    bool result = QJniObject::callStaticMethod<jboolean>(
         "org/qtproject/qt5/android/bluetooth/QtBluetoothLE",
         "readCharacteristicDirectlyStatic",
         "(Ljava/lang/String;Ljava/lang/String;)Z",
-        QAndroidJniObject::fromString(serviceUuid).object<jstring>(),
-        QAndroidJniObject::fromString(charUuid).object<jstring>()
+        QJniObject::fromString(serviceUuid).object<jstring>(),
+        QJniObject::fromString(charUuid).object<jstring>()
     );
 
     if (env->ExceptionCheck()) {
@@ -735,7 +735,7 @@ void kettlerracersbike::subscribeKettlerNotifications()
         if (!characteristic.isValid()) {
             return;
         }
-        auto descriptor = characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+        auto descriptor = characteristic.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
         if (descriptor.isValid()) {
             gattKettlerService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
             emit debug(label + QStringLiteral(" notification subscribed"));
@@ -763,7 +763,7 @@ void kettlerracersbike::subscribeKettlerNotifications()
         QBluetoothUuid cscMeasurementUuid(QStringLiteral("00002a5b-0000-1000-8000-00805f9b34fb"));
         auto cscChar = gattCSCService->characteristic(cscMeasurementUuid);
         if (cscChar.isValid()) {
-            auto descriptor = cscChar.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+            auto descriptor = cscChar.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
             if (descriptor.isValid()) {
                 gattCSCService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
                 emit debug(QStringLiteral("CSC notification subscribed"));
@@ -802,7 +802,7 @@ void kettlerracersbike::stateChanged(QLowEnergyService::ServiceState state) {
                 &kettlerracersbike::descriptorRead);
         connect(gattKettlerService, &QLowEnergyService::characteristicChanged, this,
                 &kettlerracersbike::characteristicChanged);
-        connect(gattKettlerService, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+        connect(gattKettlerService, &QLowEnergyService::errorOccurred,
                 this, &kettlerracersbike::errorService);
 
         gattWriteCharKettlerId = gattKettlerService->characteristic(_gattWriteCharacteristicId);
@@ -893,10 +893,10 @@ void kettlerracersbike::stateChanged(QLowEnergyService::ServiceState state) {
                 &kettlerracersbike::characteristicChanged);
 
         // Subscribe to Cycling Power Measurement characteristic (0x2a63)
-        QBluetoothUuid powerMeasurementUuid(QBluetoothUuid::CyclingPowerMeasurement);
+        QBluetoothUuid powerMeasurementUuid(QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement);
         auto powerChar = gattPowerService->characteristic(powerMeasurementUuid);
         if (powerChar.isValid()) {
-            auto descriptor = powerChar.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+            auto descriptor = powerChar.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
             if (descriptor.isValid()) {
                 gattPowerService->writeDescriptor(descriptor, QByteArray::fromHex("0100"));
                 emit debug(QStringLiteral("Cycling Power (0x1818) notification subscribed"));
@@ -952,7 +952,7 @@ void kettlerracersbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("638a100e-7bde-3e25-ffc5-9de9b2a0197a"))) {
         // Target power characteristic
         powerPacketReceived(newValue, false);
-    } else if (characteristic.uuid() == QBluetoothUuid(QBluetoothUuid::CyclingPowerMeasurement)) {
+    } else if (characteristic.uuid() == QBluetoothUuid(QBluetoothUuid::CharacteristicType::CyclingPowerMeasurement)) {
         powerPacketReceived(newValue, true);
     } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("638a100c-7bde-3e25-ffc5-9de9b2a0197a"))) {
         handleSCommandNotification(newValue);

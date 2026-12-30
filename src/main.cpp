@@ -48,9 +48,11 @@
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
+#include <QCoreApplication>
+#include <QJniObject>
 #include <QAccessible>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
+#include <QJniEnvironment>
+#include <QJniObject>
 #include <QAtomicInt>
 #include <QKeyEvent>
 #include <QPointer>
@@ -62,7 +64,7 @@
 #include <QTextDocument>
 #include <QThread>
 #include <QTimer>
-#include <QtAndroid>
+
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
@@ -710,7 +712,7 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(J
             QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
             QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
             if (item && item->isVisible() && scrollItemIntoView(item))
-                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                           "accessibilityTreeChanged", "()V");
         },
         Qt::QueuedConnection);
@@ -895,7 +897,7 @@ static T runOnQtThread(const T &fallback, Func func, After after) {
                 app,
                 [] {
                     if (qtThreadStuck.fetchAndStoreOrdered(0) == 1 && QAccessible::isActive())
-                        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                                   "accessibilityTreeChanged", "()V");
                 },
                 Qt::QueuedConnection);
@@ -1305,7 +1307,7 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
 
 // On the Qt thread in main(), once QApplication exists; Qt's own functions answer until then
 static void registerOverQt() {
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     // a lookup that fails leaves an exception, and no JNI call may follow it: each is cleared at once
     const auto findClass = [&env](const char *name) {
         jclass found = env->FindClass(name);
@@ -1404,7 +1406,7 @@ static QTimer *accessibilityRefreshTimer() {
         QObject::connect(timer, &QTimer::timeout, [] {
             if (!QAccessible::isActive())
                 return;
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityTreeChanged", "()V");
             popupsOpened();
         });
@@ -1487,7 +1489,7 @@ static void popupsOpened() {
         PopupFocus found;
         findPopupFocus(iface, found);
         if (found.hasStop && found.first != -1)
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityPopupOpened", "(II)V",
                                                       jint(QAccessible::uniqueId(iface)), found.first);
     }
@@ -1501,7 +1503,7 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         const int pressed = accessiblePressedId.loadAcquire();
         if (pressed != -1 && steadySecs() <= accessiblePressedUntil.loadAcquire() && event->accessibleInterface()
             && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityNameChanged", "(I)V", jint(pressed));
         return;
     }
@@ -1523,14 +1525,14 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         // the popup and the list of popups opening are read and changed on the Qt thread only
         const bool onQtThread = QThread::currentThread() == timer->thread();
         if (event->type() == QAccessible::ObjectShow) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityPopupShown", "(I)V", key);
             if (onQtThread && !watchedPopupItems().contains(popupItem)) {
                 watchedPopupItems().insert(popupItem);
                 QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
                     watchedPopupItems().remove(item);
                     if (QAccessible::isActive())
-                        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                                   "accessibilityPopupHidden", "(I)V", key);
                 });
             }
@@ -1549,7 +1551,7 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         } else {
             if (onQtThread)
                 openingPopupItems().removeAll(popupItem);
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+            QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityPopupHidden", "(I)V", key);
         }
     }
@@ -1598,17 +1600,19 @@ class ScrollEndWatcher : public QObject {
 // event it posts while QApplication is constructed, so a call queued after that runs once it is
 // published: either Qt has got the report by then, or Android already says accessibility is on
 // and one setActive() is enough.
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 static void restoreLostAccessibility() {
     if (QAccessible::isActive())
         return;
-    if (QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+    if (QJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityOn", "(Landroid/content/Context;)Z",
-                                                      QtAndroid::androidContext().object())) {
-        QAndroidJniObject::callStaticMethod<void>("org/qtproject/qt5/android/accessibility/QtNativeAccessibility",
+                                                      QNativeInterface::QAndroidApplication::context().object())) {
+        QJniObject::callStaticMethod<void>("org/qtproject/qt5/android/accessibility/QtNativeAccessibility",
                                                   "setActive", "(Z)V", jboolean(true));
         qDebug() << "accessibility: Qt lost Android's report at launch, active after setActive:" << QAccessible::isActive();
     }
 }
+#endif
 #endif
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
@@ -1751,9 +1755,10 @@ int main(int argc, char *argv[]) {
     lockscreen::nslog(QString("quick_action profile " + profileName).toLatin1());
 #endif
 #else
-    QAndroidJniObject javaPath = QAndroidJniObject::fromString(homeform::getWritableAppDir());
-    QAndroidJniObject r = QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Shortcuts", "getProfileExtras",
-                                                "(Landroid/content/Context;)Ljava/lang/String;", QtAndroid::androidContext().object());
+    QJniObject javaPath = QJniObject::fromString(homeform::getWritableAppDir());
+    QJniObject context = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;");
+    QJniObject r = QJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Shortcuts", "getProfileExtras",
+                                                "(Landroid/content/Context;)Ljava/lang/String;", context.object());
     profileName = r.toString();
 #endif
     
@@ -2003,97 +2008,49 @@ int main(int argc, char *argv[]) {
                       settings.value(QZSettings::app_opening, QZSettings::default_app_opening).toInt() + 1);
 
 #if defined(Q_OS_ANDROID)
-    auto result = QtAndroid::checkPermission(QString("android.permission.READ_EXTERNAL_STORAGE"));
-    if (result == QtAndroid::PermissionResult::Denied) {
-        QtAndroid::PermissionResultMap resultHash =
-            QtAndroid::requestPermissionsSync(QStringList({"android.permission.READ_EXTERNAL_STORAGE"}));
-        if (resultHash["android.permission.READ_EXTERNAL_STORAGE"] == QtAndroid::PermissionResult::Denied)
-            qDebug() << "READ_EXTERNAL_STORAGE denied!";
-    }
-
-    // Android 11 and earlier require Location permission for Bluetooth scanning.
-    // The patched Qt backend uses Nearby devices alone on Android 12+ when
-    // BLUETOOTH_SCAN is declared with neverForLocation.
-    const int androidSdkVersion =
-        QAndroidJniObject::getStaticField<jint>("android/os/Build$VERSION", "SDK_INT");
-    if (androidSdkVersion <= 30) {
-        const QString locationPermission = QStringLiteral("android.permission.ACCESS_FINE_LOCATION");
-        if (QtAndroid::checkPermission(locationPermission) == QtAndroid::PermissionResult::Denied) {
-            const QtAndroid::PermissionResultMap locationResult =
-                QtAndroid::requestPermissionsSync(QStringList({locationPermission}));
-            if (locationResult.value(locationPermission) == QtAndroid::PermissionResult::Denied)
-                qWarning() << "Bluetooth scanning may be blocked by missing legacy Location permission:"
-                           << locationPermission;
+    // Qt6 permission handling
+    // In Qt6, we use QJniObject for Android permission handling
+    QStringList permissions = {
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION", 
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE", 
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.POST_NOTIFICATIONS"
+    };
+    
+    for (const QString &permission : permissions) {
+        // Check if permission is already granted
+        auto result = QJniObject::callStaticMethod<jboolean>(
+            "androidx/core/content/ContextCompat", 
+            "checkSelfPermission", 
+            "(Landroid/content/Context;Ljava/lang/String;)I", 
+            QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;").object(),
+            QJniObject::fromString(permission).object<jstring>()
+        );
+        
+        if (result != 0) { // PERMISSION_GRANTED = 0
+            qDebug() << "Requesting permission:" << permission;
+            // Request permission - Qt6 approach using JNI
+            // Create Java string array manually
+            QJniEnvironment env;
+            jobjectArray jPermissionArray = env.jniEnv()->NewObjectArray(1, env.jniEnv()->FindClass("java/lang/String"), nullptr);
+            env.jniEnv()->SetObjectArrayElement(jPermissionArray, 0, QJniObject::fromString(permission).object<jstring>());
+            
+            QJniObject::callStaticMethod<void>(
+                "androidx/core/app/ActivityCompat",
+                "requestPermissions",
+                "(Landroid/app/Activity;[Ljava/lang/String;I)V",
+                QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;").object(),
+                jPermissionArray,
+                1000 // request code
+            );
+        } else {
+            qDebug() << "Permission already granted:" << permission;
         }
     }
-
-    // BLUETOOTH and BLUETOOTH_ADMIN are legacy, install-time-only permissions.
-    // They are not available on API 31+ once maxSdkVersion=30 is set.
-    if (androidSdkVersion <= 30) {
-        result = QtAndroid::checkPermission(QString("android.permission.BLUETOOTH"));
-        if (result == QtAndroid::PermissionResult::Denied) {
-            QtAndroid::PermissionResultMap resultHash =
-                QtAndroid::requestPermissionsSync(QStringList({"android.permission.BLUETOOTH"}));
-            if (resultHash["android.permission.BLUETOOTH"] == QtAndroid::PermissionResult::Denied)
-                qDebug() << "BLUETOOTH denied!";
-        }
-
-        result = QtAndroid::checkPermission(QString("android.permission.BLUETOOTH_ADMIN"));
-        if (result == QtAndroid::PermissionResult::Denied) {
-            QtAndroid::PermissionResultMap resultHash =
-                QtAndroid::requestPermissionsSync(QStringList({"android.permission.BLUETOOTH_ADMIN"}));
-            if (resultHash["android.permission.BLUETOOTH_ADMIN"] == QtAndroid::PermissionResult::Denied)
-                qDebug() << "BLUETOOTH_ADMIN denied!";
-        }
-
-    }
-
-    result = QtAndroid::checkPermission(QString("android.permission.BLUETOOTH_SCAN"));
-    if (result == QtAndroid::PermissionResult::Denied) {
-        QtAndroid::PermissionResultMap resultHash =
-            QtAndroid::requestPermissionsSync(QStringList({"android.permission.BLUETOOTH_SCAN"}));
-        if (resultHash["android.permission.BLUETOOTH_SCAN"] == QtAndroid::PermissionResult::Denied)
-            qDebug() << "BLUETOOTH_SCAN denied!";
-    }
-
-    result = QtAndroid::checkPermission(QString("android.permission.BLUETOOTH_ADVERTISE"));
-    if (result == QtAndroid::PermissionResult::Denied) {
-        QtAndroid::PermissionResultMap resultHash =
-            QtAndroid::requestPermissionsSync(QStringList({"android.permission.BLUETOOTH_ADVERTISE"}));
-        if (resultHash["android.permission.BLUETOOTH_ADVERTISE"] == QtAndroid::PermissionResult::Denied)
-            qDebug() << "BLUETOOTH_ADVERTISE denied!";
-    }
-
-    result = QtAndroid::checkPermission(QString("android.permission.BLUETOOTH_CONNECT"));
-    if (result == QtAndroid::PermissionResult::Denied) {
-        QtAndroid::PermissionResultMap resultHash =
-            QtAndroid::requestPermissionsSync(QStringList({"android.permission.BLUETOOTH_CONNECT"}));
-        if (resultHash["android.permission.BLUETOOTH_CONNECT"] == QtAndroid::PermissionResult::Denied)
-            qDebug() << "BLUETOOTH_CONNECT denied!";
-    }
-
-    // API 37 blocks direct LAN sockets (including TCP, UDP and mDNS) unless the
-    // Nearby devices / Local network permission is granted. Request it before
-    // starting the device managers, which may publish or discover LAN services.
-    // Earlier Android versions have implicit LAN access through INTERNET.
-    if (QAndroidJniObject::getStaticField<jint>("android/os/Build$VERSION", "SDK_INT") >= 37) {
-        const QString localNetworkPermission = QStringLiteral("android.permission.ACCESS_LOCAL_NETWORK");
-        if (QtAndroid::checkPermission(localNetworkPermission) == QtAndroid::PermissionResult::Denied) {
-            const QtAndroid::PermissionResultMap localResult =
-                QtAndroid::requestPermissionsSync(QStringList({localNetworkPermission}));
-            if (localResult.value(localNetworkPermission) == QtAndroid::PermissionResult::Denied)
-                qWarning() << "ACCESS_LOCAL_NETWORK denied: LAN-based equipment, DIRCON, and"
-                           << "network discovery may not work. Grant Nearby devices in Android settings.";
-        }
-    }
-
-    result = QtAndroid::checkPermission(QString("android.permission.POST_NOTIFICATIONS"));
-    if (result == QtAndroid::PermissionResult::Denied) {
-        QtAndroid::PermissionResultMap resultHash =
-            QtAndroid::requestPermissionsSync(QStringList({"android.permission.POST_NOTIFICATIONS"}));
-        if (resultHash["android.permission.POST_NOTIFICATIONS"] == QtAndroid::PermissionResult::Denied)
-            qDebug() << "POST_NOTIFICATIONS denied!";
-    }    
 #endif
 
     /* test virtual echelon
@@ -2202,9 +2159,6 @@ int main(int argc, char *argv[]) {
 #endif
         engine.rootContext()->setContextProperty("qzBuildCommit", QStringLiteral(QZ_BUILD_COMMIT));
         engine.rootContext()->setContextProperty("qzBuildUtc", QStringLiteral(QZ_BUILD_UTC));
-        // Expose FileSearcher for fast recursive file searching
-        FileSearcher fileSearcher;
-        engine.rootContext()->setContextProperty("fileSearcher", &fileSearcher);
 
 #if defined(Q_OS_ANDROID) && QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
         androidAccessibility::registerOverQt();
@@ -2224,7 +2178,7 @@ int main(int argc, char *argv[]) {
         }
         engine.setInitialProperties(properties);
 #endif
-        engine.load(url);
+        homeform *h = new homeform(&engine, &bl);
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
         if (!engine.rootObjects().isEmpty()) {
             if (QWindow *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst()))
@@ -2232,7 +2186,6 @@ int main(int argc, char *argv[]) {
         }
 #endif
 #ifdef Q_OS_ANDROID
-        QTimer::singleShot(0, [] { restoreLostAccessibility(); });
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
         accessibilityRefreshTimer();
         QAccessible::installUpdateHandler(androidAccessibilityUpdate);
@@ -2242,7 +2195,9 @@ int main(int argc, char *argv[]) {
         }
 #endif
 #endif
-        homeform *h = new homeform(&engine, &bl);
+#if defined(Q_OS_ANDROID) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+        QTimer::singleShot(0, [] { restoreLostAccessibility(); });
+#endif
         QObject::connect(app.data(), &QCoreApplication::aboutToQuit, h,
                          &homeform::aboutToQuit); // NOTE: clazy-unneeded-cast
 #ifdef Q_OS_ANDROID
@@ -2273,7 +2228,7 @@ int main(int argc, char *argv[]) {
 #ifdef Q_OS_ANDROID
             // CustomQtActivity.onDestroy() must not wait for Qt before this
             QTimer::singleShot(0, [] {
-                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                           "qtEventLoopStarted", "()V");
             });
 #endif

@@ -224,6 +224,9 @@ class bluetooth : public QObject, public SignalHandler {
     // The search is over and the sensors and controllers on in the settings were not all found: connects the fitness
     // machine among the devices found without them
     void stopWaitingForAccessories();
+    // Qt6 WinRT may keep scanning indefinitely; release optional accessories without restarting it.
+    void windowsAccessoryWaitExpired();
+    void virtualDiscoveryWaitExpired();
 
     // Search for the equipment, for the status line on the home page
     bool isSearching() const;
@@ -548,6 +551,7 @@ class bluetooth : public QObject, public SignalHandler {
 
 
     QTimer discoveryTimeout;
+    QTimer windowsAccessoryTimeout;
     bool discoveryFinishedHandled = false;
     int rescanCount = 0;
     qint64 rescanStartedMs = 0;

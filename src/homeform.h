@@ -17,10 +17,10 @@
 #include "sessionline.h"
 #include "smtpclient/src/SmtpMime"
 #include "trainprogram.h"
+#include <QtCharts/QChart>
 #include "workoutmodel.h"
 #include "workoutsnapshot.h"
 #include "fitbackupwriter.h"
-#include <QChart>
 #include <QColor>
 #include <QGraphicsScene>
 #include <QMediaPlayer>
@@ -31,16 +31,19 @@
 #include <QQuickItemGrabResult>
 #include <QSet>
 #include <QSizeF>
-#include <QPointer>
+#ifdef HAVE_TEXTTOSPEECH
 #include <QTextToSpeech>
+#endif
 #include <QThread>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #endif
 #ifdef Q_OS_ANDROID
-#include <QAndroidJniEnvironment>
-#include <QtAndroid>
+
+#include <QJniEnvironment>
+#include <QJniObject>
+#include <QCoreApplication>
 #endif
 
 #if __has_include("secret.h")
@@ -490,7 +493,7 @@ class homeform : public QObject {
         if (QGraphicsScene *scene = item->findChild<QGraphicsScene *>()) {
             auto items_list = scene->items();
             for (QGraphicsItem *it : qAsConst(items_list)) {
-                if (QtCharts::QChart *chart = dynamic_cast<QtCharts::QChart *>(it)) {
+                if (QChart *chart = dynamic_cast<QChart *>(it)) {
                     // Customize chart background
                     QLinearGradient backgroundGradient;
                     double maxWatt = wattMaxChart();
@@ -530,7 +533,7 @@ class homeform : public QObject {
         if (QGraphicsScene *scene = item->findChild<QGraphicsScene *>()) {
             auto items_list = scene->items();
             for (QGraphicsItem *it : qAsConst(items_list)) {
-                if (QtCharts::QChart *chart = dynamic_cast<QtCharts::QChart *>(it)) {
+                if (QChart *chart = dynamic_cast<QChart *>(it)) {
                     // Customize chart background
                     QLinearGradient backgroundGradient;
                     QSettings settings;
@@ -593,7 +596,7 @@ class homeform : public QObject {
         }
     }
 
-    Q_INVOKABLE void update_axes(QtCharts::QAbstractAxis *axisX, QtCharts::QAbstractAxis *axisY) {
+    Q_INVOKABLE void update_axes(QAbstractAxis *axisX, QAbstractAxis *axisY) {
         if (axisX && axisY) {
             // Customize axis colors
             QPen axisPen(QRgb(0xd18952));
@@ -753,9 +756,9 @@ class homeform : public QObject {
     Q_INVOKABLE bool refreshLocationServices() {
 #ifdef Q_OS_ANDROID
         const bool wereOn = m_locationServices;
-        m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>(
+        m_locationServices = QJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/LocationHelper", "start", "(Landroid/content/Context;)Z",
-            QtAndroid::androidContext().object());
+            QNativeInterface::QAndroidApplication::context().object());
         if (m_locationServices && !wereOn && bluetoothManager)
             bluetoothManager->searchNow();
 #endif
@@ -764,8 +767,9 @@ class homeform : public QObject {
 
     Q_INVOKABLE void enableLocationServices() {
 #ifdef Q_OS_ANDROID
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/LocationHelper", "requestPermissions",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+        QJniObject context = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "getContext", "()Landroid/content/Context;");
+        QJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/LocationHelper", "requestPermissions",
+                                                  "(Landroid/content/Context;)V", context.object());
 #endif
     }
 
@@ -1848,9 +1852,11 @@ public:
     void Start_inner(bool send_event_to_device);
 
     void speak(const QString &text);
+#ifdef HAVE_TEXTTOSPEECH
     QTextToSpeech m_speech;
     QString m_speechLanguage; // the language of the translation the voice was chosen for, empty = not yet
     int tts_summary_count = 0;
+#endif
 
 #if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
     QTimer tLicense;

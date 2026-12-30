@@ -7,7 +7,7 @@
 namespace {
 const QBluetoothUuid ftms(quint16(0x1826));
 const QString any = QStringLiteral("Disabled"); // Manual Device
-const QBluetoothUuid heartRate(QBluetoothUuid::HeartRate);
+const QBluetoothUuid heartRate(QBluetoothUuid::ServiceClassUuid::HeartRate);
 
 QBluetoothDeviceInfo device(const QString &name, const QBluetoothUuid &service, qint16 rssi,
                             quint64 address = 0x010203040506) {

@@ -131,7 +131,8 @@ function main_ws_pause(paused) {
 }
 
 function main_ws_connect() {
-    let socket = new WebSocket((location.protocol == 'https:'?'wss://' : 'ws://') + host_url + '/' + get_template_name() + '-ws');
+    let wsPort = Number(location.port || (location.protocol === 'https:' ? 443 : 80)) + 1;
+    let socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.hostname + ':' + wsPort + '/' + get_template_name());
     main_ws_socket = socket;
     socket.onopen = function (event) {
         if (main_ws_socket !== socket) {

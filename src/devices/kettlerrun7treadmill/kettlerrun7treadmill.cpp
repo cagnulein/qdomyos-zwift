@@ -125,7 +125,7 @@ void kettlerrun7treadmill::serviceStateChanged(QLowEnergyService::ServiceState s
         return;
     }
     const QLowEnergyDescriptor cccd =
-        rxCharacteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+        rxCharacteristic.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
     if (!cccd.isValid()) {
         fail(QStringLiteral("BLE UART notification descriptor missing"));
         return;
@@ -136,7 +136,7 @@ void kettlerrun7treadmill::serviceStateChanged(QLowEnergyService::ServiceState s
 }
 
 void kettlerrun7treadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &value) {
-    if (descriptor.uuid() != QBluetoothUuid::ClientCharacteristicConfiguration ||
+    if (descriptor.uuid() != QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration ||
         value != QByteArray::fromHex("0100"))
         return;
     requestTimer.stop();
