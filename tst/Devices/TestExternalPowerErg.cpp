@@ -80,3 +80,46 @@ TEST(ExternalPowerErg, BiasCompensationIsOptInAndCanBeDisabledAgain) {
     device.changePower(200);
     EXPECT_EQ(device.trainerTarget(), 200); // legacy restored immediately
 }
+
+// Anonymized successive Cycling Power and FTMS speed samples from the
+// ThinkRider log (Dec 30, 06:44:27-29). Both streams describe one ride.
+TEST(TacxDistanceIntegration, CapturedOverlappingSpeedNotifications) {
+    const struct { qint64 ms; double speed; int source; } frames[] = {
+        {0, 25.7133, 0}, {3, 25.7131, 1}, {250, 25.6872, 0}, {253, 25.6870, 1},
+        {627, 25.6484, 0}, {631, 25.6482, 1}, {750, 25.6444, 0}, {754, 25.6443, 1},
+        {1000, 25.6025, 0}, {1248, 25.5608, 1}, {1313, 25.5521, 0}, {1317, 25.5518, 1},
+        {1500, 25.5270, 0}, {1624, 25.5100, 1}, {1750, 25.5071, 0}, {2002, 25.5012, 1},
+        {2008, 25.5011, 0}, {2014, 25.5010, 1}, {2250, 25.4956, 0}, {2374, 25.4928, 1}
+    };
+    qint64 sharedClock = -1;
+    qint64 oldClocks[] = {-1, -1};
+    double actual = 0, legacy = 0;
+    for (const auto &frame : frames) {
+        actual += tacxneo2::distanceIncrement(frame.speed, frame.ms, sharedClock);
+        legacy += tacxneo2::distanceIncrement(frame.speed, frame.ms, oldClocks[frame.source]);
+    }
+    EXPECT_NEAR(actual, 0.016863233444444445, 1e-10);
+    EXPECT_NEAR(legacy, 0.03282195966666667, 1e-10);
+    EXPECT_GT(legacy, actual * 1.9);
+}
+
+TEST(TacxDistanceIntegration, SingleSourceAndDuplicateTimestamp) {
+    qint64 last = -1;
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(36, 0, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 1000, last));
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(36, 1000, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 2000, last));
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(36, 1999, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 3000, last));
+}
+
+TEST(TacxDistanceIntegration, InvalidSpeedAndReconnectDoNotCountGap) {
+    qint64 last = -1;
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(36, 0, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 1000, last));
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(0, 2000, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 3000, last));
+    last = -1; // reset on clearStats() or controller disconnect.
+    EXPECT_DOUBLE_EQ(0, tacxneo2::distanceIncrement(36, 100000, last));
+    EXPECT_DOUBLE_EQ(0.01, tacxneo2::distanceIncrement(36, 101000, last));
+}

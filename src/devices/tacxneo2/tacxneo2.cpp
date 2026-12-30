@@ -14,6 +14,7 @@
 #include "homeform.h"
 
 #include <chrono>
+#include <cmath>
 
 using namespace std::chrono_literals;
 
@@ -24,7 +25,27 @@ tacxneo2::tacxneo2(bool noWriteResistance, bool noHeartService) {
     this->noHeartService = noHeartService;
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &tacxneo2::update);
+    distanceClock.start();
     refresh->start(200ms);
+}
+
+double tacxneo2::distanceIncrement(double speedKmh, qint64 sampleMs, qint64 &lastSampleMs) {
+    const qint64 previous = lastSampleMs;
+    if (sampleMs < 0 || (previous >= 0 && sampleMs < previous))
+        return 0;
+    lastSampleMs = sampleMs;
+    if (previous < 0 || !std::isfinite(speedKmh) || speedKmh <= 0)
+        return 0;
+    return speedKmh * (sampleMs - previous) / 3600000.0;
+}
+
+void tacxneo2::integrateDistance() {
+    Distance += distanceIncrement(Speed.value(), distanceClock.elapsed(), lastDistanceSampleMs);
+}
+
+void tacxneo2::clearStats() {
+    bike::clearStats();
+    lastDistanceSampleMs = -1;
 }
 
 void tacxneo2::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
@@ -356,8 +377,7 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 settings.value(QZSettings::cadence_sensor_speed_ratio, QZSettings::default_cadence_sensor_speed_ratio)
                     .toDouble();
 
-        Distance += ((Speed.value() / 3600000.0) *
-                     ((double)lastRefreshCharacteristicChanged2A5B.msecsTo(now)));
+        integrateDistance();
 
         // Resistance = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
         // (uint16_t)((uint8_t)newValue.at(index)))); debug("Current Resistance: " +
@@ -540,8 +560,7 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 }
                 emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
 
-                Distance += ((Speed.value() / 3600000.0) *
-                             ((double)lastRefreshCharacteristicChangedPower.msecsTo(now)));
+                integrateDistance();
                 emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
                 // if we change this, also change the wattsFromResistance function. We can create a standard function in
@@ -679,8 +698,7 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
             index += 3;
         }
 
-        Distance += ((Speed.value() / 3600000.0) *
-                     ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(now)));
+        integrateDistance();
 
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
@@ -1074,6 +1092,7 @@ void tacxneo2::controllerStateChanged(QLowEnergyController::ControllerState stat
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        lastDistanceSampleMs = -1;
         connectBackLater();
     }
 }

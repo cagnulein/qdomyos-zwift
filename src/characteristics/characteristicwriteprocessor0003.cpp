@@ -190,21 +190,21 @@ void CharacteristicWriteProcessor0003::handleZwiftGear(const QByteArray &array) 
         int actGear = ((bike*)Bike)->gears();
         if (g < actGear) {
             for (int i = 0; i < actGear - g; i++) {
-                ((bike*)Bike)->gearDown();
+                ((bike*)Bike)->shiftGearFromApp(-1);
             }
         } else if (g > actGear) {
             for (int i = 0; i < g - actGear; i++) {
-                ((bike*)Bike)->gearUp();
+                ((bike*)Bike)->shiftGearFromApp(1);
             }
         }
     } else {
         if (g < currentZwiftGear) {
             for (int i = 0; i < currentZwiftGear - g; ++i) {
-                ((bike*)Bike)->gearDown();
+                ((bike*)Bike)->shiftGearFromApp(-1);
             }
         } else if (g > currentZwiftGear) {
             for (int i = 0; i < g - currentZwiftGear; ++i) {
-                ((bike*)Bike)->gearUp();
+                ((bike*)Bike)->shiftGearFromApp(1);
             }
         }                
     }

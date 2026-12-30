@@ -54,6 +54,13 @@ class bike : public bluetoothdevice {
     int metricValueForSetting(const QString &setting) override;
     uint8_t metrics_override_heartrate() override;
     void setGears(double d);
+    // App-originated gear requests are never standalone ERG power jogs.
+    void shiftGearFromApp(int direction);
+    static constexpr bool shouldTranslateGearToPower(bool fromApp, qint64 lastAppFrame, qint64 now,
+                                                      bool ergEnabled, double requestedPower) {
+        return !fromApp && !(lastAppFrame > 0 && now <= lastAppFrame + 2000) &&
+               ergEnabled && requestedPower > 0;
+    }
     // Current gear index/state. Use gearsModifier() when applying gears to resistance, inclination, slope, or power.
     double gears();
     double gearsModifier();
@@ -116,20 +123,8 @@ class bike : public bluetoothdevice {
     void changeInclination(double grade, double percentage) override;
     virtual void changeSteeringAngle(double angle) { m_steeringAngle = angle; }
     virtual void resistanceFromFTMSAccessory(resistance_t res) { Q_UNUSED(res); }
-    void gearUp() {
-        QSettings settings;
-        bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-        bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-        setGears((gears_custom_table_enabled ? m_gears : gears()) + ((gears_zwift_ratio || gears_custom_table_enabled) ? 1 :
-                 settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble()));
-    }
-    void gearDown() {
-        QSettings settings;
-        bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-        bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-        setGears((gears_custom_table_enabled ? m_gears : gears()) - ((gears_zwift_ratio || gears_custom_table_enabled) ? 1 :
-                 settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble()));
-    }
+    void gearUp() { shiftGear(1, false); }
+    void gearDown() { shiftGear(-1, false); }
 
   Q_SIGNALS:
     void bikeStarted();
@@ -189,6 +184,8 @@ class bike : public bluetoothdevice {
     uint16_t wattFromHR(bool useSpeedAndCadence);
 
   private:
+    void shiftGear(int direction, bool fromApp);
+    void setGearsFromSource(double gears, bool fromApp);
     enum class AppCommand { None, Resistance, Power };
     AppCommand m_lastAppCommand = AppCommand::None;
     resistance_t m_lastAppResistance = 0;

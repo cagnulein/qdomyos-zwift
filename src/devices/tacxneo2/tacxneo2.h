@@ -43,6 +43,9 @@ class tacxneo2 : public bike {
                                              bool externalPowerSensor, double trainerWatts,
                                              double externalWatts);
     bool connected() override;
+    void clearStats() override;
+    // A single monotonic interval is consumed by all accepted speed notifications.
+    static double distanceIncrement(double speedKmh, qint64 sampleMs, qint64 &lastSampleMs);
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     bool inclinationAvailableBySoftware() override { return true; }
 
@@ -51,6 +54,9 @@ class tacxneo2 : public bike {
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+    void integrateDistance();
+    QElapsedTimer distanceClock;
+    qint64 lastDistanceSampleMs = -1;
 
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
